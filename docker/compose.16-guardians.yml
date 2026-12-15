@@ -15,7 +15,7 @@ services:
       C3T_SIZES: 4,4,4,4
       C3T_FULL_NODES: '2'
       C3T_ACCELERATED: '1'
-      C3T_ROUND_SECONDS: ${C3T_ROUND_SECONDS:-2}
+      C3T_ROUND_SECONDS: ${C3T_ROUND_SECONDS:-8}
       C3T_START_DELAY: '20'
     volumes:
     - type: volume
