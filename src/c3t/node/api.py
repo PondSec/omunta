@@ -1,0 +1,244 @@
+"""Read API of a node (plus submission of self-authenticating objects).
+
+Bound to 127.0.0.1 (or an internal Docker network) by default. It exposes
+only verified state; it never holds or accepts private keys and cannot make
+the guardian sign anything. Submissions (transactions, claims, fraud proofs,
+membership requests) are validated exactly like P2P gossip.
+"""
+from __future__ import annotations
+
+from ..core import coins as C, params as P, pq
+from ..core.codec import Reject, hexstr, integer
+from ..core.registry import REGISTRY
+from ..http import HTTPError, Request, Router, jsonr
+
+PAGE = 50
+
+
+def build(node, p2p_peers=lambda: [], submit=None) -> Router:
+    r = Router()
+    led = node.ledger
+
+    def status_obj():
+        st = node.status()
+        st["genesis_fingerprint"] = led.chain
+        st["network"] = led.genesis["network"]
+        st["profile"] = led.params.profile
+        st["accelerated"] = led.params.accelerated
+        st["slot_now"] = led.slot(led.clock())
+        st["round_seconds"] = led.params.round_seconds
+        st["peers_connected"] = len(p2p_peers())
+        st["crypto"] = pq.info()
+        return st
+
+    @r.get("/v1/status")
+    async def status(req):
+        return jsonr(status_obj())
+
+    @r.get("/v1/genesis")
+    async def genesis(req):
+        return jsonr({"fingerprint": led.chain, "genesis": led.genesis})
+
+    @r.get("/v1/supply")
+    async def supply(req):
+        s = led.supply()
+        reg = led.reg.summary()
+        nxt = (led.reg.s["last_slot"] // P.HALVING_INTERVAL + 1) * P.HALVING_INTERVAL
+        s.update(max_supply=P.MAX_SUPPLY_ATOMS, unissued=reg["unissued"], current_reward=reg["current_reward"],
+                 next_halving_slot=nxt, rounds=reg["rounds"], last_slot=reg["last_slot"],
+                 confiscated=reg["confiscated"], recycled=reg["recycled"], claimed=reg["claimed"])
+        return jsonr(s)
+
+    @r.get("/v1/quorum")
+    async def quorum(req):
+        cfg = led.config()
+        a = cfg.geometry.analysis()
+        tags = {}
+        for op, o in led.reg.s["ops"].items():
+            if o["status"] in ("active", "candidate"):
+                for t in o["tags"]:
+                    tags.setdefault(t, []).append(o["seat"])
+        a["dependency_exposure"] = cfg.geometry.dependency_exposure(tags)
+        a["eligible_seats"] = sorted(cfg.eligible)
+        a["capacity"] = cfg.capacity()
+        a["version"] = cfg.version
+        a["config_digest"] = cfg.digest
+        return jsonr(a)
+
+    @r.get("/v1/registry/steps")
+    async def steps(req):
+        start = int(req.arg("from", max(0, led.reg.step - PAGE)))
+        limit = min(PAGE, int(req.arg("limit", PAGE)))
+        recs = led.records[start:start + limit]
+        return jsonr({"from": start, "total": led.reg.step, "records": [summarize_step(x) for x in recs]})
+
+    @r.get("/v1/registry/records")
+    async def records(req):
+        start = int(req.arg("from", 0))
+        limit = min(32, int(req.arg("limit", 32)))
+        return jsonr({"from": start, "total": led.reg.step, "records": led.records[start:start + limit]})
+
+    @r.get("/v1/registry/step/{k}")
+    async def step(req):
+        k = int(req.params["k"])
+        if not 0 <= k < len(led.records):
+            raise HTTPError(404, "unknown step")
+        return jsonr({"summary": summarize_step(led.records[k]), "record": led.records[k]})
+
+    @r.get("/v1/guardians")
+    async def guardians(req):
+        s = led.reg.s
+        out = []
+        for op, o in s["ops"].items():
+            out.append(op_view(led, op, o, brief=True))
+        return jsonr({"version": s["version"], "guardians": sorted(out, key=lambda x: (x["seat"], x["status"]))})
+
+    @r.get("/v1/guardian/{op}")
+    async def guardian(req):
+        op = req.params["op"]
+        o = led.reg.s["ops"].get(op)
+        if o is None:
+            raise HTTPError(404, "unknown operator")
+        v = op_view(led, op, o, brief=False)
+        v["decisions"] = signed_decisions(led, o)
+        return jsonr(v)
+
+    @r.get("/v1/coin/{cid}")
+    async def coin(req):
+        cid = req.params["cid"]
+        c = led.coins.get(cid)
+        if c is None:
+            raise HTTPError(404, "unknown coin")
+        sp = led.spent.get(cid)
+        return jsonr({"coin": c, "status": led.coin_status(cid), "spent_by": sp and sp["txid"],
+                      "commit": sp and sp["qc"], "origin_step": led.claim_origin.get(cid)})
+
+    @r.get("/v1/address/{owner}")
+    async def address(req):
+        owner = req.params["owner"]
+        if not pq.valid_public(owner):
+            raise HTTPError(400, "address must be an ML-DSA-65 public key")
+        mine = [c for c in led.coins.values() if c["owner"] == owner]
+        rows = [{"coin": c, "status": led.coin_status(c["id"]),
+                 "spent_by": (led.spent.get(c["id"]) or {}).get("txid")} for c in mine]
+        return jsonr({"owner": owner, "coins": rows,
+                      "unspent": sum(c["amount"] for c in mine if c["id"] not in led.spent)})
+
+    @r.get("/v1/tx/{tid}")
+    async def tx(req):
+        tid = req.params["tid"]
+        tx = led.txs.get(tid) or led.mem_tx.get(tid)
+        if tx is None:
+            raise HTTPError(404, "unknown transaction")
+        status = ("finalized" if tid in led.completed else "failed-refunded" if tid in led.failed
+                  else "pending" if tid in led.mem_tx else "partially-committed")
+        certs = {c["id"]: (led.spent.get(c["id"]) or {}).get("qc") for c in tx["inputs"]}
+        return jsonr({"txid": tid, "tx": tx, "status": status, "fee": tx["fee"], "certificates": certs,
+                      "outputs": C.output_coins(tx), "fee_absorbed": tid in led.reg.absorbed})
+
+    @r.get("/v1/txs")
+    async def txs(req):
+        items = []
+        for tid, tx in list(led.txs.items())[-PAGE:]:
+            items.append({"txid": tid, "inputs": len(tx["inputs"]), "outputs": len(tx["outputs"]),
+                          "amount": sum(o["amount"] for o in tx["outputs"]), "fee": tx["fee"],
+                          "status": "finalized" if tid in led.completed else
+                          "failed-refunded" if tid in led.failed else "partially-committed"})
+        pending = [{"txid": t, "status": "pending"} for t in led.mem_tx]
+        return jsonr({"recent": list(reversed(items)), "pending": pending})
+
+    @r.get("/v1/evidence")
+    async def evidence(req):
+        conv = [{"evidence": eid, "op": op, "seat": led.reg.s["ops"][op]["seat"],
+                 "confiscated": led.reg.s["ops"][op]["penalty"]} for eid, op in led.reg.s["convictions"].items()]
+        pending = list(led.mem_evidence.keys())
+        return jsonr({"convictions": conv, "pending_local": pending,
+                      "note": "pending_local = verified locally, not yet certified (local quarantine only)"})
+
+    @r.get("/v1/events")
+    async def events(req):
+        return jsonr({"events": led.events[-100:]})
+
+    @r.get("/v1/peers")
+    async def peers(req):
+        return jsonr({"connected": p2p_peers(),
+                      "note": "Peers observed by THIS node. The global network size is unknown."})
+
+    @r.get("/v1/emissions")
+    async def emissions(req):
+        rows = []
+        for rec in led.records[-200:]:
+            b = rec["body"]
+            if b["round"] is not None:
+                rows.append({"step": b["step"], "slot": b["round"]["slot"], "issued_at": b["round"]["issued_at"],
+                             "reward": P.reward(b["round"]["slot"]), "service": [x[0] for x in b["round"]["service"]],
+                             "probation": [x[0] for x in b["round"]["probation"]]})
+        return jsonr({"rounds": list(reversed(rows))})
+
+    @r.post("/v1/submit")
+    async def submit_obj(req):
+        msg = req.json()
+        if type(msg) is not dict or msg.get("t") not in ("tx", "claim", "evidence", "change"):
+            raise HTTPError(400, "submit {t: tx|claim|evidence|change, ...}")
+        try:
+            if msg["t"] == "tx":
+                tid = led.submit_tx(msg["tx"])
+                if submit:
+                    submit(msg)
+                return jsonr({"accepted": True, "txid": tid, "status": "pending",
+                              "note": "pending until COMMIT certificates for every input exist"})
+            if msg["t"] == "claim":
+                led.submit_claim(msg["claim"])
+            elif msg["t"] == "evidence":
+                led.add_evidence(msg["proof"])
+            else:
+                led.submit_change(msg["change"])
+            if submit:
+                submit(msg)
+            return jsonr({"accepted": True})
+        except Reject as e:
+            raise HTTPError(422, str(e))
+
+    return r
+
+
+def summarize_step(rec: dict) -> dict:
+    b = rec["body"]
+    rnd = b["round"]
+    return {"step": b["step"], "value": rec["qc"]["value"], "version": b["version"], "view": rec["qc"]["view"],
+            "signers": [x[0] for x in rec["qc"]["sigs"]],
+            "round": None if rnd is None else {"slot": rnd["slot"], "issued_at": rnd["issued_at"],
+                                               "reward": P.reward(rnd["slot"]), "service": len(rnd["service"])},
+            "claims": len(b["claims"]), "fees": len(b["fees"]), "evidence": len(b["evidence"]),
+            "change": None if b["change"] is None else b["change"]["kind"], "ready": bool(rec["ready"])}
+
+
+def op_view(led, op, o, brief=True) -> dict:
+    s = led.reg.s
+    v = {"op": op, "seat": o["seat"], "region": o["region"], "label": o["label"], "status": o["status"],
+         "tags": o["tags"], "available": o["available"], "locked": o["locked"], "minted": o["minted"],
+         "fees": o["fees"], "recycled": o["recycled"], "penalty": o["penalty"], "claimed": o["claimed"],
+         "service": o["service"], "admitted_round": o["admitted_round"], "conviction": o["conviction"],
+         "current_key_id": pq.key_id(o["keys"][-1][0]), "last_service_round": o["last_service_round"]}
+    if o["status"] == "candidate":
+        p = led.params
+        v["probation"] = {"served_rounds": s["rounds"] - o["admitted_round"], "required_rounds": p.probation_rounds,
+                          "service": o["service"], "reserve_target": led.reg.target(s)}
+    if not brief:
+        v["keys"] = [{"key_id": pq.key_id(k), "public": k, "from_version": a, "to_version": b} for k, a, b in o["keys"]]
+        v["payout_key"] = o["payout"]
+        v["p2p_key_id"] = pq.key_id(o["p2p"])
+        v["upcoming_releases"] = sorted(([int(k), a] for k, a in o["maturities"].items()))[:20]
+        v["exit_until"] = o["exit_until"]
+    return v
+
+
+def signed_decisions(led, o) -> list:
+    keys = {k for k, _, _ in o["keys"]}
+    out = []
+    for rec in led.records[-200:]:
+        cfg = led.config(rec["qc"]["version"])
+        seats = {s for s, _ in rec["qc"]["sigs"]}
+        if any(cfg.key_of.get(s) in keys for s in seats):
+            out.append({"step": rec["body"]["step"], "value": rec["qc"]["value"], "view": rec["qc"]["view"]})
+    return list(reversed(out))[:50]
