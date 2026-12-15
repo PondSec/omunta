@@ -1,0 +1,23 @@
+# v0.21 Arbeitsjournal
+
+Status: ACTIVE
+
+Baseline 634804e sichert v0.20 auf dev, ausgehend von ef2471f. Keine externen Veröffentlichungen.
+Seit 22:57 UTC läuft tools/v20/soak.py im bestehenden privaten v20-Labor, Protokoll /workspace/scratch/v21/soak.jsonl.
+Auftrag in /workspace/attachments/458c6a08-4f07-4185-ae67-7032f4515faf/Eingefügter Text.txt.
+Vor Wiederaufnahme git status, git log, laufende Prozesse und Logs unter /workspace/scratch/v21 prüfen.
+Zeitfenster der Kontrolle bis 16.12.2026 09:00 Europe/Berlin. Cloud-Thread lokal nicht verfügbar.
+Nächste Arbeit: Regression, historische Lieferungen, Qualifikationsbeobachtung, Modelle, Labor, Bericht und Export.
+Kein automatischer Machtwechsel ohne sicheren Locktransfer. Keine Vergütung für reine Prüfergebnisse.
+
+## Wiederaufnahme ohne Chat
+
+Auftrag in ASSIGNMENT.txt vollständig lesen, MASTER_V20.txt und ../v20/TEST_REPORT.md ergänzen ihn.
+Bestehendes lokales Repository /workspace/C3T_Cash, dev, keine Resets, kein Push, keine Käufe.
+Zuerst git log -5, git status -sb, git diff, ps -eo pid,etime,comm, docker compose ls und
+/workspace/scratch/v21 prüfen. Keine doppelte Entwicklung oder Tests starten. Bestehende
+Labore und Volumes erhalten. .venv/bin/python -m pytest -q läuft seit 22:58 UTC als
+Baseline mit Ausgabe in /workspace/scratch/v21/regression.log. Einzeltests unter tests/v21.
+Zeitsteuerung prüft lokal nur Zustand, kein Zugriff auf externe Cloud-Zeitplanung.
+Nach Quota-Unterbrechung nur bei ausreichendem Kontingent weiterarbeiten. Je Teilziel lokal committen.
+Am Ende alle Ergebnisse dokumentieren, SHA256SUMS erneuern, aus git archive prüfen und auf Deutsch berichten.
