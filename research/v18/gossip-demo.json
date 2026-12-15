@@ -1,0 +1,32 @@
+{
+  "all_replicas_revoked": true,
+  "candidate_activated_after_three_lab_rounds": true,
+  "certified_records": 15,
+  "confiscated_atoms": 131428571,
+  "final": {
+    "active": 7,
+    "available_atoms": 19240000002,
+    "banned": [
+      "05e5c54a53d3aac4048412b9dca3175e27a065e39da901ba88118f5ec34692e1"
+    ],
+    "burned_atoms": 0,
+    "candidates": 0,
+    "cumulative_confiscated_atoms": 131428571,
+    "cumulative_recycled_atoms": 131428571,
+    "issued_atoms": 22000000000,
+    "locked_atoms": 2759999998,
+    "maturity_target_atoms": 315428571,
+    "next_epoch": 11,
+    "pool_atoms": 0,
+    "pool_ready_atoms": 0,
+    "scheduled_atoms": 22000000000
+  },
+  "limit": "single-host demonstration; manually assembled certificates; shortened lab horizons, not real funds or autonomous BFT",
+  "local_tcp_servers": 7,
+  "old_key_proof_followed_rotation": true,
+  "path_hops": 6,
+  "pool_drained": true,
+  "protocol": "C3T/research/PoEA-recycling/v18",
+  "reopened_replica_verified": true,
+  "signature": "ML-DSA-65"
+}
