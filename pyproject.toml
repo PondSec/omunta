@@ -41,7 +41,7 @@ c3t-research-poea-v18 = "c3t_cash.poea_v18_cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-"c3t.wallet" = ["static/*"]
+"c3t.wallet" = ["static/*", "static/vendor/*"]
 "c3t.explorer" = ["static/*"]
 
 [tool.pytest.ini_options]

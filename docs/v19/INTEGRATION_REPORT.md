@@ -53,7 +53,7 @@ spendable PoEA rewards, fee accounting under PoEA.
    defines fraud only as (a) two different votes in the same
    (instance, view, phase) or (b) two different COMMIT votes in the same
    instance in any views. Neither can be produced by an honest signer
-   (proved in `formal/` and tested).
+   (model-checked in `research/v19/tla/` and tested).
 3. **Flat quorum (v11) vs dual-floor (v16/v18).** v11 certificates count
    `2f+1` keys. v19 uses one predicate everywhere (new-view, prepare,
    precommit, commit, ready): dual-floor. The safety threshold of the
@@ -171,3 +171,20 @@ unchanged code, renamed entry points).
 
 No smart contracts, tokens, NFTs, PoW, PoS, stake, mandatory hardware,
 admin keys, founder privileges, ZK privacy. No mainnet. No real value.
+
+## 7. Amendments after implementation
+
+* **D8 transport:** implemented as TLS 1.3 with a server-only Ed25519
+  certificate; clients present none. The ML-DSA handshake binds the *server*
+  certificate fingerprint and both nonces; the client is authenticated by its
+  ML-DSA signature over that binding. See `docs/v19/PROTOCOL.md` §7.
+* **D7 time model:** skipped slots are counted (`skipped_slots`) and never
+  scheduled or minted; `unissued` holds only shares of certified rounds whose
+  seats proved no service.
+* **View timeouts** are capped at 8 s independent of round length (found while
+  running the multi-host ceremony with 300 s rounds).
+* **Anti-eclipse:** address book limited to 16 entries per network group and
+  one outbound dial per group (found by the 1500-identity Sybil test).
+* **Replay:** resubmitting a final or refunded transaction is rejected (found
+  by the E2E acceptance run).
+* Evidence for every decision is listed in `TEST_REPORT.md`.

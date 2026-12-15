@@ -1,3 +1,14 @@
+# v0.19.0 — integrated private testnet
+
+- New package `src/c3t/`: one monetary core (emission credits 54/46, claims into coins, fees, keyless recycling pool, supply invariant), serial registry chain plus independent one-shot coin histories, atomic multi-input payments by refund rule.
+- HotStuff-style consensus with dual-floor quorums everywhere, exact conflict/blocking computation, rotating leaders, view sync, persistent sign-once/commit-once journal; fraud = same view+phase conflict or conflicting COMMITs; No Mercy bans lineage and confiscates locked reserve into the pool (no burn); safety halt on conflicting certificates.
+- Time model with bounded catch-up; skipped slots are never minted later. Normative `testnet` profile and labelled `accelerated-test` profile.
+- ML-DSA-65 / ML-KEM-768 via native OpenSSL (system libcrypto ≥ 3.5 or pyca ≥ 46) with self-test, no classical fallback; interop verified both ways.
+- `c3td` node (TLS 1.3 + ML-DSA handshake, anti-Sybil/eclipse/SSRF limits, read API, admin socket), `c3t` CLI, `c3t-wallet` local UI with local certificate verification, `c3t-explorer` read-only UI.
+- Hardened Docker image, compose for 4-guardian devnet, 16-guardian/4-region reference and multi-host nodes.
+- Tests: 69 unit/simulation/property/fuzz/Sybil tests, 30-step E2E acceptance (30/30), TLA+/TLC model, measured 16-guardian Docker fault run, v0.18 baseline run.
+- Historical CLIs renamed to `c3t-research-*`; v0.18 README/SECURITY moved to `docs/history/`.
+
 # v0.18.0a1 — conserved earned accountability
 
 - New isolated, incompatible v18 reward/discipline ledger: no penalty burn, deterministic per-seat recycling quotas, delayed bounded payouts for later eligible service, exact issued supply conservation. 46% withholding remains; default lock/probation/retirement tail 51,840 rounds, recycling 103,680 rounds.

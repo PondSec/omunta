@@ -35,14 +35,17 @@ class NodeLogic:
         self.signer = Signer(signer_path, guardian_seed, self.chain) if guardian_seed else None
         rs = self.ledger.params.round_seconds
         self.engine = Engine(self.ledger, self.signer, clock=clock,
-                             base_timeout=base_timeout if base_timeout is not None else max(1.0, rs / 2))
+                             base_timeout=base_timeout if base_timeout is not None else min(max(1.0, rs / 2), 8.0))
+        # View timeouts are a network-delay scale, not a round-length scale: a
+        # lost proposal must not cost half a 300 s round. Short timeouts never
+        # create extra rounds (a round is only proposed when its slot is due).
         self.ledger.engine = self.engine
         self.sent_accept = False
         self.sent_probation: set = set()
         self.sent_ready: set = set()
         self.last_sync_request = 0.0
         self.sync_hint = 0
-        self.sync_interval = max(2.0, self.ledger.params.round_seconds * 2)
+        self.sync_interval = min(max(2.0, self.ledger.params.round_seconds * 2), 30.0)
 
     # ---------------------------------------------------------------- roles
     @property

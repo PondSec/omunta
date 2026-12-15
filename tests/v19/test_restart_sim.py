@@ -38,3 +38,15 @@ def test_new_full_node_syncs_and_verifies_history(tmp_path):
     late = n.node("late").ledger
     assert late.reg.step >= n.node("r0-g0").ledger.reg.step - 1
     assert late.supply()["conserved"] and n.agree()
+
+
+def test_view_timeout_independent_of_round_length(tmp_path):
+    """Regression: with 300 s rounds a lost first proposal cost 150 s (timeout = rs/2)."""
+    from c3t import devnet
+    from c3t.node.logic import NodeLogic
+    ops = devnet.make_operators([4])
+    from c3t.core.params import Params
+    g = devnet.make_genesis(ops, params=Params())   # normative testnet profile, 300 s rounds
+    n = NodeLogic(g, db_path=str(tmp_path / "l.sqlite3"), guardian_seed=ops[0].guardian_seed)
+    assert g["params"]["round_seconds"] == 300
+    assert n.engine.base_timeout <= 8.0 and n.sync_interval <= 30.0

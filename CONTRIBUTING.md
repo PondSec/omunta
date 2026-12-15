@@ -1,5 +1,11 @@
 # Contributing to C³T Cash
 
-Use a feature branch and a merge request. Add or update tests, protocol version notes, relevant security assumptions and a migration note for every consensus change. Never mix historical and new signature domains. Do not implement cryptographic primitives from scratch; use independently reviewed libraries and publish test vectors. A regression counterexample must not be deleted to make CI green. New tests should distinguish rejected attacks from reproduced failures and count logical identities separately from independent machines.
-
-Run `make check` and, for network changes, `make smoke`. Use `make research` for graph/model tests. CI configuration is supplied but has not been run on the user's GitLab instance. Review P0 items in `docs/ROADMAP.md` before introducing public networking or economic functionality. No private identity/wallet keys, lab database, RPC token, environment file, VM snapshot or memory dump in Git. For cryptographic changes require independent review; don't infer production safety from unit tests. Final license and contribution terms remain the project owner's decision.
+* Work on `dev`; changes reach `main` through a pull request with a merge commit. No force pushes.
+* Small commits, one logical change each, with tests.
+* Consensus or money changes need: a test that fails before and passes after, an update of `docs/v19/PROTOCOL.md`, and a note in `CHANGELOG.md`. Never lower a threshold, add a mint path or a burn path.
+* Never implement cryptographic primitives; use OpenSSL through `c3t.core.pq` or pyca/cryptography. No classical fallback.
+* Never commit private keys, wallets, databases, `.env` files or devnet state (`.gitignore`, `.dockerignore`).
+* Keep counterexamples. A failing research result is evidence, not something to delete to make CI green.
+* Run `make v19-test` (and `make v19-e2e` for node changes) before opening a pull request.
+* Historical code in `src/c3t_cash/` is frozen research; change it only to keep it runnable.
+* The license is not decided yet (`LICENSE-DECISION.md`); contributions are accepted only from people who agree that the owner may license them once a license is chosen.
