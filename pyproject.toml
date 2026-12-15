@@ -3,15 +3,26 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "c3t-cash"
-version = "0.8.0a1"
+version = "0.18.0a1"
 description = "C3T Cash research protocol and local test network; no real value"
 requires-python = ">=3.11"
 dependencies = ["cryptography>=41,<47"]
 [project.optional-dependencies]
-research = ["networkx>=3,<4", "pytest>=8,<10"]
+research = ["networkx>=3,<4", "pytest>=8,<10", "scipy>=1.13,<2"]
 [project.scripts]
 c3t = "c3t_cash.cli:main"
 c3t-lab = "c3t_cash.labctl:main"
+c3t-dsce = "c3t_cash.dsce_rpc:main"
+c3t-dsce-lab = "c3t_cash.dsce_lab:main"
+c3t-pq-lab = "c3t_cash.v11_lab:main"
+c3t-pq-relay = "c3t_cash.v11_mesh:main"
+c3t-admission = "c3t_cash.v12_admission_cli:main"
+c3t-rioc = "c3t_cash.rioc_cli:main"
+c3t-resource-risk = "c3t_cash.resource_cli:main"
+c3t-arq = "c3t_cash.arq_cli:main"
+c3t-resilience = "c3t_cash.resilience_cli:main"
+c3t-poea = "c3t_cash.poea_cli:main"
+c3t-poea-v18 = "c3t_cash.poea_v18_cli:main"
 [tool.setuptools.packages.find]
 where = ["src"]
 [tool.pytest.ini_options]

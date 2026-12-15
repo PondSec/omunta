@@ -1,4 +1,67 @@
+# v0.18.0a1 — conserved earned accountability
+
+- New isolated, incompatible v18 reward/discipline ledger: no penalty burn, deterministic per-seat recycling quotas, delayed bounded payouts for later eligible service, exact issued supply conservation. 46% withholding remains; default lock/probation/retirement tail 51,840 rounds, recycling 103,680 rounds.
+- Stable operator lineage, permanently retained linked-key revocation, old/new certified active replacement, candidate service/earned-reserve gates, liability tail, historic eligibility proof checks. Fixed region geometry and original quorum thresholds; no automatic recovery below quorum.
+- Persistent proof gossip across rotations, required local evidence pool for honest signing, omission veto, durable journal and conflict freeze. Unknown-alias and corrupt-quorum censorship counterexamples intentionally reproduced; no permissionless admission or autonomous BFT claim.
+- 71 v18 tests, 348 targeted regressions, independent accounting models and seven localhost replica demo. Correct nominal regional/flat/dual-floor reserve exposure. Prior v17 snapshot and historical archives retained. Existing spendable currency unchanged.
+
+# v0.17.0a1 — earned accountability and proof-carrying gossip
+
+- New isolated PoEA state-machine branch: fixed authenticated dual-floor roster, certified reward credits, cumulative integer rounding, 46% rolling reserve (51,840 rounds), burn and permanent key revocation for verified same-parent COMMIT equivocation. No automatic threshold reduction; no forced seizure of released credit. Existing spendable currency unchanged.
+- Persistent evidence/observation pool, bounded loopback TCP gossip, automatic polling, certified record synchronization and persistent conflict freeze. Durable local sign-once journal and conservative local proof-inclusion veto. No automatic global consensus, replacement, public-network or Sybil solution.
+- 49 new tests, 299 targeted historical regressions, 3,888 exhaustive + 500 randomized accounting histories, seven-server local demo. Includes deliberate late-proof, stolen/cloned-key and fork counterexamples.
+- Documentation, CI and reproducible commands. Previous v0.16 source preserved as a compact snapshot; existing historical archives retained verbatim without duplicating them recursively.
+
+# v0.16.0a1 — practical capture resistance research
+
+- Isolated native PQ dual-floor certificate domain, requiring both regional and flat supermajorities; constructive 33-key rejected and 73-key counterexample under 217-key policy. Explicit safety/availability tradeoff.
+- Local overlapping attack-domain cost optimizer with concrete safety/blocking witnesses and independent exhaustive oracle; separate compromise and availability costs, advisory growth gate, bounded churn, accountability and nominal reward/size analyses.
+- 61 new tests, 238 targeted regressions, 114 small standard shapes, 500 correlated scenarios and 26,773 exhaustive action-subset evaluations. No full historical rerun claimed.
+- No production consensus, proof of operator independence, economic-security guarantee or permissionless admission. v12 monetary protocol and v15 research unchanged; storage reservation remains rejected.
+
+# v0.15.0a1 — adaptive regional quorum research
+
+- Reject mandatory reserved storage as a design direction; retain v0.14 as historical research.
+- Exact two-level certificate safety/capacity theorem with explicit correlated fault envelopes and constructive conflicting-pair witness; native ML-DSA region policies, signed transitions and old/new certified expansion.
+- Combine RIOC with regional fault budget using globally disjoint paths across all regions; no observer-root independence or admission claim.
+- Durable sign-once research journal, local conflict-detecting history, explicit snapshot/cumulative-key compromise and diffuse-attack counterexamples.
+- 67 new tests, 115 targeted old tests, exhaustive 228,170 fault masks, 50,000 random fault models, 30,000 cut-budget models. Full v12 regression run timed out; not counted.
+- Monetary protocol unchanged. No public ARQ signing RPC, complete liveness, global fork choice, permissionless admission or mainnet claim.
+
+# v0.14.0a1 — resource-bound election research
+
+- Isolated fixed-inventory resource-ticket election, split-invariant rank, native PQ claims, exact committee risk and bounded multi-epoch/seed-choice calculator.
+- Counterexamples: cheap Merkle recomputation, seed grinding, censored resource inventory, one controller with all resources.
+- No capacity verifier or new monetary authority; no claim of permissionless admission, operator uniqueness or mainnet readiness. Candidate native resource anchor and open gates specified.
+- 55 new tests, 101 relevant previous tests rerun; exact model and seeded experiment artifacts. Original v0.13 release preserved.
+
+# v0.13.0a1 — Relative Independent Operator Credentials (research)
+
+- Isolated native ML-DSA signed directed graph, context-bound possession and canonical snapshot commitment.
+- Observer-chosen root policy and explicit fault assumptions; separate trusted policy/untrusted proposal CLI inputs.
+- Simultaneous fixed-roster unit-capacity max-flow allocation, independently verified path certificates, cut bound, exact targeted min-cut and conditional cross-view overlap audit.
+- New tests including 1,500 real PQ alias candidates, deliberate same-controller and conflicting-roster counterexamples; deterministic graph and quorum oracles.
+- No change to monetary policy, v12 consensus, seat authorization or incentives. Absolute operator uniqueness, historical continuity and global admission remain open. No hardware prerequisite or new resource weighting.
+- Preserves full v0.12 release, previous research and specifications. CI and reproducible commands added.
+
+# v0.10.0a1 — Distributed State Continuity Engine (DSCE)
+
+- Incompatible, opt-in DSCE wire/Genesis branch with ordinary durable keys and per-input write-once distributed finality; legacy v0.9 preserved.
+- Distinct transaction witness and guard roles; 1–8 genesis-pinned guard groups, fixed 5-of-7 certificates, no global ordering.
+- Complete archived proposals and signed votes, recovery without original coordinator, exact-decision resume, persistent compatible-history merge and fresh challenge-response.
+- New loopback RPC and manual test lab, 42 new tests and exhaustive register checks; intentional 3-guard rollback/key-copy and 4:3 split counterexamples.
+- No hardware prerequisite for DSCE; no claim of permissionless admission, lifetime-mobile fault tolerance, full consensus liveness or mainnet safety.
+
 # Changelog
+
+## 0.9.0a1 — Secure State Engine (research alpha)
+
+- Opt-in persistent native Ed25519 key capsules, per-object XChaCha20-Poly1305 wrapping, separate identity and vault domain.
+- Independently retained file state anchor, logical database hashing, two-store crash-reconciliation, poisoned-state handling, no silent fallback.
+- Anchor prepare/commit/view-change locks and exact outbox; stage, retire and release in correct order. Retire restored live-vault key files for staged/released objects after verified recovery.
+- `c3t init-durable`, `c3t continuity-check`, `c3t-lab init --anchor-root`; test all seven witnesses restarting after mint.
+- Exhaustive bounded continuity model and real process crash/rollback tests, including deliberate negative counterexamples.
+- Preserves v0.8 wire domain, money policy, all previous source/tests/archive. Hardware non-exportability and physical anti-rollback remain open.
 
 ## 0.8.0a1 — Research alpha
 
@@ -9,3 +72,17 @@
 - Signed TAP and certified coin/mint single-slot handoff; mint handoff retains epoch and zero issuance. Cross-branch malicious key reuse becomes evidence rather than order-dependent rejection.
 - Local bounded TCP RPC, proof relays, native-memory diagnostic, manual lab CLI, pending proposal journal and automated smoke tests.
 - Preserved earlier prototypes/results; explicit research gates, sources, tests and counterexamples. No mainnet support.
+
+## v0.12.0a1 — public capacity-constrained admission
+
+- Preserve the available v11 PQ working tree and earlier research archives.
+- New opt-in v12 genesis, fixed mint roster, one replacement per 288 finalized rounds, candidate/payout proofs, direct old-seat endorsements, mature sponsor threshold, and historical key reuse rejection.
+- Admission proof included in independently verified ledger core; no private local policy bypass in v12. Successor readiness and old BFT finality retained.
+- Older coin migration only to a newer certified registry, with owner consent and old/new quorums; registry dependency-aware merge.
+- Bounded signed RPC delta ingestion, paged history and recovery evidence; no mandatory HSM/TPM.
+- Offline candidate/application/endorsement/assembly tooling, deterministic attack model and new regression tests. No automatic identity claim or mainnet release.
+
+## v0.12.0a1 — external eligibility research supplement
+
+- Separate threshold ML-DSA operator credential experiment; 15 tests, including alias and conflicting-snapshot counterexamples. No ledger integration or claimed permissionless admission.
+- Documented indistinguishability of common versus independent controllers and explicit alternatives to incumbent trust.

@@ -29,3 +29,26 @@ pending.json
 *.core
 core
 .DS_Store
+
+# SSE state and private files must never be committed
+*.wrap
+anchor.json
+anchor.lock
+durable.config.json
+*anchors*/
+*witness-security*/
+*witness-db*/
+.tmp-*
+
+# DSCE research lab state
+dsce-lab*/
+verified.json
+
+# Local RIOC research artifacts
+rioc-demo/
+
+# ARQ local vote journals
+*.db
+*.db-wal
+*.db-shm
+arq-lab*/
