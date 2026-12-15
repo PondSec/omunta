@@ -1,0 +1,52 @@
+# One guardian (or full node) per host for a multi-host private testnet.
+#
+# Prepare on THIS host only (keys never leave it):
+#   c3t keygen --dir ./node/keys
+#   c3t genesis declare --keys ./node/keys --network <name> --seat <seat> --region <region> \
+#       --label "<operator>" --endpoint <public-host>:9645 > declaration.json
+# Exchange only the public declaration files, let every operator assemble and
+# verify the same genesis (c3t genesis assemble / verify), compare the
+# fingerprint out of band, then create ./node/node.toml (see docs/v19/TESTNET_GUIDE.md)
+# and start:
+#   C3T_GENESIS_FINGERPRINT=<fingerprint> docker compose -f docker/compose.guardian.yml up -d
+#
+# P2P (9645) is published on all interfaces; the read API is bound to the
+# host's 127.0.0.1 only. There is no admin port: the admin socket is a unix
+# socket inside the data directory.
+name: c3t-guardian
+services:
+  node:
+    image: ${C3T_IMAGE:-c3t-cash:0.19}
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    restart: unless-stopped
+    command: ["-c", "/var/lib/c3t/node.toml"]
+    environment:
+      C3T_GENESIS_FINGERPRINT: ${C3T_GENESIS_FINGERPRINT:?set the verified genesis fingerprint}
+    volumes:
+      - type: bind
+        source: ${C3T_NODE_DIR:-./node}
+        target: /var/lib/c3t
+    ports:
+      - "${C3T_P2P_PUBLISH:-0.0.0.0}:9645:9645"
+      - "127.0.0.1:${C3T_API_PORT:-8645}:8645"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    user: "10001:10001"
+    init: true
+    tmpfs: ["/tmp:size=64m,mode=1777"]
+    pids_limit: 256
+    mem_limit: 1g
+    cpus: 2.0
+    stop_grace_period: 20s
+    logging:
+      driver: json-file
+      options: {max-size: "10m", max-file: "5"}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8645/healthz', timeout=3)"]
+      interval: 15s
+      timeout: 4s
+      retries: 4
+      start_period: 30s
