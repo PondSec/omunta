@@ -44,11 +44,11 @@ Stated plainly, so nobody has to discover them.
     confidentiality is post-quantum only with OpenSSL ≥ 3.5 hybrid groups.
 14. No pinned dependency hashes for the Python packages; the Docker image
     uses Debian's OpenSSL. No reproducible builds.
-15. GitHub Actions and GitLab CI configuration is provided, but neither
-    pipeline has been run on the hosting platform as part of this release.
+15. The GitHub Actions workflow runs green; the GitLab CI configuration has
+    not been run (no GitLab instance available).
 16. The v0.18 suite was run without libsodium (80 failures/errors from that);
     it was not re-run with libsodium installed.
-17. Only amd64 images were built and tested; arm64 is configured but untested.
+17. amd64 images were run and tested; arm64 images are built in CI but were never run.
 
 ## Legal
 
