@@ -142,10 +142,15 @@ class Engine:
         i.started = True
         i.deadline = now + self.timeout(i.view)
         out = []
-        if i.view == 0:
-            out += self._try_propose(i, 0, now)
-        else:
-            out += self._send_newview(i, now)
+        try:
+            if i.view == 0:
+                out += self._try_propose(i, 0, now)
+            else:
+                out += self._send_newview(i, now)
+        except (Reject, SignOnceViolation):
+            # e.g. restarted leader that already voted in this view: wait for
+            # the timeout and continue in the next view; never equivocate.
+            i.proposed.add(i.view)
         out += self._drain(obj, step, now)
         return out
 
