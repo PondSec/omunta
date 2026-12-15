@@ -77,12 +77,12 @@ class Scheduler:
                     return
         self.error = 'certified nonce advanced without a matching local registry record'
 
-    def tick(self, now):
+    def tick(self, now, manual=False):
         self.error = None
         if not self.ledger.params.v20:
             return None
         op = self.operator()
-        enabled = self.config['auto_claim'] and not self.ledger.halted
+        enabled = (manual or self.config['auto_claim']) and not self.ledger.halted
         if op is None:
             if enabled:
                 self.error = 'authorized online payout key unavailable'
@@ -96,7 +96,7 @@ class Scheduler:
             claim = decode(raw)
             if pending_nonce < nonce:
                 self._confirm(op, pending_nonce, claim, after_step)
-            elif enabled and pending_nonce == nonce and now - self.last_retry >= 60:
+            elif enabled and not manual and pending_nonce == nonce and now - self.last_retry >= 60:
                 self.last_retry = now
                 return claim
             return None
@@ -112,9 +112,9 @@ class Scheduler:
         due = previous and previous[0] is not None and current_round > previous[0]
         has_matured = bool(due and self.config['claim_on_maturity'])
         next_maturity = min((int(k) for k in account['maturities']), default=None)
-        enough = account['available'] >= self.minimum
-        scheduled = latest is None or now >= latest + self.interval
-        if not has_matured or enough:
+        enough = account['available'] >= (1 if manual else self.minimum)
+        scheduled = manual or latest is None or now >= latest + self.interval
+        if (not has_matured or enough) and (not previous or previous[0] != next_maturity):
             self.db.execute('INSERT OR REPLACE INTO payout_state VALUES (?,?)', (op, next_maturity))
         if not enough or not (scheduled or has_matured):
             return None

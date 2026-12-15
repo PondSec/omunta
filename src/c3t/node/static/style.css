@@ -1,0 +1,15 @@
+:root{color-scheme:dark;font:16px/1.5 system-ui;background:#0b1520;color:#ebf3fc}
+body{max-width:1080px;margin:auto;padding:3vw}
+header,#metrics,form{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
+header{align-items:center;color:#82e7cf;letter-spacing:.14em}
+h1{font-size:clamp(2rem,4vw,3rem);margin-bottom:0}
+p,li,label,small{color:#afc6db;overflow-wrap:anywhere}
+article,section{background:#122435;border:1px solid #264359;border-radius:14px;padding:20px}
+article{flex:1 1 190px}
+article b{display:block;font-size:1.28rem;overflow-wrap:anywhere}
+section{margin-top:20px}h2{margin-top:0}
+label{flex:1 1 260px}label:last-of-type{flex-basis:100%}
+input,button,select{accent-color:#79ebce;padding:10px;border:1px solid #3c6179;border-radius:7px;background:#0f1b28;font:inherit;max-width:100%;box-sizing:border-box}
+input[type=text],input[type=number]{display:block;width:100%}
+button{color:#072c32;background:#79ebce;font-weight:650;cursor:pointer}
+#notice{color:#ffcf80}input[type=checkbox]{width:18px;height:18px;vertical-align:middle}

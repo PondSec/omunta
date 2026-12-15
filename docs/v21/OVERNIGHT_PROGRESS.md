@@ -30,3 +30,10 @@ erreichte vier von vier Lieferungen in Slot 2. B03 mit persistenter Abhängigkei
 Erster Volltest 761 bestanden und ein Fehler bei ² in parse_amount, einzeln reproduziert,
 ASCII-Prüfung ergänzt. 30/30 echte Prozessschritte. Kein Cloud-Scheduler, lokaler Beobachter
 gestoppt. Nächste Schritte sind Browser, Buchhaltungsabgleich, Modelle und vollständiger Neulauf.
+
+## 23:08 UTC
+
+Gutschrift und Wallet-QR-Zahlung mit Browser erfolgreich. Separate Abrechnung für 14 zertifizierte Schritte
+inklusive Gebühren abgeglichen. Eigene lokale Operatoroberfläche optional über operator_port, kein
+privater Zugriff über Explorer. Größenlauf tools/v21/scale.py fortlaufend, bisher 4 bis 25 bestanden.
+Nächster Schritt Browserprüfung der Verwaltung, Wirtschaft und Übergangsmodell.

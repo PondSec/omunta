@@ -1,0 +1,64 @@
+"""Fresh loopback processes, one guardian group at a time. No synthetic votes."""
+import argparse
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+from urllib.request import urlopen
+
+
+def run(n, base, timeout):
+    with tempfile.TemporaryDirectory(prefix='c3t-scale-') as name:
+        cmd = [sys.executable, '-m', 'c3t.cli', 'devnet', 'init', '--dir', name, '--sizes', str(n),
+               '--full-nodes', '1', '--profile', 'v21-custody', '--round-seconds', '15',
+               '--delay', '6', '--p2p-base', str(base), '--api-base', str(base+100)]
+        state = json.loads(subprocess.check_output(cmd))
+        procs = []
+        start = time.monotonic()
+        result = dict(guardians=n, success=False, max_step=0)
+        try:
+            for node in state['nodes']:
+                procs.append(subprocess.Popen([sys.executable, '-m', 'c3t.node.daemon', '-c',
+                    str(Path(name, node, 'node.toml'))], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+
+            def get(i):
+                with urlopen(f'http://127.0.0.1:{base+100+i}/v1/status', timeout=3) as f:
+                    return json.load(f)
+            while time.monotonic()-start < timeout:
+                time.sleep(1)
+                try:
+                    last = get(n)
+                    result['max_step'] = max(last['step'], result['max_step'])
+                    if last['step'] < 2:
+                        continue
+                    status = [get(i) for i in range(n)] + [last]
+                    if len({s['head'] for s in status}) == 1 and all(not s['halted'] for s in status):
+                        result.update(success=True, common_head=last['head'], minimum_peers=min(
+                            s['peers_connected'] for s in status))
+                        break
+                except OSError:
+                    continue
+            result['elapsed'] = round(time.monotonic()-start, 3)
+            result['early_exits'] = sum(p.poll() is not None for p in procs)
+            return result
+        finally:
+            for p in procs:
+                if p.poll() is None:
+                    p.terminate()
+            for p in procs:
+                try:
+                    p.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    p.kill()
+                    p.wait()
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--sizes', nargs='+', type=int, default=[4,7,10,16,25,32,64])
+    parser.add_argument('--timeout', type=int, default=65)
+    a = parser.parse_args()
+    for i, size in enumerate(a.sizes):
+        print(json.dumps(run(size, 21800 + 200*i, a.timeout)), flush=True)

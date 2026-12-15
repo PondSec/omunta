@@ -6,6 +6,7 @@ from ..core.codec import H, fields, hexstr, integer, require
 class Worker:
     def __init__(self, ledger, seed=None):
         self.ledger = ledger
+        self.enabled = True
         self.seed = seed
         self.op = pq.key_id(pq.public_key(seed)) if seed else None
         self.current = None
@@ -22,7 +23,7 @@ class Worker:
 
     def send(self, now):
         led = self.ledger
-        if not self.seed or not led.reg.step or led.halted or led.params.profile != C.PROFILE:
+        if not self.enabled or not self.seed or not led.reg.step or led.halted or led.params.profile != C.PROFILE:
             return []
         a = self.assignment(now)
         if self.op not in a['tasks'] or (a['slot'], self.op) in led.full_receipts:
@@ -56,7 +57,7 @@ class Worker:
     def collect(self, msg, now):
         led = self.ledger
         cfg = led.config()
-        require(self.seed and fields(msg, 't seat digest sig') and msg['seat'] in cfg.eligible, 'ack fields')
+        require(self.enabled and self.seed and fields(msg, 't seat digest sig') and msg['seat'] in cfg.eligible, 'ack fields')
         a = self.assignment(now)
         task = a['tasks'][self.op]
         require(self.current == (task['id'], a['slot']) and (a['slot'], self.op) not in led.full_receipts,

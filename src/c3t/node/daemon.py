@@ -36,7 +36,7 @@ log = logging.getLogger("c3td")
 
 DEFAULTS = {
     "node": {"data_dir": "/var/lib/c3t", "genesis": "genesis.json", "fingerprint": "", "name": "c3t-node",
-             "guardian_key": "", "log_level": "INFO"},
+             "operator_port": 0, "guardian_key": "", "log_level": "INFO"},
     "p2p": {"listen_host": "0.0.0.0", "listen_port": 9645, "bootstrap": [], "allow_private": False,
             "advertise_host": "", "advertise_port": 0, "max_inbound": 64, "max_per_ip": 8, "outbound_target": 8,
             "connect_guardians": True},
@@ -99,6 +99,8 @@ class Daemon:
         payout_path = os.path.join(keydir, "payout.key")
         payout_seed = K.read_key(payout_path, "payout") if self.node.ledger.params.v20 and os.path.exists(payout_path) else None
         self.payout = Scheduler(self.node.ledger, cfg["rewards"], payout_seed)
+        from .operator_ui import Operator
+        self.operator = Operator(self)
         log.info("node %s role=%s chain=%s step=%d", n["name"], self.node.role(), self.node.chain[:16],
                  self.node.ledger.reg.step)
         p = cfg["p2p"]
@@ -200,11 +202,16 @@ class Daemon:
         os.umask(old)
         log.info("p2p %s:%d  api %s:%d  admin %s", self.cfg["p2p"]["listen_host"], self.cfg["p2p"]["listen_port"],
                  a["listen_host"], a["listen_port"], sock_path)
+        port = self.cfg["node"]["operator_port"]
+        ui = await self.operator.start(port) if port else None
         tick = asyncio.ensure_future(self.ticker())
         await self.stop_event.wait()
         tick.cancel()
         await asyncio.gather(tick, return_exceptions=True)
         await self.p2p.stop()
+        if ui:
+            ui.close()
+            await ui.wait_closed()
         self.http.close()
         self.admin_server.close()
         await self.http.wait_closed()
