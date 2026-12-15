@@ -1,4 +1,10 @@
+> **Legacy v0.8/v0.9 security model.** The v0.10 branch has a separate model in [DSCE_PROTOCOL.md](DSCE_PROTOCOL.md).
+
 # Threat model and security boundary
+
+## v0.9 continuity assumptions
+
+The optional SSE file-backed model keeps an independently retained anchor and wrapping-key vault per witness. It detects a stale/tampered DB when the trusted anchor remains current and permits live seal keys to survive ordinary restarts. It assumes no secret exfiltration, no rollback or clone of the anchor itself, and correct OS/process/durability. These are additional explicit assumptions, not proofs of independence. A copied wrapping key plus old ciphertext can generate signatures outside the software API; three jointly rolled-back seats can create two conflicting receipts. Both counterexamples are tested. See `SECURE_STATE_ENGINE.md` and `HARDWARE_GATE.md`.
 
 ## Claim discipline
 
@@ -35,9 +41,9 @@ C³T Cash aims to reduce the influence of arbitrary transport identities. It doe
 | Replay or alternate chain | Genesis hash, domain/object/phase | Authentic bootstrap and upgrade policy external |
 | Double spend | Old quorum, lock, seal | Failure outside quorum/key assumptions |
 | Split votes | Explicit signed view change | No autonomous pacemaker or complete liveness proof |
-| Coordinator failure | Persistent proposal + witness commit outbox | Missing original body, lost active keys, view conflict |
+| Coordinator failure | Persistent proposal + witness commit outbox, optional durable seal capsules | Missing original body, lost vault or anchor, view conflict |
 | Historic key theft | Separate per-object seal, native wipe | Snapshots, prior copy, hardware compromise |
-| VM/database rollback | Avoid backups and snapshots, per-process locks | NO anti-rollback guarantee |
+| VM/database rollback | Optional SSE anchors logical DB and votes; stale independent DB restore rejected | Joint rollback/clone, privileged exfiltration, no physical monotonic guarantee |
 | Failed/retired witnesses | Certified one-slot handoff | No old quorum => freeze rather than unsafe override |
 | Stale bootstrap | Pinned genesis, nonce challenge | Genuine stale prefix or isolated honest client cannot learn hidden data |
 | Invalid graph path | Domain-bound signatures, disjointness | Signed trust grants can be issued to an attacker |
@@ -53,7 +59,8 @@ C³T Cash aims to reduce the influence of arbitrary transport identities. It doe
 3. Historical seal: if one of the three supposedly erased honest keys survives, five old keys may be available; demonstrate with actual signature verification in model.
 4. Admission: two bad roots and three independent crossing edges can generate five disjoint paths. An honest root can mistakenly authorize a malicious candidate.
 5. A new node isolated by malicious peers cannot prove that a newer valid transition was not withheld. A fresh nonce does not prove absolute global recency.
-6. All active keys are volatile. A coordinated reboot or loss of enough live seal keys may indefinitely freeze a valid coin. The reference refuses unsafe regeneration.
+6. In the legacy volatile backend a coordinated reboot can freeze a coin. In SSE, ordinary restarts preserve live keys, but losing enough vault/anchor domains can still freeze a coin. The reference refuses unsafe regeneration.
+7. Restoring database, vault and anchor snapshots for three intersection seats can yield two complete conflicting receipts, even with no key forgery. Copying ciphertext and the corresponding secret wrapping key also bypasses the software policy; a current file anchor cannot stop offline signing.
 
 ## What the public claim can be
 

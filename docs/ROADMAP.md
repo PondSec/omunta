@@ -1,4 +1,10 @@
+# Current research addendum (v0.14)
+
+See [v14 remaining gates](V14_ROADMAP.md). No monetary authorization changes. The independent-operator/Sybil problem remains open in the original resource-free model; the new resource election is a conditional isolated model. Earlier roadmap sections describe their respective versions.
+
 # Engineering roadmap and issue backlog
+
+**v0.10 DSCE update:** see [DSCE_ROADMAP.md](DSCE_ROADMAP.md) for the active ordinary-PC research branch. The following legacy backlog is preserved as the v0.9 comparison and shared long-term issues; its HSM-specific C3T-001 gate does not apply to the new wire protocol. The new lifetime guard-trust gate is not closed.
 
 This backlog is deliberately measurable. Security gates are prerequisites, not dates. Version numbers are proposals. Implementing code does not establish a safety property; a failing counterexample must remain in regression tests. Every threat-model change requires a new written decision, adversarial test and review.
 
@@ -6,7 +12,7 @@ This backlog is deliberately measurable. Security gates are prerequisites, not d
 
 | Issue | Work | Acceptance criterion |
 |---|---|---|
-| C3T-001 Durable non-exportable seal backend | Design HSM-backed signer and anti-rollback record lifecycle; preserve opaque active keys across restarts without permitting restoration of retired keys. | Power-cycle, crash between stage/destroy/release, disk rollback, clone/export tests on actual devices; two independent review reports. No remote attestation claim beyond verified hardware model. |
+| C3T-001 Durable non-exportable seal backend | **PARTIAL v0.9:** normal restart and conditional independent DB rollback solved in software reference; integrate real HSM / protected state continuity, see `HARDWARE_GATE.md`. | Power-cycle, crash between stage/destroy/release, disk rollback, clone/export tests on actual devices; two independent review reports. No remote attestation claim beyond verified hardware model. |
 | C3T-002 Full consensus specification | Model all messages, persistent locks, view changes, pending seals, late QC, leader failure, conflicting requests, dynamic roster. | Machine-checked safety for bounded instances across arbitrary interleavings and proof or precise assumptions for liveness; negative models for third faulty seat and reduced quorum. Use TLA+/Apalache, Ivy, or equivalent; no unsupported verification claim. |
 | C3T-003 Data availability and crash recovery | Store original proposal, QC, outbox, dependency proof across independent nodes; durable atomic retrieval. | Kill coordinator and witnesses before/after each phase, retry same transaction, recover through independent data source, no duplicate finalization. Missing proof => fail closed. |
 | C3T-004 Safe enrollment lifecycle | Authorize child key allocation only for valid parent/proposal; prevent unauthenticated quota use, limit concurrent branches, safely garbage-collect children of losing proposals after certified parent decision. | Malicious clients cannot exhaust all keys via arbitrary enroll; no losing-branch key may become authoritative; no deletion of active valid keys; replay/fuzz tests. |
@@ -36,7 +42,7 @@ This backlog is deliberately measurable. Security gates are prerequisites, not d
 
 ## Release gates
 
-**Current v0.8**: controlled single-host research, local coordinator, no value, fragile volatile keys. Tested in actual processes and bounded models.
+**Current v0.9**: controlled single-host research, local coordinator, no value; opt-in persistent software seal backend and conditional independent DB rollback protection. Actual hardware, independent operators and other P0 gates remain open. No automatic migration of published identities.
 
 **Multi-host research**: P0 complete for the declared model; independent hardware/operator domains; no automatic mainnet migration; network threat model accepted; restart handling; test coins clearly worthless.
 
