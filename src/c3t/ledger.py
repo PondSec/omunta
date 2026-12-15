@@ -419,8 +419,10 @@ class Ledger:
     def submit_tx(self, tx: dict) -> str:
         with self.mu:
             tid = C.check_tx(tx, self.chain)
+            require(tid not in self.completed, "transaction is already final (replay)")
+            require(tid not in self.failed, "transaction failed and its inputs were refunded (replay)")
             if tid in self.txs or tid in self.mem_tx:
-                return tid
+                return tid          # idempotent while in flight
             for c in tx["inputs"]:
                 require(c["id"] in self.coins and self.coins[c["id"]] == c, "unknown input coin")
                 require(c["id"] not in self.spent, "input already spent (double spend)")
