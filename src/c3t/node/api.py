@@ -116,8 +116,7 @@ def build(node, p2p_peers=lambda: [], submit=None) -> Router:
     @r.get("/v1/address/{owner}")
     async def address(req):
         owner = req.params["owner"]
-        if not pq.valid_public(owner):
-            raise HTTPError(400, "address must be an ML-DSA-65 public key")
+        owner = parse_address(owner)
         mine = [c for c in led.coins.values() if c["owner"] == owner]
         rows = [{"coin": c, "status": led.coin_status(c["id"]),
                  "spent_by": (led.spent.get(c["id"]) or {}).get("txid")} for c in mine]
@@ -202,6 +201,14 @@ def build(node, p2p_peers=lambda: [], submit=None) -> Router:
     return r
 
 
+def parse_address(text: str) -> str:
+    from ..wallet.address import parse
+    try:
+        return parse(text)
+    except Reject as e:
+        raise HTTPError(400, str(e))
+
+
 def summarize_step(rec: dict) -> dict:
     b = rec["body"]
     rnd = b["round"]
@@ -218,7 +225,7 @@ def op_view(led, op, o, brief=True) -> dict:
     v = {"op": op, "seat": o["seat"], "region": o["region"], "label": o["label"], "status": o["status"],
          "tags": o["tags"], "available": o["available"], "locked": o["locked"], "minted": o["minted"],
          "fees": o["fees"], "recycled": o["recycled"], "penalty": o["penalty"], "claimed": o["claimed"],
-         "service": o["service"], "admitted_round": o["admitted_round"], "conviction": o["conviction"],
+         "service": o["service"], "claim_nonce": o["claim_nonce"], "admitted_round": o["admitted_round"], "conviction": o["conviction"],
          "current_key_id": pq.key_id(o["keys"][-1][0]), "last_service_round": o["last_service_round"]}
     if o["status"] == "candidate":
         p = led.params
