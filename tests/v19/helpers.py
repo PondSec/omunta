@@ -60,3 +60,15 @@ class Driver:
     def run_rounds(self, k, seats=None):
         for _ in range(k):
             self.apply(self.body(seats=seats))
+
+
+def ready_sigs(d, body, extra_seeds=()):
+    """READY signatures of the successor configuration for ``body``."""
+    from c3t.core.certs import ready_message
+    from c3t.core.registry import step_value
+    cfg = d.reg.successor(body)
+    m = ready_message(d.chain, body["step"], body["parent"], step_value(body), cfg)
+    out = []
+    for seat in sorted(cfg.eligible):
+        out.append([seat, pq.sign(d.seed_of_seat_key(cfg, seat), m)])
+    return out
