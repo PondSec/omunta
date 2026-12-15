@@ -69,6 +69,8 @@ class Ledger:
         self.genesis_accepts: dict[str, str] = {}
         self.probation: dict[int, dict] = {}   # step -> {op: sig}
         self.ready_sigs: dict[str, dict] = {}  # body value -> {seat: sig}
+        self.evidence_seen_at: dict[str, float] = {}
+        self.outbox: list = []                 # messages for the node to gossip
         self.db = None
         if path:
             self._open(path)
@@ -169,11 +171,32 @@ class Ledger:
                 self.reg.preview(body, ready, value=value)
                 if body["round"] is not None and fresh:
                     self._check_time(body["round"], now)
+                if fresh:
+                    self._check_no_censorship(body, now)
                 return value
             require(ready is None and obj in self.coins and obj not in self.spent, "coin instance")
             tid = C.check_tx(body, self.chain)
             require(self.coins[obj] in body["inputs"], "transaction does not spend this coin")
             return tid
+
+    def _check_no_censorship(self, body: dict, now: float) -> None:
+        """Honest voters refuse fresh proposals that omit a valid fraud proof
+        they have known for longer than one round (proof censorship, v0.18)."""
+        included = set()
+        for p in body["evidence"]:
+            try:
+                included.add(self.reg.check_evidence(self.reg.s, p)[0])
+            except Reject:
+                pass
+        grace = self.params.round_seconds + self.params.max_clock_skew
+        for eid, p in self.mem_evidence.items():
+            if now - self.evidence_seen_at.get(eid, now) < grace:
+                continue
+            try:
+                op, _ = self.reg.check_evidence(self.reg.s, p)
+            except Reject:
+                continue
+            require(op in included or len(body["evidence"]) >= 8, "proposal censors a known fraud proof")
 
     def _check_time(self, rnd: dict, now: float) -> None:
         """Voter-local conservative time checks (D7). Not part of history validity."""
@@ -423,6 +446,8 @@ class Ledger:
             if info["id"] in self.mem_evidence or info["id"] in self.reg.s["convictions"]:
                 return info["id"]
             self.mem_evidence[info["id"]] = proof
+            self.evidence_seen_at[info["id"]] = self.clock()
+            self.outbox.append({"t": "evidence", "proof": proof})
             if persist and self.db is not None:
                 self.db.execute("INSERT OR IGNORE INTO evidence VALUES(?,?)", (info["id"], encode(proof)))
             self.events.append({"type": "evidence", "id": info["id"], "op": op, "kind": info["kind"]})

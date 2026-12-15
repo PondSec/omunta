@@ -73,6 +73,8 @@ class NodeLogic:
         try:
             out += self._duties(now)
             out += self.engine.tick(now)
+            while self.ledger.outbox:
+                out.append(("all", self.ledger.outbox.pop(0)))
             if now - self.last_sync_request > self.sync_interval:
                 out += self._request_sync(now)
         except SafetyHalt:
