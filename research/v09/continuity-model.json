@@ -1,0 +1,32 @@
+{
+  "independent_anchor": {
+    "states": 176,
+    "edges_examined": 558,
+    "conflict": false
+  },
+  "joint_rollback_counterexample": {
+    "states": 351,
+    "edges_examined": 1233,
+    "conflict": true,
+    "trace": [
+      "stage",
+      "db_commit",
+      "anchor_finalize_or_reconcile",
+      "retire_wrap",
+      "release",
+      "db_commit",
+      "anchor_finalize_or_reconcile",
+      "ack",
+      "restore_all_security_domains",
+      "stage",
+      "db_commit",
+      "anchor_finalize_or_reconcile",
+      "retire_wrap",
+      "release",
+      "db_commit",
+      "anchor_finalize_or_reconcile",
+      "ack"
+    ]
+  },
+  "note": "Exhaustive finite single-object abstraction, not machine-verified full protocol. No pre-retirement secret exfiltration or compromised anchor in positive model."
+}

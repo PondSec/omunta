@@ -1,0 +1,20 @@
+{
+  "witness_processes": 7,
+  "relay_processes": 3,
+  "durable_backend": true,
+  "abrupt_witness_restarts_after_mint": 7,
+  "checks": {
+    "bad_rpc_token_denied": true,
+    "duplicate_json_denied": true,
+    "genesis_idempotent": true,
+    "zero_premine": true,
+    "initial_mint": true,
+    "early_second_round_denied": true,
+    "manual_split_payment": true,
+    "pending_journal_cleared": true,
+    "fresh_status": true,
+    "relay_publish": true
+  },
+  "elapsed_seconds": 13.066,
+  "note": "Local controller, single host, no public P2P or real funds."
+}

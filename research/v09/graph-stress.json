@@ -1,0 +1,58 @@
+{
+  "graphs": 400,
+  "identities_per_graph": 100,
+  "adversarial_identities": 90,
+  "bad_roots": 2,
+  "signed_current_admission_checks": 400,
+  "results": [
+    {
+      "attack_edges": 0,
+      "graphs": 50,
+      "signed_bad_candidate_admissions": 0,
+      "max_disjoint_paths": 2
+    },
+    {
+      "attack_edges": 1,
+      "graphs": 50,
+      "signed_bad_candidate_admissions": 0,
+      "max_disjoint_paths": 3
+    },
+    {
+      "attack_edges": 2,
+      "graphs": 50,
+      "signed_bad_candidate_admissions": 0,
+      "max_disjoint_paths": 4
+    },
+    {
+      "attack_edges": 3,
+      "graphs": 50,
+      "signed_bad_candidate_admissions": 29,
+      "max_disjoint_paths": 5
+    },
+    {
+      "attack_edges": 5,
+      "graphs": 50,
+      "signed_bad_candidate_admissions": 40,
+      "max_disjoint_paths": 7
+    },
+    {
+      "attack_edges": 10,
+      "graphs": 50,
+      "signed_bad_candidate_admissions": 43,
+      "max_disjoint_paths": 7
+    },
+    {
+      "attack_edges": 20,
+      "graphs": 50,
+      "signed_bad_candidate_admissions": 43,
+      "max_disjoint_paths": 7
+    },
+    {
+      "attack_edges": 50,
+      "graphs": 50,
+      "signed_bad_candidate_admissions": 46,
+      "max_disjoint_paths": 7
+    }
+  ],
+  "note": "Synthetic directed trust grants, not observed network independence. Max-flow upper bound ignores length; admission uses signed paths <=12 nodes. A path proof does not establish independent operators or replace old quorum."
+}

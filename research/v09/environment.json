@@ -1,0 +1,11 @@
+{
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "sqlite": "3.46.1",
+  "cryptography": "46.0.4",
+  "networkx": "3.6.1",
+  "libsodium": "libsodium.so.23",
+  "physical_hsm_tested": false,
+  "physical_power_cut_tested": false,
+  "physical_independent_hosts_tested": false
+}
