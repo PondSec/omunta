@@ -30,16 +30,24 @@ def atoms(s):
     require(type(s) is str and re.fullmatch(r'[0-9]{1,10}(\.[0-9]{1,8})?',s),'amount: decimal with up to 8 places')
     whole,_,part=s.partition('.'); n=int(whole)*ATOMS+int(part.ljust(8,'0') or '0'); require(integer(n,1),'invalid amount'); return n
 
-def init(root,port):
-    require(integer(port,1024,65526),'base port out of range'); root.mkdir(mode=0o700,parents=True,exist_ok=False)
+def init(root,port,anchor_root=None):
+    require(integer(port,1024,65526),'base port out of range')
+    if anchor_root is not None:
+        from .continuity import provision, private_dir
+        anchor_root=Path(anchor_root).resolve(); r=root.resolve()
+        require(anchor_root!=r and r not in anchor_root.parents and anchor_root not in r.parents,'anchor root and lab root must be disjoint')
+        anchor_root.mkdir(mode=0o700,parents=True,exist_ok=False); private_dir(anchor_root)
+    root.mkdir(mode=0o700,parents=True,exist_ok=False)
     for i in range(10):
         p=root/f'node{i}'; p.mkdir(mode=0o700)
-        if i<7: atomic(p/'identity.pub',(init_identity(p)+'\n').encode(),private=False)
+        if i<7:
+            ident=init_identity(p) if anchor_root is None else provision(p,anchor_root/f'node{i}')['identity']
+            atomic(p/'identity.pub',(ident+'\n').encode(),private=False)
         atomic(p/'rpc.token',(secrets.token_hex(32)+'\n').encode())
     for i in range(7):
         k=Ed25519PrivateKey.generate(); atomic(root/f'wallet{i}.key',k.private_bytes(Encoding.Raw,PrivateFormat.Raw,NoEncryption()))
-    save(root/'lab.json',{'base_port':port,'network':'research-only'})
-    return {'directory':str(root),'witnesses':7,'relays':3,'ports':list(range(port,port+10)),'warning':'Test wallet keys are plaintext lab secrets; do not reuse.'}
+    save(root/'lab.json',{'base_port':port,'network':'research-only','seal_backend':'volatile' if anchor_root is None else 'software-reference'})
+    return {'directory':str(root),'witnesses':7,'relays':3,'ports':list(range(port,port+10)),'seal_backend':'volatile' if anchor_root is None else 'software-reference','warning':'Test wallet keys are plaintext lab secrets; do not reuse.'}
 
 def wallet(root,i): return Ed25519PrivateKey.from_private_bytes((root/f'wallet{i}.key').read_bytes())
 def get_peers(root):
@@ -75,7 +83,7 @@ def submit(root,x,body,peers,max_epoch):
     return finish(root,x,finalize(x['genesis'],x['records'],body,peers,max_epoch=max_epoch))
 
 def operate(root,a):
-    if a.cmd=='init': return init(root,a.base_port)
+    if a.cmd=='init': return init(root,a.base_port,getattr(a,'anchor_root',None))
     if a.cmd=='node':
         require(integer(a.index,0,9),'node index'); cfg=read(root/'lab.json'); serve(root/f'node{a.index}',cfg['base_port']+a.index,a.index>=7); return None
     if a.cmd=='wallets': return [{'index':i,'public':pub(wallet(root,i))} for i in range(7)]
@@ -119,7 +127,7 @@ def operate(root,a):
 
 def main(argv=None):
     p=argparse.ArgumentParser(prog='c3t-lab',description=__doc__); p.add_argument('--dir',required=True,type=Path); sub=p.add_subparsers(dest='cmd',required=True)
-    q=sub.add_parser('init'); q.add_argument('--base-port',type=int,default=17300)
+    q=sub.add_parser('init'); q.add_argument('--base-port',type=int,default=17300); q.add_argument('--anchor-root',type=Path,help='Enable durable software reference backend; separate trusted storage required')
     q=sub.add_parser('node'); q.add_argument('index',type=int)
     for name in ['genesis','mint','recover','wallets','summary','publish']: sub.add_parser(name)
     q=sub.add_parser('status'); q.add_argument('object')

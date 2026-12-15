@@ -1,5 +1,6 @@
 """Native guarded-memory Ed25519 seal keys. Research hardening, NOT attested erasure.
-No serialization, seed, or private-key bytes returned to Python. Linux/macOS POSIX.
+No plaintext seal-key serialization or private-key bytes returned to Python.
+Explicit AEAD capsules are supported by the optional durable reference backend. Linux/macOS POSIX.
 The OS/hypervisor, libsodium stack/register copies and pre-erasure compromise remain in TCB.
 """
 import ctypes as C, ctypes.util, resource, sys, os, threading
@@ -18,6 +19,7 @@ class Sodium:
         if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
         self.lib=C.CDLL(path)
         specs={'sodium_init':([],C.c_int),'sodium_malloc':([C.c_size_t],C.c_void_p),'sodium_mlock':([C.c_void_p,C.c_size_t],C.c_int),'sodium_memzero':([C.c_void_p,C.c_size_t],None),'sodium_is_zero':([C.c_void_p,C.c_size_t],C.c_int),'sodium_free':([C.c_void_p],None),'sodium_mprotect_noaccess':([C.c_void_p],C.c_int),'sodium_mprotect_readwrite':([C.c_void_p],C.c_int),'sodium_mprotect_readonly':([C.c_void_p],C.c_int),'crypto_sign_keypair':([C.c_void_p,C.c_void_p],C.c_int),'crypto_sign_detached':([C.c_void_p,C.POINTER(C.c_ulonglong),C.c_void_p,C.c_ulonglong,C.c_void_p],C.c_int),'sodium_stackzero':([C.c_size_t],None)}
+        specs.update({'randombytes_buf':([C.c_void_p,C.c_size_t],None), 'crypto_aead_xchacha20poly1305_ietf_encrypt':([C.c_void_p,C.POINTER(C.c_ulonglong),C.c_void_p,C.c_ulonglong,C.c_void_p,C.c_ulonglong,C.c_void_p,C.c_void_p,C.c_void_p],C.c_int), 'crypto_aead_xchacha20poly1305_ietf_decrypt':([C.c_void_p,C.POINTER(C.c_ulonglong),C.c_void_p,C.c_void_p,C.c_ulonglong,C.c_void_p,C.c_ulonglong,C.c_void_p,C.c_void_p],C.c_int), 'crypto_sign_ed25519_sk_to_pk':([C.c_void_p,C.c_void_p],C.c_int)})
         for name,(args,restype) in specs.items():
             f=getattr(self.lib,name); f.argtypes=args; f.restype=restype
         require(self.lib.sodium_init()>=0,'sodium_init failed')
@@ -45,6 +47,37 @@ class SealKey:
             l.sodium_free(p); raise RuntimeError('guard failed')
         self._ptr=p; self.public=pk.raw.hex()
         l.sodium_stackzero(4096)
+    def wrap(self, wrapping_ptr, aad):
+        """Encrypt directly from native guarded memory; only ciphertext exits."""
+        with self._mu:
+            require(self.alive and self._final is None,'cannot wrap retired key')
+            l=sodium(); nonce=C.create_string_buffer(24); l.randombytes_buf(nonce,24)
+            out=C.create_string_buffer(80); n=C.c_ulonglong()
+            require(l.sodium_mprotect_readonly(self._ptr)==0,'guard failed')
+            try:
+                require(l.crypto_aead_xchacha20poly1305_ietf_encrypt(out,C.byref(n),self._ptr,64,aad,len(aad),None,nonce,wrapping_ptr)==0 and n.value==80,'key wrap failed')
+            finally:
+                if l.sodium_mprotect_noaccess(self._ptr)!=0:
+                    self.destroy(); raise RuntimeError('guard restoration failed')
+                l.sodium_stackzero(4096)
+            return (nonce.raw+out.raw).hex()
+    @classmethod
+    def unwrap(cls,scope,obj,public,capsule,wrapping_ptr,aad):
+        require(hexstr(scope,32) and hexstr(obj,32) and hexstr(public,32) and hexstr(capsule,104),'invalid key capsule')
+        k=cls.__new__(cls); k._scope=scope; k._obj=obj; k._final=None; k._mu=threading.RLock(); k._wiped=False; k._ptr=None; k._pid=os.getpid(); k.public=public
+        l=sodium(); p=l.sodium_malloc(64)
+        if not p: raise MemoryError('secure allocation')
+        try:
+            require(l.sodium_mlock(p,64)==0,'mlock failed; no fallback')
+            b=bytes.fromhex(capsule); n=C.c_ulonglong()
+            require(l.crypto_aead_xchacha20poly1305_ietf_decrypt(p,C.byref(n),None,b[24:],80,aad,len(aad),b[:24],wrapping_ptr)==0 and n.value==64,'key capsule authentication failed')
+            pk=C.create_string_buffer(32)
+            require(l.crypto_sign_ed25519_sk_to_pk(pk,p)==0 and pk.raw.hex()==public,'key capsule public key mismatch')
+            require(l.sodium_mprotect_noaccess(p)==0,'guard failed')
+            k._ptr=p; return k
+        except BaseException:
+            l.sodium_free(p); raise
+        finally: l.sodium_stackzero(4096)
     def __reduce__(self): raise TypeError('seal keys cannot be serialized')
     def __copy__(self): raise TypeError('seal keys cannot be copied')
     def __deepcopy__(self,memo): raise TypeError('seal keys cannot be copied')
