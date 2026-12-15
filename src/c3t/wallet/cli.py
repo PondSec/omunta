@@ -79,7 +79,7 @@ def cmd_address(a):
 def cmd_balance(a):
     ov = _open(a).overview()
     b = ov["balance"]
-    print(f"sync state:          {ov['sync']['state']}")
+    print(f"sync state:          {ov['sync']['sync']}")
     print(f"spendable (verified): {P.fmt(b['spendable'])} C3T in {b['coins']} coins")
     print(f"incoming unverified:  {P.fmt(b['unverified_incoming'])} C3T")
     print(f"pending outgoing:     {P.fmt(b['pending_outgoing'])} C3T")

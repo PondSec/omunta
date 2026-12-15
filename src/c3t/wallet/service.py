@@ -118,6 +118,7 @@ class WalletService:
 
     def history(self) -> list:
         w = self.need()
+        self.verifier.sync()
         rows = []
         mine = w.seeds_by_owner()
         for tid, item in w.data["sent"].items():
@@ -144,6 +145,7 @@ class WalletService:
         return rows
 
     def tx_detail(self, tid: str) -> dict:
+        self.verifier.sync()
         info = self.verifier.client.get(f"/v1/tx/{tid}")
         try:
             t = self.verifier._verified_tx(tid)
