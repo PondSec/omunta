@@ -1,8 +1,40 @@
 PYTHON ?= python3
 export PYTHONPATH := $(CURDIR)/src
-.PHONY: check research smoke doctor dsce pq admission rioc resource arq resilience poea poea-v18
+.PHONY: check research smoke doctor dsce pq admission rioc resource arq resilience poea poea-v18 \
+        v19 v19-test v19-e2e v19-tla v19-interop v19-image v19-devnet v19-compose v19-release
+
+# ---------------------------------------------------------------- v0.19
+v19: v19-test v19-e2e
+
+v19-test:
+	$(PYTHON) -m pytest -q tests/v19
+
+v19-e2e:
+	$(PYTHON) tools/v19/e2e_acceptance.py --report e2e-acceptance.md
+
+v19-tla:
+	research/v19/tla/run_tlc.sh
+
+v19-interop: v19-image
+	docker run --rm -i -v $(CURDIR)/tools/v19:/t:ro --entrypoint python c3t-cash:0.19 /t/pq_interop.py emit | $(PYTHON) tools/v19/pq_interop.py check
+	$(PYTHON) tools/v19/pq_interop.py emit | docker run --rm -i -v $(CURDIR)/tools/v19:/t:ro --entrypoint python c3t-cash:0.19 /t/pq_interop.py check
+
+v19-image:
+	docker build -f docker/Dockerfile -t c3t-cash:0.19 .
+
+v19-devnet: v19-image
+	docker compose up -d --no-build
+
+v19-compose:
+	$(PYTHON) tools/v19/gen_compose.py --sizes 4 > docker-compose.yml
+	$(PYTHON) tools/v19/gen_compose.py --sizes 4,4,4,4 --full-nodes 2 --context .. > docker/compose.16-guardians.yml
+
+v19-release:
+	$(PYTHON) tools/v19/release.py --out release-artifacts
+
+# ------------------------------------------------- historical research (v0.9–v0.18)
 check:
-	$(PYTHON) -m pytest -q
+	$(PYTHON) -m pytest -q tests --ignore=tests/v19
 research:
 	$(PYTHON) tools/model_check.py
 	$(PYTHON) tools/graph_stress.py
