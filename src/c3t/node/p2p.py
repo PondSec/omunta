@@ -23,6 +23,8 @@ log = logging.getLogger("c3t.p2p")
 SEEN_MAX = 100_000
 BAN_SECONDS = 600
 RECORD_MAX_AGE = 24 * 3600
+BOOK_MAX = 2000
+BOOK_PER_GROUP = 16       # one network group (/16 IPv4, /32 IPv6) cannot fill the address book
 
 
 class LRU:
@@ -221,9 +223,39 @@ class P2P:
             require(pq.verify(r["key"], M.peer_record(self.chain, r), msg["sig"]), "record signature")
         except (Reject, KeyError, TypeError):
             return
-        k = (r["host"], r["port"])
-        if k not in self.book and len(self.book) < 2000:
-            self.book[k] = {"key": r["key"], "ts": r["ts"], "fails": 0, "next": 0.0, "source": "gossip"}
+        self._book_add((r["host"], r["port"]), r["key"], r["ts"])
+
+    def _book_add(self, k, key, ts) -> bool:
+        if k in self.book or len(self.book) >= BOOK_MAX:
+            return False
+        g = netaddr.group(k[0])
+        if sum(1 for hp in self.book if netaddr.group(hp[0]) == g) >= BOOK_PER_GROUP:
+            return False
+        self.book[k] = {"key": key, "ts": ts, "fails": 0, "next": 0.0, "source": "gossip"}
+        return True
+
+    def pick_candidates(self, now: float) -> list:
+        """Outbound candidates from the address book: at most one per network
+        group, and none from a group we already have an outbound link to."""
+        connected = {c.addr for c in self.conns.values() if c.outbound}
+        keys = set(self.conns)
+        outbound = sum(1 for c in self.conns.values() if c.outbound)
+        if outbound >= self.outbound_target:
+            return []
+        used = {netaddr.group(h) for h, _ in connected}
+        cands = [hp for hp, e in self.book.items() if hp not in connected and hp not in self.static
+                 and e.get("next", 0) <= now and e.get("key") not in keys]
+        random.shuffle(cands)
+        out = []
+        for hp in cands:
+            g = netaddr.group(hp[0])
+            if g in used:
+                continue
+            used.add(g)
+            out.append(hp)
+            if len(out) >= self.outbound_target - outbound:
+                break
+        return out
 
     def add_static(self, host: str, port: int, key: str | None = None):
         self.static.add((host, port))
@@ -247,14 +279,7 @@ class P2P:
             # static peers (config bootstrap, guardian endpoints) are always retried
             todo = [hp for hp in self.static if hp not in connected and self.book[hp].get("next", 0) <= now
                     and self.book[hp].get("key") not in keys]
-            outbound = sum(1 for c in self.conns.values() if c.outbound)
-            if outbound < self.outbound_target:
-                groups = {netaddr.group(h) for h, _ in connected}
-                cands = [hp for hp, e in self.book.items() if hp not in connected and hp not in self.static
-                         and e.get("next", 0) <= now and e.get("key") not in keys
-                         and netaddr.group(hp[0]) not in groups]
-                random.shuffle(cands)
-                todo += cands[: self.outbound_target - outbound]
+            todo += self.pick_candidates(now)
             for h, p in todo:
                 self._spawn(self._dial(h, p))
             await asyncio.sleep(2 + random.random())
