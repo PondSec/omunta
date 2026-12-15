@@ -1,0 +1,473 @@
+"""Integrated consensus engine (HotStuff-style, dual-floor, multi-instance).
+
+One engine drives many independent *instances* ``(object, step)``: the
+serialized registry steps and the one-shot coin objects. Per instance and
+view:
+
+    NEW-VIEW (view > 0) -> PROPOSE -> PREPARE votes -> prepare QC
+    -> PRECOMMIT votes -> precommit QC (lock) -> COMMIT votes -> commit QC
+
+* Every certificate uses the dual-floor predicate of the signers' config.
+* Leaders rotate deterministically per (object, step, view); any honest node
+  can become leader after a timeout, so no coordinator is trusted or needed.
+* Timeouts only increase the view. They never change any threshold.
+* COMMIT votes are broadcast to all guardians, so any node can assemble the
+  commit certificate even if the leader disappears ("hidden certificates").
+* The signer refuses any second vote in (instance, view, phase) and any second
+  COMMIT value in an instance, across views (commit-once); see signer.py.
+* Conflicting votes observed from the same key are turned into fraud proofs.
+
+The engine is a deterministic state machine: inputs are messages and clock
+ticks, outputs are messages. It performs no I/O; ``node`` wires it to P2P and
+``sim`` to a simulated network.
+"""
+from __future__ import annotations
+
+import time
+from dataclasses import dataclass, field
+
+from ..core import evidence as ev, messages as M, pq
+from ..core.certs import ConfigView, check_qc, check_sigs, qc_message
+from ..core.codec import H, Reject, fields, hexstr, integer, require
+from .signer import Signer, SignOnceViolation
+
+MAX_BUFFER_PER_INSTANCE = 64
+MAX_BUFFER = 8192
+MAX_VIEW_JUMP = 1024
+
+
+def leader(cfg: ConfigView, obj: str, step: int, view: int) -> str:
+    elig = [s for s in cfg.geometry.seats if s in cfg.eligible]
+    require(elig, "no eligible seats")
+    return elig[int(H([M.PROTOCOL, "leader", obj, step, view]), 16) % len(elig)]
+
+
+def high_ref(qc):
+    return None if qc is None else {"view": qc["view"], "value": qc["value"]}
+
+
+@dataclass
+class Ctx:
+    """What the host (ledger) knows about an active instance."""
+    obj: str
+    step: int
+    parent: str
+    cfg: ConfigView
+    kind: str  # "registry" | "coin"
+
+
+@dataclass
+class Inst:
+    ctx: Ctx
+    view: int = 0
+    deadline: float = 0.0
+    locked: dict | None = None
+    high: dict | None = None
+    high_body: object = None
+    proposals: dict = field(default_factory=dict)       # view -> (body, ready, value)
+    votes: dict = field(default_factory=dict)           # (view, phase, value) -> {seat: sig}
+    newviews: dict = field(default_factory=dict)        # view -> {seat: (ref, sig, high, body)}
+    qcs_sent: set = field(default_factory=set)
+    proposed: set = field(default_factory=set)
+    decided: bool = False
+    started: bool = False
+
+
+class Engine:
+    def __init__(self, host, signer: Signer | None, *, base_timeout: float = 4.0, clock=time.time):
+        self.host = host
+        self.signer = signer
+        self.chain = host.chain
+        self.base_timeout = base_timeout
+        self.clock = clock
+        self.inst: dict = {}
+        self.buffer: dict = {}
+        self.buffered = 0
+        self.seen_votes: dict = {}    # (obj, step, key, view, phase) -> vote record
+        self.seen_commits: dict = {}  # (obj, step, key) -> vote record
+        self.commit_votes: dict = {}  # (obj, step) -> {seat: [view, sig, value]}
+        self.reported: set = set()
+        self.stats = {"decided": 0, "views": 0, "rejected": 0, "evidence": 0}
+
+    # ----------------------------------------------------------- utilities
+    def me(self, cfg: ConfigView):
+        if self.signer is None:
+            return None
+        seat = cfg.seat_of_key.get(self.signer.public)
+        return seat if seat in cfg.eligible else None
+
+    def timeout(self, view: int) -> float:
+        return self.base_timeout * (2 ** min(view, 6))
+
+    def _vote_fields(self, ctx: Ctx, view: int, phase: str, value: str) -> dict:
+        return {"chain": self.chain, "obj": ctx.obj, "step": ctx.step, "parent": ctx.parent,
+                "version": ctx.cfg.version, "config": ctx.cfg.digest, "view": view, "phase": phase,
+                "value": value}
+
+    def _get(self, obj: str, step: int):
+        i = self.inst.get((obj, step))
+        if i is not None and not i.decided:
+            ctx = self.host.context(obj, step)
+            if ctx is None:
+                i.decided = True
+                return None
+            if ctx.cfg.version != i.ctx.cfg.version or ctx.parent != i.ctx.parent:
+                i.ctx = ctx
+            return i
+        if i is not None:
+            return None
+        ctx = self.host.context(obj, step)
+        if ctx is None:
+            return None
+        i = Inst(ctx)
+        if self.signer is not None:
+            st = self.signer.load_state(obj, step)
+            i.locked, i.high, i.high_body, i.view = st["locked"], st["high"], st["high_body"], st["view"]
+        self.inst[(obj, step)] = i
+        return i
+
+    def _buffer(self, key, msg):
+        q = self.buffer.setdefault(key, [])
+        if len(q) < MAX_BUFFER_PER_INSTANCE and self.buffered < MAX_BUFFER:
+            q.append(msg)
+            self.buffered += 1
+
+    # --------------------------------------------------------------- start
+    def start(self, obj: str, step: int, now: float | None = None) -> list:
+        """Host signals that work exists for this instance."""
+        now = self.clock() if now is None else now
+        i = self._get(obj, step)
+        if i is None or i.started:
+            return []
+        i.started = True
+        i.deadline = now + self.timeout(i.view)
+        out = []
+        if i.view == 0:
+            out += self._try_propose(i, 0, now)
+        else:
+            out += self._send_newview(i, now)
+        out += self._drain(obj, step, now)
+        return out
+
+    def _drain(self, obj, step, now):
+        out = []
+        msgs = self.buffer.pop((obj, step), [])
+        self.buffered -= len(msgs)
+        for m in msgs:
+            out += self.handle(m, now)
+        return out
+
+    # ---------------------------------------------------------------- tick
+    def tick(self, now: float | None = None) -> list:
+        now = self.clock() if now is None else now
+        out = []
+        for obj, step in list(self.host.wanted(now)):
+            out += self.start(obj, step, now)
+        for key in list(self.buffer):
+            if self._get(*key) is not None:
+                out += self._drain(*key, now)
+        for key, i in list(self.inst.items()):
+            if i.decided:
+                continue
+            if i.started and now >= i.deadline:
+                i.view += 1
+                self.stats["views"] += 1
+                if self.signer is not None:
+                    self.signer.enter_view(i.ctx.obj, i.ctx.step, i.view)
+                i.deadline = now + self.timeout(i.view)
+                out += self._send_newview(i, now)
+            elif i.started and i.view == 0 and (0 not in i.proposed):
+                out += self._try_propose(i, 0, now)
+        return out
+
+    def _send_newview(self, i: Inst, now) -> list:
+        me = self.me(i.ctx.cfg)
+        if me is None:
+            return []
+        ctx = i.ctx
+        ref = high_ref(i.high)
+        sig = self.signer.sign_new_view(M.new_view(self.chain, ctx.obj, ctx.step, ctx.parent, ctx.cfg.version,
+                                                   ctx.cfg.digest, i.view, ref))
+        msg = {"t": "newview", "obj": ctx.obj, "step": ctx.step, "view": i.view, "seat": me, "ref": ref,
+               "high": i.high, "body": i.high_body if i.high else None, "sig": sig,
+               "version": ctx.cfg.version}
+        ld = leader(ctx.cfg, ctx.obj, ctx.step, i.view)
+        if ld == me:
+            return self._on_newview(msg, now)
+        return [(ld, msg)]
+
+    # ------------------------------------------------------------ dispatch
+    def handle(self, msg: dict, now: float | None = None) -> list:
+        now = self.clock() if now is None else now
+        try:
+            require(type(msg) is dict and msg.get("t") in ("proposal", "vote", "qc", "newview"), "message type")
+            if msg["t"] == "vote":
+                v = msg.get("vote")
+                require(type(v) is dict, "vote")
+                obj, step = v.get("obj"), v.get("step")
+            else:
+                obj, step = msg.get("obj"), msg.get("step")
+            require(hexstr(obj, 32) and integer(step), "instance")
+            i = self._get(obj, step)
+            if i is None:
+                if self.host.is_future(obj, step):
+                    self._buffer((obj, step), msg)
+                elif msg["t"] == "vote":
+                    self._observe_late_vote(msg["vote"])
+                return []
+            return getattr(self, "_on_" + msg["t"])(msg, now)
+        except (Reject, SignOnceViolation, KeyError, TypeError, ValueError):
+            self.stats["rejected"] += 1
+            return []
+
+    # ------------------------------------------------------------ proposals
+    def _try_propose(self, i: Inst, view: int, now, justify=None, body=None, ready=None) -> list:
+        me = self.me(i.ctx.cfg)
+        if me is None or leader(i.ctx.cfg, i.ctx.obj, i.ctx.step, view) != me or view in i.proposed:
+            return []
+        if body is None:
+            p = self.host.proposal(i.ctx.obj, i.ctx.step, now)
+            if p is None:
+                return []
+            body, ready = p
+        try:
+            value = self.host.validate(i.ctx.obj, i.ctx.step, body, ready, now)
+        except Reject:
+            return []
+        i.proposed.add(view)
+        msg = {"t": "proposal", "obj": i.ctx.obj, "step": i.ctx.step, "view": view, "body": body,
+               "ready": ready, "justify": justify, "version": i.ctx.cfg.version}
+        out = [("guardians", msg)]
+        out += self._on_proposal(msg, now, own=True)
+        return out
+
+    def _check_justify(self, i: Inst, view: int, j):
+        """Quorum of signed NEW-VIEW reports for ``view``; returns highest QC."""
+        require(fields(j, "reports high"), "justification fields")
+        cfg = i.ctx.cfg
+        reports = j["reports"]
+        require(type(reports) is list, "reports")
+        seats, highest = [], None
+        for item in reports:
+            require(type(item) is list and len(item) == 3, "report")
+            seat, ref, sig = item
+            require(seat in cfg.eligible, "reporter not eligible")
+            m = M.new_view(self.chain, i.ctx.obj, i.ctx.step, i.ctx.parent, cfg.version, cfg.digest, view, ref)
+            require(pq.verify(cfg.key_of[seat], m, sig), "new-view signature")
+            if ref is not None:
+                require(fields(ref, "view value") and integer(ref["view"], 0, view - 1) and hexstr(ref["value"], 32),
+                        "high reference")
+                if highest is None or ref["view"] > highest["view"]:
+                    highest = ref
+                elif ref["view"] == highest["view"]:
+                    require(ref["value"] == highest["value"], "conflicting high certificates")
+            seats.append(seat)
+        require(seats == sorted(set(seats)) and cfg.geometry.satisfied(seats), "new-view quorum")
+        if highest is None:
+            require(j["high"] is None, "unexpected high certificate")
+            return None
+        q = j["high"]
+        require(type(q) is dict and high_ref(q) == highest, "high certificate missing")
+        check_qc(q, self.host.config(q["version"]), chain=self.chain, obj=i.ctx.obj, step=i.ctx.step,
+                 parent=i.ctx.parent, phase="prepare", value=highest["value"])
+        return q
+
+    def _on_proposal(self, msg, now, own=False) -> list:
+        require(fields(msg, "t obj step view body ready justify version"), "proposal fields")
+        i = self._get(msg["obj"], msg["step"])
+        view = msg["view"]
+        require(i is not None and integer(view, 0) and view - i.view <= MAX_VIEW_JUMP, "proposal view")
+        if view < i.view or i.decided:
+            return []
+        cfg = i.ctx.cfg
+        require(msg["version"] == cfg.version, "proposal under another configuration version")
+        ld = leader(cfg, i.ctx.obj, i.ctx.step, view)
+        value = self.host.validate(i.ctx.obj, i.ctx.step, msg["body"], msg["ready"], now)
+        highest = None
+        if view > 0:
+            highest = self._check_justify(i, view, msg["justify"])
+            if highest is not None:
+                require(highest["value"] == value, "proposal ignores the highest certified value")
+        else:
+            require(msg["justify"] is None, "view 0 has no justification")
+        if view > i.view:
+            i.view = view
+            i.deadline = now + self.timeout(view)
+        i.proposals[view] = (msg["body"], msg["ready"], value)
+        i.started = True
+        if not i.deadline:
+            i.deadline = now + self.timeout(view)
+        # HotStuff safety rule
+        if i.locked is not None and i.locked["value"] != value:
+            if highest is None or highest["view"] <= i.locked["view"]:
+                return []
+        me = self.me(cfg)
+        if me is None:
+            return []
+        sig = self.signer.vote(self._vote_fields(i.ctx, view, "prepare", value))
+        vote = dict(self._vote_fields(i.ctx, view, "prepare", value), seat=me, sig=sig)
+        if ld == me:
+            return self._on_vote({"t": "vote", "vote": vote}, now)
+        return [(ld, {"t": "vote", "vote": vote})]
+
+    # ---------------------------------------------------------------- votes
+    def _check_vote(self, i: Inst, v: dict) -> None:
+        require(fields(v, "chain obj step parent version config view phase value seat sig"), "vote fields")
+        cfg = i.ctx.cfg
+        require(v["chain"] == self.chain and v["parent"] == i.ctx.parent, "vote instance")
+        require(v["version"] == cfg.version and v["config"] == cfg.digest, "vote configuration")
+        require(v["seat"] in cfg.eligible and v["phase"] in M.PHASES and integer(v["view"], 0), "vote signer")
+        key = cfg.key_of[v["seat"]]
+        require(pq.verify(key, ev.message(v), v["sig"]), "vote signature")
+        self._record(key, v)
+
+    def _record(self, key: str, v: dict) -> None:
+        """Remember votes; turn forbidden pairs into fraud proofs."""
+        rec = {k: v[k] for k in ev.VOTE_FIELDS.split()}
+        k1 = (v["obj"], v["step"], key, v["view"], v["phase"])
+        old = self.seen_votes.get(k1)
+        if old is None:
+            if len(self.seen_votes) < 200_000:
+                self.seen_votes[k1] = (rec, v["sig"])
+        elif old[0]["value"] != rec["value"]:
+            self._evidence(key, old, (rec, v["sig"]))
+        if v["phase"] == "commit":
+            k2 = (v["obj"], v["step"], key)
+            old = self.seen_commits.get(k2)
+            if old is None:
+                self.seen_commits[k2] = (rec, v["sig"])
+            elif old[0]["value"] != rec["value"]:
+                self._evidence(key, old, (rec, v["sig"]))
+            cv = self.commit_votes.setdefault((v["obj"], v["step"]), {})
+            cv.setdefault(v["seat"], [v["view"], v["sig"], v["value"]])
+
+    def _evidence(self, key, a, b) -> None:
+        proof = ev.make(key, a[0], a[1], b[0], b[1])
+        try:
+            info = ev.verify(proof, self.chain)
+        except Reject:
+            return
+        if info["id"] not in self.reported:
+            self.reported.add(info["id"])
+            self.stats["evidence"] += 1
+            self.host.evidence(proof)
+
+    def _observe_late_vote(self, v: dict) -> None:
+        """Votes for finished instances still feed fraud detection and service proofs."""
+        try:
+            cfg = self.host.config(v["version"])
+            require(v["seat"] in cfg.eligible and v["config"] == cfg.digest, "late vote signer")
+            key = cfg.key_of[v["seat"]]
+            require(pq.verify(key, ev.message(v), v["sig"]), "late vote signature")
+            self._record(key, v)
+        except (Reject, KeyError, TypeError):
+            pass
+
+    def _on_vote(self, msg, now) -> list:
+        v = msg["vote"]
+        i = self._get(v["obj"], v["step"])
+        self._check_vote(i, v)
+        k = (v["view"], v["phase"], v["value"])
+        bucket = i.votes.setdefault(k, {})
+        bucket[v["seat"]] = v["sig"]
+        if k in i.qcs_sent or not i.ctx.cfg.geometry.satisfied(bucket):
+            return []
+        if v["phase"] != "commit" and leader(i.ctx.cfg, i.ctx.obj, i.ctx.step, v["view"]) != self.me(i.ctx.cfg):
+            return []
+        prop = i.proposals.get(v["view"])
+        if prop is None or prop[2] != v["value"]:
+            return []
+        i.qcs_sent.add(k)
+        q = dict(self._vote_fields(i.ctx, v["view"], v["phase"], v["value"]))
+        q["sigs"] = [[s, bucket[s]] for s in sorted(bucket)]
+        m = {"t": "qc", "obj": i.ctx.obj, "step": i.ctx.step, "qc": q, "body": prop[0], "ready": prop[1]}
+        return [("guardians", m)] + self._on_qc(m, now)
+
+    # ----------------------------------------------------------- QCs
+    def _on_qc(self, msg, now) -> list:
+        require(fields(msg, "t obj step qc body ready"), "qc fields")
+        i = self._get(msg["obj"], msg["step"])
+        q = msg["qc"]
+        require(i is not None and type(q) is dict, "qc instance")
+        phase = q.get("phase")
+        cfg = i.ctx.cfg if q.get("version") == i.ctx.cfg.version else self.host.config(q.get("version"))
+        check_qc(q, cfg, chain=self.chain, obj=i.ctx.obj, step=i.ctx.step, parent=i.ctx.parent, phase=phase)
+        value = self.host.validate(i.ctx.obj, i.ctx.step, msg["body"], msg["ready"], now)
+        require(value == q["value"], "qc body mismatch")
+        view = q["view"]
+        if phase == "commit":
+            return self._decide(i, msg["body"], msg["ready"], q)
+        if q["version"] != i.ctx.cfg.version or view < i.view:
+            return []
+        if view > i.view:
+            i.view = view
+            i.deadline = now + self.timeout(view)
+        i.proposals.setdefault(view, (msg["body"], msg["ready"], value))
+        me = self.me(i.ctx.cfg)
+        ld = leader(i.ctx.cfg, i.ctx.obj, i.ctx.step, view)
+        if phase == "prepare":
+            if i.locked is not None and i.locked["value"] != value and view <= i.locked["view"]:
+                return []
+            if i.high is None or view > i.high["view"]:
+                i.high, i.high_body = q, {"body": msg["body"], "ready": msg["ready"]}
+            if me is None:
+                return []
+            sig = self.signer.vote(self._vote_fields(i.ctx, view, "precommit", value), high=i.high,
+                                   high_body=i.high_body)
+            vote = dict(self._vote_fields(i.ctx, view, "precommit", value), seat=me, sig=sig)
+            if ld == me:
+                return self._on_vote({"t": "vote", "vote": vote}, now)
+            return [(ld, {"t": "vote", "vote": vote})]
+        # precommit QC -> lock, commit vote broadcast to everyone
+        i.locked = {"view": view, "value": value}
+        if me is None:
+            return []
+        sig = self.signer.vote(self._vote_fields(i.ctx, view, "commit", value), lock=i.locked)
+        vote = dict(self._vote_fields(i.ctx, view, "commit", value), seat=me, sig=sig)
+        i.proposals.setdefault(view, (msg["body"], msg["ready"], value))
+        return [("guardians", {"t": "vote", "vote": vote})] + self._on_vote({"t": "vote", "vote": vote}, now)
+
+    def _decide(self, i: Inst, body, ready, q) -> list:
+        if i.decided:
+            return []
+        i.decided = True
+        self.stats["decided"] += 1
+        self.host.decided(i.ctx.obj, i.ctx.step, body, ready, q)
+        return [("guardians", {"t": "qc", "obj": i.ctx.obj, "step": i.ctx.step, "qc": q, "body": body,
+                               "ready": ready})]
+
+    # ------------------------------------------------------------ new view
+    def _on_newview(self, msg, now) -> list:
+        require(fields(msg, "t obj step view seat ref high body sig version"), "new-view fields")
+        i = self._get(msg["obj"], msg["step"])
+        cfg = i.ctx.cfg
+        view = msg["view"]
+        require(integer(view, 1) and msg["version"] == cfg.version and msg["seat"] in cfg.eligible, "new-view")
+        if leader(cfg, i.ctx.obj, i.ctx.step, view) != self.me(cfg) or view in i.proposed or view < i.view:
+            return []
+        m = M.new_view(self.chain, i.ctx.obj, i.ctx.step, i.ctx.parent, cfg.version, cfg.digest, view, msg["ref"])
+        require(pq.verify(cfg.key_of[msg["seat"]], m, msg["sig"]), "new-view signature")
+        ref = msg["ref"]
+        if ref is not None:
+            q = msg["high"]
+            require(type(q) is dict and high_ref(q) == ref, "new-view high certificate")
+            check_qc(q, self.host.config(q["version"]), chain=self.chain, obj=i.ctx.obj, step=i.ctx.step,
+                     parent=i.ctx.parent, phase="prepare", value=ref["value"])
+            require(self.host.validate(i.ctx.obj, i.ctx.step, msg["body"]["body"], msg["body"]["ready"], now)
+                    == ref["value"], "new-view body")
+        nv = i.newviews.setdefault(view, {})
+        nv[msg["seat"]] = msg
+        if not cfg.geometry.satisfied(nv):
+            return []
+        reports = [[s, nv[s]["ref"], nv[s]["sig"]] for s in sorted(nv)]
+        best = None
+        for s in nv.values():
+            if s["ref"] is not None and (best is None or s["ref"]["view"] > best["ref"]["view"]):
+                best = s
+        justify = {"reports": reports, "high": None if best is None else best["high"]}
+        if view > i.view:
+            i.view = view
+            i.deadline = now + self.timeout(view)
+        if best is None:
+            return self._try_propose(i, view, now, justify)
+        return self._try_propose(i, view, now, justify, best["body"]["body"], best["body"]["ready"])
