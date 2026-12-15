@@ -46,7 +46,19 @@ def test_disjoint_fragments_ack_quorum_replay_restart(tmp_path):
     assert full.handle(acks[3], 1002) == []
     assert guardians[0].handle(receipt, 1002)
     assert not guardians[0].handle(receipt, 1002)
+    full.ledger.close()
+    full = NodeLogic(g, service_seed=seeds[0], db_path=db)
+    chain.ledger = full.ledger
+    assert (1, full.worker.op) in full.ledger.full_receipts
     finalize(chain, 1015)
+    from c3t.audit.accounting import Accounts
+    audit = Accounts(g)
+    for record in chain.ledger.records:
+        audit.apply(record['body'])
+    audit.compare(chain.ledger.reg.s)
+    audit.balances[full.worker.op]['available'] += 1
+    with pytest.raises(Reject, match='account mismatch'):
+        audit.compare(chain.ledger.reg.s)
     op = full.worker.op
     assert full.ledger.reg.s['ops'][op]['assigned'] == 1
     assert full.ledger.reg.s['ops'][op]['service'] == 1
@@ -114,3 +126,42 @@ def test_budget(amount, guardians, tasks, weight, floor):
 def test_non_ascii_amount_is_protocol_rejection(bad):
     with pytest.raises(Reject):
         params.parse_amount(bad)
+
+
+def test_delayed_evidence_after_retirement_and_censorship(tmp_path):
+    from c3t.core import evidence as ev
+    from c3t.core.registry import REGISTRY, step_value
+    c = Chain(params=params.experiment())
+    cert = c.round()['qc']
+    op = c.ops[3]
+    vote = {k:cert[k] for k in ev.VOTE_FIELDS.split()}
+    conflicting = dict(vote, value='fe'*32, view=4)
+    proof = ev.make(op.guardian_key, vote, pq.sign(op.guardian_seed, ev.message(vote)),
+                    conflicting, pq.sign(op.guardian_seed, ev.message(conflicting)))
+    r = c.ledger.reg
+    consent = pq.sign(op.guardian_seed,messages.membership(r.chain,'retire',op.op_id,
+                                                            dict(step=r.step, version=0)))
+    def commit(change, proofs):
+        body = dict(chain=r.chain,step=r.step,parent=r.head,version=r.s['version'],round=None,
+                    claims=[],fees=[],evidence=proofs,change=change)
+        qc = c.qc(REGISTRY,r.step,r.head,step_value(body))
+        c.ledger.decided(REGISTRY,r.step,body,None,qc)
+    commit(dict(kind='retire',op=op.op_id,consent=consent),[])
+    db = str(tmp_path/'observer.db')
+    observer = NodeLogic(c.genesis,db_path=db)
+    exchange(observer,c.node,dict(t='get_registry', **{'from':0}))
+    observer.handle(dict(t='evidence',proof=proof))
+    assert len(observer.ledger.mem_evidence)==1 and not r.s['pool']
+    observer.ledger.close()
+    observer = NodeLogic(c.genesis,db_path=db)
+    for i in range(1500):
+        c.node.handle(dict(t='evidence',proof={'report':i}))
+    assert not c.ledger.mem_evidence and not c.ledger.outbox
+    exchange(c.node,observer,dict(t='get_evidence',after=''))
+    assert len(c.ledger.mem_evidence)==1 and not r.s['pool']
+    amount = r.s['ops'][op.op_id]['locked']
+    commit(None,[proof])
+    assert r.s['pool']==amount>0 and r.s['ops'][op.op_id]['status']=='banned'
+    c.node.handle(dict(t='evidence',proof=proof))
+    assert not c.ledger.mem_evidence and r.s['pool']==amount
+    observer.ledger.close()

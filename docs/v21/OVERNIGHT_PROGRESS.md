@@ -37,3 +37,13 @@ Gutschrift und Wallet-QR-Zahlung mit Browser erfolgreich. Separate Abrechnung f�
 inklusive Gebühren abgeglichen. Eigene lokale Operatoroberfläche optional über operator_port, kein
 privater Zugriff über Explorer. Größenlauf tools/v21/scale.py fortlaufend, bisher 4 bis 25 bestanden.
 Nächster Schritt Browserprüfung der Verwaltung, Wirtschaft und Übergangsmodell.
+
+## 23:14 UTC
+
+Operatorlauf wiederholt, Claim bestätigt, nach Korrektur kein offener asyncio-Task im Log.
+24 Zahlungen in drei Batches, vier Guardians gleichzeitig neu gestartet. Skalierung 32
+ohne gemeinsamen Messpunkt innerhalb des ersten Zeitfensters. 64 erforderte eine
+kleinere Auftragsgrenze, erneuter Test läuft. Modell prüft 19.079.424 Schnitte bei 16 Sitzen.
+Zwei fehlerhafte von vier ergeben weiterhin Konflikte. Unabhängige Verfügbarkeit, echte
+Nachfrage, Feldkosten und sichere automatische Aufnahme bleiben unbewiesen. Nächste Schritte
+sind Stabilisierung, historische Beweise, Ressourcenmessung, Dokumentation und Export.

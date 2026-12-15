@@ -105,7 +105,9 @@ class WalletService:
         if not op or led is None or op not in led.reg.s["ops"]:
             return None
         o = led.reg.s["ops"][op]
-        return {"op": op, "seat": o["seat"], "status": o["status"], "available": o["available"],
+        from ..core.custody import qualification
+        return {"qualification": qualification(o, led.reg.s["rounds"]) if "assigned" in o else None,
+                "op": op, "seat": o["seat"], "status": o["status"], "available": o["available"],
                 "role": "guardian" if o["status"] == "active" else "full-node",
                 "reward_policy": led.reg.summary().get("reward_policy"),
                 "audit_payable_atoms": 0,

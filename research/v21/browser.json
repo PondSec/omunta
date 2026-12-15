@@ -1,0 +1,16 @@
+{
+  "full_claim_atoms": 12857143,
+  "profile": "v21-custody",
+  "round_seconds": 15,
+  "boot_verified_step": 5,
+  "later_step": 9,
+  "wallet_count": 2,
+  "amount_atoms": 125000000,
+  "txid": "8b5646b53ee74caa2de8045010837f59b70967272fdddb59b7ea24812fcce0e3",
+  "status": "finalized",
+  "confirm_to_node_final_seconds": 1.224,
+  "restart_seconds": 2.597,
+  "elapsed_seconds": 22.272,
+  "conserved": true,
+  "qr_input": true
+}

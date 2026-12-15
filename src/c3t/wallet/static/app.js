@@ -376,6 +376,9 @@ function renderGuardian() {
     ["Fees earned · Gebühren", fmt(g.fees)], ["Recycling earned · Recycling", fmt(g.recycled)],
     ["Claimed · Ausgezahlt", fmt(g.claimed)], ["Confiscated · Eingezogen", fmt(g.penalty)],
     ["Payable audit credit · Auszahlbare Auditgutschrift", fmt(g.audit_payable_atoms)],
+    ...(g.qualification ? [["Delivered / assigned · Geliefert / zugewiesen", g.qualification.delivered + " / " + g.qualification.assigned],
+      ["Rounds · Runden", g.qualification.rounds + " / " + g.qualification.target_rounds],
+      ["Activation · Aufnahme", "Disabled · Gesperrt"]] : []),
     ...(policy ? [["Genesis model · Genesis-Modell", policy.model],
       ["Guardian to Full Node weight · Gewicht", `${policy.guardian_weight} : 1`],
       ["Guardian floor · Mindestanteil", policy.model === "weighted" ? `${policy.guardian_floor_percent} %` : "–"]] : [])]);

@@ -237,10 +237,12 @@ def main(argv=None):
     logging.basicConfig(level=getattr(logging, cfg["node"]["log_level"].upper(), logging.INFO),
                         format="%(asctime)s %(levelname)s %(name)s: %(message)s")
     d = Daemon(cfg)
-    loop = asyncio.new_event_loop()
-    for s in (signal.SIGINT, signal.SIGTERM):
-        loop.add_signal_handler(s, d.stop_event.set)
-    loop.run_until_complete(d.run())
+    async def run():
+        loop = asyncio.get_running_loop()
+        for s in (signal.SIGINT, signal.SIGTERM):
+            loop.add_signal_handler(s, d.stop_event.set)
+        await d.run()
+    asyncio.run(run())
 
 
 if __name__ == "__main__":

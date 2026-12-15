@@ -170,6 +170,9 @@ const views = {
         ["Guardian floor · Mindestanteil", policy?.model === "weighted" ? `${policy.guardian_floor_percent} %` : "–"],
         ["Approved Full Node operators · Freigegebene Betreiber", policy?.registered_full_operators ?? 0],
         ["Payable audit credit · Auszahlbare Auditgutschrift", fmt(data.audit_payable_atoms)]])),
+      ...(data.assignment?.tasks ? [card("Next fragments · Nächste Fragmente",
+        table(["Operator", "Range · Bereich", "Task · Auftrag"], Object.entries(data.assignment.tasks).map(([op,task]) =>
+          [link("#/guardian/" + op, op.slice(0,14)), task.index, task.id.slice(0,16)])))] : []),
       ...(last ? [card("Certified slot · Zertifizierter Slot", kv([["Slot", last.slot],
         ["Guardian budget · Budget", fmt(last.guardian_budget)], ["Full Node budget · Budget", fmt(last.full_budget)],
         ["Guardian paid · Gebucht", fmt(last.guardian_paid)], ["Full Node paid · Gebucht", fmt(last.full_paid)],

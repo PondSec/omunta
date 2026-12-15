@@ -13,7 +13,7 @@ def run(n, base, timeout):
     with tempfile.TemporaryDirectory(prefix='c3t-scale-') as name:
         cmd = [sys.executable, '-m', 'c3t.cli', 'devnet', 'init', '--dir', name, '--sizes', str(n),
                '--full-nodes', '1', '--profile', 'v21-custody', '--round-seconds', '15',
-               '--delay', '6', '--p2p-base', str(base), '--api-base', str(base+100)]
+               '--full-task-limit','1','--delay', '6', '--p2p-base', str(base), '--api-base', str(base+100)]
         state = json.loads(subprocess.check_output(cmd))
         procs = []
         start = time.monotonic()
@@ -23,8 +23,8 @@ def run(n, base, timeout):
                 procs.append(subprocess.Popen([sys.executable, '-m', 'c3t.node.daemon', '-c',
                     str(Path(name, node, 'node.toml'))], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
 
-            def get(i):
-                with urlopen(f'http://127.0.0.1:{base+100+i}/v1/status', timeout=3) as f:
+            def get(i, route="status"):
+                with urlopen(f'http://127.0.0.1:{base+100+i}/v1/{route}', timeout=5) as f:
                     return json.load(f)
             while time.monotonic()-start < timeout:
                 time.sleep(1)
@@ -34,8 +34,11 @@ def run(n, base, timeout):
                     if last['step'] < 2:
                         continue
                     status = [get(i) for i in range(n)] + [last]
-                    if len({s['head'] for s in status}) == 1 and all(not s['halted'] for s in status):
-                        result.update(success=True, common_head=last['head'], minimum_peers=min(
+                    if min(s['step'] for s in status) < 2:
+                        continue
+                    values = {get(i, 'registry/step/1')['record']['qc']['value'] for i in range(n+1)}
+                    if len(values) == 1 and all(not s['halted'] for s in status):
+                        result.update(success=True, common_step_one=values.pop(), minimum_peers=min(
                             s['peers_connected'] for s in status))
                         break
                 except OSError:

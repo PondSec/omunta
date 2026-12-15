@@ -1,0 +1,6 @@
+{"guardians": 4, "success": true, "max_step": 2, "common_head": "31f69b2c9f3a37a42c7edc80753f95125f231dea0a566cf32d4ec5268aaf15b4", "minimum_peers": 4, "elapsed": 21.326, "early_exits": 0}
+{"guardians": 7, "success": true, "max_step": 2, "common_head": "8984f8e9156dbe518b23c69e69932a3a0d507b008efbc37074af92665361dc28", "minimum_peers": 7, "elapsed": 22.398, "early_exits": 0}
+{"guardians": 10, "success": true, "max_step": 2, "common_head": "61f81150e07163028a1094e1b4184dc5f2a1436ffb9efcd30842c001d676ee1f", "minimum_peers": 10, "elapsed": 19.767, "early_exits": 0}
+{"guardians": 16, "success": true, "max_step": 2, "common_head": "d651658a27ba1e972a9965761032192fb0d7e439b0ecdedfdeb78b2129929ec4", "minimum_peers": 9, "elapsed": 23.977, "early_exits": 0}
+{"guardians": 25, "success": true, "max_step": 2, "common_head": "38dc2896b7f8d1b36c9092c722f05f5e42d9a25a62706a9caa2d211cb305a336", "minimum_peers": 8, "elapsed": 32.523, "early_exits": 0}
+{"guardians": 32, "success": false, "max_step": 2, "elapsed": 68.525, "early_exits": 0}

@@ -67,6 +67,7 @@ class P2P:
         self.banned: dict[str, float] = {}
         self.seen = LRU(SEEN_MAX)
         self.book: dict[tuple, dict] = {}     # (host, port) -> {"key", "ts", "fails", "next", "source"}
+        self.dialing = set()
         self.static = set()
         for item in list(bootstrap) + list(static_peers):
             h, p = netaddr.parse_hostport(item)
@@ -89,8 +90,12 @@ class P2P:
             self.server.close()
         for c in list(self.conns.values()):
             c.close()
-        for t in list(self.tasks):
+        tasks = list(self.tasks)
+        for t in tasks:
             t.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
+        if self.server:
+            await self.server.wait_closed()
 
     def _spawn(self, coro):
         t = asyncio.ensure_future(coro)
@@ -110,17 +115,33 @@ class P2P:
                 or self.per_ip.get(ip, 0) >= self.max_per_ip:
             writer.close()
             return
+        task = asyncio.current_task()
+        self.tasks.add(task)
         self.inbound += 1
         self.per_ip[ip] = self.per_ip.get(ip, 0) + 1
         conn = transport.Conn(reader, writer, outbound=False, addr=(ip, peer[1]))
         try:
             await self._run(conn)
         finally:
+            self.tasks.discard(task)
+            conn.close()
             self.inbound -= 1
             self.per_ip[ip] -= 1
+            if not self.per_ip[ip]:
+                del self.per_ip[ip]
 
     # ------------------------------------------------------------ outbound
     async def _dial(self, host: str, port: int):
+        target = host, port
+        if target in self.dialing:
+            return
+        self.dialing.add(target)
+        try:
+            await self._connect(host, port)
+        finally:
+            self.dialing.discard(target)
+
+    async def _connect(self, host: str, port: int):
         entry = self.book.get((host, port), {})
         try:
             reader, writer = await asyncio.wait_for(
@@ -132,12 +153,18 @@ class P2P:
             return
         conn = transport.Conn(reader, writer, outbound=True, addr=(host, port))
         entry["fails"] = 0
+        started = time.monotonic()
         await self._run(conn)
+        if time.monotonic() - started < 2:
+            entry["next"] = time.time() + 10 + random.random()*10
 
     async def _run(self, conn: transport.Conn):
         try:
             await transport.handshake(conn, chain=self.chain, p2p_seed=self.seed, info=self.info(),
                                       own_server_fp=self.server_fp)
+        except asyncio.CancelledError:
+            conn.close()
+            raise
         except (Reject, OSError, asyncio.TimeoutError, asyncio.IncompleteReadError, ValueError) as e:
             self.stats["handshake_fail"] += 1
             log.debug("handshake failed with %s: %s", conn.addr, e)
@@ -312,7 +339,10 @@ class P2P:
             todo = [hp for hp in self.static if hp not in connected and self.book[hp].get("next", 0) <= now
                     and self.book[hp].get("key") not in keys]
             todo += self.pick_candidates(now)
-            for h, p in todo:
+            # Bound simultaneous TLS/ML-KEM setup even on a large static roster.
+            todo = [hp for hp in todo if hp not in self.dialing]
+            random.shuffle(todo)
+            for h, p in todo[:8]:
                 self._spawn(self._dial(h, p))
             await asyncio.sleep(2 + random.random())
 

@@ -31,6 +31,7 @@ CREATE TABLE IF NOT EXISTS registry(step INTEGER PRIMARY KEY, record BLOB NOT NU
 CREATE TABLE IF NOT EXISTS coin_decisions(coin TEXT PRIMARY KEY, record BLOB NOT NULL, seq INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS evidence(id TEXT PRIMARY KEY, proof BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS conflicts(id TEXT PRIMARY KEY, detail BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS deliveries(slot INTEGER, op TEXT, receipt BLOB, PRIMARY KEY(slot,op));
 CREATE TABLE IF NOT EXISTS genesis_service(seat TEXT PRIMARY KEY, sig TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS registry_service(step INTEGER NOT NULL, seat TEXT NOT NULL,
     vote BLOB NOT NULL, PRIMARY KEY(step, seat));
@@ -118,6 +119,14 @@ class Ledger:
                 pass
         for (cid, d) in self.db.execute("SELECT id, detail FROM conflicts"):
             self.halted[cid] = decode(d)["reason"]
+        if self.params.weighted_rewards:
+            for slot, op, raw in list(self.db.execute("SELECT slot, op, receipt FROM deliveries")):
+                try:
+                    receipt = decode(raw)
+                    require(self.reg.verify_delivery(self.reg.s, slot, receipt) == op, "invalid saved receipt")
+                    self.full_receipts[slot, op] = receipt
+                except Reject:
+                    self.db.execute("DELETE FROM deliveries WHERE slot=? AND op=?", (slot,op))
         if self.reg.step == 0:
             for seat, sig in self.db.execute("SELECT seat,sig FROM genesis_service"):
                 self.add_genesis_accept(seat, sig, persist=False)
@@ -370,6 +379,8 @@ class Ledger:
             eff = self.reg.apply(b, value, rec["ready"])
             if persist and self.db is not None:
                 self.db.execute("INSERT INTO registry VALUES(?,?)", (b["step"], raw))
+                if self.params.weighted_rewards:
+                    self.db.execute("DELETE FROM deliveries")
                 self.db.execute("DELETE FROM registry_service WHERE step < ?", (b["step"],))
                 if b["step"] == 0:
                     self.db.execute("DELETE FROM genesis_service")
@@ -509,6 +520,10 @@ class Ledger:
             self.full_receipts = {k: v for k, v in self.full_receipts.items() if k[0] >= local}
             if (slot, op) in self.full_receipts:
                 return False
+            if self.db is not None:
+                self.db.execute("DELETE FROM deliveries WHERE slot < ?", (local,))
+                self.db.execute("INSERT OR REPLACE INTO deliveries VALUES(?,?,?)",
+                                (slot, op, encode(envelope["receipt"])))
             self.full_receipts[slot, op] = envelope["receipt"]
             return True
 
