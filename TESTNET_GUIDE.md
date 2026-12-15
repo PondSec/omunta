@@ -1,0 +1,121 @@
+# Testnet guide – C³T Cash v0.19
+
+Three ways to run a network, from quickest to most realistic. Test units have
+no intended monetary value.
+
+## 1. Docker devnet on one machine
+
+```sh
+docker compose up -d --build          # 4 guardians, 1 full node, wallet, explorer
+docker compose ps                     # all services should become "healthy"
+docker compose logs wallet | grep "Open http"
+```
+
+* Wallet: the printed URL (`http://127.0.0.1:8650/#token=…`). The token is
+  also in the wallet volume (`wallet-ui.token`, mode 0600).
+* Explorer: <http://127.0.0.1:8660>, node API: <http://127.0.0.1:8645/v1/status>.
+* Profile: accelerated-test, 2 s rounds. The genesis starts about 20 s after
+  the init container ran.
+
+Claim a guardian's available credit into your wallet address:
+
+```sh
+docker compose exec r0-g0 c3t guardian claim --keys /var/lib/c3t/keys \
+    --api http://127.0.0.1:8645 --to c3t…
+```
+
+Useful: `docker compose exec full0 c3t node status --data-dir /var/lib/c3t`,
+`docker compose stop r0-g3` (fault injection), `docker compose down -v`
+(delete everything including keys).
+
+16 guardians in 4 regions: `docker compose -f docker/compose.16-guardians.yml up -d --build`
+(8 s rounds by default; needs about 4 CPU cores and 3 GB RAM).
+
+Regenerate compose files after changing the generator:
+`python tools/v19/gen_compose.py --sizes 4 > docker-compose.yml`.
+
+Behind a TLS-intercepting proxy, pass its CA as a build secret:
+`docker build --secret id=pipca,src=ca.crt -f docker/Dockerfile .`.
+
+## 2. Local processes without Docker
+
+```sh
+pip install -e '.[test]'
+c3t devnet init --dir ./devnet --sizes 4 --accelerated
+for n in r0-g0 r0-g1 r0-g2 r0-g3 full0; do c3td -c devnet/$n/node.toml > devnet/$n.log 2>&1 & done
+c3t net status --api http://127.0.0.1:18649
+c3t-wallet --data-dir ./w --node http://127.0.0.1:18649 --network "$(c3t genesis verify devnet/full0/genesis.json | python -c 'import json,sys;print(json.load(sys.stdin)["fingerprint"])')"
+c3t-explorer --node http://127.0.0.1:18649
+```
+
+Ports: P2P 19645+i, API 18645+i (i = node index; full0 is index 4).
+The end-to-end acceptance run does all of this automatically:
+`python tools/v19/e2e_acceptance.py`.
+
+## 3. Multi-host testnet (one operator per machine)
+
+Each operator, on their own machine:
+
+```sh
+c3t keygen --dir ./node/keys                     # guardian, payout, p2p keys (0600)
+c3t genesis declare --keys ./node/keys --network c3t-test-1 \
+    --seat r0-g0 --region r0 --label "Alice" --endpoint alice.example.org:9645 \
+    > alice.declaration.json
+```
+
+Exchange only the public `*.declaration.json` files (they contain public keys
+and proofs of possession). Agree on seat names, regions, start time and nonce.
+Then **every operator** assembles and verifies independently:
+
+```sh
+c3t genesis assemble --network c3t-test-1 --profile testnet \
+    --start <unix time> --nonce <64 hex agreed together> -o genesis.json *.declaration.json
+c3t genesis verify genesis.json      # prints the fingerprint
+```
+
+Compare the fingerprint by voice or in person. All must be identical.
+Create `./node/node.toml`:
+
+```toml
+[node]
+data_dir = "/var/lib/c3t"
+genesis = "genesis.json"
+fingerprint = "<verified fingerprint>"
+name = "alice"
+
+[p2p]
+listen_host = "0.0.0.0"
+listen_port = 9645
+advertise_host = "alice.example.org"
+advertise_port = 9645
+
+[api]
+listen_host = "0.0.0.0"     # inside the container; compose publishes it on 127.0.0.1 only
+listen_port = 8645
+```
+
+Copy `genesis.json` into `./node/`, make sure `./node` is owned by uid 10001
+(`sudo chown -R 10001:10001 node`), open TCP 9645, and start:
+
+```sh
+C3T_GENESIS_FINGERPRINT=<fingerprint> docker compose -f docker/compose.guardian.yml up -d
+```
+
+Guardian endpoints from genesis are dialed automatically. Full nodes use the
+same setup without a `guardian.key` and with `bootstrap = ["host:9645", …]`.
+
+## 4. Operations
+
+* **Status:** `c3t node status --data-dir <dir>` (admin socket),
+  `curl 127.0.0.1:8645/v1/status`.
+* **Claims:** `c3t guardian claim --keys <dir>/keys --to <address> [--amount X]`.
+* **Retire:** `c3t guardian retire --keys …` (the reserve stays locked for the
+  liability tail).
+* **Apply for a vacant seat:** `c3t guardian apply --keys … --seat … --region … --label …`.
+* **Safety halt:** if `/v1/status` shows `halted`, two valid certificates
+  conflict. Stop, do not delete data, and compare `/v1/registry/step/<k>` with
+  other operators.
+* **Never** restore `signer.sqlite3` from backup and never run the same
+  guardian key twice.
+* **Upgrades:** stop the node (SIGTERM), replace the image or package, start.
+  The data directory format is versioned by the protocol tag.
