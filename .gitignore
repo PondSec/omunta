@@ -27,7 +27,8 @@ rpc.token
 process.lock
 pending.json
 *.core
-core
+/core
+core.[0-9]*
 .DS_Store
 
 # SSE state and private files must never be committed
@@ -52,3 +53,15 @@ rioc-demo/
 *.db-wal
 *.db-shm
 arq-lab*/
+
+# v0.19 node, wallet and devnet state: never commit keys, wallets or databases
+/data/
+/devnet/
+/devnet-*/
+*.wallet
+*.wallet.json
+wallet-backup*.json
+secrets/
+*.secret
+/deploy/local/
+/release-artifacts/
