@@ -32,6 +32,7 @@ RECYCLE_ROUNDS = 103_680
 PROBATION_ROUNDS = 51_840
 RECYCLE_CAP_PER_ROUND = 20 * ATOMS
 ROTATION_COOLDOWN = 288
+INACTIVITY_ROUNDS = 8_640       # 30 days of certified rounds without service
 MAX_CLOCK_SKEW = 20
 CATCHUP_WINDOW = 288
 MAX_ROUNDS_PER_SLOT = 2
@@ -102,6 +103,7 @@ class Params:
     catchup_window: int = CATCHUP_WINDOW
     max_clock_skew: int = MAX_CLOCK_SKEW
     min_reserve: int = MIN_RESERVE_ATOMS
+    inactivity_rounds: int = INACTIVITY_ROUNDS
     # fixed in every profile:
     initial_reward: int = INITIAL_REWARD
     halving_interval: int = HALVING_INTERVAL
@@ -121,14 +123,15 @@ class Params:
             normative = dict(round_seconds=ROUND_SECONDS, lock_rounds=LOCK_ROUNDS,
                              probation_rounds=PROBATION_ROUNDS, recycle_rounds=RECYCLE_ROUNDS,
                              rotation_cooldown=ROTATION_COOLDOWN, catchup_window=CATCHUP_WINDOW,
-                             max_clock_skew=MAX_CLOCK_SKEW, min_reserve=MIN_RESERVE_ATOMS)
+                             max_clock_skew=MAX_CLOCK_SKEW, min_reserve=MIN_RESERVE_ATOMS,
+                             inactivity_rounds=INACTIVITY_ROUNDS)
             for k, v in normative.items():
                 require(getattr(self, k) == v, f"testnet profile requires {k}={v}")
         else:
             require(integer(self.round_seconds, 1, ROUND_SECONDS), "round_seconds")
             for k, hi in (("lock_rounds", LOCK_ROUNDS), ("probation_rounds", PROBATION_ROUNDS),
                           ("recycle_rounds", RECYCLE_ROUNDS), ("rotation_cooldown", ROTATION_COOLDOWN),
-                          ("catchup_window", CATCHUP_WINDOW)):
+                          ("catchup_window", CATCHUP_WINDOW), ("inactivity_rounds", INACTIVITY_ROUNDS)):
                 require(integer(getattr(self, k), 1, hi), k)
             require(integer(self.max_clock_skew, 0, MAX_CLOCK_SKEW), "max_clock_skew")
             require(integer(self.min_reserve, 1, MIN_RESERVE_ATOMS), "min_reserve")
@@ -148,11 +151,13 @@ def parse(w: object) -> Params:
 
 def accelerated(round_seconds: int = 2, lock_rounds: int = 6, probation_rounds: int = 4,
                 recycle_rounds: int = 12, rotation_cooldown: int = 2, catchup_window: int = 4,
-                max_clock_skew: int = 1, min_reserve: int = 1) -> Params:
+                max_clock_skew: int = 1, min_reserve: int = 1,
+                inactivity_rounds: int = 20) -> Params:
     return Params(profile="accelerated-test", round_seconds=round_seconds, lock_rounds=lock_rounds,
                   probation_rounds=probation_rounds, recycle_rounds=recycle_rounds,
                   rotation_cooldown=rotation_cooldown, catchup_window=catchup_window,
-                  max_clock_skew=max_clock_skew, min_reserve=min_reserve)
+                  max_clock_skew=max_clock_skew, min_reserve=min_reserve,
+                  inactivity_rounds=inactivity_rounds)
 
 
 def fmt(atoms: int) -> str:
