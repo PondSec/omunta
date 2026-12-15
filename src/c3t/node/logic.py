@@ -42,6 +42,7 @@ class NodeLogic:
         self.sent_ready: set = set()
         self.last_sync_request = 0.0
         self.sync_hint = 0
+        self.sync_interval = max(2.0, self.ledger.params.round_seconds * 2)
 
     # ---------------------------------------------------------------- roles
     @property
@@ -72,6 +73,8 @@ class NodeLogic:
         try:
             out += self._duties(now)
             out += self.engine.tick(now)
+            if now - self.last_sync_request > self.sync_interval:
+                out += self._request_sync(now)
         except SafetyHalt:
             pass
         return out
@@ -116,7 +119,7 @@ class NodeLogic:
             t = msg["t"]
             if t in ("proposal", "vote", "qc", "newview"):
                 out = self.engine.handle(msg, now)
-                if t in ("proposal", "qc", "vote") and self._behind(msg):
+                if self._behind(msg):
                     out += self._request_sync(now)
                 return out
             require(t in APP_TYPES, "unknown message type")
@@ -136,7 +139,7 @@ class NodeLogic:
             return []
         self.last_sync_request = now
         return [("any", {"t": "get_registry", "from": self.ledger.reg.step}),
-                ("any", {"t": "get_coins", "from": 0})]
+                ("any", {"t": "get_coins", "from": max(0, len(self.ledger.spent) - SYNC_PAGE)})]
 
     def _app_tx(self, msg, now):
         tid = self.ledger.submit_tx(msg["tx"])
