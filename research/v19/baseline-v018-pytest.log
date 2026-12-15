@@ -1,0 +1,3119 @@
+OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)
+FFFFFFFFFFFFFFFFFFFFFF.FFFFFFFFFFFFFFFFFFFF............................. [ 10%]
+........................................................................ [ 21%]
+........................................................................ [ 31%]
+......................................................................FF [ 42%]
+FF...................................................................... [ 52%]
+........................................................................ [ 63%]
+........................................................................ [ 74%]
+..............FFEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEEE........................ [ 84%]
+........................................................................ [ 95%]
+................................                                         [100%]
+==================================== ERRORS ====================================
+_________________ ERROR at setup of test_genesis_pin_and_zero __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_genesis_pin_and_zero0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc002ac550>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+________________ ERROR at setup of test_supply_and_double_spend ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_supply_and_double_spend0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc000c0820>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+___________________ ERROR at setup of test_tampering[amount] ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_tampering_amount_0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc000c10e0>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+___________________ ERROR at setup of test_tampering[owner] ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_tampering_owner_0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc002affc0>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+___________________ ERROR at setup of test_tampering[chain] ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_tampering_chain_0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc000c1540>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+___________________ ERROR at setup of test_tampering[nonce] ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_tampering_nonce_0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc000c0b40>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_________________ ERROR at setup of test_tampering[owner_sig] __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_tampering_owner_sig_0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdbc733ea80>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+___________________ ERROR at setup of test_tampering[bundle] ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_tampering_bundle_0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc000c3070>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_______________ ERROR at setup of test_tampering[duplicate_seal] _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_tampering_duplicate_seal_0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc002ada90>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+__________________ ERROR at setup of test_tampering[history] ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_tampering_history_0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdbc733f980>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+___________________ ERROR at setup of test_tampering[commit] ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_tampering_commit_0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc005f4820>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+____________________ ERROR at setup of test_tampering[seal] ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_tampering_seal_0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc002ad090>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+____________________ ERROR at setup of test_tampering[view] ____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_tampering_view_0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc000c3250>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+____________ ERROR at setup of test_five_live_enroll_and_two_steps _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_five_live_enroll_and_two_0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc005f7340>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_________________ ERROR at setup of test_four_live_no_finality _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_four_live_no_finality0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc005f4730>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_______________________ ERROR at setup of test_time_gate _______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_time_gate0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdbc733e760>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+__________________ ERROR at setup of test_split_conservation ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_split_conservation0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc002aff70>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+___________ ERROR at setup of test_view_change_unblocks_split_votes ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_view_change_unblocks_spli0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc005f4550>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+____________ ERROR at setup of test_view_change_preserves_prepared _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_view_change_preserves_pre0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc00c01860>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_____________ ERROR at setup of test_fault_and_retry[before_stage] _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_fault_and_retry_before_st0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc002afd90>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_____________ ERROR at setup of test_fault_and_retry[after_stage] ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_fault_and_retry_after_sta0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc000c32f0>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+______________ ERROR at setup of test_fault_and_retry[after_wipe] ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_fault_and_retry_after_wip0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc00c018b0>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+____________ ERROR at setup of test_fault_and_retry[after_release] _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_fault_and_retry_after_rel0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc00c01c70>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+________________ ERROR at setup of test_recovery_after_restart _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_recovery_after_restart0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc005f77a0>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_________________ ERROR at setup of test_no_recreate_lost_key __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_no_recreate_lost_key0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc002ad180>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_________________ ERROR at setup of test_coin_and_mint_handoff _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_coin_and_mint_handoff0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc00c02ad0>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_____________________ ERROR at setup of test_tap_bad_paths _____________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_tap_bad_paths0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc00bbfe30>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_________ ERROR at setup of test_byzantine_reply_cannot_poison_quorum __________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_byzantine_reply_cannot_po0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc002ae0d0>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_ ERROR at setup of test_independent_branches_order_independent_even_with_bad_key_reuse _
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_independent_branches_orde0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc000c3480>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_________ ERROR at setup of test_bootstrap_90_malicious_logical_relays _________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_bootstrap_90_malicious_lo0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdbc738c140>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+___________ ERROR at setup of test_two_fast_clocks_cannot_mint_early ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_two_fast_clocks_cannot_mi0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdbc738c780>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+___ ERROR at setup of test_five_key_child_one_lost_cannot_be_unsafely_reset ____
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_five_key_child_one_lost_c0')
+
+    @pytest.fixture
+    def lab(tmp_path):
+>       l=Lab(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/conftest.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:16: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:156: in enroll
+    else: k=SealKey(scope,obj); capsule=None
+            ^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc000c32f0>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+=================================== FAILURES ===================================
+___________________ test_restart_same_enrollment_and_capsule ___________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_restart_same_enrollment_a0')
+
+    def test_restart_same_enrollment_and_capsule(tmp_path):
+        p,a=new(tmp_path); scope,obj=H('scope'),H('object'); w=Witness(p)
+>       x=w.enroll(scope,obj); seq=w.anchor.load()['seq']; assert seq==1
+          ^^^^^^^^^^^^^^^^^^^
+
+tests/test_continuity.py:39: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc03040ec0>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+__________ test_real_exit_during_enrollment[enroll_key_created-False] __________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_real_exit_during_enrollme0')
+point = 'enroll_key_created', committed = False
+
+    @pytest.mark.parametrize('point,committed',[('enroll_key_created',False),('anchor_pending',False),('anchor_db_committed',True),('anchor_finalized',True)])
+    def test_real_exit_during_enrollment(tmp_path,point,committed):
+        p,a=new(tmp_path); scope,obj=H('scope'),H('object')
+>       crash(p,tmp_path,'enroll',[scope,obj],point)
+
+tests/test_continuity.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-root/pytest-0/test_real_exit_during_enrollme0/node')
+tmp = PosixPath('/tmp/pytest-of-root/pytest-0/test_real_exit_during_enrollme0')
+method = 'enroll'
+args = ['51985a6a5a1aa9e7606a08e56f1d4588edbc61c76a6635dea6843a8e5c5a8875', '06f617ebc83025149c9b01f53f1d3e0e54ba8bba056d35921e5070e7d0f10416']
+stage = 'enroll_key_created', occurrence = 1
+
+    def crash(path,tmp,method,args,stage,occurrence=1):
+        payload=tmp/'crash-input.json'; payload.write_bytes(encode({'method':method,'args':args}))
+        env=os.environ.copy(); env['PYTHONPATH']=str(Path(__file__).resolve().parents[1]/'src')
+        p=subprocess.run([sys.executable,str(Path(__file__).with_name('durable_crash_worker.py')),str(path),str(payload),stage,str(occurrence)],env=env,capture_output=True,timeout=30)
+>       assert p.returncode==73, p.stderr.decode(errors='replace')
+E       AssertionError: Traceback (most recent call last):
+E           File "/w/tests/durable_crash_worker.py", line 18, in <module>
+E             getattr(w,x['method'])(*x['args'])
+E             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+E           File "/w/src/c3t_cash/witness.py", line 155, in enroll
+E             if self.vault: k,capsule=self.vault.create(scope,obj)
+E                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+E           File "/w/src/c3t_cash/continuity.py", line 207, in create
+E             key = SealKey(scope, obj)
+E           File "/w/src/c3t_cash/secure.py", line 38, in __init__
+E             l=sodium(); self._ptr=None; self._pid=os.getpid()
+E           File "/w/src/c3t_cash/secure.py", line 30, in sodium
+E             if _S is None: _S=Sodium()
+E                               ~~~~~~^^
+E           File "/w/src/c3t_cash/secure.py", line 19, in __init__
+E             if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+E                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         RuntimeError: libsodium runtime required; no insecure fallback
+E         
+E       assert 1 == 73
+E        +  where 1 = CompletedProcess(args=['/usr/local/bin/python', '/w/tests/durable_crash_worker.py', '/tmp/pytest-of-root/pytest-0/test...^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: libsodium runtime required; no insecure fallback\n').returncode
+
+tests/test_continuity.py:34: AssertionError
+____________ test_real_exit_during_enrollment[anchor_pending-False] ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_real_exit_during_enrollme1')
+point = 'anchor_pending', committed = False
+
+    @pytest.mark.parametrize('point,committed',[('enroll_key_created',False),('anchor_pending',False),('anchor_db_committed',True),('anchor_finalized',True)])
+    def test_real_exit_during_enrollment(tmp_path,point,committed):
+        p,a=new(tmp_path); scope,obj=H('scope'),H('object')
+>       crash(p,tmp_path,'enroll',[scope,obj],point)
+
+tests/test_continuity.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-root/pytest-0/test_real_exit_during_enrollme1/node')
+tmp = PosixPath('/tmp/pytest-of-root/pytest-0/test_real_exit_during_enrollme1')
+method = 'enroll'
+args = ['51985a6a5a1aa9e7606a08e56f1d4588edbc61c76a6635dea6843a8e5c5a8875', '06f617ebc83025149c9b01f53f1d3e0e54ba8bba056d35921e5070e7d0f10416']
+stage = 'anchor_pending', occurrence = 1
+
+    def crash(path,tmp,method,args,stage,occurrence=1):
+        payload=tmp/'crash-input.json'; payload.write_bytes(encode({'method':method,'args':args}))
+        env=os.environ.copy(); env['PYTHONPATH']=str(Path(__file__).resolve().parents[1]/'src')
+        p=subprocess.run([sys.executable,str(Path(__file__).with_name('durable_crash_worker.py')),str(path),str(payload),stage,str(occurrence)],env=env,capture_output=True,timeout=30)
+>       assert p.returncode==73, p.stderr.decode(errors='replace')
+E       AssertionError: Traceback (most recent call last):
+E           File "/w/tests/durable_crash_worker.py", line 18, in <module>
+E             getattr(w,x['method'])(*x['args'])
+E             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+E           File "/w/src/c3t_cash/witness.py", line 155, in enroll
+E             if self.vault: k,capsule=self.vault.create(scope,obj)
+E                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+E           File "/w/src/c3t_cash/continuity.py", line 207, in create
+E             key = SealKey(scope, obj)
+E           File "/w/src/c3t_cash/secure.py", line 38, in __init__
+E             l=sodium(); self._ptr=None; self._pid=os.getpid()
+E           File "/w/src/c3t_cash/secure.py", line 30, in sodium
+E             if _S is None: _S=Sodium()
+E                               ~~~~~~^^
+E           File "/w/src/c3t_cash/secure.py", line 19, in __init__
+E             if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+E                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         RuntimeError: libsodium runtime required; no insecure fallback
+E         
+E       assert 1 == 73
+E        +  where 1 = CompletedProcess(args=['/usr/local/bin/python', '/w/tests/durable_crash_worker.py', '/tmp/pytest-of-root/pytest-0/test...^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: libsodium runtime required; no insecure fallback\n').returncode
+
+tests/test_continuity.py:34: AssertionError
+__________ test_real_exit_during_enrollment[anchor_db_committed-True] __________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_real_exit_during_enrollme2')
+point = 'anchor_db_committed', committed = True
+
+    @pytest.mark.parametrize('point,committed',[('enroll_key_created',False),('anchor_pending',False),('anchor_db_committed',True),('anchor_finalized',True)])
+    def test_real_exit_during_enrollment(tmp_path,point,committed):
+        p,a=new(tmp_path); scope,obj=H('scope'),H('object')
+>       crash(p,tmp_path,'enroll',[scope,obj],point)
+
+tests/test_continuity.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-root/pytest-0/test_real_exit_during_enrollme2/node')
+tmp = PosixPath('/tmp/pytest-of-root/pytest-0/test_real_exit_during_enrollme2')
+method = 'enroll'
+args = ['51985a6a5a1aa9e7606a08e56f1d4588edbc61c76a6635dea6843a8e5c5a8875', '06f617ebc83025149c9b01f53f1d3e0e54ba8bba056d35921e5070e7d0f10416']
+stage = 'anchor_db_committed', occurrence = 1
+
+    def crash(path,tmp,method,args,stage,occurrence=1):
+        payload=tmp/'crash-input.json'; payload.write_bytes(encode({'method':method,'args':args}))
+        env=os.environ.copy(); env['PYTHONPATH']=str(Path(__file__).resolve().parents[1]/'src')
+        p=subprocess.run([sys.executable,str(Path(__file__).with_name('durable_crash_worker.py')),str(path),str(payload),stage,str(occurrence)],env=env,capture_output=True,timeout=30)
+>       assert p.returncode==73, p.stderr.decode(errors='replace')
+E       AssertionError: Traceback (most recent call last):
+E           File "/w/tests/durable_crash_worker.py", line 18, in <module>
+E             getattr(w,x['method'])(*x['args'])
+E             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+E           File "/w/src/c3t_cash/witness.py", line 155, in enroll
+E             if self.vault: k,capsule=self.vault.create(scope,obj)
+E                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+E           File "/w/src/c3t_cash/continuity.py", line 207, in create
+E             key = SealKey(scope, obj)
+E           File "/w/src/c3t_cash/secure.py", line 38, in __init__
+E             l=sodium(); self._ptr=None; self._pid=os.getpid()
+E           File "/w/src/c3t_cash/secure.py", line 30, in sodium
+E             if _S is None: _S=Sodium()
+E                               ~~~~~~^^
+E           File "/w/src/c3t_cash/secure.py", line 19, in __init__
+E             if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+E                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         RuntimeError: libsodium runtime required; no insecure fallback
+E         
+E       assert 1 == 73
+E        +  where 1 = CompletedProcess(args=['/usr/local/bin/python', '/w/tests/durable_crash_worker.py', '/tmp/pytest-of-root/pytest-0/test...^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: libsodium runtime required; no insecure fallback\n').returncode
+
+tests/test_continuity.py:34: AssertionError
+___________ test_real_exit_during_enrollment[anchor_finalized-True] ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_real_exit_during_enrollme3')
+point = 'anchor_finalized', committed = True
+
+    @pytest.mark.parametrize('point,committed',[('enroll_key_created',False),('anchor_pending',False),('anchor_db_committed',True),('anchor_finalized',True)])
+    def test_real_exit_during_enrollment(tmp_path,point,committed):
+        p,a=new(tmp_path); scope,obj=H('scope'),H('object')
+>       crash(p,tmp_path,'enroll',[scope,obj],point)
+
+tests/test_continuity.py:51: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-root/pytest-0/test_real_exit_during_enrollme3/node')
+tmp = PosixPath('/tmp/pytest-of-root/pytest-0/test_real_exit_during_enrollme3')
+method = 'enroll'
+args = ['51985a6a5a1aa9e7606a08e56f1d4588edbc61c76a6635dea6843a8e5c5a8875', '06f617ebc83025149c9b01f53f1d3e0e54ba8bba056d35921e5070e7d0f10416']
+stage = 'anchor_finalized', occurrence = 1
+
+    def crash(path,tmp,method,args,stage,occurrence=1):
+        payload=tmp/'crash-input.json'; payload.write_bytes(encode({'method':method,'args':args}))
+        env=os.environ.copy(); env['PYTHONPATH']=str(Path(__file__).resolve().parents[1]/'src')
+        p=subprocess.run([sys.executable,str(Path(__file__).with_name('durable_crash_worker.py')),str(path),str(payload),stage,str(occurrence)],env=env,capture_output=True,timeout=30)
+>       assert p.returncode==73, p.stderr.decode(errors='replace')
+E       AssertionError: Traceback (most recent call last):
+E           File "/w/tests/durable_crash_worker.py", line 18, in <module>
+E             getattr(w,x['method'])(*x['args'])
+E             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+E           File "/w/src/c3t_cash/witness.py", line 155, in enroll
+E             if self.vault: k,capsule=self.vault.create(scope,obj)
+E                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+E           File "/w/src/c3t_cash/continuity.py", line 207, in create
+E             key = SealKey(scope, obj)
+E           File "/w/src/c3t_cash/secure.py", line 38, in __init__
+E             l=sodium(); self._ptr=None; self._pid=os.getpid()
+E           File "/w/src/c3t_cash/secure.py", line 30, in sodium
+E             if _S is None: _S=Sodium()
+E                               ~~~~~~^^
+E           File "/w/src/c3t_cash/secure.py", line 19, in __init__
+E             if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+E                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         RuntimeError: libsodium runtime required; no insecure fallback
+E         
+E       assert 1 == 73
+E        +  where 1 = CompletedProcess(args=['/usr/local/bin/python', '/w/tests/durable_crash_worker.py', '/tmp/pytest-of-root/pytest-0/test...^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: libsodium runtime required; no insecure fallback\n').returncode
+
+tests/test_continuity.py:34: AssertionError
+_______________ test_fail_closed_after_storage_attack[database] ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_fail_closed_after_storage0')
+mode = 'database'
+
+    @pytest.mark.parametrize('mode',['database','database_and_vault','tamper','missing_anchor','missing_config','missing_database','wrong_identity','insecure_anchor','anchor_corrupt'])
+    def test_fail_closed_after_storage_attack(tmp_path,mode):
+        p,a=new(tmp_path); w=Witness(p); b=tmp_path/'backup.sqlite3'; backup(w,b)
+>       w.enroll(H('s'),H('o')); w.close()
+        ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_continuity.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02aaca50>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+__________ test_fail_closed_after_storage_attack[database_and_vault] ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_fail_closed_after_storage1')
+mode = 'database_and_vault'
+
+    @pytest.mark.parametrize('mode',['database','database_and_vault','tamper','missing_anchor','missing_config','missing_database','wrong_identity','insecure_anchor','anchor_corrupt'])
+    def test_fail_closed_after_storage_attack(tmp_path,mode):
+        p,a=new(tmp_path); w=Witness(p); b=tmp_path/'backup.sqlite3'; backup(w,b)
+>       w.enroll(H('s'),H('o')); w.close()
+        ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_continuity.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02aacf50>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+________________ test_fail_closed_after_storage_attack[tamper] _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_fail_closed_after_storage2')
+mode = 'tamper'
+
+    @pytest.mark.parametrize('mode',['database','database_and_vault','tamper','missing_anchor','missing_config','missing_database','wrong_identity','insecure_anchor','anchor_corrupt'])
+    def test_fail_closed_after_storage_attack(tmp_path,mode):
+        p,a=new(tmp_path); w=Witness(p); b=tmp_path/'backup.sqlite3'; backup(w,b)
+>       w.enroll(H('s'),H('o')); w.close()
+        ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_continuity.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02c3ce90>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+____________ test_fail_closed_after_storage_attack[missing_anchor] _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_fail_closed_after_storage3')
+mode = 'missing_anchor'
+
+    @pytest.mark.parametrize('mode',['database','database_and_vault','tamper','missing_anchor','missing_config','missing_database','wrong_identity','insecure_anchor','anchor_corrupt'])
+    def test_fail_closed_after_storage_attack(tmp_path,mode):
+        p,a=new(tmp_path); w=Witness(p); b=tmp_path/'backup.sqlite3'; backup(w,b)
+>       w.enroll(H('s'),H('o')); w.close()
+        ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_continuity.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02c3c180>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+____________ test_fail_closed_after_storage_attack[missing_config] _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_fail_closed_after_storage4')
+mode = 'missing_config'
+
+    @pytest.mark.parametrize('mode',['database','database_and_vault','tamper','missing_anchor','missing_config','missing_database','wrong_identity','insecure_anchor','anchor_corrupt'])
+    def test_fail_closed_after_storage_attack(tmp_path,mode):
+        p,a=new(tmp_path); w=Witness(p); b=tmp_path/'backup.sqlite3'; backup(w,b)
+>       w.enroll(H('s'),H('o')); w.close()
+        ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_continuity.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02ba6570>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+___________ test_fail_closed_after_storage_attack[missing_database] ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_fail_closed_after_storage5')
+mode = 'missing_database'
+
+    @pytest.mark.parametrize('mode',['database','database_and_vault','tamper','missing_anchor','missing_config','missing_database','wrong_identity','insecure_anchor','anchor_corrupt'])
+    def test_fail_closed_after_storage_attack(tmp_path,mode):
+        p,a=new(tmp_path); w=Witness(p); b=tmp_path/'backup.sqlite3'; backup(w,b)
+>       w.enroll(H('s'),H('o')); w.close()
+        ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_continuity.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc03383ac0>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+____________ test_fail_closed_after_storage_attack[wrong_identity] _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_fail_closed_after_storage6')
+mode = 'wrong_identity'
+
+    @pytest.mark.parametrize('mode',['database','database_and_vault','tamper','missing_anchor','missing_config','missing_database','wrong_identity','insecure_anchor','anchor_corrupt'])
+    def test_fail_closed_after_storage_attack(tmp_path,mode):
+        p,a=new(tmp_path); w=Witness(p); b=tmp_path/'backup.sqlite3'; backup(w,b)
+>       w.enroll(H('s'),H('o')); w.close()
+        ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_continuity.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02ac96a0>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+____________ test_fail_closed_after_storage_attack[insecure_anchor] ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_fail_closed_after_storage7')
+mode = 'insecure_anchor'
+
+    @pytest.mark.parametrize('mode',['database','database_and_vault','tamper','missing_anchor','missing_config','missing_database','wrong_identity','insecure_anchor','anchor_corrupt'])
+    def test_fail_closed_after_storage_attack(tmp_path,mode):
+        p,a=new(tmp_path); w=Witness(p); b=tmp_path/'backup.sqlite3'; backup(w,b)
+>       w.enroll(H('s'),H('o')); w.close()
+        ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_continuity.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc0303fa50>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+____________ test_fail_closed_after_storage_attack[anchor_corrupt] _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_fail_closed_after_storage8')
+mode = 'anchor_corrupt'
+
+    @pytest.mark.parametrize('mode',['database','database_and_vault','tamper','missing_anchor','missing_config','missing_database','wrong_identity','insecure_anchor','anchor_corrupt'])
+    def test_fail_closed_after_storage_attack(tmp_path,mode):
+        p,a=new(tmp_path); w=Witness(p); b=tmp_path/'backup.sqlite3'; backup(w,b)
+>       w.enroll(H('s'),H('o')); w.close()
+        ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_continuity.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc0303e050>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_______________ test_identical_current_db_backup_is_recoverable ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_identical_current_db_back0')
+
+    def test_identical_current_db_backup_is_recoverable(tmp_path):
+>       p,a=new(tmp_path); w=Witness(p); x=w.enroll(H('s'),H('o')); b=tmp_path/'current.sqlite3'; backup(w,b); w.close(); restore_db(p,b)
+                                           ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_continuity.py:84: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02c5c140>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_______ test_missing_or_corrupt_wrapping_key_never_regenerated[missing] ________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_missing_or_corrupt_wrappi0')
+mode = 'missing'
+
+    @pytest.mark.parametrize('mode',['missing','zeroed','wrong_key','short','symlink','permissions'])
+    def test_missing_or_corrupt_wrapping_key_never_regenerated(tmp_path,mode):
+>       p,a=new(tmp_path); w=Witness(p); x=w.enroll(H('s'),H('o')); w.close(); k=a/'vault'/(x['key']+'.wrap')
+                                           ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_continuity.py:90: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02c5de50>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+________ test_missing_or_corrupt_wrapping_key_never_regenerated[zeroed] ________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_missing_or_corrupt_wrappi1')
+mode = 'zeroed'
+
+    @pytest.mark.parametrize('mode',['missing','zeroed','wrong_key','short','symlink','permissions'])
+    def test_missing_or_corrupt_wrapping_key_never_regenerated(tmp_path,mode):
+>       p,a=new(tmp_path); w=Witness(p); x=w.enroll(H('s'),H('o')); w.close(); k=a/'vault'/(x['key']+'.wrap')
+                                           ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_continuity.py:90: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02bbe7b0>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+______ test_missing_or_corrupt_wrapping_key_never_regenerated[wrong_key] _______
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_missing_or_corrupt_wrappi2')
+mode = 'wrong_key'
+
+    @pytest.mark.parametrize('mode',['missing','zeroed','wrong_key','short','symlink','permissions'])
+    def test_missing_or_corrupt_wrapping_key_never_regenerated(tmp_path,mode):
+>       p,a=new(tmp_path); w=Witness(p); x=w.enroll(H('s'),H('o')); w.close(); k=a/'vault'/(x['key']+'.wrap')
+                                           ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_continuity.py:90: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02c38f30>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+________ test_missing_or_corrupt_wrapping_key_never_regenerated[short] _________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_missing_or_corrupt_wrappi3')
+mode = 'short'
+
+    @pytest.mark.parametrize('mode',['missing','zeroed','wrong_key','short','symlink','permissions'])
+    def test_missing_or_corrupt_wrapping_key_never_regenerated(tmp_path,mode):
+>       p,a=new(tmp_path); w=Witness(p); x=w.enroll(H('s'),H('o')); w.close(); k=a/'vault'/(x['key']+'.wrap')
+                                           ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_continuity.py:90: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02a44120>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_______ test_missing_or_corrupt_wrapping_key_never_regenerated[symlink] ________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_missing_or_corrupt_wrappi4')
+mode = 'symlink'
+
+    @pytest.mark.parametrize('mode',['missing','zeroed','wrong_key','short','symlink','permissions'])
+    def test_missing_or_corrupt_wrapping_key_never_regenerated(tmp_path,mode):
+>       p,a=new(tmp_path); w=Witness(p); x=w.enroll(H('s'),H('o')); w.close(); k=a/'vault'/(x['key']+'.wrap')
+                                           ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_continuity.py:90: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc0303bad0>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_____ test_missing_or_corrupt_wrapping_key_never_regenerated[permissions] ______
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_missing_or_corrupt_wrappi5')
+mode = 'permissions'
+
+    @pytest.mark.parametrize('mode',['missing','zeroed','wrong_key','short','symlink','permissions'])
+    def test_missing_or_corrupt_wrapping_key_never_regenerated(tmp_path,mode):
+>       p,a=new(tmp_path); w=Witness(p); x=w.enroll(H('s'),H('o')); w.close(); k=a/'vault'/(x['key']+'.wrap')
+                                           ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_continuity.py:90: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc0303bf50>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_______________ test_capsule_is_bound_to_object_scope_and_public _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_capsule_is_bound_to_objec0')
+
+    def test_capsule_is_bound_to_object_scope_and_public(tmp_path):
+>       p,a=new(tmp_path); w=Witness(p); s,o=H('s'),H('o'); x=w.enroll(s,o); cap=w.db.execute('SELECT capsule FROM durable_keys').fetchone()[0]
+                                                              ^^^^^^^^^^^^^
+
+tests/test_continuity.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02b33a10>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+________________ test_poisoned_after_interrupted_anchor_update _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_poisoned_after_interrupte0')
+
+    def test_poisoned_after_interrupted_anchor_update(tmp_path):
+        p,a=new(tmp_path); w=Witness(p)
+        def fault(point):
+            if point=='anchor_db_committed': raise RuntimeError('simulated I/O interruption')
+        w.fault=fault
+        with pytest.raises(RuntimeError): w.enroll(H('s'),H('o'))
+>       with pytest.raises(Reject,match='uncertain'): w.enroll(H('s'),H('o'))
+                                                      ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_continuity.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02c672f0>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+____________ test_real_exit_during_seal_and_anchor[before_stage-1] _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_real_exit_during_seal_and0')
+point = 'before_stage', occurrence = 1
+
+    @pytest.mark.parametrize('point,occurrence',[(x,1) for x in ['before_stage','anchor_pending','anchor_db_committed','anchor_finalized','after_stage','vault_after_overwrite','vault_after_unlink','after_wipe','after_release']]+[(x,2) for x in ['anchor_pending','anchor_db_committed','anchor_finalized']])
+    def test_real_exit_during_seal_and_anchor(tmp_path,point,occurrence):
+>       n=Net(tmp_path); w=n.nodes[0]; p=w.path; a=tmp_path/'w0-anchor'
+          ^^^^^^^^^^^^^
+
+tests/test_continuity.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_continuity.py:141: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=0); self.pin=H(self.g)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02c676b0>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+___________ test_real_exit_during_seal_and_anchor[anchor_pending-1] ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_real_exit_during_seal_and1')
+point = 'anchor_pending', occurrence = 1
+
+    @pytest.mark.parametrize('point,occurrence',[(x,1) for x in ['before_stage','anchor_pending','anchor_db_committed','anchor_finalized','after_stage','vault_after_overwrite','vault_after_unlink','after_wipe','after_release']]+[(x,2) for x in ['anchor_pending','anchor_db_committed','anchor_finalized']])
+    def test_real_exit_during_seal_and_anchor(tmp_path,point,occurrence):
+>       n=Net(tmp_path); w=n.nodes[0]; p=w.path; a=tmp_path/'w0-anchor'
+          ^^^^^^^^^^^^^
+
+tests/test_continuity.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_continuity.py:141: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=0); self.pin=H(self.g)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02c80a70>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_________ test_real_exit_during_seal_and_anchor[anchor_db_committed-1] _________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_real_exit_during_seal_and2')
+point = 'anchor_db_committed', occurrence = 1
+
+    @pytest.mark.parametrize('point,occurrence',[(x,1) for x in ['before_stage','anchor_pending','anchor_db_committed','anchor_finalized','after_stage','vault_after_overwrite','vault_after_unlink','after_wipe','after_release']]+[(x,2) for x in ['anchor_pending','anchor_db_committed','anchor_finalized']])
+    def test_real_exit_during_seal_and_anchor(tmp_path,point,occurrence):
+>       n=Net(tmp_path); w=n.nodes[0]; p=w.path; a=tmp_path/'w0-anchor'
+          ^^^^^^^^^^^^^
+
+tests/test_continuity.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_continuity.py:141: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=0); self.pin=H(self.g)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02a9fa50>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+__________ test_real_exit_during_seal_and_anchor[anchor_finalized-1] ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_real_exit_during_seal_and3')
+point = 'anchor_finalized', occurrence = 1
+
+    @pytest.mark.parametrize('point,occurrence',[(x,1) for x in ['before_stage','anchor_pending','anchor_db_committed','anchor_finalized','after_stage','vault_after_overwrite','vault_after_unlink','after_wipe','after_release']]+[(x,2) for x in ['anchor_pending','anchor_db_committed','anchor_finalized']])
+    def test_real_exit_during_seal_and_anchor(tmp_path,point,occurrence):
+>       n=Net(tmp_path); w=n.nodes[0]; p=w.path; a=tmp_path/'w0-anchor'
+          ^^^^^^^^^^^^^
+
+tests/test_continuity.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_continuity.py:141: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=0); self.pin=H(self.g)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc0293e0d0>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_____________ test_real_exit_during_seal_and_anchor[after_stage-1] _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_real_exit_during_seal_and4')
+point = 'after_stage', occurrence = 1
+
+    @pytest.mark.parametrize('point,occurrence',[(x,1) for x in ['before_stage','anchor_pending','anchor_db_committed','anchor_finalized','after_stage','vault_after_overwrite','vault_after_unlink','after_wipe','after_release']]+[(x,2) for x in ['anchor_pending','anchor_db_committed','anchor_finalized']])
+    def test_real_exit_during_seal_and_anchor(tmp_path,point,occurrence):
+>       n=Net(tmp_path); w=n.nodes[0]; p=w.path; a=tmp_path/'w0-anchor'
+          ^^^^^^^^^^^^^
+
+tests/test_continuity.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_continuity.py:141: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=0); self.pin=H(self.g)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02c61940>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+________ test_real_exit_during_seal_and_anchor[vault_after_overwrite-1] ________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_real_exit_during_seal_and5')
+point = 'vault_after_overwrite', occurrence = 1
+
+    @pytest.mark.parametrize('point,occurrence',[(x,1) for x in ['before_stage','anchor_pending','anchor_db_committed','anchor_finalized','after_stage','vault_after_overwrite','vault_after_unlink','after_wipe','after_release']]+[(x,2) for x in ['anchor_pending','anchor_db_committed','anchor_finalized']])
+    def test_real_exit_during_seal_and_anchor(tmp_path,point,occurrence):
+>       n=Net(tmp_path); w=n.nodes[0]; p=w.path; a=tmp_path/'w0-anchor'
+          ^^^^^^^^^^^^^
+
+tests/test_continuity.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_continuity.py:141: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=0); self.pin=H(self.g)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02c2ce50>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_________ test_real_exit_during_seal_and_anchor[vault_after_unlink-1] __________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_real_exit_during_seal_and6')
+point = 'vault_after_unlink', occurrence = 1
+
+    @pytest.mark.parametrize('point,occurrence',[(x,1) for x in ['before_stage','anchor_pending','anchor_db_committed','anchor_finalized','after_stage','vault_after_overwrite','vault_after_unlink','after_wipe','after_release']]+[(x,2) for x in ['anchor_pending','anchor_db_committed','anchor_finalized']])
+    def test_real_exit_during_seal_and_anchor(tmp_path,point,occurrence):
+>       n=Net(tmp_path); w=n.nodes[0]; p=w.path; a=tmp_path/'w0-anchor'
+          ^^^^^^^^^^^^^
+
+tests/test_continuity.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_continuity.py:141: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=0); self.pin=H(self.g)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02c4e990>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_____________ test_real_exit_during_seal_and_anchor[after_wipe-1] ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_real_exit_during_seal_and7')
+point = 'after_wipe', occurrence = 1
+
+    @pytest.mark.parametrize('point,occurrence',[(x,1) for x in ['before_stage','anchor_pending','anchor_db_committed','anchor_finalized','after_stage','vault_after_overwrite','vault_after_unlink','after_wipe','after_release']]+[(x,2) for x in ['anchor_pending','anchor_db_committed','anchor_finalized']])
+    def test_real_exit_during_seal_and_anchor(tmp_path,point,occurrence):
+>       n=Net(tmp_path); w=n.nodes[0]; p=w.path; a=tmp_path/'w0-anchor'
+          ^^^^^^^^^^^^^
+
+tests/test_continuity.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_continuity.py:141: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=0); self.pin=H(self.g)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02c4e750>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+____________ test_real_exit_during_seal_and_anchor[after_release-1] ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_real_exit_during_seal_and8')
+point = 'after_release', occurrence = 1
+
+    @pytest.mark.parametrize('point,occurrence',[(x,1) for x in ['before_stage','anchor_pending','anchor_db_committed','anchor_finalized','after_stage','vault_after_overwrite','vault_after_unlink','after_wipe','after_release']]+[(x,2) for x in ['anchor_pending','anchor_db_committed','anchor_finalized']])
+    def test_real_exit_during_seal_and_anchor(tmp_path,point,occurrence):
+>       n=Net(tmp_path); w=n.nodes[0]; p=w.path; a=tmp_path/'w0-anchor'
+          ^^^^^^^^^^^^^
+
+tests/test_continuity.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_continuity.py:141: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=0); self.pin=H(self.g)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02c75450>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+___________ test_real_exit_during_seal_and_anchor[anchor_pending-2] ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_real_exit_during_seal_and9')
+point = 'anchor_pending', occurrence = 2
+
+    @pytest.mark.parametrize('point,occurrence',[(x,1) for x in ['before_stage','anchor_pending','anchor_db_committed','anchor_finalized','after_stage','vault_after_overwrite','vault_after_unlink','after_wipe','after_release']]+[(x,2) for x in ['anchor_pending','anchor_db_committed','anchor_finalized']])
+    def test_real_exit_during_seal_and_anchor(tmp_path,point,occurrence):
+>       n=Net(tmp_path); w=n.nodes[0]; p=w.path; a=tmp_path/'w0-anchor'
+          ^^^^^^^^^^^^^
+
+tests/test_continuity.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_continuity.py:141: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=0); self.pin=H(self.g)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02c75720>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_________ test_real_exit_during_seal_and_anchor[anchor_db_committed-2] _________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_real_exit_during_seal_and10')
+point = 'anchor_db_committed', occurrence = 2
+
+    @pytest.mark.parametrize('point,occurrence',[(x,1) for x in ['before_stage','anchor_pending','anchor_db_committed','anchor_finalized','after_stage','vault_after_overwrite','vault_after_unlink','after_wipe','after_release']]+[(x,2) for x in ['anchor_pending','anchor_db_committed','anchor_finalized']])
+    def test_real_exit_during_seal_and_anchor(tmp_path,point,occurrence):
+>       n=Net(tmp_path); w=n.nodes[0]; p=w.path; a=tmp_path/'w0-anchor'
+          ^^^^^^^^^^^^^
+
+tests/test_continuity.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_continuity.py:141: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=0); self.pin=H(self.g)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02c28d70>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+__________ test_real_exit_during_seal_and_anchor[anchor_finalized-2] ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_real_exit_during_seal_and11')
+point = 'anchor_finalized', occurrence = 2
+
+    @pytest.mark.parametrize('point,occurrence',[(x,1) for x in ['before_stage','anchor_pending','anchor_db_committed','anchor_finalized','after_stage','vault_after_overwrite','vault_after_unlink','after_wipe','after_release']]+[(x,2) for x in ['anchor_pending','anchor_db_committed','anchor_finalized']])
+    def test_real_exit_during_seal_and_anchor(tmp_path,point,occurrence):
+>       n=Net(tmp_path); w=n.nodes[0]; p=w.path; a=tmp_path/'w0-anchor'
+          ^^^^^^^^^^^^^
+
+tests/test_continuity.py:167: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_continuity.py:141: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=0); self.pin=H(self.g)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02c2adf0>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_______________ test_all_seven_restart_and_continue_mint_and_pay _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_all_seven_restart_and_con0')
+
+    def test_all_seven_restart_and_continue_mint_and_pay(tmp_path):
+>       n=Net(tmp_path,durable=7)
+          ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_continuity.py:181: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_continuity.py:141: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=0); self.pin=H(self.g)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02c28870>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+__________________ test_prepare_vote_and_view_survive_restart __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_prepare_vote_and_view_sur0')
+
+    def test_prepare_vote_and_view_survive_restart(tmp_path):
+>       n=Net(tmp_path)
+          ^^^^^^^^^^^^^
+
+tests/test_continuity.py:196: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_continuity.py:141: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=0); self.pin=H(self.g)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02b80780>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_____________ test_retired_wrapping_file_restored_alone_is_removed _____________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_retired_wrapping_file_res0')
+
+    def test_retired_wrapping_file_restored_alone_is_removed(tmp_path):
+>       n=Net(tmp_path); w=n.nodes[0]
+          ^^^^^^^^^^^^^
+
+tests/test_continuity.py:209: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_continuity.py:141: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=0); self.pin=H(self.g)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02c28500>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+____ test_negative_joint_rollback_three_seats_creates_conflicting_receipts _____
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_negative_joint_rollback_t0')
+
+    def test_negative_joint_rollback_three_seats_creates_conflicting_receipts(tmp_path):
+        """Expected counterexample: rolling back anchor AND DB AND vault breaks model."""
+>       n=Net(tmp_path,durable=3)
+          ^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_continuity.py:220: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_continuity.py:141: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=0); self.pin=H(self.g)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02b81950>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_________ test_old_coin_database_and_wrapping_key_after_seal_rejected __________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_old_coin_database_and_wra0')
+
+    def test_old_coin_database_and_wrapping_key_after_seal_rejected(tmp_path):
+>       n=Net(tmp_path); w=n.nodes[0]; p=w.path; a=tmp_path/'w0-anchor'
+          ^^^^^^^^^^^^^
+
+tests/test_continuity.py:236: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_continuity.py:141: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=0); self.pin=H(self.g)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02b82300>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_____________ test_unknown_digest_with_pending_anchor_is_rejected ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_unknown_digest_with_pendi0')
+
+    def test_unknown_digest_with_pending_anchor_is_rejected(tmp_path):
+>       p,a=new(tmp_path); crash(p,tmp_path,'enroll',[H('s'),H('o')],'anchor_pending')
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_continuity.py:250: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+path = PosixPath('/tmp/pytest-of-root/pytest-0/test_unknown_digest_with_pendi0/node')
+tmp = PosixPath('/tmp/pytest-of-root/pytest-0/test_unknown_digest_with_pendi0')
+method = 'enroll'
+args = ['d34961b7bbf370f4ca1faca7863ad09962546e86dcd1fb3a410f94714b6888d7', '0e5cce7f97d0fc5b60690933267797bc37e8c451311f1dd3fb33aac15cc110d2']
+stage = 'anchor_pending', occurrence = 1
+
+    def crash(path,tmp,method,args,stage,occurrence=1):
+        payload=tmp/'crash-input.json'; payload.write_bytes(encode({'method':method,'args':args}))
+        env=os.environ.copy(); env['PYTHONPATH']=str(Path(__file__).resolve().parents[1]/'src')
+        p=subprocess.run([sys.executable,str(Path(__file__).with_name('durable_crash_worker.py')),str(path),str(payload),stage,str(occurrence)],env=env,capture_output=True,timeout=30)
+>       assert p.returncode==73, p.stderr.decode(errors='replace')
+E       AssertionError: Traceback (most recent call last):
+E           File "/w/tests/durable_crash_worker.py", line 18, in <module>
+E             getattr(w,x['method'])(*x['args'])
+E             ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+E           File "/w/src/c3t_cash/witness.py", line 155, in enroll
+E             if self.vault: k,capsule=self.vault.create(scope,obj)
+E                                      ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+E           File "/w/src/c3t_cash/continuity.py", line 207, in create
+E             key = SealKey(scope, obj)
+E           File "/w/src/c3t_cash/secure.py", line 38, in __init__
+E             l=sodium(); self._ptr=None; self._pid=os.getpid()
+E           File "/w/src/c3t_cash/secure.py", line 30, in sodium
+E             if _S is None: _S=Sodium()
+E                               ~~~~~~^^
+E           File "/w/src/c3t_cash/secure.py", line 19, in __init__
+E             if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+E                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E         RuntimeError: libsodium runtime required; no insecure fallback
+E         
+E       assert 1 == 73
+E        +  where 1 = CompletedProcess(args=['/usr/local/bin/python', '/w/tests/durable_crash_worker.py', '/tmp/pytest-of-root/pytest-0/test...^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nRuntimeError: libsodium runtime required; no insecure fallback\n').returncode
+
+tests/test_continuity.py:34: AssertionError
+________ test_negative_copied_wrap_and_capsule_can_sign_outside_witness ________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_negative_copied_wrap_and_0')
+
+    def test_negative_copied_wrap_and_capsule_can_sign_outside_witness(tmp_path):
+        """Expected counterexample: software keys are not hardware-non-exportable."""
+        from c3t_cash.continuity import SoftwareVault
+>       n=Net(tmp_path); w=n.nodes[0]; a=tmp_path/'w0-anchor'
+          ^^^^^^^^^^^^^
+
+tests/test_continuity.py:258: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_continuity.py:141: in __init__
+    self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=0); self.pin=H(self.g)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/witness.py:155: in enroll
+    if self.vault: k,capsule=self.vault.create(scope,obj)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/continuity.py:207: in create
+    key = SealKey(scope, obj)
+          ^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc02b81900>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_________________ test_abrupt_exit_after_signing[before_stage] _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_abrupt_exit_after_signing0')
+stage = 'before_stage'
+
+    @pytest.mark.parametrize('stage',['before_stage','after_stage','after_wipe','after_release'])
+    def test_abrupt_exit_after_signing(tmp_path,stage):
+        path=tmp_path/'crash'; identity=init_identity(path); token=secrets.token_hex(32); private_file(path/'rpc.token',token)
+        env=os.environ.copy(); env['PYTHONPATH']=str(Path(__file__).resolve().parents[1]/'src')
+        p=subprocess.Popen([sys.executable,str(Path(__file__).with_name('crash_worker.py')),str(path),stage],stdout=subprocess.PIPE,stderr=subprocess.PIPE,env=env)
+        nodes=[]; recovered=None
+        try:
+            assert select.select([p.stdout],[],[],10)[0], 'startup timeout'
+            d=decode(p.stdout.readline()); peer=Peer(f'http://127.0.0.1:{d["port"]}',token,d['public']); assert peer.public==identity
+            for i in range(6):
+                q=tmp_path/f'w{i}'; init_identity(q); nodes.append(Witness(q))
+>           peers=[peer]+nodes; wallets=[Ed25519PrivateKey.generate() for _ in range(7)]; g=build_genesis(peers,[pub(k) for k in wallets],start_unix=0); pin=H(g)
+                                                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_process_crash.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/network.py:31: in <lambda>
+    if name in METHODS: return lambda *args:self.call(name,*args)
+                                            ^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/network.py:28: in call
+    require(type(result) is dict and result.get('ok') is True,result.get('error','RPC failed') if type(result) is dict else 'RPC failed')
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ok = False, why = 'internal failure; no automatic recovery'
+
+    def require(ok, why):
+>       if not ok: raise Reject(why)
+                   ^^^^^^^^^^^^^^^^^
+E       c3t_cash.codec.Reject: internal failure; no automatic recovery
+
+src/c3t_cash/codec.py:12: Reject
+_________________ test_abrupt_exit_after_signing[after_stage] __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_abrupt_exit_after_signing1')
+stage = 'after_stage'
+
+    @pytest.mark.parametrize('stage',['before_stage','after_stage','after_wipe','after_release'])
+    def test_abrupt_exit_after_signing(tmp_path,stage):
+        path=tmp_path/'crash'; identity=init_identity(path); token=secrets.token_hex(32); private_file(path/'rpc.token',token)
+        env=os.environ.copy(); env['PYTHONPATH']=str(Path(__file__).resolve().parents[1]/'src')
+        p=subprocess.Popen([sys.executable,str(Path(__file__).with_name('crash_worker.py')),str(path),stage],stdout=subprocess.PIPE,stderr=subprocess.PIPE,env=env)
+        nodes=[]; recovered=None
+        try:
+            assert select.select([p.stdout],[],[],10)[0], 'startup timeout'
+            d=decode(p.stdout.readline()); peer=Peer(f'http://127.0.0.1:{d["port"]}',token,d['public']); assert peer.public==identity
+            for i in range(6):
+                q=tmp_path/f'w{i}'; init_identity(q); nodes.append(Witness(q))
+>           peers=[peer]+nodes; wallets=[Ed25519PrivateKey.generate() for _ in range(7)]; g=build_genesis(peers,[pub(k) for k in wallets],start_unix=0); pin=H(g)
+                                                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_process_crash.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/network.py:31: in <lambda>
+    if name in METHODS: return lambda *args:self.call(name,*args)
+                                            ^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/network.py:28: in call
+    require(type(result) is dict and result.get('ok') is True,result.get('error','RPC failed') if type(result) is dict else 'RPC failed')
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ok = False, why = 'internal failure; no automatic recovery'
+
+    def require(ok, why):
+>       if not ok: raise Reject(why)
+                   ^^^^^^^^^^^^^^^^^
+E       c3t_cash.codec.Reject: internal failure; no automatic recovery
+
+src/c3t_cash/codec.py:12: Reject
+__________________ test_abrupt_exit_after_signing[after_wipe] __________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_abrupt_exit_after_signing2')
+stage = 'after_wipe'
+
+    @pytest.mark.parametrize('stage',['before_stage','after_stage','after_wipe','after_release'])
+    def test_abrupt_exit_after_signing(tmp_path,stage):
+        path=tmp_path/'crash'; identity=init_identity(path); token=secrets.token_hex(32); private_file(path/'rpc.token',token)
+        env=os.environ.copy(); env['PYTHONPATH']=str(Path(__file__).resolve().parents[1]/'src')
+        p=subprocess.Popen([sys.executable,str(Path(__file__).with_name('crash_worker.py')),str(path),stage],stdout=subprocess.PIPE,stderr=subprocess.PIPE,env=env)
+        nodes=[]; recovered=None
+        try:
+            assert select.select([p.stdout],[],[],10)[0], 'startup timeout'
+            d=decode(p.stdout.readline()); peer=Peer(f'http://127.0.0.1:{d["port"]}',token,d['public']); assert peer.public==identity
+            for i in range(6):
+                q=tmp_path/f'w{i}'; init_identity(q); nodes.append(Witness(q))
+>           peers=[peer]+nodes; wallets=[Ed25519PrivateKey.generate() for _ in range(7)]; g=build_genesis(peers,[pub(k) for k in wallets],start_unix=0); pin=H(g)
+                                                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_process_crash.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/network.py:31: in <lambda>
+    if name in METHODS: return lambda *args:self.call(name,*args)
+                                            ^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/network.py:28: in call
+    require(type(result) is dict and result.get('ok') is True,result.get('error','RPC failed') if type(result) is dict else 'RPC failed')
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ok = False, why = 'internal failure; no automatic recovery'
+
+    def require(ok, why):
+>       if not ok: raise Reject(why)
+                   ^^^^^^^^^^^^^^^^^
+E       c3t_cash.codec.Reject: internal failure; no automatic recovery
+
+src/c3t_cash/codec.py:12: Reject
+________________ test_abrupt_exit_after_signing[after_release] _________________
+
+tmp_path = PosixPath('/tmp/pytest-of-root/pytest-0/test_abrupt_exit_after_signing3')
+stage = 'after_release'
+
+    @pytest.mark.parametrize('stage',['before_stage','after_stage','after_wipe','after_release'])
+    def test_abrupt_exit_after_signing(tmp_path,stage):
+        path=tmp_path/'crash'; identity=init_identity(path); token=secrets.token_hex(32); private_file(path/'rpc.token',token)
+        env=os.environ.copy(); env['PYTHONPATH']=str(Path(__file__).resolve().parents[1]/'src')
+        p=subprocess.Popen([sys.executable,str(Path(__file__).with_name('crash_worker.py')),str(path),stage],stdout=subprocess.PIPE,stderr=subprocess.PIPE,env=env)
+        nodes=[]; recovered=None
+        try:
+            assert select.select([p.stdout],[],[],10)[0], 'startup timeout'
+            d=decode(p.stdout.readline()); peer=Peer(f'http://127.0.0.1:{d["port"]}',token,d['public']); assert peer.public==identity
+            for i in range(6):
+                q=tmp_path/f'w{i}'; init_identity(q); nodes.append(Witness(q))
+>           peers=[peer]+nodes; wallets=[Ed25519PrivateKey.generate() for _ in range(7)]; g=build_genesis(peers,[pub(k) for k in wallets],start_unix=0); pin=H(g)
+                                                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_process_crash.py:22: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/c3t_cash/client.py:16: in build_genesis
+    g={'base':base,'seals':[p.enroll(H(base),root) for p in peers]}; validate_genesis(g,H(g)); return g
+                            ^^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/network.py:31: in <lambda>
+    if name in METHODS: return lambda *args:self.call(name,*args)
+                                            ^^^^^^^^^^^^^^^^^^^^^
+src/c3t_cash/network.py:28: in call
+    require(type(result) is dict and result.get('ok') is True,result.get('error','RPC failed') if type(result) is dict else 'RPC failed')
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ok = False, why = 'internal failure; no automatic recovery'
+
+    def require(ok, why):
+>       if not ok: raise Reject(why)
+                   ^^^^^^^^^^^^^^^^^
+E       c3t_cash.codec.Reject: internal failure; no automatic recovery
+
+src/c3t_cash/codec.py:12: Reject
+___________________________ test_native_zeroization ____________________________
+
+    def test_native_zeroization():
+>       k=SealKey('ab'*32,'cd'*32); p=k.public; m=seal_msg('ef'*32,'cd'*32,'aa'*32)
+          ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_security.py:12: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc002af2a0>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+_______________________________ test_key_domains _______________________________
+
+    def test_key_domains():
+>       k=SealKey('ab'*32,'cd'*32)
+          ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_security.py:23: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/c3t_cash/secure.py:38: in __init__
+    l=sodium(); self._ptr=None; self._pid=os.getpid()
+      ^^^^^^^^
+src/c3t_cash/secure.py:30: in sodium
+    if _S is None: _S=Sodium()
+                      ^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <c3t_cash.secure.Sodium object at 0x7fdc002af8e0>
+
+    def __init__(self):
+        path=ctypes.util.find_library('sodium')
+>       if not path: raise RuntimeError('libsodium runtime required; no insecure fallback')
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       RuntimeError: libsodium runtime required; no insecure fallback
+
+src/c3t_cash/secure.py:19: RuntimeError
+=========================== short test summary info ============================
+FAILED tests/test_continuity.py::test_restart_same_enrollment_and_capsule - R...
+FAILED tests/test_continuity.py::test_real_exit_during_enrollment[enroll_key_created-False]
+FAILED tests/test_continuity.py::test_real_exit_during_enrollment[anchor_pending-False]
+FAILED tests/test_continuity.py::test_real_exit_during_enrollment[anchor_db_committed-True]
+FAILED tests/test_continuity.py::test_real_exit_during_enrollment[anchor_finalized-True]
+FAILED tests/test_continuity.py::test_fail_closed_after_storage_attack[database]
+FAILED tests/test_continuity.py::test_fail_closed_after_storage_attack[database_and_vault]
+FAILED tests/test_continuity.py::test_fail_closed_after_storage_attack[tamper]
+FAILED tests/test_continuity.py::test_fail_closed_after_storage_attack[missing_anchor]
+FAILED tests/test_continuity.py::test_fail_closed_after_storage_attack[missing_config]
+FAILED tests/test_continuity.py::test_fail_closed_after_storage_attack[missing_database]
+FAILED tests/test_continuity.py::test_fail_closed_after_storage_attack[wrong_identity]
+FAILED tests/test_continuity.py::test_fail_closed_after_storage_attack[insecure_anchor]
+FAILED tests/test_continuity.py::test_fail_closed_after_storage_attack[anchor_corrupt]
+FAILED tests/test_continuity.py::test_identical_current_db_backup_is_recoverable
+FAILED tests/test_continuity.py::test_missing_or_corrupt_wrapping_key_never_regenerated[missing]
+FAILED tests/test_continuity.py::test_missing_or_corrupt_wrapping_key_never_regenerated[zeroed]
+FAILED tests/test_continuity.py::test_missing_or_corrupt_wrapping_key_never_regenerated[wrong_key]
+FAILED tests/test_continuity.py::test_missing_or_corrupt_wrapping_key_never_regenerated[short]
+FAILED tests/test_continuity.py::test_missing_or_corrupt_wrapping_key_never_regenerated[symlink]
+FAILED tests/test_continuity.py::test_missing_or_corrupt_wrapping_key_never_regenerated[permissions]
+FAILED tests/test_continuity.py::test_capsule_is_bound_to_object_scope_and_public
+FAILED tests/test_continuity.py::test_poisoned_after_interrupted_anchor_update
+FAILED tests/test_continuity.py::test_real_exit_during_seal_and_anchor[before_stage-1]
+FAILED tests/test_continuity.py::test_real_exit_during_seal_and_anchor[anchor_pending-1]
+FAILED tests/test_continuity.py::test_real_exit_during_seal_and_anchor[anchor_db_committed-1]
+FAILED tests/test_continuity.py::test_real_exit_during_seal_and_anchor[anchor_finalized-1]
+FAILED tests/test_continuity.py::test_real_exit_during_seal_and_anchor[after_stage-1]
+FAILED tests/test_continuity.py::test_real_exit_during_seal_and_anchor[vault_after_overwrite-1]
+FAILED tests/test_continuity.py::test_real_exit_during_seal_and_anchor[vault_after_unlink-1]
+FAILED tests/test_continuity.py::test_real_exit_during_seal_and_anchor[after_wipe-1]
+FAILED tests/test_continuity.py::test_real_exit_during_seal_and_anchor[after_release-1]
+FAILED tests/test_continuity.py::test_real_exit_during_seal_and_anchor[anchor_pending-2]
+FAILED tests/test_continuity.py::test_real_exit_during_seal_and_anchor[anchor_db_committed-2]
+FAILED tests/test_continuity.py::test_real_exit_during_seal_and_anchor[anchor_finalized-2]
+FAILED tests/test_continuity.py::test_all_seven_restart_and_continue_mint_and_pay
+FAILED tests/test_continuity.py::test_prepare_vote_and_view_survive_restart
+FAILED tests/test_continuity.py::test_retired_wrapping_file_restored_alone_is_removed
+FAILED tests/test_continuity.py::test_negative_joint_rollback_three_seats_creates_conflicting_receipts
+FAILED tests/test_continuity.py::test_old_coin_database_and_wrapping_key_after_seal_rejected
+FAILED tests/test_continuity.py::test_unknown_digest_with_pending_anchor_is_rejected
+FAILED tests/test_continuity.py::test_negative_copied_wrap_and_capsule_can_sign_outside_witness
+FAILED tests/test_process_crash.py::test_abrupt_exit_after_signing[before_stage]
+FAILED tests/test_process_crash.py::test_abrupt_exit_after_signing[after_stage]
+FAILED tests/test_process_crash.py::test_abrupt_exit_after_signing[after_wipe]
+FAILED tests/test_process_crash.py::test_abrupt_exit_after_signing[after_release]
+FAILED tests/test_security.py::test_native_zeroization - RuntimeError: libsod...
+FAILED tests/test_security.py::test_key_domains - RuntimeError: libsodium run...
+ERROR tests/test_security.py::test_genesis_pin_and_zero - RuntimeError: libso...
+ERROR tests/test_security.py::test_supply_and_double_spend - RuntimeError: li...
+ERROR tests/test_security.py::test_tampering[amount] - RuntimeError: libsodiu...
+ERROR tests/test_security.py::test_tampering[owner] - RuntimeError: libsodium...
+ERROR tests/test_security.py::test_tampering[chain] - RuntimeError: libsodium...
+ERROR tests/test_security.py::test_tampering[nonce] - RuntimeError: libsodium...
+ERROR tests/test_security.py::test_tampering[owner_sig] - RuntimeError: libso...
+ERROR tests/test_security.py::test_tampering[bundle] - RuntimeError: libsodiu...
+ERROR tests/test_security.py::test_tampering[duplicate_seal] - RuntimeError: ...
+ERROR tests/test_security.py::test_tampering[history] - RuntimeError: libsodi...
+ERROR tests/test_security.py::test_tampering[commit] - RuntimeError: libsodiu...
+ERROR tests/test_security.py::test_tampering[seal] - RuntimeError: libsodium ...
+ERROR tests/test_security.py::test_tampering[view] - RuntimeError: libsodium ...
+ERROR tests/test_security.py::test_five_live_enroll_and_two_steps - RuntimeEr...
+ERROR tests/test_security.py::test_four_live_no_finality - RuntimeError: libs...
+ERROR tests/test_security.py::test_time_gate - RuntimeError: libsodium runtim...
+ERROR tests/test_security.py::test_split_conservation - RuntimeError: libsodi...
+ERROR tests/test_security.py::test_view_change_unblocks_split_votes - Runtime...
+ERROR tests/test_security.py::test_view_change_preserves_prepared - RuntimeEr...
+ERROR tests/test_security.py::test_fault_and_retry[before_stage] - RuntimeErr...
+ERROR tests/test_security.py::test_fault_and_retry[after_stage] - RuntimeErro...
+ERROR tests/test_security.py::test_fault_and_retry[after_wipe] - RuntimeError...
+ERROR tests/test_security.py::test_fault_and_retry[after_release] - RuntimeEr...
+ERROR tests/test_security.py::test_recovery_after_restart - RuntimeError: lib...
+ERROR tests/test_security.py::test_no_recreate_lost_key - RuntimeError: libso...
+ERROR tests/test_security.py::test_coin_and_mint_handoff - RuntimeError: libs...
+ERROR tests/test_security.py::test_tap_bad_paths - RuntimeError: libsodium ru...
+ERROR tests/test_security.py::test_byzantine_reply_cannot_poison_quorum - Run...
+ERROR tests/test_security.py::test_independent_branches_order_independent_even_with_bad_key_reuse
+ERROR tests/test_security.py::test_bootstrap_90_malicious_logical_relays - Ru...
+ERROR tests/test_security.py::test_two_fast_clocks_cannot_mint_early - Runtim...
+ERROR tests/test_security.py::test_five_key_child_one_lost_cannot_be_unsafely_reset
+48 failed, 600 passed, 32 errors in 200.42s (0:03:20)
