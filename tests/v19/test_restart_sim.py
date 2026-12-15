@@ -45,7 +45,8 @@ def test_view_timeout_independent_of_round_length():
     from c3t import devnet
     from c3t.node.logic import NodeLogic
     ops = devnet.make_operators([4])
-    g = devnet.make_genesis(ops)            # normative testnet profile, 300 s rounds
+    from c3t.core.params import Params
+    g = devnet.make_genesis(ops, params=Params())   # normative testnet profile, 300 s rounds
     n = NodeLogic(g, db_path=":memory:", guardian_seed=ops[0].guardian_seed)
     assert g["params"]["round_seconds"] == 300
     assert n.engine.base_timeout <= 8.0 and n.sync_interval <= 30.0
