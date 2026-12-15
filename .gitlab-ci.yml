@@ -1,5 +1,5 @@
 image: python:3.13-slim-trixie
-stages: [test, research, integration]
+stages: [test, research, integration, v19, v19-docker]
 
 default:
   before_script:
@@ -11,7 +11,7 @@ default:
 unit-security:
   stage: test
   script:
-    - python -m pytest -q --junitxml=pytest-ci.xml
+    - python -m pytest -q tests --ignore=tests/v19 --junitxml=pytest-ci.xml
   artifacts:
     when: always
     reports:
@@ -27,13 +27,13 @@ model-and-graph:
     - python tools/v11_model.py --output pq-model-ci.json
     - python tools/v12_admission_model.py --output admission-model-ci.json
     - python tools/rioc_model.py --output rioc-model-ci.json
-    - c3t-rioc demo > rioc-demo-ci.json
+    - c3t-research-rioc demo > rioc-demo-ci.json
     - python tools/resource_election_model.py --output resource-model-ci.json
-    - c3t-resource-risk --total 10000 --bad 2000 --seats 301 > resource-risk-ci.json
+    - c3t-research-resource-risk --total 10000 --bad 2000 --seats 301 > resource-risk-ci.json
     - python tools/arq_model.py --output arq-model-ci.json
-    - c3t-arq --sizes 90,4,3,3 --compromised 90,0,0,0 > arq-demo-ci.json
+    - c3t-research-arq --sizes 90,4,3,3 --compromised 90,0,0,0 > arq-demo-ci.json
     - python tools/resilience_model.py --output resilience-model-ci.json
-    - c3t-resilience demo > resilience-demo-ci.json
+    - c3t-research-resilience demo > resilience-demo-ci.json
     - python tools/poea_model.py --output poea-model-ci.json
     - python tools/poea_v18_model.py --output poea-v18-model-ci.json
   artifacts:
@@ -43,14 +43,61 @@ model-and-graph:
 local-node-integration:
   stage: integration
   script:
-    - c3t doctor > doctor-ci.json
-    - c3t demo --output demo-ci.json
+    - c3t-research-cli doctor > doctor-ci.json
+    - c3t-research-cli demo --output demo-ci.json
     - python tools/lab_smoke.py --output manual-ci.json
     - python tools/lab_smoke.py --durable --output durable-ci.json
     - python tools/dsce_smoke.py --output dsce-ci.json
     - python tools/v11_network_smoke.py --output pq-network-ci.json
-    - c3t-poea demo --output poea-gossip-ci.json
-    - c3t-poea-v18 demo --output poea-v18-gossip-ci.json
+    - c3t-research-poea demo --output poea-gossip-ci.json
+    - c3t-research-poea-v18 demo --output poea-v18-gossip-ci.json
   artifacts:
     when: always
     paths: [doctor-ci.json, demo-ci.json, manual-ci.json, durable-ci.json, dsce-ci.json, pq-network-ci.json, poea-gossip-ci.json, poea-v18-gossip-ci.json]
+
+# ------------------------------------------------------------------ v0.19
+.v19:
+  stage: v19
+  before_script:
+    - openssl version   # trixie: OpenSSL 3.5 -> libcrypto ML-DSA backend
+    - python -m pip install -e '.[test]'
+    - python -c "from c3t.core import pq; print(pq.info())"
+
+v19-unit:
+  extends: .v19
+  script:
+    - python -m pytest -q tests/v19 --junitxml=pytest-v19.xml
+  artifacts:
+    when: always
+    reports:
+      junit: pytest-v19.xml
+
+v19-e2e:
+  extends: .v19
+  script:
+    - python tools/v19/e2e_acceptance.py --report e2e-acceptance.md
+  artifacts:
+    when: always
+    paths: [e2e-acceptance.md]
+
+v19-tla:
+  stage: v19
+  image: eclipse-temurin:21-jre
+  before_script: []
+  script:
+    - curl -sSL -o tla2tools.jar https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
+    - TLA_JAR=$PWD/tla2tools.jar research/v19/tla/run_tlc.sh | tee tlc.txt
+    - test "$(grep -c VIOLATION tlc.txt)" = 3   # exactly the three expected counterexamples
+  artifacts:
+    paths: [tlc.txt]
+
+v19-image:
+  stage: v19-docker
+  image: docker:27
+  services: [docker:27-dind]
+  before_script: []
+  script:
+    - docker build -f docker/Dockerfile -t c3t-cash:0.19 .
+    - docker run --rm --entrypoint python c3t-cash:0.19 -c "from c3t.core import pq; assert pq.info()['backend']=='libcrypto'"
+    - docker compose config -q
+    - docker compose -f docker/compose.16-guardians.yml config -q
