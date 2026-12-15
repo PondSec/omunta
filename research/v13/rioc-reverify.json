@@ -1,0 +1,58 @@
+{
+  "report": {
+    "snapshot": "5330b32005ed42ecb04eb219b223ed07c36ea6a15fe303a40dfb110fd6ec21c3",
+    "policy": "746dbe055640d77f1c19331e8389206534b5445aa653c435001b4a31e65ca767",
+    "roster_size": 4,
+    "routes": 8,
+    "quorum": 3,
+    "fault_budget": 1,
+    "assumed_max_byzantine": 1,
+    "conditional_quorum_safety": true,
+    "conditional_quorum_capacity": true,
+    "objective_independence_proven": false,
+    "admission_authorized": false
+  },
+  "certificate": {
+    "policy": "746dbe055640d77f1c19331e8389206534b5445aa653c435001b4a31e65ca767",
+    "roster": [
+      "3fd5bda7a7a1c519a96d493087b380ef6f115c429e383cd30ce623ebc6453515",
+      "bb97f430afb84f5687b86899af9e5bd82bbd3a4755bbc60ea45eccbd3a2484bb",
+      "c24996184f0f6f9e406542e7cfe2964b431d6bd4090e25e6d3c3ab495ea94b6c",
+      "edff9a503b7c621bd9fdb120f36c0db1ea200d05dc490a70ebbc5a91261c07c9"
+    ],
+    "routes": [
+      [
+        "0bc8d015cd67ab1327c17df75a7be3e46c795c4be84558f2d649d945589c7bfe",
+        "edff9a503b7c621bd9fdb120f36c0db1ea200d05dc490a70ebbc5a91261c07c9"
+      ],
+      [
+        "3091ed2ea4d871949b5acb08e06da92169da25c9b10cc9b49f4fa5b0a085cac4",
+        "bb97f430afb84f5687b86899af9e5bd82bbd3a4755bbc60ea45eccbd3a2484bb"
+      ],
+      [
+        "3aff00d0ce61d2bf9dc2230a6bdfe45852cce4a61a7ef186855ebf36780d7900",
+        "3fd5bda7a7a1c519a96d493087b380ef6f115c429e383cd30ce623ebc6453515"
+      ],
+      [
+        "52fe69868e1261b11ff34b06d6c36664892dabde5964b2ac68e9f365badbae30",
+        "c24996184f0f6f9e406542e7cfe2964b431d6bd4090e25e6d3c3ab495ea94b6c"
+      ],
+      [
+        "69eb647cbc395c0f6b1af21b4e0ff54ad11e55a845f4ba3ec2d093f89eaf53ba",
+        "bb97f430afb84f5687b86899af9e5bd82bbd3a4755bbc60ea45eccbd3a2484bb"
+      ],
+      [
+        "75c4c1095546e059687b9f2ee136dc9341ce8519b4e8dde80c4e56fcc615d717",
+        "3fd5bda7a7a1c519a96d493087b380ef6f115c429e383cd30ce623ebc6453515"
+      ],
+      [
+        "867a5eb172b49e95d46c0a62635e13327cc2a69e86bbb24667c0929441e8467f",
+        "c24996184f0f6f9e406542e7cfe2964b431d6bd4090e25e6d3c3ab495ea94b6c"
+      ],
+      [
+        "e2f6f189590965e1b66913e332ffb9711f93e4c63ee533185306521bd3fc921f",
+        "edff9a503b7c621bd9fdb120f36c0db1ea200d05dc490a70ebbc5a91261c07c9"
+      ]
+    ]
+  }
+}

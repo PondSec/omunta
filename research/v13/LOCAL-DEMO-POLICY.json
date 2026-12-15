@@ -1,0 +1,24 @@
+{
+  "context": {
+    "chain": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+    "epoch": 1,
+    "checkpoint": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2"
+  },
+  "expected_snapshot": "5330b32005ed42ecb04eb219b223ed07c36ea6a15fe303a40dfb110fd6ec21c3",
+  "policy": {
+    "roots": [
+      "75c4c1095546e059687b9f2ee136dc9341ce8519b4e8dde80c4e56fcc615d717",
+      "3aff00d0ce61d2bf9dc2230a6bdfe45852cce4a61a7ef186855ebf36780d7900",
+      "e2f6f189590965e1b66913e332ffb9711f93e4c63ee533185306521bd3fc921f",
+      "0bc8d015cd67ab1327c17df75a7be3e46c795c4be84558f2d649d945589c7bfe",
+      "867a5eb172b49e95d46c0a62635e13327cc2a69e86bbb24667c0929441e8467f",
+      "52fe69868e1261b11ff34b06d6c36664892dabde5964b2ac68e9f365badbae30",
+      "3091ed2ea4d871949b5acb08e06da92169da25c9b10cc9b49f4fa5b0a085cac4",
+      "69eb647cbc395c0f6b1af21b4e0ff54ad11e55a845f4ba3ec2d093f89eaf53ba"
+    ],
+    "seats": 4,
+    "k": 2,
+    "bad_roots": 0,
+    "attack_edges": 2
+  }
+}
