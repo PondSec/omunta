@@ -1,0 +1,71 @@
+{
+  "model": "Conditional cut-bound admission proof. No proof of independent real operators.\nEdges are directed, explicit, candidate/epoch-scoped delegation attestations,\nnot discovered P2P connections. Roots come from authenticated current roster.\n",
+  "graphs": 400,
+  "results": [
+    {
+      "honest_to_bad_edges": 0,
+      "graphs": 50,
+      "bad_candidate_admitted": 0,
+      "max_disjoint_paths": 2
+    },
+    {
+      "honest_to_bad_edges": 1,
+      "graphs": 50,
+      "bad_candidate_admitted": 0,
+      "max_disjoint_paths": 3
+    },
+    {
+      "honest_to_bad_edges": 2,
+      "graphs": 50,
+      "bad_candidate_admitted": 0,
+      "max_disjoint_paths": 4
+    },
+    {
+      "honest_to_bad_edges": 3,
+      "graphs": 50,
+      "bad_candidate_admitted": 29,
+      "max_disjoint_paths": 5
+    },
+    {
+      "honest_to_bad_edges": 5,
+      "graphs": 50,
+      "bad_candidate_admitted": 44,
+      "max_disjoint_paths": 7
+    },
+    {
+      "honest_to_bad_edges": 10,
+      "graphs": 50,
+      "bad_candidate_admitted": 45,
+      "max_disjoint_paths": 7
+    },
+    {
+      "honest_to_bad_edges": 20,
+      "graphs": 50,
+      "bad_candidate_admitted": 45,
+      "max_disjoint_paths": 7
+    },
+    {
+      "honest_to_bad_edges": 50,
+      "graphs": 50,
+      "bad_candidate_admitted": 47,
+      "max_disjoint_paths": 7
+    }
+  ],
+  "tests": {
+    "two_boundary_edges_plus_two_bad_roots_cannot_admit": true,
+    "three_boundary_edges_plus_two_bad_roots_can_admit_counterexample": true,
+    "signed_five_disjoint_paths_verify": true,
+    "proof_cannot_replay_in_new_epoch": true,
+    "proof_cannot_replay_for_different_slot": true,
+    "duplicate_path_rejected": true,
+    "forged_trust_edge_rejected": true,
+    "shared_broker_counts_as_one_not_seven": true
+  },
+  "limitations": [
+    "Requires authenticated roots and real independently granted edges. A compromised honest operator can generate new malicious edges.",
+    "The synthetic graph data is not a measured network; graph topology alone does not determine independence.",
+    "The bound is per admission snapshot, not an eternal limit. The worst-case failure at 3 crossing edges is reproducible.",
+    "This is a filtering layer; old 5-of-7 admission and certified handoff must also be enforced.",
+    "Proofs do not establish that keys along separate paths are controlled by different people."
+  ]
+}

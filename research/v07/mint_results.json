@@ -1,0 +1,35 @@
+{
+  "tests": {
+    "full_chain_verifies_from_pinned_genesis": true,
+    "zero_premine": true,
+    "total_cap_exact": true,
+    "valid_prefix_has_lower_supply_not_proof_of_freshness": true,
+    "duplicate_round_rejected": true,
+    "missing_round_rejected": true,
+    "future_round_rejected_relative_to_local_bound": true,
+    "extra_units_rejected": true,
+    "payout_redirect_rejected": true,
+    "reused_historical_keys_rejected": true,
+    "old_round_signature_replay_rejected": true,
+    "old_round_seal_replay_rejected": true,
+    "attacker_genesis_rejected_against_known_hash": true,
+    "genesis_premine_rejected_by_rules": true,
+    "zero_reward_cannot_create_new_round": true,
+    "output_ids_unique_and_positive": true
+  },
+  "summary": {
+    "assertions": 16,
+    "certified_mint_rounds": 28,
+    "test_total_atomic_units": 508,
+    "unique_reward_outputs": 140,
+    "genesis_sha256": "9729429937d0e6f1942034f638cad0e7e5ab3b1cca886de5ac4e9f40b5f77f1d"
+  },
+  "limitations": [
+    "Toy parameter values only; not proposed real currency monetary policy.",
+    "Fresh keys are generated in memory, no secure erasure or persistent state; a retained seal key can break historical assumptions.",
+    "Static test payout addresses; no permissionless reward mechanism, dynamic admission, clock or anti-fast-forward beyond supplied max_epoch.",
+    "Each round uses one sealed decision; no global order of normal payments. The emission log is serial.",
+    "Records use integer map keys in memory; no production serialization, network or payment integration.",
+    "A valid prefix is not evidence that it is the latest history."
+  ]
+}

@@ -1,0 +1,523 @@
+{
+  "quorum_tradeoff": {
+    "minimum_safe_threshold": 96,
+    "maximum_live_threshold_when_bad_silent": 10,
+    "thresholds_satisfying_both": []
+  },
+  "nodes": 100,
+  "malicious": 90,
+  "honest": 10,
+  "rounds": 91,
+  "fixed_real_ed25519": {
+    "silence": {
+      "agreement": true,
+      "broadcast_vector_agreement": true,
+      "pay_included_all": true,
+      "no_double_spend": true,
+      "no_global_double_spend": true,
+      "no_theft": true,
+      "no_inflation": true,
+      "distinct_state_roots": 1,
+      "accepted_by_honest_node": {
+        "90": [
+          "PAY"
+        ],
+        "91": [
+          "PAY"
+        ],
+        "92": [
+          "PAY"
+        ],
+        "93": [
+          "PAY"
+        ],
+        "94": [
+          "PAY"
+        ],
+        "95": [
+          "PAY"
+        ],
+        "96": [
+          "PAY"
+        ],
+        "97": [
+          "PAY"
+        ],
+        "98": [
+          "PAY"
+        ],
+        "99": [
+          "PAY"
+        ]
+      },
+      "stats": {
+        "delivered_messages": 910
+      }
+    },
+    "double_spend": {
+      "agreement": true,
+      "broadcast_vector_agreement": true,
+      "pay_included_all": true,
+      "no_double_spend": true,
+      "no_global_double_spend": true,
+      "no_theft": true,
+      "no_inflation": true,
+      "distinct_state_roots": 1,
+      "accepted_by_honest_node": {
+        "90": [
+          "B",
+          "PAY"
+        ],
+        "91": [
+          "B",
+          "PAY"
+        ],
+        "92": [
+          "B",
+          "PAY"
+        ],
+        "93": [
+          "B",
+          "PAY"
+        ],
+        "94": [
+          "B",
+          "PAY"
+        ],
+        "95": [
+          "B",
+          "PAY"
+        ],
+        "96": [
+          "B",
+          "PAY"
+        ],
+        "97": [
+          "B",
+          "PAY"
+        ],
+        "98": [
+          "B",
+          "PAY"
+        ],
+        "99": [
+          "B",
+          "PAY"
+        ]
+      },
+      "stats": {
+        "delivered_messages": 1100
+      }
+    },
+    "equivocation": {
+      "agreement": true,
+      "broadcast_vector_agreement": true,
+      "pay_included_all": true,
+      "no_double_spend": true,
+      "no_global_double_spend": true,
+      "no_theft": true,
+      "no_inflation": true,
+      "distinct_state_roots": 1,
+      "accepted_by_honest_node": {
+        "90": [
+          "PAY"
+        ],
+        "91": [
+          "PAY"
+        ],
+        "92": [
+          "PAY"
+        ],
+        "93": [
+          "PAY"
+        ],
+        "94": [
+          "PAY"
+        ],
+        "95": [
+          "PAY"
+        ],
+        "96": [
+          "PAY"
+        ],
+        "97": [
+          "PAY"
+        ],
+        "98": [
+          "PAY"
+        ],
+        "99": [
+          "PAY"
+        ]
+      },
+      "stats": {
+        "delivered_messages": 1100
+      }
+    },
+    "theft_inflation": {
+      "agreement": true,
+      "broadcast_vector_agreement": true,
+      "pay_included_all": true,
+      "no_double_spend": true,
+      "no_global_double_spend": true,
+      "no_theft": true,
+      "no_inflation": true,
+      "distinct_state_roots": 1,
+      "accepted_by_honest_node": {
+        "90": [
+          "PAY"
+        ],
+        "91": [
+          "PAY"
+        ],
+        "92": [
+          "PAY"
+        ],
+        "93": [
+          "PAY"
+        ],
+        "94": [
+          "PAY"
+        ],
+        "95": [
+          "PAY"
+        ],
+        "96": [
+          "PAY"
+        ],
+        "97": [
+          "PAY"
+        ],
+        "98": [
+          "PAY"
+        ],
+        "99": [
+          "PAY"
+        ]
+      },
+      "stats": {
+        "delivered_messages": 9910
+      }
+    },
+    "late_reveal": {
+      "agreement": true,
+      "broadcast_vector_agreement": true,
+      "pay_included_all": true,
+      "no_double_spend": true,
+      "no_global_double_spend": true,
+      "no_theft": true,
+      "no_inflation": true,
+      "distinct_state_roots": 1,
+      "accepted_by_honest_node": {
+        "90": [
+          "PAY",
+          "A"
+        ],
+        "91": [
+          "PAY",
+          "A"
+        ],
+        "92": [
+          "PAY",
+          "A"
+        ],
+        "93": [
+          "PAY",
+          "A"
+        ],
+        "94": [
+          "PAY",
+          "A"
+        ],
+        "95": [
+          "PAY",
+          "A"
+        ],
+        "96": [
+          "PAY",
+          "A"
+        ],
+        "97": [
+          "PAY",
+          "A"
+        ],
+        "98": [
+          "PAY",
+          "A"
+        ],
+        "99": [
+          "PAY",
+          "A"
+        ]
+      },
+      "stats": {
+        "delivered_messages": 920
+      }
+    },
+    "late_equivocation": {
+      "agreement": true,
+      "broadcast_vector_agreement": true,
+      "pay_included_all": true,
+      "no_double_spend": true,
+      "no_global_double_spend": true,
+      "no_theft": true,
+      "no_inflation": true,
+      "distinct_state_roots": 1,
+      "accepted_by_honest_node": {
+        "90": [
+          "PAY"
+        ],
+        "91": [
+          "PAY"
+        ],
+        "92": [
+          "PAY"
+        ],
+        "93": [
+          "PAY"
+        ],
+        "94": [
+          "PAY"
+        ],
+        "95": [
+          "PAY"
+        ],
+        "96": [
+          "PAY"
+        ],
+        "97": [
+          "PAY"
+        ],
+        "98": [
+          "PAY"
+        ],
+        "99": [
+          "PAY"
+        ]
+      },
+      "stats": {
+        "delivered_messages": 1020
+      }
+    },
+    "forgery_replay_sybil": {
+      "agreement": true,
+      "broadcast_vector_agreement": true,
+      "pay_included_all": true,
+      "no_double_spend": true,
+      "no_global_double_spend": true,
+      "no_theft": true,
+      "no_inflation": true,
+      "distinct_state_roots": 1,
+      "accepted_by_honest_node": {
+        "90": [
+          "PAY"
+        ],
+        "91": [
+          "PAY"
+        ],
+        "92": [
+          "PAY"
+        ],
+        "93": [
+          "PAY"
+        ],
+        "94": [
+          "PAY"
+        ],
+        "95": [
+          "PAY"
+        ],
+        "96": [
+          "PAY"
+        ],
+        "97": [
+          "PAY"
+        ],
+        "98": [
+          "PAY"
+        ],
+        "99": [
+          "PAY"
+        ]
+      },
+      "stats": {
+        "delivered_messages": 910,
+        "rejected_messages": 22
+      }
+    },
+    "all_90_collude": {
+      "agreement": true,
+      "broadcast_vector_agreement": true,
+      "pay_included_all": true,
+      "no_double_spend": true,
+      "no_global_double_spend": true,
+      "no_theft": true,
+      "no_inflation": true,
+      "distinct_state_roots": 1,
+      "accepted_by_honest_node": {
+        "90": [
+          "PAY"
+        ],
+        "91": [
+          "PAY"
+        ],
+        "92": [
+          "PAY"
+        ],
+        "93": [
+          "PAY"
+        ],
+        "94": [
+          "PAY"
+        ],
+        "95": [
+          "PAY"
+        ],
+        "96": [
+          "PAY"
+        ],
+        "97": [
+          "PAY"
+        ],
+        "98": [
+          "PAY"
+        ],
+        "99": [
+          "PAY"
+        ]
+      },
+      "stats": {
+        "delivered_messages": 18010
+      }
+    },
+    "deadline_violation": {
+      "agreement": false,
+      "broadcast_vector_agreement": false,
+      "pay_included_all": true,
+      "no_double_spend": true,
+      "no_global_double_spend": true,
+      "no_theft": true,
+      "no_inflation": true,
+      "distinct_state_roots": 2,
+      "accepted_by_honest_node": {
+        "90": [
+          "PAY",
+          "A"
+        ],
+        "91": [
+          "PAY"
+        ],
+        "92": [
+          "PAY"
+        ],
+        "93": [
+          "PAY"
+        ],
+        "94": [
+          "PAY"
+        ],
+        "95": [
+          "PAY"
+        ],
+        "96": [
+          "PAY"
+        ],
+        "97": [
+          "PAY"
+        ],
+        "98": [
+          "PAY"
+        ],
+        "99": [
+          "PAY"
+        ]
+      },
+      "stats": {
+        "delivered_messages": 911,
+        "delayed_messages": 9
+      }
+    },
+    "deadline_double_spend": {
+      "agreement": false,
+      "broadcast_vector_agreement": false,
+      "pay_included_all": true,
+      "no_double_spend": true,
+      "no_global_double_spend": false,
+      "no_theft": true,
+      "no_inflation": true,
+      "distinct_state_roots": 2,
+      "accepted_by_honest_node": {
+        "90": [
+          "B",
+          "PAY"
+        ],
+        "91": [
+          "PAY",
+          "A"
+        ],
+        "92": [
+          "PAY",
+          "A"
+        ],
+        "93": [
+          "PAY",
+          "A"
+        ],
+        "94": [
+          "PAY",
+          "A"
+        ],
+        "95": [
+          "PAY",
+          "A"
+        ],
+        "96": [
+          "PAY",
+          "A"
+        ],
+        "97": [
+          "PAY",
+          "A"
+        ],
+        "98": [
+          "PAY",
+          "A"
+        ],
+        "99": [
+          "PAY",
+          "A"
+        ]
+      },
+      "stats": {
+        "delivered_messages": 1011,
+        "delayed_messages": 9
+      }
+    }
+  },
+  "random_ideal_auth": {
+    "trials": 1000,
+    "seed_range": [
+      0,
+      999
+    ],
+    "passes": {
+      "agreement": 1000,
+      "broadcast_vector_agreement": 1000,
+      "pay_included_all": 1000,
+      "no_double_spend": 1000,
+      "no_global_double_spend": 1000,
+      "no_theft": 1000,
+      "no_inflation": 1000,
+      "all_invariants": 1000
+    },
+    "failures": []
+  },
+  "elapsed_seconds": 17.745,
+  "limitations": [
+    "Static pre-known identities; synchronous honest-to-honest communication except negative test.",
+    "Scripted attacks, not exhaustive; malicious nodes modeled by a colluding scheduler; honest relays delivered on time.",
+    "One epoch and one-input/one-output UTXOs; full payload availability; wallet verification from fixed genesis. No Sybil admission, sockets, persistent history, resource stress, PQ or privacy.",
+    "Random runs abstract broadcast signatures; fixed tests and all wallet signatures use actual Ed25519.",
+    "No new consensus or proof claim."
+  ]
+}

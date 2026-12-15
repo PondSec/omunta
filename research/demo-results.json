@@ -1,0 +1,23 @@
+{
+  "research_only": true,
+  "witness_processes": 7,
+  "relay_processes": 3,
+  "physical_trust_domains": 1,
+  "records": 2,
+  "total_atoms": 2000000000,
+  "checks": {
+    "zero_premine": true,
+    "fresh_genesis": true,
+    "mint_20_coins": true,
+    "old_genesis_status_denied": true,
+    "five_live_witnesses_payment": true,
+    "five_live_child_commitments": true,
+    "double_spend_rejected": true,
+    "supply_conserved": true,
+    "independent_relay_proofs": true,
+    "bootstrap_from_relay": true,
+    "all_checks": true
+  },
+  "elapsed_seconds": 12.465,
+  "note": "Two witnesses stopped before child keys enrolled. Not a 100-node real network or a guarantee of internet availability."
+}

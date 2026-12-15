@@ -1,0 +1,36 @@
+image: python:3.13-slim
+stages: [test, research, integration]
+
+default:
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y --no-install-recommends libsodium-dev
+    - python -m pip install -e '.[research]' -c constraints-dev.txt
+
+unit-security:
+  stage: test
+  script:
+    - python -m pytest -q --junitxml=pytest-ci.xml
+  artifacts:
+    when: always
+    reports:
+      junit: pytest-ci.xml
+
+model-and-graph:
+  stage: research
+  script:
+    - python tools/model_check.py --output model-ci.json
+    - python tools/graph_stress.py --output graph-ci.json
+  artifacts:
+    when: always
+    paths: [model-ci.json, graph-ci.json]
+
+local-node-integration:
+  stage: integration
+  script:
+    - c3t doctor > doctor-ci.json
+    - c3t demo --output demo-ci.json
+    - python tools/lab_smoke.py --output manual-ci.json
+  artifacts:
+    when: always
+    paths: [doctor-ci.json, demo-ci.json, manual-ci.json]

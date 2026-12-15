@@ -1,0 +1,243 @@
+{
+  "tests": {
+    "90_sybil_keys_do_not_grant_votes": {
+      "result": "assertion satisfied"
+    },
+    "no_genesis_balance": {
+      "result": "assertion satisfied"
+    },
+    "modified_genesis_different_pinned_hash": {
+      "result": "assertion satisfied"
+    },
+    "legacy_split_lock_no_quorum_with_two_silent": {
+      "result": "counterexample reproduced"
+    },
+    "view_change_recovers_without_bad_nodes": {
+      "result": "assertion satisfied"
+    },
+    "old_view_rejected_after_view_change": {
+      "result": "assertion satisfied"
+    },
+    "prepare_certificate_not_enough_to_erase": {
+      "result": "assertion satisfied"
+    },
+    "honest_quorum_finalizes_without_bad_nodes": {
+      "result": "assertion satisfied"
+    },
+    "seal_retransmitted_after_ideal_erasure": {
+      "result": "assertion satisfied"
+    },
+    "view0_commit_exists": {
+      "result": "assertion satisfied"
+    },
+    "new_view_cannot_replace_committed_value": {
+      "result": "assertion satisfied"
+    },
+    "new_view_can_repropose_committed_value": {
+      "result": "assertion satisfied"
+    },
+    "unsigned_or_incomplete_view_change_rejected": {
+      "result": "assertion satisfied"
+    },
+    "old_prepared_qc_bound_to_instance": {
+      "result": "assertion satisfied"
+    },
+    "uncommitted_prepared_value_can_be_replaced_safely": {
+      "result": "assertion satisfied"
+    },
+    "late_old_prepare_qc_cannot_obtain_new_commit_votes": {
+      "result": "assertion satisfied"
+    },
+    "old_partial_commit_cannot_be_sealed": {
+      "result": "assertion satisfied"
+    },
+    "worst_case_original_receipt": {
+      "result": "assertion satisfied"
+    },
+    "old_commit_keys_alone_cannot_rewrite_sealed_history": {
+      "result": "assertion satisfied"
+    },
+    "one_retained_erased_key_breaks_worst_case_history": {
+      "result": "counterexample reproduced"
+    },
+    "seal_not_replayable_for_other_value": {
+      "result": "assertion satisfied"
+    },
+    "retired_state_cannot_answer_fresh_challenge_under_erasure": {
+      "result": "assertion satisfied"
+    },
+    "live_roster_answers_challenge": {
+      "result": "assertion satisfied"
+    },
+    "old_status_cannot_be_replayed_for_new_nonce": {
+      "result": "assertion satisfied"
+    },
+    "status_not_a_payment_certificate": {
+      "result": "assertion satisfied"
+    },
+    "three_byzantine_slots_can_create_two_receipts": {
+      "result": "counterexample reproduced"
+    },
+    "five_admissions_authorize_exact_slot": {
+      "result": "assertion satisfied"
+    },
+    "two_bad_slots_cannot_admit_alone": {
+      "result": "assertion satisfied"
+    },
+    "admission_cannot_be_replayed_in_other_epoch": {
+      "result": "assertion satisfied"
+    },
+    "admission_requires_new_key_possession": {
+      "result": "assertion satisfied"
+    },
+    "deceived_endorsers_can_admit_covert_attacker": {
+      "result": "counterexample reproduced"
+    },
+    "five_new_slots_prove_readiness": {
+      "result": "assertion satisfied"
+    },
+    "new_ready_alone_cannot_activate": {
+      "result": "assertion satisfied"
+    },
+    "old_sealed_decision_activates_disjoint_new_roster": {
+      "result": "assertion satisfied"
+    },
+    "handoff_cannot_change_parent_owner_or_amount": {
+      "result": "assertion satisfied"
+    },
+    "missing_new_readiness_rejects_activation": {
+      "result": "assertion satisfied"
+    },
+    "handoff_cannot_be_replayed_for_other_parent": {
+      "result": "assertion satisfied"
+    },
+    "new_roster_can_finalize_after_handoff": {
+      "result": "assertion satisfied"
+    },
+    "new_roster_certificate_not_valid_for_old_state": {
+      "result": "assertion satisfied"
+    },
+    "three_vs_two_partition_cannot_both_certify_even_with_two_equivocators": {
+      "result": "assertion satisfied"
+    },
+    "lowering_threshold_on_timeout_allows_conflict": {
+      "result": "counterexample reproduced"
+    },
+    "even_small_admission_error_accumulates_over_rotations": {
+      "result": "assertion satisfied"
+    },
+    "zero_reward_epoch_cannot_mint": {
+      "result": "assertion satisfied"
+    },
+    "total_issuance_equals_formula": {
+      "result": "assertion satisfied"
+    },
+    "duplicate_epoch_rejected": {
+      "result": "assertion satisfied"
+    },
+    "skipped_epoch_rejected": {
+      "result": "assertion satisfied"
+    },
+    "future_epoch_rejected_by_local_bound": {
+      "result": "assertion satisfied"
+    },
+    "inflation_rejected": {
+      "result": "assertion satisfied"
+    },
+    "mint_round_requires_valid_signed_sealed_decision": {
+      "result": "assertion satisfied"
+    },
+    "receipt_not_reusable_in_other_epoch": {
+      "result": "assertion satisfied"
+    }
+  },
+  "summary": {
+    "assertions": 50,
+    "positive": 45,
+    "counterexamples": 5,
+    "quorum_viewchange_cases": 12789,
+    "minimum_honest_intersection": 1,
+    "seal_cases": 609,
+    "max_remaining_seal_keys": 4,
+    "random_global_roster_safe_probability": 6.423714473725441e-05,
+    "mint_rounds": 28,
+    "test_total_atomic_units": 508
+  },
+  "fault_table": [
+    {
+      "bad_slots": 0,
+      "safety_quorum_intersection": true,
+      "liveness_if_bad_silent": true
+    },
+    {
+      "bad_slots": 1,
+      "safety_quorum_intersection": true,
+      "liveness_if_bad_silent": true
+    },
+    {
+      "bad_slots": 2,
+      "safety_quorum_intersection": true,
+      "liveness_if_bad_silent": true
+    },
+    {
+      "bad_slots": 3,
+      "safety_quorum_intersection": false,
+      "liveness_if_bad_silent": false
+    },
+    {
+      "bad_slots": 4,
+      "safety_quorum_intersection": false,
+      "liveness_if_bad_silent": false
+    },
+    {
+      "bad_slots": 5,
+      "safety_quorum_intersection": false,
+      "liveness_if_bad_silent": false
+    },
+    {
+      "bad_slots": 6,
+      "safety_quorum_intersection": false,
+      "liveness_if_bad_silent": false
+    },
+    {
+      "bad_slots": 7,
+      "safety_quorum_intersection": false,
+      "liveness_if_bad_silent": false
+    }
+  ],
+  "illustrative_rotation_takeover_probability": {
+    "0.01": {
+      "10": 3.4499281702348564e-05,
+      "100": 0.0012470055872806352,
+      "1000": 0.013661261826413416,
+      "10000": 0.1296257207000387
+    },
+    "0.05": {
+      "10": 0.0037817097982776548,
+      "100": 0.10968136809665559,
+      "1000": 0.7175451010606677,
+      "10000": 0.9999970826696747
+    },
+    "0.1": {
+      "10": 0.025586635751975662,
+      "100": 0.4865046656295235,
+      "1000": 0.9992190341375917,
+      "10000": 0.9999999999999979
+    }
+  },
+  "honest_reachability_subsets_by_size": {
+    "0": 1,
+    "1": 5,
+    "2": 10,
+    "3": 10,
+    "4": 5,
+    "5": 1
+  },
+  "limitations": [
+    "No live network or scheduler; the view-change implementation illustrates safety rules, not a full BFT proof or liveness implementation.",
+    "Ideal erasure and honest persistent state; no rollback-proof storage. All secret keys retained in harness for explicit negative tests; not an erasure implementation.",
+    "Independent trust lineages are external assumptions; no permissionless Sybil proof.",
+    "No integrated UTXO ledger, multi-input atomicity, production mint chain, real time or peer discovery. Ed25519 is not post-quantum.",
+    "Status nonce proves a fresh quorum response, not global latest state or absence of concurrent spends."
+  ]
+}

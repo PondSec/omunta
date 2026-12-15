@@ -1,0 +1,42 @@
+import sys,time
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
+import pytest
+from c3t_cash.codec import *
+from c3t_cash.witness import Witness,init_identity
+from c3t_cash.client import build_genesis,make_core,make_body,finalize
+from c3t_cash.ledger import Ledger
+from c3t_cash.policy import ATOMS
+
+class Lab:
+    def __init__(self,tmp):
+        self.tmp=tmp; self.now=1_000_000; self.nodes=[]
+        self.wallets=[Ed25519PrivateKey.generate() for _ in range(7)]
+        for i in range(7): self.add()
+        self.g=build_genesis(self.nodes,[pub(k) for k in self.wallets],start_unix=self.now)
+        self.pin=H(self.g)
+        for w in self.nodes: (w.path/'genesis.pin').write_text(self.pin)
+        self.records=[]
+    def add(self):
+        p=self.tmp/f'w{len(self.nodes)}'; init_identity(p); w=Witness(p,clock=lambda:self.now); self.nodes.append(w)
+        if hasattr(self,'pin'): (p/'genesis.pin').write_text(self.pin)
+        return w
+    def ledger(self): return Ledger(self.g,self.pin,self.records)
+    def mint(self,peers=None,max_epoch=0):
+        peers=self.nodes[:7] if peers is None else peers
+        s=next(x for x in self.ledger().unspent.values() if x['kind']=='mint')
+        b=make_body(self.g,s,make_core(self.g,s,'mint'),peers)
+        self.records.append(finalize(self.g,self.records,b,peers,max_epoch=max_epoch)); return b
+    def coin(self,slot=0): return next(x for x in self.ledger().unspent.values() if x['kind']=='coin' and x['owner']==pub(self.wallets[slot]))
+    def spend(self,s,slot=1,peers=None,owner=None):
+        peers=self.nodes[:7] if peers is None else peers
+        return make_body(self.g,s,make_core(self.g,s,'spend',[{'owner':pub(self.wallets[slot]),'units':s['units']}]),peers,owner or self.wallets[0])
+    def close(self):
+        for w in self.nodes:
+            try: w.close()
+            except Exception: pass
+@pytest.fixture
+def lab(tmp_path):
+    l=Lab(tmp_path)
+    try: yield l
+    finally: l.close()

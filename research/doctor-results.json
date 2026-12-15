@@ -1,0 +1,25 @@
+{
+  "platform": "Linux",
+  "libsodium_found": true,
+  "core_limit_before": [
+    0,
+    -1
+  ],
+  "memlock_limit": [
+    8388608,
+    8388608
+  ],
+  "swap_devices": 0,
+  "native_guarded_allocation": true,
+  "native_signature_verified": true,
+  "target_buffer_zeroized": true,
+  "attested_erase": false,
+  "snapshot_protection_verified": false,
+  "hsm_backend": false,
+  "core_limit_after": [
+    0,
+    0
+  ],
+  "lab_backend_available": true,
+  "note": "Local process test only. Does not verify absence of previous copies, snapshots, hibernation, kernel capture or compromised firmware. No real money."
+}

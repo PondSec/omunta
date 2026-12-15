@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "c3t-cash"
+version = "0.8.0a1"
+description = "C3T Cash research protocol and local test network; no real value"
+requires-python = ">=3.11"
+dependencies = ["cryptography>=41,<47"]
+[project.optional-dependencies]
+research = ["networkx>=3,<4", "pytest>=8,<10"]
+[project.scripts]
+c3t = "c3t_cash.cli:main"
+c3t-lab = "c3t_cash.labctl:main"
+[tool.setuptools.packages.find]
+where = ["src"]
+[tool.pytest.ini_options]
+testpaths = ["tests"]

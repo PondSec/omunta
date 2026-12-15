@@ -1,0 +1,5 @@
+# Contributing to C³T Cash
+
+Use a feature branch and a merge request. Add or update tests, protocol version notes, relevant security assumptions and a migration note for every consensus change. Never mix historical and new signature domains. Do not implement cryptographic primitives from scratch; use independently reviewed libraries and publish test vectors. A regression counterexample must not be deleted to make CI green. New tests should distinguish rejected attacks from reproduced failures and count logical identities separately from independent machines.
+
+Run `make check` and, for network changes, `make smoke`. Use `make research` for graph/model tests. CI configuration is supplied but has not been run on the user's GitLab instance. Review P0 items in `docs/ROADMAP.md` before introducing public networking or economic functionality. No private identity/wallet keys, lab database, RPC token, environment file, VM snapshot or memory dump in Git. For cryptographic changes require independent review; don't infer production safety from unit tests. Final license and contribution terms remain the project owner's decision.

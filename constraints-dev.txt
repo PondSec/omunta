@@ -1,0 +1,4 @@
+# Exact primary versions used in the reference run. Not a full hash-locked SBOM.
+cryptography==46.0.4
+networkx==3.6.1
+pytest==9.0.2
