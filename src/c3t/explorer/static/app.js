@@ -159,6 +159,23 @@ const views = {
         link("#/step/" + r.step, r.step, false), r.slot, r.issued_at, fmt(r.reward), r.service.length, r.probation.length]), [3])));
   },
 
+  async rewards() {
+    const data = await get("rewards");
+    const policy = data.policy;
+    const last = policy?.last;
+    page("Reward accounting · Vergütung", [["#/", "Dashboard"]],
+      card("Genesis policy · Genesis-Regel", kv([["Profile · Profil", data.profile],
+        ["Model · Modell", policy?.model ?? "legacy registry / bisheriges Register"],
+        ["Weights · Gewichte", policy ? `${policy.guardian_weight} : ${policy.full_node_weight}` : "–"],
+        ["Guardian floor · Mindestanteil", policy?.model === "weighted" ? `${policy.guardian_floor_percent} %` : "–"],
+        ["Approved Full Node operators · Freigegebene Betreiber", policy?.registered_full_operators ?? 0],
+        ["Payable audit credit · Auszahlbare Auditgutschrift", fmt(data.audit_payable_atoms)]])),
+      ...(last ? [card("Certified slot · Zertifizierter Slot", kv([["Slot", last.slot],
+        ["Guardian budget · Budget", fmt(last.guardian_budget)], ["Full Node budget · Budget", fmt(last.full_budget)],
+        ["Guardian paid · Gebucht", fmt(last.guardian_paid)], ["Full Node paid · Gebucht", fmt(last.full_paid)],
+        ["Verified deliveries · Geprüfte Lieferungen", `${last.full_delivered} / ${last.full_assigned}`]]))] : []));
+  },
+
   async guardians() {
     const d = await get("guardians");
     page("Guardians", [["#/", "Dashboard"]],
@@ -188,7 +205,7 @@ const views = {
       el("p", { class: "muted" }, "Only cryptographic proofs count: two conflicting signatures by the same key. A certified conviction bans the identity and all its keys and moves its locked reserve into the recycling pool. Accusations without proof have no effect."),
       card("Certified convictions", d.convictions.length ? table(["Operator", "Seat", "Confiscated to pool", "Proof"], d.convictions.map((c) => [
         link("#/guardian/" + c.op, short(c.op)), c.seat || "–", fmt(c.confiscated), el("span", { class: "mono" }, short(c.evidence))]), [2]) : el("p", { class: "empty" }, "None")),
-      card("Verified locally, not yet certified (quarantine only)", d.pending_local.length ? json(d.pending_local) : el("p", { class: "empty" }, "None")));
+      card("Verified locally · Lokal geprüft", d.pending_local.length ? json(d.pending_local) : el("p", { class: "empty" }, "None")));
   },
 
   async quorum() {
@@ -210,7 +227,8 @@ const views = {
     page("Node & peers", [["#/", "Dashboard"]],
       card("Connected node", kv([["Name", s.name], ["Role", s.role], ["Network", s.network], ["Profile", s.profile],
         ["Genesis fingerprint", el("span", { class: "mono" }, s.genesis_fingerprint)], ["Signature", s.crypto.signature + " (" + s.crypto.backend + ", " + s.crypto.openssl + ")"],
-        ["Classical fallback", s.crypto.classical_fallback ? "YES" : "none"], ["Safety halt", Object.keys(s.halted).length ? badge("HALTED", "bad") : "no"]])),
+        ["Classical fallback", s.crypto.classical_fallback ? "YES" : "none"], ["Safety halt", Object.keys(s.halted).length ? badge("HALTED", "bad") : "no"],
+        ["Global coin coverage · Globale Coin-Abdeckung", s.coin_sync?.global_completeness ?? "unknown"]])),
       card("Peers of this node", el("p", { class: "muted small" }, p.note),
         table(["Address", "Role", "P2P key", "Direction"], p.connected.map((x) => [x.addr, x.role, el("span", { class: "mono" }, short(x.key_id)), x.outbound ? "outbound" : "inbound"]))),
       card("Genesis", kv([["Network", g.genesis.network], ["Protocol", g.genesis.protocol],

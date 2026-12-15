@@ -17,6 +17,7 @@ from . import pq
 from .codec import H, encode, fields, hexstr, integer, require
 from .params import Params, parse as parse_params
 from .quorum import Geometry, NAME, geometry
+from .rewards import MAX_ROSTER, delivery_task_bound
 
 PROTOCOL = "C3T/v0.19"
 NOTICE = "Research private testnet. Test units have no intended monetary value."
@@ -72,7 +73,7 @@ def check_declaration(d: object) -> dict:
 
 
 def assemble(network: str, params: Params, start_unix: int, declarations: list, nonce: str,
-             regions_order: list | None = None) -> dict:
+             regions_order: list | None = None, full_rewards: list | None = None) -> dict:
     """Deterministically assemble a genesis from verified declarations."""
     require(type(params) is Params and integer(start_unix, 1) and hexstr(nonce, 32), "genesis inputs")
     decls = sorted((check_declaration(d) for d in declarations), key=lambda d: d["seat"])
@@ -86,6 +87,9 @@ def assemble(network: str, params: Params, start_unix: int, declarations: list, 
     g = {"protocol": PROTOCOL, "network": network, "notice": NOTICE, "params": params.wire(),
          "start_unix": start_unix, "nonce": nonce, "geometry": geo.wire(), "operators": decls,
          "premine": 0, "founder_allocation": 0}
+    require(full_rewards is None or params.weighted_rewards, "full reward roster requires the weighted experiment")
+    if params.weighted_rewards:
+        g["full_rewards"] = sorted(full_rewards or [], key=lambda entry: entry["service_key"])
     validate(g)
     return g
 
@@ -96,14 +100,17 @@ def fingerprint(g: dict) -> str:
 
 def validate(g: object) -> dict:
     """Return parsed objects; raise Reject on any deviation."""
-    require(fields(g, "protocol network notice params start_unix nonce geometry operators premine "
-                      "founder_allocation"), "genesis fields")
+    require(type(g) is dict, "genesis object")
+    params = parse_params(g.get("params"))
+    expected = "protocol network notice params start_unix nonce geometry operators premine founder_allocation"
+    require(fields(g, expected + (" full_rewards" if params.weighted_rewards else "")), "genesis fields")
     require(g["protocol"] == PROTOCOL and g["notice"] == NOTICE, "protocol/notice")
     require(type(g["network"]) is str and NETWORK.fullmatch(g["network"]) is not None, "network")
     require(g["premine"] == 0 and g["founder_allocation"] == 0, "no premine, no founder allocation")
-    params = parse_params(g["params"])
     require(integer(g["start_unix"], 1) and hexstr(g["nonce"], 32), "start/nonce")
     geo = geometry(g["geometry"])
+    if params.weighted_rewards:
+        require(params.full_task_limit <= delivery_task_bound(geo.n), "too many delivery receipts for a bounded round")
     ops = g["operators"]
     require(type(ops) is list and len(ops) == geo.n, "one declaration per seat")
     seen_keys = set()
@@ -115,6 +122,16 @@ def validate(g: object) -> dict:
             require(k not in seen_keys, "key reused across operators")
             seen_keys.add(k)
     require([d["seat"] for d in ops] == sorted(geo.seats), "declarations sorted by seat, all seats")
+    roster = g.get("full_rewards", [])
+    require(type(roster) is list and len(roster) <= MAX_ROSTER, "full reward roster bound")
+    services = []
+    for member in roster:
+        require(fields(member, "service_key payout_key"), "full operator fields")
+        for key in (member["service_key"], member["payout_key"]):
+            require(pq.valid_public(key) and key not in seen_keys, "reward key reused")
+            seen_keys.add(key)
+        services.append(member["service_key"])
+    require(services == sorted(services), "full operators sorted by service key")
     require(geo.min_conflict_keys() is not None and geo.min_conflict_keys() >= 2,
             "geometry must tolerate at least one Byzantine seat")
     return {"params": params, "geometry": geo, "chain": fingerprint(g)}

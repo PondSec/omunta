@@ -17,6 +17,7 @@ from __future__ import annotations
 from dataclasses import dataclass, asdict
 
 from .codec import fields, integer, require
+from .rewards import MAX_TASKS, MODELS, WEIGHTS
 
 TICKER = "C3T"
 NAME = "C³T Cash"
@@ -29,6 +30,7 @@ RESERVE_PERCENT = 46
 AVAILABLE_PERCENT = 100 - RESERVE_PERCENT
 LOCK_ROUNDS = 51_840
 RECYCLE_ROUNDS = 103_680
+V20_RECYCLE_ROUNDS = 105_120
 PROBATION_ROUNDS = 51_840
 RECYCLE_CAP_PER_ROUND = 20 * ATOMS
 ROTATION_COOLDOWN = 288
@@ -42,7 +44,8 @@ MAX_SUPPLY_ATOMS = 1_681_679_994_534_540
 MIN_RESERVE_ATOMS = ATOMS
 MATURITY_PERCENT = 80          # candidate must hold 80 % of the nominal reserve
 SERVICE_PERCENT = 90           # and have served 90 % of probation rounds
-PROFILES = ("testnet", "accelerated-test")
+PROFILES = ("testnet", "accelerated-test", "v20-conservative", "v20-experiment", "v20-weighted-experiment")
+REWARD_FIELDS = ("reward_model", "guardian_weight", "guardian_floor_percent", "full_task_limit")
 
 
 def reward(slot: int) -> int:
@@ -111,15 +114,25 @@ class Params:
     recycle_cap: int = RECYCLE_CAP_PER_ROUND
     max_rounds_per_slot: int = MAX_ROUNDS_PER_SLOT
     max_supply: int = MAX_SUPPLY_ATOMS
+    reward_model: str | None = None
+    guardian_weight: int | None = None
+    guardian_floor_percent: int | None = None
+    full_task_limit: int | None = None
 
     def __post_init__(self):
         require(self.profile in PROFILES, "unknown parameter profile")
+        if self.weighted_rewards:
+            require(self.reward_model in MODELS and type(self.guardian_weight) is int and self.guardian_weight in WEIGHTS
+                    and integer(self.guardian_floor_percent, 0, 100)
+                    and integer(self.full_task_limit, 1, MAX_TASKS), "experimental reward policy")
+        else:
+            require(all(getattr(self, field) is None for field in REWARD_FIELDS), "reward policy requires experimental genesis")
         fixed = dict(initial_reward=INITIAL_REWARD, halving_interval=HALVING_INTERVAL,
                      reserve_percent=RESERVE_PERCENT, recycle_cap=RECYCLE_CAP_PER_ROUND,
                      max_rounds_per_slot=MAX_ROUNDS_PER_SLOT, max_supply=MAX_SUPPLY_ATOMS)
         for k, v in fixed.items():
             require(getattr(self, k) == v and type(getattr(self, k)) is int, f"{k} is fixed by the monetary policy")
-        if self.profile == "testnet":
+        if not self.accelerated:
             normative = dict(round_seconds=ROUND_SECONDS, lock_rounds=LOCK_ROUNDS,
                              probation_rounds=PROBATION_ROUNDS, recycle_rounds=RECYCLE_ROUNDS,
                              rotation_cooldown=ROTATION_COOLDOWN, catchup_window=CATCHUP_WINDOW,
@@ -129,23 +142,39 @@ class Params:
                 require(getattr(self, k) == v, f"testnet profile requires {k}={v}")
         else:
             require(integer(self.round_seconds, 1, ROUND_SECONDS), "round_seconds")
+            experiment = self.profile in ("v20-experiment", "v20-weighted-experiment")
+            if experiment:
+                require(self.lock_rounds == LOCK_ROUNDS and self.recycle_rounds == V20_RECYCLE_ROUNDS,
+                        "v20 experiment reserve and recycling horizons")
             for k, hi in (("lock_rounds", LOCK_ROUNDS), ("probation_rounds", PROBATION_ROUNDS),
-                          ("recycle_rounds", RECYCLE_ROUNDS), ("rotation_cooldown", ROTATION_COOLDOWN),
+                          ("recycle_rounds", V20_RECYCLE_ROUNDS if experiment else RECYCLE_ROUNDS),
+                          ("rotation_cooldown", ROTATION_COOLDOWN),
                           ("catchup_window", CATCHUP_WINDOW), ("inactivity_rounds", INACTIVITY_ROUNDS)):
                 require(integer(getattr(self, k), 1, hi), k)
             require(integer(self.max_clock_skew, 0, MAX_CLOCK_SKEW), "max_clock_skew")
             require(integer(self.min_reserve, 1, MIN_RESERVE_ATOMS), "min_reserve")
 
     def wire(self) -> dict:
-        return asdict(self)
+        obj = asdict(self)
+        return obj if self.weighted_rewards else {k: v for k, v in obj.items() if k not in REWARD_FIELDS}
 
     @property
     def accelerated(self) -> bool:
-        return self.profile != "testnet"
+        return self.profile in ("accelerated-test", "v20-experiment", "v20-weighted-experiment")
+
+    @property
+    def v20(self) -> bool:
+        return self.profile in ("v20-conservative", "v20-experiment", "v20-weighted-experiment")
+
+    @property
+    def weighted_rewards(self) -> bool:
+        return self.profile == "v20-weighted-experiment"
 
 
 def parse(w: object) -> Params:
-    require(fields(w, " ".join(Params.__dataclass_fields__)), "parameter fields")
+    weighted = type(w) is dict and w.get("profile") == "v20-weighted-experiment"
+    expected = (f for f in Params.__dataclass_fields__ if weighted or f not in REWARD_FIELDS)
+    require(fields(w, " ".join(expected)), "parameter fields")
     return Params(**w)
 
 
@@ -158,6 +187,17 @@ def accelerated(round_seconds: int = 2, lock_rounds: int = 6, probation_rounds: 
                   rotation_cooldown=rotation_cooldown, catchup_window=catchup_window,
                   max_clock_skew=max_clock_skew, min_reserve=min_reserve,
                   inactivity_rounds=inactivity_rounds)
+
+
+def experiment(round_seconds: int = 15) -> Params:
+    return Params(profile="v20-experiment", round_seconds=round_seconds, max_clock_skew=1,
+                  recycle_rounds=V20_RECYCLE_ROUNDS)
+
+
+def weighted_experiment(round_seconds=15, *, weight=20, floor=40, tasks=4, model="weighted"):
+    return Params(profile="v20-weighted-experiment", round_seconds=round_seconds, max_clock_skew=1,
+                  recycle_rounds=V20_RECYCLE_ROUNDS, reward_model=model, guardian_weight=weight,
+                  guardian_floor_percent=floor, full_task_limit=tasks)
 
 
 def fmt(atoms: int) -> str:

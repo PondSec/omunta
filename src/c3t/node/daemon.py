@@ -30,6 +30,7 @@ from ..http import serve
 from . import api, netaddr
 from .logic import NodeLogic
 from .p2p import P2P
+from .payout import Scheduler
 
 log = logging.getLogger("c3td")
 
@@ -40,6 +41,8 @@ DEFAULTS = {
             "advertise_host": "", "advertise_port": 0, "max_inbound": 64, "max_per_ip": 8, "outbound_target": 8,
             "connect_guardians": True},
     "api": {"listen_host": "127.0.0.1", "listen_port": 8645},
+    "rewards": {"payout_address": "", "auto_claim": False, "minimum_payout": "10.00000000",
+                "payout_interval_hours": 24, "claim_on_maturity": False},
 }
 
 
@@ -91,6 +94,9 @@ class Daemon:
         self.node = NodeLogic(self.genesis, db_path=os.path.join(self.dir, "ledger.sqlite3"),
                               guardian_seed=self.guardian_seed, signer_path=os.path.join(self.dir, "signer.sqlite3"),
                               name=n["name"])
+        payout_path = os.path.join(keydir, "payout.key")
+        payout_seed = K.read_key(payout_path, "payout") if self.node.ledger.params.v20 and os.path.exists(payout_path) else None
+        self.payout = Scheduler(self.node.ledger, cfg["rewards"], payout_seed)
         log.info("node %s role=%s chain=%s step=%d", n["name"], self.node.role(), self.node.chain[:16],
                  self.node.ledger.reg.step)
         p = cfg["p2p"]
@@ -98,6 +104,7 @@ class Daemon:
         self.p2p = P2P(chain=self.node.chain, p2p_seed=self.p2p_seed, data_dir=self.dir,
                        listen_host=p["listen_host"], listen_port=p["listen_port"], bootstrap=p["bootstrap"],
                        allow_private=p["allow_private"], advertise=adv, on_message=self.on_message,
+                       check_relay=self.node.check_relay,
                        role=self.node.role(), max_inbound=p["max_inbound"], max_per_ip=p["max_per_ip"],
                        outbound_target=p["outbound_target"])
         if p["connect_guardians"]:
@@ -110,14 +117,16 @@ class Daemon:
 
     # ---------------------------------------------------------------- routing
     def route(self, outs, conn=None):
+        any_peer = None
         for dest, msg in outs:
             if dest == "reply":
                 if conn is not None:
                     self.p2p.send(conn, msg)
             elif dest == "any":
-                c = self.p2p.any_peer()
-                if c is not None:
-                    self.p2p.send(c, msg)
+                if any_peer is None:
+                    any_peer = self.p2p.any_peer()
+                if any_peer is not None:
+                    self.p2p.send(any_peer, msg)
             else:   # "all", "guardians" or a seat id: flood (self-authenticating)
                 self.p2p.broadcast(msg)
 
@@ -127,7 +136,11 @@ class Daemon:
     async def ticker(self):
         while not self.stop_event.is_set():
             try:
-                self.route(self.node.tick(time.time()))
+                now = time.time()
+                claim = self.payout.tick(now)
+                if claim is not None:
+                    self.route(self.node.handle({"t": "claim", "claim": claim}, now))
+                self.route(self.node.tick(now))
             except Exception:  # never let the service die on a single bad tick
                 log.exception("tick failed")
             await asyncio.sleep(0.25)
@@ -142,13 +155,18 @@ class Daemon:
                 res = self.status()
             elif cmd == "peers":
                 res = self.p2p.peers()
+            elif cmd == "payout_status":
+                res = self.payout.status()
+            elif cmd == "payout_policy":
+                res = self.payout.install(req["policy"])
             elif cmd == "add_peer":
                 h, pt = netaddr.parse_hostport(req["addr"])
                 self.p2p.add_static(h, pt)
                 res = {"ok": True}
             elif cmd == "submit":
-                res = {"ok": True, "out": len(self.node.handle(req["msg"]))}
-                self.route([("all", req["msg"])])
+                outs = self.node.handle(req["msg"])
+                self.route(outs)
+                res = {"ok": True, "out": len(outs)}
             elif cmd == "shutdown":
                 self.stop_event.set()
                 res = {"ok": True}

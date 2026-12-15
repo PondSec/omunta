@@ -65,10 +65,11 @@ def make_operators(sizes: list[int], endpoints: dict | None = None, tags: dict |
 
 
 def make_genesis(ops: list[Operator], *, network: str = "c3t-devnet", params: Params | None = None,
-                 start_unix: int | None = None) -> dict:
+                 start_unix: int | None = None, full_rewards: list | None = None) -> dict:
     params = params or accelerated()
     start = int(time.time()) if start_unix is None else start_unix
-    return G.assemble(network, params, start, [o.declaration(network) for o in ops], os.urandom(32).hex())
+    return G.assemble(network, params, start, [o.declaration(network) for o in ops], os.urandom(32).hex(),
+                      full_rewards=full_rewards)
 
 
 def sign_qc(cfg: ConfigView, seeds_by_seat: dict, *, chain, obj, step, parent, view, phase, value, seats=None) -> dict:

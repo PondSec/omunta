@@ -12,14 +12,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install -e '.[test]'
-      - run: python -c "from c3t.core import pq; print(pq.info())"
+      - run: |
+          C3T_PQ_BACKEND=libcrypto python -c "from c3t.core import pq; print(pq.info())"
+          C3T_PQ_BACKEND=pyca python -c "from c3t.core import pq; print(pq.info())"
+          set -o pipefail
+          C3T_PQ_BACKEND=libcrypto python tools/v19/pq_interop.py emit | C3T_PQ_BACKEND=pyca python tools/v19/pq_interop.py check
+          C3T_PQ_BACKEND=pyca python tools/v19/pq_interop.py emit | C3T_PQ_BACKEND=libcrypto python tools/v19/pq_interop.py check
       - run: python -m pytest -q tests/v19
+      - run: python -m pytest -q tests/v20
       - run: python tools/v19/e2e_acceptance.py --report e2e-acceptance.md
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: e2e-acceptance
           path: e2e-acceptance.md
+      - run: |
+          mkdir source-release
+          git archive HEAD | tar -xf - -C source-release
+          python tools/v20/manifest.py verify source-release
   tla:
     runs-on: ubuntu-latest
     steps:
@@ -42,3 +52,4 @@ jobs:
           docker buildx build --platform linux/amd64 --load -f docker/Dockerfile -t c3t-cash:0.19 .
           docker run --rm --entrypoint python c3t-cash:0.19 -c "from c3t.core import pq; assert pq.info()['backend']=='libcrypto'"
           docker compose config -q
+          docker compose -f docker/compose.v20-lab.yml config -q

@@ -5,8 +5,8 @@ backends are supported and must interoperate bit-for-bit:
 
 * ``libcrypto`` – the system OpenSSL 3.5+ (e.g. Debian trixie in our Docker
   images), bound with ctypes (evolved from the v0.11–v0.18 ``pq.py``).
-* ``pyca`` – the OpenSSL statically bundled with ``pyca/cryptography`` >= 46
-  (``mldsa`` / ``mlkem`` modules).
+* ``pyca`` – the OpenSSL statically bundled with a capable
+  ``pyca/cryptography`` build (``mldsa`` / ``mlkem`` modules).
 
 Secrets are stored in the standard *seed* form (32 bytes for ML-DSA-65 key
 generation seed ``xi``, 64 bytes ``d || z`` for ML-KEM-768), so keys are
@@ -24,6 +24,8 @@ import hashlib
 import os
 import threading
 from functools import lru_cache
+
+from cryptography.exceptions import UnsupportedAlgorithm
 
 from .codec import Reject, encode, hexstr, require
 
@@ -188,7 +190,7 @@ class LibcryptoBackend:
 
 
 class PycaBackend:
-    """OpenSSL bundled in pyca/cryptography (>= 46 exposes ML-DSA/ML-KEM)."""
+    """OpenSSL bundled in pyca/cryptography (capability-tested at startup)."""
 
     name = "pyca"
 
@@ -260,7 +262,7 @@ def backend():
             b = cls()
             _self_test(b)
             return b
-        except (CryptoUnavailable, Reject, OSError, AttributeError) as e:
+        except (CryptoUnavailable, Reject, OSError, AttributeError, UnsupportedAlgorithm) as e:
             errors.append(f"{cls.name}: {e}")
     raise CryptoUnavailable("no native ML-DSA-65/ML-KEM-768 provider; no fallback: " + "; ".join(errors))
 
@@ -296,7 +298,7 @@ def sign(seed: bytes, message: object) -> str:
     return backend().dsa_sign(seed, encode(message)).hex()
 
 
-@lru_cache(maxsize=65536)
+@lru_cache(maxsize=4096)
 def _verify_cached(pub: str, msg: bytes, sig: str) -> bool:
     return backend().dsa_verify(bytes.fromhex(pub), msg, bytes.fromhex(sig))
 
@@ -306,7 +308,10 @@ def verify(pub: object, message: object, sig: object) -> bool:
     if not valid_public(pub) or not hexstr(sig, DSA_SIG):
         return False
     try:
-        return _verify_cached(pub, encode(message), sig)
+        msg = encode(message)
+        if len(msg) > 4096:
+            return backend().dsa_verify(bytes.fromhex(pub), msg, bytes.fromhex(sig))
+        return _verify_cached(pub, msg, sig)
     except (Reject, ValueError, TypeError):
         return False
 

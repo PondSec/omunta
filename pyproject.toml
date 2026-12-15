@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "c3t-cash"
-version = "0.19.0"
-description = "C³T Cash v0.19 research private testnet (post-quantum, guardian consensus); test units have no intended monetary value"
+version = "0.20.0a1"
+description = "C³T Cash research private testnet with v0.19 compatibility and isolated v0.20 profiles"
 readme = "README.md"
 requires-python = ">=3.11"
 # ML-DSA-65 / ML-KEM-768 need either system OpenSSL >= 3.5 (libcrypto backend)
-# or cryptography >= 46 built against an OpenSSL with ML-DSA support.
-dependencies = ["cryptography>=46,<48"]
+# or a pyca build whose bundled OpenSSL passes both native capability tests.
+dependencies = ["cryptography>=50,<51"]
 
 [project.optional-dependencies]
 test = ["pytest>=8,<10", "hypothesis>=6,<7"]

@@ -1,0 +1,14 @@
+{
+  "profile": "v20-weighted-experiment",
+  "guardians": 4,
+  "full_nodes": 1,
+  "guardian_weight": 20,
+  "guardian_floor_percent": 40,
+  "slot": 1,
+  "full_earned_atoms": 24691359,
+  "full_locked_atoms": 11358025,
+  "claimed_atoms": 13333334,
+  "elapsed_seconds": 11.271,
+  "conserved": true,
+  "attestations": "explicit isolated fixture by three local Guardian test keys"
+}

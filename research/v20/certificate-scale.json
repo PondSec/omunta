@@ -1,0 +1,123 @@
+{
+  "crypto": {
+    "backend": "libcrypto",
+    "openssl": "OpenSSL 3.5.7 9 Jun 2026",
+    "signature": "ML-DSA-65",
+    "kem": "ML-KEM-768",
+    "classical_fallback": false
+  },
+  "scope": "one native certificate per geometry; no peer network",
+  "measurements": [
+    {
+      "guardians": 4,
+      "regions": [
+        4
+      ],
+      "signed_by": 3,
+      "wire_bytes": 20325,
+      "genesis_seconds": 0.040383,
+      "sign_seconds": 0.004939,
+      "cold_verify_seconds": 0.0008
+    },
+    {
+      "guardians": 7,
+      "regions": [
+        4,
+        3
+      ],
+      "signed_by": 6,
+      "wire_bytes": 40218,
+      "genesis_seconds": 0.072168,
+      "sign_seconds": 0.009077,
+      "cold_verify_seconds": 0.001685
+    },
+    {
+      "guardians": 10,
+      "regions": [
+        4,
+        4,
+        2
+      ],
+      "signed_by": 8,
+      "wire_bytes": 53480,
+      "genesis_seconds": 0.107885,
+      "sign_seconds": 0.014454,
+      "cold_verify_seconds": 0.00222
+    },
+    {
+      "guardians": 16,
+      "regions": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "signed_by": 11,
+      "wire_bytes": 73373,
+      "genesis_seconds": 0.234455,
+      "sign_seconds": 0.01618,
+      "cold_verify_seconds": 0.002815
+    },
+    {
+      "guardians": 25,
+      "regions": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        1
+      ],
+      "signed_by": 17,
+      "wire_bytes": 113159,
+      "genesis_seconds": 0.4223,
+      "sign_seconds": 0.04779,
+      "cold_verify_seconds": 0.005885
+    },
+    {
+      "guardians": 32,
+      "regions": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "signed_by": 22,
+      "wire_bytes": 146314,
+      "genesis_seconds": 0.853376,
+      "sign_seconds": 0.439262,
+      "cold_verify_seconds": 0.068986
+    },
+    {
+      "guardians": 64,
+      "regions": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "signed_by": 43,
+      "wire_bytes": 285576,
+      "genesis_seconds": 27.99914,
+      "sign_seconds": 0.196182,
+      "cold_verify_seconds": 0.042002
+    }
+  ]
+}

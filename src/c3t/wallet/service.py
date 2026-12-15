@@ -106,6 +106,9 @@ class WalletService:
             return None
         o = led.reg.s["ops"][op]
         return {"op": op, "seat": o["seat"], "status": o["status"], "available": o["available"],
+                "role": "guardian" if o["status"] == "active" else "full-node",
+                "reward_policy": led.reg.summary().get("reward_policy"),
+                "audit_payable_atoms": 0,
                 "locked": o["locked"], "minted": o["minted"], "fees": o["fees"], "recycled": o["recycled"],
                 "penalty": o["penalty"], "claimed": o["claimed"],
                 "releases": sorted([int(k), v] for k, v in o["maturities"].items())[:12],

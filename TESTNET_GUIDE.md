@@ -1,4 +1,6 @@
-# Testnet guide – C³T Cash v0.19
+# Testnet guide – C³T Cash v0.19 reference
+
+For the v0.20 Proxmox laboratory, see [the laboratory guide](docs/v20/LAB.md).
 
 Three ways to run a network, from quickest to most realistic. Test units have
 no intended monetary value.
@@ -8,11 +10,11 @@ no intended monetary value.
 ```sh
 docker compose up -d --build          # 4 guardians, 1 full node, wallet, explorer
 docker compose ps                     # all services should become "healthy"
-docker compose logs wallet | grep "Open http"
+docker compose exec -T wallet cat /var/lib/c3t/wallet-ui.token
 ```
 
-* Wallet: the printed URL (`http://127.0.0.1:8650/#token=…`). The token is
-  also in the wallet volume (`wallet-ui.token`, mode 0600).
+* Wallet: open `http://127.0.0.1:8650/#token=…` using the value from the
+  protected wallet token file.
 * Explorer: <http://127.0.0.1:8660>, node API: <http://127.0.0.1:8645/v1/status>.
 * Profile: accelerated-test, 2 s rounds. The genesis starts about 20 s after
   the init container ran.

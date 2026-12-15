@@ -1,4 +1,9 @@
-# C³T Cash v0.19 – integrated private testnet
+# C³T Cash research private testnet
+
+The v0.20 alpha keeps the v0.19 reference profiles and adds genesis-pinned
+research profiles. The separate weighted laboratory compares 20× Guardian
+weight with fixed 70/30 and alternative weights. See the [v0.20 protocols](docs/v20/PROTOCOL.md),
+[reward accounting](docs/v20/SERVICE_REWARDS.md) and [laboratory commands](docs/v20/LAB.md).
 
 **Research software. Test units have no intended monetary value.** Do not use
 real funds, do not market it as a currency, and do not treat any number in
@@ -16,7 +21,7 @@ research results of v0.9–v0.18 into one installable, autonomous network:
   enough regions), HotStuff-style views, rotating leaders and a persistent
   sign-once / commit-once journal. Thresholds never drop on timeouts.
 * **Post-quantum signatures and memos:** ML-DSA-65 and ML-KEM-768 from native
-  OpenSSL (system libcrypto ≥ 3.5 or the OpenSSL inside pyca/cryptography ≥ 46).
+  OpenSSL (system libcrypto ≥ 3.5 or a capable pyca/cryptography 50.x build).
   Startup self-test; no silent fallback to Ed25519 or other classical schemes.
 * **Fixed monetary policy:** 20 C3T per 300 s round, halving every 420,420
   rounds, 8 decimals, maximum 16,816,799.94534540 C3T, no premine, no founder
@@ -68,7 +73,7 @@ A multi-host setup with one node per machine is described in
 ## Quick start: without Docker
 
 Requires Python ≥ 3.11 and either OpenSSL ≥ 3.5 as the system libcrypto or
-`cryptography` ≥ 46 built with ML-DSA support.
+`cryptography` 50.x built with ML-DSA and ML-KEM support.
 
 ```sh
 pip install -e '.[test]'

@@ -1,10 +1,13 @@
 PYTHON ?= python3
 export PYTHONPATH := $(CURDIR)/src
 .PHONY: check research smoke doctor dsce pq admission rioc resource arq resilience poea poea-v18 \
-        v19 v19-test v19-e2e v19-tla v19-interop v19-image v19-devnet v19-compose v19-release
+        v19 v19-test v19-e2e v19-tla v19-interop v19-image v19-devnet v19-compose v19-release v20-test
 
 # ---------------------------------------------------------------- v0.19
 v19: v19-test v19-e2e
+
+v20-test:
+	$(PYTHON) -m pytest -q tests/v20
 
 v19-test:
 	$(PYTHON) -m pytest -q tests/v19

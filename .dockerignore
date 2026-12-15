@@ -1,5 +1,6 @@
 # Never send local state, keys or wallets into a build context.
 .git
+.venv
 .gitlab-ci.yml
 **/__pycache__
 **/*.pyc

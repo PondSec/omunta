@@ -71,16 +71,36 @@ def cmd_declare(a):
     sys.stdout.write(encode(d).decode() + "\n")
 
 
-def _params(profile, round_seconds):
-    if profile == "testnet":
-        return P.Params()
+def _params(profile, round_seconds, args=None):
+    if profile in ("testnet", "v20-conservative"):
+        return P.Params(profile=profile)
+    if profile == "v20-experiment":
+        return P.experiment(round_seconds)
+    if profile == "v20-weighted-experiment":
+        return P.weighted_experiment(round_seconds, model=args.reward_model, weight=args.guardian_weight,
+                                     floor=args.guardian_floor, tasks=args.full_task_limit)
     return P.accelerated(round_seconds=round_seconds)
+
+
+def _reward_roster(args):
+    if args.full_reward_roster is None:
+        return None
+    with open(args.full_reward_roster, "rb") as f:
+        return decode(f.read())
+
+
+def _reward_options(parser):
+    parser.add_argument("--reward-model", choices=P.MODELS, default="weighted")
+    parser.add_argument("--guardian-weight", choices=P.WEIGHTS, type=int, default=20)
+    parser.add_argument("--guardian-floor", type=int, default=40, help="percentage in weighted experimental genesis")
+    parser.add_argument("--full-task-limit", type=int, default=4)
+    parser.add_argument("--full-reward-roster", help="JSON file of explicitly approved public service and payout keys")
 
 
 def cmd_assemble(a):
     decls = [decode(open(f, "rb").read().strip()) for f in a.declarations]
-    g = G.assemble(a.network, _params(a.profile, a.round_seconds), a.start or int(time.time()) + 60, decls,
-                   a.nonce or os.urandom(32).hex())
+    g = G.assemble(a.network, _params(a.profile, a.round_seconds, a), a.start or int(time.time()) + 60, decls,
+                   a.nonce or os.urandom(32).hex(), full_rewards=_reward_roster(a))
     with open(a.output, "wb") as f:
         f.write(encode(g))
     _out({"genesis": a.output, "fingerprint": G.fingerprint(g),
@@ -96,7 +116,7 @@ def cmd_verify(a):
           "operators": [{"seat": d["seat"], "label": d["label"], "guardian_key_id": pq.key_id(d["guardian_key"]),
                          "endpoint": d["endpoint"]} for d in g["operators"]],
           "quorum": geo.analysis(), "premine": 0, "founder_allocation": 0,
-          "warning": None if g["params"]["profile"] == "testnet" else
+          "warning": None if not parsed["params"].accelerated else
           "ACCELERATED TEST PROFILE: shortened horizons, separate network"})
 
 
@@ -112,8 +132,10 @@ def cmd_devnet(a):
         port = a.p2p_base + (0 if a.host_pattern else i)
         endpoints[seat] = {"host": host, "port": port}
     ops = devnet.make_operators(sizes, endpoints=endpoints)
-    params = _params("accelerated-test" if a.accelerated else "testnet", a.round_seconds)
-    g = devnet.make_genesis(ops, network=a.network, params=params, start_unix=int(time.time()) + a.delay)
+    profile = a.profile or ("accelerated-test" if a.accelerated else "testnet")
+    params = _params(profile, a.round_seconds, a)
+    g = devnet.make_genesis(ops, network=a.network, params=params, start_unix=int(time.time()) + a.delay,
+                           full_rewards=_reward_roster(a))
     fp = G.fingerprint(g)
     nodes = []
     for i, o in enumerate(ops):
@@ -165,6 +187,37 @@ def cmd_node_peers(a):
     _out(_admin(a.data_dir, "peers"))
 
 
+def cmd_payout_status(a):
+    _out(_admin(a.data_dir, "payout_status"))
+
+
+def cmd_payout_policy(a):
+    from .node.payout import sign_policy
+    if a.confirm_chain != a.chain:
+        raise SystemExit("confirm the exact genesis fingerprint before authorizing a destination")
+    seed = K.read_key(os.path.join(a.keys, "payout.key"), "payout")
+    _out(sign_policy(a.chain, a.operator, a.to, a.nonce, seed))
+
+
+def cmd_install_payout_policy(a):
+    with open(a.policy, "rb") as f:
+        policy = decode(f.read())
+    response = _admin(a.data_dir, "payout_policy", policy=policy)
+    if "error" in response:
+        raise SystemExit(response["error"])
+    _out(response)
+
+
+def cmd_rewards_status(a):
+    _out(_api(a.api, "/v1/rewards"))
+
+
+def cmd_submit_delivery(a):
+    with open(a.delivery, "rb") as f:
+        submission = decode(f.read())
+    _out(_api(a.api, "/v1/submit", {"t": "full_delivery", "delivery": submission}))
+
+
 def cmd_net_status(a):
     st = _api(a.api, "/v1/status")
     q = _api(a.api, "/v1/quorum")
@@ -180,8 +233,7 @@ def cmd_net_status(a):
 # ----------------------------------------------------------------- guardian
 def cmd_claim(a):
     payout = K.read_key(os.path.join(a.keys, "payout.key"), "payout")
-    guardian_pub = K.public_of(os.path.join(a.keys, "guardian.key"), "guardian")
-    op = pq.key_id(guardian_pub)
+    op = a.operator or pq.key_id(K.public_of(os.path.join(a.keys, "guardian.key"), "guardian"))
     g = _api(a.api, f"/v1/guardian/{op}")
     if g.get("error"):
         raise SystemExit(g["error"])
@@ -250,6 +302,7 @@ def build_parser():
     s.add_argument("--nonce")
     s.add_argument("-o", "--output", default="genesis.json")
     s.add_argument("declarations", nargs="+")
+    _reward_options(s)
     s.set_defaults(fn=cmd_assemble)
     v = gen.add_parser("verify", help="verify a genesis file and print its fingerprint")
     v.add_argument("genesis")
@@ -260,13 +313,16 @@ def build_parser():
     di.add_argument("--dir", required=True)
     di.add_argument("--sizes", default="4")
     di.add_argument("--network", default="c3t-devnet")
-    di.add_argument("--accelerated", action="store_true")
+    mode = di.add_mutually_exclusive_group()
+    mode.add_argument("--accelerated", action="store_true")
+    mode.add_argument("--profile", choices=P.PROFILES)
     di.add_argument("--round-seconds", type=int, default=2)
     di.add_argument("--full-nodes", type=int, default=1)
     di.add_argument("--delay", type=int, default=5)
     di.add_argument("--p2p-base", type=int, default=19645)
     di.add_argument("--api-base", type=int, default=18645)
     di.add_argument("--host-pattern", help="e.g. '{seat}' for Docker service names")
+    _reward_options(di)
     di.set_defaults(fn=cmd_devnet)
 
     nd = sub.add_parser("node", help="local node administration (admin socket)").add_subparsers(dest="n", required=True)
@@ -274,6 +330,29 @@ def build_parser():
         x = nd.add_parser(name)
         x.add_argument("--data-dir", required=True)
         x.set_defaults(fn=fn)
+
+    rewards = sub.add_parser("payout", help="local payout policy and claim history").add_subparsers(dest="action", required=True)
+    x = rewards.add_parser("status")
+    x.add_argument("--data-dir", required=True)
+    x.set_defaults(fn=cmd_payout_status)
+    x = rewards.add_parser("sign-policy")
+    for arg in ("keys", "chain", "confirm-chain", "operator", "to"):
+        x.add_argument("--" + arg, required=True)
+    x.add_argument("--nonce", type=int, required=True)
+    x.set_defaults(fn=cmd_payout_policy)
+    x = rewards.add_parser("install-policy")
+    x.add_argument("--data-dir", required=True)
+    x.add_argument("policy")
+    x.set_defaults(fn=cmd_install_payout_policy)
+
+    rewards = sub.add_parser("rewards", help="experimental delivery accounting").add_subparsers(dest="action", required=True)
+    x = rewards.add_parser("status")
+    x.add_argument("--api", default="http://127.0.0.1:8645")
+    x.set_defaults(fn=cmd_rewards_status)
+    x = rewards.add_parser("submit-delivery")
+    x.add_argument("--api", default="http://127.0.0.1:8645")
+    x.add_argument("delivery", help="signed experimental delivery envelope")
+    x.set_defaults(fn=cmd_submit_delivery)
 
     net = sub.add_parser("net", help="network status via a node API").add_subparsers(dest="x", required=True)
     x = net.add_parser("status")
@@ -286,7 +365,8 @@ def build_parser():
         x.add_argument("--keys", required=True)
         x.add_argument("--api", default="http://127.0.0.1:8645")
         if name == "claim":
-            x.add_argument("--to", required=True, help="wallet address (ML-DSA public key)")
+            x.add_argument("--to", required=True, help="wallet receiving address")
+            x.add_argument("--operator", help="registered Full Node or rotated Guardian operator ID")
             x.add_argument("--amount")
         if name == "apply":
             for y in ("seat", "region", "label"):

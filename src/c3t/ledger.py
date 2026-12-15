@@ -31,9 +31,13 @@ CREATE TABLE IF NOT EXISTS registry(step INTEGER PRIMARY KEY, record BLOB NOT NU
 CREATE TABLE IF NOT EXISTS coin_decisions(coin TEXT PRIMARY KEY, record BLOB NOT NULL, seq INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS evidence(id TEXT PRIMARY KEY, proof BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS conflicts(id TEXT PRIMARY KEY, detail BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS genesis_service(seat TEXT PRIMARY KEY, sig TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS registry_service(step INTEGER NOT NULL, seat TEXT NOT NULL,
+    vote BLOB NOT NULL, PRIMARY KEY(step, seat));
 """
 MAX_MEMPOOL_TX = 4096
 MAX_PENDING_CLAIMS = 256
+MAX_PENDING_EVIDENCE = 128
 
 
 class SafetyHalt(Exception):
@@ -53,6 +57,8 @@ class Ledger:
         self.records: list[dict] = []   # registry step records
         self.coins: dict[str, dict] = {}
         self.spent: dict[str, dict] = {}        # coin -> {"txid", "qc"}
+        self.coin_history: list[str] = []      # peer-local, append only
+        self.coin_prefixes = [H(["coin-history-v1", self.chain])]
         self.txs: dict[str, dict] = {}          # txid -> tx
         self.tx_of_coin: dict[str, set] = {}    # coin -> txids that reference it
         self.completed: dict[str, int] = {}     # txid -> fee
@@ -66,6 +72,7 @@ class Ledger:
         self.mem_claims: dict[tuple, dict] = {}
         self.mem_evidence: dict[str, dict] = {}
         self.mem_change: dict[str, dict] = {}
+        self.full_receipts: dict[tuple[int, str], dict] = {}
         self.genesis_accepts: dict[str, str] = {}
         self.probation: dict[int, dict] = {}   # step -> {op: sig}
         self.ready_sigs: dict[str, dict] = {}  # body value -> {seat: sig}
@@ -111,6 +118,9 @@ class Ledger:
                 pass
         for (cid, d) in self.db.execute("SELECT id, detail FROM conflicts"):
             self.halted[cid] = decode(d)["reason"]
+        if self.reg.step == 0:
+            for seat, sig in self.db.execute("SELECT seat,sig FROM genesis_service"):
+                self.add_genesis_accept(seat, sig, persist=False)
 
     def close(self):
         if self.db is not None:
@@ -238,10 +248,16 @@ class Ledger:
             break
         if self.round_due(now):
             local = self.slot(now)
-            slot = max(s["last_slot"] + 1, local - self.params.catchup_window)
+            slot = local if self.params.v20 else max(s["last_slot"] + 1, local - self.params.catchup_window)
             base["round"] = {"slot": slot, "issued_at": local, "service": self.service_entries(),
                              "probation": sorted([op, sig] for op, sig in self.probation.get(s["step"] - 1, {}).items()
                                                  if op in s["ops"] and s["ops"][op]["status"] == "candidate")}
+            if self.params.weighted_rewards:
+                base["round"]["full_service"] = []
+                for (assigned_slot, _), receipt in sorted(self.full_receipts.items()):
+                    if assigned_slot == slot:
+                        self.reg.verify_delivery(s, slot, receipt)
+                        base["round"]["full_service"].append(receipt)
         base["evidence"] = self._evidence_for_step()
         base["fees"] = self._fee_proofs()
         base["claims"] = self._claims_for_step()
@@ -265,11 +281,42 @@ class Ledger:
         if s["last"] is None:
             cfg = self.reg.config()
             return [[seat, 0, self.genesis_accepts[seat]] for seat in sorted(self.genesis_accepts) if seat in cfg.eligible]
-        if self.engine is None:
-            return []
         last = s["last"]
-        votes = self.engine.commit_votes.get((REGISTRY, last["step"]), {})
-        return [[seat, v[0], v[1]] for seat, v in sorted(votes.items()) if v[2] == last["value"]]
+        qc = self.records[last["step"]]["qc"]
+        votes = {seat: [qc["view"], sig] for seat, sig in qc["sigs"]}
+        if self.db is not None:
+            saved = self.db.execute("SELECT vote FROM registry_service WHERE step=?", (last["step"],))
+            for (record,) in saved:
+                v = decode(record)
+                if self._service_vote_matches(v, last):
+                    cfg = self.reg.config(v["version"])
+                    if v["seat"] in cfg.eligible and pq.verify(cfg.key_of[v["seat"]], ev.message(v), v["sig"]):
+                        votes.setdefault(v["seat"], [v["view"], v["sig"]])
+        elif self.engine is not None:
+            seen = self.engine.commit_votes.get((REGISTRY, last["step"]), {})
+            for seat, (view, sig, value) in seen.items():
+                if value == last["value"]:
+                    votes.setdefault(seat, [view, sig])
+        return [[seat, *v] for seat, v in sorted(votes.items())]
+
+    @staticmethod
+    def _service_vote_matches(v, last):
+        return (v["obj"] == REGISTRY and v["phase"] == "commit" and
+                all(v[key] == last[key] for key in ("step", "value", "parent", "version", "config")))
+
+    def record_service_vote(self, v):
+        """Retain a verified original vote for the current or last decision."""
+        if self.db is None or v["obj"] != REGISTRY or v["phase"] != "commit":
+            return
+        last = self.reg.s["last"]
+        if v["step"] == self.reg.step:
+            cfg = self.reg.config()
+            if (v["parent"], v["version"], v["config"]) != (self.reg.head, cfg.version, cfg.digest):
+                return
+        elif last is None or not self._service_vote_matches(v, last):
+            return
+        self.db.execute("INSERT OR IGNORE INTO registry_service VALUES(?,?,?)",
+                        (v["step"], v["seat"], encode(v)))
 
     def _evidence_for_step(self) -> list:
         out, ops = [], set()
@@ -322,6 +369,9 @@ class Ledger:
             eff = self.reg.apply(b, value, rec["ready"])
             if persist and self.db is not None:
                 self.db.execute("INSERT INTO registry VALUES(?,?)", (b["step"], encode(rec)))
+                self.db.execute("DELETE FROM registry_service WHERE step < ?", (b["step"],))
+                if b["step"] == 0:
+                    self.db.execute("DELETE FROM genesis_service")
             self.records.append(rec)
             for coin in eff["coins"]:
                 self.coins[coin["id"]] = coin
@@ -337,6 +387,7 @@ class Ledger:
                     pass
             if b["change"] is not None:
                 self.mem_change = {k: v for k, v in self.mem_change.items() if v != b["change"]}
+            self.full_receipts.clear()  # every receipt commits to the preceding registry head
             self.probation = {k: v for k, v in self.probation.items() if k >= b["step"]}
             self.events.append({"type": "registry", "step": b["step"], "effects": eff})
             del self.events[:-512]
@@ -384,6 +435,8 @@ class Ledger:
                 seq = self.db.execute("SELECT COALESCE(MAX(seq),0)+1 FROM coin_decisions").fetchone()[0]
                 self.db.execute("INSERT INTO coin_decisions VALUES(?,?,?)", (cid, encode(rec), seq))
             self.spent[cid] = {"txid": tid, "qc": rec["qc"]}
+            self.coin_history.append(cid)
+            self.coin_prefixes.append(H([self.coin_prefixes[-1], H(rec)]))
             self.txs[tid] = rec["tx"]
             for c in rec["tx"]["inputs"]:
                 self.tx_of_coin.setdefault(c["id"], set()).add(tid)
@@ -393,6 +446,11 @@ class Ledger:
                     self._settle(other)
             self.events.append({"type": "coin", "coin": cid, "txid": tid})
             del self.events[:-512]
+
+    def coin_record(self, index: int) -> dict:
+        cid = self.coin_history[index]
+        decision = self.spent[cid]
+        return {"coin": cid, "tx": self.txs[decision["txid"]], "qc": decision["qc"]}
 
     def _settle(self, tid: str) -> None:
         """Apply the multi-input completion / refund rule (D3)."""
@@ -440,18 +498,32 @@ class Ledger:
             require(len(self.mem_claims) < MAX_PENDING_CLAIMS, "claim pool full")
             self.mem_claims[(c["op"], c["nonce"])] = c
 
+    def submit_delivery(self, envelope, now):
+        require(fields(envelope, "slot receipt") and integer(envelope["slot"]), "delivery fields")
+        slot = envelope["slot"]
+        with self.mu:
+            local = max(self.slot(now), self.reg.s["last_slot"] + 1)
+            require(local <= slot <= local + 1, "delivery slot outside the local intake window")
+            op = self.reg.verify_delivery(self.reg.s, slot, envelope["receipt"])
+            self.full_receipts = {k: v for k, v in self.full_receipts.items() if k[0] >= local}
+            if (slot, op) in self.full_receipts:
+                return False
+            self.full_receipts[slot, op] = envelope["receipt"]
+            return True
+
     def add_evidence(self, proof: dict, persist: bool = True) -> str:
         with self.mu:
+            self.reg.evidence_context(proof)
             info = ev.verify(proof, self.chain)
-            op = self.reg.op_of_key(info["key"])
-            require(op is not None, "evidence key unknown to this chain")
             if info["id"] in self.mem_evidence or info["id"] in self.reg.s["convictions"]:
                 return info["id"]
+            op, _ = self.reg.check_evidence(self.reg.s, proof)
+            require(len(self.mem_evidence) < MAX_PENDING_EVIDENCE, "verified evidence pool full")
+            if persist and self.db is not None:
+                self.db.execute("INSERT OR IGNORE INTO evidence VALUES(?,?)", (info["id"], encode(proof)))
             self.mem_evidence[info["id"]] = proof
             self.evidence_seen_at[info["id"]] = self.clock()
             self.outbox.append({"t": "evidence", "proof": proof})
-            if persist and self.db is not None:
-                self.db.execute("INSERT OR IGNORE INTO evidence VALUES(?,?)", (info["id"], encode(proof)))
             self.events.append({"type": "evidence", "id": info["id"], "op": op, "kind": info["kind"]})
             return info["id"]
 
@@ -465,10 +537,12 @@ class Ledger:
             self.mem_change[key] = ch
             return key
 
-    def add_genesis_accept(self, seat: str, sig: str) -> None:
+    def add_genesis_accept(self, seat: str, sig: str, persist: bool = True) -> None:
         cfg = self.reg.config(0)
         require(seat in cfg.eligible and pq.verify(cfg.key_of[seat], M.genesis_accept(self.chain), sig),
                 "genesis acceptance")
+        if persist and self.db is not None and self.reg.step == 0:
+            self.db.execute("INSERT OR IGNORE INTO genesis_service VALUES(?,?)", (seat, sig))
         self.genesis_accepts[seat] = sig
 
     def add_probation(self, step: int, op: str, sig: str) -> None:
@@ -529,7 +603,9 @@ class Ledger:
             return {"issued": r["issued"], "unspent_coins": utxo, "in_flight": inflight,
                     "unabsorbed_fees": fees_unabsorbed, "available_credits": r["available"],
                     "locked_reserves": r["locked"], "recycling_pool": r["pool"], "fee_backlog": r["fee_backlog"],
-                    "sum": rhs, "conserved": rhs == r["issued"], "burned": 0}
+                    "sum": rhs, "conserved": rhs == r["issued"], "burned": 0,
+                    "coin_history_coverage": "unknown",
+                    "assessment": "locally-conserved" if rhs == r["issued"] else "discrepancy-in-local-view"}
 
     def balances(self, owner: str) -> dict:
         with self.mu:

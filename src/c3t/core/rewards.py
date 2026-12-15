@@ -1,0 +1,55 @@
+"""Genesis-pinned reward budgets for the isolated weighted experiment."""
+from . import pq
+from .certs import check_sigs
+from .codec import H, MAX_WIRE, fields, hexstr, integer, require
+
+DOMAIN = 'C3T/v0.20/reward-delivery'
+WEIGHTS = (5, 10, 20, 30, 50)
+MODELS = ('weighted', 'fixed-70-30')
+MAX_ROSTER = 64
+MAX_TASKS = 8
+
+
+def delivery_task_bound(guardian_slots):
+    """Reserve room for certification and keep a batch below half a frame."""
+    worst_receipt = (guardian_slots + 1) * (pq.DSA_SIG * 2 + 144) + 256
+    return min(MAX_TASKS, (MAX_WIRE // 2) // worst_receipt)
+
+
+def budgets(amount, guardian_slots, full_tasks, model, weight, floor_percent):
+    """Split the preassigned budget before a participant can withhold work."""
+    require(integer(amount) and integer(guardian_slots, 1) and integer(full_tasks)
+            and model in MODELS and weight in WEIGHTS and integer(floor_percent, 0, 100), 'reward budget inputs')
+    if model == 'fixed-70-30':
+        guardian = amount * 70 // 100
+    else:
+        guardian_mass = guardian_slots * weight
+        guardian = max(amount * guardian_mass // (guardian_mass + full_tasks),
+                       (amount * floor_percent + 99) // 100)
+    return guardian, amount - guardian
+
+
+def assignment_ids(roster, slot, limit):
+    keys = sorted(roster)
+    if not keys:
+        return []
+    width = min(limit, len(keys))
+    offset = slot * width % len(keys)
+    return sorted((keys + keys)[offset:offset + width])
+
+
+def delivery_message(chain, parent, step, slot, op, content, config):
+    return [DOMAIN, 'delivery', chain, parent, step, slot, op, content, config]
+
+
+def delivery(ledger_state, cfg, eligible, receipt):
+    require(fields(receipt, 'op content signature acknowledgments') and hexstr(receipt['op'], 32)
+            and receipt['op'] in eligible and hexstr(receipt['content'], 32), 'full-node delivery assignment')
+    op = receipt['op']
+    st = ledger_state
+    require(receipt['content'] == st['content'], 'delivery must cover the assigned certified object')
+    m = delivery_message(st['chain'], st['parent'], st['step'], st['slot'], op, st['content'], cfg.digest)
+    require(pq.verify(eligible[op], m, receipt['signature']), 'full-node delivery signature')
+    signers = check_sigs(cfg, receipt['acknowledgments'], [DOMAIN, 'received', H(m)])
+    require(cfg.geometry.satisfied(signers), 'delivery does not meet both acknowledgment quorums')
+    return op

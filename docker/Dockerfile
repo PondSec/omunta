@@ -19,9 +19,9 @@ RUN --mount=type=secret,id=pipca,required=false \
     pip wheel --wheel-dir /wheels .
 
 FROM ${PYTHON_IMAGE} AS runtime
-LABEL org.opencontainers.image.title="C3T Cash v0.19 private testnet" \
+LABEL org.opencontainers.image.title="C3T Cash private testnet" \
       org.opencontainers.image.description="Research private testnet; test units have no intended monetary value" \
-      org.opencontainers.image.version="0.19.0"
+      org.opencontainers.image.version="0.20.0a1"
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1 \
     C3T_PQ_BACKEND=auto
 RUN --mount=type=bind,from=build,source=/wheels,target=/wheels \

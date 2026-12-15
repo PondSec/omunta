@@ -16,7 +16,7 @@ import time
 from collections import OrderedDict
 
 from ..core import messages as M, pq
-from ..core.codec import H, Reject, fields, hexstr, integer, require
+from ..core.codec import H, Reject, encode, fields, hexstr, integer, require
 from . import netaddr, transport
 
 log = logging.getLogger("c3t.p2p")
@@ -44,6 +44,7 @@ class LRU:
 class P2P:
     def __init__(self, *, chain: str, p2p_seed: bytes, data_dir: str, listen_host: str, listen_port: int,
                  bootstrap: list, allow_private: bool, advertise: tuple | None, on_message, role: str,
+                 check_relay=None,
                  max_inbound: int = 64, max_per_ip: int = 8, outbound_target: int = 8, static_peers=()):
         self.chain = chain
         self.seed = p2p_seed
@@ -52,6 +53,8 @@ class P2P:
         self.allow_private = allow_private
         self.advertise = advertise
         self.on_message = on_message
+        self.check_relay = check_relay
+        self.evidence_rate = transport.TokenBucket(24, 48)
         self.role = role
         self.max_inbound, self.max_per_ip, self.outbound_target = max_inbound, max_per_ip, outbound_target
         cert, key = transport.make_tls_identity(data_dir)
@@ -72,6 +75,7 @@ class P2P:
         self.server = None
         self.tasks: set = set()
         self.stats = {"in": 0, "out": 0, "dropped": 0, "rejected": 0, "handshake_fail": 0}
+        self._any_cursor = 0
 
     # ------------------------------------------------------------ lifecycle
     async def start(self):
@@ -160,9 +164,9 @@ class P2P:
 
     async def _writer(self, conn):
         while not conn.closed:
-            msg = await conn.queue.get()
+            data = await conn.next_payload()
             try:
-                await conn.send(msg)
+                await conn.send_payload(data)
                 self.stats["out"] += 1
             except (OSError, Reject):
                 conn.close()
@@ -179,25 +183,49 @@ class P2P:
         require(type(msg) is dict and type(msg.get("t")) is str, "frame")
         if msg["t"] == "flood":
             require(fields(msg, "t ttl m") and integer(msg["ttl"], 0, 8) and type(msg["m"]) is dict, "flood")
-            h = H(msg["m"])
+            inner = msg["m"]
+            if inner.get("t") == "evidence":
+                await self._receive_evidence(conn, inner)
+                return
+            if inner.get("t") == "full_delivery":
+                await self.on_message(inner, conn)  # verified and deduplicated by the registry host
+                return
+            if self.check_relay is None:
+                return
+            try:
+                self.check_relay(inner)
+            except Reject:
+                return
+            h = H(inner)
             if not self.seen.add(h):
                 return
             if msg["ttl"] > 0:
-                self._flood(msg["m"], msg["ttl"] - 1, exclude=conn.peer_key, mark=False)
-            await self.on_message(msg["m"], conn)
+                self._flood(inner, msg["ttl"] - 1, exclude=conn.peer_key, mark=False)
+            await self.on_message(inner, conn)
         elif msg["t"] == "peer":
             self._peer_record(msg)
         elif msg["t"] in ("hello", "auth"):
             raise Reject("unexpected handshake frame")
+        elif msg["t"] in ("evidence", "evidence_records", "get_evidence"):
+            await self._receive_evidence(conn, msg)
         else:
             await self.on_message(msg, conn)
 
+    async def _receive_evidence(self, conn, msg):
+        if conn.evidence_rate.take() and self.evidence_rate.take():
+            await self.on_message(msg, conn)
+
     def _flood(self, m: dict, ttl: int, exclude=None, mark=True):
-        if mark:
-            self.seen.add(H(m))
         frame = {"t": "flood", "ttl": ttl, "m": m}
+        try:
+            data = encode(frame)
+            if mark:
+                self.seen.add(H(m))
+        except Reject:
+            self.stats["dropped"] += 1
+            return
         for k, c in list(self.conns.items()):
-            if k != exclude and not c.enqueue(frame):
+            if k != exclude and not c.enqueue(frame, data):
                 self.stats["dropped"] += 1
 
     def broadcast(self, m: dict, ttl: int = 4):
@@ -209,7 +237,11 @@ class P2P:
 
     def any_peer(self):
         c = list(self.conns.values())
-        return random.choice(c) if c else None
+        if not c:
+            return None
+        conn = c[self._any_cursor % len(c)]
+        self._any_cursor += 1
+        return conn
 
     # ----------------------------------------------------------- discovery
     def _peer_record(self, msg):

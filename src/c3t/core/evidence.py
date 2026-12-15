@@ -54,15 +54,23 @@ def classify(a: dict, b: dict) -> str | None:
     return None
 
 
-def verify(proof: object, chain: str) -> dict:
-    """Return {key, id, kind, obj, step, versions}; raise Reject if invalid."""
+def preflight(proof: object, chain: str):
+    """Cheap structural checks. This result never establishes an offence."""
     require(fields(proof, "key a b"), "evidence fields")
     key = proof["key"]
     require(pq.valid_public(key), "evidence key")
     a, b = _vote_ok(proof["a"]), _vote_ok(proof["b"])
+    require(hexstr(proof["a"]["sig"], pq.DSA_SIG) and hexstr(proof["b"]["sig"], pq.DSA_SIG),
+            "evidence signature format")
     require(a["chain"] == chain, "evidence for another chain")
     kind = classify(a, b)
     require(kind is not None, "not a forbidden vote pair (view changes and late votes are not fraud)")
+    return key, a, b, kind
+
+
+def verify(proof: object, chain: str) -> dict:
+    """Return {key, id, kind, obj, step, versions}; raise Reject if invalid."""
+    key, a, b, kind = preflight(proof, chain)
     require(pq.verify(key, message(a), proof["a"]["sig"]), "first evidence signature invalid")
     require(pq.verify(key, message(b), proof["b"]["sig"]), "second evidence signature invalid")
     eid = H([M.PROTOCOL, "evidence", kind, key, a["obj"], a["step"], *sorted((H(message(a)), H(message(b))))])

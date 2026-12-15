@@ -20,7 +20,7 @@ import time
 import urllib.request
 
 from ..core import coins as C, genesis as G, params as P
-from ..core.codec import Reject, decode, encode, require
+from ..core.codec import MAX_WIRE, Reject, decode, encode, hexstr, require
 from ..ledger import Ledger, SafetyHalt
 
 STALE_AFTER = 3  # rounds without new registry steps
@@ -32,7 +32,9 @@ class NodeClient:
 
     def get(self, path):
         with urllib.request.urlopen(self.url + path, timeout=self.timeout) as r:
-            return json.loads(r.read())
+            raw = r.read(MAX_WIRE + 1)
+            require(len(raw) <= MAX_WIRE, "node response exceeds the page limit")
+            return json.loads(raw)
 
     def post(self, path, data):
         req = urllib.request.Request(self.url + path, data=json.dumps(data).encode(),
@@ -59,6 +61,7 @@ class Verifier:
         self.last_progress = 0.0
         self.error: str | None = None
         self.tx_cache: dict = {}
+        self.spend_cache: dict = {}
 
     def _genesis(self) -> dict:
         path = os.path.join(self.dir, "genesis.json")
@@ -79,13 +82,21 @@ class Verifier:
         try:
             if self.ledger is None:
                 self.ledger = Ledger(self._genesis(), os.path.join(self.dir, "verified.sqlite3"))
+                self.ledger.db.execute("CREATE TABLE IF NOT EXISTS wallet_spends(coin TEXT PRIMARY KEY, qc BLOB)")
             before = self.ledger.reg.step
             while True:
                 page = self.client.get(f"/v1/registry/records?from={self.ledger.reg.step}&limit=32")
+                require(not page.get("blocked") and page["from"] == self.ledger.reg.step,
+                        "registry page unavailable")
+                end = self.ledger.reg.step + len(page["records"])
+                require(page.get("next", end) == end and
+                        all(r["body"]["step"] == self.ledger.reg.step + i for i, r in enumerate(page["records"])),
+                        "registry page gap")
                 for rec in page["records"]:
                     self.ledger._apply_registry(rec)
-                if not page["records"] or self.ledger.reg.step >= page["total"]:
+                if self.ledger.reg.step >= page["total"]:
                     break
+                require(page["records"], "incomplete registry page")
             if self.ledger.reg.step > before:
                 self.last_progress = time.time()
             self.last_sync = time.time()
@@ -123,13 +134,21 @@ class Verifier:
         tx = info["tx"]
         require(C.tx_id(tx) == tid, "server returned a different transaction")
         C.check_tx(tx, self.ledger.chain)
-        certs = info["certificates"]
+        certs = dict(info["certificates"])
+        while info.get("more"):
+            nxt = info["next"]
+            require(type(nxt) is int and info["from"] < nxt < len(tx["inputs"]), "certificate page cursor")
+            info = self.client.get(f"/v1/tx/{tid}?from={nxt}")
+            require(info["from"] == nxt and info["tx"] == tx and not certs.keys() & info["certificates"].keys(),
+                    "inconsistent certificate pages")
+            certs.update(info["certificates"])
         committed = {}
         for c in tx["inputs"]:
             q = certs.get(c["id"])
             if q is not None:
                 try:
                     C.check_commit(q, self.ledger.config, self.ledger.chain, c, q["value"])
+                    self._remember_spend(c, q)
                     committed[c["id"]] = q["value"]
                 except Reject:
                     pass
@@ -139,6 +158,27 @@ class Verifier:
         if final or failed:
             self.tx_cache[tid] = res
         return res
+
+    def _known_spend(self, coin):
+        cid = coin["id"]
+        qc = self.spend_cache.get(cid)
+        if qc is None and self.ledger.db is not None:
+            row = self.ledger.db.execute("SELECT qc FROM wallet_spends WHERE coin=?", (cid,)).fetchone()
+            qc = decode(row[0]) if row else None
+        if qc is not None:
+            C.check_commit(qc, self.ledger.config, self.ledger.chain, coin, qc["value"])
+        return qc
+
+    def _remember_spend(self, coin, qc):
+        old = self._known_spend(coin)
+        if old is not None:
+            if old["value"] != qc["value"]:
+                self.ledger._halt(coin["id"], "wallet observed conflicting finality certificates", [old, qc])
+                raise SafetyHalt(coin["id"])
+            return
+        if self.ledger.db is not None:
+            self.ledger.db.execute("INSERT INTO wallet_spends VALUES (?,?)", (coin["id"], encode(qc)))
+        self.spend_cache[coin["id"]] = qc
 
     def verify_coin(self, coin: dict) -> str:
         """Return 'verified' if the coin's origin is certified, else a reason."""
@@ -152,27 +192,67 @@ class Verifier:
             outs = C.output_coins(t["tx"])
             return "verified" if t["final"] and coin in outs else "unverified-origin"
         t = self._verified_tx(origin["refund"]["txid"])
-        ok = t["failed"] and t["committed"].get(origin["refund"]["coin"]) == origin["refund"]["txid"]
-        return "verified" if ok else "unverified-origin"
+        tid = origin["refund"]["txid"]
+        source_id = origin["refund"]["coin"]
+        if t["failed"] and t["committed"].get(source_id) == tid:
+            for source in t["tx"]["inputs"]:
+                if source["id"] == source_id and C.refund_coin(tid, source) == coin:
+                    return "verified"
+        return "unverified-origin"
 
     def coins_of(self, key_ids: list) -> list:
-        rows = []
-        for kid in key_ids:
-            info = self.client.get(f"/v1/address/{kid}")
-            for r in info["coins"]:
+        rows = {}
+        for kid in dict.fromkeys(key_ids):
+            require(hexstr(kid, 32), "wallet key id")
+            for r in self._address_rows(kid):
                 coin = r["coin"]
                 try:
+                    C.check_coin(coin)
+                except Reject:
+                    continue
+                cid = coin["id"]
+                try:
+                    require(coin["owner"] == kid, "coin belongs to a different address")
                     origin = self.verify_coin(coin)
-                except (Reject, OSError, KeyError, ValueError):
+                except (Reject, OSError, KeyError, TypeError, ValueError):
                     origin = "unverified-origin"
-                spend = r["status"]
-                if r.get("spent_by"):
+                spend = "state-unknown"
+                tid = r.get("spent_by")
+                if hexstr(tid, 32):
                     try:
-                        t = self._verified_tx(r["spent_by"])
-                        spend = "spent-final" if t["final"] else "refunded" if t["failed"] else "spending-in-flight"
-                    except (Reject, OSError, KeyError, ValueError):
+                        t = self._verified_tx(tid)
+                        require(coin in t["tx"]["inputs"] and t["committed"].get(cid) == tid,
+                                "spend proof does not certify this coin")
+                        spend = ("spent-final" if t["final"] else
+                                 "refunded" if t["failed"] else "spending-in-flight")
+                    except (Reject, OSError, KeyError, TypeError, ValueError):
                         spend = "spent-unverified"
-                elif spend == "unspent":
-                    spend = "unspent-per-node"
-                rows.append({"coin": coin, "origin": origin, "state": spend})
-        return rows
+                elif tid is None and r.get("status") == "unspent":
+                    try:
+                        certified = self._known_spend(coin)
+                    except Reject:
+                        spend = "conflicting-data"
+                    else:
+                        if certified:
+                            spend = "conflicting-data"
+                        else:
+                            spend = "unspent-per-node" if self.state()["sync"] == "synchronized" else "stale-node-data"
+                row = {"coin": coin, "origin": origin, "state": spend}
+                if cid in rows and row != rows[cid]:
+                    rows[cid]["state"] = "conflicting-data"
+                else:
+                    rows[cid] = row
+        return list(rows.values())
+
+    def _address_rows(self, kid):
+        after = ""
+        while True:
+            info = self.client.get(f"/v1/address/{kid}" + (f"?after={after}" if after else ""))
+            require(info["owner"] == kid and not info.get("blocked"), "address page unavailable")
+            yield from info["coins"]
+            if not info.get("more"):
+                return
+            cursor = info["after"]
+            require(hexstr(cursor, 32) and cursor > after and info["coins"]
+                    and cursor == info["coins"][-1]["coin"]["id"], "address cursor")
+            after = cursor

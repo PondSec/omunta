@@ -1,0 +1,53 @@
+{
+  "sampled_unix": 1797374519,
+  "services": {
+    "r0-g0": {
+      "peak_rss_kib": 76468,
+      "rss_kib": 75656,
+      "cpu_seconds": 4.0,
+      "volume_file_bytes": 12878240,
+      "rx_bytes": 123710545,
+      "tx_bytes": 141340103
+    },
+    "full0": {
+      "peak_rss_kib": 52864,
+      "rss_kib": 52864,
+      "cpu_seconds": 1.49,
+      "volume_file_bytes": 5177678,
+      "rx_bytes": 12304158,
+      "tx_bytes": 10111684
+    },
+    "full27": {
+      "peak_rss_kib": 53340,
+      "rss_kib": 53340,
+      "cpu_seconds": 1.85,
+      "volume_file_bytes": 5809264,
+      "rx_bytes": 18604058,
+      "tx_bytes": 15348852
+    },
+    "wallet": {
+      "peak_rss_kib": 74144,
+      "rss_kib": 53352,
+      "cpu_seconds": 0.99,
+      "volume_file_bytes": 3846904,
+      "rx_bytes": 826288,
+      "tx_bytes": 802219
+    },
+    "wallet-b": {
+      "peak_rss_kib": 39976,
+      "rss_kib": 39976,
+      "cpu_seconds": 0.38,
+      "volume_file_bytes": 3824208,
+      "rx_bytes": 1956,
+      "tx_bytes": 252
+    },
+    "explorer": {
+      "peak_rss_kib": 37800,
+      "rss_kib": 36100,
+      "cpu_seconds": 0.6,
+      "volume_file_bytes": 0,
+      "rx_bytes": 46998,
+      "tx_bytes": 77579
+    }
+  }
+}

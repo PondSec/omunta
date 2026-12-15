@@ -353,6 +353,7 @@ class Engine:
                 self._evidence(key, old, (rec, v["sig"]))
             cv = self.commit_votes.setdefault((v["obj"], v["step"]), {})
             cv.setdefault(v["seat"], [v["view"], v["sig"], v["value"]])
+            self.host.record_service_vote(v)
 
     def _evidence(self, key, a, b) -> None:
         proof = ev.make(key, a[0], a[1], b[0], b[1])

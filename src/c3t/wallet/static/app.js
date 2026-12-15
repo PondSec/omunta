@@ -68,6 +68,9 @@ function kv(dl, rows) {
 const STATE_BADGE = {
   "unspent-per-node": ["unspent (per node)", "ok"], "spending-in-flight": ["spending…", "warn"],
   "spent-final": ["spent", "info"], "refunded": ["refunded", "info"], "spent-unverified": ["spent (unverified)", "warn"],
+  "stale-node-data": ["stale view · veralteter Stand", "warn"],
+  "conflicting-data": ["inconsistent data · widersprüchliche Daten", "bad"],
+  "state-unknown": ["unknown · unbekannt", "warn"],
 };
 const ORIGIN_BADGE = { verified: ["verified", "ok"], "unverified-origin": ["not verified", "warn"] };
 const TX_BADGE = {
@@ -260,6 +263,34 @@ $("#addr-new").addEventListener("click", async () => {
 
 // ---------------------------------------------------------------- send
 let pendingSend = null;
+$("#send-qr").addEventListener("change", async (event) => {
+  const file = event.target.files[0];
+  if (!file) return;
+  const error = $("#send-error");
+  error.textContent = "";
+  let bitmap;
+  try {
+    if (file.size > 2 * 1024 * 1024) throw new Error("Use a QR image under 2 MiB. · QR-Bild unter 2 MiB wählen.");
+    bitmap = await createImageBitmap(file);
+    const canvas = document.createElement("canvas");
+    const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const data = jsQR(pixels.data, canvas.width, canvas.height)?.data.trim().toLowerCase();
+    if (!data || !/^c3t[0-9a-f]{72}$/.test(data)) {
+      throw new Error("Enter a C3T address manually. · C3T-Adresse manuell eingeben.");
+    }
+    $("#send-to").value = data;
+  } catch (e) {
+    error.textContent = e.message;
+  } finally {
+    bitmap?.close();
+    event.target.value = "";
+  }
+});
 $("#send-fee").placeholder = "0.0001";
 $("#form-send").addEventListener("submit", async (ev) => {
   ev.preventDefault();
@@ -340,8 +371,14 @@ function renderGuardian() {
   $("#g-locked").textContent = fmt(g.locked);
   $("#g-status").textContent = g.status;
   $("#g-seat").textContent = g.seat === null ? "no seat" : "seat " + g.seat + " · round " + g.current_round;
-  kv($("#g-earn"), [["Emission earned", fmt(g.minted)], ["Fees earned", fmt(g.fees)], ["Recycling earned", fmt(g.recycled)],
-    ["Claimed so far", fmt(g.claimed)], ["Confiscated (penalty)", fmt(g.penalty)]]);
+  const policy = g.reward_policy;
+  kv($("#g-earn"), [["Role · Rolle", g.role], ["Emission earned · Emissionsgutschrift", fmt(g.minted)],
+    ["Fees earned · Gebühren", fmt(g.fees)], ["Recycling earned · Recycling", fmt(g.recycled)],
+    ["Claimed · Ausgezahlt", fmt(g.claimed)], ["Confiscated · Eingezogen", fmt(g.penalty)],
+    ["Payable audit credit · Auszahlbare Auditgutschrift", fmt(g.audit_payable_atoms)],
+    ...(policy ? [["Genesis model · Genesis-Modell", policy.model],
+      ["Guardian to Full Node weight · Gewicht", `${policy.guardian_weight} : 1`],
+      ["Guardian floor · Mindestanteil", policy.model === "weighted" ? `${policy.guardian_floor_percent} %` : "–"]] : [])]);
   const tb = $("#g-releases tbody");
   tb.replaceChildren(...g.releases.map(([r, a]) => el("tr", {}, el("td", {}, r), el("td", { class: "num" }, fmt(a)))));
 }
@@ -360,7 +397,9 @@ async function loadNetwork() {
       ["Registry step", s.step], ["Rounds certified", s.registry.rounds], ["Current reward", fmt(s.registry.current_reward)],
       ["Issued so far", fmt(s.registry.issued)], ["Maximum supply", fmt(s.registry.max_supply)], ["Recycling pool", fmt(s.registry.pool)],
       ["Active guardians", s.registry.active], ["Peers of the node", s.peers_connected],
-      ["Supply invariant", s.supply.conserved ? "holds" : "VIOLATED"], ["Signature", s.crypto.signature + " via " + s.crypto.backend],
+      ["Local supply check · Lokale Bilanz", s.supply.conserved ? "holds" : "discrepancy"],
+      ["Global coin coverage · Globale Coin-Abdeckung", s.coin_sync?.global_completeness ?? "unknown"],
+      ["Signature", s.crypto.signature + " via " + s.crypto.backend],
       ["Verified locally by wallet", n ? "step " + OV.sync.verified_step : "no"]]);
   } catch (e) { kv($("#net"), [["Error", e.message]]); }
 }

@@ -1,3 +1,9 @@
+# v0.20.0a1 — stabilization and separate research profiles
+- Peer-local snapshot reconciliation, exact-byte Registry and Coin pages, bounded transport queues and restart-safe Guardian service receipts.
+- Verified evidence before relay, locally durable proof admission, stronger Wallet checks and a journal for scheduled claims.
+- Conservative, accelerated and weighted genesis profiles. The weighted experiment supports 5× to 50× and fixed 70/30 control, a configurable Guardian floor and a bounded roster of approved Full Node deliveries.
+- Read-only audit assignments, seeded comparison models and a two-wallet 32-node Compose laboratory.
+
 # v0.19.0 — integrated private testnet
 
 - New package `src/c3t/`: one monetary core (emission credits 54/46, claims into coins, fees, keyless recycling pool, supply invariant), serial registry chain plus independent one-shot coin histories, atomic multi-input payments by refund rule.

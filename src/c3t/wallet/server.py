@@ -7,7 +7,7 @@ Security boundary
   the host's 127.0.0.1.
 * Every /api request needs a random session token. It is printed once at
   startup as the URL fragment (``#token=…``), which browsers never send to a
-  server, and is also written to ``<data>/wallet-ui.token`` (mode 0600).
+  server and stored in ``<data>/wallet-ui.token`` (mode 0600).
 * Host header allow-list (DNS rebinding) and, for POST, an Origin check plus a
   JSON content type (no simple cross-site form posts).
 * The wallet locks automatically after ``--idle-lock`` seconds of inactivity.
@@ -218,7 +218,6 @@ def main(argv=None):
     async def run():
         srv = await serve(app.router, a.bind, a.port, fallback=static_handler(STATIC), guard=app.guard)
         log.info("wallet UI: http://127.0.0.1:%d/#token=<see %s>", pub, tpath)
-        print(f"Open http://127.0.0.1:{pub}/#token={token}", flush=True)
         async with srv:
             await srv.serve_forever()
     asyncio.run(run())

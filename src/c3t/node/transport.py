@@ -30,7 +30,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.x509.oid import NameOID
 
 from ..core import messages as M, pq
-from ..core.codec import MAX_WIRE, Reject, decode, encode, fields, hexstr, require
+from ..core.codec import MAX_WIRE, Reject, canonical, encode, fields, hexstr, require
 
 HANDSHAKE_TIMEOUT = 10.0
 READ_TIMEOUT = 120.0
@@ -101,25 +101,45 @@ class Conn:
         self.peer_key: str | None = None
         self.peer_info: dict = {}
         self.msgs = TokenBucket(400, 2000)
+        self.evidence_rate = TokenBucket(4, 8)
         self.bytes = TokenBucket(8 * 1024 * 1024, 32 * 1024 * 1024)
         self.score = 0
         self.closed = False
         self.send_lock = asyncio.Lock()
-        self.queue: asyncio.Queue = asyncio.Queue(maxsize=4096)
+        self.queue: asyncio.PriorityQueue = asyncio.PriorityQueue(maxsize=256)
+        self.queued_bytes = 0
+        self.sequence = 0
+        self.sent_bytes = self.received_bytes = 0
 
     async def send(self, obj: dict) -> None:
-        data = encode(obj)
+        await self.send_payload(encode(obj))
+
+    async def send_payload(self, data: bytes) -> None:
         async with self.send_lock:
             self.writer.write(struct.pack(">I", len(data)) + data)
             await self.writer.drain()
+            self.sent_bytes += 4 + len(data)
 
-    def enqueue(self, obj: dict) -> bool:
-        """Backpressure: drop instead of buffering without bound."""
+    def enqueue(self, obj: dict, data: bytes | None = None) -> bool:
+        """Bound actual queued bytes and reserve headroom for consensus."""
         try:
-            self.queue.put_nowait(obj)
+            data = encode(obj) if data is None else data
+            message = obj["m"] if obj["t"] == "flood" else obj
+            priority = 0 if message["t"] in ("proposal", "vote", "qc", "newview") else 1
+            limit = (2 if priority == 0 else 1) * MAX_FRAME
+            if self.queued_bytes + len(data) > limit or priority and self.queue.qsize() >= 192:
+                return False
+            self.sequence += 1
+            self.queue.put_nowait((priority, self.sequence, data))
+            self.queued_bytes += len(data)
             return True
-        except asyncio.QueueFull:
+        except (Reject, asyncio.QueueFull):
             return False
+
+    async def next_payload(self):
+        _, _, data = await self.queue.get()
+        self.queued_bytes -= len(data)
+        return data
 
     async def recv(self, timeout: float = READ_TIMEOUT) -> dict:
         hdr = await asyncio.wait_for(self.reader.readexactly(4), timeout)
@@ -128,7 +148,8 @@ class Conn:
         require(self.bytes.take(n), "bandwidth limit")
         data = await asyncio.wait_for(self.reader.readexactly(n), timeout)
         require(self.msgs.take(), "message rate limit")
-        return decode(data)
+        self.received_bytes += 4 + n
+        return canonical(data)
 
     def close(self) -> None:
         if not self.closed:

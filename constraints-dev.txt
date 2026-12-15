@@ -1,5 +1,5 @@
 # Exact primary versions used in the reference run. Not a full hash-locked SBOM.
-cryptography==46.0.4
+cryptography==50.0.0
 networkx==3.6.1
 pytest==9.0.2
 scipy==1.17.0

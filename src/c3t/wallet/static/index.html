@@ -6,6 +6,7 @@
 <title>C³T Wallet – private testnet</title>
 <link rel="stylesheet" href="/app.css">
 <script src="/vendor/qrcode.js" defer></script>
+<script src="/vendor/jsQR.js" defer></script>
 <script src="/app.js" defer></script>
 </head>
 <body>
@@ -73,7 +74,7 @@
     <a href="#send" data-view="send">Send</a>
     <a href="#receive" data-view="receive">Receive</a>
     <a href="#activity" data-view="activity">Activity</a>
-    <a href="#guardian" data-view="guardian">Guardian</a>
+    <a href="#guardian" data-view="guardian">Operator · Betreiber</a>
     <a href="#network" data-view="network">Network</a>
     <a href="#settings" data-view="settings">Settings</a>
   </nav>
@@ -102,6 +103,8 @@
       <form id="form-send" class="card stack narrow">
         <label for="send-to">Recipient address</label>
         <input id="send-to" required spellcheck="false" autocomplete="off" placeholder="c3t…">
+        <label for="send-qr">QR image · QR-Bild</label>
+        <input id="send-qr" type="file" accept="image/png,image/jpeg,image/webp">
         <label for="send-amount">Amount (C3T)</label>
         <input id="send-amount" required inputmode="decimal" autocomplete="off" pattern="[0-9]+(\.[0-9]{1,8})?">
         <details>
@@ -147,9 +150,9 @@
     </section>
 
     <section data-page="guardian" aria-labelledby="h-guardian" hidden>
-      <h1 id="h-guardian">Guardian reserve</h1>
+      <h1 id="h-guardian">Operator reserve · Betreiberreserve</h1>
       <div id="guardian-none" class="card narrow">
-        <p>If you operate a guardian, link its operator id to see verified earnings, the locked reserve and its release schedule here. Claims are signed with the guardian's payout key (<code>c3t guardian claim</code>), never by this wallet.</p>
+        <p>Link your operator ID to view certified credits and reserve releases. · Betreiber-ID verknüpfen, um zertifizierte Gutschriften und Freigaben zu sehen.</p>
         <form id="form-guardian" class="row"><label class="sr" for="guardian-op">Operator id</label><input id="guardian-op" placeholder="operator id (64 hex)" spellcheck="false"><button class="btn" type="submit">Link</button></form>
       </div>
       <div id="guardian-info" hidden>

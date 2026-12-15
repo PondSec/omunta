@@ -8,9 +8,10 @@ membership requests) are validated exactly like P2P gossip.
 from __future__ import annotations
 
 from ..core import coins as C, params as P, pq
-from ..core.codec import Reject, hexstr, integer
+from ..core.codec import Reject, decode, encode, hexstr, integer
 from ..core.registry import REGISTRY
 from ..http import HTTPError, Request, Router, jsonr
+from .sync import page
 
 PAGE = 50
 
@@ -76,7 +77,13 @@ def build(node, p2p_peers=lambda: [], submit=None) -> Router:
     async def records(req):
         start = max(0, int(req.arg("from", 0)))
         limit = max(1, min(32, int(req.arg("limit", 32))))
-        return jsonr({"from": start, "total": led.reg.step, "records": led.records[start:start + limit]})
+        end = len(led.records)
+
+        def envelope(nxt, more, blocked):
+            return {"from": start, "total": end, "next": nxt, "more": more,
+                    "blocked": blocked, "records": []}
+
+        return jsonr(page(led.records.__getitem__, envelope, start, end, limit))
 
     @r.get("/v1/registry/step/{k}")
     async def step(req):
@@ -90,7 +97,8 @@ def build(node, p2p_peers=lambda: [], submit=None) -> Router:
         s = led.reg.s
         out = []
         for op, o in s["ops"].items():
-            out.append(op_view(led, op, o, brief=True))
+            if o["seat"] is not None:
+                out.append(op_view(led, op, o, brief=True))
         return jsonr({"version": s["version"], "guardians": sorted(out, key=lambda x: (x["seat"], x["status"]))})
 
     @r.get("/v1/guardian/{op}")
@@ -102,6 +110,15 @@ def build(node, p2p_peers=lambda: [], submit=None) -> Router:
         v = op_view(led, op, o, brief=False)
         v["decisions"] = signed_decisions(led, o)
         return jsonr(v)
+
+    @r.get("/v1/rewards")
+    async def rewards(req):
+        if not led.params.weighted_rewards:
+            return jsonr({"profile": led.params.profile, "policy": None, "audit_payable_atoms": 0})
+        slot = max(led.slot(led.clock()), led.reg.s["last_slot"] + 1)
+        assignment = led.reg.full_assignment(led.reg.s, slot)
+        return jsonr({"profile": led.params.profile, "policy": led.reg.summary()["reward_policy"],
+                      "assignment": assignment, "audit_payable_atoms": 0})
 
     @r.get("/v1/coin/{cid}")
     async def coin(req):
@@ -117,11 +134,25 @@ def build(node, p2p_peers=lambda: [], submit=None) -> Router:
     async def address(req):
         owner = req.params["owner"]
         owner = parse_address(owner)
-        mine = [c for c in led.coins.values() if c["owner"] == owner]
-        rows = [{"coin": c, "status": led.coin_status(c["id"]),
-                 "spent_by": (led.spent.get(c["id"]) or {}).get("txid")} for c in mine]
-        return jsonr({"owner": owner, "coins": rows,
-                      "unspent": sum(c["amount"] for c in mine if c["id"] not in led.spent)})
+        after = req.arg("after", "")
+        if after and not hexstr(after, 32):
+            raise HTTPError(400, "invalid coin cursor")
+        mine = sorted((c for c in led.coins.values() if c["owner"] == owner), key=lambda c: c["id"])
+        unspent = sum(c["amount"] for c in mine if c["id"] not in led.spent)
+        remaining = [c for c in mine if c["id"] > after]
+
+        def envelope(nxt, more, blocked):
+            return {"owner": owner, "records": [], "after": remaining[nxt - 1]["id"] if nxt else after,
+                    "more": more, "blocked": blocked, "unspent": unspent, "count": len(mine)}
+
+        def entry(index):
+            c = remaining[index]
+            return {"coin": c, "status": led.coin_status(c["id"]),
+                    "spent_by": (led.spent.get(c["id"]) or {}).get("txid")}
+
+        result = page(entry, envelope, 0, len(remaining), PAGE)
+        result["coins"] = result.pop("records")
+        return jsonr(result)
 
     @r.get("/v1/tx/{tid}")
     async def tx(req):
@@ -131,9 +162,27 @@ def build(node, p2p_peers=lambda: [], submit=None) -> Router:
             raise HTTPError(404, "unknown transaction")
         status = ("finalized" if tid in led.completed else "failed-refunded" if tid in led.failed
                   else "pending" if tid in led.mem_tx else "partially-committed")
-        certs = {c["id"]: (led.spent.get(c["id"]) or {}).get("qc") for c in tx["inputs"]}
-        return jsonr({"txid": tid, "tx": tx, "status": status, "fee": tx["fee"], "certificates": certs,
-                      "outputs": C.output_coins(tx), "fee_absorbed": tid in led.reg.absorbed})
+        start = int(req.arg("from", 0))
+        end = len(tx["inputs"])
+        if not 0 <= start <= end:
+            raise HTTPError(400, "invalid certificate cursor")
+        certs = {}
+        result = {"txid": tid, "tx": tx, "status": status, "fee": tx["fee"], "certificates": certs,
+                  "from": start, "next": start, "more": start < end,
+                  "outputs": C.output_coins(tx), "fee_absorbed": tid in led.reg.absorbed}
+        for i in range(start, end):
+            cid = tx["inputs"][i]["id"]
+            certs[cid] = (led.spent.get(cid) or {}).get("qc")
+            result.update(next=i + 1, more=i + 1 < end)
+            try:
+                encode(result)
+            except Reject:
+                del certs[cid]
+                result.update(next=i, more=True)
+                if i == start:
+                    raise HTTPError(413, "certificate cannot fit in a bounded response")
+                break
+        return jsonr(result)
 
     @r.get("/v1/txs")
     async def txs(req):
@@ -152,7 +201,7 @@ def build(node, p2p_peers=lambda: [], submit=None) -> Router:
                  "confiscated": led.reg.s["ops"][op]["penalty"]} for eid, op in led.reg.s["convictions"].items()]
         pending = list(led.mem_evidence.keys())
         return jsonr({"convictions": conv, "pending_local": pending,
-                      "note": "pending_local = verified locally, not yet certified (local quarantine only)"})
+                      "note": "pending_local = verified locally and awaiting certification"})
 
     @r.get("/v1/events")
     async def events(req):
@@ -176,9 +225,12 @@ def build(node, p2p_peers=lambda: [], submit=None) -> Router:
 
     @r.post("/v1/submit")
     async def submit_obj(req):
-        msg = req.json()
-        if type(msg) is not dict or msg.get("t") not in ("tx", "claim", "evidence", "change"):
-            raise HTTPError(400, "submit {t: tx|claim|evidence|change, ...}")
+        try:
+            msg = decode(req.body)
+        except Reject as e:
+            raise HTTPError(400, str(e)) from e
+        if type(msg) is not dict or msg.get("t") not in ("tx", "claim", "evidence", "change", "full_delivery"):
+            raise HTTPError(400, "unsupported submission")
         try:
             if msg["t"] == "tx":
                 tid = led.submit_tx(msg["tx"])
@@ -190,6 +242,12 @@ def build(node, p2p_peers=lambda: [], submit=None) -> Router:
                 led.submit_claim(msg["claim"])
             elif msg["t"] == "evidence":
                 led.add_evidence(msg["proof"])
+                return jsonr({"accepted": True, "status": "locally-verified"})
+            elif msg["t"] == "full_delivery":
+                fresh = led.submit_delivery(msg["delivery"], led.clock())
+                if fresh and submit:
+                    submit(msg)
+                return jsonr({"accepted": True, "status": "awaiting-certification"})
             else:
                 led.submit_change(msg["change"])
             if submit:

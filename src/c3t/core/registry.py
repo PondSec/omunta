@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import copy
 
-from . import coins, evidence as ev, genesis as G, messages as M, pq
+from . import coins, evidence as ev, genesis as G, messages as M, pq, rewards
 from .certs import ConfigView, check_ready, check_sigs
 from .codec import H, encode, fields, hexstr, integer, require
 from .params import (MATURITY_PERCENT, SERVICE_PERCENT, Params, reserve_part, reward, shares)
@@ -71,6 +71,16 @@ class Registry:
             seats[d["seat"]] = {"occupant": op, "candidate": None, "fee_ready": 0, "recycle_ready": 0}
             lineage[d["guardian_key"]] = [op, "guardian"]
             lineage[d["payout_key"]] = [op, "payout"]
+        self.full_operators = {}
+        for member in g.get("full_rewards", []):
+            key, payout = member["service_key"], member["payout_key"]
+            op = pq.key_id(key)
+            declaration = {"seat": None, "region": None, "label": "Full Node", "tags": (),
+                           "guardian_key": key, "payout_key": payout, "p2p_key": key, "endpoint": None}
+            ops[op] = self._new_op(declaration, "full-reward", 0)
+            self.full_operators[op] = key
+            lineage[key] = [op, "full-service"]
+            lineage[payout] = [op, "payout"]
         self.s = {
             "step": 0, "head": genesis_head(self.chain), "version": 0,
             "rounds": 0, "last_slot": -1, "last_issued_at": -1, "per_issued_at": 0, "skipped_slots": 0,
@@ -80,7 +90,10 @@ class Registry:
             "last_change_round": -self.params.rotation_cooldown, "last": None, "convictions": {},
         }
         self.absorbed: set[str] = set()
+        if self.params.weighted_rewards:
+            self.s["last_reward_budget"] = None
         self.configs: list[ConfigView] = [self._config(self.s, 0)]
+        self.vote_contexts: list[tuple[int, str]] = []
         self.check_invariants()
 
     # ------------------------------------------------------------ helpers
@@ -175,15 +188,32 @@ class Registry:
         return n
 
     # ----------------------------------------------------------- evidence
+    def evidence_context(self, proof: dict):
+        key, a, b, _ = ev.preflight(proof, self.chain)
+        for vote in (a, b):
+            cfg = self.config(vote["version"])
+            require(vote["config"] == cfg.digest and cfg.seat_of_key.get(key) in cfg.eligible,
+                    "evidence vote lacks an eligible historical configuration")
+            if self.params.v20 and vote["obj"] == REGISTRY:
+                step = vote["step"]
+                require(step <= self.step, "registry evidence context unavailable")
+                context = self.vote_contexts[step] if step < self.step else (self.s["version"], self.head)
+                require((vote["version"], vote["parent"]) == context, "registry evidence context mismatch")
+            elif self.params.v20:
+                require(vote["step"] == coins.COIN_STEP, "coin evidence step")
+
     def check_evidence(self, s: dict, proof: dict) -> tuple[str, str]:
+        if self.params.v20:
+            self.evidence_context(proof)
         info = ev.verify(proof, self.chain)
         owner = s["lineage"].get(info["key"])
         require(owner is not None and owner[1] == "guardian", "evidence key is not a guardian key of this chain")
         op = owner[0]
         o = s["ops"][op]
-        active_versions = [v for v in info["versions"] if v < len(self.configs)
-                           and self.configs[v].seat_of_key.get(info["key"]) in self.configs[v].eligible]
-        require(active_versions, "key was not an eligible guardian key in the voted configuration")
+        if not self.params.v20:
+            active_versions = [v for v in info["versions"] if v < len(self.configs)
+                               and self.configs[v].seat_of_key.get(info["key"]) in self.configs[v].eligible]
+            require(active_versions, "key was not an eligible guardian key in the voted configuration")
         require(info["id"] not in s["convictions"], "evidence already applied (replay)")
         require(o["status"] != BANNED, "operator already convicted")
         return op, info["id"]
@@ -229,13 +259,38 @@ class Registry:
         require(ops == sorted(set(ops)), "probation entries unique and sorted")
         return participants
 
+    def full_assignment(self, state, slot):
+        require(self.params.weighted_rewards and integer(slot) and slot > state["last_slot"],
+                "weighted experimental slot")
+        # Genesis service is a separate ceremony. No Full Node delivery is assigned there.
+        eligible = rewards.assignment_ids(self.full_operators, slot, self.params.full_task_limit) if state["last"] else []
+        return {"chain": self.chain, "parent": state["head"], "step": state["step"], "slot": slot,
+                "content": state["last"]["value"] if state["last"] else None,
+                "operators": eligible, "config": self.config(state["version"]).digest}
+
+    def verify_delivery(self, state, slot, receipt):
+        assignment = self.full_assignment(state, slot)
+        eligible = {op: self.full_operators[op] for op in assignment["operators"]}
+        return rewards.delivery(assignment, self.config(state["version"]), eligible, receipt)
+
     def _round(self, s: dict, rnd: dict) -> dict:
         p = self.params
-        require(fields(rnd, ROUND_FIELDS) and integer(rnd["slot"]) and integer(rnd["issued_at"]), "round fields")
+        expected = ROUND_FIELDS + (" full_service" if p.weighted_rewards else "")
+        require(fields(rnd, expected) and integer(rnd["slot"]) and integer(rnd["issued_at"]), "round fields")
         slot, issued_at = rnd["slot"], rnd["issued_at"]
+        if p.v20:
+            require(slot == issued_at and issued_at > s["last_issued_at"], "v20 skips missed slots")
         require(slot > s["last_slot"], "slot already issued or older (no duplicate rounds)")
         require(issued_at >= s["last_issued_at"] and issued_at >= slot, "issued_at monotonic and not before slot")
         require(issued_at - slot <= p.catchup_window, "slot outside the bounded catch-up window")
+        full_payers, full_recipients = [], set()
+        if p.weighted_rewards:
+            full_payers = self.full_assignment(s, slot)["operators"]
+            receipts = rnd["full_service"]
+            require(type(receipts) is list and len(receipts) <= len(full_payers), "full delivery list bounds")
+            earned = [self.verify_delivery(s, slot, receipt) for receipt in receipts]
+            require(earned == sorted(set(earned)), "unique sorted full delivery recipients")
+            full_recipients = set(earned)
         if issued_at == s["last_issued_at"]:
             require(s["per_issued_at"] < p.max_rounds_per_slot, "too many rounds in one slot (catch-up bound)")
             s["per_issued_at"] += 1
@@ -274,8 +329,12 @@ class Registry:
         # (d) emission credits: unearned seat shares stay unissued
         amount = reward(slot)
         s["scheduled"] += amount
+        guardian_budget, full_budget = amount, 0
+        if p.weighted_rewards:
+            guardian_budget, full_budget = rewards.budgets(amount, n, len(full_payers), p.reward_model,
+                                                         p.guardian_weight, p.guardian_floor_percent)
         paid = {}
-        for seat, share in zip(self.geometry.seats, shares(amount, slot, n)):
+        for seat, share in zip(self.geometry.seats, shares(guardian_budget, slot, n)):
             op = self.earner(s, seat)
             if op is not None and op in participants:
                 self._credit(s, op, share, "minted")
@@ -283,6 +342,20 @@ class Registry:
                 paid[seat] = share
             else:
                 s["unissued"] += share
+        if p.weighted_rewards:
+            paid_full = {}
+            for op, share in zip(full_payers, shares(full_budget, slot, len(full_payers)) if full_payers else []):
+                if op in full_recipients:
+                    self._credit(s, op, share, "minted")
+                    s["issued"] += share
+                    paid_full[op] = share
+                else:
+                    s["unissued"] += share
+            if not full_payers:
+                s["unissued"] += full_budget
+            s["last_reward_budget"] = {"slot": slot, "guardian_budget": guardian_budget, "full_budget": full_budget,
+                                       "guardian_paid": sum(paid.values()), "full_paid": sum(paid_full.values()),
+                                       "full_assigned": len(full_payers), "full_delivered": len(paid_full)}
         # (e) fee backlog and recycling, only to serving *active* occupants
         limits = shares(p.recycle_cap, r, n)
         recycled = 0
@@ -299,7 +372,7 @@ class Registry:
             recycled += rc
             self._credit(s, op, rc, "recycled")
         s["pool"] -= recycled
-        for op in participants:
+        for op in participants | full_recipients:
             s["ops"][op]["last_service_round"] = r
         s["rounds"] += 1
         return {"slot": slot, "reward": amount, "paid": paid, "recycled": recycled,
@@ -335,6 +408,8 @@ class Registry:
         require(type(ch) is dict and ch.get("kind") in ("nominate", "activate", "rotate", "retire", "evict"),
                 "membership kind")
         kind = ch["kind"]
+        require(not self.params.v20 or kind in ("retire", "evict"),
+                "new guardian keys require a verified transition model")
         effect = {"kind": kind, "new_keys": False}
         if kind == "nominate":
             require(fields(ch, "kind seat application"), "nomination fields")
@@ -500,6 +575,7 @@ class Registry:
         s["head"] = next_head(self.chain, body["step"], body["parent"], value)
         s["step"] += 1
         self.s = s
+        self.vote_contexts.append((body["version"], body["parent"]))
         for a in effects["absorbed"]:
             self.absorbed.add(a["txid"])
         if new_cfg is not None:
@@ -536,7 +612,7 @@ class Registry:
     def summary(self) -> dict:
         s = self.s
         ops = s["ops"].values()
-        return {
+        summary = {
             "chain": self.chain, "step": s["step"], "head": s["head"], "version": s["version"],
             "rounds": s["rounds"], "last_slot": s["last_slot"], "skipped_slots": s["skipped_slots"],
             "issued": s["issued"], "unissued": s["unissued"], "scheduled": s["scheduled"],
@@ -552,9 +628,24 @@ class Registry:
             "candidates": sum(o["status"] == CANDIDATE for o in ops),
             "maturity_target": self.target(s),
         }
+        if self.params.weighted_rewards:
+            p = self.params
+            summary["reward_policy"] = {"model": p.reward_model, "guardian_weight": p.guardian_weight,
+                                        "full_node_weight": 1, "guardian_floor_percent": p.guardian_floor_percent,
+                                        "full_task_limit": p.full_task_limit,
+                                        "registered_full_operators": len(self.full_operators),
+                                        "last": s["last_reward_budget"]}
+        return summary
 
     def state_root(self) -> str:
-        return H([M.PROTOCOL, "registry-state", self.s])
+        parts = {}
+        for field in ("ops", "lineage", "convictions"):
+            acc = H([M.PROTOCOL, "registry-state-index", field])
+            for key, entry in sorted(self.s[field].items()):
+                acc = H([acc, key, entry])
+            parts[field] = acc
+        header = {k: v for k, v in self.s.items() if k not in parts}
+        return H([M.PROTOCOL, "registry-state-v2", header, parts])
 
     def op_of_key(self, key: str):
         x = self.s["lineage"].get(key)
