@@ -1,4 +1,4 @@
-name: v0.19
+name: v0.21
 on:
   push:
     branches: [dev, main]
@@ -19,7 +19,7 @@ jobs:
           C3T_PQ_BACKEND=libcrypto python tools/v19/pq_interop.py emit | C3T_PQ_BACKEND=pyca python tools/v19/pq_interop.py check
           C3T_PQ_BACKEND=pyca python tools/v19/pq_interop.py emit | C3T_PQ_BACKEND=libcrypto python tools/v19/pq_interop.py check
       - run: python -m pytest -q tests/v19
-      - run: python -m pytest -q tests/v20
+      - run: python -m pytest -q tests/v20 tests/v21
       - run: python tools/v19/e2e_acceptance.py --report e2e-acceptance.md
       - uses: actions/upload-artifact@v4
         if: always()
@@ -53,3 +53,4 @@ jobs:
           docker run --rm --entrypoint python c3t-cash:0.19 -c "from c3t.core import pq; assert pq.info()['backend']=='libcrypto'"
           docker compose config -q
           docker compose -f docker/compose.v20-lab.yml config -q
+          docker compose -f docker/compose.v21.yml config -q

@@ -39,3 +39,27 @@ def test_demand_is_unknown_and_duplicates_do_not_count():
     c['days'][1] = c['days'][0]
     with pytest.raises(Reject):
         assess(c,WINDOW)
+
+
+def test_freeze_signed_locks_and_conflicting_reports():
+    from c3t import devnet
+    from c3t.audit.handoff import boundary, report, combine
+    from c3t.core.registry import Registry
+    from dataclasses import replace
+    for old_n,new_n in [(4,7),(7,10),(10,16)]:
+        ops = devnet.make_operators([old_n])
+        old = Registry(devnet.make_genesis(ops)).config()
+        new = replace(Registry(devnet.make_genesis(devnet.make_operators([new_n]))).config(),version=1)
+        cut = boundary('aa'*32,'bb'*32,old,new,'cc'*32,'dd'*32,'ee'*32)
+        row = dict(coin='01'*32,step=0,phase='commit',value='02'*32)
+        reports = [report(cut,o.seat,[row] if i==0 else [],o.guardian_seed)
+                   for i,o in enumerate(ops[:old.geometry.flat])]
+        result = combine(cut,old,reports)
+        assert not result['activation'] and result['restrictions']==[[row['coin'],0,row['value']]]
+        with pytest.raises(Reject,match='freeze quorum'):
+            combine(cut,old,reports[1:])
+        with pytest.raises(Reject,match='boundary'):
+            combine('00'*32,old,reports)
+        reports[1] = report(cut,ops[1].seat,[dict(row,value='03'*32,phase='lock')],ops[1].guardian_seed)
+        with pytest.raises(Reject,match='conflicting reports'):
+            combine(cut,old,reports)

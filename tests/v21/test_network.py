@@ -165,3 +165,40 @@ def test_delayed_evidence_after_retirement_and_censorship(tmp_path):
     c.node.handle(dict(t='evidence',proof=proof))
     assert not c.ledger.mem_evidence and r.s['pool']==amount
     observer.ledger.close()
+
+
+@pytest.mark.parametrize('phase', ['prepare','precommit','commit'])
+def test_observed_original_across_restart(tmp_path, phase):
+    from c3t.core import evidence
+    c = Chain(params=params.experiment(),db_path=str(tmp_path/'votes.db'))
+    qc = c.round()['qc']
+    op = c.ops[0]
+    v = {k:qc[k] for k in evidence.VOTE_FIELDS.split()}
+    v['phase'] = phase
+    def msg(vote):
+        return dict(t='vote',vote=dict(vote,seat=op.seat,sig=pq.sign(op.guardian_seed,evidence.message(vote))))
+    c.node.handle(msg(v))
+    assert not c.ledger.mem_evidence
+    c.ledger.close()
+    n = NodeLogic(c.genesis,db_path=str(tmp_path/'votes.db'))
+    n.handle(msg(dict(v,view=1,value='ab'*32)))
+    if phase != 'commit':
+        assert not n.ledger.mem_evidence
+        n.handle(msg(dict(v,value='ab'*32)))
+    assert len(n.ledger.mem_evidence)==1 and not n.ledger.reg.s['pool']
+    n.ledger.close()
+
+
+def test_registry_sqlite_failure_never_publishes_partial_step(tmp_path):
+    import sqlite3
+    c = Chain(db_path=str(tmp_path/'atomic.db'))
+    root = c.ledger.reg.state_root()
+    c.ledger.db.execute("CREATE TRIGGER fail BEFORE INSERT ON registry BEGIN SELECT RAISE(ABORT,'disk fault'); END")
+    with pytest.raises(sqlite3.IntegrityError):
+        c.round()
+    assert c.ledger.reg.state_root() == root
+    assert not c.ledger.records and not c.ledger.db.in_transaction
+    c.ledger.db.execute('DROP TRIGGER fail')
+    c.round()
+    assert c.ledger.reg.step == 1
+    c.ledger.close()

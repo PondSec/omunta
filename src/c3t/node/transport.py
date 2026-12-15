@@ -102,6 +102,7 @@ class Conn:
         self.peer_info: dict = {}
         self.msgs = TokenBucket(400, 2000)
         self.evidence_rate = TokenBucket(4, 8)
+        self.delivery_rate = TokenBucket(12, 24)
         self.bytes = TokenBucket(8 * 1024 * 1024, 32 * 1024 * 1024)
         self.score = 0
         self.closed = False

@@ -1,0 +1,51 @@
+{
+  "metrics": {
+    "r0-g0": {
+      "peak_mib": 129.80078125,
+      "rss_mib": 121.2890625,
+      "cpu_one_core_pct": 4.047,
+      "net_rx": 1275711844,
+      "net_tx": 1439943199,
+      "volume_delta_bytes_per_hour": 108288894,
+      "extrapolated_gib_year": 883.46
+    },
+    "full27": {
+      "peak_mib": 76.77734375,
+      "rss_mib": 76.71484375,
+      "cpu_one_core_pct": 1.343,
+      "net_rx": 188219977,
+      "net_tx": 163246500,
+      "volume_delta_bytes_per_hour": 49408725,
+      "extrapolated_gib_year": 403.1
+    },
+    "wallet": {
+      "peak_mib": 72.39453125,
+      "rss_mib": 47.78515625,
+      "cpu_one_core_pct": 0.045,
+      "net_rx": 1343646,
+      "net_tx": 813617,
+      "volume_delta_bytes_per_hour": 8637378,
+      "extrapolated_gib_year": 70.47
+    },
+    "explorer": {
+      "peak_mib": 36.95703125,
+      "rss_mib": 35.26171875,
+      "cpu_one_core_pct": 0.012,
+      "net_rx": 45443,
+      "net_tx": 77828,
+      "volume_delta_bytes_per_hour": 0,
+      "extrapolated_gib_year": 0.0
+    }
+  },
+  "interval": 644,
+  "soak_seconds": 1066.399406,
+  "samples": 23,
+  "start": 134,
+  "last": 205,
+  "errors": 0,
+  "halts": 0,
+  "conservation_failures": 0,
+  "max_gap": 51.370815,
+  "burst_tps": 1.0697286675608872,
+  "elapsed_tps": 0.37703248856521543
+}

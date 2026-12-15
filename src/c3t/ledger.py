@@ -33,6 +33,8 @@ CREATE TABLE IF NOT EXISTS evidence(id TEXT PRIMARY KEY, proof BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS conflicts(id TEXT PRIMARY KEY, detail BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS deliveries(slot INTEGER, op TEXT, receipt BLOB, PRIMARY KEY(slot,op));
 CREATE TABLE IF NOT EXISTS genesis_service(seat TEXT PRIMARY KEY, sig TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS observed_votes(id INTEGER PRIMARY KEY, signer TEXT, obj TEXT,
+    step INTEGER, phase TEXT, view INTEGER, vote BLOB, UNIQUE(signer,obj,step,phase,view));
 CREATE TABLE IF NOT EXISTS registry_service(step INTEGER NOT NULL, seat TEXT NOT NULL,
     vote BLOB NOT NULL, PRIMARY KEY(step, seat));
 """
@@ -313,6 +315,33 @@ class Ledger:
         return (v["obj"] == REGISTRY and v["phase"] == "commit" and
                 all(v[key] == last[key] for key in ("step", "value", "parent", "version", "config")))
 
+    def prior_vote(self, key, v):
+        """Keep the first authenticated statement in each conflict class across restarts."""
+        if self.db is None or not self.params.v20:
+            return None
+        if v["obj"] == REGISTRY:
+            step = v["step"]
+            if step > self.reg.step:
+                return None
+            expected = self.reg.vote_contexts[step] if step < self.reg.step else (self.reg.s["version"], self.reg.head)
+            if (v["version"], v["parent"]) != expected:
+                return None
+        elif v["step"] != C.COIN_STEP:
+            return None
+        view = -1 if v["phase"] == "commit" else v["view"]
+        identity = (pq.key_id(key), v["obj"], v["step"], v["phase"], view)
+        with self.mu:
+            row = self.db.execute("SELECT vote FROM observed_votes WHERE signer=? AND obj=? AND step=? "
+                                  "AND phase=? AND view=?", identity).fetchone()
+            if row:
+                old = decode(row[0])
+                return {k: old[k] for k in ev.VOTE_FIELDS.split()}, old["sig"]
+            cur = self.db.execute("INSERT INTO observed_votes(signer,obj,step,phase,view,vote) VALUES(?,?,?,?,?,?)",
+                                  (*identity, encode(v)))
+            if cur.lastrowid % 64 == 0:
+                self.db.execute("DELETE FROM observed_votes WHERE id<=?", (cur.lastrowid - 8192,))
+        return None
+
     def record_service_vote(self, v):
         """Retain a verified original vote for the current or last decision."""
         if self.db is None or v["obj"] != REGISTRY or v["phase"] != "commit":
@@ -376,14 +405,17 @@ class Ledger:
                 return self._compare_historical(rec)
             raw = encode(rec)  # fail before applying an unpersistable certificate
             value = self._check_registry_record(rec)
-            eff = self.reg.apply(b, value, rec["ready"])
-            if persist and self.db is not None:
-                self.db.execute("INSERT INTO registry VALUES(?,?)", (b["step"], raw))
-                if self.params.weighted_rewards:
-                    self.db.execute("DELETE FROM deliveries")
-                self.db.execute("DELETE FROM registry_service WHERE step < ?", (b["step"],))
-                if b["step"] == 0:
-                    self.db.execute("DELETE FROM genesis_service")
+            def store():
+                with self.db:
+                    self.db.execute("BEGIN IMMEDIATE")
+                    self.db.execute("INSERT INTO registry VALUES(?,?)", (b["step"], raw))
+                    if self.params.weighted_rewards:
+                        self.db.execute("DELETE FROM deliveries")
+                    self.db.execute("DELETE FROM registry_service WHERE step < ?", (b["step"],))
+                    if b["step"] == 0:
+                        self.db.execute("DELETE FROM genesis_service")
+
+            eff = self.reg.apply(b, value, rec["ready"], persist=store if persist and self.db is not None else None)
             self.records.append(rec)
             for coin in eff["coins"]:
                 self.coins[coin["id"]] = coin
@@ -516,7 +548,12 @@ class Ledger:
         with self.mu:
             local = max(self.slot(now), self.reg.s["last_slot"] + 1)
             require(local <= slot <= local + 1, "delivery slot outside the local intake window")
-            op = self.reg.verify_delivery(self.reg.s, slot, envelope["receipt"])
+            receipt = envelope["receipt"]
+            # Only a previously verified and parent-bound entry may suppress work.
+            if type(receipt) is dict and hexstr(receipt.get("op"), 32):
+                if self.full_receipts.get((slot, receipt["op"])) == receipt:
+                    return False
+            op = self.reg.verify_delivery(self.reg.s, slot, receipt)
             self.full_receipts = {k: v for k, v in self.full_receipts.items() if k[0] >= local}
             if (slot, op) in self.full_receipts:
                 return False

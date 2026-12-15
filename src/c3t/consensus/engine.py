@@ -27,7 +27,7 @@ import time
 from dataclasses import dataclass, field
 
 from ..core import evidence as ev, messages as M, pq
-from ..core.certs import ConfigView, check_qc, check_sigs, qc_message
+from ..core.certs import MAX_VIEW, ConfigView, check_qc, check_sigs, qc_message
 from ..core.codec import H, Reject, fields, hexstr, integer, require
 from .signer import Signer, SignOnceViolation
 
@@ -329,7 +329,7 @@ class Engine:
         cfg = i.ctx.cfg
         require(v["chain"] == self.chain and v["parent"] == i.ctx.parent, "vote instance")
         require(v["version"] == cfg.version and v["config"] == cfg.digest, "vote configuration")
-        require(v["seat"] in cfg.eligible and v["phase"] in M.PHASES and integer(v["view"], 0), "vote signer")
+        require(v["seat"] in cfg.eligible and v["phase"] in M.PHASES and integer(v["view"], 0, MAX_VIEW) and hexstr(v["value"],32), "vote signer")
         key = cfg.key_of[v["seat"]]
         require(pq.verify(key, ev.message(v), v["sig"]), "vote signature")
         self._record(key, v)
@@ -337,20 +337,28 @@ class Engine:
     def _record(self, key: str, v: dict) -> None:
         """Remember votes; turn forbidden pairs into fraud proofs."""
         rec = {k: v[k] for k in ev.VOTE_FIELDS.split()}
+        previous = self.host.prior_vote(key, v)
+        if previous and previous[0]["value"] != rec["value"]:
+            self._evidence(key, previous, (rec, v["sig"]))
         k1 = (v["obj"], v["step"], key, v["view"], v["phase"])
         old = self.seen_votes.get(k1)
         if old is None:
-            if len(self.seen_votes) < 200_000:
-                self.seen_votes[k1] = (rec, v["sig"])
+            if len(self.seen_votes) >= 8192:
+                self.seen_votes.pop(next(iter(self.seen_votes)))
+            self.seen_votes[k1] = (rec, v["sig"])
         elif old[0]["value"] != rec["value"]:
             self._evidence(key, old, (rec, v["sig"]))
         if v["phase"] == "commit":
             k2 = (v["obj"], v["step"], key)
             old = self.seen_commits.get(k2)
             if old is None:
+                if len(self.seen_commits) >= 8192:
+                    self.seen_commits.pop(next(iter(self.seen_commits)))
                 self.seen_commits[k2] = (rec, v["sig"])
             elif old[0]["value"] != rec["value"]:
                 self._evidence(key, old, (rec, v["sig"]))
+            if len(self.commit_votes) >= 256 and (v["obj"], v["step"]) not in self.commit_votes:
+                self.commit_votes.pop(next(iter(self.commit_votes)))
             cv = self.commit_votes.setdefault((v["obj"], v["step"]), {})
             cv.setdefault(v["seat"], [v["view"], v["sig"], v["value"]])
             self.host.record_service_vote(v)
@@ -369,6 +377,10 @@ class Engine:
     def _observe_late_vote(self, v: dict) -> None:
         """Votes for finished instances still feed fraud detection and service proofs."""
         try:
+            require(fields(v, "chain obj step parent version config view phase value seat sig")
+                    and v["chain"] == self.chain and integer(v["view"],0,MAX_VIEW)
+                    and v["phase"] in M.PHASES and hexstr(v["parent"],32) and hexstr(v["value"],32),
+                    "late vote fields")
             cfg = self.host.config(v["version"])
             require(v["seat"] in cfg.eligible and v["config"] == cfg.digest, "late vote signer")
             key = cfg.key_of[v["seat"]]
@@ -444,9 +456,9 @@ class Engine:
     def _decide(self, i: Inst, body, ready, q) -> list:
         if i.decided:
             return []
+        self.host.decided(i.ctx.obj, i.ctx.step, body, ready, q)
         i.decided = True
         self.stats["decided"] += 1
-        self.host.decided(i.ctx.obj, i.ctx.step, body, ready, q)
         return [("guardians", {"t": "qc", "obj": i.ctx.obj, "step": i.ctx.step, "qc": q, "body": body,
                                "ready": ready})]
 

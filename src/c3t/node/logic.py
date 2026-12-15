@@ -65,7 +65,13 @@ class NodeLogic:
         if db is not None:
             db.execute("CREATE TABLE IF NOT EXISTS pending_inputs(coin TEXT, tid TEXT, data BLOB, PRIMARY KEY(coin,tid))")
             for cid, tid, raw in list(db.execute("SELECT coin,tid,data FROM pending_inputs ORDER BY rowid")):
-                if self._accept_synced_coin(decode(raw)):
+                try:
+                    done = self._accept_synced_coin(decode(raw))
+                except Reject:
+                    # An untrusted dependency can become objectively invalid as
+                    # parents arrive. Never let it block authenticated replay.
+                    done = True
+                if done:
                     db.execute("DELETE FROM pending_inputs WHERE coin=? AND tid=?", (cid, tid))
             self._drain_pending_coins()
 

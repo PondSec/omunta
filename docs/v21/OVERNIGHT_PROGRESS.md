@@ -47,3 +47,11 @@ kleinere Auftragsgrenze, erneuter Test läuft. Modell prüft 19.079.424 Schnitte
 Zwei fehlerhafte von vier ergeben weiterhin Konflikte. Unabhängige Verfügbarkeit, echte
 Nachfrage, Feldkosten und sichere automatische Aufnahme bleiben unbewiesen. Nächste Schritte
 sind Stabilisierung, historische Beweise, Ressourcenmessung, Dokumentation und Export.
+
+## 23:21 UTC
+
+Größenläufe abgeschlossen. 32/64 erreichten das gemeinsame Prüfziel auch bei dünnerem
+Netz nicht. Sehr hohe gleichzeitige CPU-Last, keine Freigabe. Alte Stimmen jetzt
+bounded in observed_votes, signierte Übergangsberichte im Forschungsmodul.
+SQLite-Schreibfehler vor Veröffentlichung des neuen Registry-Zustands abfangen.
+Als Nächstes gezielter Abschlusslauf, neues Image, Manifest und sauberer Export.

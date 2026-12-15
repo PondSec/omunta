@@ -577,7 +577,7 @@ class Registry:
         self._check(s)
         return s, effects, new_cfg
 
-    def apply(self, body: dict, value: str, ready: list | None = None) -> dict:
+    def apply(self, body: dict, value: str, ready: list | None = None, *, persist=None) -> dict:
         """Apply a *certified* step (the caller verified the COMMIT QC)."""
         require(value == step_value(body), "step value")
         old_cfg = self.configs[self.s["version"]]
@@ -589,6 +589,8 @@ class Registry:
                      "config": old_cfg.digest, "value": value}
         s["head"] = next_head(self.chain, body["step"], body["parent"], value)
         s["step"] += 1
+        if persist is not None:
+            persist()
         self.s = s
         self.vote_contexts.append((body["version"], body["parent"]))
         for a in effects["absorbed"]:

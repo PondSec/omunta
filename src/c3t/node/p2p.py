@@ -55,6 +55,7 @@ class P2P:
         self.on_message = on_message
         self.check_relay = check_relay
         self.evidence_rate = transport.TokenBucket(24, 48)
+        self.delivery_rate = transport.TokenBucket(96, 192)
         self.role = role
         self.max_inbound, self.max_per_ip, self.outbound_target = max_inbound, max_per_ip, outbound_target
         cert, key = transport.make_tls_identity(data_dir)
@@ -215,7 +216,8 @@ class P2P:
                 await self._receive_evidence(conn, inner)
                 return
             if inner.get("t") in ("full_delivery", "fragment"):
-                await self.on_message(inner, conn)  # verified and deduplicated by the registry host
+                if conn.delivery_rate.take() and self.delivery_rate.take():
+                    await self.on_message(inner, conn)
                 return
             if self.check_relay is None:
                 return
@@ -229,6 +231,9 @@ class P2P:
             if msg["ttl"] > 0:
                 self._flood(inner, msg["ttl"] - 1, exclude=conn.peer_key, mark=False)
             await self.on_message(inner, conn)
+        elif msg["t"] in ("fragment", "fragment_ack", "full_delivery"):
+            if conn.delivery_rate.take() and self.delivery_rate.take():
+                await self.on_message(msg, conn)
         elif msg["t"] == "peer":
             self._peer_record(msg)
         elif msg["t"] in ("hello", "auth"):
