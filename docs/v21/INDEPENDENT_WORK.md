@@ -44,7 +44,15 @@ können nach echter Übertragung und Quittierung verdienen. Eine gefälschte OK-
 ein alter Beleg oder ein fremder Auftrag reichen nicht. Die nächste belastbarere
 Alternative ist ein vom Empfänger aus vorhandenen Mitteln finanzierter, einmalig
 einlösbarer Auftrag. Selbstgeschäfte sollten nach Gebühren keinen Emissionsbonus
-erhalten. Ohne Regel für Reklamation, Lieferung und Zensur bleibt dies ein Entwurf.
+erhalten. audit/contract.py erprobt dies als lokalen Käuferablauf. Für einen zuvor
+genehmigten fehlenden Bereich prüft der Käufer Hash und Dienstsignatur und
+signiert einen regulären Coin-Transfer. SQLite bindet Auftrag und Input.
+Der Regressionstest zahlt einem unbekannten Dienstschlüssel 42 Testatome
+über ein echtes Zertifikat der Testschlüssel. Neustart liefert dieselbe Transaktion,
+ein Alias erhält keine zweite Zahlung für denselben Bereich. Lokale Genehmigung
+und unabhängig bekannter Hash sind Voraussetzungen. Überlappende Aufträge,
+andere Käufer und Verweigerung nach Lieferung sind nicht abgedeckt. Kein
+Escrow, keine automatische Beauftragung, keine Reserve- oder Wahlgutschrift.
 
 ## Literaturhinweise
 

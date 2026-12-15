@@ -3,7 +3,7 @@
 All amounts are integer *atoms* (1 C3T = 10^8 atoms). Nothing here can be
 changed after genesis; there is no administrative adjustment path.
 
-Two parameter profiles exist and are bound into the genesis fingerprint:
+All parameter profiles are bound into the genesis fingerprint. The original profiles are:
 
 * ``testnet`` – the normative values below. A genesis claiming this profile
   with any other value is rejected.
@@ -11,6 +11,9 @@ Two parameter profiles exist and are bound into the genesis fingerprint:
   (round length, reserve/probation/recycling horizons, cooldown, catch-up).
   Reward, halving interval, cap, 54/46 split and recycling cap are identical.
   Wallet and explorer show a permanent warning for such networks.
+
+The v20 and v21 experiments preserve the full lock horizon and use a
+105120-round recycle horizon. Their assignment rules are profile-specific.
 """
 from __future__ import annotations
 

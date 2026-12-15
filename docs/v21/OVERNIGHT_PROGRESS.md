@@ -55,3 +55,10 @@ Netz nicht. Sehr hohe gleichzeitige CPU-Last, keine Freigabe. Alte Stimmen jetzt
 bounded in observed_votes, signierte Übergangsberichte im Forschungsmodul.
 SQLite-Schreibfehler vor Veröffentlichung des neuen Registry-Zustands abfangen.
 Als Nächstes gezielter Abschlusslauf, neues Image, Manifest und sauberer Export.
+
+## 23:22 UTC
+
+Erster Integrationslauf 102 bestanden. Zusätzliche Käuferstudie begleicht
+42 Testatome einmalig an einen freien Dienstanbieter, kein Stimmrecht.
+Tests für SQLite-Abbruch und synchronisierte Register folgen im Abschlusslauf.
+Keine neue Wallet auf bestehendem Volume anlegen, bestehende Testzahlung prüfen.

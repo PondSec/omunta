@@ -5,9 +5,8 @@ Security boundary
 * Binds to 127.0.0.1 by default. Binding elsewhere needs ``--unsafe-bind``.
   In Docker the container binds 0.0.0.0, but compose publishes the port only on
   the host's 127.0.0.1.
-* Every /api request needs a random session token. It is printed once at
-  startup as the URL fragment (``#token=…``), which browsers never send to a
-  server and stored in ``<data>/wallet-ui.token`` (mode 0600).
+* Every /api request needs a random session token. Pass it in the URL fragment
+  (``#token=…``) using the value stored in ``<data>/wallet-ui.token`` (mode 0600).
 * Host header allow-list (DNS rebinding) and, for POST, an Origin check plus a
   JSON content type (no simple cross-site form posts).
 * The wallet locks automatically after ``--idle-lock`` seconds of inactivity.

@@ -23,3 +23,11 @@ Konfiskation. Die Meldungen sind lokale Testeingaben, keine 1500 physischen
 Peers. Zwei byzantinische von vier Guardians überschreiten die Annahme. Der
 Beweis bleibt mathematisch prüfbar, seine Zustellung und Durchsetzung können
 scheitern. Keine neue Strafe bei fehlendem Quorum.
+
+Die zusätzliche Tabelle observed_votes indexiert unter v20 und v21 das erste
+geprüfte Original pro Schlüssel, Objekt, Schritt, Phase und View. COMMITs bilden
+über Views eine einzige Konfliktklasse. Nach jeweils 64 Einträgen verbleiben
+höchstens 8192, dazwischen höchstens 8255. Auch über Neustarts bleiben damit
+die drei getesteten Phasen vergleichbar. Die Beweisobjekte und zertifizierten
+Registry-Daten werden separat erhalten. Der begrenzte Beobachtungspuffer ist
+kein Langzeitarchiv aller jemals abgegebenen Stimmen.

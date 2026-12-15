@@ -202,3 +202,36 @@ def test_registry_sqlite_failure_never_publishes_partial_step(tmp_path):
     c.round()
     assert c.ledger.reg.step == 1
     c.ledger.close()
+
+
+def test_unlisted_provider_customer_recovery_once(tmp_path):
+    from c3t.audit.contract import Buyer, order, deliver
+    from c3t.core.codec import sha3
+    c = Chain()
+    coin, other, *_ = c.fund(1)
+    data = encode(c.ledger.records[0]['body'])[:4096]
+    seed = pq.new_seed()
+    destination = pq.key_id(pq.public_key(pq.new_seed()))
+    request = order(c.ledger.chain,c.ledger.reg.head,0,len(data),sha3(data),pq.public_key(seed),destination,42,3)
+    path = tmp_path/'customer.db'
+    buyer = Buyer(path)
+    with pytest.raises(Reject):
+        buyer.purchase(request,coin,deliver(request,bytes(len(data)),seed),2,c.seed)
+    reply = deliver(request,data,seed)
+    tx = buyer.purchase(request,coin,reply,2,c.seed)
+    buyer.db.close()
+    buyer = Buyer(path)
+    assert buyer.purchase(request,coin,reply,2,c.seed)==tx
+    alias = pq.new_seed()
+    changed = dict(request,provider=pq.public_key(alias))
+    with pytest.raises(Reject):
+        buyer.purchase(changed,other,deliver(changed,data,alias),2,c.seed)
+    with pytest.raises(Reject):
+        buyer.purchase(request,coin,reply,4,c.seed)
+    issued = c.ledger.reg.s['issued']
+    qc = c.qc(coin['id'],0,coins.coin_digest(coin),coins.tx_id(tx))
+    c.ledger.decided(coin['id'],0,tx,None,qc)
+    assert coins.tx_id(tx) in c.ledger.completed
+    assert sum(o['amount'] for o in c.ledger.coins.values() if o['owner']==destination)==42
+    assert c.ledger.reg.s['issued']==issued and c.ledger.supply()['conserved']
+    buyer.db.close()
