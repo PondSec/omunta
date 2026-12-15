@@ -77,7 +77,7 @@ class Registry:
             "issued": 0, "scheduled": 0, "unissued": 0, "claimed": 0,
             "absorbed_fees": 0, "absorbed_count": 0, "absorbed_acc": H([M.PROTOCOL, "absorbed", self.chain]),
             "pool": 0, "tranches": [], "seats": seats, "ops": ops, "lineage": lineage,
-            "last_change_round": 0, "last": None, "convictions": {},
+            "last_change_round": -self.params.rotation_cooldown, "last": None, "convictions": {},
         }
         self.absorbed: set[str] = set()
         self.configs: list[ConfigView] = [self._config(self.s, 0)]
@@ -135,7 +135,8 @@ class Registry:
 
     def target(self, s: dict) -> int:
         """Reserve a candidate must have earned before activation (v0.18 rule)."""
-        nominal = reward(max(0, s["last_slot"])) * min(self.params.lock_rounds, s["rounds"])
+        window = min(self.params.lock_rounds, self.params.probation_rounds, s["rounds"])
+        nominal = reward(max(0, s["last_slot"])) * window
         return max(self.params.min_reserve,
                    nominal * self.params.reserve_percent * MATURITY_PERCENT // (100 * 100 * self.geometry.n))
 
@@ -345,7 +346,7 @@ class Registry:
             require(st["occupant"] is None and st["candidate"] is None, "seat is not vacant")
             for k in (d["guardian_key"], d["payout_key"], d["p2p_key"]):
                 require(k not in s["lineage"], "key was used before (no identity reuse)")
-            require(s["rounds"] - s["last_change_round"] >= p.rotation_cooldown or s["rounds"] == 0,
+            require(s["rounds"] - s["last_change_round"] >= p.rotation_cooldown,
                     "admission pacing: cooldown not elapsed")
             limit = self._tag_limit()
             for t in d["tags"]:
@@ -418,6 +419,7 @@ class Registry:
             st["candidate"] = None
         o["status"] = status
         o["exit_until"] = s["rounds"] + self.params.lock_rounds
+        s["last_change_round"] = s["rounds"]
 
     # --------------------------------------------------------------- apply
     def check_header(self, body: object) -> None:
@@ -425,7 +427,13 @@ class Registry:
         require(body["chain"] == self.chain and body["step"] == self.s["step"], "step chain/index")
         require(body["parent"] == self.s["head"] and body["version"] == self.s["version"], "step parent/version")
 
-    def preview(self, body: dict, ready: list | None = None, *, value: str | None = None):
+    def successor(self, body: dict):
+        """Configuration that a valid ``body`` would create (or None), without
+        checking readiness. Used by guardians to produce READY signatures."""
+        return self.preview(body, None, skip_ready=True)[2]
+
+    def preview(self, body: dict, ready: list | None = None, *, value: str | None = None,
+                skip_ready: bool = False):
         """Validate ``body`` against the current state and compute the effects
         without changing anything. Returns (new_state, effects, new_config)."""
         self.check_header(body)
@@ -470,7 +478,10 @@ class Registry:
                     or effects["convictions"], "change would leave no quorum capacity (thresholds never shrink)")
             s["version"] += 1
         needs_ready = bool(effects["change"] and effects["change"]["new_keys"])
-        if needs_ready:
+        effects["needs_ready"] = needs_ready
+        if skip_ready:
+            pass
+        elif needs_ready:
             require(ready is not None, "reconfiguration requires readiness of the new configuration")
             check_ready(ready, new_cfg, chain=self.chain, step=body["step"], parent=body["parent"],
                         value=value or step_value(body))
