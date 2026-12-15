@@ -313,7 +313,7 @@ class Registry:
         outs = c["outputs"]
         require(type(outs) is list and 1 <= len(outs) <= MAX_CLAIM_OUTPUTS, "claim outputs")
         for x in outs:
-            require(fields(x, "owner amount") and pq.valid_public(x["owner"]) and integer(x["amount"], 1),
+            require(fields(x, "owner amount") and hexstr(x["owner"], 32) and integer(x["amount"], 1),
                     "claim output")
         total = sum(x["amount"] for x in outs)
         require(total <= o["available"], "claim exceeds available credit")

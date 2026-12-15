@@ -1,5 +1,8 @@
 """Independent coin histories (UTXO objects) and transactions.
 
+Coins are owned by an *address*: the SHA3-256 key id of an ML-DSA-65 public
+key. The full public key is revealed only when the coin is spent.
+
 Every coin is a one-shot consensus object: it is decided exactly once, namely
 which transaction consumes it. Unrelated payments are never ordered relative to
 each other.
@@ -34,7 +37,7 @@ def coin_digest(c: dict) -> str:
 
 def check_coin(c: object) -> dict:
     require(fields(c, "id owner amount origin"), "coin fields")
-    require(hexstr(c["id"], 32) and pq.valid_public(c["owner"]) and integer(c["amount"], 1, MAX_SUPPLY_ATOMS),
+    require(hexstr(c["id"], 32) and hexstr(c["owner"], 32) and integer(c["amount"], 1, MAX_SUPPLY_ATOMS),
             "coin values")
     o = c["origin"]
     require(type(o) is dict and len(o) == 1, "coin origin")
@@ -99,10 +102,12 @@ def make_tx(chain: str, inputs: list, outputs: list, fee: int, nonce: str) -> di
 
 
 def sign_tx(tx: dict, seeds_by_owner: dict) -> dict:
+    """``seeds_by_owner`` maps owner address (key id) -> ML-DSA seed."""
     tid = tx_id(tx)
     sigs = []
     for c in tx["inputs"]:
-        sigs.append(pq.sign(seeds_by_owner[c["owner"]], M.tx_owner(tx["chain"], tid)))
+        seed = seeds_by_owner[c["owner"]]
+        sigs.append({"pub": pq.public_key(seed), "sig": pq.sign(seed, M.tx_owner(tx["chain"], tid))})
     out = dict(tx)
     out["sigs"] = sigs
     return out
@@ -121,7 +126,7 @@ def check_tx(tx: object, chain: str) -> str:
     ids = [c["id"] for c in ins]
     require(ids == sorted(set(ids)), "inputs unique and sorted")
     for o in outs:
-        require(fields(o, "owner amount memo") and pq.valid_public(o["owner"])
+        require(fields(o, "owner amount memo") and hexstr(o["owner"], 32)
                 and integer(o["amount"], 1, MAX_SUPPLY_ATOMS) and check_memo(o["memo"]), "invalid output")
     require(integer(tx["fee"], 0, MAX_SUPPLY_ATOMS), "fee")
     total_in = sum(c["amount"] for c in ins)
@@ -132,7 +137,9 @@ def check_tx(tx: object, chain: str) -> str:
     tid = tx_id(tx)
     m = M.tx_owner(chain, tid)
     for c, s in zip(ins, sigs):
-        require(pq.verify(c["owner"], m, s), "missing owner authorization")
+        require(fields(s, "pub sig") and pq.valid_public(s["pub"]) and pq.key_id(s["pub"]) == c["owner"],
+                "owner public key does not match the coin address")
+        require(pq.verify(s["pub"], m, s["sig"]), "missing owner authorization")
     encode(tx)
     return tid
 

@@ -77,4 +77,4 @@ class Net:
 
 def wallet():
     seed = os.urandom(32)
-    return seed, pq.public_key(seed)
+    return seed, pq.key_id(pq.public_key(seed))

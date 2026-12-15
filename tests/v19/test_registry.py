@@ -40,7 +40,7 @@ def test_claim_converts_credit_atomically_and_nonce_blocks_replay():
     op = d.ops[0]
     o = d.reg.s["ops"][op.op_id]
     amount = o["available"]
-    outs = [{"owner": op.payout_key, "amount": amount}]
+    outs = [{"owner": pq.key_id(op.payout_key), "amount": amount}]
     c = {"op": op.op_id, "nonce": 0, "outputs": outs,
          "sig": pq.sign(op.payout_seed, M.claim(d.chain, op.op_id, 0, outs))}
     eff = d.apply(d.body(round_=False, claims=[c]))
@@ -55,12 +55,12 @@ def test_claim_cannot_exceed_available_or_use_guardian_key():
     d.run_rounds(1)
     op = d.ops[0]
     avail = d.reg.s["ops"][op.op_id]["available"]
-    outs = [{"owner": op.payout_key, "amount": avail + 1}]
+    outs = [{"owner": pq.key_id(op.payout_key), "amount": avail + 1}]
     c = {"op": op.op_id, "nonce": 0, "outputs": outs,
          "sig": pq.sign(op.payout_seed, M.claim(d.chain, op.op_id, 0, outs))}
     with pytest.raises(Reject, match="exceeds"):
         d.apply(d.body(round_=False, claims=[c]))
-    outs = [{"owner": op.payout_key, "amount": 1}]
+    outs = [{"owner": pq.key_id(op.payout_key), "amount": 1}]
     c = {"op": op.op_id, "nonce": 0, "outputs": outs,
          "sig": pq.sign(op.guardian_seed, M.claim(d.chain, op.op_id, 0, outs))}
     with pytest.raises(Reject, match="payout key"):
