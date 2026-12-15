@@ -161,13 +161,13 @@ class Ledger:
     def _fee_proofs(self) -> list:
         return [p for t, p in sorted(self.unabsorbed.items()) if t not in self.reg.absorbed][: 64]
 
-    def validate(self, obj: str, step: int, body, ready, now: float) -> str:
+    def validate(self, obj: str, step: int, body, ready, now: float, fresh: bool = True) -> str:
         with self.mu:
             if obj == REGISTRY:
                 require(step == self.reg.step, "registry step")
                 value = step_value(body)
                 self.reg.preview(body, ready, value=value)
-                if body["round"] is not None:
+                if body["round"] is not None and fresh:
                     self._check_time(body["round"], now)
                 return value
             require(ready is None and obj in self.coins and obj not in self.spent, "coin instance")

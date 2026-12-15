@@ -97,7 +97,7 @@ class Engine:
         return seat if seat in cfg.eligible else None
 
     def timeout(self, view: int) -> float:
-        return self.base_timeout * (2 ** min(view, 6))
+        return self.base_timeout * (2 ** min(view, 4))
 
     def _vote_fields(self, ctx: Ctx, view: int, phase: str, value: str) -> dict:
         return {"chain": self.chain, "obj": ctx.obj, "step": ctx.step, "parent": ctx.parent,
@@ -169,16 +169,23 @@ class Engine:
         for key, i in list(self.inst.items()):
             if i.decided:
                 continue
-            if i.started and now >= i.deadline:
-                i.view += 1
-                self.stats["views"] += 1
-                if self.signer is not None:
-                    self.signer.enter_view(i.ctx.obj, i.ctx.step, i.view)
-                i.deadline = now + self.timeout(i.view)
-                out += self._send_newview(i, now)
-            elif i.started and i.view == 0 and (0 not in i.proposed):
-                out += self._try_propose(i, 0, now)
+            try:
+                out += self._tick_instance(i, now)
+            except (Reject, SignOnceViolation, KeyError, TypeError, ValueError):
+                self.stats["rejected"] += 1
         return out
+
+    def _tick_instance(self, i: Inst, now) -> list:
+        if i.started and now >= i.deadline:
+            i.view += 1
+            self.stats["views"] += 1
+            if self.signer is not None:
+                self.signer.enter_view(i.ctx.obj, i.ctx.step, i.view)
+            i.deadline = now + self.timeout(i.view)
+            return self._send_newview(i, now)
+        if i.started and i.view == 0 and (0 not in i.proposed):
+            return self._try_propose(i, 0, now)
+        return []
 
     def _send_newview(self, i: Inst, now) -> list:
         me = self.me(i.ctx.cfg)
@@ -191,10 +198,8 @@ class Engine:
         msg = {"t": "newview", "obj": ctx.obj, "step": ctx.step, "view": i.view, "seat": me, "ref": ref,
                "high": i.high, "body": i.high_body if i.high else None, "sig": sig,
                "version": ctx.cfg.version}
-        ld = leader(ctx.cfg, ctx.obj, ctx.step, i.view)
-        if ld == me:
-            return self._on_newview(msg, now)
-        return [(ld, msg)]
+        # Broadcast: the leader aggregates, everybody else uses it for view sync.
+        return [("guardians", msg)] + self._on_newview(msg, now)
 
     # ------------------------------------------------------------ dispatch
     def handle(self, msg: dict, now: float | None = None) -> list:
@@ -231,7 +236,8 @@ class Engine:
                 return []
             body, ready = p
         try:
-            value = self.host.validate(i.ctx.obj, i.ctx.step, body, ready, now)
+            value = self.host.validate(i.ctx.obj, i.ctx.step, body, ready, now, fresh=justify is None or
+                                       justify.get("high") is None)
         except Reject:
             return []
         i.proposed.add(view)
@@ -282,14 +288,16 @@ class Engine:
         cfg = i.ctx.cfg
         require(msg["version"] == cfg.version, "proposal under another configuration version")
         ld = leader(cfg, i.ctx.obj, i.ctx.step, view)
-        value = self.host.validate(i.ctx.obj, i.ctx.step, msg["body"], msg["ready"], now)
         highest = None
         if view > 0:
             highest = self._check_justify(i, view, msg["justify"])
-            if highest is not None:
-                require(highest["value"] == value, "proposal ignores the highest certified value")
         else:
             require(msg["justify"] is None, "view 0 has no justification")
+        # A value already backed by a prepare QC was time-checked by a quorum;
+        # local freshness rules apply only to new values.
+        value = self.host.validate(i.ctx.obj, i.ctx.step, msg["body"], msg["ready"], now, fresh=highest is None)
+        if highest is not None:
+            require(highest["value"] == value, "proposal ignores the highest certified value")
         if view > i.view:
             i.view = view
             i.deadline = now + self.timeout(view)
@@ -392,7 +400,7 @@ class Engine:
         phase = q.get("phase")
         cfg = i.ctx.cfg if q.get("version") == i.ctx.cfg.version else self.host.config(q.get("version"))
         check_qc(q, cfg, chain=self.chain, obj=i.ctx.obj, step=i.ctx.step, parent=i.ctx.parent, phase=phase)
-        value = self.host.validate(i.ctx.obj, i.ctx.step, msg["body"], msg["ready"], now)
+        value = self.host.validate(i.ctx.obj, i.ctx.step, msg["body"], msg["ready"], now, fresh=False)
         require(value == q["value"], "qc body mismatch")
         view = q["view"]
         if phase == "commit":
@@ -440,25 +448,46 @@ class Engine:
     def _on_newview(self, msg, now) -> list:
         require(fields(msg, "t obj step view seat ref high body sig version"), "new-view fields")
         i = self._get(msg["obj"], msg["step"])
+        if i is None:
+            return []
         cfg = i.ctx.cfg
         view = msg["view"]
         require(integer(view, 1) and msg["version"] == cfg.version and msg["seat"] in cfg.eligible, "new-view")
-        if leader(cfg, i.ctx.obj, i.ctx.step, view) != self.me(cfg) or view in i.proposed or view < i.view:
+        if view < i.view or view - i.view > MAX_VIEW_JUMP:
             return []
         m = M.new_view(self.chain, i.ctx.obj, i.ctx.step, i.ctx.parent, cfg.version, cfg.digest, view, msg["ref"])
         require(pq.verify(cfg.key_of[msg["seat"]], m, msg["sig"]), "new-view signature")
+        out = []
+        seen = i.newviews.setdefault(view, {})
+        first = msg["seat"] not in seen
+        # View synchronisation: once more seats than can be faulty-or-absent
+        # (n - F + 1) moved to a higher view, follow them. Never lowers anything.
+        if first and view > i.view:
+            seen_tmp = set(seen) | {msg["seat"]}
+            if len(seen_tmp) >= cfg.geometry.n - cfg.geometry.flat + 1:
+                i.view = view
+                i.started = True
+                i.deadline = now + self.timeout(view)
+                if self.signer is not None:
+                    self.signer.enter_view(i.ctx.obj, i.ctx.step, view)
+                if self.me(cfg) is not None and self.me(cfg) not in seen:
+                    seen[msg["seat"]] = msg
+                    out += self._send_newview(i, now)
+        if leader(cfg, i.ctx.obj, i.ctx.step, view) != self.me(cfg) or view in i.proposed:
+            seen.setdefault(msg["seat"], msg)
+            return out
         ref = msg["ref"]
         if ref is not None:
             q = msg["high"]
             require(type(q) is dict and high_ref(q) == ref, "new-view high certificate")
             check_qc(q, self.host.config(q["version"]), chain=self.chain, obj=i.ctx.obj, step=i.ctx.step,
                      parent=i.ctx.parent, phase="prepare", value=ref["value"])
-            require(self.host.validate(i.ctx.obj, i.ctx.step, msg["body"]["body"], msg["body"]["ready"], now)
-                    == ref["value"], "new-view body")
+            require(self.host.validate(i.ctx.obj, i.ctx.step, msg["body"]["body"], msg["body"]["ready"], now,
+                                       fresh=False) == ref["value"], "new-view body")
         nv = i.newviews.setdefault(view, {})
         nv[msg["seat"]] = msg
         if not cfg.geometry.satisfied(nv):
-            return []
+            return out
         reports = [[s, nv[s]["ref"], nv[s]["sig"]] for s in sorted(nv)]
         best = None
         for s in nv.values():
@@ -469,5 +498,5 @@ class Engine:
             i.view = view
             i.deadline = now + self.timeout(view)
         if best is None:
-            return self._try_propose(i, view, now, justify)
-        return self._try_propose(i, view, now, justify, best["body"]["body"], best["body"]["ready"])
+            return out + self._try_propose(i, view, now, justify)
+        return out + self._try_propose(i, view, now, justify, best["body"]["body"], best["body"]["ready"])
