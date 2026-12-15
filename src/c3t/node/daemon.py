@@ -1,0 +1,217 @@
+"""c3td – the long-running C³T Cash v0.19 node service.
+
+Start-up sequence:
+1. load config, verify the genesis file against the *pinned* fingerprint
+   (refuse to start on mismatch; never accept a genesis from peers)
+2. self-test the native PQ provider (no fallback)
+3. open the verified ledger (replaying and re-verifying the stored history)
+   and, if configured, the guardian signer journal
+4. start P2P (public), the read API (local) and the admin socket (local)
+5. tick the node logic; restart-safe at any point
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import logging
+import os
+import signal
+import socket
+import sys
+import time
+import tomllib
+
+from .. import __version__, keys as K
+from ..core import genesis as G, pq
+from ..core.codec import Reject, decode, encode
+from ..core.registry import REGISTRY
+from ..http import serve
+from . import api, netaddr
+from .logic import NodeLogic
+from .p2p import P2P
+
+log = logging.getLogger("c3td")
+
+DEFAULTS = {
+    "node": {"data_dir": "/var/lib/c3t", "genesis": "genesis.json", "fingerprint": "", "name": "c3t-node",
+             "guardian_key": "", "log_level": "INFO"},
+    "p2p": {"listen_host": "0.0.0.0", "listen_port": 9645, "bootstrap": [], "allow_private": False,
+            "advertise_host": "", "advertise_port": 0, "max_inbound": 64, "max_per_ip": 8, "outbound_target": 8,
+            "connect_guardians": True},
+    "api": {"listen_host": "127.0.0.1", "listen_port": 8645},
+}
+
+
+def load_config(path: str | None) -> dict:
+    cfg = json.loads(json.dumps(DEFAULTS))
+    if path:
+        with open(path, "rb") as f:
+            user = tomllib.load(f)
+        for sec, vals in user.items():
+            if sec not in cfg or type(vals) is not dict:
+                raise SystemExit(f"unknown config section [{sec}]")
+            for k, v in vals.items():
+                if k not in cfg[sec]:
+                    raise SystemExit(f"unknown config key {sec}.{k}")
+                cfg[sec][k] = v
+    for k, env in (("fingerprint", "C3T_GENESIS_FINGERPRINT"), ("data_dir", "C3T_DATA_DIR")):
+        if os.environ.get(env):
+            cfg["node"][k] = os.environ[env]
+    return cfg
+
+
+def load_genesis(path: str, pinned: str) -> dict:
+    with open(path, "rb") as f:
+        g = decode(f.read().strip())
+    G.validate(g)
+    fp = G.fingerprint(g)
+    if not pinned:
+        raise SystemExit("refusing to start: [node] fingerprint (genesis fingerprint pin) is not configured. "
+                         f"This genesis has fingerprint {fp}; verify it out-of-band before pinning it.")
+    if fp != pinned:
+        raise SystemExit(f"refusing to start: genesis fingerprint {fp} does not match the pinned {pinned}")
+    return g
+
+
+class Daemon:
+    def __init__(self, cfg: dict):
+        self.cfg = cfg
+        n = cfg["node"]
+        self.dir = n["data_dir"]
+        os.makedirs(self.dir, mode=0o700, exist_ok=True)
+        gpath = n["genesis"] if os.path.isabs(n["genesis"]) else os.path.join(self.dir, n["genesis"])
+        self.genesis = load_genesis(gpath, n["fingerprint"])
+        info = pq.info()
+        log.info("PQ provider %s (%s); classical fallback: no", info["backend"], info["openssl"])
+        keydir = os.path.join(self.dir, "keys")
+        self.p2p_seed = K.ensure_key(os.path.join(keydir, "p2p.key"), "p2p")
+        gk = n["guardian_key"] or os.path.join(keydir, "guardian.key")
+        self.guardian_seed = K.read_key(gk, "guardian") if os.path.exists(gk) else None
+        self.node = NodeLogic(self.genesis, db_path=os.path.join(self.dir, "ledger.sqlite3"),
+                              guardian_seed=self.guardian_seed, signer_path=os.path.join(self.dir, "signer.sqlite3"),
+                              name=n["name"])
+        log.info("node %s role=%s chain=%s step=%d", n["name"], self.node.role(), self.node.chain[:16],
+                 self.node.ledger.reg.step)
+        p = cfg["p2p"]
+        adv = (p["advertise_host"], p["advertise_port"] or p["listen_port"]) if p["advertise_host"] else None
+        self.p2p = P2P(chain=self.node.chain, p2p_seed=self.p2p_seed, data_dir=self.dir,
+                       listen_host=p["listen_host"], listen_port=p["listen_port"], bootstrap=p["bootstrap"],
+                       allow_private=p["allow_private"], advertise=adv, on_message=self.on_message,
+                       role=self.node.role(), max_inbound=p["max_inbound"], max_per_ip=p["max_per_ip"],
+                       outbound_target=p["outbound_target"])
+        if p["connect_guardians"]:
+            for d in self.genesis["operators"]:
+                e = d["endpoint"]
+                if e and d["p2p_key"] != self.p2p.key:
+                    self.p2p.add_static(e["host"], e["port"], d["p2p_key"])
+        self.started = time.time()
+        self.stop_event = asyncio.Event()
+
+    # ---------------------------------------------------------------- routing
+    def route(self, outs, conn=None):
+        for dest, msg in outs:
+            if dest == "reply":
+                if conn is not None:
+                    self.p2p.send(conn, msg)
+            elif dest == "any":
+                c = self.p2p.any_peer()
+                if c is not None:
+                    self.p2p.send(c, msg)
+            else:   # "all", "guardians" or a seat id: flood (self-authenticating)
+                self.p2p.broadcast(msg)
+
+    async def on_message(self, msg, conn):
+        self.route(self.node.handle(msg, time.time()), conn)
+
+    async def ticker(self):
+        while not self.stop_event.is_set():
+            try:
+                self.route(self.node.tick(time.time()))
+            except Exception:  # never let the service die on a single bad tick
+                log.exception("tick failed")
+            await asyncio.sleep(0.25)
+
+    # ------------------------------------------------------------------ admin
+    async def admin(self, reader, writer):
+        try:
+            line = await asyncio.wait_for(reader.readline(), 10)
+            req = json.loads(line or b"{}")
+            cmd = req.get("cmd")
+            if cmd == "status":
+                res = self.status()
+            elif cmd == "peers":
+                res = self.p2p.peers()
+            elif cmd == "add_peer":
+                h, pt = netaddr.parse_hostport(req["addr"])
+                self.p2p.add_static(h, pt)
+                res = {"ok": True}
+            elif cmd == "submit":
+                res = {"ok": True, "out": len(self.node.handle(req["msg"]))}
+                self.route([("all", req["msg"])])
+            elif cmd == "shutdown":
+                self.stop_event.set()
+                res = {"ok": True}
+            else:
+                res = {"error": "unknown command"}
+        except Exception as e:  # admin errors are reported, never fatal
+            res = {"error": str(e)[:300]}
+        writer.write(json.dumps(res).encode() + b"\n")
+        await writer.drain()
+        writer.close()
+
+    def status(self) -> dict:
+        st = self.node.status()
+        st.update(version=__version__, uptime=int(time.time() - self.started), peers=len(self.p2p.conns),
+                  p2p=self.p2p.stats, fingerprint=self.node.chain)
+        return st
+
+    async def run(self):
+        await self.p2p.start()
+        a = self.cfg["api"]
+        router = api.build(self.node, self.p2p.peers, submit=lambda m: self.route([("all", m)]))
+        router.get("/healthz")(self._health)
+        self.http = await serve(router, a["listen_host"], a["listen_port"])
+        sock_path = os.path.join(self.dir, "admin.sock")
+        if os.path.exists(sock_path):
+            os.unlink(sock_path)
+        old = os.umask(0o177)
+        self.admin_server = await asyncio.start_unix_server(self.admin, sock_path)
+        os.umask(old)
+        log.info("p2p %s:%d  api %s:%d  admin %s", self.cfg["p2p"]["listen_host"], self.cfg["p2p"]["listen_port"],
+                 a["listen_host"], a["listen_port"], sock_path)
+        tick = asyncio.ensure_future(self.ticker())
+        await self.stop_event.wait()
+        tick.cancel()
+        await self.p2p.stop()
+        self.http.close()
+        self.admin_server.close()
+        self.node.ledger.close()
+        if self.node.signer:
+            self.node.signer.close()
+
+    async def _health(self, req):
+        from ..http import jsonr
+        led = self.node.ledger
+        ok = not led.halted
+        return jsonr({"ok": ok, "step": led.reg.step, "halted": led.halted, "peers": len(self.p2p.conns)},
+                     200 if ok else 503)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="c3td", description="C³T Cash v0.19 node (research private testnet)")
+    ap.add_argument("-c", "--config", help="node.toml")
+    ap.add_argument("--version", action="version", version=f"c3td {__version__}")
+    args = ap.parse_args(argv)
+    cfg = load_config(args.config)
+    logging.basicConfig(level=getattr(logging, cfg["node"]["log_level"].upper(), logging.INFO),
+                        format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    d = Daemon(cfg)
+    loop = asyncio.new_event_loop()
+    for s in (signal.SIGINT, signal.SIGTERM):
+        loop.add_signal_handler(s, d.stop_event.set)
+    loop.run_until_complete(d.run())
+
+
+if __name__ == "__main__":
+    main()
