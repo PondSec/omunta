@@ -1,0 +1,8 @@
+N=4: admission core 64860 bytes, q=3
+.N=7: admission core 101552 bytes, q=5
+.N=16: admission core 211629 bytes, q=11
+.N=31: admission core 395099 bytes, q=21
+.N=61: admission core 762039 bytes, q=41
+....................................paged TCP: 288 signed emission receipts, rotation, five servers; history 10452672 bytes
+....
+44 passed in 209.96s (0:03:29)

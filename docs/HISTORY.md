@@ -18,3 +18,7 @@ The project originated in a discussion about building a more secure alternative 
 ## Naming
 
 C³T Cash (ASCII C3T Cash), Cryptographic Consistency Consensus — Topological Cash, is the working project name. No trademark availability or legal review has been performed. The research architecture builds on known graph trust and Byzantine protocols. Independent novelty review is open.
+
+## v0.9 — Secure State Engine
+
+Added opt-in durable guarded-key capsules, per-object wrapping keys, independently retained logical state anchor, crash-reconciled pending/commit protocol, and explicit negative tests for joint rollback and forbidden secret copies. Ordinary restart issue addressed in software reference; the original HSM acceptance gate remains open. Public v0.8 wire domain and monetary policy unchanged. Previous supplied ZIP archived in `research/archive`.

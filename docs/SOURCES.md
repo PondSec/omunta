@@ -17,3 +17,21 @@ Primary references for design choices, not endorsements or proof that C³T Cash 
 - NIST FIPS 205: https://csrc.nist.gov/pubs/fips/205/final — SLH-DSA alternative for future research.
 
 The first eight references also appear in historical research reports; the v0.8 review checked current libsodium documentation, NIST SP 800-88 Rev.2, NIST FIPS 204, PBFT, Byzantine reconfiguration and permissionless consensus sources. No exhaustive novelty or patent search was performed.
+
+## v0.9 continuity sources
+
+- Parno et al. (2011), Memoir: Practical State Continuity for Protected Modules: https://www.microsoft.com/en-us/research/publication/memoir-practical-state-continuity-for-protected-modules/
+- SQLite WAL/FULL and atomic commit: https://www.sqlite.org/pragma.html#pragma_synchronous ; https://www.sqlite.org/atomiccommit.html
+- Libsodium XChaCha20-Poly1305 and guarded memory: https://doc.libsodium.org/doc/secret-key_cryptography/aead/chacha20-poly1305/xchacha20-poly1305_construction ; https://doc.libsodium.org/doc/memory_management
+
+These sources inform the reference design; no external proof of C³T Cash is asserted.
+
+
+## v0.15 regional quorum research
+
+- Alpos, Cachin, Tackmann and Zanolini, *Asymmetric distributed trust* (2024): https://link.springer.com/article/10.1007/s00446-024-00469-1 — quorum consistency and availability under explicit failure sets; ARQ is not the full published protocol.
+- Martin Florian, Henningsen, Ndolo and Scheuermann, *The sum of its parts: Analysis of federated byzantine agreement systems* (2022): https://link.springer.com/article/10.1007/s00446-022-00430-0 — quorum intersection and fault-aware topology analysis.
+- Lewis-Pye and Roughgarden, *Permissionless Consensus*: https://arxiv.org/abs/2304.14701 — differing permissionless settings and impossibility results; do not conflate distinct models.
+- Douceur, *The Sybil Attack*: https://doi.org/10.1007/3-540-45748-8_24 — transcript/identity boundary.
+
+No claim of novelty relative to all hierarchical, federated or asymmetric quorum systems. Our explicit two-tier threshold criterion, RIOC cut composition, reference code and counterexample suite are the new repository contributions, not a new unconditional consensus theorem.

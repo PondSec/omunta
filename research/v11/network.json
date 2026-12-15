@@ -1,0 +1,17 @@
+{
+  "guardian_process_starts": 14,
+  "abrupt_stops": 14,
+  "unauthorized_rpc_rejected": true,
+  "offline_guardians": 2,
+  "mint_and_fee_payment": true,
+  "lost_commit_recovered": true,
+  "background_tcp_relays": 4,
+  "relay_history_converged": true,
+  "state": {
+    "state": "VERIFIED_PREFIX",
+    "records": 2,
+    "minted_atoms": 2000000000
+  },
+  "elapsed_seconds": 16.121,
+  "scope": "Seven separately started loopback Guardian processes, four threaded TCP relays. No Internet or independent hardware. No HSM."
+}

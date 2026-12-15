@@ -4,6 +4,10 @@
 
 An ordinary Ed25519 private key can be copied. Calling a signature "one-time" does not make copying impossible. The research goal is to bind a finalized transition to a key that correct witnesses subsequently cannot use. Historical integrity depends on fewer than three exposed positions before effective retirement and on actual destruction of enough copies. Neither a hash nor an erase receipt proves that a malicious operator never retained a copy.
 
+## v0.9 update
+
+The optional Secure State Engine implements durable software key capsules and independently anchored consensus state. See [SSE](SECURE_STATE_ENGINE.md) for executable lifecycle, [hardware gate](HARDWARE_GATE.md) for remaining non-exportability/physical retirement requirements. Everything below describing RAM-only restart behavior is the preserved v0.8 comparison mode, not the new optional backend.
+
 ## v0.8 implementation (`secure.py`, `witness.py`)
 
 1. Generate a separate native Ed25519 keypair for an individual object with libsodium `crypto_sign_keypair`, directly into `sodium_malloc(64)`. No Python private-key byte buffer, serialization API, deterministic master seed or disk representation exists for this seal backend. The public key, identity attestation and proof of possession are persisted.
@@ -30,7 +34,7 @@ Tests exercise four injected exceptions and four abrupt real subprocess exits (`
 
 n=7, q=5, f<=2 for the relevant key lifetime (cumulative exposures, not just concurrently compromised hosts). A five-signature seal has at least three correct signers. If their private keys are irrecoverably unavailable and they never issued a conflicting seal, at most four historical keys remain. Even an attacker who later steals all four cannot create another five-signature seal. The model enumerates all possible five-signer sets and fault sets of size 0–2. The proof fails if one of those three honest keys survives in a backup. The negative experiment signs an alternative quorum with a retained key copy.
 
-## Critical limitation: volatile availability
+## Legacy backend limitation: volatile availability
 
 A witness's live seal keys are **RAM only**. Process restart, power failure, lost host or clean shutdown destroys all its active keys. This may leave fewer than five usable keys for some unspent objects. It is intentional fail-closed behavior, not an acceptable production availability model. The lab permits five of seven new enrollment commitments and a certified handoff; if no five-seat old quorum remains, neither mechanism can restore a coin. No timeout lowers the threshold, and an operator must not delete state or regenerate a historical key. The 256-live-key limit also bounds a session. Outstanding speculative keys and large coin sets require a safe admission/garbage-collection design.
 

@@ -1,0 +1,3 @@
+# v0.12 test evidence
+
+Recorded prior runs in `research/v12`: 271 prior tests passed; 44 CAR tests passed; two further CAR tests passed separately; 15 external credential tests passed separately (332 total distinct test cases, assuming the prior regression excludes CAR as recorded). No single combined rerun of all 332 is claimed. The CAR run included 288 emission records, a rotation and five local TCP servers. See actual logs for durations and details. Negative counterexamples are intentional. The external experiment is isolated from the ledger. CI configuration exists but no remote GitLab run is claimed.

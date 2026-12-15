@@ -1,0 +1,469 @@
+{
+  "alias_split": [
+    {
+      "identities_after": 100,
+      "identities_before": 1,
+      "seats": 31,
+      "selected_ids_unchanged": true,
+      "units": 100
+    },
+    {
+      "identities_after": 1500,
+      "identities_before": 1,
+      "seats": 31,
+      "selected_ids_unchanged": true,
+      "units": 1500
+    },
+    {
+      "identities_after": 10000,
+      "identities_before": 1,
+      "seats": 301,
+      "selected_ids_unchanged": true,
+      "units": 10000
+    }
+  ],
+  "beacon_grinding": {
+    "best_of_64_violations": 2642,
+    "draws_per_epoch": 64,
+    "epochs": 3000,
+    "first_seed_violations": 85,
+    "independent_choices_probability": 0.8792366811946251,
+    "single_seed_probability": 0.032490506826218304
+  },
+  "elapsed_seconds": 7.644,
+  "exact_risk_table": [
+    {
+      "bad_resources": 500,
+      "failure_probability": 1.4889129348496023e-07,
+      "quorum": 21,
+      "seats": 31,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 0.0014889129348496022
+    },
+    {
+      "bad_resources": 500,
+      "failure_probability": 5.935356177691081e-13,
+      "quorum": 41,
+      "seats": 61,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 5.935356177691081e-09
+    },
+    {
+      "bad_resources": 500,
+      "failure_probability": 5.2459708613048245e-20,
+      "quorum": 67,
+      "seats": 100,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 5.245970861304825e-16
+    },
+    {
+      "bad_resources": 500,
+      "failure_probability": 4.194113685934696e-58,
+      "quorum": 201,
+      "seats": 301,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 4.1941136859346957e-54
+    },
+    {
+      "bad_resources": 500,
+      "failure_probability": 2.3049355281873932e-122,
+      "quorum": 401,
+      "seats": 601,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 2.3049355281873935e-118
+    },
+    {
+      "bad_resources": 1000,
+      "failure_probability": 0.00012168428466114663,
+      "quorum": 21,
+      "seats": 31,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 1000,
+      "failure_probability": 1.9942395362241737e-07,
+      "quorum": 41,
+      "seats": 61,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 0.0019942395362241737
+    },
+    {
+      "bad_resources": 1000,
+      "failure_probability": 5.097093290251965e-11,
+      "quorum": 67,
+      "seats": 100,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 5.097093290251965e-07
+    },
+    {
+      "bad_resources": 1000,
+      "failure_probability": 6.040074803582377e-30,
+      "quorum": 201,
+      "seats": 301,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 6.040074803582377e-26
+    },
+    {
+      "bad_resources": 1000,
+      "failure_probability": 2.3085418078685088e-60,
+      "quorum": 401,
+      "seats": 601,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 2.308541807868509e-56
+    },
+    {
+      "bad_resources": 1500,
+      "failure_probability": 0.003892593838821579,
+      "quorum": 21,
+      "seats": 31,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 1500,
+      "failure_probability": 0.00012566838220504916,
+      "quorum": 41,
+      "seats": 61,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 1500,
+      "failure_probability": 1.5967436995710435e-06,
+      "quorum": 67,
+      "seats": 100,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 0.015967436995710436
+    },
+    {
+      "bad_resources": 1500,
+      "failure_probability": 2.4822685084799196e-16,
+      "quorum": 201,
+      "seats": 301,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 2.4822685084799196e-12
+    },
+    {
+      "bad_resources": 1500,
+      "failure_probability": 8.980399555209035e-32,
+      "quorum": 401,
+      "seats": 601,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 8.980399555209035e-28
+    },
+    {
+      "bad_resources": 2000,
+      "failure_probability": 0.032490506826218304,
+      "quorum": 21,
+      "seats": 31,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 2000,
+      "failure_probability": 0.005852403801301056,
+      "quorum": 41,
+      "seats": 61,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 2000,
+      "failure_probability": 0.0006927758032065938,
+      "quorum": 67,
+      "seats": 100,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 2000,
+      "failure_probability": 1.4713642880381594e-08,
+      "quorum": 201,
+      "seats": 301,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 0.00014713642880381594
+    },
+    {
+      "bad_resources": 2000,
+      "failure_probability": 9.063334254988854e-16,
+      "quorum": 401,
+      "seats": 601,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 9.063334254988853e-12
+    },
+    {
+      "bad_resources": 2500,
+      "failure_probability": 0.128091750069178,
+      "quorum": 21,
+      "seats": 31,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 2500,
+      "failure_probability": 0.06314348526904696,
+      "quorum": 41,
+      "seats": 61,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 2500,
+      "failure_probability": 0.0269688835347044,
+      "quorum": 67,
+      "seats": 100,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 2500,
+      "failure_probability": 0.0004537702338719956,
+      "quorum": 201,
+      "seats": 301,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 2500,
+      "failure_probability": 1.0419419807866212e-06,
+      "quorum": 401,
+      "seats": 601,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 0.010419419807866212
+    },
+    {
+      "bad_resources": 3000,
+      "failure_probability": 0.311878173357938,
+      "quorum": 21,
+      "seats": 31,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 3000,
+      "failure_probability": 0.26513044037149985,
+      "quorum": 41,
+      "seats": 61,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 3000,
+      "failure_probability": 0.21965278587046647,
+      "quorum": 67,
+      "seats": 100,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 3000,
+      "failure_probability": 0.09721056500534643,
+      "quorum": 201,
+      "seats": 301,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 3000,
+      "failure_probability": 0.032704029106131606,
+      "quorum": 401,
+      "seats": 601,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 3500,
+      "failure_probability": 0.5449344952976491,
+      "quorum": 21,
+      "seats": 31,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 3500,
+      "failure_probability": 0.5854357270106131,
+      "quorum": 41,
+      "seats": 61,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 3500,
+      "failure_probability": 0.6203721277915588,
+      "quorum": 67,
+      "seats": 100,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 3500,
+      "failure_probability": 0.7228338353607401,
+      "quorum": 201,
+      "seats": 301,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 3500,
+      "failure_probability": 0.8072826569349537,
+      "quorum": 401,
+      "seats": 601,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 5000,
+      "failure_probability": 0.9648390404781659,
+      "quorum": 21,
+      "seats": 31,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 5000,
+      "failure_probability": 0.9951835636132462,
+      "quorum": 41,
+      "seats": 61,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 5000,
+      "failure_probability": 0.9995883349438792,
+      "quorum": 67,
+      "seats": 100,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 5000,
+      "failure_probability": 0.9999999982420654,
+      "quorum": 201,
+      "seats": 301,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 5000,
+      "failure_probability": 1.0,
+      "quorum": 401,
+      "seats": 601,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 9000,
+      "failure_probability": 0.9999999999999862,
+      "quorum": 21,
+      "seats": 31,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 9000,
+      "failure_probability": 1.0,
+      "quorum": 41,
+      "seats": 61,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 9000,
+      "failure_probability": 1.0,
+      "quorum": 67,
+      "seats": 100,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 9000,
+      "failure_probability": 1.0,
+      "quorum": 201,
+      "seats": 301,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    },
+    {
+      "bad_resources": 9000,
+      "failure_probability": 1.0,
+      "quorum": 401,
+      "seats": 601,
+      "total_resources": 10000,
+      "union_bound_10000_elections": 1.0
+    }
+  ],
+  "exhaustive_small_draw_cases": 32032,
+  "inventory_withholding": {
+    "bad_seats_after": 19,
+    "bad_seats_before": 4,
+    "bad_units": 200,
+    "original_units": 1000,
+    "same_pin_rejects_tamper": true,
+    "separate_pins_can_disagree": true,
+    "units_after_withholding": 300
+  },
+  "merkle_recomputation_counterexample": {
+    "counterexample": true,
+    "nominal_payload_bytes": 4194304,
+    "note": "Excludes interpreter object overhead; seed is public; no physical allocation claim.",
+    "retained_payload_bytes": 0,
+    "seed_bytes": 32,
+    "tree_hash_bytes": 65504,
+    "valid_identical_openings": 128
+  },
+  "model": "v14 research; ideal authenticated equal-resource tickets; no PoSpace verifier or live election",
+  "monte_carlo": [
+    {
+      "adversarial_resources": 1000,
+      "draws": 30000,
+      "exact_probability": 0.00012168428466114663,
+      "observed_rate": 6.666666666666667e-05,
+      "resources": 10000,
+      "seats": 31,
+      "violations_of_fault_budget": 2
+    },
+    {
+      "adversarial_resources": 2000,
+      "draws": 30000,
+      "exact_probability": 0.032490506826218304,
+      "observed_rate": 0.0339,
+      "resources": 10000,
+      "seats": 31,
+      "violations_of_fault_budget": 1017
+    },
+    {
+      "adversarial_resources": 3000,
+      "draws": 30000,
+      "exact_probability": 0.311878173357938,
+      "observed_rate": 0.31493333333333334,
+      "resources": 10000,
+      "seats": 31,
+      "violations_of_fault_budget": 9448
+    },
+    {
+      "adversarial_resources": 5000,
+      "draws": 30000,
+      "exact_probability": 0.9648390404781659,
+      "observed_rate": 0.9618333333333333,
+      "resources": 10000,
+      "seats": 31,
+      "violations_of_fault_budget": 28855
+    },
+    {
+      "adversarial_resources": 9000,
+      "draws": 30000,
+      "exact_probability": 0.9999999999999862,
+      "observed_rate": 1.0,
+      "resources": 10000,
+      "seats": 31,
+      "violations_of_fault_budget": 30000
+    }
+  ],
+  "native_pq_aliases": {
+    "generated_and_signed": 1500,
+    "rejected": 1500,
+    "same_owner_all_31_claims_accepted": true
+  },
+  "rng_seed": 140420
+}

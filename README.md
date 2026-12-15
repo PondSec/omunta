@@ -1,131 +1,120 @@
-# C³T Cash
+# C³T Cash v0.19 – integrated private testnet
 
-**Cryptographic Consistency Consensus — Topological Cash**
+**Research software. Test units have no intended monetary value.** Do not use
+real funds, do not market it as a currency, and do not treat any number in
+this repository as proof of real-world security.
 
-Ein experimentelles, eigenständiges digitales Geldprotokoll mit objektbezogener Finalität, topologischer Zulassung und kurzlebigen kryptografischen Siegelschlüsseln. Kein Proof of Work. Kein Proof of Stake. Keine globale Reihenfolge unabhängiger Zahlungen.
+C³T Cash is an experimental digital cash system without Proof of Work, without
+Proof of Stake and without mandatory special hardware. v0.19 integrates the
+research results of v0.9–v0.18 into one installable, autonomous network:
 
-> **Research Alpha v0.8.0a1 — ausschließlich wertlose Test-Coins.** Dieses Repository enthält einen ausführbaren Python-Referenzkern und lokale TCP-Node-Prozesse. Es ist kein sicheres Mainnet, kein Investmentprodukt, kein öffentliches permissionless P2P-Netz und noch nicht quantenresistent. Es gibt keine Garantie gegen 90 % kompromittierte Zeugen. Alle Sicherheitsannahmen und reproduzierten Gegenbeispiele sind Teil der Spezifikation.
+* **Independent coin histories.** Every coin is a one-shot consensus object.
+  Unrelated payments are never globally ordered.
+* **One serial registry chain** for emission, guardian accounting (PoEA),
+  fees, the recycling pool, membership and discipline.
+* **Guardian consensus** with dual-floor quorums (flat supermajority *and*
+  enough regions), HotStuff-style views, rotating leaders and a persistent
+  sign-once / commit-once journal. Thresholds never drop on timeouts.
+* **Post-quantum signatures and memos:** ML-DSA-65 and ML-KEM-768 from native
+  OpenSSL (system libcrypto ≥ 3.5 or the OpenSSL inside pyca/cryptography ≥ 46).
+  Startup self-test; no silent fallback to Ed25519 or other classical schemes.
+* **Fixed monetary policy:** 20 C3T per 300 s round, halving every 420,420
+  rounds, 8 decimals, maximum 16,816,799.94534540 C3T, no premine, no founder
+  share. 54 % of each guardian credit is claimable at once and 46 % is locked
+  for 51,840 rounds.
+* **No Mercy:** a verifiable double-signing proof bans the identity and all
+  its keys and moves its locked reserve into the keyless recycling pool. Coins
+  are never burned.
 
-## Die Idee
-
-Die Größe einer Sybil-Region soll nicht automatisch deren Entscheidungsgewalt erhöhen. Ein offenes Transportnetz verteilt selbstverifizierbare Daten; ein separater Vertrauensgraph kontrolliert die Zulassung begrenzter Zeugenpositionen. Für jeden Coin existiert genau ein autorisierter Nachfolger. Emissionen werden über ein separates, serielles Mint-Objekt abgewickelt. Verschiedene Coins müssen sich nicht auf eine gemeinsame zeitliche Reihenfolge einigen.
-
-```mermaid
-flowchart TD
-  A[Authentic Genesis] --> M[Mint object: certified emissions]
-  M --> C1[Coin A]
-  M --> C2[Coin B]
-  M --> M2[Next mint object]
-  C1 --> D1[Transfer or split]
-  C2 --> D2[Independent transfer]
-  C2 -->|Alternative successor| R[Authorized witness handoff]
-  T[Topological admission proof] --> R
-  Q[Prepare + commit + irreversible seal] --> D1
-  Q --> D2
-  Q --> R
-  Q --> M2
+```
+             TLS 1.3 + ML-DSA handshake (P2P, public)
+   ┌───────────┐   ┌───────────┐   ┌───────────┐   ┌───────────┐
+   │ guardian  │───│ guardian  │───│ guardian  │───│ full node │
+   │  c3td     │   │  c3td     │   │  c3td     │   │  c3td     │
+   └───────────┘   └───────────┘   └───────────┘   └─────┬─────┘
+                                       read API (127.0.0.1) │
+                                       ┌──────────────┬─────┴────────┐
+                                       │ c3t-wallet   │ c3t-explorer │
+                                       │ (keys local) │ (read-only)  │
+                                       └──────────────┴──────────────┘
 ```
 
-Die zwei Kanten aus Coin B sind **konkurrierende Alternativen**, nicht zwei gleichzeitig erlaubte Nachfolger. Verifizierer akzeptieren nur gültige, versiegelte Entscheidungen.
+## Quick start: local devnet in Docker
 
-## Geldpolitik
-
-| Parameter | Festgelegter Referenzwert |
-|---|---:|
-| Währung | C³T Cash (C³T / ASCII C3T) |
-| Initiale Belohnung | 20,00000000 C³T |
-| Halving | alle 420.420 Emissionsrunden |
-| Zielintervall | 300 Sekunden |
-| Kleinste Einheit | 0,00000001 C³T |
-| Genesis-Guthaben / Premine | 0 |
-| Erste Halving-Dauer bei regulärem Betrieb | 126.126.000 s (ca. 4 Jahre) |
-| Maximale kumulierte Emission | **16.816.799,94534540 C³T** |
-| Gründer-Sonderrechte | keine Protokollrolle mit Sonderrechten |
-
-Die maximale Emission ist das Ergebnis der ganzzahligen Halving-Regeln, nicht eine separate frei wählbare Zielzahl. Der Marktpreis ist kein Protokollparameter. Im Alpha werden Belohnungen deterministisch an sieben aktuelle Test-Zeugen-Zahlungsadressen verteilt; dies ist kein finaler wirtschaftlicher Anreizmechanismus. Die Zeitregel ist eine früheste zulässige Zeit, kein verifizierbarer globaler Takt. Siehe [Geldpolitik](docs/MONETARY_POLICY.md).
-
-## Was implementiert ist
-
-- SHA3-256, strikt begrenzte kanonische Nachrichten, getrennte Signaturdomänen, echte Ed25519-Signaturen.
-- Authentifizierter Genesis-Hash, Geldmengenprüfung, single-input Coin-Transfers mit Split, separater Mint-Zustand.
-- 5-aus-7 Prepare-/Commit-Zertifikate und unabhängige 5-aus-7 Siegel-Zertifikate; persistente Sperren und zertifizierte Rundenwechsel.
-- TAP: fünf signierte, knotendisjunkte Vertrauenspfade und alte Finalität für den Austausch einer Zeugenposition; Coin- und Mint-Handoff.
-- Nativer RAM-Siegelschlüssel: libsodium Guard Pages, verpflichtendes `mlock`, explizite Zeroization mit nativer Nullprüfung, nicht rekonstruierbar aus einem Master-Seed.
-- SQLite-Outbox: Signatur und Commit-Nachweis vor Schlüsselvernichtung sichern; nach erfolgreichem Wipe freigeben, idempotent wieder ausliefern; niemals verlorene Schlüssel neu erzeugen.
-- Loopback-TCP-Lab: sieben Zeugen, drei Relays, manueller Controller mit Genesis, Mint, Pay, Status, Journal-Recovery und Proof-Export.
-- Historische und aktuelle Experimente, Testprotokolle, Gegenbeispiele und GitLab-CI-Konfiguration.
-
-**Nicht implementiert:** automatisch permissionless Mitgliedschaft, hardwaregestütztes Anti-Rollback, persistente nicht-exportierbare aktive Siegelschlüssel, autonome BFT-Netzwerkliveness, Internet-P2P, atomare Multi-Input-Transaktionen, produktive Gebühren/Anreize, PQ-Signaturen, Privatsphäre, skalierbare kompakte Historie. Diese Punkte sind nicht bloß Optimierungen.
-
-## Quick start (Linux, Python 3.11+)
-
-Getestet: Linux / Python 3.13, libsodium, cryptography 46.0.4. macOS ist ein Zielsystem, hier nicht getestet. Windows ist für dieses POSIX-Referenzlabor nicht unterstützt.
-
-```bash
-# Debian / Ubuntu; andere Distributionen entsprechend
-sudo apt-get update
-sudo apt-get install -y python3-venv libsodium-dev
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -e '.[research]'
-c3t policy
-c3t doctor
-c3t demo --output demo-results.json
-pytest -q
-python tools/model_check.py
-python tools/graph_stress.py
-python tools/lab_smoke.py
+```sh
+docker compose up -d --build
+docker compose logs wallet | grep "Open http"   # wallet URL with a one-time session token
 ```
 
-`c3t doctor` prüft die lokale native Speicheroperation, nicht das vollständige Sicherheitsmodell. `c3t demo` startet zehn tatsächliche lokale Prozesse, prägt wertlose Test-Coins, beendet zwei Zeugen vor dem Aufbau der neuen Coin-Schlüssel und führt eine Zahlung aus. Mehrere lokale Prozesse sind keine unabhängigen Sicherheitsdomänen. Ohne Installation funktioniert auch `PYTHONPATH=src python -m c3t_cash.cli demo`.
+* Wallet UI: <http://127.0.0.1:8650> (use the URL from the log)
+* Explorer: <http://127.0.0.1:8660>
+* Node API: <http://127.0.0.1:8645/v1/status>
 
-## Eigenes lokales Research Testnet
+This starts 4 guardians, 1 full node, the wallet and the explorer with the
+*accelerated-test* profile (2 s rounds, short horizons). An init container
+generates **insecure development keys** inside a Docker volume; each node
+container sees only its own keys. To claim guardian credit into your wallet:
 
-```bash
-c3t-lab --dir ./lab init
-# Bash: alle Prozesse dauerhaft laufen lassen, nicht suspendieren oder snapshotten.
-for i in {0..9}; do c3t-lab --dir ./lab node "$i" > "./lab/node$i.log" 2>&1 & done
-# Sobald alle Nodes gestartet sind:
-c3t-lab --dir ./lab genesis
-c3t-lab --dir ./lab mint
-c3t-lab --dir ./lab wallets
-c3t-lab --dir ./lab summary
-# Einen Public Key aus der Wallet-Liste einsetzen:
-c3t-lab --dir ./lab pay --wallet 0 --to PUBLIC_KEY_HEX --amount 1
-c3t-lab --dir ./lab publish
-# Bei abgebrochener Zahlung niemals einen neuen Konflikt erzeugen:
-c3t-lab --dir ./lab recover
+```sh
+docker compose exec r0-g0 c3t guardian claim --keys /var/lib/c3t/keys \
+    --api http://127.0.0.1:8645 --to <your c3t… address>
 ```
 
-Nach erfolgreicher Genesis ist `lab/genesis.pin` der vertrauenswürdige Ursprung des Labs. `lab/proof.json` enthält öffentliche Nachweise; private Wallet-/Identity-Dateien, Tokens und Datenbanken gehören niemals ins Repo. Der Controller ist kein Finalitäts-Administrator, aber ein zentraler **Lab-Koordinator** für Requests und Datenverfügbarkeit. Stoppen mehrerer Zeugen zerstört ihre noch aktiven flüchtigen Siegelschlüssel; das Lab kann dadurch dauerhaft blockieren. Siehe [Testnet-Anleitung](docs/TESTNET.md).
+Stop with `docker compose down` (add `-v` to delete the devnet state). The
+16-guardian / 4-region reference network is `docker/compose.16-guardians.yml`.
+A multi-host setup with one node per machine is described in
+[TESTNET_GUIDE.md](TESTNET_GUIDE.md).
 
-## Repository
+## Quick start: without Docker
 
-```text
-src/c3t_cash/      Referenzkern, Kryptografie, Ledger, Witness, RPC, CLI
- tests/           Regressionen, native Keys, Crash- und Integrationsprüfungen
- tools/           Modellprüfung, Graph-Stresstest, manuelles TCP-Lab
- research/        Neue Belege und unveränderte frühere Archive
- docs/            Spezifikation, Threat Model, Schlüsselmanagement, Roadmap
- .gitlab-ci.yml   CI-Vorschlag für Linux-Runner
+Requires Python ≥ 3.11 and either OpenSSL ≥ 3.5 as the system libcrypto or
+`cryptography` ≥ 46 built with ML-DSA support.
+
+```sh
+pip install -e '.[test]'
+c3t devnet init --dir ./devnet --sizes 4 --accelerated
+for n in r0-g0 r0-g1 r0-g2 r0-g3 full0; do c3td -c devnet/$n/node.toml & done
+c3t net status --api http://127.0.0.1:18649
 ```
 
-| Dokument | Inhalt |
+## Programs
+
+| Program | Purpose |
 |---|---|
-| [Protokoll](docs/PROTOCOL.md) | Nachrichten, Zustände, Finalität, Handoff, Recovery |
-| [Security Model](docs/SECURITY_MODEL.md) | Annahmen, Beweisargumente und harte Grenzen |
-| [Key Erasure](docs/KEY_ERASURE.md) | Native Implementierung, Crash-Fenster, HSM-Plan |
-| [Geldpolitik](docs/MONETARY_POLICY.md) | Exakte Emission, Halving und Anreizprobleme |
-| [Testnet](docs/TESTNET.md) | Installation, Bedienung und Betriebsgrenzen |
-| [Testbericht](docs/TEST_REPORT.md) | Ausgeführte Tests und reproduzierte Angriffe |
-| [Roadmap](docs/ROADMAP.md) | Priorisierte Issues und überprüfbare Freigabekriterien |
-| [Forschungshistorie](docs/HISTORY.md) | Ausgangsidee und Evolution v0.1–v0.8 |
-| [Quellen](docs/SOURCES.md) | Primärliteratur und Standards |
+| `c3td` | the node: P2P, sync, consensus, emission, gossip, persistence, read API, admin socket |
+| `c3t` | keys, genesis ceremony, devnet setup, node/guardian administration, `c3t wallet …` |
+| `c3t-wallet` | local wallet web UI (127.0.0.1 only, session token, keys never leave the process) |
+| `c3t-explorer` | read-only explorer for one node's verified state |
+| `c3t-research-*` | historical v0.9–v0.18 research tools, **not** the v0.19 node |
 
-## Sicherheitsgrenze
+## Documentation
 
-Sieben Zeugenpositionen, Quorum fünf, höchstens zwei adversariell kontrollierte Positionen pro relevanter Instanz. 90 von 100 Transport-/Netzwerkidentitäten dürfen bösartig sein, **wenn sie nicht mehr als zwei relevante Zeugenpositionen kontrollieren** und die ehrlichen Zeugen erreichbar sind. Drei kontrollierte Sitze können zwei konfliktäre Zertifikate erzeugen. Das ist experimentell demonstriert, kein versteckter Sonderfall. Topologie und signierte Pfade begrenzen Einfluss nur unter einer expliziten Annahme über echte Vertrauenskanten. Kryptografie kann unabhängige menschliche Betreiber nicht automatisch erkennen.
+| Document | Content |
+|---|---|
+| [ARCHITECTURE.md](ARCHITECTURE.md) | components, state machines, data flow |
+| [docs/v19/PROTOCOL.md](docs/v19/PROTOCOL.md) | normative protocol: objects, messages, rules, parameters |
+| [THREAT_MODEL.md](THREAT_MODEL.md) | assumptions, attackers, what is and is not defended |
+| [SECURITY.md](SECURITY.md) | reporting, key handling, deployment rules |
+| [TESTNET_GUIDE.md](TESTNET_GUIDE.md) | devnet, Docker, multi-host genesis ceremony, operations |
+| [TEST_REPORT.md](TEST_REPORT.md) | what was executed and measured, with results |
+| [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md) | open problems, stated plainly |
+| [ROADMAP.md](ROADMAP.md) | gates before any wider testnet |
+| [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) | release procedure |
+| [docs/v19/INTEGRATION_REPORT.md](docs/v19/INTEGRATION_REPORT.md) | how v0.18 research was integrated, contradictions resolved |
+| [CHANGELOG.md](CHANGELOG.md) | version history |
+| [docs/history/](docs/history/) | v0.18 README and security policy; `docs/V*` hold the per-version research notes |
 
-## Projektstatus und Lizenz
+## Status
 
-Die Bezeichnung ist ein Forschungsprojektname, keine wissenschaftliche Neuheitsbehauptung. Unabhängige Reviews, reproduzierbare Builds, formale Verifikation und öffentliche Testnet-Freigabe stehen aus. Eine endgültige Open-Source-Lizenz wurde noch nicht vom Projektinhaber festgelegt; siehe [LICENSE-DECISION.md](LICENSE-DECISION.md). Für den Beginn ein privates GitLab-Repository verwenden und keine realen Geldwerte zusagen.
+v0.19 is a **private research testnet**. Guardians in a devnet are keys
+generated on one machine, not independent operators. Open problems include
+operator independence, trustless admission, censorship by a corrupt quorum,
+historical key compromise and economic attack costs; see
+[KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
+
+## License
+
+No license has been granted yet. The project owner has to choose one (Apache-2.0
+is proposed in [LICENSE-DECISION.md](LICENSE-DECISION.md)). Until then all
+rights are reserved by the owner. Vendored third-party code keeps its own
+license (`src/c3t/wallet/static/vendor/README.md`).

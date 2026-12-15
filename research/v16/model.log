@@ -1,0 +1,425 @@
+{
+  "counts": {
+    "independent_shapes": 114,
+    "exhaustive_action_subsets": 26773,
+    "minimal_quorums": 2321,
+    "distinct_intersections": 7978,
+    "hybrid_bound_not_tight": 0,
+    "correlated_scenarios": 500,
+    "solver_oracle_goal_comparisons": 1000,
+    "infeasible_within_declared_actions": 157
+  },
+  "elapsed_seconds": 3.917,
+  "scaling": [
+    {
+      "regions": 4,
+      "keys_per_region": 7,
+      "total": 28,
+      "modes": {
+        "regional": {
+          "safety_lower_keys": 6,
+          "blocking_exact_keys": 6,
+          "regional_safety_keys": 6,
+          "flat_safety_keys": 0,
+          "safety_bound_exact": true,
+          "minimum_votes": 15,
+          "raw_signature_bytes": 49635,
+          "minimum_vote_array_json_bytes": 100531,
+          "within_legacy_wire_limit": true,
+          "within_native_roster_limits": true,
+          "includes_transport_or_history": false,
+          "solver_status": "solver_optimal",
+          "solver_minimum": 6
+        },
+        "flat": {
+          "safety_lower_keys": 10,
+          "blocking_exact_keys": 10,
+          "regional_safety_keys": 0,
+          "flat_safety_keys": 10,
+          "safety_bound_exact": true,
+          "minimum_votes": 19,
+          "raw_signature_bytes": 62871,
+          "minimum_vote_array_json_bytes": 127339,
+          "within_legacy_wire_limit": true,
+          "within_native_roster_limits": true,
+          "includes_transport_or_history": false,
+          "solver_status": "solver_optimal",
+          "solver_minimum": 10
+        },
+        "hybrid": {
+          "safety_lower_keys": 10,
+          "blocking_exact_keys": 6,
+          "regional_safety_keys": 6,
+          "flat_safety_keys": 10,
+          "safety_bound_exact": false,
+          "minimum_votes": 19,
+          "raw_signature_bytes": 62871,
+          "minimum_vote_array_json_bytes": 127339,
+          "within_legacy_wire_limit": true,
+          "within_native_roster_limits": true,
+          "includes_transport_or_history": false,
+          "solver_status": "solver_optimal",
+          "solver_minimum": 10
+        }
+      }
+    },
+    {
+      "regions": 7,
+      "keys_per_region": 31,
+      "total": 217,
+      "modes": {
+        "regional": {
+          "safety_lower_keys": 33,
+          "blocking_exact_keys": 33,
+          "regional_safety_keys": 33,
+          "flat_safety_keys": 0,
+          "safety_bound_exact": true,
+          "minimum_votes": 105,
+          "raw_signature_bytes": 347445,
+          "minimum_vote_array_json_bytes": 703711,
+          "within_legacy_wire_limit": true,
+          "within_native_roster_limits": true,
+          "includes_transport_or_history": false,
+          "solver_status": "solver_optimal",
+          "solver_minimum": 33
+        },
+        "flat": {
+          "safety_lower_keys": 73,
+          "blocking_exact_keys": 73,
+          "regional_safety_keys": 0,
+          "flat_safety_keys": 73,
+          "safety_bound_exact": true,
+          "minimum_votes": 145,
+          "raw_signature_bytes": 479805,
+          "minimum_vote_array_json_bytes": 971791,
+          "within_legacy_wire_limit": true,
+          "within_native_roster_limits": true,
+          "includes_transport_or_history": false,
+          "solver_status": "solver_optimal",
+          "solver_minimum": 73
+        },
+        "hybrid": {
+          "safety_lower_keys": 73,
+          "blocking_exact_keys": 33,
+          "regional_safety_keys": 33,
+          "flat_safety_keys": 73,
+          "safety_bound_exact": false,
+          "minimum_votes": 145,
+          "raw_signature_bytes": 479805,
+          "minimum_vote_array_json_bytes": 971791,
+          "within_legacy_wire_limit": true,
+          "within_native_roster_limits": true,
+          "includes_transport_or_history": false,
+          "solver_status": "solver_optimal",
+          "solver_minimum": 73
+        }
+      }
+    },
+    {
+      "regions": 16,
+      "keys_per_region": 61,
+      "total": 976,
+      "modes": {
+        "regional": {
+          "safety_lower_keys": 126,
+          "blocking_exact_keys": 126,
+          "regional_safety_keys": 126,
+          "flat_safety_keys": 0,
+          "safety_bound_exact": true,
+          "minimum_votes": 451,
+          "raw_signature_bytes": 1492359,
+          "minimum_vote_array_json_bytes": 3022603,
+          "within_legacy_wire_limit": false,
+          "within_native_roster_limits": false,
+          "includes_transport_or_history": false,
+          "solver_status": "solver_optimal",
+          "solver_minimum": 126
+        },
+        "flat": {
+          "safety_lower_keys": 326,
+          "blocking_exact_keys": 326,
+          "regional_safety_keys": 0,
+          "flat_safety_keys": 326,
+          "safety_bound_exact": true,
+          "minimum_votes": 651,
+          "raw_signature_bytes": 2154159,
+          "minimum_vote_array_json_bytes": 4363003,
+          "within_legacy_wire_limit": false,
+          "within_native_roster_limits": false,
+          "includes_transport_or_history": false,
+          "solver_status": "solver_optimal",
+          "solver_minimum": 326
+        },
+        "hybrid": {
+          "safety_lower_keys": 326,
+          "blocking_exact_keys": 126,
+          "regional_safety_keys": 126,
+          "flat_safety_keys": 326,
+          "safety_bound_exact": false,
+          "minimum_votes": 651,
+          "raw_signature_bytes": 2154159,
+          "minimum_vote_array_json_bytes": 4363003,
+          "within_legacy_wire_limit": false,
+          "within_native_roster_limits": false,
+          "includes_transport_or_history": false,
+          "solver_status": "solver_optimal",
+          "solver_minimum": 326
+        }
+      }
+    },
+    {
+      "regions": 31,
+      "keys_per_region": 100,
+      "total": 3100,
+      "modes": {
+        "regional": {
+          "safety_lower_keys": 374,
+          "blocking_exact_keys": 374,
+          "regional_safety_keys": 374,
+          "flat_safety_keys": 0,
+          "safety_bound_exact": true,
+          "minimum_votes": 1407,
+          "raw_signature_bytes": 4655763,
+          "minimum_vote_array_json_bytes": 9429715,
+          "within_legacy_wire_limit": false,
+          "within_native_roster_limits": false,
+          "includes_transport_or_history": false,
+          "solver_status": "solver_optimal",
+          "solver_minimum": 374
+        },
+        "flat": {
+          "safety_lower_keys": 1034,
+          "blocking_exact_keys": 1034,
+          "regional_safety_keys": 0,
+          "flat_safety_keys": 1034,
+          "safety_bound_exact": true,
+          "minimum_votes": 2067,
+          "raw_signature_bytes": 6839703,
+          "minimum_vote_array_json_bytes": 13853035,
+          "within_legacy_wire_limit": false,
+          "within_native_roster_limits": false,
+          "includes_transport_or_history": false,
+          "solver_status": "solver_optimal",
+          "solver_minimum": 1034
+        },
+        "hybrid": {
+          "safety_lower_keys": 1034,
+          "blocking_exact_keys": 374,
+          "regional_safety_keys": 374,
+          "flat_safety_keys": 1034,
+          "safety_bound_exact": false,
+          "minimum_votes": 2067,
+          "raw_signature_bytes": 6839703,
+          "minimum_vote_array_json_bytes": 13853035,
+          "within_legacy_wire_limit": false,
+          "within_native_roster_limits": false,
+          "includes_transport_or_history": false,
+          "solver_status": "solver_optimal",
+          "solver_minimum": 1034
+        }
+      }
+    },
+    {
+      "regions": 100,
+      "keys_per_region": 301,
+      "total": 30100,
+      "modes": {
+        "regional": {
+          "safety_lower_keys": 3434,
+          "blocking_exact_keys": 3434,
+          "regional_safety_keys": 3434,
+          "flat_safety_keys": 0,
+          "safety_bound_exact": true,
+          "minimum_votes": 13467,
+          "raw_signature_bytes": 44562303,
+          "minimum_vote_array_json_bytes": 90255835,
+          "within_legacy_wire_limit": false,
+          "within_native_roster_limits": false,
+          "includes_transport_or_history": false
+        },
+        "flat": {
+          "safety_lower_keys": 10034,
+          "blocking_exact_keys": 10034,
+          "regional_safety_keys": 0,
+          "flat_safety_keys": 10034,
+          "safety_bound_exact": true,
+          "minimum_votes": 20067,
+          "raw_signature_bytes": 66401703,
+          "minimum_vote_array_json_bytes": 134489035,
+          "within_legacy_wire_limit": false,
+          "within_native_roster_limits": false,
+          "includes_transport_or_history": false
+        },
+        "hybrid": {
+          "safety_lower_keys": 10034,
+          "blocking_exact_keys": 3434,
+          "regional_safety_keys": 3434,
+          "flat_safety_keys": 10034,
+          "safety_bound_exact": false,
+          "minimum_votes": 20067,
+          "raw_signature_bytes": 66401703,
+          "minimum_vote_array_json_bytes": 134489035,
+          "within_legacy_wire_limit": false,
+          "within_native_roster_limits": false,
+          "includes_transport_or_history": false
+        }
+      }
+    },
+    {
+      "regions": 301,
+      "keys_per_region": 301,
+      "total": 90601,
+      "modes": {
+        "regional": {
+          "safety_lower_keys": 10201,
+          "blocking_exact_keys": 10201,
+          "regional_safety_keys": 10201,
+          "flat_safety_keys": 0,
+          "safety_bound_exact": true,
+          "minimum_votes": 40401,
+          "raw_signature_bytes": 133686909,
+          "minimum_vote_array_json_bytes": 270767503,
+          "within_legacy_wire_limit": false,
+          "within_native_roster_limits": false,
+          "includes_transport_or_history": false
+        },
+        "flat": {
+          "safety_lower_keys": 30201,
+          "blocking_exact_keys": 30201,
+          "regional_safety_keys": 0,
+          "flat_safety_keys": 30201,
+          "safety_bound_exact": true,
+          "minimum_votes": 60401,
+          "raw_signature_bytes": 199866909,
+          "minimum_vote_array_json_bytes": 404807503,
+          "within_legacy_wire_limit": false,
+          "within_native_roster_limits": false,
+          "includes_transport_or_history": false
+        },
+        "hybrid": {
+          "safety_lower_keys": 30201,
+          "blocking_exact_keys": 10201,
+          "regional_safety_keys": 10201,
+          "flat_safety_keys": 30201,
+          "safety_bound_exact": false,
+          "minimum_votes": 60401,
+          "raw_signature_bytes": 199866909,
+          "minimum_vote_array_json_bytes": 404807503,
+          "within_legacy_wire_limit": false,
+          "within_native_roster_limits": false,
+          "includes_transport_or_history": false
+        }
+      }
+    }
+  ],
+  "correlated_minima": [
+    {
+      "mode": "regional",
+      "scenario": "each_key_independent",
+      "safety": 33,
+      "blocking": 33
+    },
+    {
+      "mode": "regional",
+      "scenario": "one_operator_per_region",
+      "safety": 3,
+      "blocking": 3
+    },
+    {
+      "mode": "regional",
+      "scenario": "one_operator_all_regions",
+      "safety": 1,
+      "blocking": 1
+    },
+    {
+      "mode": "regional",
+      "scenario": "seven_operators_plus_shared_provider",
+      "safety": 1,
+      "blocking": 1
+    },
+    {
+      "mode": "regional",
+      "scenario": "four_cross_region_dependencies",
+      "safety": 2,
+      "blocking": 2
+    },
+    {
+      "mode": "regional",
+      "scenario": "key_attack_cost_10_or_common_dependency_cost_50",
+      "safety": 50,
+      "blocking": 50
+    },
+    {
+      "mode": "flat",
+      "scenario": "each_key_independent",
+      "safety": 73,
+      "blocking": 73
+    },
+    {
+      "mode": "flat",
+      "scenario": "one_operator_per_region",
+      "safety": 3,
+      "blocking": 3
+    },
+    {
+      "mode": "flat",
+      "scenario": "one_operator_all_regions",
+      "safety": 1,
+      "blocking": 1
+    },
+    {
+      "mode": "flat",
+      "scenario": "seven_operators_plus_shared_provider",
+      "safety": 1,
+      "blocking": 1
+    },
+    {
+      "mode": "flat",
+      "scenario": "four_cross_region_dependencies",
+      "safety": 2,
+      "blocking": 2
+    },
+    {
+      "mode": "flat",
+      "scenario": "key_attack_cost_10_or_common_dependency_cost_50",
+      "safety": 50,
+      "blocking": 50
+    },
+    {
+      "mode": "hybrid",
+      "scenario": "each_key_independent",
+      "safety": 73,
+      "blocking": 33
+    },
+    {
+      "mode": "hybrid",
+      "scenario": "one_operator_per_region",
+      "safety": 3,
+      "blocking": 3
+    },
+    {
+      "mode": "hybrid",
+      "scenario": "one_operator_all_regions",
+      "safety": 1,
+      "blocking": 1
+    },
+    {
+      "mode": "hybrid",
+      "scenario": "seven_operators_plus_shared_provider",
+      "safety": 1,
+      "blocking": 1
+    },
+    {
+      "mode": "hybrid",
+      "scenario": "four_cross_region_dependencies",
+      "safety": 2,
+      "blocking": 2
+    },
+    {
+      "mode": "hybrid",
+      "scenario": "key_attack_cost_10_or_common_dependency_cost_50",
+      "safety": 50,
+      "blocking": 50
+    }
+  ]
+}

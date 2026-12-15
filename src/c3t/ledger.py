@@ -1,0 +1,539 @@
+"""Verified combined ledger: registry chain + independent coin histories.
+
+The ledger is the consensus *host*: it tells the engine which instances exist,
+validates proposals, builds proposals when this node leads, and applies
+certified decisions. Every decision applied here carries a COMMIT certificate
+that the ledger verifies itself; nothing is accepted because a peer says so.
+
+Persistence: decisions are stored in SQLite (WAL, synchronous=FULL) *before*
+they are applied in memory, and on start the whole verified history is
+replayed from disk, re-checking every certificate. A crash at any point
+therefore never re-executes a claim or payout twice: claims are protected by
+the registry claim nonce and coins by their one-shot ids.
+"""
+from __future__ import annotations
+
+import math
+import os
+import sqlite3
+import threading
+import time
+
+from .consensus.engine import Ctx
+from .core import coins as C, evidence as ev, messages as M, pq
+from .core.certs import ConfigView, check_qc, check_ready
+from .core.codec import H, Reject, decode, encode, fields, hexstr, integer, require
+from .core.registry import REGISTRY, Registry, step_value
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS registry(step INTEGER PRIMARY KEY, record BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS coin_decisions(coin TEXT PRIMARY KEY, record BLOB NOT NULL, seq INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS evidence(id TEXT PRIMARY KEY, proof BLOB NOT NULL);
+CREATE TABLE IF NOT EXISTS conflicts(id TEXT PRIMARY KEY, detail BLOB NOT NULL);
+"""
+MAX_MEMPOOL_TX = 4096
+MAX_PENDING_CLAIMS = 256
+
+
+class SafetyHalt(Exception):
+    """Two valid finality certificates disagree. The affected area stops."""
+
+
+class Ledger:
+    def __init__(self, genesis: dict, path: str | None = None, *, clock=time.time, seat_key: str | None = None):
+        self.reg = Registry(genesis)
+        self.genesis = genesis
+        self.chain = self.reg.chain
+        self.params = self.reg.params
+        self.clock = clock
+        self.mu = threading.RLock()
+        self.engine = None              # set by the node
+        self.seat_key = seat_key        # our guardian public key, if any
+        self.records: list[dict] = []   # registry step records
+        self.coins: dict[str, dict] = {}
+        self.spent: dict[str, dict] = {}        # coin -> {"txid", "qc"}
+        self.txs: dict[str, dict] = {}          # txid -> tx
+        self.tx_of_coin: dict[str, set] = {}    # coin -> txids that reference it
+        self.completed: dict[str, int] = {}     # txid -> fee
+        self.failed: set[str] = set()
+        self.claim_origin: dict[str, int] = {}
+        self.unabsorbed: dict[str, dict] = {}   # txid -> completion proof (fee > 0)
+        self.halted: dict[str, str] = {}        # area -> reason
+        self.events: list[dict] = []
+        # mempools
+        self.mem_tx: dict[str, dict] = {}
+        self.mem_claims: dict[tuple, dict] = {}
+        self.mem_evidence: dict[str, dict] = {}
+        self.mem_change: dict[str, dict] = {}
+        self.genesis_accepts: dict[str, str] = {}
+        self.probation: dict[int, dict] = {}   # step -> {op: sig}
+        self.ready_sigs: dict[str, dict] = {}  # body value -> {seat: sig}
+        self.evidence_seen_at: dict[str, float] = {}
+        self.outbox: list = []                 # messages for the node to gossip
+        self.db = None
+        if path:
+            self._open(path)
+
+    # ---------------------------------------------------------------- store
+    def _open(self, path: str) -> None:
+        new = not os.path.exists(path)
+        if new:
+            os.close(os.open(path, os.O_RDWR | os.O_CREAT | os.O_EXCL, 0o600))
+        self.db = sqlite3.connect(path, isolation_level=None, check_same_thread=False)
+        self.db.execute("PRAGMA journal_mode=WAL")
+        self.db.execute("PRAGMA synchronous=FULL")
+        self.db.execute("PRAGMA trusted_schema=OFF")
+        self.db.executescript(SCHEMA)
+        row = self.db.execute("SELECT v FROM meta WHERE k='chain'").fetchone()
+        if row is None:
+            self.db.execute("INSERT INTO meta VALUES('chain', ?)", (self.chain,))
+        else:
+            require(row[0] == self.chain, "database belongs to another chain")
+        for (rec,) in self.db.execute("SELECT record FROM registry ORDER BY step"):
+            self._apply_registry(decode(rec), persist=False)
+        pending = [decode(r) for (r,) in self.db.execute("SELECT record FROM coin_decisions ORDER BY seq")]
+        progress = True
+        while pending and progress:
+            progress, rest = False, []
+            for r in pending:
+                if r["coin"] in self.coins:
+                    self._apply_coin(r, persist=False)
+                    progress = True
+                else:
+                    rest.append(r)
+            pending = rest
+        require(not pending, "stored coin decision without known coin (corrupt database)")
+        for (p,) in self.db.execute("SELECT proof FROM evidence"):
+            try:
+                self.add_evidence(decode(p), persist=False)
+            except Reject:
+                pass
+        for (cid, d) in self.db.execute("SELECT id, detail FROM conflicts"):
+            self.halted[cid] = decode(d)["reason"]
+
+    def close(self):
+        if self.db is not None:
+            self.db.close()
+            self.db = None
+
+    # ------------------------------------------------------------- config
+    def config(self, version: int | None = None) -> ConfigView:
+        return self.reg.config(version)
+
+    # --------------------------------------------------------- engine host
+    def context(self, obj: str, step: int):
+        with self.mu:
+            if obj in self.halted or "registry" in self.halted and obj == REGISTRY:
+                return None
+            if obj == REGISTRY:
+                if step != self.reg.step:
+                    return None
+                return Ctx(REGISTRY, step, self.reg.head, self.reg.config(), "registry")
+            if step != C.COIN_STEP or obj not in self.coins or obj in self.spent:
+                return None
+            return Ctx(obj, C.COIN_STEP, C.coin_digest(self.coins[obj]), self.reg.config(), "coin")
+
+    def is_future(self, obj: str, step: int) -> bool:
+        if obj == REGISTRY:
+            return step > self.reg.step
+        return obj not in self.coins and obj not in self.spent
+
+    def slot(self, t: float) -> int:
+        return math.floor((t - self.genesis["start_unix"]) / self.params.round_seconds)
+
+    def round_due(self, now: float) -> bool:
+        s = self.reg.s
+        return self.slot(now) > s["last_slot"] and self.slot(now) >= 0
+
+    def wanted(self, now: float):
+        with self.mu:
+            out = []
+            if "registry" not in self.halted and (self.round_due(now) or self._registry_items()):
+                out.append((REGISTRY, self.reg.step))
+            for tid, tx in list(self.mem_tx.items()):
+                for c in tx["inputs"]:
+                    if c["id"] in self.coins and c["id"] not in self.spent:
+                        out.append((c["id"], C.COIN_STEP))
+            return out
+
+    def _registry_items(self) -> bool:
+        return bool(self.mem_claims or self.mem_evidence or self.mem_change or self._fee_proofs())
+
+    def _fee_proofs(self) -> list:
+        return [p for t, p in sorted(self.unabsorbed.items()) if t not in self.reg.absorbed][: 64]
+
+    def validate(self, obj: str, step: int, body, ready, now: float, fresh: bool = True) -> str:
+        with self.mu:
+            if obj == REGISTRY:
+                require(step == self.reg.step, "registry step")
+                value = step_value(body)
+                self.reg.preview(body, ready, value=value)
+                if body["round"] is not None and fresh:
+                    self._check_time(body["round"], now)
+                if fresh:
+                    self._check_no_censorship(body, now)
+                return value
+            require(ready is None and obj in self.coins and obj not in self.spent, "coin instance")
+            tid = C.check_tx(body, self.chain)
+            require(self.coins[obj] in body["inputs"], "transaction does not spend this coin")
+            return tid
+
+    def _check_no_censorship(self, body: dict, now: float) -> None:
+        """Honest voters refuse fresh proposals that omit a valid fraud proof
+        they have known for longer than one round (proof censorship, v0.18)."""
+        included = set()
+        for p in body["evidence"]:
+            try:
+                included.add(self.reg.check_evidence(self.reg.s, p)[0])
+            except Reject:
+                pass
+        grace = self.params.round_seconds + self.params.max_clock_skew
+        for eid, p in self.mem_evidence.items():
+            if now - self.evidence_seen_at.get(eid, now) < grace:
+                continue
+            try:
+                op, _ = self.reg.check_evidence(self.reg.s, p)
+            except Reject:
+                continue
+            require(op in included or len(body["evidence"]) >= 8, "proposal censors a known fraud proof")
+
+    def _check_time(self, rnd: dict, now: float) -> None:
+        """Voter-local conservative time checks (D7). Not part of history validity."""
+        skew = self.params.max_clock_skew
+        lo, hi = self.slot(now - skew), self.slot(now + skew)
+        require(rnd["slot"] <= hi, "emission round is premature by local clock")
+        require(lo <= rnd["issued_at"] <= hi, "issued_at disagrees with local clock beyond skew")
+
+    def proposal(self, obj: str, step: int, now: float):
+        with self.mu:
+            if obj != REGISTRY:
+                for tx in self.mem_tx.values():
+                    if any(c["id"] == obj for c in tx["inputs"]):
+                        return tx, None
+                return None
+            return self.build_registry_body(now)
+
+    def build_registry_body(self, now: float):
+        s = self.reg.s
+        base = {"chain": self.chain, "step": s["step"], "parent": s["head"], "version": s["version"],
+                "round": None, "evidence": [], "fees": [], "claims": [], "change": None}
+        # A membership change that needs readiness is proposed alone, with a
+        # canonical body every successor member can compute and sign.
+        for key, ch in sorted(self.mem_change.items()):
+            body = dict(base, change=ch)
+            try:
+                cfg = self.reg.successor(body)
+                needs = self.reg.preview(body, None, skip_ready=True)[1]["needs_ready"]
+            except Reject:
+                self.mem_change.pop(key, None)
+                continue
+            if needs:
+                sigs = self.ready_sigs.get(step_value(body), {})
+                chosen = [[st, sigs[st]] for st in sorted(sigs) if st in cfg.eligible]
+                if cfg.geometry.satisfied({x[0] for x in chosen}):
+                    return body, chosen
+                continue
+            base["change"] = ch
+            break
+        if self.round_due(now):
+            local = self.slot(now)
+            slot = max(s["last_slot"] + 1, local - self.params.catchup_window)
+            base["round"] = {"slot": slot, "issued_at": local, "service": self.service_entries(),
+                             "probation": sorted([op, sig] for op, sig in self.probation.get(s["step"] - 1, {}).items()
+                                                 if op in s["ops"] and s["ops"][op]["status"] == "candidate")}
+        base["evidence"] = self._evidence_for_step()
+        base["fees"] = self._fee_proofs()
+        base["claims"] = self._claims_for_step()
+        try:
+            self.reg.preview(base, None)
+        except Reject:
+            # fall back to the safest non-empty subset
+            for k in ("change", "claims", "fees", "evidence"):
+                base[k] = None if k == "change" else []
+                try:
+                    self.reg.preview(base, None)
+                    break
+                except Reject:
+                    continue
+            else:
+                return None
+        return base, None
+
+    def service_entries(self) -> list:
+        s = self.reg.s
+        if s["last"] is None:
+            cfg = self.reg.config()
+            return [[seat, 0, self.genesis_accepts[seat]] for seat in sorted(self.genesis_accepts) if seat in cfg.eligible]
+        if self.engine is None:
+            return []
+        last = s["last"]
+        votes = self.engine.commit_votes.get((REGISTRY, last["step"]), {})
+        return [[seat, v[0], v[1]] for seat, v in sorted(votes.items()) if v[2] == last["value"]]
+
+    def _evidence_for_step(self) -> list:
+        out, ops = [], set()
+        for eid, p in sorted(self.mem_evidence.items()):
+            try:
+                op, _ = self.reg.check_evidence(self.reg.s, p)
+            except Reject:
+                continue
+            if op not in ops:
+                ops.add(op)
+                out.append(p)
+        return out[:8]
+
+    def _claims_for_step(self) -> list:
+        out = []
+        for (op, nonce), c in sorted(self.mem_claims.items()):
+            o = self.reg.s["ops"].get(op)
+            if o and nonce == o["claim_nonce"] and all(x[0] != op for x in out):
+                out.append((op, c))
+        return [c for _, c in out][:32]
+
+    def evidence(self, proof: dict) -> None:
+        try:
+            self.add_evidence(proof)
+        except Reject:
+            pass
+
+    # --------------------------------------------------------- decisions
+    def decided(self, obj: str, step: int, body, ready, qc) -> None:
+        with self.mu:
+            if obj == REGISTRY:
+                self._apply_registry({"body": body, "ready": ready, "qc": qc})
+            else:
+                self._apply_coin({"coin": obj, "tx": body, "qc": qc})
+
+    def _check_registry_record(self, rec: dict):
+        require(fields(rec, "body ready qc"), "registry record")
+        b = rec["body"]
+        value = step_value(b)
+        check_qc(rec["qc"], self.reg.config(), chain=self.chain, obj=REGISTRY, step=self.reg.step,
+                 parent=self.reg.head, phase="commit", value=value)
+        return value
+
+    def _apply_registry(self, rec: dict, persist: bool = True) -> dict:
+        with self.mu:
+            b = rec["body"]
+            if type(b) is dict and b.get("step", -1) < self.reg.step:
+                return self._compare_historical(rec)
+            value = self._check_registry_record(rec)
+            eff = self.reg.apply(b, value, rec["ready"])
+            if persist and self.db is not None:
+                self.db.execute("INSERT INTO registry VALUES(?,?)", (b["step"], encode(rec)))
+            self.records.append(rec)
+            for coin in eff["coins"]:
+                self.coins[coin["id"]] = coin
+                self.claim_origin[coin["id"]] = b["step"]
+            for a in eff["absorbed"]:
+                self.unabsorbed.pop(a["txid"], None)
+            for c in b["claims"]:
+                self.mem_claims.pop((c["op"], c["nonce"]), None)
+            for p in b["evidence"]:
+                try:
+                    self.mem_evidence.pop(ev.verify(p, self.chain)["id"], None)
+                except Reject:
+                    pass
+            if b["change"] is not None:
+                self.mem_change = {k: v for k, v in self.mem_change.items() if v != b["change"]}
+            self.probation = {k: v for k, v in self.probation.items() if k >= b["step"]}
+            self.events.append({"type": "registry", "step": b["step"], "effects": eff})
+            del self.events[:-512]
+            return eff
+
+    def _compare_historical(self, rec: dict) -> dict:
+        """A certificate for an already decided step: same value or HALT."""
+        b = rec["body"]
+        k = b["step"]
+        mine = self.records[k]
+        if step_value(mine["body"]) == step_value(b):
+            return {}
+        # verify the competing record against the historical configuration
+        version = mine["body"]["version"]
+        try:
+            check_qc(rec["qc"], self.reg.config(version), chain=self.chain, obj=REGISTRY, step=k,
+                     parent=mine["body"]["parent"], phase="commit", value=step_value(b))
+        except Reject:
+            return {}
+        self._halt("registry", f"conflicting finality certificates for registry step {k}", rec)
+        raise SafetyHalt("registry")
+
+    def _halt(self, area: str, reason: str, detail) -> None:
+        self.halted[area] = reason
+        if self.db is not None:
+            self.db.execute("INSERT OR REPLACE INTO conflicts VALUES(?,?)",
+                            (area, encode({"reason": reason, "detail": detail})))
+        self.events.append({"type": "SAFETY_HALT", "area": area, "reason": reason})
+
+    def _apply_coin(self, rec: dict, persist: bool = True) -> None:
+        with self.mu:
+            require(fields(rec, "coin tx qc"), "coin record")
+            cid = rec["coin"]
+            require(cid in self.coins, "unknown coin")
+            coin = self.coins[cid]
+            tid = C.check_tx(rec["tx"], self.chain)
+            require(coin in rec["tx"]["inputs"], "transaction does not spend coin")
+            C.check_commit(rec["qc"], self.reg.config, self.chain, coin, tid)
+            if cid in self.spent:
+                if self.spent[cid]["txid"] != tid:
+                    self._halt(cid, "conflicting finality certificates for coin", rec)
+                    raise SafetyHalt(cid)
+                return
+            if persist and self.db is not None:
+                seq = self.db.execute("SELECT COALESCE(MAX(seq),0)+1 FROM coin_decisions").fetchone()[0]
+                self.db.execute("INSERT INTO coin_decisions VALUES(?,?,?)", (cid, encode(rec), seq))
+            self.spent[cid] = {"txid": tid, "qc": rec["qc"]}
+            self.txs[tid] = rec["tx"]
+            for c in rec["tx"]["inputs"]:
+                self.tx_of_coin.setdefault(c["id"], set()).add(tid)
+            self._settle(tid)
+            for other in list(self.tx_of_coin.get(cid, ())):
+                if other != tid:
+                    self._settle(other)
+            self.events.append({"type": "coin", "coin": cid, "txid": tid})
+            del self.events[:-512]
+
+    def _settle(self, tid: str) -> None:
+        """Apply the multi-input completion / refund rule (D3)."""
+        tx = self.txs.get(tid)
+        if tx is None or tid in self.completed:
+            return
+        states = [self.spent.get(c["id"], {}).get("txid") for c in tx["inputs"]]
+        if all(s == tid for s in states):
+            self.completed[tid] = tx["fee"]
+            for coin in C.output_coins(tx):
+                self.coins.setdefault(coin["id"], coin)
+            if tx["fee"] > 0 and tid not in self.reg.absorbed:
+                self.unabsorbed[tid] = {"tx": tx, "certs": [self.spent[c["id"]]["qc"] for c in tx["inputs"]]}
+            self.mem_tx.pop(tid, None)
+        elif any(s is not None and s != tid for s in states):
+            self.failed.add(tid)
+            self.mem_tx.pop(tid, None)
+            for c, s in zip(tx["inputs"], states):
+                if s == tid:
+                    r = C.refund_coin(tid, c)
+                    self.coins.setdefault(r["id"], r)
+
+    # ----------------------------------------------------------- mempools
+    def submit_tx(self, tx: dict) -> str:
+        with self.mu:
+            tid = C.check_tx(tx, self.chain)
+            require(tid not in self.completed, "transaction is already final (replay)")
+            require(tid not in self.failed, "transaction failed and its inputs were refunded (replay)")
+            if tid in self.txs or tid in self.mem_tx:
+                return tid          # idempotent while in flight
+            for c in tx["inputs"]:
+                require(c["id"] in self.coins and self.coins[c["id"]] == c, "unknown input coin")
+                require(c["id"] not in self.spent, "input already spent (double spend)")
+            require(len(self.mem_tx) < MAX_MEMPOOL_TX, "mempool full")
+            self.mem_tx[tid] = tx
+            return tid
+
+    def submit_claim(self, c: dict) -> None:
+        with self.mu:
+            require(fields(c, "op nonce outputs sig") and c["op"] in self.reg.s["ops"], "claim")
+            o = self.reg.s["ops"][c["op"]]
+            require(c["nonce"] >= o["claim_nonce"], "stale claim nonce")
+            require(pq.verify(o["payout"], M.claim(self.chain, c["op"], c["nonce"], c["outputs"]), c["sig"]),
+                    "claim signature")
+            require(len(self.mem_claims) < MAX_PENDING_CLAIMS, "claim pool full")
+            self.mem_claims[(c["op"], c["nonce"])] = c
+
+    def add_evidence(self, proof: dict, persist: bool = True) -> str:
+        with self.mu:
+            info = ev.verify(proof, self.chain)
+            op = self.reg.op_of_key(info["key"])
+            require(op is not None, "evidence key unknown to this chain")
+            if info["id"] in self.mem_evidence or info["id"] in self.reg.s["convictions"]:
+                return info["id"]
+            self.mem_evidence[info["id"]] = proof
+            self.evidence_seen_at[info["id"]] = self.clock()
+            self.outbox.append({"t": "evidence", "proof": proof})
+            if persist and self.db is not None:
+                self.db.execute("INSERT OR IGNORE INTO evidence VALUES(?,?)", (info["id"], encode(proof)))
+            self.events.append({"type": "evidence", "id": info["id"], "op": op, "kind": info["kind"]})
+            return info["id"]
+
+    def submit_change(self, ch: dict) -> str:
+        with self.mu:
+            s = self.reg.s
+            body = {"chain": self.chain, "step": s["step"], "parent": s["head"], "version": s["version"],
+                    "round": None, "evidence": [], "fees": [], "claims": [], "change": ch}
+            self.reg.preview(body, None, skip_ready=True)
+            key = H(ch)
+            self.mem_change[key] = ch
+            return key
+
+    def add_genesis_accept(self, seat: str, sig: str) -> None:
+        cfg = self.reg.config(0)
+        require(seat in cfg.eligible and pq.verify(cfg.key_of[seat], M.genesis_accept(self.chain), sig),
+                "genesis acceptance")
+        self.genesis_accepts[seat] = sig
+
+    def add_probation(self, step: int, op: str, sig: str) -> None:
+        with self.mu:
+            require(step == self.reg.step - 1 and self.reg.s["last"] is not None, "probation step")
+            o = self.reg.s["ops"].get(op)
+            require(o is not None and o["status"] == "candidate", "probation op")
+            require(pq.verify(o["keys"][-1][0], M.probation(self.chain, step, self.reg.s["last"]["value"]), sig),
+                    "probation signature")
+            self.probation.setdefault(step, {})[op] = sig
+
+    def add_ready(self, value: str, seat: str, sig: str) -> None:
+        with self.mu:
+            self.ready_sigs.setdefault(value, {})[seat] = sig
+
+    def pending_ready_bodies(self) -> list:
+        """Canonical change-only bodies needing readiness at the current step."""
+        out = []
+        s = self.reg.s
+        for ch in self.mem_change.values():
+            body = {"chain": self.chain, "step": s["step"], "parent": s["head"], "version": s["version"],
+                    "round": None, "evidence": [], "fees": [], "claims": [], "change": ch}
+            try:
+                _, eff, cfg = self.reg.preview(body, None, skip_ready=True)
+            except Reject:
+                continue
+            if eff["needs_ready"]:
+                out.append((body, cfg))
+        return out
+
+    # ------------------------------------------------------------- queries
+    def unspent(self) -> dict:
+        return {k: v for k, v in self.coins.items() if k not in self.spent}
+
+    def coin_status(self, cid: str) -> str:
+        if cid in self.halted:
+            return "conflict"
+        if cid not in self.coins:
+            return "unknown"
+        if cid not in self.spent:
+            return "unspent"
+        tid = self.spent[cid]["txid"]
+        if tid in self.completed:
+            return "spent"
+        if tid in self.failed:
+            return "refunded"
+        return "in-flight"
+
+    def supply(self) -> dict:
+        """Global supply invariant over everything this node verified."""
+        with self.mu:
+            utxo = sum(c["amount"] for k, c in self.coins.items() if k not in self.spent)
+            inflight = sum(self.coins[k]["amount"] for k, v in self.spent.items()
+                           if v["txid"] not in self.completed and v["txid"] not in self.failed)
+            fees_unabsorbed = sum(f for t, f in self.completed.items() if t not in self.reg.absorbed)
+            r = self.reg.summary()
+            rhs = utxo + inflight + fees_unabsorbed + r["available"] + r["locked"] + r["pool"] + r["fee_backlog"]
+            return {"issued": r["issued"], "unspent_coins": utxo, "in_flight": inflight,
+                    "unabsorbed_fees": fees_unabsorbed, "available_credits": r["available"],
+                    "locked_reserves": r["locked"], "recycling_pool": r["pool"], "fee_backlog": r["fee_backlog"],
+                    "sum": rhs, "conserved": rhs == r["issued"], "burned": 0}
+
+    def balances(self, owner: str) -> dict:
+        with self.mu:
+            mine = [c for k, c in self.coins.items() if c["owner"] == owner]
+            return {"unspent": [c for c in mine if c["id"] not in self.spent],
+                    "in_flight": [c for c in mine if self.coin_status(c["id"]) == "in-flight"],
+                    "total_unspent": sum(c["amount"] for c in mine if c["id"] not in self.spent)}

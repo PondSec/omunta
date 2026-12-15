@@ -1,0 +1,133 @@
+{
+  "shape": {
+    "sizes": [
+      4,
+      4,
+      4,
+      4
+    ],
+    "local": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "regional": 3,
+    "flat": 11
+  },
+  "safety_actions": [
+    {
+      "name": "operator0",
+      "kind": "operator",
+      "keys": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "cost": 1
+    },
+    {
+      "name": "operator1",
+      "kind": "operator",
+      "keys": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "cost": 1
+    },
+    {
+      "name": "operator2",
+      "kind": "operator",
+      "keys": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "cost": 1
+    },
+    {
+      "name": "operator3",
+      "kind": "operator",
+      "keys": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "cost": 1
+    }
+  ],
+  "blocking_actions": [
+    {
+      "name": "operator0",
+      "kind": "operator",
+      "keys": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "cost": 1
+    },
+    {
+      "name": "operator1",
+      "kind": "operator",
+      "keys": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "cost": 1
+    },
+    {
+      "name": "operator2",
+      "kind": "operator",
+      "keys": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "cost": 1
+    },
+    {
+      "name": "operator3",
+      "kind": "operator",
+      "keys": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "cost": 1
+    },
+    {
+      "name": "shared-hosting-outage",
+      "kind": "outage",
+      "keys": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ],
+      "cost": 1
+    }
+  ]
+}

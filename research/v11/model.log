@@ -1,0 +1,240 @@
+{
+  "scope": "Finite quorum arithmetic, independent abstract topology and monetary models. NOT a complete BFT proof.",
+  "exhaustive": [
+    {
+      "n": 4,
+      "f": 1,
+      "q": 3,
+      "ordered_quorum_pairs": 16,
+      "min_intersection": 2,
+      "min_honest_intersection": 1,
+      "new_view_intersections": 16,
+      "attack_at_f_plus_one": true
+    },
+    {
+      "n": 7,
+      "f": 2,
+      "q": 5,
+      "ordered_quorum_pairs": 441,
+      "min_intersection": 3,
+      "min_honest_intersection": 1,
+      "new_view_intersections": 441,
+      "attack_at_f_plus_one": true
+    },
+    {
+      "n": 10,
+      "f": 3,
+      "q": 7,
+      "ordered_quorum_pairs": 14400,
+      "min_intersection": 4,
+      "min_honest_intersection": 1,
+      "new_view_intersections": 14400,
+      "attack_at_f_plus_one": true
+    },
+    {
+      "n": 13,
+      "f": 4,
+      "q": 9,
+      "ordered_quorum_pairs": 511225,
+      "min_intersection": 5,
+      "min_honest_intersection": 1,
+      "new_view_intersections": 511225,
+      "attack_at_f_plus_one": true
+    }
+  ],
+  "sampled": [
+    {
+      "n": 16,
+      "f": 5,
+      "q": 11,
+      "trials": 20000,
+      "min_observed_honest_intersection": 1,
+      "exact_minimum": 1
+    },
+    {
+      "n": 31,
+      "f": 10,
+      "q": 21,
+      "trials": 20000,
+      "min_observed_honest_intersection": 4,
+      "exact_minimum": 1
+    },
+    {
+      "n": 61,
+      "f": 20,
+      "q": 41,
+      "trials": 20000,
+      "min_observed_honest_intersection": 11,
+      "exact_minimum": 1
+    },
+    {
+      "n": 100,
+      "f": 33,
+      "q": 67,
+      "trials": 20000,
+      "min_observed_honest_intersection": 20,
+      "exact_minimum": 1
+    },
+    {
+      "n": 301,
+      "f": 100,
+      "q": 201,
+      "trials": 20000,
+      "min_observed_honest_intersection": 71,
+      "exact_minimum": 1
+    }
+  ],
+  "topology": [
+    {
+      "total": 100,
+      "bad": 90,
+      "roster": 7,
+      "bad_roots": 2,
+      "cut_edges": 0,
+      "quorum": 5,
+      "graphs": 10,
+      "accepted": 0,
+      "max_paths": 2
+    },
+    {
+      "total": 100,
+      "bad": 90,
+      "roster": 7,
+      "bad_roots": 2,
+      "cut_edges": 1,
+      "quorum": 5,
+      "graphs": 10,
+      "accepted": 0,
+      "max_paths": 3
+    },
+    {
+      "total": 100,
+      "bad": 90,
+      "roster": 7,
+      "bad_roots": 2,
+      "cut_edges": 2,
+      "quorum": 5,
+      "graphs": 10,
+      "accepted": 0,
+      "max_paths": 4
+    },
+    {
+      "total": 100,
+      "bad": 90,
+      "roster": 7,
+      "bad_roots": 2,
+      "cut_edges": 3,
+      "quorum": 5,
+      "graphs": 10,
+      "accepted": 0,
+      "max_paths": 4
+    },
+    {
+      "total": 100,
+      "bad": 90,
+      "roster": 7,
+      "bad_roots": 2,
+      "cut_edges": 4,
+      "quorum": 5,
+      "graphs": 10,
+      "accepted": 4,
+      "max_paths": 5
+    },
+    {
+      "total": 100,
+      "bad": 90,
+      "roster": 7,
+      "bad_roots": 2,
+      "cut_edges": 6,
+      "quorum": 5,
+      "graphs": 10,
+      "accepted": 1,
+      "max_paths": 5
+    },
+    {
+      "total": 1000,
+      "bad": 900,
+      "roster": 31,
+      "bad_roots": 10,
+      "cut_edges": 0,
+      "quorum": 21,
+      "graphs": 10,
+      "accepted": 0,
+      "max_paths": 7
+    },
+    {
+      "total": 1000,
+      "bad": 900,
+      "roster": 31,
+      "bad_roots": 10,
+      "cut_edges": 1,
+      "quorum": 21,
+      "graphs": 10,
+      "accepted": 0,
+      "max_paths": 6
+    },
+    {
+      "total": 1000,
+      "bad": 900,
+      "roster": 31,
+      "bad_roots": 10,
+      "cut_edges": 10,
+      "quorum": 21,
+      "graphs": 10,
+      "accepted": 0,
+      "max_paths": 4
+    },
+    {
+      "total": 1000,
+      "bad": 900,
+      "roster": 31,
+      "bad_roots": 10,
+      "cut_edges": 11,
+      "quorum": 21,
+      "graphs": 10,
+      "accepted": 0,
+      "max_paths": 6
+    },
+    {
+      "total": 1000,
+      "bad": 900,
+      "roster": 31,
+      "bad_roots": 10,
+      "cut_edges": 12,
+      "quorum": 21,
+      "graphs": 10,
+      "accepted": 0,
+      "max_paths": 5
+    },
+    {
+      "total": 1000,
+      "bad": 900,
+      "roster": 31,
+      "bad_roots": 10,
+      "cut_edges": 22,
+      "quorum": 21,
+      "graphs": 10,
+      "accepted": 0,
+      "max_paths": 8
+    }
+  ],
+  "money": {
+    "checks": 23760,
+    "max_atoms": 1681679994534540,
+    "positive_rounds": 13033020,
+    "per_day_rounds": 288,
+    "initial_seat_daily_atoms": {
+      "7": 82285714285.71428,
+      "31": 18580645161.29032,
+      "61": 9442622950.819672
+    },
+    "warning": "Fixed-seat stipend pays an offline seat until replacement. Signing receipts do not prove timely work. No Sybil payouts."
+  },
+  "counterexamples": [
+    "f+1 Byzantine identities can cover the entire minimum quorum intersection",
+    "10 honest identities in 100 cannot support a 31-seat committee needing 21 honest identities",
+    "copyable historical quorum keys can forge an alternative history for an unanchored new client",
+    "fixed authorized seat payouts can be collected while offline"
+  ],
+  "elapsed_seconds": 12.528
+}

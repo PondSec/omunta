@@ -1,0 +1,25 @@
+{
+  "scope": "finite set model and actual Ed25519 signature checks; not network processes or formal verification of implementation",
+  "quorum_intersection_checks": 12789,
+  "historical_erasure_checks": 609,
+  "honest_partition_checks": 1248,
+  "logical_identities": 100,
+  "adversarial_identities": 90,
+  "malicious_witness_slots": 2,
+  "honest_witness_slots": 5,
+  "invalid_outsider_signature_checks": 616,
+  "global_random_rotation_trials": 100000,
+  "global_random_rotation_safe_samples": 10,
+  "reproduced_counterexamples": [
+    "three compromised witness slots allow conflicting 5/7 certificates",
+    "4/7 timeout fallback allows conflicting certificates with two compromised slots",
+    "retaining one honest historical seal-key copy can permit an alternative historical seal quorum"
+  ],
+  "policy": {
+    "initial_atoms": 2000000000,
+    "halving_rounds": 420420,
+    "round_seconds": 300,
+    "cap_atoms": 1681679994534540,
+    "positive_rounds": 13033020
+  }
+}

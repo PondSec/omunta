@@ -1,10 +1,11 @@
-image: python:3.13-slim
+image: python:3.13-slim-trixie
 stages: [test, research, integration]
 
 default:
   before_script:
     - apt-get update -qq
-    - apt-get install -y --no-install-recommends libsodium-dev
+    - apt-get install -y --no-install-recommends libsodium-dev openssl
+    - openssl version
     - python -m pip install -e '.[research]' -c constraints-dev.txt
 
 unit-security:
@@ -21,9 +22,23 @@ model-and-graph:
   script:
     - python tools/model_check.py --output model-ci.json
     - python tools/graph_stress.py --output graph-ci.json
+    - python tools/continuity_model.py --output continuity-ci.json
+    - python tools/dsce_model.py --output dsce-model-ci.json
+    - python tools/v11_model.py --output pq-model-ci.json
+    - python tools/v12_admission_model.py --output admission-model-ci.json
+    - python tools/rioc_model.py --output rioc-model-ci.json
+    - c3t-rioc demo > rioc-demo-ci.json
+    - python tools/resource_election_model.py --output resource-model-ci.json
+    - c3t-resource-risk --total 10000 --bad 2000 --seats 301 > resource-risk-ci.json
+    - python tools/arq_model.py --output arq-model-ci.json
+    - c3t-arq --sizes 90,4,3,3 --compromised 90,0,0,0 > arq-demo-ci.json
+    - python tools/resilience_model.py --output resilience-model-ci.json
+    - c3t-resilience demo > resilience-demo-ci.json
+    - python tools/poea_model.py --output poea-model-ci.json
+    - python tools/poea_v18_model.py --output poea-v18-model-ci.json
   artifacts:
     when: always
-    paths: [model-ci.json, graph-ci.json]
+    paths: [model-ci.json, graph-ci.json, continuity-ci.json, dsce-model-ci.json, pq-model-ci.json, admission-model-ci.json, rioc-model-ci.json, rioc-demo-ci.json, resource-model-ci.json, resource-risk-ci.json, arq-model-ci.json, arq-demo-ci.json, resilience-model-ci.json, resilience-demo-ci.json, poea-model-ci.json, poea-v18-model-ci.json]
 
 local-node-integration:
   stage: integration
@@ -31,6 +46,11 @@ local-node-integration:
     - c3t doctor > doctor-ci.json
     - c3t demo --output demo-ci.json
     - python tools/lab_smoke.py --output manual-ci.json
+    - python tools/lab_smoke.py --durable --output durable-ci.json
+    - python tools/dsce_smoke.py --output dsce-ci.json
+    - python tools/v11_network_smoke.py --output pq-network-ci.json
+    - c3t-poea demo --output poea-gossip-ci.json
+    - c3t-poea-v18 demo --output poea-v18-gossip-ci.json
   artifacts:
     when: always
-    paths: [doctor-ci.json, demo-ci.json, manual-ci.json]
+    paths: [doctor-ci.json, demo-ci.json, manual-ci.json, durable-ci.json, dsce-ci.json, pq-network-ci.json, poea-gossip-ci.json, poea-v18-gossip-ci.json]

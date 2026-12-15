@@ -1,4 +1,6 @@
-# C³T Cash v0.8 — executable reference specification
+> **Legacy v0.8/v0.9 wire protocol.** The new, incompatible v0.10 DSCE branch is specified in [DSCE_PROTOCOL.md](DSCE_PROTOCOL.md). This document remains authoritative for legacy proofs only.
+
+# C³T Cash v0.9 — executable reference specification (v0.8 wire domain)
 
 Status: research alpha, incompatible with earlier sketches. This describes the current implementation, not a proven complete production protocol. `C3T-CASH/research/v08/ed25519` is the exact domain constant. Every implementation must preserve exact consensus bytes or explicitly use a new version. See security assumptions before interpreting a receipt as a guarantee.
 
@@ -6,7 +8,7 @@ Status: research alpha, incompatible with earlier sketches. This describes the c
 
 A chain starts at a pinned manifest hash. Transport relays have no voting rights. Each object has a roster of seven unique Ed25519 identity public keys and seven positional seal-key entries; at least five seal entries must be present. A present entry is a distinct 32-byte public key, identity-signed enrollment and proof of possession signed by the seal key. A missing entry is null and cannot contribute a seal. Current alpha: 7 positions, threshold 5, maximum two adversarial positions; availability requires five suitable live keys as well as suitable network communication. A five-entry child can be more fragile than a seven-entry child. Prefer all independently responsive keys; no unconditional liveness if only five chosen keys include unavailable or Byzantine positions. No key silently fills a null slot.
 
-Identity keys are persistent in the lab; seal keys are random native volatile keys with separate purpose. Wallet authorization is a separate key. A transport identity is not a seat. This is a federated authorization model, not PoW, PoS or automatically permissionless consensus.
+Identity keys are persistent in the lab; seal keys are random native keys with separate purpose. v0.9 optionally persists active seal keys as authenticated encrypted capsules and binds durable consensus state to a separately retained anchor; see `SECURE_STATE_ENGINE.md`. The public wire domain remains v0.8 for proof compatibility. Wallet authorization is a separate key. A transport identity is not a seat. This is a federated authorization model, not PoW, PoS or automatically permissionless consensus.
 
 ## 2. Wire encoding
 
@@ -43,7 +45,7 @@ View change: sign `msg('view-change',chain,obj,target_view,highest_prepared_qc_o
 
 ## 7. Recovery and historical integrity
 
-Prepare/commit state is durable; seal stage stores the original valid commit QC and exact public signature before zeroization. Repeating seal for that value uses staged data, never creates a new key. `recover` obtains a valid commit QC from witness storage and `complete` collects missing seals using original body. The operator persists a pending body before requesting votes; it refuses to replace an unresolved proposal. An already finalized record may be re-exported. If original data unavailable or fewer than five live/retained valid signatures, recovery can fail. The state cannot be made spendable again by a timeout. Restart loses live volatile seal keys and assumes old memory inaccessible for staged recovery. See key erasure document.
+Prepare/commit state is durable; seal stage stores the original valid commit QC and exact public signature before zeroization. Repeating seal for that value uses staged data, never creates a new key. `recover` obtains a valid commit QC from witness storage and `complete` collects missing seals using original body. The operator persists a pending body before requesting votes; it refuses to replace an unresolved proposal. An already finalized record may be re-exported. If original data unavailable or fewer than five live/retained valid signatures, recovery can fail. The state cannot be made spendable again by a timeout. In legacy volatile mode, restart loses live keys and assumes old memory inaccessible for staged recovery. In v0.9 durable software-reference mode, active keys survive restart and staged recovery requires verified anchor reconciliation and logical wrapping-key retirement before release. Both stores plus vault must not be rolled back together; no hardware guarantee. See `SECURE_STATE_ENGINE.md` and `KEY_ERASURE.md`.
 
 ## 8. Bootstrap and transport
 

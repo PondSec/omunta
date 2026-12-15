@@ -1,0 +1,191 @@
+{
+  "seed": 133713,
+  "model_only": true,
+  "random_oracle": {
+    "graphs": 1000,
+    "feasible": 579,
+    "infeasible": 421,
+    "cut_regions_checked": 18528
+  },
+  "ninety_percent": [
+    {
+      "attack_edges": 0,
+      "graphs": 40,
+      "roster_checks": 200,
+      "min_max_bad_seats": 0,
+      "max_bad_seats": 0,
+      "individually_supported_aliases": 0,
+      "four_seat_quorum_safe_under_bound": true
+    },
+    {
+      "attack_edges": 1,
+      "graphs": 40,
+      "roster_checks": 200,
+      "min_max_bad_seats": 1,
+      "max_bad_seats": 1,
+      "individually_supported_aliases": 86,
+      "four_seat_quorum_safe_under_bound": true
+    },
+    {
+      "attack_edges": 2,
+      "graphs": 40,
+      "roster_checks": 200,
+      "min_max_bad_seats": 2,
+      "max_bad_seats": 2,
+      "individually_supported_aliases": 86,
+      "four_seat_quorum_safe_under_bound": false
+    },
+    {
+      "attack_edges": 3,
+      "graphs": 40,
+      "roster_checks": 200,
+      "min_max_bad_seats": 3,
+      "max_bad_seats": 3,
+      "individually_supported_aliases": 86,
+      "four_seat_quorum_safe_under_bound": false
+    },
+    {
+      "attack_edges": 4,
+      "graphs": 40,
+      "roster_checks": 200,
+      "min_max_bad_seats": 4,
+      "max_bad_seats": 4,
+      "individually_supported_aliases": 86,
+      "four_seat_quorum_safe_under_bound": false
+    }
+  ],
+  "cross_view_oracle": {
+    "view_pairs": 1225,
+    "quorum_pairs": 19600
+  },
+  "growth": {
+    "capacity_tradeoffs": [
+      {
+        "seats": 4,
+        "paths_per_seat": 1,
+        "min_root_keys": 4,
+        "max_b_plus_g_for_quorum_safety": 1
+      },
+      {
+        "seats": 4,
+        "paths_per_seat": 2,
+        "min_root_keys": 8,
+        "max_b_plus_g_for_quorum_safety": 3
+      },
+      {
+        "seats": 4,
+        "paths_per_seat": 3,
+        "min_root_keys": 12,
+        "max_b_plus_g_for_quorum_safety": 5
+      },
+      {
+        "seats": 4,
+        "paths_per_seat": 5,
+        "min_root_keys": 20,
+        "max_b_plus_g_for_quorum_safety": 9
+      },
+      {
+        "seats": 7,
+        "paths_per_seat": 1,
+        "min_root_keys": 7,
+        "max_b_plus_g_for_quorum_safety": 2
+      },
+      {
+        "seats": 7,
+        "paths_per_seat": 2,
+        "min_root_keys": 14,
+        "max_b_plus_g_for_quorum_safety": 5
+      },
+      {
+        "seats": 7,
+        "paths_per_seat": 3,
+        "min_root_keys": 21,
+        "max_b_plus_g_for_quorum_safety": 8
+      },
+      {
+        "seats": 7,
+        "paths_per_seat": 5,
+        "min_root_keys": 35,
+        "max_b_plus_g_for_quorum_safety": 14
+      },
+      {
+        "seats": 16,
+        "paths_per_seat": 1,
+        "min_root_keys": 16,
+        "max_b_plus_g_for_quorum_safety": 5
+      },
+      {
+        "seats": 16,
+        "paths_per_seat": 2,
+        "min_root_keys": 32,
+        "max_b_plus_g_for_quorum_safety": 11
+      },
+      {
+        "seats": 16,
+        "paths_per_seat": 3,
+        "min_root_keys": 48,
+        "max_b_plus_g_for_quorum_safety": 17
+      },
+      {
+        "seats": 16,
+        "paths_per_seat": 5,
+        "min_root_keys": 80,
+        "max_b_plus_g_for_quorum_safety": 29
+      },
+      {
+        "seats": 31,
+        "paths_per_seat": 1,
+        "min_root_keys": 31,
+        "max_b_plus_g_for_quorum_safety": 10
+      },
+      {
+        "seats": 31,
+        "paths_per_seat": 2,
+        "min_root_keys": 62,
+        "max_b_plus_g_for_quorum_safety": 21
+      },
+      {
+        "seats": 31,
+        "paths_per_seat": 3,
+        "min_root_keys": 93,
+        "max_b_plus_g_for_quorum_safety": 32
+      },
+      {
+        "seats": 31,
+        "paths_per_seat": 5,
+        "min_root_keys": 155,
+        "max_b_plus_g_for_quorum_safety": 54
+      },
+      {
+        "seats": 61,
+        "paths_per_seat": 1,
+        "min_root_keys": 61,
+        "max_b_plus_g_for_quorum_safety": 20
+      },
+      {
+        "seats": 61,
+        "paths_per_seat": 2,
+        "min_root_keys": 122,
+        "max_b_plus_g_for_quorum_safety": 41
+      },
+      {
+        "seats": 61,
+        "paths_per_seat": 3,
+        "min_root_keys": 183,
+        "max_b_plus_g_for_quorum_safety": 62
+      },
+      {
+        "seats": 61,
+        "paths_per_seat": 5,
+        "min_root_keys": 305,
+        "max_b_plus_g_for_quorum_safety": 104
+      }
+    ],
+    "sequential_counterexample": {
+      "epochs": 1000,
+      "bad_seats_each_epoch": 1,
+      "distinct_historical_bad_seats_possible": 1000,
+      "claim": "snapshot capacity is not lifetime key security; old committees are not revoked by an audit"
+    }
+  }
+}

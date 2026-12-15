@@ -39,7 +39,7 @@ c3t balance ./lab/proof.json --pin "$(cat ./lab/genesis.pin)" --owner PUBLIC_KEY
 
 A submitted proposal is persisted in `pending.json` before voting. If a call fails after submission, `recover` retries the same proposal or uses a durable commit QC from a witness. Never delete the pending state and generate a different spend just because a request timed out. If a proposal cannot be recovered, inspect logs and the valid proof prefix; no safe emergency reset. `recover` needs the exact body and enough valid signatures, and does not implement autonomous view changes. Python API exposes `change_view` for experiments; a full recovery controller is a backlog item.
 
-A stopped/restarted witness loses *all* its live volatile seal keys. It can re-deliver staged historical receipts under the RAM-loss assumption but cannot re-enroll a lost key. New outputs may be formed with five valid key commitments; those outputs can then tolerate no further loss if exactly five are enrolled. The demo deliberately stops two witnesses before child enrollment. For a fresh valueless experiment use a new directory and new genesis rather than restoring old private state. Never apply this to economic assets.
+In the **legacy v0.8 RAM mode**, a stopped/restarted witness loses *all* its live volatile seal keys. It can re-deliver staged historical receipts under the RAM-loss assumption but cannot re-enroll a lost key. New outputs may be formed with five valid key commitments; those outputs can then tolerate no further loss if exactly five are enrolled. The demo deliberately stops two witnesses before child enrollment. For a fresh valueless experiment use a new directory and new genesis rather than restoring old private state. Never apply this to economic assets.
 
 ## Operations limits
 
@@ -47,3 +47,7 @@ A stopped/restarted witness loses *all* its live volatile seal keys. It can re-d
 - Public-facing TLS, mutual authentication, peer discovery, gossip, persistent active key backend and independent data availability are missing. Do not distribute the lab token publicly. Local `c3t-lab` stores wallet private keys in its directory; use dedicated test keys only.
 - There is no autonomous emission scheduler yet: operator calls `mint`. Rounds may be overdue; the target interval is 300 seconds, not guaranteed finalization throughput.
 - Tests with separate processes do not simulate independent operators, ASNs or production hardware. A future multi-host test must satisfy P0 in the roadmap first.
+
+## v0.9 durable reference lab
+
+For a fresh lab use `c3t-lab --dir ./lab-v09 init --anchor-root ./separate-anchors` instead of legacy init. Follow the same node/genesis/mint/pay commands with `./lab-v09`. Keep anchor/vault storage independently protected and never restore or copy old anchors or wrapping keys. On an ordinary restart, live keys can be recovered. An acknowledged DB rollback against the current anchor is rejected. `c3t continuity-check --dir ./lab-v09/node0` is an OFFLINE open/reconcile diagnostic (it may complete pending retirement); stop the witness first. No hardware non-exportability or physical erasure is provided. If anchor or vault is lost, do not reset it; use certified handoff with a surviving quorum or start a fresh valueless genesis. See `SECURE_STATE_ENGINE.md`.

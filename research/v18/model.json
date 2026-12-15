@@ -1,0 +1,42 @@
+{
+  "caveat": "Models only; real independence, detection, inclusion, market value and actual attacker costs are not proven.",
+  "censorship_quota_model": {
+    "censor_receives_atoms": 57500000,
+    "remaining_pool_atoms": 172500000,
+    "rounds": 100,
+    "total_confiscated_atoms": 230000000
+  },
+  "default_initial_reserve_atoms": 47692800000000,
+  "exhaustive_histories": 2187,
+  "exhaustive_steps": 10935,
+  "exposure": [
+    {
+      "exact_nominal": "15738624/217",
+      "guaranteed_attacker_loss_c3t": 0,
+      "guardians": 217,
+      "minimum_overlap_keys": 33,
+      "mode": "regional",
+      "nominal_loss_c3t": 72528.22119816
+    },
+    {
+      "exact_nominal": "34815744/217",
+      "guaranteed_attacker_loss_c3t": 0,
+      "guardians": 217,
+      "minimum_overlap_keys": 73,
+      "mode": "flat",
+      "nominal_loss_c3t": 160441.21658986
+    },
+    {
+      "exact_nominal": "34815744/217",
+      "guaranteed_attacker_loss_c3t": 0,
+      "guardians": 217,
+      "minimum_overlap_keys": 73,
+      "mode": "hybrid",
+      "nominal_loss_c3t": 160441.21658986
+    }
+  ],
+  "full_default_rounds": 155521,
+  "full_recycling_completed": true,
+  "random_histories": 500,
+  "random_steps": 25523
+}

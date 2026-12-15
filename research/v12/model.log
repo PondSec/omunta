@@ -1,0 +1,778 @@
+{
+  "scope": "Finite admission arithmetic and synthetic trust-attestation models. Not a proof of BFT code or independence of human operators.",
+  "threshold": {
+    "checks": 28430,
+    "sizes": [
+      {
+        "seats": 4,
+        "fault_budget": 1,
+        "quorum": 3,
+        "honest_sponsors_needed_with_f_corrupt": 2,
+        "quorum_subsets": 4,
+        "days_nominal_to_exceed_f_from_zero_if_all_admissions_are_bad": 2,
+        "censorship_blocking_seats": 2
+      },
+      {
+        "seats": 7,
+        "fault_budget": 2,
+        "quorum": 5,
+        "honest_sponsors_needed_with_f_corrupt": 3,
+        "quorum_subsets": 21,
+        "days_nominal_to_exceed_f_from_zero_if_all_admissions_are_bad": 3,
+        "censorship_blocking_seats": 3
+      },
+      {
+        "seats": 10,
+        "fault_budget": 3,
+        "quorum": 7,
+        "honest_sponsors_needed_with_f_corrupt": 4,
+        "quorum_subsets": 120,
+        "days_nominal_to_exceed_f_from_zero_if_all_admissions_are_bad": 4,
+        "censorship_blocking_seats": 4
+      },
+      {
+        "seats": 13,
+        "fault_budget": 4,
+        "quorum": 9,
+        "honest_sponsors_needed_with_f_corrupt": 5,
+        "quorum_subsets": 715,
+        "days_nominal_to_exceed_f_from_zero_if_all_admissions_are_bad": 5,
+        "censorship_blocking_seats": 5
+      },
+      {
+        "seats": 16,
+        "fault_budget": 5,
+        "quorum": 11,
+        "honest_sponsors_needed_with_f_corrupt": 6,
+        "quorum_subsets": 4368,
+        "days_nominal_to_exceed_f_from_zero_if_all_admissions_are_bad": 6,
+        "censorship_blocking_seats": 6
+      },
+      {
+        "seats": 19,
+        "fault_budget": 6,
+        "quorum": 13,
+        "honest_sponsors_needed_with_f_corrupt": 7,
+        "quorum_subsets": 27132,
+        "days_nominal_to_exceed_f_from_zero_if_all_admissions_are_bad": 7,
+        "censorship_blocking_seats": 7
+      },
+      {
+        "seats": 22,
+        "fault_budget": 7,
+        "quorum": 15,
+        "honest_sponsors_needed_with_f_corrupt": 8,
+        "quorum_subsets": 170544,
+        "days_nominal_to_exceed_f_from_zero_if_all_admissions_are_bad": 8,
+        "censorship_blocking_seats": 8
+      },
+      {
+        "seats": 25,
+        "fault_budget": 8,
+        "quorum": 17,
+        "honest_sponsors_needed_with_f_corrupt": 9,
+        "quorum_subsets": 1081575,
+        "days_nominal_to_exceed_f_from_zero_if_all_admissions_are_bad": 9,
+        "censorship_blocking_seats": 9
+      },
+      {
+        "seats": 28,
+        "fault_budget": 9,
+        "quorum": 19,
+        "honest_sponsors_needed_with_f_corrupt": 10,
+        "quorum_subsets": 6906900,
+        "days_nominal_to_exceed_f_from_zero_if_all_admissions_are_bad": 10,
+        "censorship_blocking_seats": 10
+      },
+      {
+        "seats": 31,
+        "fault_budget": 10,
+        "quorum": 21,
+        "honest_sponsors_needed_with_f_corrupt": 11,
+        "quorum_subsets": 44352165,
+        "days_nominal_to_exceed_f_from_zero_if_all_admissions_are_bad": 11,
+        "censorship_blocking_seats": 11
+      },
+      {
+        "seats": 34,
+        "fault_budget": 11,
+        "quorum": 23,
+        "honest_sponsors_needed_with_f_corrupt": 12,
+        "quorum_subsets": 286097760,
+        "days_nominal_to_exceed_f_from_zero_if_all_admissions_are_bad": 12,
+        "censorship_blocking_seats": 12
+      },
+      {
+        "seats": 37,
+        "fault_budget": 12,
+        "quorum": 25,
+        "honest_sponsors_needed_with_f_corrupt": 13,
+        "quorum_subsets": 1852482996,
+        "days_nominal_to_exceed_f_from_zero_if_all_admissions_are_bad": 13,
+        "censorship_blocking_seats": 13
+      },
+      {
+        "seats": 40,
+        "fault_budget": 13,
+        "quorum": 27,
+        "honest_sponsors_needed_with_f_corrupt": 14,
+        "quorum_subsets": 12033222880,
+        "days_nominal_to_exceed_f_from_zero_if_all_admissions_are_bad": 14,
+        "censorship_blocking_seats": 14
+      },
+      {
+        "seats": 43,
+        "fault_budget": 14,
+        "quorum": 29,
+        "honest_sponsors_needed_with_f_corrupt": 15,
+        "quorum_subsets": 78378960360,
+        "days_nominal_to_exceed_f_from_zero_if_all_admissions_are_bad": 15,
+        "censorship_blocking_seats": 15
+      },
+      {
+        "seats": 46,
+        "fault_budget": 15,
+        "quorum": 31,
+        "honest_sponsors_needed_with_f_corrupt": 16,
+        "quorum_subsets": 511738760544,
+        "days_nominal_to_exceed_f_from_zero_if_all_admissions_are_bad": 16,
+        "censorship_blocking_seats": 16
+      },
+      {
+        "seats": 49,
+        "fault_budget": 16,
+        "quorum": 33,
+        "honest_sponsors_needed_with_f_corrupt": 17,
+        "quorum_subsets": 3348108992991,
+        "days_nominal_to_exceed_f_from_zero_if_all_admissions_are_bad": 17,
+        "censorship_blocking_seats": 17
+      },
+      {
+        "seats": 52,
+        "fault_budget": 17,
+        "quorum": 35,
+        "honest_sponsors_needed_with_f_corrupt": 18,
+        "quorum_subsets": 21945588357420,
+        "days_nominal_to_exceed_f_from_zero_if_all_admissions_are_bad": 18,
+        "censorship_blocking_seats": 18
+      },
+      {
+        "seats": 55,
+        "fault_budget": 18,
+        "quorum": 37,
+        "honest_sponsors_needed_with_f_corrupt": 19,
+        "quorum_subsets": 144079707346575,
+        "days_nominal_to_exceed_f_from_zero_if_all_admissions_are_bad": 19,
+        "censorship_blocking_seats": 19
+      },
+      {
+        "seats": 58,
+        "fault_budget": 19,
+        "quorum": 39,
+        "honest_sponsors_needed_with_f_corrupt": 20,
+        "quorum_subsets": 947309492837400,
+        "days_nominal_to_exceed_f_from_zero_if_all_admissions_are_bad": 20,
+        "censorship_blocking_seats": 20
+      },
+      {
+        "seats": 61,
+        "fault_budget": 20,
+        "quorum": 41,
+        "honest_sponsors_needed_with_f_corrupt": 21,
+        "quorum_subsets": 6236646703759395,
+        "days_nominal_to_exceed_f_from_zero_if_all_admissions_are_bad": 21,
+        "censorship_blocking_seats": 21
+      }
+    ]
+  },
+  "cut_model": [
+    {
+      "seats": 7,
+      "corrupt_seats": 2,
+      "sybil_candidates": 90,
+      "honest_attestation_edges": 0,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 7,
+      "corrupt_seats": 2,
+      "sybil_candidates": 90,
+      "honest_attestation_edges": 1,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 7,
+      "corrupt_seats": 2,
+      "sybil_candidates": 90,
+      "honest_attestation_edges": 2,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 7,
+      "corrupt_seats": 2,
+      "sybil_candidates": 90,
+      "honest_attestation_edges": 3,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 7,
+      "corrupt_seats": 2,
+      "sybil_candidates": 90,
+      "honest_attestation_edges": 4,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 7,
+      "corrupt_seats": 2,
+      "sybil_candidates": 90,
+      "honest_attestation_edges": 6,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 7,
+      "corrupt_seats": 2,
+      "sybil_candidates": 90,
+      "honest_attestation_edges": 100,
+      "random_trials": 100,
+      "random_admission_possible": 99,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 7,
+      "corrupt_seats": 2,
+      "sybil_candidates": 1500,
+      "honest_attestation_edges": 0,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 7,
+      "corrupt_seats": 2,
+      "sybil_candidates": 1500,
+      "honest_attestation_edges": 1,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 7,
+      "corrupt_seats": 2,
+      "sybil_candidates": 1500,
+      "honest_attestation_edges": 2,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 7,
+      "corrupt_seats": 2,
+      "sybil_candidates": 1500,
+      "honest_attestation_edges": 3,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 7,
+      "corrupt_seats": 2,
+      "sybil_candidates": 1500,
+      "honest_attestation_edges": 4,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 7,
+      "corrupt_seats": 2,
+      "sybil_candidates": 1500,
+      "honest_attestation_edges": 6,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 7,
+      "corrupt_seats": 2,
+      "sybil_candidates": 1500,
+      "honest_attestation_edges": 100,
+      "random_trials": 100,
+      "random_admission_possible": 5,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 7,
+      "corrupt_seats": 2,
+      "sybil_candidates": 1000000,
+      "honest_attestation_edges": 0,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 7,
+      "corrupt_seats": 2,
+      "sybil_candidates": 1000000,
+      "honest_attestation_edges": 1,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 7,
+      "corrupt_seats": 2,
+      "sybil_candidates": 1000000,
+      "honest_attestation_edges": 2,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 7,
+      "corrupt_seats": 2,
+      "sybil_candidates": 1000000,
+      "honest_attestation_edges": 3,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 7,
+      "corrupt_seats": 2,
+      "sybil_candidates": 1000000,
+      "honest_attestation_edges": 4,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 7,
+      "corrupt_seats": 2,
+      "sybil_candidates": 1000000,
+      "honest_attestation_edges": 6,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 7,
+      "corrupt_seats": 2,
+      "sybil_candidates": 1000000,
+      "honest_attestation_edges": 100,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 31,
+      "corrupt_seats": 10,
+      "sybil_candidates": 90,
+      "honest_attestation_edges": 0,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 31,
+      "corrupt_seats": 10,
+      "sybil_candidates": 90,
+      "honest_attestation_edges": 1,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 31,
+      "corrupt_seats": 10,
+      "sybil_candidates": 90,
+      "honest_attestation_edges": 10,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 31,
+      "corrupt_seats": 10,
+      "sybil_candidates": 90,
+      "honest_attestation_edges": 11,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 31,
+      "corrupt_seats": 10,
+      "sybil_candidates": 90,
+      "honest_attestation_edges": 12,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 31,
+      "corrupt_seats": 10,
+      "sybil_candidates": 90,
+      "honest_attestation_edges": 22,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 31,
+      "corrupt_seats": 10,
+      "sybil_candidates": 90,
+      "honest_attestation_edges": 100,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 31,
+      "corrupt_seats": 10,
+      "sybil_candidates": 1500,
+      "honest_attestation_edges": 0,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 31,
+      "corrupt_seats": 10,
+      "sybil_candidates": 1500,
+      "honest_attestation_edges": 1,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 31,
+      "corrupt_seats": 10,
+      "sybil_candidates": 1500,
+      "honest_attestation_edges": 10,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 31,
+      "corrupt_seats": 10,
+      "sybil_candidates": 1500,
+      "honest_attestation_edges": 11,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 31,
+      "corrupt_seats": 10,
+      "sybil_candidates": 1500,
+      "honest_attestation_edges": 12,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 31,
+      "corrupt_seats": 10,
+      "sybil_candidates": 1500,
+      "honest_attestation_edges": 22,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 31,
+      "corrupt_seats": 10,
+      "sybil_candidates": 1500,
+      "honest_attestation_edges": 100,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 31,
+      "corrupt_seats": 10,
+      "sybil_candidates": 1000000,
+      "honest_attestation_edges": 0,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 31,
+      "corrupt_seats": 10,
+      "sybil_candidates": 1000000,
+      "honest_attestation_edges": 1,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 31,
+      "corrupt_seats": 10,
+      "sybil_candidates": 1000000,
+      "honest_attestation_edges": 10,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 31,
+      "corrupt_seats": 10,
+      "sybil_candidates": 1000000,
+      "honest_attestation_edges": 11,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 31,
+      "corrupt_seats": 10,
+      "sybil_candidates": 1000000,
+      "honest_attestation_edges": 12,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 31,
+      "corrupt_seats": 10,
+      "sybil_candidates": 1000000,
+      "honest_attestation_edges": 22,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 31,
+      "corrupt_seats": 10,
+      "sybil_candidates": 1000000,
+      "honest_attestation_edges": 100,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 61,
+      "corrupt_seats": 20,
+      "sybil_candidates": 90,
+      "honest_attestation_edges": 0,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 61,
+      "corrupt_seats": 20,
+      "sybil_candidates": 90,
+      "honest_attestation_edges": 1,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 61,
+      "corrupt_seats": 20,
+      "sybil_candidates": 90,
+      "honest_attestation_edges": 20,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 61,
+      "corrupt_seats": 20,
+      "sybil_candidates": 90,
+      "honest_attestation_edges": 21,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 61,
+      "corrupt_seats": 20,
+      "sybil_candidates": 90,
+      "honest_attestation_edges": 22,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 61,
+      "corrupt_seats": 20,
+      "sybil_candidates": 90,
+      "honest_attestation_edges": 42,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 61,
+      "corrupt_seats": 20,
+      "sybil_candidates": 90,
+      "honest_attestation_edges": 100,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 61,
+      "corrupt_seats": 20,
+      "sybil_candidates": 1500,
+      "honest_attestation_edges": 0,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 61,
+      "corrupt_seats": 20,
+      "sybil_candidates": 1500,
+      "honest_attestation_edges": 1,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 61,
+      "corrupt_seats": 20,
+      "sybil_candidates": 1500,
+      "honest_attestation_edges": 20,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 61,
+      "corrupt_seats": 20,
+      "sybil_candidates": 1500,
+      "honest_attestation_edges": 21,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 61,
+      "corrupt_seats": 20,
+      "sybil_candidates": 1500,
+      "honest_attestation_edges": 22,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 61,
+      "corrupt_seats": 20,
+      "sybil_candidates": 1500,
+      "honest_attestation_edges": 42,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 61,
+      "corrupt_seats": 20,
+      "sybil_candidates": 1500,
+      "honest_attestation_edges": 100,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 61,
+      "corrupt_seats": 20,
+      "sybil_candidates": 1000000,
+      "honest_attestation_edges": 0,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 61,
+      "corrupt_seats": 20,
+      "sybil_candidates": 1000000,
+      "honest_attestation_edges": 1,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 61,
+      "corrupt_seats": 20,
+      "sybil_candidates": 1000000,
+      "honest_attestation_edges": 20,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": false
+    },
+    {
+      "seats": 61,
+      "corrupt_seats": 20,
+      "sybil_candidates": 1000000,
+      "honest_attestation_edges": 21,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 61,
+      "corrupt_seats": 20,
+      "sybil_candidates": 1000000,
+      "honest_attestation_edges": 22,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 61,
+      "corrupt_seats": 20,
+      "sybil_candidates": 1000000,
+      "honest_attestation_edges": 42,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    },
+    {
+      "seats": 61,
+      "corrupt_seats": 20,
+      "sybil_candidates": 1000000,
+      "honest_attestation_edges": 100,
+      "random_trials": 100,
+      "random_admission_possible": 0,
+      "targeted_admission_possible": true
+    }
+  ],
+  "rate": {
+    "trials": 50000,
+    "transitions": 2000000,
+    "rule": "one certified replacement per 288 finalized emissions; not wall-clock pacing"
+  },
+  "maturity": {
+    "eligible_combinations": 92008,
+    "scope": "exhaustive bad/age masks for a fixed quorum by permutation symmetry, n=4,7,10; includes unreachable age sets"
+  },
+  "money": {
+    "checks": 20000,
+    "scope": "reward allocation independent of number of relays/candidates"
+  },
+  "counterexamples": [
+    "A malicious or deceived authorizing quorum can admit an attacker; rate limits only slow admission.",
+    "Starting with f malicious seats, one malicious replacement of an honest seat can cross the BFT fault limit.",
+    "A blocking group of f+1 can censor admissions or stall consensus.",
+    "Copied historical quorum keys can forge an alternative registry history for an unanchored new client.",
+    "A backlog of due rounds may allow faster wall-clock rotations."
+  ],
+  "elapsed_seconds": 1.461
+}

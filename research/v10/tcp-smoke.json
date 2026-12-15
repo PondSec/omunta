@@ -1,0 +1,20 @@
+{
+  "witness_processes": 7,
+  "guard_processes": 7,
+  "abrupt_restarts": 19,
+  "unavailable_nodes_during_payment": 4,
+  "checks": {
+    "zero_premine": true,
+    "bad_token_rejected": true,
+    "mint": true,
+    "early_mint_rejected": true,
+    "five_plus_five_available": true,
+    "recover_only_archived_votes": true,
+    "conflicting_spend_rejected": true,
+    "stale_state_not_fresh": true,
+    "manual_payment": true,
+    "money_conserved": true
+  },
+  "elapsed_seconds": 11.411,
+  "note": "One physical host, local TCP, no public P2P, no economic value."
+}

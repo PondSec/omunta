@@ -1,18 +1,48 @@
 [build-system]
 requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
+
 [project]
 name = "c3t-cash"
-version = "0.8.0a1"
-description = "C3T Cash research protocol and local test network; no real value"
+version = "0.19.0"
+description = "C³T Cash v0.19 research private testnet (post-quantum, guardian consensus); test units have no intended monetary value"
+readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["cryptography>=41,<47"]
+# ML-DSA-65 / ML-KEM-768 need either system OpenSSL >= 3.5 (libcrypto backend)
+# or cryptography >= 46 built against an OpenSSL with ML-DSA support.
+dependencies = ["cryptography>=46,<48"]
+
 [project.optional-dependencies]
-research = ["networkx>=3,<4", "pytest>=8,<10"]
+test = ["pytest>=8,<10", "hypothesis>=6,<7"]
+research = ["networkx>=3,<4", "pytest>=8,<10", "scipy>=1.13,<2"]
+
 [project.scripts]
-c3t = "c3t_cash.cli:main"
-c3t-lab = "c3t_cash.labctl:main"
+# v0.19 integrated testnet
+c3t = "c3t.cli:main"
+c3td = "c3t.node.daemon:main"
+c3t-wallet = "c3t.wallet.server:main"
+c3t-explorer = "c3t.explorer.server:main"
+# historical v0.9–v0.18 research tools (NOT the v0.19 node)
+c3t-research-cli = "c3t_cash.cli:main"
+c3t-research-lab = "c3t_cash.labctl:main"
+c3t-research-dsce = "c3t_cash.dsce_rpc:main"
+c3t-research-dsce-lab = "c3t_cash.dsce_lab:main"
+c3t-research-pq-lab = "c3t_cash.v11_lab:main"
+c3t-research-pq-relay = "c3t_cash.v11_mesh:main"
+c3t-research-admission = "c3t_cash.v12_admission_cli:main"
+c3t-research-rioc = "c3t_cash.rioc_cli:main"
+c3t-research-resource-risk = "c3t_cash.resource_cli:main"
+c3t-research-arq = "c3t_cash.arq_cli:main"
+c3t-research-resilience = "c3t_cash.resilience_cli:main"
+c3t-research-poea = "c3t_cash.poea_cli:main"
+c3t-research-poea-v18 = "c3t_cash.poea_v18_cli:main"
+
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"c3t.wallet" = ["static/*"]
+"c3t.explorer" = ["static/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
