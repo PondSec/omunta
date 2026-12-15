@@ -1,0 +1,37 @@
+{
+  "n": 7,
+  "q": 5,
+  "fault_budget_total_distinct_per_group_over_object_lifetime": 2,
+  "quorum_pairs_with_fault_sets": 24389,
+  "guard_lock_assignments": 12393,
+  "conflicting_quorum_states": 0,
+  "post_lock_unlocked_quorum_states": 0,
+  "unique_proposal_availability_fault_sets": 29,
+  "three_fault_counterexample": {
+    "faults": [
+      2,
+      3,
+      4
+    ],
+    "quorum_A": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "quorum_B": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "split_lock_counterexample": {
+    "A": 4,
+    "B": 3,
+    "note": "No quorum; no automatic unlocking."
+  },
+  "limitations": "Abstract static guard register, ideal signatures and durability; excludes actual storage, network, membership and liveness under equivocation."
+}
