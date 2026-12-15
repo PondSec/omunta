@@ -67,15 +67,15 @@ def build(node, p2p_peers=lambda: [], submit=None) -> Router:
 
     @r.get("/v1/registry/steps")
     async def steps(req):
-        start = int(req.arg("from", max(0, led.reg.step - PAGE)))
-        limit = min(PAGE, int(req.arg("limit", PAGE)))
+        limit = max(1, min(PAGE, int(req.arg("limit", PAGE))))
+        start = max(0, int(req.arg("from", max(0, led.reg.step - limit))))
         recs = led.records[start:start + limit]
         return jsonr({"from": start, "total": led.reg.step, "records": [summarize_step(x) for x in recs]})
 
     @r.get("/v1/registry/records")
     async def records(req):
-        start = int(req.arg("from", 0))
-        limit = min(32, int(req.arg("limit", 32)))
+        start = max(0, int(req.arg("from", 0)))
+        limit = max(1, min(32, int(req.arg("limit", 32))))
         return jsonr({"from": start, "total": led.reg.step, "records": led.records[start:start + limit]})
 
     @r.get("/v1/registry/step/{k}")
