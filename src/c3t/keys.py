@@ -15,7 +15,7 @@ import stat
 from .core import pq
 from .core.codec import Reject, hexstr, require
 
-KINDS = ("guardian", "payout", "p2p")
+KINDS = ("guardian", "payout", "p2p", "service")
 
 
 def _check_private(path: str) -> None:

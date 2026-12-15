@@ -76,6 +76,11 @@ def _params(profile, round_seconds, args=None):
         return P.Params(profile=profile)
     if profile == "v20-experiment":
         return P.experiment(round_seconds)
+    if profile == "v21-custody":
+        return P.Params(profile=profile, round_seconds=round_seconds, max_clock_skew=1,
+                        recycle_rounds=P.V20_RECYCLE_ROUNDS, reward_model=args.reward_model,
+                        guardian_weight=args.guardian_weight, guardian_floor_percent=args.guardian_floor,
+                        full_task_limit=args.full_task_limit)
     if profile == "v20-weighted-experiment":
         return P.weighted_experiment(round_seconds, model=args.reward_model, weight=args.guardian_weight,
                                      floor=args.guardian_floor, tasks=args.full_task_limit)
@@ -134,8 +139,15 @@ def cmd_devnet(a):
     ops = devnet.make_operators(sizes, endpoints=endpoints)
     profile = a.profile or ("accelerated-test" if a.accelerated else "testnet")
     params = _params(profile, a.round_seconds, a)
+    roster = _reward_roster(a)
+    if profile == "v21-custody" and roster is None:
+        roster = []
+        for j in range(a.full_nodes):
+            root = os.path.join(a.dir, f"full{j}", "keys")
+            roster.append({kind + "_key": K.write_key(os.path.join(root, kind + ".key"), kind, pq.new_seed())
+                           for kind in ("service", "payout")})
     g = devnet.make_genesis(ops, network=a.network, params=params, start_unix=int(time.time()) + a.delay,
-                           full_rewards=_reward_roster(a))
+                           full_rewards=roster)
     fp = G.fingerprint(g)
     nodes = []
     for i, o in enumerate(ops):

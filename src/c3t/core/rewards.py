@@ -47,8 +47,12 @@ def delivery(ledger_state, cfg, eligible, receipt):
             and receipt['op'] in eligible and hexstr(receipt['content'], 32), 'full-node delivery assignment')
     op = receipt['op']
     st = ledger_state
-    require(receipt['content'] == st['content'], 'delivery must cover the assigned certified object')
-    m = delivery_message(st['chain'], st['parent'], st['step'], st['slot'], op, st['content'], cfg.digest)
+    if 'tasks' in st:
+        from .custody import message
+        m = message(st, op, receipt['content'])
+    else:
+        require(receipt['content'] == st['content'], 'delivery must cover the assigned certified object')
+        m = delivery_message(st['chain'], st['parent'], st['step'], st['slot'], op, st['content'], cfg.digest)
     require(pq.verify(eligible[op], m, receipt['signature']), 'full-node delivery signature')
     signers = check_sigs(cfg, receipt['acknowledgments'], [DOMAIN, 'received', H(m)])
     require(cfg.geometry.satisfied(signers), 'delivery does not meet both acknowledgment quorums')

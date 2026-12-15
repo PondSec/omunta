@@ -365,10 +365,11 @@ class Ledger:
             b = rec["body"]
             if type(b) is dict and b.get("step", -1) < self.reg.step:
                 return self._compare_historical(rec)
+            raw = encode(rec)  # fail before applying an unpersistable certificate
             value = self._check_registry_record(rec)
             eff = self.reg.apply(b, value, rec["ready"])
             if persist and self.db is not None:
-                self.db.execute("INSERT INTO registry VALUES(?,?)", (b["step"], encode(rec)))
+                self.db.execute("INSERT INTO registry VALUES(?,?)", (b["step"], raw))
                 self.db.execute("DELETE FROM registry_service WHERE step < ?", (b["step"],))
                 if b["step"] == 0:
                     self.db.execute("DELETE FROM genesis_service")

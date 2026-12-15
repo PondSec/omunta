@@ -57,6 +57,10 @@ def build(sizes, full_nodes, accelerated, context=".", round_seconds=2, *, profi
         image = "c3t-cash:0.20-lab"
         services["devnet-init"]["image"] = image
         services["devnet-init"]["environment"].update(C3T_PROFILE=profile, C3T_NETWORK="c3t-v20-compose-lab")
+    if profile == "v21-custody":
+        image = "c3t-cash:0.21-lab"
+        services["devnet-init"]["image"] = image
+        services["devnet-init"]["environment"]["C3T_NETWORK"] = "c3t-v21-custody-lab"
     node_common = {"image": image, "restart": "unless-stopped", "depends_on": dep,
                    "command": ["-c", "/var/lib/c3t/node.toml"], "stop_grace_period": "20s",
                    "mem_limit": "512m", "cpus": 1.0, "healthcheck": health("http://127.0.0.1:8645/healthz"), **HARDEN}
@@ -96,7 +100,7 @@ def build(sizes, full_nodes, accelerated, context=".", round_seconds=2, *, profi
                       environment={**local_proxy, "C3T_WALLET_PORT": "${C3T_WALLET_B_PORT:-8651}"})
         services["wallet-b"] = second
     return {
-        "name": "c3t-v20-lab" if profile else "c3t-devnet" if len(seats) <= 4 else f"c3t-devnet-{len(seats)}",
+        "name": "c3t-v21-lab" if profile == "v21-custody" else "c3t-v20-lab" if profile else "c3t-devnet" if len(seats) <= 4 else f"c3t-devnet-{len(seats)}",
         "services": services,
         "networks": {"p2p": {"internal": True}, "api": {"internal": True}, "frontend": {}},
         "volumes": {"devnet": {}},
@@ -112,7 +116,7 @@ def main():
                     help="accelerated round length (default 2 s up to 4 guardians, 8 s above: "
                          "ML-DSA verification of 16 guardians on one small machine needs the headroom)")
     ap.add_argument("--testnet-timing", action="store_true", help="use normative 300 s rounds instead of accelerated")
-    ap.add_argument("--profile", choices=["v20-conservative", "v20-experiment"])
+    ap.add_argument("--profile", choices=["v20-conservative", "v20-experiment", "v21-custody"])
     ap.add_argument("--wallets", type=int, choices=[1, 2], default=1)
     a = ap.parse_args()
     sizes = [int(x) for x in a.sizes.split(",")]

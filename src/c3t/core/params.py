@@ -44,7 +44,7 @@ MAX_SUPPLY_ATOMS = 1_681_679_994_534_540
 MIN_RESERVE_ATOMS = ATOMS
 MATURITY_PERCENT = 80          # candidate must hold 80 % of the nominal reserve
 SERVICE_PERCENT = 90           # and have served 90 % of probation rounds
-PROFILES = ("testnet", "accelerated-test", "v20-conservative", "v20-experiment", "v20-weighted-experiment")
+PROFILES = ("testnet", "accelerated-test", "v20-conservative", "v20-experiment", "v20-weighted-experiment", "v21-custody")
 REWARD_FIELDS = ("reward_model", "guardian_weight", "guardian_floor_percent", "full_task_limit")
 
 
@@ -142,7 +142,7 @@ class Params:
                 require(getattr(self, k) == v, f"testnet profile requires {k}={v}")
         else:
             require(integer(self.round_seconds, 1, ROUND_SECONDS), "round_seconds")
-            experiment = self.profile in ("v20-experiment", "v20-weighted-experiment")
+            experiment = self.profile in ("v20-experiment", "v20-weighted-experiment", "v21-custody")
             if experiment:
                 require(self.lock_rounds == LOCK_ROUNDS and self.recycle_rounds == V20_RECYCLE_ROUNDS,
                         "v20 experiment reserve and recycling horizons")
@@ -160,19 +160,19 @@ class Params:
 
     @property
     def accelerated(self) -> bool:
-        return self.profile in ("accelerated-test", "v20-experiment", "v20-weighted-experiment")
+        return self.profile in ("accelerated-test", "v20-experiment", "v20-weighted-experiment", "v21-custody")
 
     @property
     def v20(self) -> bool:
-        return self.profile in ("v20-conservative", "v20-experiment", "v20-weighted-experiment")
+        return self.profile in ("v20-conservative", "v20-experiment", "v20-weighted-experiment", "v21-custody")
 
     @property
     def weighted_rewards(self) -> bool:
-        return self.profile == "v20-weighted-experiment"
+        return self.profile in ("v20-weighted-experiment", "v21-custody")
 
 
 def parse(w: object) -> Params:
-    weighted = type(w) is dict and w.get("profile") == "v20-weighted-experiment"
+    weighted = type(w) is dict and w.get("profile") in ("v20-weighted-experiment", "v21-custody")
     expected = (f for f in Params.__dataclass_fields__ if weighted or f not in REWARD_FIELDS)
     require(fields(w, " ".join(expected)), "parameter fields")
     return Params(**w)
@@ -212,7 +212,7 @@ def parse_amount(text: str) -> int:
     """Parse a decimal C3T amount exactly (max 8 decimals) into atoms."""
     require(type(text) is str and 0 < len(text) <= 32, "amount")
     t = text.strip()
-    require(t and t.count(".") <= 1 and all(c.isdigit() or c == "." for c in t) and t != ".", "amount syntax")
+    require(t and t.isascii() and t.count(".") <= 1 and all(c.isdigit() or c == "." for c in t) and t != ".", "amount syntax")
     whole, _, frac = t.partition(".")
     require(len(frac) <= DECIMALS, "at most 8 decimal places")
     atoms = int(whole or "0") * ATOMS + int((frac + "0" * DECIMALS)[:DECIMALS])

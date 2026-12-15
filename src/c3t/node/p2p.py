@@ -187,7 +187,7 @@ class P2P:
             if inner.get("t") == "evidence":
                 await self._receive_evidence(conn, inner)
                 return
-            if inner.get("t") == "full_delivery":
+            if inner.get("t") in ("full_delivery", "fragment"):
                 await self.on_message(inner, conn)  # verified and deduplicated by the registry host
                 return
             if self.check_relay is None:

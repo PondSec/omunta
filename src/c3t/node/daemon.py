@@ -91,9 +91,11 @@ class Daemon:
         self.p2p_seed = K.ensure_key(os.path.join(keydir, "p2p.key"), "p2p")
         gk = n["guardian_key"] or os.path.join(keydir, "guardian.key")
         self.guardian_seed = K.read_key(gk, "guardian") if os.path.exists(gk) else None
+        sk = os.path.join(keydir, "service.key")
+        service = K.read_key(sk, "service") if os.path.exists(sk) else None
         self.node = NodeLogic(self.genesis, db_path=os.path.join(self.dir, "ledger.sqlite3"),
                               guardian_seed=self.guardian_seed, signer_path=os.path.join(self.dir, "signer.sqlite3"),
-                              name=n["name"])
+                              name=n["name"], service_seed=service)
         payout_path = os.path.join(keydir, "payout.key")
         payout_seed = K.read_key(payout_path, "payout") if self.node.ledger.params.v20 and os.path.exists(payout_path) else None
         self.payout = Scheduler(self.node.ledger, cfg["rewards"], payout_seed)
@@ -201,9 +203,12 @@ class Daemon:
         tick = asyncio.ensure_future(self.ticker())
         await self.stop_event.wait()
         tick.cancel()
+        await asyncio.gather(tick, return_exceptions=True)
         await self.p2p.stop()
         self.http.close()
         self.admin_server.close()
+        await self.http.wait_closed()
+        await self.admin_server.wait_closed()
         self.node.ledger.close()
         if self.node.signer:
             self.node.signer.close()

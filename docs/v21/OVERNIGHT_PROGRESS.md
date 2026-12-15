@@ -21,3 +21,12 @@ Baseline mit Ausgabe in /workspace/scratch/v21/regression.log. Einzeltests unter
 Zeitsteuerung prüft lokal nur Zustand, kein Zugriff auf externe Cloud-Zeitplanung.
 Nach Quota-Unterbrechung nur bei ausreichendem Kontingent weiterarbeiten. Je Teilziel lokal committen.
 Am Ende alle Ergebnisse dokumentieren, SHA256SUMS erneuern, aus git archive prüfen und auf Deutsch berichten.
+
+## 23:05 UTC
+
+Separate Genesis v21-custody, lokaler Dienstschlüssel, direkte Fragmente, Empfangsquorum,
+Abrechnung und Beobachtungszähler integriert. Zweites Compose-Labor auf 8745/8750/8751/8760
+erreichte vier von vier Lieferungen in Slot 2. B03 mit persistenter Abhängigkeit bestanden.
+Erster Volltest 761 bestanden und ein Fehler bei ² in parse_amount, einzeln reproduziert,
+ASCII-Prüfung ergänzt. 30/30 echte Prozessschritte. Kein Cloud-Scheduler, lokaler Beobachter
+gestoppt. Nächste Schritte sind Browser, Buchhaltungsabgleich, Modelle und vollständiger Neulauf.

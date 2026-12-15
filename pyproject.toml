@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "c3t-cash"
-version = "0.20.0a1"
+version = "0.21.0"
 description = "C³T Cash research private testnet with v0.19 compatibility and isolated v0.20 profiles"
 readme = "README.md"
 requires-python = ">=3.11"

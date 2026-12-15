@@ -26,7 +26,7 @@ from __future__ import annotations
 
 import copy
 
-from . import coins, evidence as ev, genesis as G, messages as M, pq, rewards
+from . import custody, coins, evidence as ev, genesis as G, messages as M, pq, rewards
 from .certs import ConfigView, check_ready, check_sigs
 from .codec import H, encode, fields, hexstr, integer, require
 from .params import (MATURITY_PERCENT, SERVICE_PERCENT, Params, reserve_part, reward, shares)
@@ -92,6 +92,10 @@ class Registry:
         self.absorbed: set[str] = set()
         if self.params.weighted_rewards:
             self.s["last_reward_budget"] = None
+        if self.params.profile == custody.PROFILE:
+            self.s["fragments"] = []
+            for op in self.full_operators:
+                ops[op]["assigned"] = 0
         self.configs: list[ConfigView] = [self._config(self.s, 0)]
         self.vote_contexts: list[tuple[int, str]] = []
         self.check_invariants()
@@ -264,6 +268,10 @@ class Registry:
                 "weighted experimental slot")
         # Genesis service is a separate ceremony. No Full Node delivery is assigned there.
         eligible = rewards.assignment_ids(self.full_operators, slot, self.params.full_task_limit) if state["last"] else []
+        if self.params.profile == custody.PROFILE:
+            tasks = custody.snapshot(state, self.full_operators, self.params.full_task_limit)
+            return {"chain": self.chain, "parent": state["head"], "step": state["step"], "slot": slot,
+                    "tasks": tasks, "operators": sorted(tasks), "config": self.config(state["version"]).digest}
         return {"chain": self.chain, "parent": state["head"], "step": state["step"], "slot": slot,
                 "content": state["last"]["value"] if state["last"] else None,
                 "operators": eligible, "config": self.config(state["version"]).digest}
@@ -344,6 +352,10 @@ class Registry:
                 s["unissued"] += share
         if p.weighted_rewards:
             paid_full = {}
+            if p.profile == custody.PROFILE:
+                for op in full_payers:
+                    s["ops"][op]["assigned"] += 1
+                    s["ops"][op]["service"] += int(op in full_recipients)
             for op, share in zip(full_payers, shares(full_budget, slot, len(full_payers)) if full_payers else []):
                 if op in full_recipients:
                     self._credit(s, op, share, "minted")
@@ -570,6 +582,9 @@ class Registry:
         require(value == step_value(body), "step value")
         old_cfg = self.configs[self.s["version"]]
         s, effects, new_cfg = self.preview(body, ready, value=value)
+        if self.params.profile == custody.PROFILE:
+            width = min(len(self.full_operators), self.params.full_task_limit)
+            s["fragments"] = [H([custody.DOMAIN, b.hex()]) for b in custody.split(body, width)]
         s["last"] = {"step": body["step"], "parent": body["parent"], "version": old_cfg.version,
                      "config": old_cfg.digest, "value": value}
         s["head"] = next_head(self.chain, body["step"], body["parent"], value)

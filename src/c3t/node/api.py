@@ -7,13 +7,21 @@ membership requests) are validated exactly like P2P gossip.
 """
 from __future__ import annotations
 
-from ..core import coins as C, params as P, pq
+from ..core import custody, coins as C, params as P, pq
 from ..core.codec import Reject, decode, encode, hexstr, integer
 from ..core.registry import REGISTRY
-from ..http import HTTPError, Request, Router, jsonr
+from ..http import HTTPError, Request, Router, jsonr as response
+from ..core.codec import MAX_WIRE
 from .sync import page
 
 PAGE = 50
+
+
+def jsonr(obj, status=200):
+    result = response(obj, status)
+    if len(result.body) > MAX_WIRE:
+        raise HTTPError(413, "object exceeds the response limit")
+    return result
 
 
 def build(node, p2p_peers=lambda: [], submit=None) -> Router:
@@ -118,7 +126,7 @@ def build(node, p2p_peers=lambda: [], submit=None) -> Router:
         slot = max(led.slot(led.clock()), led.reg.s["last_slot"] + 1)
         assignment = led.reg.full_assignment(led.reg.s, slot)
         return jsonr({"profile": led.params.profile, "policy": led.reg.summary()["reward_policy"],
-                      "assignment": assignment, "audit_payable_atoms": 0})
+                      "local_operator": node.worker.op, "assignment": assignment, "audit_payable_atoms": 0})
 
     @r.get("/v1/coin/{cid}")
     async def coin(req):
@@ -285,6 +293,8 @@ def op_view(led, op, o, brief=True) -> dict:
          "fees": o["fees"], "recycled": o["recycled"], "penalty": o["penalty"], "claimed": o["claimed"],
          "service": o["service"], "claim_nonce": o["claim_nonce"], "admitted_round": o["admitted_round"], "conviction": o["conviction"],
          "current_key_id": pq.key_id(o["keys"][-1][0]), "last_service_round": o["last_service_round"]}
+    if "assigned" in o:
+        v["qualification"] = custody.qualification(o, s["rounds"])
     if o["status"] == "candidate":
         p = led.params
         v["probation"] = {"served_rounds": s["rounds"] - o["admitted_round"], "required_rounds": p.probation_rounds,

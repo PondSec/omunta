@@ -15,9 +15,10 @@ from ..core import coins as C
 from ..core import evidence as ev
 from ..core import messages as M, pq
 from ..core.certs import ready_message
-from ..core.codec import H, Reject, encode, fields, hexstr, integer, require
+from ..core.codec import H, Reject, decode, encode, fields, hexstr, integer, require
 from ..core.registry import REGISTRY, step_value
 from ..ledger import Ledger, SafetyHalt
+from .custody import Worker
 from .sync import PAGE_RECORDS as SYNC_PAGE, page
 
 MAX_PENDING_COIN_BYTES = 4 * 1024 * 1024
@@ -27,17 +28,18 @@ RELAY_TYPES = frozenset(("proposal", "vote", "qc", "newview", "tx", "claim", "ac
                          "probation", "ready", "change"))
 APP_TYPES = ("tx", "claim", "evidence", "accept", "probation", "ready", "change", "get_registry",
              "registry_records", "get_coins", "coin_records", "get_evidence", "evidence_records",
-             "full_delivery", "status")
+             "full_delivery", "fragment", "fragment_ack", "status")
 
 
 class NodeLogic:
     def __init__(self, genesis: dict, *, db_path: str | None = None, guardian_seed: bytes | None = None,
                  signer_path: str = ":memory:", clock=time.time, base_timeout: float | None = None,
-                 name: str = "node"):
+                 name: str = "node", service_seed: bytes | None = None):
         self.name = name
         self.clock = clock
         key = pq.public_key(guardian_seed) if guardian_seed else None
         self.ledger = Ledger(genesis, db_path, clock=clock, seat_key=key)
+        self.worker = Worker(self.ledger, service_seed)
         self.chain = self.ledger.chain
         self.guardian_seed = guardian_seed
         self.signer = Signer(signer_path, guardian_seed, self.chain) if guardian_seed else None
@@ -59,6 +61,13 @@ class NodeLogic:
         self.coin_cursors = {}
         self.coin_checkpoint = None
         self.deferred_evidence = {}
+        db = self.ledger.db
+        if db is not None:
+            db.execute("CREATE TABLE IF NOT EXISTS pending_inputs(coin TEXT, tid TEXT, data BLOB, PRIMARY KEY(coin,tid))")
+            for cid, tid, raw in list(db.execute("SELECT coin,tid,data FROM pending_inputs ORDER BY rowid")):
+                if self._accept_synced_coin(decode(raw)):
+                    db.execute("DELETE FROM pending_inputs WHERE coin=? AND tid=?", (cid, tid))
+            self._drain_pending_coins()
 
     # ---------------------------------------------------------------- roles
     @property
@@ -90,6 +99,7 @@ class NodeLogic:
         out = []
         try:
             out += self._duties(now)
+            out += self.worker.send(now)
             out += self.engine.tick(now)
             while self.ledger.outbox:
                 out.append(("all", self.ledger.outbox.pop(0)))
@@ -174,6 +184,12 @@ class NodeLogic:
     def _app_claim(self, msg, now):
         self.ledger.submit_claim(msg["claim"])
         return [("all", msg)]
+
+    def _app_fragment(self, msg, now):
+        return self.worker.receive(msg, now, self.seat(), self.guardian_seed)
+
+    def _app_fragment_ack(self, msg, now):
+        return self.worker.collect(msg, now)
 
     def _app_full_delivery(self, msg, now):
         require(fields(msg, "t delivery"), "delivery message")
@@ -407,11 +423,19 @@ class NodeLogic:
         if key not in self.pending_coins:
             size = len(encode(record))
             while self.pending_coin_bytes + size > MAX_PENDING_COIN_BYTES:
-                _, removed_size = self.pending_coins.pop(next(iter(self.pending_coins)))
+                oldest = next(iter(self.pending_coins))
+                _, removed_size = self.pending_coins.pop(oldest)
+                self._forget_pending(oldest)
                 self.pending_coin_bytes -= removed_size
+            if led.db is not None:
+                led.db.execute("INSERT OR IGNORE INTO pending_inputs VALUES(?,?,?)", (*key, encode(record)))
             self.pending_coins[key] = (record, size)
             self.pending_coin_bytes += size
         return False
+
+    def _forget_pending(self, key):
+        if self.ledger.db is not None:
+            self.ledger.db.execute("DELETE FROM pending_inputs WHERE coin=? AND tid=?", key)
 
     def _drain_pending_coins(self):
         while True:
@@ -425,6 +449,7 @@ class NodeLogic:
                     self.ledger._apply_coin(record)
                 except Reject:
                     pass
+                self._forget_pending(key)
 
     def _app_status(self, msg, now):
         return [("reply", {"t": "status_reply", "status": self.status()})]

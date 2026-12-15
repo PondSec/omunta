@@ -63,7 +63,7 @@ def main():
     compose = ['docker', 'compose', '-f', args.compose]
     boot = time.monotonic()
     status = wait_for(lambda: (s if (s := fetch(args.api + '/v1/status'))['step'] >= 3 else None))
-    assert status['profile'] == 'v20-experiment' and status['round_seconds'] == 15
+    assert status['profile'] in ('v20-experiment', 'v21-custody') and status['round_seconds'] == 15
     with sync_playwright() as browser_tools:
         browser = browser_tools.chromium.launch(executable_path=args.chromium)
         first = browser.new_page()
@@ -77,10 +77,22 @@ def main():
         assert first_address != second_address
         row = lambda owner: fetch(args.api + '/v1/address/' + owner)
         start_b = row(second_address)['unspent']
+        full_claim = None
+        if status['profile'] == 'v21-custody':
+            op = fetch(args.api + '/v1/rewards')['local_operator']
+            account = lambda: fetch(args.api + '/v1/guardian/' + op)
+            before_credit = wait_for(lambda: (v if (v := account())['available'] > 0 else None), 200)
+            result = subprocess.check_output(compose + ['exec', '-T', 'full0', 'c3t', 'guardian', 'claim',
+                '--operator', op, '--keys', '/var/lib/c3t/keys', '--to', first_address], text=True)
+            assert json.loads(result)['accepted']
+            wait_for(lambda: account()['claim_nonce'] > before_credit['claim_nonce'])
+            full_claim = before_credit['available']
+            assert row(first_address)['unspent'] >= full_claim
+        start_a = row(first_address)['unspent']
         claim = subprocess.check_output(compose + ['exec', '-T', 'r0-g0', 'c3t', 'guardian', 'claim',
                                         '--keys', '/var/lib/c3t/keys', '--to', first_address, '--amount', '5'], text=True)
         assert json.loads(claim)['accepted']
-        wait_for(lambda: row(first_address)['unspent'] >= 500_000_000)
+        wait_for(lambda: row(first_address)['unspent'] >= start_a + 500_000_000)
         first.locator('a[data-view="send"]').click()
         if first.locator('#send-qr').count():
             image = second.locator('#qr').screenshot()
@@ -116,7 +128,7 @@ def main():
     assert row(second_address)['unspent'] == start_b + 125_000_000
     assert fetch(args.api + '/v1/tx/' + txid)['status'] == final['status']
     assert fetch(args.api + '/v1/supply')['conserved']
-    report = {'profile': after['profile'], 'round_seconds': after['round_seconds'],
+    report = {'full_claim_atoms': full_claim, 'profile': after['profile'], 'round_seconds': after['round_seconds'],
               'boot_verified_step': status['step'], 'later_step': after['step'], 'wallet_count': 2,
               'amount_atoms': 125_000_000, 'txid': txid, 'status': final['status'],
               'confirm_to_node_final_seconds': round(latency, 3), 'restart_seconds': round(recovery, 3),
