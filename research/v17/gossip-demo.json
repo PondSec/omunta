@@ -1,0 +1,23 @@
+{
+  "all_certified_revocations": true,
+  "all_local_quarantines": true,
+  "final": {
+    "available_atoms": 1080000003,
+    "burned_atoms": 131428571,
+    "issued_atoms": 2000000000,
+    "locked_atoms": 788571426,
+    "next_epoch": 1,
+    "revoked": [
+      "0da65bc1e4ad96ba406a63db1b0920e3f462bfdc439995f7258b312b7364e4ec"
+    ],
+    "scheduled_atoms": 2000000000,
+    "unissued_atoms": 0
+  },
+  "limit": "single-host demonstration; manually assembled certificate, fixed roster, no real funds",
+  "local_tcp_servers": 7,
+  "lock_rounds": 51840,
+  "path_hops": 6,
+  "protocol": "C3T/research/PoEA/v1",
+  "real_signatures": "ML-DSA-65",
+  "reserve_burned_atoms": 131428571
+}
