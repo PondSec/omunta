@@ -1,0 +1,46 @@
+{
+  "audit": {
+    "certificate_capacity": true,
+    "compromised_keys": 90,
+    "conflict_possible": false,
+    "live_regions": [
+      1,
+      2,
+      3
+    ],
+    "required_overlap_regions": 2,
+    "total_keys": 100,
+    "vulnerable_regions": [
+      0
+    ]
+  },
+  "plan": {
+    "admission_authorized": false,
+    "local_faults": [
+      29,
+      1,
+      0,
+      0
+    ],
+    "local_thresholds": [
+      61,
+      3,
+      3,
+      3
+    ],
+    "max_faulty_keys_in_envelope": 91,
+    "min_faulty_keys_for_conflict": 5,
+    "operator_independence_proven": false,
+    "region_faults": 1,
+    "regional_threshold": 3,
+    "regions": 4,
+    "sizes": [
+      90,
+      4,
+      3,
+      3
+    ],
+    "total_keys": 100
+  },
+  "warning": "Assumed disjoint regions, authenticated membership and non-equivocating honest keys; capacity is not consensus liveness."
+}

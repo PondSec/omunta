@@ -1,0 +1,75 @@
+{
+  "audit": {
+    "certificate_capacity": true,
+    "compromised_keys": 112,
+    "conflict_possible": false,
+    "live_regions": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
+    "required_overlap_regions": 3,
+    "total_keys": 217,
+    "vulnerable_regions": [
+      0,
+      1
+    ]
+  },
+  "cut": {
+    "admission_authorized": false,
+    "conditional_envelope_holds": true,
+    "cut_budget": 98,
+    "first_unprotected_cut_budget": 99,
+    "max_over_budget_regions": 2,
+    "operator_independence_proven": false,
+    "region_failure_costs": [
+      33,
+      33,
+      33,
+      33,
+      33,
+      33,
+      33
+    ]
+  },
+  "plan": {
+    "admission_authorized": false,
+    "local_faults": [
+      10,
+      10,
+      10,
+      10,
+      10,
+      10,
+      10
+    ],
+    "local_thresholds": [
+      21,
+      21,
+      21,
+      21,
+      21,
+      21,
+      21
+    ],
+    "max_faulty_keys_in_envelope": 112,
+    "min_faulty_keys_for_conflict": 33,
+    "operator_independence_proven": false,
+    "region_faults": 2,
+    "regional_threshold": 5,
+    "regions": 7,
+    "sizes": [
+      31,
+      31,
+      31,
+      31,
+      31,
+      31,
+      31
+    ],
+    "total_keys": 217
+  },
+  "warning": "Assumed disjoint regions, authenticated membership and non-equivocating honest keys; capacity is not consensus liveness."
+}

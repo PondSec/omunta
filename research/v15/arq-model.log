@@ -1,0 +1,226 @@
+{
+  "admission_authorized": false,
+  "available_configurations": 25020,
+  "cut_budget_cases": 30000,
+  "cut_within_envelope": 1177,
+  "examples": [
+    {
+      "audit": {
+        "certificate_capacity": true,
+        "compromised_keys": 90,
+        "conflict_possible": false,
+        "live_regions": [
+          1,
+          2,
+          3
+        ],
+        "required_overlap_regions": 2,
+        "total_keys": 100,
+        "vulnerable_regions": [
+          0
+        ]
+      },
+      "name": "90/100 concentrated in one region",
+      "plan": {
+        "admission_authorized": false,
+        "local_faults": [
+          29,
+          1,
+          0,
+          0
+        ],
+        "local_thresholds": [
+          61,
+          3,
+          3,
+          3
+        ],
+        "max_faulty_keys_in_envelope": 91,
+        "min_faulty_keys_for_conflict": 5,
+        "operator_independence_proven": false,
+        "region_faults": 1,
+        "regional_threshold": 3,
+        "regions": 4,
+        "sizes": [
+          90,
+          4,
+          3,
+          3
+        ],
+        "total_keys": 100
+      }
+    },
+    {
+      "audit": {
+        "certificate_capacity": false,
+        "compromised_keys": 90,
+        "conflict_possible": true,
+        "live_regions": [],
+        "required_overlap_regions": 2,
+        "total_keys": 100,
+        "vulnerable_regions": [
+          0,
+          1,
+          2,
+          3
+        ]
+      },
+      "name": "90/100 spread over four regions",
+      "plan": {
+        "admission_authorized": false,
+        "local_faults": [
+          29,
+          1,
+          0,
+          0
+        ],
+        "local_thresholds": [
+          61,
+          3,
+          3,
+          3
+        ],
+        "max_faulty_keys_in_envelope": 91,
+        "min_faulty_keys_for_conflict": 5,
+        "operator_independence_proven": false,
+        "region_faults": 1,
+        "regional_threshold": 3,
+        "regions": 4,
+        "sizes": [
+          90,
+          4,
+          3,
+          3
+        ],
+        "total_keys": 100
+      }
+    },
+    {
+      "audit": {
+        "certificate_capacity": true,
+        "compromised_keys": 112,
+        "conflict_possible": false,
+        "live_regions": [
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "required_overlap_regions": 3,
+        "total_keys": 217,
+        "vulnerable_regions": [
+          0,
+          1
+        ]
+      },
+      "name": "112/217 within two-level envelope",
+      "plan": {
+        "admission_authorized": false,
+        "local_faults": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "local_thresholds": [
+          21,
+          21,
+          21,
+          21,
+          21,
+          21,
+          21
+        ],
+        "max_faulty_keys_in_envelope": 112,
+        "min_faulty_keys_for_conflict": 33,
+        "operator_independence_proven": false,
+        "region_faults": 2,
+        "regional_threshold": 5,
+        "regions": 7,
+        "sizes": [
+          31,
+          31,
+          31,
+          31,
+          31,
+          31,
+          31
+        ],
+        "total_keys": 217
+      }
+    },
+    {
+      "audit": {
+        "certificate_capacity": false,
+        "compromised_keys": 33,
+        "conflict_possible": true,
+        "live_regions": [
+          3,
+          4,
+          5,
+          6
+        ],
+        "required_overlap_regions": 3,
+        "total_keys": 217,
+        "vulnerable_regions": [
+          0,
+          1,
+          2
+        ]
+      },
+      "name": "33/217 concentrated across three vulnerable regions",
+      "plan": {
+        "admission_authorized": false,
+        "local_faults": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "local_thresholds": [
+          21,
+          21,
+          21,
+          21,
+          21,
+          21,
+          21
+        ],
+        "max_faulty_keys_in_envelope": 112,
+        "min_faulty_keys_for_conflict": 33,
+        "operator_independence_proven": false,
+        "region_faults": 2,
+        "regional_threshold": 5,
+        "regions": 7,
+        "sizes": [
+          31,
+          31,
+          31,
+          31,
+          31,
+          31,
+          31
+        ],
+        "total_keys": 217
+      }
+    }
+  ],
+  "exhaustive_fault_masks": 228170,
+  "exhaustive_shapes": 564,
+  "explicit_conflict_witnesses": 386,
+  "minimal_quorum_pairs": 29767,
+  "minimal_quorums_enumerated": 3778,
+  "operator_independence_proven": false,
+  "random_fault_configurations": 50000,
+  "safe_configurations": 47851,
+  "seed": 151515,
+  "within_envelope_configurations": 25020
+}
+
