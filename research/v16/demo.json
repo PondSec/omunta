@@ -1,0 +1,66 @@
+{
+  "admission_authorized": false,
+  "assumptions_only": true,
+  "results": [
+    {
+      "exact_key_minimum": 33,
+      "honest_capacity_112_concentrated_faults": true,
+      "keys": {
+        "blocking_exact_keys": 33,
+        "flat_safety_keys": 0,
+        "regional_safety_keys": 33,
+        "safety_bound_exact": true,
+        "safety_lower_keys": 33
+      },
+      "mode": "regional",
+      "one_owner": {
+        "blocking": 1,
+        "safety": 1
+      },
+      "seven_owners": {
+        "blocking": 3,
+        "safety": 3
+      }
+    },
+    {
+      "exact_key_minimum": 73,
+      "honest_capacity_112_concentrated_faults": false,
+      "keys": {
+        "blocking_exact_keys": 73,
+        "flat_safety_keys": 73,
+        "regional_safety_keys": 0,
+        "safety_bound_exact": true,
+        "safety_lower_keys": 73
+      },
+      "mode": "flat",
+      "one_owner": {
+        "blocking": 1,
+        "safety": 1
+      },
+      "seven_owners": {
+        "blocking": 3,
+        "safety": 3
+      }
+    },
+    {
+      "exact_key_minimum": 73,
+      "honest_capacity_112_concentrated_faults": false,
+      "keys": {
+        "blocking_exact_keys": 33,
+        "flat_safety_keys": 73,
+        "regional_safety_keys": 33,
+        "safety_bound_exact": false,
+        "safety_lower_keys": 73
+      },
+      "mode": "hybrid",
+      "one_owner": {
+        "blocking": 1,
+        "safety": 1
+      },
+      "seven_owners": {
+        "blocking": 3,
+        "safety": 3
+      }
+    }
+  ]
+}
