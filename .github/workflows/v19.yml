@@ -1,0 +1,44 @@
+name: v0.19
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: python:3.13-slim-trixie   # OpenSSL 3.5: native ML-DSA / ML-KEM
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install -e '.[test]'
+      - run: python -c "from c3t.core import pq; print(pq.info())"
+      - run: python -m pytest -q tests/v19
+      - run: python tools/v19/e2e_acceptance.py --report e2e-acceptance.md
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-acceptance
+          path: e2e-acceptance.md
+  tla:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: "21"}
+      - run: curl -sSL -o tla2tools.jar https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
+      - run: TLA_JAR=$PWD/tla2tools.jar research/v19/tla/run_tlc.sh | tee tlc.txt
+      - run: test "$(grep -c VIOLATION tlc.txt)" = 3
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - name: build amd64 + arm64
+        run: docker buildx build --platform linux/amd64,linux/arm64 -f docker/Dockerfile -t c3t-cash:0.19 .
+      - name: load amd64 and self-test
+        run: |
+          docker buildx build --platform linux/amd64 --load -f docker/Dockerfile -t c3t-cash:0.19 .
+          docker run --rm --entrypoint python c3t-cash:0.19 -c "from c3t.core import pq; assert pq.info()['backend']=='libcrypto'"
+          docker compose config -q
