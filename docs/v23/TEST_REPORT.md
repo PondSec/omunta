@@ -89,3 +89,16 @@ Export 4ca6ca7 ergab 213 bestandene Tests und einen übersprungenen
 tmpfs-Mount in 41,14 s. Sie enthält die Prüfung des Leader-/Beobachter-
 Paares und des Flood-Ausweichpfads. Die Zahl wird nicht zur vollständigen
 Regression addiert.
+
+Der isolierte N07-Lauf aus Export 59211e9 startete mit vier aktiven
+Guardians. Die 28 Full Nodes synchronisierten zum festgehaltenen
+Zielstand in 6,23 s. Nach dem Abschalten des einen Einstiegspunkts
+erreichten alle 28 sowie der beobachtete Guardian Schritt 18.
+Der Lauf dauerte 93,2 s. N01–N05 und N08 stammen aus dem
+vorherigen Stand f848553. N06 wurde als gezielter Unit-Test geprüft.
+Diese Resultate beziehen sich auf das alte Custody-Profil in Omunta.
+Der entsprechende Nachweis nach einem echten Guardian-Wechsel steht aus.
+
+~~~sh
+python tools/v22/join_lab.py --base 29500 --round-seconds 5 --only-n07 --output /pfad/n07/result.json
+~~~
