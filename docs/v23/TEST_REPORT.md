@@ -17,6 +17,7 @@ Die lokale C3T-Cash-Kopie blieb unangetastet.
 | f848553 | 64 Guardians, ein Auftrag, nominelles Fenster 65 s | letzte Stichprobe 49 von 65 RPC-Antworten, deren zertifizierter Schritt 0. Kein nachgewiesener gemeinsamer Schritt 2. |
 | f848553 | fünf native Prozesse, erste Zulassung, erster Wechsel und Neustart | gemeinsamer Schritt 26, Sitz r0-g0 übernommen, Konfiguration 1, Bilanz erhalten, 67,837 s |
 | f6d9ca7 | sechs Prozesse und Chromium in DE/EN, native Bewerbung, Sitzwechsel, Neustart, Dienst-Claim und Zahlung | gemeinsamer Schritt 27, Konfiguration 1, 10.000 Atome abgerufen, 9.999 Atome bezahlt, Bilanz erhalten, 70,967 s |
+| 799e72d | zweite volle Regression aus sauberem Export | 993 bestanden, 1 übersprungen in 398,55 s. Der Skip betrifft den begrenzten ENOSPC-Mount ohne Root-Rechte. |
 | 799e72d | Wheel und sdist aus isoliertem Export mit uv build --no-sources | gebaut und mit CycloneDX-Inventar und SHA-256 geprüft |
 | f6d9ca7 | erneutes Wheel, sdist und CycloneDX-Inventar nach Worker-Korrektur | SHA-256 und lokaler Import aus dem installierten Wheel geprüft |
 

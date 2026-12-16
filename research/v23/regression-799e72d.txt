@@ -1,0 +1,26 @@
+........................................................................ [  7%]
+........................................................................ [ 14%]
+........................................................................ [ 21%]
+........................................................................ [ 28%]
+........................................................................ [ 36%]
+........................................................................ [ 43%]
+........................................................................ [ 50%]
+........................................................................ [ 57%]
+........................................................................ [ 65%]
+........................................................................ [ 72%]
+........................................................................ [ 79%]
+.........s.............................................................. [ 86%]
+........................................................................ [ 94%]
+..........................................................               [100%]
+============================= slowest 8 durations ==============================
+77.65s call     tests/test_v12_admission.py::test_signed_288_round_history_rotation_and_rewards
+30.49s call     tests/test_v11.py::test_real_pq_mint_quorum[61]
+24.97s call     tests/test_v12_admission.py::test_ordinary_rpc_can_sync_large_history_in_pages
+21.58s call     tests/test_v12_admission.py::test_1500_real_pq_candidate_keys_cannot_amplify_two_sponsors
+13.11s call     tests/test_rioc.py::test_1500_real_pq_aliases_do_not_multiply_three_routes
+6.43s call     tests/v23/test_ocgp_handover_sim.py::test_open_payment_survives_certified_handover
+5.59s call     tests/v23/test_ocgp_rotation.py::test_sweep_reproduces_10062_configurations_and_460635_periods
+5.43s call     tests/test_security.py::test_coin_and_mint_handoff
+=========================== short test summary info ============================
+SKIPPED [1] tests/v22/test_diskguard.py:97: needs root to mount a bounded tmpfs; host disk is never filled
+993 passed, 1 skipped in 398.55s (0:06:38)

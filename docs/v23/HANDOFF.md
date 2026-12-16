@@ -1,5 +1,7 @@
 # Übergabe v0.23 (OCGP) – Stand 2026-12-16, 14:58 MEZ
 
+> Historische Übergabe zu ccf95fe. Die weitere Arbeit und die tatsächlichen
+> Prüfergebnisse stehen in [PROGRESS.md](PROGRESS.md) und [TEST_REPORT.md](TEST_REPORT.md).
 Branch `dev`. Fortschrittstabelle: `docs/v23/PROGRESS.md`. Diese Datei sagt,
 wo genau weitergemacht werden muss.
 
