@@ -9,11 +9,11 @@ import json
 from pathlib import Path
 import sys
 
-from c3t import devnet
-from c3t.audit.accounting import Accounts
-from c3t.core import messages, params, pq
-from c3t.ledger import Ledger
-from c3t.node.custody import Worker
+from omunta import devnet
+from omunta.audit.accounting import Accounts
+from omunta.core import messages, params, pq
+from omunta.ledger import Ledger
+from omunta.node.custody import Worker
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'tests/v20'))
 from test_stabilization import Chain

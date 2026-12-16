@@ -7,9 +7,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from c3t.consensus.signer import Signer, SignerPaused
-from c3t.core import messages as M
-from c3t.node.diskguard import DiskGuard
+from omunta.consensus.signer import Signer, SignerPaused
+from omunta.core import messages as M
+from omunta.node.diskguard import DiskGuard
 
 CHAIN = "c" * 64
 
@@ -84,7 +84,7 @@ def test_full_journal_releases_no_signature(tmp_path):
 def _tmpfs():
     if os.geteuid() != 0:
         return None
-    d = tempfile.mkdtemp(prefix="c3t-enospc-")
+    d = tempfile.mkdtemp(prefix="omunta-enospc-")
     if subprocess.run(["mount", "-t", "tmpfs", "-o", "size=1m", "tmpfs", d], capture_output=True).returncode:
         os.rmdir(d)
         return None
@@ -127,6 +127,6 @@ def test_prune_keeps_commit_once_and_votes():
     s.prune_below("registry", 4)
     assert s.db.execute("SELECT COUNT(*) FROM state").fetchone()[0] == 0
     assert s.committed_value("registry", 3) == "a" * 64
-    from c3t.consensus.signer import SignOnceViolation
+    from omunta.consensus.signer import SignOnceViolation
     with pytest.raises(SignOnceViolation):
         s.vote(vote("b" * 64, view=2))            # commit-once still enforced after pruning

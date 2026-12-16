@@ -10,9 +10,9 @@ import random
 
 import pytest
 
-from c3t.core import coins as C, evidence as ev, genesis as G, memo as MEMO, pq
-from c3t.core.codec import Reject, decode, encode
-from c3t.core.registry import REGISTRY
+from omunta.core import coins as C, evidence as ev, genesis as G, memo as MEMO, pq
+from omunta.core.codec import Reject, decode, encode
+from omunta.core.registry import REGISTRY
 from helpers import Driver
 
 RNG = random.Random(0xC3)

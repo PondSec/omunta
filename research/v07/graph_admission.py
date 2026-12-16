@@ -33,7 +33,7 @@ def paths(G,roots,target):
     assert len(result)==count
     return result
 
-def edge_message(chain,epoch,slot,candidate,u,v): return ['C3T/v07/path-endorsement',chain,epoch,slot,candidate,u,v]
+def edge_message(chain,epoch,slot,candidate,u,v): return ['OMUNTA/v07/path-endorsement',chain,epoch,slot,candidate,u,v]
 def signed_proof(P,keys,chain,epoch,slot,target):
     cand=pub(keys[target]); result=[]
     for path in P:

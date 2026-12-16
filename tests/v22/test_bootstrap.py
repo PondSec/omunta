@@ -5,11 +5,11 @@ import random
 
 import pytest
 
-from c3t import devnet
-from c3t.core import pq
-from c3t.core.codec import Reject
-from c3t.core.registry import Registry
-from c3t.node import bootstrap as B
+from omunta import devnet
+from omunta.core import pq
+from omunta.core.codec import Reject
+from omunta.core.registry import Registry
+from omunta.node import bootstrap as B
 
 NOW = 1_800_000_000
 

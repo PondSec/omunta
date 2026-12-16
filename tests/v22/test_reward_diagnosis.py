@@ -1,5 +1,5 @@
 """v0.22: per-round reasons for missing Full Node rewards, without accusations."""
-from c3t.node.custody import REASONS, diagnose
+from omunta.node.custody import REASONS, diagnose
 
 OP = "aa" * 32
 

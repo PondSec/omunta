@@ -10,12 +10,12 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "v20"))
 from test_stabilization import Chain  # noqa: E402
 from test_weighted_rewards import finalize  # noqa: E402
 
-from c3t import devnet  # noqa: E402
-from c3t.audit.dynamic import DynamicAccounts, coin_supply  # noqa: E402
-from c3t.core import messages, params, pq  # noqa: E402
-from c3t.core.codec import Reject  # noqa: E402
-from c3t.core.registry import REGISTRY, step_value  # noqa: E402
-from c3t.node.logic import NodeLogic  # noqa: E402
+from omunta import devnet  # noqa: E402
+from omunta.audit.dynamic import DynamicAccounts, coin_supply  # noqa: E402
+from omunta.core import messages, params, pq  # noqa: E402
+from omunta.core.codec import Reject  # noqa: E402
+from omunta.core.registry import REGISTRY, step_value  # noqa: E402
+from omunta.node.logic import NodeLogic  # noqa: E402
 
 
 @pytest.fixture
@@ -95,7 +95,7 @@ def test_rotation_keeps_balances_on_the_operator_lineage(custody):
 def test_coin_reconciliation_counts_pending_payments():
     chain = Chain()
     coins = chain.fund(1)
-    from c3t.core import coins as C
+    from omunta.core import coins as C
     owner = [{"owner": chain.owner, "amount": coins[0]["amount"] + coins[1]["amount"], "memo": None}]
     tx = C.sign_tx(C.make_tx(chain.ledger.chain, coins[:2], owner, 0, "1" * 32), {chain.owner: chain.seed})
     chain.ledger._apply_coin({"coin": coins[0]["id"], "tx": tx,

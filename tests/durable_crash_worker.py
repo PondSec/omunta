@@ -1,9 +1,9 @@
 """Crash harness: exits without Python cleanup at exact persistence boundaries."""
 import os, sys
 from pathlib import Path
-from c3t_cash.witness import Witness
-from c3t_cash.secure import harden_process
-from c3t_cash.codec import decode
+from omunta_legacy.witness import Witness
+from omunta_legacy.secure import harden_process
+from omunta_legacy.codec import decode
 harden_process()
 path, payload, stage, occurrence = sys.argv[1:]
 w=Witness(path)

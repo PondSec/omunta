@@ -4,11 +4,11 @@ import time
 
 import pytest
 
-from c3t import devnet
-from c3t.core import messages as M, pq
-from c3t.core.codec import Reject
-from c3t.node import netaddr
-from c3t.node.p2p import BOOK_PER_GROUP, P2P
+from omunta import devnet
+from omunta.core import messages as M, pq
+from omunta.core.codec import Reject
+from omunta.node import netaddr
+from omunta.node.p2p import BOOK_PER_GROUP, P2P
 from helpers import Driver
 from test_membership import retire
 
@@ -43,7 +43,7 @@ def test_sybil_identities_gain_no_voting_power(sybils):
     after = (sorted(cfg2.eligible), cfg2.geometry.flat, cfg2.geometry.regional, cfg2.geometry.min_conflict_keys(), cfg2.digest)
     assert before == after
     # votes from non-seat keys are ignored by certificate checking
-    from c3t.core.certs import check_sigs
+    from omunta.core.certs import check_sigs
     msg = ["x"]
     sigs = [[f"r0-g{i % 4}", 0, pq.sign(sybils[i], msg)] for i in range(N)]
     with pytest.raises(Reject):

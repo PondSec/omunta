@@ -11,8 +11,8 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "v20"))
 from test_stabilization import Chain  # noqa: E402
 
-from c3t import storage as S  # noqa: E402
-from c3t.node.logic import NodeLogic  # noqa: E402
+from omunta import storage as S  # noqa: E402
+from omunta.node.logic import NodeLogic  # noqa: E402
 
 TOOL = os.path.join(os.path.dirname(__file__), "..", "..", "tools", "v22", "migrate_storage.py")
 
@@ -25,7 +25,7 @@ def run(*args, env=None):
 
 @pytest.fixture
 def legacy_db(tmp_path, monkeypatch):
-    monkeypatch.setenv("C3T_STORAGE", "legacy")
+    monkeypatch.setenv("OMUNTA_STORAGE", "legacy")
     path = str(tmp_path / "ledger.sqlite3")
     chain = Chain(4, db_path=path)
     coins = chain.fund(2)
@@ -33,7 +33,7 @@ def legacy_db(tmp_path, monkeypatch):
         chain.ledger._apply_coin(chain.decision(coin, i))
     head, spent = chain.ledger.reg.head, set(chain.ledger.spent)
     chain.ledger.close()
-    monkeypatch.delenv("C3T_STORAGE")
+    monkeypatch.delenv("OMUNTA_STORAGE")
     return chain, path, head, spent
 
 

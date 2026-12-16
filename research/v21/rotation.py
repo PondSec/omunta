@@ -7,7 +7,7 @@ the hypothetical 100000-node geometry beyond current runtime limits.
 import csv
 import sys
 
-from c3t.core.rewards import budgets
+from omunta.core.rewards import budgets
 
 
 def distribution(n, tasks, rounds, full_budget, rule):

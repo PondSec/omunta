@@ -1,10 +1,10 @@
 """Research tests: PASS on counterexamples means the vulnerability was reproduced."""
 import copy, os, time
 import pytest
-from c3t_cash import pq, v11_privacy as P, v11_ledger as L, v11_bft as B, v11_admission as A, v11_mesh as M
-from c3t_cash.codec import Reject, encode, MAX_WIRE
-from c3t_cash.policy import INITIAL, HALVING, ROUND_SECONDS, reward, cap
-from c3t_cash.v11_accountability import verify_equivocation
+from omunta_legacy import pq, v11_privacy as P, v11_ledger as L, v11_bft as B, v11_admission as A, v11_mesh as M
+from omunta_legacy.codec import Reject, encode, MAX_WIRE
+from omunta_legacy.policy import INITIAL, HALVING, ROUND_SECONDS, reward, cap
+from omunta_legacy.v11_accountability import verify_equivocation
 
 class World:
     def __init__(self,tmp,n=7):

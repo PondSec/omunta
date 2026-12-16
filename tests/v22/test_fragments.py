@@ -7,10 +7,10 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "v20"))
 from test_stabilization import Chain, wire_roundtrip  # noqa: E402
 
-from c3t.core.codec import MAX_WIRE, Reject, encode  # noqa: E402
-from c3t.node import chunks as CH, logic  # noqa: E402
-from c3t.node.logic import NodeLogic  # noqa: E402
-from c3t.node.sync import page  # noqa: E402
+from omunta.core.codec import MAX_WIRE, Reject, encode  # noqa: E402
+from omunta.node import chunks as CH, logic  # noqa: E402
+from omunta.node.logic import NodeLogic  # noqa: E402
+from omunta.node.sync import page  # noqa: E402
 
 
 def drive(target, sources, request, limit=400, tamper=None):

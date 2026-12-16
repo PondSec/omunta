@@ -5,9 +5,9 @@ import zlib
 
 import pytest
 
-from c3t import storage as S
-from c3t.core import pq
-from c3t.core.codec import MAX_WIRE, Reject, encode
+from omunta import storage as S
+from omunta.core import pq
+from omunta.core.codec import MAX_WIRE, Reject, encode
 
 
 def sample():
@@ -28,7 +28,7 @@ def test_roundtrip_is_byte_exact_and_smaller():
 def test_legacy_rows_and_legacy_mode(monkeypatch):
     raw = encode(sample())
     assert S.unpack(raw) == raw
-    monkeypatch.setenv("C3T_STORAGE", "legacy")
+    monkeypatch.setenv("OMUNTA_STORAGE", "legacy")
     assert S.pack(raw) == raw
 
 
@@ -57,8 +57,8 @@ def test_decompression_bomb_is_bounded():
 
 
 def test_ledger_rows_are_compact_and_replay(tmp_path):
-    from c3t import devnet
-    from c3t.ledger import Ledger
+    from omunta import devnet
+    from omunta.ledger import Ledger
     ops = devnet.make_operators([4])
     g = devnet.make_genesis(ops)
     path = str(tmp_path / "l.sqlite3")

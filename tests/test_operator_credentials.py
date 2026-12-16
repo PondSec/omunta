@@ -1,7 +1,7 @@
 import copy
 import pytest
-from c3t_cash import pq, operator_credentials as E
-from c3t_cash.codec import Reject
+from omunta_legacy import pq, operator_credentials as E
+from omunta_legacy.codec import Reject
 
 CHAIN='ab'*32
 TAG='cd'*32

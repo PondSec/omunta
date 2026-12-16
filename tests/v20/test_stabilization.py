@@ -5,13 +5,13 @@ from copy import deepcopy
 
 import pytest
 
-from c3t import devnet
-from c3t.core import coins as C, messages as M, params as P, pq
-from c3t.core.codec import MAX_WIRE, Reject, encode
-from c3t.core.registry import REGISTRY, step_value
-from c3t.node.logic import NodeLogic
-from c3t.node.transport import Conn
-from c3t.wallet.verify import Verifier
+from omunta import devnet
+from omunta.core import coins as C, messages as M, params as P, pq
+from omunta.core.codec import MAX_WIRE, Reject, encode
+from omunta.core.registry import REGISTRY, step_value
+from omunta.node.logic import NodeLogic
+from omunta.node.transport import Conn
+from omunta.wallet.verify import Verifier
 
 
 class Chain:

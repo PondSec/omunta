@@ -7,11 +7,11 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "v20"))
 from test_stabilization import Chain, wire_roundtrip  # noqa: E402
 
-from c3t import snapshot as SN  # noqa: E402
-from c3t.core import coins as C, pq  # noqa: E402
-from c3t.core.codec import Reject  # noqa: E402
-from c3t.ledger import Ledger  # noqa: E402
-from c3t.node.logic import NodeLogic  # noqa: E402
+from omunta import snapshot as SN  # noqa: E402
+from omunta.core import coins as C, pq  # noqa: E402
+from omunta.core.codec import Reject  # noqa: E402
+from omunta.ledger import Ledger  # noqa: E402
+from omunta.node.logic import NodeLogic  # noqa: E402
 
 
 def attested(chain, seats=None):

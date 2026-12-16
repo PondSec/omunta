@@ -1,5 +1,5 @@
-from c3t.audit.election import assess, review, WINDOW
-from c3t.core.codec import Reject
+from omunta.audit.election import assess, review, WINDOW
+from omunta.core.codec import Reject
 import pytest
 
 
@@ -42,9 +42,9 @@ def test_demand_is_unknown_and_duplicates_do_not_count():
 
 
 def test_freeze_signed_locks_and_conflicting_reports():
-    from c3t import devnet
-    from c3t.audit.handoff import boundary, report, combine
-    from c3t.core.registry import Registry
+    from omunta import devnet
+    from omunta.audit.handoff import boundary, report, combine
+    from omunta.core.registry import Registry
     from dataclasses import replace
     for old_n,new_n in [(4,7),(7,10),(10,16)]:
         ops = devnet.make_operators([old_n])

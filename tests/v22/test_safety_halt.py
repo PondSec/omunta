@@ -7,9 +7,9 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "v20"))
 from test_stabilization import Chain  # noqa: E402
 
-from c3t.core.registry import REGISTRY, step_value  # noqa: E402
-from c3t.ledger import SafetyHalt  # noqa: E402
-from c3t.node.logic import NodeLogic  # noqa: E402
+from omunta.core.registry import REGISTRY, step_value  # noqa: E402
+from omunta.ledger import SafetyHalt  # noqa: E402
+from omunta.node.logic import NodeLogic  # noqa: E402
 
 
 def test_conflicting_registry_certificates_halt_persistently(tmp_path):

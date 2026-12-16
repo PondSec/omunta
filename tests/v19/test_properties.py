@@ -4,8 +4,8 @@ import pytest
 hyp = pytest.importorskip("hypothesis")
 from hypothesis import given, settings, strategies as st  # noqa: E402
 
-from c3t.core import codec, params as P, quorum as Q  # noqa: E402
-from c3t.core.codec import Reject  # noqa: E402
+from omunta.core import codec, params as P, quorum as Q  # noqa: E402
+from omunta.core.codec import Reject  # noqa: E402
 
 SLOTS = st.integers(min_value=0, max_value=P.last_rewarded_slot() + 1_000_000)
 
@@ -31,7 +31,7 @@ def test_full_horizon_equals_cap_exactly():
     end = P.last_rewarded_slot() + 1
     assert P.scheduled_between(0, end) == P.cap() == 1_681_679_994_534_540
     assert P.reward(end) == 0 and P.reward(end - 1) == 1
-    # 20 C3T = 2e9 atoms has 31 bits: emission ends after 31 epochs of 420 420 slots,
+    # 20 OMT = 2e9 atoms has 31 bits: emission ends after 31 epochs of 420 420 slots,
     # 13 033 020 slots, about 124 years at 300 s per round
     assert end == 31 * P.HALVING_INTERVAL == 13_033_020
 

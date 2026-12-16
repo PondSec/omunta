@@ -3,8 +3,8 @@ import random
 
 import pytest
 
-from c3t.core import params as P
-from c3t.research import aliases, availability as A, beacon as B, censorship, economics, participation as PT
+from omunta.core import params as P
+from omunta.research import aliases, availability as A, beacon as B, censorship, economics, participation as PT
 
 
 def test_beacon_reveals_are_checked_and_degrade_visibly():
@@ -121,8 +121,8 @@ def test_economics_cap_epochs_and_zero_issuance_after_epoch_30():
     assert rows[-1]["cumulative_supply_atoms"] == P.MAX_SUPPLY_ATOMS
     assert rows[30]["reward_per_slot_atoms"] > 0 and rows[31]["reward_per_slot_atoms"] == 0
     post = economics.operate(31, guardians=16, full_nodes=28, tasks=4, tx_per_day=0, fee_per_tx=0.001,
-                             service_c3t_per_day=0, recycle_pool_c3t=0)
-    assert post["full_node_c3t_per_year"] == 0 and not post["new_issuance"]
+                             service_omunta_per_day=0, recycle_pool_omt=0)
+    assert post["full_node_omunta_per_year"] == 0 and not post["new_issuance"]
     shared = economics.operate(31, guardians=16, full_nodes=28, tasks=4, tx_per_day=100_000, fee_per_tx=0.001,
-                               service_c3t_per_day=10, recycle_pool_c3t=0, fee_share_full_percent=30)
-    assert shared["full_node_c3t_per_year"] > 0
+                               service_omunta_per_day=10, recycle_pool_omt=0, fee_share_full_percent=30)
+    assert shared["full_node_omunta_per_year"] > 0

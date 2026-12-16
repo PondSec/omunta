@@ -1,9 +1,9 @@
 """Helpers to run real node logic in the deterministic simulator."""
 import os
 
-from c3t import devnet, sim
-from c3t.core import coins as C, messages as M, params as P, pq
-from c3t.node.logic import NodeLogic
+from omunta import devnet, sim
+from omunta.core import coins as C, messages as M, params as P, pq
+from omunta.node.logic import NodeLogic
 
 
 class Net:

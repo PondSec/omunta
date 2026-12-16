@@ -9,10 +9,10 @@ import time
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'tests/v20'))
 from test_stabilization import Chain
-from c3t.audit import assignments as a
-from c3t.core import evidence, params, pq
-from c3t.core.codec import encode
-from c3t.node.logic import NodeLogic
+from omunta.audit import assignments as a
+from omunta.core import evidence, params, pq
+from omunta.core.codec import encode
+from omunta.node.logic import NodeLogic
 
 
 def measure(fn,n=10):

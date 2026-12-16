@@ -3,8 +3,8 @@ import random
 from dataclasses import replace
 from types import SimpleNamespace
 import pytest
-from c3t_cash import resilience as R, hybrid_quorum as H, regional_quorum as A, pq, policy
-from c3t_cash.codec import Reject
+from omunta_legacy import resilience as R, hybrid_quorum as H, regional_quorum as A, pq, policy
+from omunta_legacy.codec import Reject
 
 
 def oracle(p, actions, goal):
@@ -206,7 +206,7 @@ def test_distinct_growth_cost_models():
 
 def test_cli_audit_strict_scenario(tmp_path,capsys):
     import json
-    from c3t_cash.resilience_cli import main,load
+    from omunta_legacy.resilience_cli import main,load
     p=R.shape([4]);path=tmp_path/'scenario.json'
     data={'shape':p.wire(),'safety_actions':[dict(name=a.name,keys=list(a.keys),cost=a.cost,kind=a.kind) for a in singles(4)],
           'blocking_actions':[dict(name='provider',keys=[0,1,2,3],cost=1,kind='offline')]}
@@ -218,7 +218,7 @@ def test_cli_audit_strict_scenario(tmp_path,capsys):
 
 
 def test_churn_limit_and_delay():
-    from c3t_cash.admission_pacing import Pace,audit_transition,entry_only_delay
+    from omunta_legacy.admission_pacing import Pace,audit_transition,entry_only_delay
     p,ss=make([4]*4);new,ns=make([4]*4,1)
     k,_=pq.keypair();r0=A.region(p.regions[0].name,list(p.regions[0].keys[1:])+[k]);p2=A.policy(1,[r0,*p.regions[1:]])
     def audit(q,now,pace=Pace()):return audit_transition(p,q,last_certified_round=0,verified_round=now,pace=pace)
@@ -237,7 +237,7 @@ def test_churn_limit_and_delay():
 
 
 def test_certificate_size_and_budget():
-    from c3t_cash.codec import encode
+    from omunta_legacy.codec import encode
     p=R.shape([31]*7);b=R.certificate_budget(p)
     assert b['minimum_votes']==145
     assert b['raw_signature_bytes']==145*3309

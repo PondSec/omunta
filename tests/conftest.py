@@ -2,11 +2,11 @@ import sys,time
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
 import pytest
-from c3t_cash.codec import *
-from c3t_cash.witness import Witness,init_identity
-from c3t_cash.client import build_genesis,make_core,make_body,finalize
-from c3t_cash.ledger import Ledger
-from c3t_cash.policy import ATOMS
+from omunta_legacy.codec import *
+from omunta_legacy.witness import Witness,init_identity
+from omunta_legacy.client import build_genesis,make_core,make_body,finalize
+from omunta_legacy.ledger import Ledger
+from omunta_legacy.policy import ATOMS
 
 class Lab:
     def __init__(self,tmp):

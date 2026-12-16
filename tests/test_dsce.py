@@ -2,11 +2,11 @@ import itertools, os, shutil, sqlite3, threading, time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import pytest
-from c3t_cash.codec import H, pub, sign, verify, Reject, Ed25519PrivateKey
-from c3t_cash import dsce as d
-from c3t_cash.dsce_store import Node, provision
-from c3t_cash.graph import edge
-from c3t_cash.policy import INITIAL, ATOMS, cap
+from omunta_legacy.codec import H, pub, sign, verify, Reject, Ed25519PrivateKey
+from omunta_legacy import dsce as d
+from omunta_legacy.dsce_store import Node, provision
+from omunta_legacy.graph import edge
+from omunta_legacy.policy import INITIAL, ATOMS, cap
 
 class Lab:
     def __init__(self,tmp,groups=1):
@@ -199,7 +199,7 @@ def test_nonce_replay(x):
     assert d.fresh(x.g,x.pin,x.records,obj,[Replay(p) for p in x.a],challenge='02'*32)['state']=='VERIFIED_PREFIX'
 
 def test_wrong_domain(x):
-    from c3t_cash.codec import msg
+    from omunta_legacy.codec import msg
     x.mint(); b=x.spend(); obj=b['core']['input']; a={str(i):sign(k,msg('authorize',x.pin,obj,d.decision(b))) for i,k in enumerate(x.keys)}
     with pytest.raises(Reject): x.a[0].accept(x.g,x.records,b,a)
 
@@ -238,7 +238,7 @@ def test_old_pin_wrong_network(x):
     with pytest.raises(Reject): x.a[0].accept(g,[],d.make_body(d.make_core(g,d.validate_genesis(g,H(g)),'mint')), {})
 
 def test_history_merge_and_persistent_client(x):
-    from c3t_cash.dsce_history import History
+    from omunta_legacy.dsce_history import History
     x.mint(); a=x.spend(3,slot=0); b=x.spend(4,slot=1); p=x.records
     r1=d.finalize(x.g,p,a,x.w,x.a); r2=d.finalize(x.g,p,b,x.w,x.a)
     h1=p+[r1]; h2=p+[r2]; expected=d.merge_histories(x.g,x.pin,h1,h2)
@@ -263,7 +263,7 @@ def test_bootstrap_90_malicious_relays(x):
 def test_cumulative_key_compromise_forks_and_client_detects(x):
     # Three guard keys copied at different times can be used without access to their live DBs.
     # Two remaining groups of honest signers still produce conflicting certificates.
-    from c3t_cash.dsce_history import History
+    from omunta_legacy.dsce_history import History
     x.mint(); p=x.records; a=x.spend(1); b=x.spend(2); aa=d.authorize(x.g,p,a,x.w); ab=d.authorize(x.g,p,b,x.w)
     r1=d.finalize_authorized(x.g,p,a,aa,x.a[:5],publish=False)
     sigs={str(i):sign(x.gkeys[i],d.lock_msg(x.pin,b['core']['input'],d.decision(b))) for i in (2,3,4)}
@@ -301,7 +301,7 @@ def test_observer_final_does_not_unlock_losing_local_vote(x):
 @pytest.mark.parametrize('point',['before_commit','after_commit'])
 def test_actual_process_death_at_signature_release(x,point):
     import sys, subprocess
-    from c3t_cash.codec import encode
+    from omunta_legacy.codec import encode
     x.mint(); b=x.spend(); a=d.authorize(x.g,x.records,b,x.w); obj=b['core']['input']; path=x.a[0].path; x.a[0].close()
     req=x.tmp/'request.json'; req.write_bytes(encode({'g':x.g,'records':x.records,'body':b,'authorization':a,'now':x.now}))
     env=os.environ.copy(); env['PYTHONPATH']=str(Path(__file__).resolve().parents[1]/'src')
