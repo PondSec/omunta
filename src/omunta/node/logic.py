@@ -172,11 +172,20 @@ class NodeLogic:
             return []
         states = self.signer.freeze_coins(fz["version"])
         claims, proofs = led.freeze_claims(states, fz["version"])
-        sig = self.signer.sign_ocgp(OM.freeze_report(self.chain, cfg.version, cfg.digest, fz["step"], fz["plan"],
-                                                     claims))
+        try:
+            sig = self.signer.sign_ocgp(OM.freeze_report(
+                self.chain, cfg.version, cfg.digest, fz["step"], fz["plan"], claims))
+            report = {"t": "freeze_report", "seat": seat, "claims": claims, "sig": sig, "proofs": proofs}
+            encode({"t": "flood", "ttl": 4, "m": report})
+            led.add_freeze_report(seat, claims, sig, proofs)
+        except Reject:
+            # Never truncate a report. A missing lock or commit could change
+            # which payment the new group is allowed to finalize.
+            led.ocgp_transport_blocker = "local freeze report cannot be verified or sent"
+            return []
+        led.ocgp_transport_blocker = None
         self.sent_freeze.add(fz["step"])
-        led.add_freeze_report(seat, claims, sig, proofs)
-        return [("all", {"t": "freeze_report", "seat": seat, "claims": claims, "sig": sig, "proofs": proofs})]
+        return [("all", report)]
 
     def endorse(self, target: str, cred: str, decision: str, reason: str, *, epoch: int | None = None) -> dict:
         """Local operator decision of this guardian (never automatic)."""
@@ -563,6 +572,7 @@ class NodeLogic:
         return {"name": self.name, "role": self.role(), "seat": self.seat(), "step": led.reg.step,
                 "head": led.reg.head, "version": led.reg.s["version"], "halted": dict(led.halted),
                 "supply": led.supply(), "registry": led.reg.summary(), "engine": dict(self.engine.stats),
+                "ocgp_transport_blocker": led.ocgp_transport_blocker,
                 "coin_sync": {"global_completeness": "unknown", "peer_prefix": self.coin_checkpoint,
                               "pending_dependencies": len(self.pending_coins)},
                 "mempool": {"tx": len(led.mem_tx), "claims": len(led.mem_claims),

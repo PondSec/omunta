@@ -83,6 +83,7 @@ class Ledger:
         self.genesis_accepts: dict[str, str] = {}
         self.probation: dict[int, dict] = {}   # step -> {op: sig}
         self.ready_sigs: dict[str, dict] = {}  # body value -> {seat: sig}
+        self.ocgp_transport_blocker = None
         self.freeze_reports: dict[str, dict] = {}  # v0.23 OCGP: seat -> {"claims", "sig", "proofs"}
         self.endorsements: dict[tuple, dict] = {}  # (version, target, decision) -> {seat: entry}
         self.evidence_seen_at: dict[str, float] = {}
@@ -132,9 +133,11 @@ class Ledger:
             self.db.execute("INSERT INTO registry VALUES(?,?)", (snapshot["step"] - 1, S.store(snapshot["anchor"])))
         elif stored is not None:
             self._install_snapshot(S.load(stored[0]), set(S.load(stored[1])), persist=False)
+        sealed_decisions = []
         for (rec,) in self.db.execute("SELECT record FROM registry WHERE step >= ? ORDER BY step",
                                       (self.reg.step,)):
-            self._apply_registry(S.load(rec), persist=False)
+            effects = self._apply_registry(S.load(rec), persist=False)
+            sealed_decisions.extend((effects.get("change") or {}).get("decided", []))
         pending = [S.load(r) for (r,) in self.db.execute("SELECT record FROM coin_decisions ORDER BY seq")]
         progress = True
         while pending and progress:
@@ -147,6 +150,9 @@ class Ledger:
                     rest.append(r)
             pending = rest
         require(not pending, "stored coin decision without known coin (corrupt database)")
+        # Replay persisted Coin rows in their original order first. A crash
+        # can leave the certified seal on disk without all of its Coin rows.
+        self._apply_sealed_decisions(sealed_decisions)
         for (p,) in self.db.execute("SELECT proof FROM evidence"):
             try:
                 self.add_evidence(S.load(p), persist=False)
@@ -256,9 +262,15 @@ class Ledger:
                 key = (obj, cstep, parent)
                 if key not in best or rank > best[key][0]:
                     best[key] = (rank, proof)
-        return {"kind": "seal", "plan": fz["plan"],
-                "reports": [[seat, reports[seat]["claims"], reports[seat]["sig"]] for seat in sorted(reports)],
-                "proofs": [best[k][1] for k in sorted(best)]}
+        change = {"kind": "seal", "plan": fz["plan"],
+                  "reports": [[seat, reports[seat]["claims"], reports[seat]["sig"]] for seat in sorted(reports)],
+                  "proofs": [best[k][1] for k in sorted(best)]}
+        try:
+            encode(change)
+        except Reject:
+            self.ocgp_transport_blocker = "seal exceeds canonical message limits"
+            return None
+        return change
 
     def freeze_claims(self, states: list, version: int):
         """Claims and proofs of this node for a freeze of ``version``: the
@@ -268,7 +280,7 @@ class Ledger:
         for obj, step, high, high_body in states:
             if high is None or high_body is None or obj in self.spent:
                 continue
-            claims.append([obj, step, high["parent"], high["version"], high["view"], "prepare", high["value"]])
+            claims.append([obj, step, high["parent"], high["version"], high["view"], high["phase"], high["value"]])
             proofs.append({"qc": high, "body": high_body["body"]})
         for cid, d in sorted(self.spent.items()):
             q = d["qc"]
@@ -326,6 +338,8 @@ class Ledger:
             require(pq.verify(cfg.key_of[seat], m, sig), "freeze report signature")
             if seat in self.freeze_reports and self.freeze_reports[seat]["step"] == fz["step"]:
                 return False
+            for claim, proof in zip(claims, proofs):
+                self.reg.ocgp.verify_coin_proof(claim, proof)
             self.freeze_reports[seat] = {"claims": claims, "sig": sig, "proofs": proofs, "step": fz["step"],
                                          "plan": fz["plan"]}
             return True
@@ -597,31 +611,34 @@ class Ledger:
             if b["change"] is not None:
                 self.mem_change = {k: v for k, v in self.mem_change.items() if v != b["change"]}
             if self.reg.ocgp is not None:
-                self._after_ocgp(eff)
+                self._after_ocgp(eff, persist=persist)
             self.full_receipts.clear()  # every receipt commits to the preceding registry head
             self.probation = {k: v for k, v in self.probation.items() if k >= b["step"]}
             self.events.append({"type": "registry", "step": b["step"], "effects": eff})
             del self.events[:-512]
             return eff
 
-    def _after_ocgp(self, eff: dict) -> None:
+    def _apply_sealed_decisions(self, decisions):
+        pending = list(decisions)
+        while pending:
+            remaining = []
+            for record in pending:
+                if record["coin"] not in self.coins:
+                    remaining.append(record)
+                else:
+                    self._apply_coin(record)
+            if len(remaining) == len(pending):
+                # Registry history can reach a node before independent Coin
+                # dependencies. The regular Coin sync path must fill the gap.
+                break
+            pending = remaining
+
+    def _after_ocgp(self, eff: dict, *, persist: bool) -> None:
         ch = eff.get("change") or {}
         o = self.reg.s["ocgp"]
         if ch.get("kind") == "seal":
-            pending = list(ch.get("decided", []))
-            for _ in range(len(pending) + 1):  # outputs may be inputs of other carried decisions
-                rest = []
-                for rec in pending:
-                    if rec["coin"] in self.coins:
-                        try:
-                            self._apply_coin(rec)
-                        except Reject:
-                            pass
-                    else:
-                        rest.append(rec)
-                if len(rest) == len(pending):
-                    break
-                pending = rest
+            if persist:
+                self._apply_sealed_decisions(ch.get("decided", []))
             fz = o["freeze"]
             if fz is not None and fz["sealed"]:
                 h = {"kind": "handover", "plan": fz["plan"]}

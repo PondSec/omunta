@@ -51,3 +51,22 @@ def test_freeze_report_only_after_freezing(tmp_path):
         s.sign_ocgp(["OMUNTA/v0.19", CHAIN, "vote"])
     with pytest.raises(Reject, match="chain"):
         s.sign_ocgp([OM.D_ENDORSEMENT, "99" * 32])
+
+
+def test_freeze_retains_precommit_qc_even_without_prepare(tmp_path):
+    seed = pq.new_seed()
+    path = str(tmp_path / "witness.db")
+    obj = "22" * 32
+    # The Engine has already verified the QC before calling the signer.
+    lock = vote(obj, 0, "precommit")
+    body = {"body": {"tx": "test fixture"}, "ready": None}
+    signer = Signer(path, seed, CHAIN)
+    signer.vote(vote(obj, 0, "commit"),
+                lock={"view": 0, "value": lock["value"]}, commit_witness=(lock, body))
+    signer.close()
+    signer = Signer(path, seed, CHAIN)
+    try:
+        assert signer.load_state(obj, 0)["high"] is None
+        assert signer.freeze_coins(0) == [(obj, 0, lock, body)]
+    finally:
+        signer.close()

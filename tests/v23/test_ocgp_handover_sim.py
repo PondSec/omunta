@@ -1,0 +1,112 @@
+"""Certified handover through real NodeLogic and signers on a virtual network."""
+from omunta import sim
+from omunta.ledger import Ledger
+import sqlite3
+from omunta.core import coins, messages, pq
+from omunta.node.logic import NodeLogic
+from ocgp_world import World
+
+
+def test_open_payment_survives_certified_handover(tmp_path):
+    world = World(full=0)
+    net = sim.SimNet(start=1000)
+    applicant = world.new_applicant()
+    seeds = {op.seat: op.guardian_seed for op in world.ops}
+    seeds["successor"] = applicant["seeds"]["guardian"]
+    seeds["observer"] = None
+
+    def open_node(name):
+        return NodeLogic(world.genesis, db_path=str(tmp_path / (name + ".ledger")),
+                         guardian_seed=seeds[name], signer_path=str(tmp_path / (name + ".signer")),
+                         clock=net.clock, base_timeout=1)
+
+    for name in seeds:
+        net.add(name, open_node(name))
+    observer = net.nodes["observer"].ledger
+
+    def until(check, seconds=100):
+        deadline = net.t + seconds
+        while not check() and net.t < deadline:
+            net.run(net.t + 0.25)
+        assert check(), (net.t, observer.reg.summary().get("ocgp"))
+
+    try:
+        # Bind the application to a common certified head.
+        until(lambda: all(n.ledger.reg.step >= 1 for n in net.nodes.values()))
+        world.reg = observer.reg
+        change, app = world.application(applicant)
+        net.submit("observer", {"t": "change", "change": change})
+        until(lambda: all(app in net.nodes[op.seat].ledger.reg.s["ocgp"]["apps"] for op in world.ops))
+        for op in world.ops[:3]:
+            endorsement = net.nodes[op.seat].endorse(app, applicant["cid"], "accept", "ok")
+            net.route(op.seat, [("all", endorsement)])
+        until(lambda: applicant["cid"] in observer.reg.s["ocgp"]["members"])
+
+        wallet = pq.new_seed()
+        owner = pq.key_id(pq.public_key(wallet))
+        founder = world.ops[0]
+        outputs = [{"amount": 100, "owner": owner}] * 2
+        claim = dict(op=founder.op_id, nonce=0, outputs=outputs,
+                     sig=pq.sign(founder.payout_seed, messages.claim(world.chain, founder.op_id, 0, outputs)))
+        net.submit("observer", dict(t="claim", claim=claim))
+        until(lambda: len(observer.coins) == 2)
+        inputs = sorted(observer.coins.values(), key=lambda c: c["id"])
+        carried = inputs[1]["id"]
+        payment = coins.sign_tx(coins.make_tx(world.chain, inputs,
+            [dict(owner=owner, amount=199, memo=None)], 1, "02"*16), {owner: wallet})
+        txid = coins.tx_id(payment)
+
+        def keep_open(_src, dst, message):
+            if net.nodes[dst].ledger.config().version != 0:
+                return message
+            vote = message.get("vote", {})
+            cert = message.get("qc", {})
+            if vote.get("obj") == carried and vote.get("phase") == "commit":
+                return None
+            if cert.get("obj") == carried and cert.get("phase") == "commit":
+                return None
+            return message
+
+        net.filters.append(keep_open)
+        # Work close to the cutoff to avoid simulating repeated timeouts for
+        # the same intentionally delayed input throughout the first epoch.
+        until(lambda: observer.reg.s["rounds"] == 19, 320)
+        net.submit("observer", dict(t="tx", tx=payment))
+        until(lambda: inputs[0]["id"] in observer.spent)
+        assert carried not in observer.spent
+        assert txid not in observer.completed
+        until(lambda: observer.config().version == 1, 45)
+        assert observer.reg.s["ocgp"]["carry"][carried]["value"] == txid
+        until(lambda: all(txid in n.ledger.completed for n in net.nodes.values()), 45)
+        assert all(n.ledger.config().version == 1 for n in net.nodes.values())
+        assert net.nodes["successor"].seat() is not None
+        for node in net.nodes.values():
+            assert node.ledger.spent[carried]["qc"]["version"] == 1
+            assert node.ledger.supply()["conserved"]
+        restarted = net.nodes["successor"]
+        restarted.ledger.close()
+        restarted.signer.close()
+        net.restart("successor", open_node("successor"))
+        assert txid in net.nodes["successor"].ledger.completed
+        # Simulate the precise crash window between durable registry seal
+        # and storing the Coin decisions. Only the test fixture is edited.
+        seal = next(r["body"]["step"] for r in observer.records
+                    if (r["body"]["change"] or {}).get("kind") == "seal")
+        path = str(tmp_path / "interrupted.ledger")
+        with sqlite3.connect(path) as interrupted:
+            observer.db.backup(interrupted)
+            interrupted.execute("DELETE FROM registry WHERE step > ?", (seal,))
+            interrupted.execute("DELETE FROM coin_decisions")
+        recovered = Ledger(world.genesis, path)
+        try:
+            assert recovered.reg.s["ocgp"]["freeze"]["sealed"]
+            assert inputs[0]["id"] in recovered.spent
+            assert carried not in recovered.spent
+            assert recovered.supply()["conserved"]
+        finally:
+            recovered.close()
+    finally:
+        for node in net.nodes.values():
+            node.ledger.close()
+            if node.signer:
+                node.signer.close()

@@ -454,7 +454,9 @@ class Engine:
         i.locked = {"view": view, "value": value}
         if me is None:
             return []
-        sig = self.signer.vote(self._vote_fields(i.ctx, view, "commit", value), lock=i.locked)
+        sig = self.signer.vote(self._vote_fields(i.ctx, view, "commit", value), lock=i.locked,
+                               commit_witness=(q, {"body": msg["body"], "ready": msg["ready"]})
+                               if self.host.params.profile == "v23-cooperative" else None)
         vote = dict(self._vote_fields(i.ctx, view, "commit", value), seat=me, sig=sig)
         i.proposals.setdefault(view, (msg["body"], msg["ready"], value))
         return [("guardians", {"t": "vote", "vote": vote})] + self._on_vote({"t": "vote", "vote": vote}, now)

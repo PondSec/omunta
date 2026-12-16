@@ -43,6 +43,8 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS votes(obj TEXT, step INTEGER, view INTEGER, phase TEXT, value TEXT,
     version INTEGER, msg BLOB, sig TEXT, PRIMARY KEY(obj, step, view, phase));
+CREATE TABLE IF NOT EXISTS commit_witnesses(obj TEXT, step INTEGER, qc BLOB, body BLOB,
+    PRIMARY KEY(obj, step));
 CREATE TABLE IF NOT EXISTS commits(obj TEXT, step INTEGER, value TEXT, PRIMARY KEY(obj, step));
 CREATE TABLE IF NOT EXISTS state(obj TEXT, step INTEGER, locked BLOB, high BLOB, high_body BLOB,
     view INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(obj, step));
@@ -137,7 +139,7 @@ class Signer:
 
     # ---------------------------------------------------------------- votes
     def vote(self, v: dict, *, lock: dict | None = None, high: dict | None = None,
-             high_body: object = None) -> str:
+             high_body: object = None, commit_witness: tuple | None = None) -> str:
         """Sign vote ``v`` (fields of messages.vote) if the journal allows it."""
         obj, step, view, phase, value = v["obj"], v["step"], v["view"], v["phase"], v["value"]
         require(v["chain"] == self.chain and phase in M.PHASES, "vote chain/phase")
@@ -161,6 +163,12 @@ class Signer:
                         raise SignOnceViolation("commit-once: already committed another value for this instance")
                     if c is None:
                         self.db.execute("INSERT INTO commits VALUES(?,?,?)", (obj, step, value))
+                if phase == "commit" and commit_witness is not None and obj != _registry_id():
+                    witness, body = commit_witness
+                    # Keep a certificate for this lock even when transport
+                    # delivered the precommit QC before the prepare QC.
+                    self.db.execute("INSERT OR REPLACE INTO commit_witnesses VALUES(?,?,?,?)",
+                                    (obj, step, encode(witness), encode(body)))
                 sig = pq.sign(self._seed, msg)
                 self.db.execute("INSERT INTO votes VALUES(?,?,?,?,?,?,?,?)",
                                 (obj, step, view, phase, value, v["version"], encode(msg), sig))
@@ -194,12 +202,13 @@ class Signer:
                     self._frozen = version
                 rows = self.db.execute("SELECT obj, step, high, high_body FROM state WHERE obj != ? AND high IS NOT NULL",
                                        (_registry_id(),)).fetchall()
+                witnesses = self.db.execute("SELECT obj, step, qc, body FROM commit_witnesses").fetchall()
                 self.db.execute("COMMIT")
             except BaseException:
                 if self.db.in_transaction:
                     self.db.execute("ROLLBACK")
                 raise
-        return [(o, st, decode(h), None if b is None else decode(b)) for o, st, h, b in rows]
+        return [(o, st, decode(h), None if b is None else decode(b)) for o, st, h, b in rows + witnesses]
 
     def sign_ocgp(self, msg: list) -> str:
         """Sign an OCGP statement of this node's own construction: an

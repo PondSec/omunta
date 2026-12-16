@@ -22,7 +22,7 @@ three certified steps: ``freeze`` and ``seal`` (old configuration) and
 """
 from __future__ import annotations
 
-from ..core import pq
+from ..core import coins, pq
 from ..core.certs import check_qc
 from ..core.codec import H, fields, hexstr, integer, require
 from . import messages as OM
@@ -362,6 +362,21 @@ class Cooperative:
         o["freeze"] = {"plan": ch["plan"], "version": s["version"], "step": step, "sealed": False}
         return {"kind": "freeze", "new_keys": False, "config": False, "freeze_version": s["version"]}
 
+    def verify_coin_proof(self, claim, proof):
+        require(type(claim) is list and len(claim) == 7, "claim shape")
+        obj, step, parent, version, view, phase, value = claim
+        require(step == coins.COIN_STEP and integer(version, 0, self.reg.s["version"])
+                and integer(view) and phase in PHASE_RANK and hexstr(obj, 32)
+                and hexstr(parent, 32) and hexstr(value, 32), "coin claim")
+        require(fields(proof, "qc body"), "proof fields")
+        qc, body = proof["qc"], proof["body"]
+        check_qc(qc, self.reg.config(version), chain=self.chain, obj=obj, step=step,
+                 parent=parent, phase=phase, value=value)
+        require(qc["view"] == view, "proof view")
+        self.reg.check_coin_body(obj, body, value)
+        coin = next(c for c in body["inputs"] if c["id"] == obj)
+        require(coins.coin_digest(coin) == parent, "proof input does not match certified parent")
+
     def _seal(self, s, ch, step):
         """Certified collection of freeze reports from a dual-floor quorum of
         the frozen configuration plus, per open coin instance, the single
@@ -397,13 +412,9 @@ class Cooperative:
         carry = dict(o["carry"])
         decided = []
         for proof, (key, (rank, value, claim)) in zip(ch["proofs"], sorted(best.items())):
-            require(fields(proof, "qc body"), "proof fields")
+            self.verify_coin_proof(claim, proof)
             q = proof["qc"]
             obj, cstep, parent, version, view, phase, _ = claim
-            check_qc(q, self.reg._config(s, version) if version == s["version"] else self.reg.config(version),
-                     chain=self.chain, obj=obj, step=cstep, parent=parent, phase=phase, value=value)
-            require(q["view"] == view, "proof view")
-            self.reg.check_coin_body(obj, proof["body"], value)
             prev = carry.get(obj)
             if phase == "commit":
                 # final: delivered to every ledger through this certified step, no longer a constraint
