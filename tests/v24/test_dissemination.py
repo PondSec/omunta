@@ -211,7 +211,7 @@ def _gossip_node(links, total):
     return p
 
 
-def test_gossip_relays_to_every_guardian_peer_when_the_mesh_is_partial():
+def test_gossip_widens_fanout_by_missing_guardian_links():
     msg = {"t": "vote", "vote": {"obj": "a", "step": 1, "view": 0, "phase": "commit", "seat": "r0-g1", "value": "x"}}
     full = _gossip_node(9, 10)                 # direct session to all 9 other guardians
     full._gossip(msg, 3, "aa" * 32)
@@ -219,3 +219,6 @@ def test_gossip_relays_to_every_guardian_peer_when_the_mesh_is_partial():
     partial = _gossip_node(6, 10)              # three guardians unreachable directly
     partial._gossip(msg, 3, "aa" * 32)
     assert all(c.sent for c in partial.conns.values())
+    one_down = _gossip_node(8, 10)             # one crashed guardian: fanout 4 + 2, not all 8
+    one_down._gossip(msg, 3, "aa" * 32)
+    assert sum(bool(c.sent) for c in one_down.conns.values()) == 6

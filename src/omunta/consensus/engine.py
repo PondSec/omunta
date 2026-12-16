@@ -99,6 +99,14 @@ class Inst:
     backup_due: float = 0.0            # v0.24: delayed broadcast of a backup collector
     backup_msg: dict | None = None
     started: bool = False
+    sent: list = field(default_factory=list)     # v0.24: own messages of the current view
+    sent_view: int = -1
+    resend_at: float = float("inf")
+    resends: int = 0
+
+
+RESEND_MAX = 16
+RESEND_ROUNDS = 3  # resends per view, at 1/4, 2/4 and 3/4 of the view timeout
 
 
 class Engine:
@@ -218,6 +226,37 @@ class Engine:
     # ---------------------------------------------------------------- tick
     def tick(self, now: float | None = None) -> list:
         now = self.clock() if now is None else now
+        out = self._tick(now)
+        self._remember(out, now)
+        for i in self.inst.values():
+            # v0.24: resend this node's own messages of the current view up to
+            # RESEND_ROUNDS times before the view timeout. Identical signed bytes, so a peer
+            # that already has them drops the copy; one that lost them (queue
+            # drop, broken session, lossy link) can still complete the view.
+            if not i.decided and i.sent and now >= i.resend_at:
+                out.extend(i.sent)
+                i.resends += 1
+                gap = self.timeout(i.view) / (RESEND_ROUNDS + 1)
+                i.resend_at = now + gap if i.resends < RESEND_ROUNDS else float("inf")
+                self.stats["resent"] = self.stats.get("resent", 0) + len(i.sent)
+        return out
+
+    def _remember(self, out, now):
+        for dest, msg in out:
+            t = msg.get("t")
+            if t not in ("proposal", "vote", "newview", "qc"):
+                continue
+            src = msg["vote"] if t == "vote" else msg
+            i = self.inst.get((src.get("obj"), src.get("step")))
+            if i is None or i.decided:
+                continue
+            if i.sent_view != i.view:
+                i.sent, i.sent_view, i.resends = [], i.view, 0
+                i.resend_at = now + self.timeout(i.view) / (RESEND_ROUNDS + 1)
+            if len(i.sent) < RESEND_MAX:
+                i.sent.append((dest, msg))
+
+    def _tick(self, now) -> list:
         out = []
         for obj, step in list(self.host.wanted(now)):
             out += self.start(obj, step, now)
@@ -276,6 +315,11 @@ class Engine:
     # ------------------------------------------------------------ dispatch
     def handle(self, msg: dict, now: float | None = None) -> list:
         now = self.clock() if now is None else now
+        out = self._handle(msg, now)
+        self._remember(out, now)
+        return out
+
+    def _handle(self, msg: dict, now: float) -> list:
         try:
             require(type(msg) is dict and msg.get("t") in ("proposal", "vote", "qc", "newview"), "message type")
             if msg["t"] == "vote":

@@ -72,9 +72,9 @@
   "seed": 4,
   "guardians": 7,
   "sim_seconds": 80,
-  "common_step": 39,
+  "common_step": 40,
   "agree": true,
-  "view_changes": 152
+  "view_changes": 0
  },
  {
   "kind": "simulated",
@@ -83,9 +83,9 @@
   "seed": 5,
   "guardians": 7,
   "sim_seconds": 80,
-  "common_step": 35,
+  "common_step": 40,
   "agree": true,
-  "view_changes": 220
+  "view_changes": 0
  },
  {
   "kind": "simulated",
@@ -94,9 +94,9 @@
   "seed": 6,
   "guardians": 7,
   "sim_seconds": 80,
-  "common_step": 36,
+  "common_step": 40,
   "agree": true,
-  "view_changes": 148
+  "view_changes": 0
  },
  {
   "kind": "simulated",
@@ -105,9 +105,9 @@
   "seed": 4,
   "guardians": 7,
   "sim_seconds": 80,
-  "common_step": 38,
+  "common_step": 40,
   "agree": true,
-  "view_changes": 171
+  "view_changes": 0
  },
  {
   "kind": "simulated",
@@ -118,7 +118,7 @@
   "sim_seconds": 80,
   "common_step": 40,
   "agree": true,
-  "view_changes": 116
+  "view_changes": 9
  },
  {
   "kind": "simulated",
@@ -127,140 +127,206 @@
   "seed": 6,
   "guardians": 7,
   "sim_seconds": 80,
-  "common_step": 31,
+  "common_step": 40,
   "agree": true,
-  "view_changes": 206
+  "view_changes": 4
  },
  {
   "kind": "simulated",
   "loss": 0.05,
+  "routing": "v23",
+  "seed": 4,
+  "guardians": 7,
+  "sim_seconds": 80,
+  "common_step": 40,
+  "agree": true,
+  "view_changes": 16
+ },
+ {
+  "kind": "simulated",
+  "loss": 0.05,
+  "routing": "v23",
+  "seed": 5,
+  "guardians": 7,
+  "sim_seconds": 80,
+  "common_step": 40,
+  "agree": true,
+  "view_changes": 0
+ },
+ {
+  "kind": "simulated",
+  "loss": 0.05,
+  "routing": "v23",
+  "seed": 6,
+  "guardians": 7,
+  "sim_seconds": 80,
+  "common_step": 40,
+  "agree": true,
+  "view_changes": 0
+ },
+ {
+  "kind": "simulated",
+  "loss": 0.05,
+  "routing": "v24",
+  "seed": 4,
+  "guardians": 7,
+  "sim_seconds": 80,
+  "common_step": 40,
+  "agree": true,
+  "view_changes": 28
+ },
+ {
+  "kind": "simulated",
+  "loss": 0.05,
+  "routing": "v24",
+  "seed": 5,
+  "guardians": 7,
+  "sim_seconds": 80,
+  "common_step": 40,
+  "agree": true,
+  "view_changes": 18
+ },
+ {
+  "kind": "simulated",
+  "loss": 0.05,
+  "routing": "v24",
+  "seed": 6,
+  "guardians": 7,
+  "sim_seconds": 80,
+  "common_step": 39,
+  "agree": true,
+  "view_changes": 23
+ },
+ {
+  "kind": "simulated",
+  "loss": 0.1,
+  "routing": "v23",
+  "seed": 4,
+  "guardians": 7,
+  "sim_seconds": 80,
+  "common_step": 40,
+  "agree": true,
+  "view_changes": 0
+ },
+ {
+  "kind": "simulated",
+  "loss": 0.1,
+  "routing": "v23",
+  "seed": 5,
+  "guardians": 7,
+  "sim_seconds": 80,
+  "common_step": 40,
+  "agree": true,
+  "view_changes": 8
+ },
+ {
+  "kind": "simulated",
+  "loss": 0.1,
+  "routing": "v23",
+  "seed": 6,
+  "guardians": 7,
+  "sim_seconds": 80,
+  "common_step": 40,
+  "agree": true,
+  "view_changes": 16
+ },
+ {
+  "kind": "simulated",
+  "loss": 0.1,
+  "routing": "v24",
+  "seed": 4,
+  "guardians": 7,
+  "sim_seconds": 80,
+  "common_step": 40,
+  "agree": true,
+  "view_changes": 44
+ },
+ {
+  "kind": "simulated",
+  "loss": 0.1,
+  "routing": "v24",
+  "seed": 5,
+  "guardians": 7,
+  "sim_seconds": 80,
+  "common_step": 40,
+  "agree": true,
+  "view_changes": 49
+ },
+ {
+  "kind": "simulated",
+  "loss": 0.1,
+  "routing": "v24",
+  "seed": 6,
+  "guardians": 7,
+  "sim_seconds": 80,
+  "common_step": 40,
+  "agree": true,
+  "view_changes": 79
+ },
+ {
+  "kind": "simulated",
+  "loss": 0.2,
   "routing": "v23",
   "seed": 4,
   "guardians": 7,
   "sim_seconds": 80,
   "common_step": 34,
   "agree": true,
-  "view_changes": 242
+  "view_changes": 120
  },
  {
   "kind": "simulated",
-  "loss": 0.05,
+  "loss": 0.2,
   "routing": "v23",
   "seed": 5,
   "guardians": 7,
   "sim_seconds": 80,
-  "common_step": 20,
-  "agree": true,
-  "view_changes": 152
- },
- {
-  "kind": "simulated",
-  "loss": 0.05,
-  "routing": "v23",
-  "seed": 6,
-  "guardians": 7,
-  "sim_seconds": 80,
-  "common_step": 15,
-  "agree": true,
-  "view_changes": 152
- },
- {
-  "kind": "simulated",
-  "loss": 0.05,
-  "routing": "v24",
-  "seed": 4,
-  "guardians": 7,
-  "sim_seconds": 80,
-  "common_step": 27,
-  "agree": true,
-  "view_changes": 174
- },
- {
-  "kind": "simulated",
-  "loss": 0.05,
-  "routing": "v24",
-  "seed": 5,
-  "guardians": 7,
-  "sim_seconds": 80,
-  "common_step": 9,
-  "agree": true,
-  "view_changes": 126
- },
- {
-  "kind": "simulated",
-  "loss": 0.05,
-  "routing": "v24",
-  "seed": 6,
-  "guardians": 7,
-  "sim_seconds": 80,
-  "common_step": 16,
-  "agree": true,
-  "view_changes": 143
- },
- {
-  "kind": "simulated",
-  "loss": 0.1,
-  "routing": "v23",
-  "seed": 4,
-  "guardians": 7,
-  "sim_seconds": 80,
-  "common_step": 2,
-  "agree": true,
-  "view_changes": 56
- },
- {
-  "kind": "simulated",
-  "loss": 0.1,
-  "routing": "v23",
-  "seed": 5,
-  "guardians": 7,
-  "sim_seconds": 80,
-  "common_step": 6,
+  "common_step": 34,
   "agree": true,
   "view_changes": 120
  },
  {
   "kind": "simulated",
-  "loss": 0.1,
+  "loss": 0.2,
   "routing": "v23",
   "seed": 6,
   "guardians": 7,
   "sim_seconds": 80,
-  "common_step": 0,
+  "common_step": 16,
   "agree": true,
-  "view_changes": 64
+  "view_changes": 96
  },
  {
   "kind": "simulated",
-  "loss": 0.1,
+  "loss": 0.2,
   "routing": "v24",
   "seed": 4,
   "guardians": 7,
   "sim_seconds": 80,
-  "common_step": 3,
+  "common_step": 30,
   "agree": true,
-  "view_changes": 66
+  "view_changes": 218
  },
  {
   "kind": "simulated",
-  "loss": 0.1,
+  "loss": 0.2,
   "routing": "v24",
   "seed": 5,
   "guardians": 7,
   "sim_seconds": 80,
-  "common_step": 2,
+  "common_step": 13,
   "agree": true,
-  "view_changes": 71
+  "view_changes": 100
  },
  {
   "kind": "simulated",
-  "loss": 0.1,
+  "loss": 0.2,
   "routing": "v24",
   "seed": 6,
   "guardians": 7,
   "sim_seconds": 80,
-  "common_step": 0,
+  "common_step": 1,
   "agree": true,
-  "view_changes": 64
+  "view_changes": 56
  }
 ]

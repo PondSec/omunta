@@ -1,4 +1,4 @@
-"""Simulated v23 vs v24 dissemination under random message loss (no retransmission).
+"""Simulated v23 vs v24 dissemination under random message loss (v0.24 engine resends its own messages once per view).
 
     python tools/v24/loss_compare.py --output research/v24/loss-compare.json
 """
@@ -18,7 +18,7 @@ def main():
     ap.add_argument("--output")
     a = ap.parse_args()
     rows = []
-    for loss in (0.0, 0.03, 0.05, 0.10):
+    for loss in (0.0, 0.03, 0.05, 0.10, 0.20):
         for routing in ("v23", "v24"):
             for seed in (4, 5, 6):
                 n = Net((4, 3), seed=seed, loss=loss)
