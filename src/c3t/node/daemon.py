@@ -40,7 +40,8 @@ DEFAULTS = {
              "operator_port": 0, "guardian_key": "", "log_level": "INFO"},
     "p2p": {"listen_host": "0.0.0.0", "listen_port": 9645, "bootstrap": [], "allow_private": False,
             "advertise_host": "", "advertise_port": 0, "max_inbound": 64, "max_per_ip": 8, "outbound_target": 8,
-            "connect_guardians": True},
+            "connect_guardians": True, "listen": True, "source_host": "", "allow_loopback": False,
+            "invites": [], "package": ""},
     "api": {"listen_host": "127.0.0.1", "listen_port": 8645},
     "storage": {"warn_mib": 2048, "halt_mib": 512, "warn_hours": 24, "sample_seconds": 60},
     "rewards": {"payout_address": "", "auto_claim": False, "minimum_payout": "10.00000000",
@@ -113,7 +114,14 @@ class Daemon:
                        allow_private=p["allow_private"], advertise=adv, on_message=self.on_message,
                        check_relay=self.node.check_relay,
                        role=self.node.role(), max_inbound=p["max_inbound"], max_per_ip=p["max_per_ip"],
-                       outbound_target=p["outbound_target"])
+                       outbound_target=p["outbound_target"], listen=bool(p["listen"]),
+                       source_host=p["source_host"] or None, allow_loopback=bool(p["allow_loopback"]),
+                       registry_view=self._registry_view)
+        for text in p["invites"]:
+            self.import_contacts(text)
+        if p["package"]:
+            with open(p["package"] if os.path.isabs(p["package"]) else os.path.join(self.dir, p["package"]), "rb") as f:
+                self.import_contacts(f.read().decode())
         if p["connect_guardians"]:
             for d in self.genesis["operators"]:
                 e = d["endpoint"]
@@ -126,6 +134,56 @@ class Daemon:
         self.guard_due = 0.0
         self.started = time.time()
         self.stop_event = asyncio.Event()
+
+    # -------------------------------------------------------------- bootstrap
+    def _registry_view(self):
+        from . import bootstrap as B
+        s = self.node.ledger.reg.s
+        return B.guardian_p2p_keys(s), B.retired_p2p_keys(s)
+
+    def import_contacts(self, text: str) -> dict:
+        """Invite link, bootstrap package (JSON) or host:port[/keyid]. Keys are enforced on connect."""
+        from . import bootstrap as B
+        from ..core.certs import check_qc
+        from ..core.registry import step_value
+        text = text.strip()
+        if text.startswith(B.INVITE_PREFIX):
+            ends = B.parse_invite(text, self.node.chain)
+            for h, pt, kid in ends:
+                self.p2p.import_contact(h, pt, kid, "invite")
+            return {"source": "invite", "contacts": len(ends), "status": "unconfirmed-until-connected"}
+        if text.startswith("{"):
+            led = self.node.ledger
+            known = {c.digest: c for c in led.reg.configs}
+
+            def check_reference(rec, cfg):
+                b = rec["body"]
+                check_qc(rec["qc"], cfg, chain=self.node.chain, obj=REGISTRY, step=b["step"], parent=b["parent"],
+                         phase="commit", value=step_value(b))
+            res = B.verify_package(decode(text.encode()), chain=self.node.chain, known_configs=known,
+                                   check_reference=check_reference, now=time.time(),
+                                   allow_private=self.p2p.allow_private, allow_loopback=self.p2p.allow_loopback)
+            for b in res["endpoints"]:
+                self.p2p.import_contact(b["host"], b["port"], pq.key_id(b["key"]), "package")
+            self.bootstrap_status = {"package": res["status"], "reference_step": res["reference_step"],
+                                     "local_step": led.reg.step}
+            return {"source": "package", "contacts": len(res["endpoints"]), "rejected": res["rejected"],
+                    "status": res["status"]}
+        addr, _, kid = text.partition("/")
+        h, pt = netaddr.parse_hostport(addr)
+        self.p2p.import_contact(h, pt, kid or None, "manual")
+        return {"source": "manual", "contacts": 1, "status": "unconfirmed-until-connected"}
+
+    def export_package(self) -> dict:
+        """Versioned package: own and learned signed announcements plus the last certified record."""
+        from . import bootstrap as B
+        led = self.node.ledger
+        own = self.p2p.announcement()
+        anns = ([own] if own else []) + list(self.p2p.addrbook.signed.values())
+        ref = led.records[led.reg.step - 1] if led.reg.step else None
+        cfg = led.reg.config(ref["body"]["version"]) if ref else led.reg.config()
+        return B.make_package(self.node.chain, config_version=cfg.version, config_digest=cfg.digest, reference=ref,
+                              announcements=anns, now=time.time())
 
     # ---------------------------------------------------------------- routing
     def route(self, outs, conn=None):
@@ -184,9 +242,16 @@ class Daemon:
             elif cmd == "payout_policy":
                 res = self.payout.install(req["policy"])
             elif cmd == "add_peer":
-                h, pt = netaddr.parse_hostport(req["addr"])
-                self.p2p.add_static(h, pt)
-                res = {"ok": True}
+                res = self.import_contacts(req["addr"])
+            elif cmd == "import_bootstrap":
+                res = self.import_contacts(req["data"])
+            elif cmd == "export_bootstrap":
+                res = self.export_package()
+            elif cmd == "network":
+                res = self.p2p.overview()
+            elif cmd == "book":
+                res = [{"addr": f"{h}:{p}", **{k: v for k, v in e.items() if k != "next"}}
+                       for (h, p), e in sorted(self.p2p.book.items())]
             elif cmd == "submit":
                 outs = self.node.handle(req["msg"])
                 self.route(outs)
@@ -206,6 +271,7 @@ class Daemon:
         st = self.node.status()
         st.update(version=__version__, uptime=int(time.time() - self.started), peers=len(self.p2p.conns),
                   p2p=self.p2p.stats, fingerprint=self.node.chain, storage=self.guard.last,
+                  network=self.p2p.overview(), bootstrap=getattr(self, "bootstrap_status", None),
                   signer_paused=None if self.node.signer is None else self.node.signer.paused)
         return st
 
@@ -214,6 +280,13 @@ class Daemon:
         a = self.cfg["api"]
         router = api.build(self.node, self.p2p.peers, submit=lambda m: self.route([("all", m)]))
         router.get("/healthz")(self._health)
+
+        @router.get("/v1/network")
+        async def network(req):
+            from ..http import jsonr
+            return jsonr(dict(self.p2p.overview(), bootstrap=getattr(self, "bootstrap_status", None),
+                              storage=self.guard.last, signer_paused=None if self.node.signer is None
+                              else self.node.signer.paused))
         self.http = await serve(router, a["listen_host"], a["listen_port"])
         sock_path = os.path.join(self.dir, "admin.sock")
         if os.path.exists(sock_path):

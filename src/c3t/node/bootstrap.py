@@ -95,6 +95,7 @@ class AddressBook:
         self.dir, self.limit, self.per_group = directory, limit, per_group
         self.entries: dict[tuple, dict] = {}
         self.ann: dict[str, dict] = {}        # p2p key -> newest verified announcement body
+        self.signed: dict[str, dict] = {}     # p2p key -> that announcement as signed (for packages)
         self.dirty = False
         if directory:
             for name in (BOOK_FILE, BOOK_FILE + ".good"):
@@ -161,13 +162,17 @@ class AddressBook:
         self.dirty = True
         return True
 
-    def accept_announcement(self, b: dict, now: float) -> bool:
+    def accept_announcement(self, b: dict, now: float, msg: dict | None = None) -> bool:
         """Newest sequence wins per key; older or equal sequences are ignored.
         The previous address of that key is dropped."""
         old = self.ann.get(b["key"])
         if old is not None and b["seq"] <= old["seq"]:
             return False
         self.ann[b["key"]] = b
+        if msg is not None:
+            self.signed[b["key"]] = msg
+        else:
+            self.signed.pop(b["key"], None)
         for hp, e in list(self.entries.items()):
             if e["kid"] == pq.key_id(b["key"]) and hp != (b["host"], b["port"]) and e["source"] == "announcement":
                 del self.entries[hp]
@@ -181,6 +186,7 @@ class AddressBook:
         gone = [k for k, b in self.ann.items() if b["expires"] <= now or pq.key_id(k) in retired]
         for key in gone:
             self.ann.pop(key, None)
+            self.signed.pop(key, None)
         live = {pq.key_id(k) for k in self.ann}
         removed = 0
         for hp, e in list(self.entries.items()):

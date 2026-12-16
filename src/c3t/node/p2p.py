@@ -17,7 +17,7 @@ from collections import OrderedDict
 
 from ..core import messages as M, pq
 from ..core.codec import H, Reject, encode, fields, hexstr, integer, require
-from . import netaddr, transport
+from . import bootstrap as B, netaddr, transport
 
 log = logging.getLogger("c3t.p2p")
 SEEN_MAX = 100_000
@@ -45,7 +45,9 @@ class P2P:
     def __init__(self, *, chain: str, p2p_seed: bytes, data_dir: str, listen_host: str, listen_port: int,
                  bootstrap: list, allow_private: bool, advertise: tuple | None, on_message, role: str,
                  check_relay=None,
-                 max_inbound: int = 64, max_per_ip: int = 8, outbound_target: int = 8, static_peers=()):
+                 max_inbound: int = 64, max_per_ip: int = 8, outbound_target: int = 8, static_peers=(),
+                 listen: bool = True, source_host: str | None = None, allow_loopback: bool = False,
+                 registry_view=None, persist_book: bool = True):
         self.chain = chain
         self.seed = p2p_seed
         self.key = pq.public_key(p2p_seed)
@@ -67,28 +69,45 @@ class P2P:
         self.per_ip: dict[str, int] = {}
         self.banned: dict[str, float] = {}
         self.seen = LRU(SEEN_MAX)
-        self.book: dict[tuple, dict] = {}     # (host, port) -> {"key", "ts", "fails", "next", "source"}
+        # v0.22: persistent book (verified persistent peers first, then config/package, then manual)
+        self.listen_enabled, self.source_host, self.allow_loopback = listen, source_host, allow_loopback
+        self.registry_view = registry_view or (lambda: ({}, set()))
+        self.addrbook = B.AddressBook(data_dir if persist_book else None)
+        self.book = self.addrbook.entries      # (host, port) -> {"kid", "source", "ok", "fails", "next", ...}
+        self.loaded_persistent = len(self.book)
         self.dialing = set()
         self.static = set()
+        self.states: dict[tuple, B.PeerState] = {}
+        self.ever_inbound = 0
+        self.last_connected = 0.0
+        self.started_at = time.time()
+        self.seq = int(time.time())
         for item in list(bootstrap) + list(static_peers):
             h, p = netaddr.parse_hostport(item)
             self.static.add((h, p))
-            self.book[(h, p)] = {"key": None, "ts": 0, "fails": 0, "next": 0.0, "source": "config"}
+            self.addrbook.add(h, p, None, "config")
         self.server = None
         self.tasks: set = set()
-        self.stats = {"in": 0, "out": 0, "dropped": 0, "rejected": 0, "handshake_fail": 0}
+        self.stats = {"in": 0, "out": 0, "dropped": 0, "rejected": 0, "handshake_fail": 0, "key_mismatch": 0,
+                      "pings": 0, "stale_closed": 0, "announcements": 0}
         self._any_cursor = 0
 
     # ------------------------------------------------------------ lifecycle
     async def start(self):
-        self.server = await asyncio.start_server(self._accept, self.listen[0], self.listen[1], ssl=self.sctx,
-                                                 limit=transport.MAX_FRAME + 16)
+        if self.listen_enabled:
+            self.server = await asyncio.start_server(self._accept, self.listen[0], self.listen[1], ssl=self.sctx,
+                                                     limit=transport.MAX_FRAME + 16)
         self._spawn(self._dial_loop())
         self._spawn(self._advertise_loop())
+        self._spawn(self._book_loop())
 
     async def stop(self):
         if self.server:
             self.server.close()
+        try:
+            self.addrbook.save(success=any(c.outbound for c in self.conns.values()))
+        except OSError:
+            pass
         for c in list(self.conns.values()):
             c.close()
         tasks = list(self.tasks)
@@ -119,6 +138,7 @@ class P2P:
         task = asyncio.current_task()
         self.tasks.add(task)
         self.inbound += 1
+        self.ever_inbound += 1
         self.per_ip[ip] = self.per_ip.get(ip, 0) + 1
         conn = transport.Conn(reader, writer, outbound=False, addr=(ip, peer[1]))
         try:
@@ -142,21 +162,36 @@ class P2P:
         finally:
             self.dialing.discard(target)
 
+    def _state(self, hp, new):
+        st = self.states.get(hp)
+        if st is None:
+            st = self.states[hp] = B.PeerState(time.time())
+        try:
+            st.go(new, time.time())
+        except Reject:
+            st.state = new          # observability only; never blocks a connection
+        return st
+
     async def _connect(self, host: str, port: int):
-        entry = self.book.get((host, port), {})
+        hp = (host, port)
+        self._state(hp, "connecting")
+        local = (self.source_host, 0) if self.source_host else None
+        t0 = time.monotonic()
         try:
             reader, writer = await asyncio.wait_for(
-                asyncio.open_connection(host, port, ssl=self.cctx, limit=transport.MAX_FRAME + 16),
+                asyncio.open_connection(host, port, ssl=self.cctx, limit=transport.MAX_FRAME + 16, local_addr=local),
                 transport.HANDSHAKE_TIMEOUT)
         except (OSError, asyncio.TimeoutError):
-            entry["fails"] = entry.get("fails", 0) + 1
-            entry["next"] = time.time() + min(300, 2 ** min(entry["fails"], 8))
+            self.addrbook.failure(host, port, time.time())
+            self._state(hp, "backoff")
             return
-        conn = transport.Conn(reader, writer, outbound=True, addr=(host, port))
-        entry["fails"] = 0
+        conn = transport.Conn(reader, writer, outbound=True, addr=hp)
+        conn.t_open = t0
         started = time.monotonic()
         await self._run(conn)
-        if time.monotonic() - started < 2:
+        self._state(hp, "backoff")
+        entry = self.book.get(hp)
+        if entry is not None and time.monotonic() - started < 2:
             entry["next"] = time.time() + 10 + random.random()*10
 
     async def _run(self, conn: transport.Conn):
@@ -171,14 +206,33 @@ class P2P:
             log.debug("handshake failed with %s: %s", conn.addr, e)
             conn.close()
             return
+        if conn.outbound:
+            hp = conn.addr
+            self._state(hp, "handshake")
+            expected = self.book.get(hp, {}).get("kid")
+            kid = pq.key_id(conn.peer_key)
+            if expected and kid != expected:
+                # an address never authenticates a key: the pinned key must answer
+                self.stats["key_mismatch"] += 1
+                self.addrbook.failure(hp[0], hp[1], time.time())
+                conn.close()
+                return
+            self.addrbook.success(hp[0], hp[1], kid, rtt=time.monotonic() - getattr(conn, "t_open", time.monotonic()),
+                                  now=time.time())
+            self._state(hp, "exchange")
+            self._state(hp, "ready")
         if conn.peer_key in self.conns:
             conn.close()     # keep the existing connection
             return
         self.conns[conn.peer_key] = conn
+        self.last_connected = time.time()
+        conn.last_rx = time.monotonic()
         sender = self._spawn(self._writer(conn))
+        beat = self._spawn(self._heartbeat(conn))
         try:
             while not conn.closed:
                 msg = await conn.recv()
+                conn.last_rx = time.monotonic()
                 self.stats["in"] += 1
                 await self._receive(conn, msg)
         except (Reject, OSError, asyncio.TimeoutError, asyncio.IncompleteReadError, ValueError) as e:
@@ -186,9 +240,26 @@ class P2P:
                 self._penalise(conn, 50)
         finally:
             sender.cancel()
+            beat.cancel()
             conn.close()
             if self.conns.get(conn.peer_key) is conn:
                 del self.conns[conn.peer_key]
+
+    async def _heartbeat(self, conn):
+        """Light liveness on the existing authenticated session: no signatures."""
+        while not conn.closed:
+            await asyncio.sleep(B.HELLO_SECONDS / 2 * (0.8 + 0.4 * random.random()))
+            quiet = time.monotonic() - conn.last_rx
+            if quiet >= B.DEAD_SECONDS:
+                self.stats["stale_closed"] += 1
+                if conn.outbound:
+                    self._state(conn.addr, "stale")
+                conn.close()
+                return
+            if quiet >= B.HELLO_SECONDS:
+                self.stats["pings"] += 1
+                conn.ping_sent = time.monotonic()
+                conn.enqueue({"t": "ping"})
 
     async def _writer(self, conn):
         while not conn.closed:
@@ -236,6 +307,15 @@ class P2P:
                 await self.on_message(msg, conn)
         elif msg["t"] == "peer":
             self._peer_record(msg)
+        elif msg["t"] == "ping":
+            conn.enqueue({"t": "pong"})
+        elif msg["t"] == "pong":
+            sent = getattr(conn, "ping_sent", None)
+            if sent is not None and conn.outbound:
+                self.addrbook.success(conn.addr[0], conn.addr[1], pq.key_id(conn.peer_key),
+                                      rtt=time.monotonic() - sent, now=time.time())
+        elif msg["t"] == "endpoint":
+            self._endpoint(conn, msg)
         elif msg["t"] in ("hello", "auth"):
             raise Reject("unexpected handshake frame")
         elif msg["t"] in ("evidence", "evidence_records", "get_evidence"):
@@ -290,50 +370,99 @@ class P2P:
         self._book_add((r["host"], r["port"]), r["key"], r["ts"])
 
     def _book_add(self, k, key, ts) -> bool:
-        if k in self.book or len(self.book) >= BOOK_MAX:
-            return False
-        g = netaddr.group(k[0])
-        if sum(1 for hp in self.book if netaddr.group(hp[0]) == g) >= BOOK_PER_GROUP:
-            return False
-        self.book[k] = {"key": key, "ts": ts, "fails": 0, "next": 0.0, "source": "gossip"}
-        return True
+        return self.addrbook.add(k[0], k[1], pq.key_id(key), "gossip", ts)
+
+    def _endpoint(self, conn, msg):
+        """Signed endpoint announcement: verify, keep the newest, forward once."""
+        try:
+            b = B.check_announcement(self.chain, msg, time.time(), allow_private=self.allow_private,
+                                     allow_loopback=self.allow_loopback)
+        except (Reject, KeyError, TypeError):
+            self._penalise(conn, 5)
+            return
+        if b["key"] == self.key:
+            return
+        _, retired = self.registry_view()
+        if pq.key_id(b["key"]) in retired:
+            return
+        if self.addrbook.accept_announcement(b, time.time(), msg):
+            self.stats["announcements"] += 1
+            for k, c in list(self.conns.items()):
+                if c is not conn:
+                    c.enqueue(msg)
 
     def pick_candidates(self, now: float) -> list:
-        """Outbound candidates from the address book: at most one per network
-        group, and none from a group we already have an outbound link to."""
+        """Outbound candidates chosen by local measurements (bootstrap.choose)."""
         connected = {c.addr for c in self.conns.values() if c.outbound}
-        keys = set(self.conns)
-        outbound = sum(1 for c in self.conns.values() if c.outbound)
+        outbound = len(connected)
         if outbound >= self.outbound_target:
             return []
-        used = {netaddr.group(h) for h, _ in connected}
-        cands = [hp for hp, e in self.book.items() if hp not in connected and hp not in self.static
-                 and e.get("next", 0) <= now and e.get("key") not in keys]
-        random.shuffle(cands)
-        out = []
-        for hp in cands:
-            g = netaddr.group(hp[0])
-            if g in used:
-                continue
-            used.add(g)
-            out.append(hp)
-            if len(out) >= self.outbound_target - outbound:
-                break
-        return out
+        kids = {pq.key_id(k) for k in self.conns}
+        guardians, _ = self.registry_view()
+        pool = B.AddressBook(None)
+        pool.entries = {hp: e for hp, e in self.book.items() if hp not in self.static and e.get("kid") not in kids}
+        return B.choose(pool, now, want=self.outbound_target - outbound, connected=connected,
+                        guardian_keys=guardians)
 
-    def add_static(self, host: str, port: int, key: str | None = None):
+    def add_static(self, host: str, port: int, key: str | None = None, source: str = "registry"):
         self.static.add((host, port))
-        self.book.setdefault((host, port), {"key": key, "ts": 0, "fails": 0, "next": 0.0, "source": "registry"})
+        self.addrbook.add(host, port, None if key is None else (key if len(key) == 64 else pq.key_id(key)), source)
+
+    def import_contact(self, host: str, port: int, kid: str | None, source: str = "manual") -> None:
+        """Manual or invite contact. Tried like a static peer; its key is enforced on connect."""
+        self.add_static(host, port, kid, source)
+        self.book[(host, port)]["next"] = 0.0
+
+    async def _book_loop(self):
+        while True:
+            await asyncio.sleep(15 + random.random() * 10)
+            now = time.time()
+            _, retired = self.registry_view()
+            self.addrbook.expire(now, retired)
+            if self.addrbook.dirty:
+                try:
+                    self.addrbook.save(success=any(c.outbound for c in self.conns.values()))
+                except OSError as e:
+                    log.warning("address book not saved: %s", e)
+
+    def overview(self) -> dict:
+        """Operator view: bootstrap sources, states, known vs verified peers, reachability."""
+        guardians, _ = self.registry_view()
+        verified = [hp for hp, e in self.book.items() if e.get("ok")]
+        out = [c for c in self.conns.values() if c.outbound]
+        states = {}
+        for st in self.states.values():
+            states[st.state] = states.get(st.state, 0) + 1
+        offline = not self.conns and time.time() - max(self.last_connected, self.started_at) > 60
+        return {"known_addresses": len(self.book), "verified_addresses": len(verified),
+                "loaded_from_disk": self.loaded_persistent,
+                "sources": sorted({e["source"] for e in self.book.values()}),
+                "connections": {"outbound": len(out), "inbound": len(self.conns) - len(out),
+                                "guardian_links": sum(pq.key_id(k) in guardians for k in self.conns)},
+                "states": states, "listening": self.listen_enabled,
+                "own_reachability": "inbound-seen" if self.ever_inbound else
+                                    ("outbound-only" if not self.listen_enabled else "no-inbound-observed"),
+                "status": "no-reachable-entry-point" if offline else ("connected" if self.conns else "connecting"),
+                "hint": ("Kein erreichbarer Einstiegspunkt: aktuellen Kontakt importieren "
+                         "(c3t bootstrap import <Einladung|Paket> oder admin add_peer).") if offline else None}
 
     async def _advertise_loop(self):
         while True:
             await asyncio.sleep(30 + random.random() * 30)
-            if self.advertise:
+            if self.advertise and self.listen_enabled:
                 r = {"key": self.key, "host": self.advertise[0], "port": self.advertise[1],
                      "ts": int(time.time()), "role": self.role}
                 frame = {"t": "peer", "rec": r, "sig": pq.sign(self.seed, M.peer_record(self.chain, r))}
+                self.seq = max(self.seq + 1, int(time.time()))
+                ann = self.announcement()
                 for c in list(self.conns.values()):
                     c.enqueue(frame)
+                    c.enqueue(ann)
+
+    def announcement(self) -> dict | None:
+        if not (self.advertise and self.listen_enabled):
+            return None
+        return B.announce(self.chain, self.seed, self.advertise[0], self.advertise[1], self.seq, time.time())
 
     async def _dial_loop(self):
         while True:
@@ -341,8 +470,9 @@ class P2P:
             keys = set(self.conns)
             now = time.time()
             # static peers (config bootstrap, guardian endpoints) are always retried
-            todo = [hp for hp in self.static if hp not in connected and self.book[hp].get("next", 0) <= now
-                    and self.book[hp].get("key") not in keys]
+            kids = {pq.key_id(k) for k in keys}
+            todo = [hp for hp in self.static if hp in self.book and hp not in connected
+                    and self.book[hp].get("next", 0) <= now and self.book[hp].get("kid") not in kids]
             todo += self.pick_candidates(now)
             # Bound simultaneous TLS/ML-KEM setup even on a large static roster.
             todo = [hp for hp in todo if hp not in self.dialing]
