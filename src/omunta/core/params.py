@@ -48,7 +48,16 @@ MIN_RESERVE_ATOMS = ATOMS
 MATURITY_PERCENT = 80          # candidate must hold 80 % of the nominal reserve
 SERVICE_PERCENT = 90           # and have served 90 % of probation rounds
 PROFILES = ("testnet", "accelerated-test", "v20-conservative", "v20-experiment", "v20-weighted-experiment", "v21-custody",
-            "v23-cooperative")
+            "v23-cooperative", "v24-open", "v24-objective")
+# v0.24: cooperative profiles. "v24-open" adds the certified open service pool and
+# binding mandate terms; "v24-objective" (experimental) additionally replaces
+# discretionary endorsement by objective, capacity-limited admission.
+COOP_PROFILES = ("v23-cooperative", "v24-open", "v24-objective")
+V24_PROFILES = ("v24-open", "v24-objective")
+V24_FIELDS = ("service_pool_max", "service_queue_max", "service_admit_interval", "service_inactivity",
+              "service_registration_window", "transitional_reward_percent")
+V24_DEFAULTS = dict(service_pool_max=1024, service_queue_max=256, service_admit_interval=1, service_inactivity=8,
+                    service_registration_window=64, transitional_reward_percent=100)
 REWARD_FIELDS = ("reward_model", "guardian_weight", "guardian_floor_percent", "full_task_limit")
 # v0.23 OCGP research parameters (genesis-pinned, only in the v23-cooperative profile)
 OCGP_FIELDS = ("election_interval", "snapshot_lead", "rotation_k", "admissions_per_election",
@@ -142,11 +151,17 @@ class Params:
     qualification_min_rounds: int | None = None
     max_overdue_elections: int | None = None
     checkpoint_max_age: int | None = None
+    service_pool_max: int | None = None
+    service_queue_max: int | None = None
+    service_admit_interval: int | None = None
+    service_inactivity: int | None = None
+    service_registration_window: int | None = None
+    transitional_reward_percent: int | None = None
 
     def __post_init__(self):
         require(self.profile in PROFILES, "unknown parameter profile")
         if self.weighted_rewards:
-            require(self.reward_model != "weighted-cursor" or self.custody,
+            require(self.reward_model not in ("weighted-cursor", "split-cursor") or self.custody,
                     "certified cursor requires v21 custody")
             require(self.reward_model in MODELS and type(self.guardian_weight) is int and self.guardian_weight in WEIGHTS
                     and integer(self.guardian_floor_percent, 0, 100)
@@ -167,6 +182,15 @@ class Params:
             require(integer(self.checkpoint_max_age, 1, 10 * INACTIVITY_ROUNDS), "checkpoint_max_age")
         else:
             require(all(getattr(self, field) is None for field in OCGP_FIELDS), "OCGP parameters require v23-cooperative")
+        if self.open_service:
+            require(integer(self.service_pool_max, 1, 65_536), "service_pool_max")
+            require(integer(self.service_queue_max, 1, 4_096), "service_queue_max")
+            require(integer(self.service_admit_interval, 1, 10_000), "service_admit_interval")
+            require(integer(self.service_inactivity, 1, 10_000), "service_inactivity")
+            require(integer(self.service_registration_window, 1, 1_024), "service_registration_window")
+            require(integer(self.transitional_reward_percent, 0, 100), "transitional_reward_percent")
+        else:
+            require(all(getattr(self, field) is None for field in V24_FIELDS), "open service parameters require a v24 profile")
         fixed = dict(initial_reward=INITIAL_REWARD, halving_interval=HALVING_INTERVAL,
                      reserve_percent=RESERVE_PERCENT, recycle_cap=RECYCLE_CAP_PER_ROUND,
                      max_rounds_per_slot=MAX_ROUNDS_PER_SLOT, max_supply=MAX_SUPPLY_ATOMS)
@@ -182,7 +206,7 @@ class Params:
                 require(getattr(self, k) == v, f"testnet profile requires {k}={v}")
         else:
             require(integer(self.round_seconds, 1, ROUND_SECONDS), "round_seconds")
-            experiment = self.profile in ("v20-experiment", "v20-weighted-experiment", "v21-custody", "v23-cooperative")
+            experiment = self.profile in ("v20-experiment", "v20-weighted-experiment", "v21-custody") + COOP_PROFILES
             if experiment:
                 require(self.lock_rounds == LOCK_ROUNDS and self.recycle_rounds == V20_RECYCLE_ROUNDS,
                         "v20 experiment reserve and recycling horizons")
@@ -199,40 +223,54 @@ class Params:
         drop = set() if self.weighted_rewards else set(REWARD_FIELDS)
         if not self.cooperative:
             drop |= set(OCGP_FIELDS)
+        if not self.open_service:
+            drop |= set(V24_FIELDS)
         return {k: v for k, v in obj.items() if k not in drop}
 
     @property
     def accelerated(self) -> bool:
         """Shortened time horizons. v23-cooperative is accelerated only when
         its round is shorter than the normative 300 s (lab mode)."""
-        if self.profile == "v23-cooperative":
+        if self.profile in COOP_PROFILES:
             return self.round_seconds != ROUND_SECONDS
         return self.profile in ("accelerated-test", "v20-experiment", "v20-weighted-experiment", "v21-custody")
 
     @property
     def v20(self) -> bool:
-        return self.profile in ("v20-conservative", "v20-experiment", "v20-weighted-experiment", "v21-custody",
-                                "v23-cooperative")
+        return self.profile in ("v20-conservative", "v20-experiment", "v20-weighted-experiment",
+                                "v21-custody") + COOP_PROFILES
 
     @property
     def weighted_rewards(self) -> bool:
-        return self.profile in ("v20-weighted-experiment", "v21-custody", "v23-cooperative")
+        return self.profile in ("v20-weighted-experiment", "v21-custody") + COOP_PROFILES
 
     @property
     def custody(self) -> bool:
-        return self.profile in ("v21-custody", "v23-cooperative")
+        return self.profile in ("v21-custody",) + COOP_PROFILES
 
     @property
     def cooperative(self) -> bool:
-        return self.profile == "v23-cooperative"
+        return self.profile in COOP_PROFILES
+
+    @property
+    def open_service(self) -> bool:
+        """v0.24: certified dynamic service registration and binding mandate terms."""
+        return self.profile in V24_PROFILES
+
+    @property
+    def objective_admission(self) -> bool:
+        """v0.24 experimental: admission by objective service record, no endorsement veto."""
+        return self.profile == "v24-objective"
 
 
 def parse(w: object) -> Params:
     profile = w.get("profile") if type(w) is dict else None
-    weighted = profile in ("v20-weighted-experiment", "v21-custody", "v23-cooperative")
-    coop = profile == "v23-cooperative"
+    weighted = profile in ("v20-weighted-experiment", "v21-custody") + COOP_PROFILES
+    coop = profile in COOP_PROFILES
+    v24 = profile in V24_PROFILES
     expected = (f for f in Params.__dataclass_fields__
-                if (weighted or f not in REWARD_FIELDS) and (coop or f not in OCGP_FIELDS))
+                if (weighted or f not in REWARD_FIELDS) and (coop or f not in OCGP_FIELDS)
+                and (v24 or f not in V24_FIELDS))
     require(fields(w, " ".join(expected)), "parameter fields")
     return Params(**w)
 
@@ -279,12 +317,25 @@ def parse_amount(text: str) -> int:
     return atoms
 
 
-def cooperative(round_seconds: int = ROUND_SECONDS, *, weight=20, floor=40, tasks=4, **ocgp) -> Params:
-    """v23-cooperative research profile. 300 s rounds are normative; a shorter
+V24_GUARDIAN_SHARE = 60   # percent of each emission round for guardian seats (v24 profiles)
+
+
+def cooperative(round_seconds: int = ROUND_SECONDS, *, weight=20, floor=40, tasks=4, profile="v23-cooperative",
+                share=None, **ocgp) -> Params:
+    """Cooperative research profiles. 300 s rounds are normative; a shorter
     round marks an accelerated lab network (wallet/explorer warn)."""
+    require(profile in COOP_PROFILES, "cooperative profile")
     values = dict(OCGP_DEFAULTS)
+    if profile in V24_PROFILES:
+        values.update(V24_DEFAULTS)
     values.update(ocgp)
-    return Params(profile="v23-cooperative", round_seconds=round_seconds,
+    model = "weighted-cursor"
+    if profile in V24_PROFILES:
+        # v0.24: measured/simulated finding - the weighted model gave Full Nodes
+        # 0.31 % of emission at 64 seats. v24 profiles pin a fixed split;
+        # ``guardian_floor_percent`` is then the guardian share.
+        model, floor = "split-cursor", V24_GUARDIAN_SHARE if share is None else share
+    return Params(profile=profile, round_seconds=round_seconds,
                   max_clock_skew=1 if round_seconds < ROUND_SECONDS else MAX_CLOCK_SKEW,
-                  recycle_rounds=V20_RECYCLE_ROUNDS, reward_model="weighted-cursor", guardian_weight=weight,
+                  recycle_rounds=V20_RECYCLE_ROUNDS, reward_model=model, guardian_weight=weight,
                   guardian_floor_percent=floor, full_task_limit=tasks, **values)

@@ -1,0 +1,39 @@
+{
+ "kind": "browser (Chromium, real daemons on loopback)",
+ "steps": {
+  "register_clicked": true,
+  "newbie_view": {
+   "assigned": 5,
+   "balances": {
+    "available": 26666668,
+    "claimed": 0,
+    "earned": 49382718,
+    "locked": 22716050,
+    "minted": 49382718
+   },
+   "delivered": 2,
+   "inactivity_limit": 8,
+   "label": "full-node",
+   "maturities": {
+    "52128": 22716050
+   },
+   "misses": 0,
+   "note": "Service rights never give a guardian vote. A guardian seat needs a separate application.",
+   "op": "4a8aa1d268c99dccee86d6d6b0d628029e8ad1af54ecdf2ecdbfc786a83f13fb",
+   "qualification": {
+    "assigned": 5,
+    "delivered": 2,
+    "linked_credentials": [],
+    "meets_service_record": false,
+    "min_member_rounds": 51840,
+    "min_percent": 95,
+    "min_tasks": 100
+   },
+   "queue_position": null,
+   "status": "full-reward"
+  },
+  "guardian_view": true
+ },
+ "pass": true,
+ "seconds": 72.9
+}

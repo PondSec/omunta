@@ -106,6 +106,10 @@ def validate(g: object) -> dict:
     require(fields(g, expected + (" full_rewards" if params.weighted_rewards else "")), "genesis fields")
     require(g["protocol"] == PROTOCOL and g["notice"] == NOTICE, "protocol/notice")
     require(type(g["network"]) is str and NETWORK.fullmatch(g["network"]) is not None, "network")
+    # v0.24: every profile is a test or research profile. A network name that
+    # suggests a main network is refused, so test genesis files, fingerprints
+    # and signature contexts can never be presented as a mainnet.
+    require("main" not in g["network"], "test genesis cannot use a mainnet name")
     require(g["premine"] == 0 and g["founder_allocation"] == 0, "no premine, no founder allocation")
     require(integer(g["start_unix"], 1) and hexstr(g["nonce"], 32), "start/nonce")
     geo = geometry(g["geometry"])

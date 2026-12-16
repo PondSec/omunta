@@ -246,6 +246,25 @@ def build(node, p2p_peers=lambda: [], submit=None) -> Router:
                       "decisions": o["decisions"],
                       "transport_blocker": led.ocgp_transport_blocker})
 
+    @r.get("/v1/service")
+    async def service_pool(req):
+        if led.reg.service is None:
+            raise HTTPError(404, "v24 open service profile required")
+        s = led.reg.s
+        return jsonr({"chain": led.chain, "step": led.reg.step, "rounds": s["rounds"],
+                      "summary": led.reg.service.summary(s), "active": s["service_pool"]["active"][:256],
+                      "queue": s["service_pool"]["queue"][:256], "local_operator": node.worker.op})
+
+    @r.get("/v1/service/{op}")
+    async def service_account(req):
+        from ..ocgp.service import account_view
+        if led.reg.service is None:
+            raise HTTPError(404, "v24 open service profile required")
+        view = account_view(led, req.params["op"])
+        if view is None:
+            raise HTTPError(404, "unknown service account")
+        return jsonr(view)
+
     @r.get("/v1/evidence")
     async def evidence(req):
         conv = [{"evidence": eid, "op": op, "seat": led.reg.s["ops"][op]["seat"],

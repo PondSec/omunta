@@ -28,6 +28,7 @@ from .accounting import Accounts, divide
 class DynamicAccounts(Accounts):
     def __init__(self, genesis, participants=None):
         super().__init__(genesis)
+        self.transitional = set()
         self.lock_rounds = self.p["lock_rounds"]
         self.recycle_rounds = self.p["recycle_rounds"]
         self.status = {op: "active" for op in self.ids.values()}
@@ -117,11 +118,16 @@ class DynamicAccounts(Accounts):
         g = max(amount * mass // (mass + count), (amount * self.p["guardian_floor_percent"] + 99) // 100)
         if self.p["reward_model"] == "fixed-70-30":
             g = amount * 7 // 10
+        if self.p["reward_model"] == "split-cursor":
+            g = amount * self.p["guardian_floor_percent"] // 100
         serving = {entry[0] for entry in rnd["service"]}
         for seat, share, cap in zip(self.seats, divide(g, n, slot), divide(2000000000, n, r)):
             op = self.occupant.get(seat)
             if op is None or self.status.get(op) != "active" or op in self.banned or seat not in serving:
                 continue
+            if op in self.transitional:
+                # v0.24 transitional mandate: pinned part, the rest stays unissued
+                share = share * self.p["transitional_reward_percent"] // 100
             self.credit(op, "minted", share)
             self.credit(op, "fees", self.pending_fees.pop(seat, 0))
             paid = min(self.recycle[seat], cap)
@@ -131,7 +137,7 @@ class DynamicAccounts(Accounts):
         if count:
             delivered = {v["op"] for v in rnd["full_service"]}
             offset = slot
-            if self.p["reward_model"] == "weighted-cursor":
+            if self.p["reward_model"] in ("weighted-cursor", "split-cursor"):
                 period = next(i for i in range(1, len(full) + 1) if i * count % len(full) == 0)
                 offset = (r // period) * (amount - g)
             for op, value in zip(selected, divide(amount - g, count, offset)):

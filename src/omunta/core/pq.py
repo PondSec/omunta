@@ -24,6 +24,7 @@ import hashlib
 import os
 import threading
 import time
+from collections import OrderedDict
 from functools import lru_cache
 
 from cryptography.exceptions import UnsupportedAlgorithm
@@ -304,7 +305,8 @@ def sign(seed: bytes, message: object) -> str:
         STATS["sign_seconds"] += time.perf_counter() - t0
 
 
-STATS = {"verify_calls": 0, "verify_backend": 0, "verify_seconds": 0.0, "sign_calls": 0, "sign_seconds": 0.0}
+STATS = {"verify_calls": 0, "verify_backend": 0, "verify_seconds": 0.0, "sign_calls": 0, "sign_seconds": 0.0,
+         "verify_cache_hits": 0}
 
 
 def _backend_verify(pub: str, msg: bytes, sig: str) -> bool:
@@ -316,9 +318,29 @@ def _backend_verify(pub: str, msg: bytes, sig: str) -> bool:
         STATS["verify_seconds"] += time.perf_counter() - t0
 
 
-@lru_cache(maxsize=4096)
+VERIFY_CACHE_MAX = 65536
+_VERIFIED: "OrderedDict[bytes, bool]" = OrderedDict()
+
+
 def _verify_cached(pub: str, msg: bytes, sig: str) -> bool:
-    return _backend_verify(pub, msg, sig)
+    """Verification memo keyed by a SHA3-256 digest of (key, message, signature).
+
+    v0.24: the v0.23 functools cache kept the full hex strings (about 11 KB
+    per entry) and only 4096 entries, which a 64-guardian step exceeds. The
+    digest key costs 32 bytes, so 65536 entries fit in a few MiB. Only
+    successful and failed *backend* results are memoised; the digest binds
+    all three inputs, so a hit can never validate a different signature."""
+    k = hashlib.sha3_256(b"%d:" % len(pub) + pub.encode() + b"%d:" % len(msg) + msg + sig.encode()).digest()
+    hit = _VERIFIED.get(k)
+    if hit is not None:
+        _VERIFIED.move_to_end(k)
+        STATS["verify_cache_hits"] += 1
+        return hit
+    ok = _backend_verify(pub, msg, sig)
+    _VERIFIED[k] = ok
+    if len(_VERIFIED) > VERIFY_CACHE_MAX:
+        _VERIFIED.popitem(last=False)
+    return ok
 
 
 def verify(pub: object, message: object, sig: object) -> bool:
@@ -328,7 +350,7 @@ def verify(pub: object, message: object, sig: object) -> bool:
     STATS["verify_calls"] += 1
     try:
         msg = encode(message)
-        if len(msg) > 4096:
+        if len(msg) > 65536:
             return _backend_verify(pub, msg, sig)
         return _verify_cached(pub, msg, sig)
     except (Reject, ValueError, TypeError):

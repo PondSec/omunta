@@ -32,7 +32,8 @@ RELAY_TYPES = frozenset(("proposal", "vote", "qc", "newview", "tx", "claim", "ac
 APP_TYPES = ("tx", "claim", "evidence", "accept", "probation", "ready", "change", "get_registry",
              "registry_records", "get_coins", "coin_records", "get_evidence", "evidence_records",
              "full_delivery", "fragment", "fragment_ack", "status", "get_chunk", "chunk",
-             "freeze_report", "endorsement")
+             "freeze_report", "endorsement", "get_ocgp")
+OCGP_PULL_BATCH = 16  # messages per reply; repeated pulls fetch the rest
 SYNC_BUDGET = None    # tests may lower the page budget to force fragment transfer
 
 
@@ -62,6 +63,8 @@ class NodeLogic:
         self.last_sync_request = 0.0
         self.sync_hint = 0
         self.sync_interval = min(max(2.0, self.ledger.params.round_seconds * 2), 30.0)
+        self.last_ocgp_pull = float("-inf")
+        self.ocgp_pull_interval = min(max(1.0, self.ledger.params.round_seconds / 2), 10.0)
         spool = None if not db_path or db_path == ":memory:" else os.path.join(os.path.dirname(os.path.abspath(db_path)), "partial")
         self.chunks = CH.Assembler(spool)
         self.pending_coins = {}
@@ -117,6 +120,7 @@ class NodeLogic:
             out += self.engine.tick(now)
             while self.ledger.outbox:
                 out.append(("all", self.ledger.outbox.pop(0)))
+            out += self._ocgp_pull(now)
             if now - self.last_sync_request > self.sync_interval:
                 out += self._request_sync(now)
         except SafetyHalt:
@@ -210,6 +214,24 @@ class NodeLogic:
     def _app_endorsement(self, msg, now):
         require(fields(msg, "t endorsement"), "endorsement message")
         return [("all", msg)] if self.ledger.add_endorsement(msg["endorsement"]) else []
+
+    def _ocgp_pull(self, now) -> list:
+        """v0.24: ask a peer for freeze reports / READY signatures still
+        missing for the open handover (after partitions, restarts, joins)."""
+        if now - self.last_ocgp_pull < self.ocgp_pull_interval:
+            return []
+        self.last_ocgp_pull = now
+        want = self.ledger.ocgp_wanted()
+        if want is None:
+            return []
+        return [("any", {"t": "get_ocgp", "reports": want["reports"], "ready": want["ready"]})]
+
+    def _app_get_ocgp(self, msg, now):
+        require(fields(msg, "t reports ready") and type(msg["reports"]) is list and len(msg["reports"]) <= 512
+                and type(msg["ready"]) is dict and len(msg["ready"]) <= 8
+                and all(type(v) is list and len(v) <= 512 for v in msg["ready"].values()), "get_ocgp")
+        missing = self.ledger.missing_ocgp(msg["reports"], msg["ready"])
+        return [("reply", m) for m in missing[:OCGP_PULL_BATCH]]
 
     def _app_freeze_report(self, msg, now):
         require(fields(msg, "t seat claims sig proofs"), "freeze report message")

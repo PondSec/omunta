@@ -33,6 +33,7 @@ from .params import (MATURITY_PERCENT, SERVICE_PERCENT, Params, reserve_part, re
 from .quorum import Geometry
 
 OCGP_KINDS = ("apply", "admit", "decline", "member", "revoke", "freeze", "seal", "handover")
+SERVICE_KINDS = ("service_register", "service_exit")
 
 REGISTRY = H([M.PROTOCOL, "object", "registry"])  # object id of the serialized registry
 MAX_EVIDENCE = 8
@@ -103,11 +104,23 @@ class Registry:
             from ..ocgp.state import Cooperative, initial
             self.ocgp = Cooperative(self)
             self.s["ocgp"] = initial(self)
+        self.service = None
+        if self.params.open_service:
+            from ..ocgp.service import ServicePool, initial as service_initial
+            self.service = ServicePool(self)
+            self.s["service_pool"] = service_initial(self.full_operators)
         self.configs: list[ConfigView] = [self._config(self.s, 0)]
         self.vote_contexts: list[tuple[int, str]] = []
         self.check_invariants()
 
     # ------------------------------------------------------------ helpers
+    def pool(self, state: dict) -> dict:
+        """Paid Full Node service members: the genesis roster, or (v0.24 open
+        service) the certified dynamic pool of ``state``."""
+        if self.service is not None:
+            return self.service.pool(state)
+        return self.full_operators
+
     @staticmethod
     def _new_op(d: dict, status: str, admitted: int) -> dict:
         return {"seat": d["seat"], "status": status, "label": d["label"], "tags": list(d["tags"]),
@@ -276,9 +289,10 @@ class Registry:
         require(self.params.weighted_rewards and integer(slot) and slot > state["last_slot"],
                 "weighted experimental slot")
         # Genesis service is a separate ceremony. No Full Node delivery is assigned there.
-        eligible = rewards.assignment_ids(self.full_operators, slot, self.params.full_task_limit) if state["last"] else []
+        roster = self.pool(state)
+        eligible = rewards.assignment_ids(roster, slot, self.params.full_task_limit) if state["last"] else []
         if self.params.custody:
-            tasks = custody.snapshot(state, self.full_operators, self.params.full_task_limit)
+            tasks = custody.snapshot(state, roster, self.params.full_task_limit)
             return {"chain": self.chain, "parent": state["head"], "step": state["step"], "slot": slot,
                     "tasks": tasks, "operators": sorted(tasks), "config": self.config(state["version"]).digest}
         return {"chain": self.chain, "parent": state["head"], "step": state["step"], "slot": slot,
@@ -287,7 +301,8 @@ class Registry:
 
     def verify_delivery(self, state, slot, receipt):
         assignment = self.full_assignment(state, slot)
-        eligible = {op: self.full_operators[op] for op in assignment["operators"]}
+        roster = self.pool(state)
+        eligible = {op: roster[op] for op in assignment["operators"]}
         return rewards.delivery(assignment, self.config(state["version"]), eligible, receipt)
 
     def _round(self, s: dict, rnd: dict) -> dict:
@@ -351,9 +366,17 @@ class Registry:
             guardian_budget, full_budget = rewards.budgets(amount, n, len(full_payers), p.reward_model,
                                                          p.guardian_weight, p.guardian_floor_percent)
         paid = {}
+        transitional = []
         for seat, share in zip(self.geometry.seats, shares(guardian_budget, slot, n)):
             op = self.earner(s, seat)
             if op is not None and op in participants:
+                if self.service is not None and s["ocgp"]["members"].get(op, {}).get("overdue", 0) > 0:
+                    # v0.24 transitional mandate (term over, no successor yet):
+                    # pinned share of the seat reward; the rest stays unissued.
+                    part = share * p.transitional_reward_percent // 100
+                    s["unissued"] += share - part
+                    share = part
+                    transitional.append(op)
                 self._credit(s, op, share, "minted")
                 s["issued"] += share
                 paid[seat] = share
@@ -366,8 +389,8 @@ class Registry:
                     s["ops"][op]["assigned"] += 1
                     s["ops"][op]["service"] += int(op in full_recipients)
             offset = slot
-            if full_payers and p.reward_model == "weighted-cursor":
-                offset = rewards.remainder_offset(r, len(self.full_operators), len(full_payers), full_budget)
+            if full_payers and p.reward_model in rewards.CURSOR_MODELS:
+                offset = rewards.remainder_offset(r, len(self.pool(s)), len(full_payers), full_budget)
             payouts = shares(full_budget, offset, len(full_payers)) if full_payers else []
             for op, share in zip(full_payers, payouts):
                 if op in full_recipients:
@@ -400,9 +423,13 @@ class Registry:
         for op in participants | full_recipients:
             s["ops"][op]["last_service_round"] = r
         s["rounds"] += 1
+        service_events = None
+        if self.service is not None:
+            service_events = self.service.on_round(s, full_payers, full_recipients)
         ocgp = self.ocgp.on_round(s, s["head"]) if self.ocgp is not None else None
-        return {"ocgp": ocgp, "slot": slot, "reward": amount, "paid": paid, "recycled": recycled,
-                "participants": sorted(participants),
+        return {"ocgp": ocgp, "service": service_events, "slot": slot, "reward": amount, "paid": paid,
+                "recycled": recycled,
+                "participants": sorted(participants), "transitional": sorted(transitional),
                 # local diagnostics only (effects are not hashed or signed)
                 "full_assigned": sorted(full_payers), "full_delivered": sorted(full_recipients)}
 
@@ -435,6 +462,8 @@ class Registry:
         p = self.params
         if self.ocgp is not None and type(ch) is dict and ch.get("kind") in OCGP_KINDS:
             return self.ocgp.change(s, ch, s["step"])
+        if self.service is not None and type(ch) is dict and ch.get("kind") in SERVICE_KINDS:
+            return self.service.change(s, ch, s["step"])
         require(type(ch) is dict and ch.get("kind") in ("nominate", "activate", "rotate", "retire", "evict"),
                 "membership kind")
         kind = ch["kind"]
@@ -603,7 +632,7 @@ class Registry:
         old_cfg = self.configs[self.s["version"]]
         s, effects, new_cfg = self.preview(body, ready, value=value)
         if self.params.custody:
-            width = min(len(self.full_operators), self.params.full_task_limit)
+            width = min(len(self.pool(s)), self.params.full_task_limit)
             s["fragments"] = [H([custody.DOMAIN, b.hex()]) for b in custody.split(body, width)]
         s["last"] = {"step": body["step"], "parent": body["parent"], "version": old_cfg.version,
                      "config": old_cfg.digest, "value": value}
@@ -643,6 +672,8 @@ class Registry:
             require(o["status"] != BANNED or o["locked"] == 0, "banned operator holds no reserve")
         if self.ocgp is not None:
             self.ocgp.check(s)
+        if self.service is not None:
+            self.service.check(s)
 
     def check_invariants(self) -> None:
         self._check(self.s)
@@ -669,12 +700,14 @@ class Registry:
         }
         if self.ocgp is not None:
             summary["ocgp"] = self.ocgp.summary(s)
+        if self.service is not None:
+            summary["service_pool"] = self.service.summary(s)
         if self.params.weighted_rewards:
             p = self.params
             summary["reward_policy"] = {"model": p.reward_model, "guardian_weight": p.guardian_weight,
                                         "full_node_weight": 1, "guardian_floor_percent": p.guardian_floor_percent,
                                         "full_task_limit": p.full_task_limit,
-                                        "registered_full_operators": len(self.full_operators),
+                                        "registered_full_operators": len(self.pool(s)),
                                         "last": s["last_reward_budget"]}
         return summary
 

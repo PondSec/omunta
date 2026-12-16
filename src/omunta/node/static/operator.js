@@ -14,10 +14,87 @@ async function api(path,body){
   return obj;
 }
 function error(e){$("notice").textContent=tr("Fehler · ","Error · ")+e.message}
-function metric(label,value){
+function metric(label,value,target="metrics"){
   const item=document.createElement("article");
   const title=document.createElement("small"),data=document.createElement("b");
-  title.textContent=label;data.textContent=value??"–";item.append(title,data);$("metrics").append(item);
+  title.textContent=label;data.textContent=value??"–";item.append(title,data);$(target).append(item);
+}
+const omt=a=>a==null?null:(a/1e8).toFixed(8);
+function button(text,handler){const b=document.createElement("button");b.type="button";b.textContent=text;b.onclick=handler;return b}
+function field(name,label,value=""){const l=document.createElement("label"),i=document.createElement("input");
+  i.name=name;i.value=value;l.append(label,i);return l}
+function openView(o){
+  const box=$("open");box.hidden=!o;if(!o)return;
+  const m="openMetrics";$(m).replaceChildren();$("openActions").replaceChildren();$("apps").replaceChildren();
+  $("openTitle").textContent=tr("Offene Teilnahme · ","Open participation · ")+o.profile;
+  $("appsTitle").textContent=tr("Guardian-Bewerbungen","Guardian applications");
+  if(o.pool){
+    metric(tr("Service-Pool · aktiv / max.","Service pool · active / max"),o.pool.active+" / "+o.pool.pool_max,m);
+    metric(tr("Warteschlange · max.","Queue · max"),o.pool.queue+" / "+o.pool.queue_max,m);
+  }
+  const v=o.service;
+  if(v){
+    const st={"service-pending":tr("Wartet auf Aufnahme","Waiting for admission"),"full-reward":tr("Aktiv im Pool","Active in pool"),
+      "service-exited":tr("Ausgetreten","Exited")}[v.status]||v.status;
+    metric(tr("Service-Status","Service status"),st,m);
+    metric(tr("Warteposition","Queue position"),v.queue_position,m);
+    metric(tr("Geliefert / zugewiesen","Delivered / assigned"),v.delivered+" / "+v.assigned,m);
+    metric(tr("Verpasste Aufgaben · Grenze","Missed tasks · limit"),(v.misses??0)+" / "+v.inactivity_limit,m);
+    metric(tr("Service-Vergütung · verdient","Service reward · earned"),omt(v.balances.earned),m);
+    metric(tr("Abrufbar (54 %)","Claimable (54 %)"),omt(v.balances.available),m);
+    metric(tr("Gesperrte Reserve (46 %)","Locked reserve (46 %)"),omt(v.balances.locked),m);
+    const q=v.qualification;
+    metric(tr("Qualifikation · Aufgaben","Qualification · tasks"),q.delivered+" / "+q.min_tasks+" · ≥ "+q.min_percent+" %",m);
+    metric(tr("Erfüllt Service-Nachweis","Meets service record"),q.meets_service_record?tr("Ja","Yes"):tr("Nein","No"),m);
+    metric(tr("Hinweis","Note"),tr("Service-Rechte geben nie eine Guardian-Stimme.","Service rights never give a guardian vote."),m);
+  }
+  const t=o.term;
+  if(t){
+    metric(tr("Mandat · Status","Mandate · status"),t.status+(t.seat?" · "+t.seat:""),m);
+    metric(tr("Amtsbeginn · Runde","Term start · round"),t.mandate_since,m);
+    metric(tr("Überfällig · Grenze","Overdue · limit"),t.overdue+" / "+t.max_overdue,m);
+    if(t.overdue>0)metric(tr("Übergangsmandat","Transitional mandate"),tr("Amtszeit vorbei, Nachfolger fehlt","Term over, successor missing"),m);
+    if(t.cooldown_until!=null)metric(tr("Wiederwahl gesperrt bis Wahl","Re-election blocked until election"),t.cooldown_until,m);
+  }
+  const h=o.handover;
+  const phase=h.sealed?tr("Versiegelt · wartet auf READY","Sealed · waiting for READY"):h.frozen?tr("Eingefroren · sammelt Berichte","Frozen · collecting reports"):
+    h.plan?tr("Geplant","Planned"):tr("Keine Übergabe offen","No handover open");
+  metric(tr("Übergabe","Handover"),phase,m);
+  if(h.frozen)metric(tr("Übergabeberichte · Quorum","Freeze reports · quorum"),h.reports+" / "+h.eligible+" · "+(h.reports_satisfy_quorum?tr("erfüllt","met"):tr("fehlt","missing")),m);
+  for(const [value,n] of Object.entries(h.ready))metric("READY "+value.slice(0,10),n+" / "+h.eligible,m);
+  if(h.collecting)metric(tr("Recovery","Recovery"),tr("Fehlende Berichte werden bei Peers abgefragt","Missing reports are fetched from peers"),m);
+  if(h.blocker)metric(tr("Übergabe blockiert","Handover blocked"),h.blocker,m);
+  if(h.halt)metric(tr("Wahl angehalten","Election halted"),h.halt.reason,m);
+  const a=$("openActions");
+  if(o.can_register_service){
+    const f=document.createElement("form");f.append(field("label",tr("Pseudonym","Pseudonym"),"full-node"),
+      button(tr("Für Service-Pool anmelden","Register for service pool"),()=>submit("service/register",f.elements.label.value,
+        tr("Ohne Kapital beim Service-Pool anmelden?","Register for the service pool without capital?"))));a.append(f);
+  }
+  if(o.can_exit_service)a.append(button(tr("Service-Pool verlassen","Leave service pool"),()=>submit("service/exit","exit",
+    tr("Pool verlassen? Gesperrte Reserve bleibt bis zur Fälligkeit gesperrt.","Leave the pool? Locked reserve stays locked until maturity."))));
+  if(o.can_apply){
+    const f=document.createElement("form");
+    f.append(field("region",tr("Region","Region"),"r0"),field("label",tr("Pseudonym","Pseudonym"),"guardian"),
+      field("service_keys",tr("Ordner mit service.key (lokal, optional)","Folder with service.key (local, optional)")),
+      button(tr("Als Guardian bewerben","Apply as Guardian"),()=>{const e=f.elements;
+        submit("apply",{region:e.region.value,label:e.label.value,service_keys:e.service_keys.value},
+          tr("Bewerbung signieren? Schlüssel verlassen diesen Rechner nicht.","Sign application? Keys never leave this machine."))}));
+    a.append(f);
+  }
+  for(const p of o.applications){
+    const li=document.createElement("li");
+    li.textContent=p.label+" · "+p.region+" · "+p.cred.slice(0,12)+" · "+tr("Zustimmungen ","accepts ")+p.accepts+
+      " · "+tr("läuft ab Runde ","expires round ")+p.expires+(p.service?" · service "+p.service.slice(0,8):"");
+    if(o.can_endorse&&!p.mine){
+      li.append(" ",button(tr("Zustimmen","Accept"),()=>submit("endorse",{target:p.id,credential:p.cred,decision:"accept",reason:"ok"},
+        tr("Bewerbung zustimmen: ","Accept application: ")+p.label)),
+        " ",button(tr("Ablehnen","Decline"),()=>submit("endorse",{target:p.id,credential:p.cred,decision:"reject",reason:"insufficient-service"},
+        tr("Bewerbung ablehnen: ","Decline application: ")+p.label)));
+    }
+    $("apps").append(li);
+  }
+  if(!o.applications.length){const li=document.createElement("li");li.textContent=tr("Keine offenen Bewerbungen","No open applications");$("apps").append(li)}
 }
 function form(s){
   const f=$("settings");f.replaceChildren();
@@ -86,7 +163,7 @@ async function refresh(reset=false){
   metric(tr("Lokale Beweise","Local proofs"),s.pending_proofs);metric(tr("Verurteilungen","Convictions"),s.sanctions);
   metric(tr("Recycling · Atome","Recycling · atoms"),r.pool);
   metric(tr("Offene Lieferbelege im Netzspeicher","Receipts in local pool"),s.pending_receipts);
-  if(q){
+  if(q&&!(s.open&&s.open.open_service)){
     metric(tr("Geliefert / zugewiesen","Delivered / assigned"),q.delivered+" / "+q.assigned);
     metric(tr("Beobachtete Runden","Observed rounds"),q.rounds+" / "+q.target_rounds);
     const labels={independent_availability:tr("Verfügbarkeit","Availability"),sync_certificate:tr("Synchronisationsnachweis","Sync proof"),
@@ -109,6 +186,7 @@ async function refresh(reset=false){
   for(const h of s.payout.history){
     const row=document.createElement("li");row.textContent="#"+h.nonce+" · "+tr(({pending:"offen",confirmed:"bestätigt",superseded:"ersetzt"})[h.status],h.status)+" · "+(h.registry_step??"–");$("history").append(row);
   }
+  openView(s.open);
   if(reset)form(s.settings);
 }
 async function submit(path,body,review){

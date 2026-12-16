@@ -34,12 +34,37 @@ from .signer import Signer, SignOnceViolation
 MAX_BUFFER_PER_INSTANCE = 64
 MAX_BUFFER = 8192
 MAX_VIEW_JUMP = 1024
+DEFAULT_ROUTING = "v24"   # node-local dissemination policy; "v23" keeps the old all-to-all pattern
 
 
 def leader(cfg: ConfigView, obj: str, step: int, view: int) -> str:
     elig = [s for s in cfg.geometry.seats if s in cfg.eligible]
     require(elig, "no eligible seats")
     return elig[int(H([M.PROTOCOL, "leader", obj, step, view]), 16) % len(elig)]
+
+
+def collectors(cfg: ConfigView, obj: str, step: int, view: int, redundancy: int = 2,
+               next_leader: str | None = None) -> list:
+    """v0.24 commit-vote collectors: the view leader, optionally the next
+    registry leader (it needs the votes as service evidence) and
+    ``redundancy`` further seats in a deterministic per-instance order.
+
+    Collectors carry no extra power: a commit certificate is valid only with
+    the unchanged dual-floor quorum of signatures, whoever assembles it.
+    If every collector fails, the instance times out and the next view
+    re-certifies the locked value (commit-once permits the same value)."""
+    elig = [s for s in cfg.geometry.seats if s in cfg.eligible]
+    require(elig, "no eligible seats")
+    out = [leader(cfg, obj, step, view)]
+    if next_leader is not None and next_leader in cfg.eligible and next_leader not in out:
+        out.append(next_leader)
+    order = sorted(elig, key=lambda s: H([M.PROTOCOL, "collector", obj, step, view, s]))
+    for s in order:
+        if len(out) >= 1 + (next_leader is not None) + redundancy:
+            break
+        if s not in out:
+            out.append(s)
+    return out
 
 
 def high_ref(qc):
@@ -70,7 +95,18 @@ class Inst:
     qcs_sent: set = field(default_factory=set)
     proposed: set = field(default_factory=set)
     decided: bool = False
+    peer_commit: bool = False          # v0.24: a commit certificate arrived from the network
+    backup_due: float = 0.0            # v0.24: delayed broadcast of a backup collector
+    backup_msg: dict | None = None
     started: bool = False
+    sent: list = field(default_factory=list)     # v0.24: own messages of the current view
+    sent_view: int = -1
+    resend_at: float = float("inf")
+    resends: int = 0
+
+
+RESEND_MAX = 16
+RESEND_ROUNDS = 3  # resends per view, at 1/4, 2/4 and 3/4 of the view timeout
 
 
 class Engine:
@@ -88,6 +124,13 @@ class Engine:
         self.commit_votes: dict = {}  # (obj, step) -> {seat: [view, sig, value]}
         self.reported: set = set()
         self.stats = {"decided": 0, "views": 0, "rejected": 0, "evidence": 0}
+        # v0.24 dissemination policy (transport only; no signed data changes).
+        # "v23": commit votes and certificates to every guardian (O(n^2) QCs).
+        # "v24": commit votes to deterministic collectors, one certificate per
+        # collector, no re-broadcast of received certificates by the engine,
+        # light NEW-VIEW copies for view synchronisation.
+        self.routing = DEFAULT_ROUTING
+        self.redundancy = 2
 
     # ----------------------------------------------------------- utilities
     def me(self, cfg: ConfigView):
@@ -95,6 +138,18 @@ class Engine:
             return None
         seat = cfg.seat_of_key.get(self.signer.public)
         return seat if seat in cfg.eligible else None
+
+    def _collectors(self, ctx: Ctx, view: int) -> list:
+        nxt = None
+        if ctx.kind == "registry":
+            try:
+                nxt = leader(ctx.cfg, ctx.obj, ctx.step + 1, 0)
+            except Reject:
+                nxt = None
+        return collectors(ctx.cfg, ctx.obj, ctx.step, view, self.redundancy, nxt)
+
+    def backup_delay(self) -> float:
+        return max(0.25, self.base_timeout / 4)
 
     def timeout(self, view: int) -> float:
         return self.base_timeout * (2 ** min(view, 4))
@@ -171,6 +226,37 @@ class Engine:
     # ---------------------------------------------------------------- tick
     def tick(self, now: float | None = None) -> list:
         now = self.clock() if now is None else now
+        out = self._tick(now)
+        self._remember(out, now)
+        for i in self.inst.values():
+            # v0.24: resend this node's own messages of the current view up to
+            # RESEND_ROUNDS times before the view timeout. Identical signed bytes, so a peer
+            # that already has them drops the copy; one that lost them (queue
+            # drop, broken session, lossy link) can still complete the view.
+            if not i.decided and i.sent and now >= i.resend_at:
+                out.extend(i.sent)
+                i.resends += 1
+                gap = self.timeout(i.view) / (RESEND_ROUNDS + 1)
+                i.resend_at = now + gap if i.resends < RESEND_ROUNDS else float("inf")
+                self.stats["resent"] = self.stats.get("resent", 0) + len(i.sent)
+        return out
+
+    def _remember(self, out, now):
+        for dest, msg in out:
+            t = msg.get("t")
+            if t not in ("proposal", "vote", "newview", "qc"):
+                continue
+            src = msg["vote"] if t == "vote" else msg
+            i = self.inst.get((src.get("obj"), src.get("step")))
+            if i is None or i.decided:
+                continue
+            if i.sent_view != i.view:
+                i.sent, i.sent_view, i.resends = [], i.view, 0
+                i.resend_at = now + self.timeout(i.view) / (RESEND_ROUNDS + 1)
+            if len(i.sent) < RESEND_MAX:
+                i.sent.append((dest, msg))
+
+    def _tick(self, now) -> list:
         out = []
         for obj, step in list(self.host.wanted(now)):
             out += self.start(obj, step, now)
@@ -178,6 +264,11 @@ class Engine:
             if self._get(*key) is not None:
                 out += self._drain(*key, now)
         for key, i in list(self.inst.items()):
+            if i.backup_msg is not None and now >= i.backup_due:
+                if not i.peer_commit:
+                    out.append(("guardians", i.backup_msg))
+                    self.stats["backup_certificates"] = self.stats.get("backup_certificates", 0) + 1
+                i.backup_msg = None
             if i.decided:
                 continue
             try:
@@ -210,11 +301,25 @@ class Engine:
                "high": i.high, "body": i.high_body if i.high else None, "sig": sig,
                "version": ctx.cfg.version}
         # Broadcast: the leader aggregates, everybody else uses it for view sync.
+        if self.routing == "v24":
+            ld = leader(ctx.cfg, ctx.obj, ctx.step, i.view)
+            out = [] if ld == me else [(ld, msg)]
+            if ref is not None:
+                light = dict(msg, high=None, body=None)
+                out.append(("guardians", light))
+            else:
+                out.append(("guardians", msg))
+            return out + self._on_newview(msg, now)
         return [("guardians", msg)] + self._on_newview(msg, now)
 
     # ------------------------------------------------------------ dispatch
     def handle(self, msg: dict, now: float | None = None) -> list:
         now = self.clock() if now is None else now
+        out = self._handle(msg, now)
+        self._remember(out, now)
+        return out
+
+    def _handle(self, msg: dict, now: float) -> list:
         try:
             require(type(msg) is dict and msg.get("t") in ("proposal", "vote", "qc", "newview"), "message type")
             if msg["t"] == "vote":
@@ -226,6 +331,9 @@ class Engine:
             require(hexstr(obj, 32) and integer(step), "instance")
             i = self._get(obj, step)
             if i is None:
+                done = self.inst.get((obj, step))
+                if done is not None and done.backup_msg is not None and msg["t"] == "qc":
+                    self._note_peer_commit(done, msg)
                 if self.host.is_future(obj, step):
                     self._buffer((obj, step), msg)
                 elif msg["t"] == "vote":
@@ -406,6 +514,9 @@ class Engine:
             return []
         if v["phase"] != "commit" and leader(i.ctx.cfg, i.ctx.obj, i.ctx.step, v["view"]) != self.me(i.ctx.cfg):
             return []
+        if v["phase"] == "commit" and self.routing == "v24" and \
+                self.me(i.ctx.cfg) not in self._collectors(i.ctx, v["view"]):
+            return []
         prop = i.proposals.get(v["view"])
         if prop is None or prop[2] != v["value"]:
             return []
@@ -413,10 +524,22 @@ class Engine:
         q = dict(self._vote_fields(i.ctx, v["view"], v["phase"], v["value"]))
         q["sigs"] = [[s, bucket[s]] for s in sorted(bucket)]
         m = {"t": "qc", "obj": i.ctx.obj, "step": i.ctx.step, "qc": q, "body": prop[0], "ready": prop[1]}
-        return [("guardians", m)] + self._on_qc(m, now)
+        if self.routing == "v24" and v["phase"] != "commit":
+            # v0.24: prepare/precommit certificates refer to the proposal of the
+            # same view by value; the leader sent that proposal first on the
+            # same ordered sessions. Commit certificates stay self-contained.
+            m = dict(m, body=None, ready=None)
+        if self.routing == "v24" and v["phase"] == "commit" and \
+                leader(i.ctx.cfg, i.ctx.obj, i.ctx.step, v["view"]) != self.me(i.ctx.cfg):
+            # Backup collector: decide locally, broadcast only if no other
+            # certificate for this instance arrives within the backup delay.
+            i.backup_msg = m
+            i.backup_due = now + self.backup_delay()
+            return self._on_qc(m, now, own=True)
+        return [("guardians", m)] + self._on_qc(m, now, own=True)
 
     # ----------------------------------------------------------- QCs
-    def _on_qc(self, msg, now) -> list:
+    def _on_qc(self, msg, now, own: bool = False) -> list:
         require(fields(msg, "t obj step qc body ready"), "qc fields")
         i = self._get(msg["obj"], msg["step"])
         q = msg["qc"]
@@ -424,10 +547,16 @@ class Engine:
         phase = q.get("phase")
         cfg = i.ctx.cfg if q.get("version") == i.ctx.cfg.version else self.host.config(q.get("version"))
         check_qc(q, cfg, chain=self.chain, obj=i.ctx.obj, step=i.ctx.step, parent=i.ctx.parent, phase=phase)
+        if msg["body"] is None and phase != "commit":
+            prop = i.proposals.get(q["view"])
+            require(prop is not None and prop[2] == q["value"], "certificate refers to an unknown proposal")
+            msg = dict(msg, body=prop[0], ready=prop[1])
         value = self.host.validate(i.ctx.obj, i.ctx.step, msg["body"], msg["ready"], now, fresh=False)
         require(value == q["value"], "qc body mismatch")
         view = q["view"]
         if phase == "commit":
+            if not own:
+                i.peer_commit = True
             return self._decide(i, msg["body"], msg["ready"], q)
         if q["version"] != i.ctx.cfg.version or view < i.view:
             return []
@@ -456,12 +585,27 @@ class Engine:
             return []
         sig = self.signer.vote(self._vote_fields(i.ctx, view, "commit", value), lock=i.locked,
                                commit_witness=(q, {"body": msg["body"], "ready": msg["ready"]})
-                               if self.host.params.profile == "v23-cooperative" else None)
+                               if self.host.params.cooperative else None)
         vote = dict(self._vote_fields(i.ctx, view, "commit", value), seat=me, sig=sig)
         i.proposals.setdefault(view, (msg["body"], msg["ready"], value))
+        if self.routing == "v24":
+            m = {"t": "vote", "vote": vote}
+            return [(c, m) for c in self._collectors(i.ctx, view) if c != me] + self._on_vote(m, now)
         return [("guardians", {"t": "vote", "vote": vote})] + self._on_vote({"t": "vote", "vote": vote}, now)
 
-    def _decide(self, i: Inst, body, ready, q) -> list:
+    def _note_peer_commit(self, i: Inst, msg) -> None:
+        """A verified commit certificate from the network cancels a pending backup broadcast."""
+        q = msg.get("qc")
+        if type(q) is not dict or q.get("phase") != "commit":
+            return
+        try:
+            cfg = self.host.config(q.get("version"))
+            check_qc(q, cfg, chain=self.chain, obj=i.ctx.obj, step=i.ctx.step, parent=i.ctx.parent, phase="commit")
+        except (Reject, KeyError, TypeError, ValueError):
+            return
+        i.peer_commit = True
+
+    def _decide(self, i: Inst, body, ready, q, own: bool = False) -> list:
         if i.decided:
             return []
         self.host.decided(i.ctx.obj, i.ctx.step, body, ready, q)
@@ -473,6 +617,10 @@ class Engine:
             if i.ctx.kind == "registry":
                 self.signer.prune_below(i.ctx.obj, i.ctx.step)
         self.stats["decided"] += 1
+        if self.routing == "v24":
+            # The assembling collector already broadcast it; relays forward the
+            # first copy per instance (node/p2p.py). Followers catch up by sync.
+            return []
         return [("guardians", {"t": "qc", "obj": i.ctx.obj, "step": i.ctx.step, "qc": q, "body": body,
                                "ready": ready})]
 
@@ -507,6 +655,10 @@ class Engine:
                     out += self._send_newview(i, now)
         if leader(cfg, i.ctx.obj, i.ctx.step, view) != self.me(cfg) or view in i.proposed:
             seen.setdefault(msg["seat"], msg)
+            return out
+        if msg["ref"] is not None and msg["high"] is None:
+            # v0.24 light copy (view synchronisation only). The leader waits for
+            # the full report with the certificate, sent to it directly.
             return out
         ref = msg["ref"]
         if ref is not None:

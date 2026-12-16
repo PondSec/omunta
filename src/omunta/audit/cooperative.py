@@ -14,9 +14,48 @@ from ..ocgp.messages import application_hash
 class CooperativeAccounts(DynamicAccounts):
     def __init__(self, genesis):
         super().__init__(genesis)
-        require(self.p["profile"] == "v23-cooperative", "requires cooperative history")
+        require(self.p["profile"] in ("v23-cooperative", "v24-open", "v24-objective"), "requires cooperative history")
         self.previous_occupants = self.occupant.copy()
         self.application_keys = {}
+        # v0.24 open service pool, replayed independently of ocgp/service.py
+        self.open = self.p["profile"] in ("v24-open", "v24-objective")
+        # Which guardians are in a transitional mandate is a membership fact
+        # (certified by the caller, like seat changes); the reduced amount is
+        # recomputed here from the genesis-pinned percentage.
+        if self.open:
+            self.svc_active = sorted(self.full)
+            self.svc_queue = []           # [op, expires]
+            self.svc_misses = {op: 0 for op in self.full}
+            self.participants = lambda r: sorted(self.svc_active)
+
+    def issue(self, rnd):
+        if not self.open:
+            return super().issue(rnd)
+        r = self.round
+        full = sorted(self.svc_active)
+        count = min(self.p["full_task_limit"], len(full)) if self.step else 0
+        selected = sorted(full[(r * count + i) % len(full)] for i in range(count)) if count else []
+        super().issue(rnd)
+        delivered = {v["op"] for v in rnd["full_service"]}
+        rounds = self.round                       # already incremented, as in the registry
+        for op in selected:
+            if op not in self.svc_misses:
+                continue
+            self.svc_misses[op] = 0 if op in delivered else self.svc_misses[op] + 1
+            if self.svc_misses[op] >= self.p["service_inactivity"]:
+                self._svc_leave(op)
+        self.svc_queue = [q for q in self.svc_queue if q[1] >= rounds]
+        if rounds % self.p["service_admit_interval"] == 0 and self.svc_queue \
+                and len(self.svc_active) < self.p["service_pool_max"]:
+            op = self.svc_queue.pop(0)[0]
+            self.svc_active = sorted(self.svc_active + [op])
+            self.svc_misses[op] = 0
+
+    def _svc_leave(self, op):
+        if op in self.svc_active:
+            self.svc_active.remove(op)
+        self.svc_queue = [q for q in self.svc_queue if q[0] != op]
+        self.svc_misses.pop(op, None)
 
     def evidence_operator(self, key):
         for operator, keys in self.lineage.items():
@@ -33,6 +72,7 @@ class CooperativeAccounts(DynamicAccounts):
             service = [entry for entry in rnd["service"]
                        if self.previous_occupants[entry[0]] == self.occupant[entry[0]]]
             rnd = dict(rnd, service=service)
+        self.transitional = set(((verified_effects or {}).get("round") or {}).get("transitional", ()))
         super().apply(dict(body, change=None, round=rnd))
         for proof in body["evidence"]:
             operator = self.evidence_operator(proof["key"])
@@ -48,6 +88,18 @@ class CooperativeAccounts(DynamicAccounts):
         effect = verified_effects["change"]
         kind = change["kind"]
         require(kind == effect["kind"], "incorrect membership effect")
+        if kind == "service_register":
+            require(self.open, "service registration outside a v24 profile")
+            from ..core import pq
+            op = pq.key_id(change["registration"]["service_key"])
+            require(op == effect["op"] and op not in self.balances, "service account replay")
+            self.balances[op], self.locks[op] = Counter(), Counter()
+            self.exit_until[op] = 0
+            self.svc_queue.append([op, change["registration"]["expires"]])
+            return
+        if kind == "service_exit":
+            self._svc_leave(change["op"])
+            return
         if kind == "apply":
             app = change["application"]
             self.application_keys[application_hash(body["chain"], app)] = app["keys"]["guardian"]
@@ -74,6 +126,10 @@ class CooperativeAccounts(DynamicAccounts):
                     self.status[outgoing] = "member"
                 self.status[incoming] = "active"
                 self.occupant[seat] = incoming
+            for seat, outgoing in effect.get("vacate", []):
+                require(self.occupant[seat] == outgoing, "unexpected vacated seat")
+                self.status[outgoing] = "member"
+                self.occupant[seat] = None
         elif kind in ("retire", "evict"):
             self._change(change, body["step"])
 

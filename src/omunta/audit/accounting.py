@@ -18,7 +18,7 @@ def divide(value, count, offset):
 class Accounts:
     def __init__(self, genesis):
         self.p = genesis['params']
-        require(self.p['profile'] in ('v21-custody', 'v23-cooperative'), 'requires a custody profile')
+        require(self.p['profile'] in ('v21-custody', 'v23-cooperative', 'v24-open', 'v24-objective'), 'requires a custody profile')
         self.seats = [seat for region in genesis['geometry'] for seat in region['seats']]
         self.ids = {d['seat']: pq.key_id(d['guardian_key']) for d in genesis['operators']}
         self.full = sorted(pq.key_id(d['service_key']) for d in genesis['full_rewards'])
@@ -89,6 +89,8 @@ class Accounts:
         g = max(amount*mass//(mass+count), (amount*self.p['guardian_floor_percent']+99)//100)
         if self.p['reward_model'] == 'fixed-70-30':
             g = amount*7//10
+        if self.p['reward_model'] == 'split-cursor':
+            g = amount*self.p['guardian_floor_percent']//100
         serving = {entry[0] for entry in rnd['service']}
         for seat, share, cap in zip(self.seats, divide(g,n,slot), divide(2000000000,n,r)):
             op = self.ids[seat]
@@ -102,7 +104,7 @@ class Accounts:
         if count:
             delivered = {v['op'] for v in rnd['full_service']}
             offset = slot
-            if self.p['reward_model'] == 'weighted-cursor':
+            if self.p['reward_model'] in ('weighted-cursor', 'split-cursor'):
                 period = next(i for i in range(1, len(self.full)+1) if i*count % len(self.full) == 0)
                 offset = (r // period) * (amount-g)
             for op, value in zip(selected, divide(amount-g,count,offset)):

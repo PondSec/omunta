@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import binascii
 import re
 
 MAX_WIRE = 2 * 1024 * 1024
@@ -35,9 +36,18 @@ def integer(x: object, lo: int = 0, hi: int = MAX_INT) -> bool:
 
 
 def hexstr(x: object, nbytes: int | None = None) -> bool:
-    if type(x) is not str or len(x) % 2 or _HEX.fullmatch(x) is None:
+    """Lowercase hexadecimal of even length (and of ``nbytes`` bytes if given).
+
+    v0.24: binascii instead of a regular expression (about 9x faster on
+    3309-byte ML-DSA signatures). Same accepted language: digits and a-f only,
+    no whitespace, no prefix, no uppercase."""
+    if type(x) is not str or len(x) % 2 or (nbytes is not None and len(x) != 2 * nbytes):
         return False
-    return nbytes is None or len(x) == 2 * nbytes
+    try:
+        binascii.unhexlify(x)
+    except (binascii.Error, ValueError):
+        return False
+    return x == x.lower()
 
 
 def fields(x: object, keys: str) -> bool:

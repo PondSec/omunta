@@ -7,7 +7,8 @@ from .codec import H, MAX_WIRE, fields, hexstr, integer, require
 
 DOMAIN = 'OMUNTA/v0.20/reward-delivery'
 WEIGHTS = (5, 10, 20, 30, 50)
-MODELS = ('weighted', 'fixed-70-30', 'weighted-cursor')
+MODELS = ('weighted', 'fixed-70-30', 'weighted-cursor', 'split-cursor')
+CURSOR_MODELS = ('weighted-cursor', 'split-cursor')
 MAX_ROSTER = 64
 MAX_TASKS = 8
 
@@ -24,6 +25,12 @@ def budgets(amount, guardian_slots, full_tasks, model, weight, floor_percent):
             and model in MODELS and weight in WEIGHTS and integer(floor_percent, 0, 100), 'reward budget inputs')
     if model == 'fixed-70-30':
         guardian = amount * 70 // 100
+    elif model == 'split-cursor':
+        # v0.24: fixed genesis-pinned guardian share, independent of the number
+        # of tasks or seats. The Full Node part is paid only for delivered
+        # assigned tasks; with an empty pool it stays unissued (never moved to
+        # guardians, so guardians gain nothing from a small pool).
+        guardian = amount * floor_percent // 100
     else:
         guardian_mass = guardian_slots * weight
         guardian = max(amount * guardian_mass // (guardian_mass + full_tasks),
