@@ -41,7 +41,7 @@ von `main` angelegt am 2026-12-16.
 | Punkt | Status | Evidenz |
 |---|---|---|
 | Quorum-Überschneidung aus echter Geometrie | ERLEDIGT | ocgp/security.py bounds(); Befund: Regionen mit 3 Sitzen → 1-Sitz-Veto |
-| Referenzmodell n=3f+1 | OFFEN | |
+| Referenzmodell n=3f+1 | ERLEDIGT | test_reference_model n=4..64 |
 | Capture-Bound + Gegenbeispiel | OFFEN | |
 | Sicherheitsbegriffe getrennt | OFFEN | |
 
