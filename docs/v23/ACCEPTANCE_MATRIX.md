@@ -14,9 +14,9 @@
 | E2 | Objektiver Beweis und zertifizierte Sanktion, keine Strafe auf Verdacht. `tests/v19/test_discipline.py` und Prozesssuite | konservativer Pfad in der Regression | verspätete Beweise über mehrere OCGP-Generationen |
 | N1 | N01–N08 nach Umbenennung. `tools/v22/join_lab.py`, `tests/v22/test_bootstrap.py` | vorhandene Basisevidenz unter v22 | alle Fälle nach realem Guardian-Wechsel |
 | P1 | 4/7/10/16/25/32/64, variable Last, drei Wiederholungen und Ausfälle. `tools/v22/scale.py` | Messung v22 bis 32 als Baseline | neue volle Matrix, Wiederholungen, 64-Stabilität, Hardware |
-| V1 | Stimmgewicht und Geometrie unabhängig von Geld, Schlüsselmenge und Reserven | Codeprüfung und vorhandene Wahl-/Quorumtests | großskaliger transaktionaler Negativtest |
+| V1 | Stimmgewicht und Geometrie unabhängig von Geld, Schlüsselmenge und Reserven | Signierter Claim, Reserve, unveränderte Wahlgrundlage und 1 Mio. synthetische IDs | 1 Mio. IDs ohne echte Netzwerk- oder Schlüssellast |
 | V2 | Vor, am, nach Cutoff. `test_ocgp_rotation_registry.py` | Registry-Test, Anwendung nach dem Rundenwechsel wartet auf spätere Wahl | Netztests an der Grenze unter Partition |
-| V3 | Divergierende Mempools/Roots, frei gewählte oder konkurrierende Snapshot-ID | Plan aus zertifiziertem Zustand. Kontexte durch Registry-Prüfung begrenzt. | vollständige adversariale Tests |
+| V3 | Divergierende Mempools/Roots, frei gewählte oder konkurrierende Snapshot-ID | Vorzeitiger Freeze und gefälschte Plan-Digests in der Registry abgewiesen. | konkurrierende Netzsicht und View-Change im Prozesslauf |
 | V4 | Entzug, Wechsel, aktueller Schlüssel und Zertifikatsprüfung. `test_ocgp_rotation_registry.py`, `test_ocgp_handover_sim.py` | Schlüsselwechsel in der Warteschlange, Nachfolger übernimmt im Simulationslauf. | aktiver Key-Recovery-Pfad und abgrenzende Übernahmetests |
 | V5 | Generationenwechsel, Churn, Neustart, Quoren. `test_ocgp_rotation_registry.py`, `test_ocgp_handover_sim.py` | volle Ablösung im Registry-Test, ein Sitzwechsel mit Restart in der Simulation | gesamte Generation unter unabhängigen realen Betreibern |
 | V6 | Adaptive Einflüsse vor Wahlbeginn. `research/v23/handover_model.py`, `test_ocgp_security.py` | mobile Fehler, deterministische Cluster und schleichende Capture-Serie als Gegenbeispiele | operative Erkennung korrelierter Standorte und Betreiber |

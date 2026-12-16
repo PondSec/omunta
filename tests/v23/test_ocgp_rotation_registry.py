@@ -188,3 +188,65 @@ def test_revocation_of_active_guardian_takes_effect_at_handover():
     w.execute_plan()
     assert w.reg.s["ops"][a]["status"] == "revoked" and a not in seated(w)
     assert w.reg.s["ops"][a]["penalty"] == 0  # revocation confiscates nothing
+
+
+def test_v1_claims_reserves_and_unknown_identifiers_leave_mandates_unchanged():
+    from copy import deepcopy
+    from omunta.core import messages
+
+    world = World(admissions_per_election=4)
+    incoming = world.admit()
+    world.until_round(15)
+    quiet = deepcopy(world)
+    issuer = world.ops[0]
+    state = world.reg.s
+    outputs = [{"owner": "13" * 32, "amount": 100}]
+    claim = {"op": issuer.op_id, "nonce": 0, "outputs": outputs,
+             "sig": pq.sign(issuer.payout_seed, messages.claim(world.chain, issuer.op_id, 0, outputs))}
+    before = world.reg.config().digest
+    body = world.base(rnd=world.round_body())
+    world.apply(dict(body, claims=[claim]))
+    assert state["ops"][issuer.op_id]["locked"] > 0
+    assert world.reg.s["ops"][issuer.op_id]["claimed"] == 100
+    assert world.reg.config().digest == before
+
+    for branch in (world, quiet):
+        branch.until_round(20)
+        assert [x[2] for x in branch.reg.s["ocgp"]["plan"]["changes"]] == [incoming]
+    assert world.reg.config().wire() == quiet.reg.config().wire()
+    assert world.reg.s["ocgp"]["snapshot"]["pool"] == quiet.reg.s["ocgp"]["snapshot"]["pool"]
+
+    # A million synthetic identifiers, streamed without a key-generation or
+    # network claim. Matching a certified credential requires its authorized
+    # key, tested separately with real ML-DSA-65 identities.
+    members = world.reg.s["ocgp"]["members"]
+    assert sum(i.to_bytes(32, "big").hex() in members for i in range(1_000_000)) == 0
+    assert world.reg.config().digest == before
+
+
+def test_v3_cannot_freeze_unfinalized_or_forged_election_plan():
+    from omunta.core.codec import H
+
+    world = World()
+    world.admit()
+    world.until_round(19)
+    fake = {"kind": "freeze", "plan": "ab" * 32}
+    with pytest.raises(Reject, match="due plan"):
+        world.reg.preview(world.base(fake), None)
+    world.until_round(20)
+    official = world.reg.s["ocgp"]["plan"]
+    assert official is not None
+    # A proposal carrying an otherwise valid context cannot choose its own
+    # successor list, replay a different election ID, or swap chain context.
+    variations = [dict(official, election=official["election"] + 1),
+                  dict(official, snapshot=H(["unfinalized local state"])),
+                  dict(official, changes=[])]
+    for variation in variations:
+        plan = OM.plan_hash(world.chain, {k: v for k, v in variation.items() if k != "hash"})
+        with pytest.raises(Reject, match="due plan"):
+            world.reg.preview(world.base({"kind": "freeze", "plan": plan}), None)
+    valid = world.base({"kind": "freeze", "plan": official["hash"]})
+    with pytest.raises(Reject, match="chain"):
+        world.reg.preview(dict(valid, chain="ef" * 32), None)
+    world.apply(valid)
+    assert world.reg.s["ocgp"]["freeze"]["plan"] == official["hash"]
