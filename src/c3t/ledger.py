@@ -21,6 +21,7 @@ import time
 
 from .consensus.engine import Ctx
 from .history import History
+from . import storage as S
 from .core import coins as C, evidence as ev, messages as M, pq
 from .core.certs import ConfigView, check_qc, check_ready
 from .core.codec import H, Reject, decode, encode, fields, hexstr, integer, require
@@ -42,6 +43,7 @@ CREATE TABLE IF NOT EXISTS registry_service(step INTEGER NOT NULL, seat TEXT NOT
 MAX_MEMPOOL_TX = 4096
 MAX_PENDING_CLAIMS = 256
 MAX_PENDING_EVIDENCE = 128
+WAL_LIMIT = 4 * 1024 * 1024
 
 
 class SafetyHalt(Exception):
@@ -95,6 +97,8 @@ class Ledger:
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=FULL")
         self.db.execute("PRAGMA trusted_schema=OFF")
+        # v0.22: truncate the WAL after checkpoints instead of keeping its peak size.
+        self.db.execute("PRAGMA journal_size_limit=%d" % WAL_LIMIT)
         self.db.executescript(SCHEMA)
         self.records = History(self.db)
         row = self.db.execute("SELECT v FROM meta WHERE k='chain'").fetchone()
@@ -103,8 +107,8 @@ class Ledger:
         else:
             require(row[0] == self.chain, "database belongs to another chain")
         for (rec,) in self.db.execute("SELECT record FROM registry ORDER BY step"):
-            self._apply_registry(decode(rec), persist=False)
-        pending = [decode(r) for (r,) in self.db.execute("SELECT record FROM coin_decisions ORDER BY seq")]
+            self._apply_registry(S.load(rec), persist=False)
+        pending = [S.load(r) for (r,) in self.db.execute("SELECT record FROM coin_decisions ORDER BY seq")]
         progress = True
         while pending and progress:
             progress, rest = False, []
@@ -118,15 +122,15 @@ class Ledger:
         require(not pending, "stored coin decision without known coin (corrupt database)")
         for (p,) in self.db.execute("SELECT proof FROM evidence"):
             try:
-                self.add_evidence(decode(p), persist=False)
+                self.add_evidence(S.load(p), persist=False)
             except Reject:
                 pass
         for (cid, d) in self.db.execute("SELECT id, detail FROM conflicts"):
-            self.halted[cid] = decode(d)["reason"]
+            self.halted[cid] = S.load(d)["reason"]
         if self.params.weighted_rewards:
             for slot, op, raw in list(self.db.execute("SELECT slot, op, receipt FROM deliveries")):
                 try:
-                    receipt = decode(raw)
+                    receipt = S.load(raw)
                     require(self.reg.verify_delivery(self.reg.s, slot, receipt) == op, "invalid saved receipt")
                     self.full_receipts[slot, op] = receipt
                 except Reject:
@@ -134,6 +138,14 @@ class Ledger:
         if self.reg.step == 0:
             for seat, sig in self.db.execute("SELECT seat,sig FROM genesis_service"):
                 self.add_genesis_accept(seat, sig, persist=False)
+
+    def checkpoint(self) -> dict:
+        """Passive WAL checkpoint. Never blocks writers, never removes history."""
+        if self.db is None:
+            return {}
+        with self.mu:
+            busy, log, done = self.db.execute("PRAGMA wal_checkpoint(PASSIVE)").fetchone()
+        return {"busy": busy, "wal_frames": log, "checkpointed": done}
 
     def close(self):
         if self.db is not None:
@@ -300,7 +312,7 @@ class Ledger:
         if self.db is not None:
             saved = self.db.execute("SELECT vote FROM registry_service WHERE step=?", (last["step"],))
             for (record,) in saved:
-                v = decode(record)
+                v = S.load(record)
                 if self._service_vote_matches(v, last):
                     cfg = self.reg.config(v["version"])
                     if v["seat"] in cfg.eligible and pq.verify(cfg.key_of[v["seat"]], ev.message(v), v["sig"]):
@@ -336,10 +348,10 @@ class Ledger:
             row = self.db.execute("SELECT vote FROM observed_votes WHERE signer=? AND obj=? AND step=? "
                                   "AND phase=? AND view=?", identity).fetchone()
             if row:
-                old = decode(row[0])
+                old = S.load(row[0])
                 return {k: old[k] for k in ev.VOTE_FIELDS.split()}, old["sig"]
             cur = self.db.execute("INSERT INTO observed_votes(signer,obj,step,phase,view,vote) VALUES(?,?,?,?,?,?)",
-                                  (*identity, encode(v)))
+                                  (*identity, S.store(v)))
             if cur.lastrowid % 64 == 0:
                 self.db.execute("DELETE FROM observed_votes WHERE id<=?", (cur.lastrowid - 8192,))
         return None
@@ -356,7 +368,7 @@ class Ledger:
         elif last is None or not self._service_vote_matches(v, last):
             return
         self.db.execute("INSERT OR IGNORE INTO registry_service VALUES(?,?,?)",
-                        (v["step"], v["seat"], encode(v)))
+                        (v["step"], v["seat"], S.store(v)))
 
     def _evidence_for_step(self) -> list:
         out, ops = [], set()
@@ -410,7 +422,7 @@ class Ledger:
             def store():
                 with self.db:
                     self.db.execute("BEGIN IMMEDIATE")
-                    self.db.execute("INSERT INTO registry VALUES(?,?)", (b["step"], raw))
+                    self.db.execute("INSERT INTO registry VALUES(?,?)", (b["step"], S.pack(raw)))
                     if self.params.weighted_rewards:
                         self.db.execute("DELETE FROM deliveries")
                     self.db.execute("DELETE FROM registry_service WHERE step < ?", (b["step"],))
@@ -463,7 +475,7 @@ class Ledger:
         self.halted[area] = reason
         if self.db is not None:
             self.db.execute("INSERT OR REPLACE INTO conflicts VALUES(?,?)",
-                            (area, encode({"reason": reason, "detail": detail})))
+                            (area, S.store({"reason": reason, "detail": detail})))
         self.events.append({"type": "SAFETY_HALT", "area": area, "reason": reason})
 
     def _apply_coin(self, rec: dict, persist: bool = True) -> None:
@@ -482,7 +494,7 @@ class Ledger:
                 return
             if persist and self.db is not None:
                 seq = self.db.execute("SELECT COALESCE(MAX(seq),0)+1 FROM coin_decisions").fetchone()[0]
-                self.db.execute("INSERT INTO coin_decisions VALUES(?,?,?)", (cid, encode(rec), seq))
+                self.db.execute("INSERT INTO coin_decisions VALUES(?,?,?)", (cid, S.store(rec), seq))
             self.spent[cid] = {"txid": tid, "qc": rec["qc"]}
             self.coin_history.append(cid)
             self.coin_prefixes.append(H([self.coin_prefixes[-1], H(rec)]))
@@ -565,7 +577,7 @@ class Ledger:
             if self.db is not None:
                 self.db.execute("DELETE FROM deliveries WHERE slot < ?", (local,))
                 self.db.execute("INSERT OR REPLACE INTO deliveries VALUES(?,?,?)",
-                                (slot, op, encode(envelope["receipt"])))
+                                (slot, op, S.store(envelope["receipt"])))
             self.full_receipts[slot, op] = envelope["receipt"]
             return True
 
@@ -578,7 +590,7 @@ class Ledger:
             op, _ = self.reg.check_evidence(self.reg.s, proof)
             require(len(self.mem_evidence) < MAX_PENDING_EVIDENCE, "verified evidence pool full")
             if persist and self.db is not None:
-                self.db.execute("INSERT OR IGNORE INTO evidence VALUES(?,?)", (info["id"], encode(proof)))
+                self.db.execute("INSERT OR IGNORE INTO evidence VALUES(?,?)", (info["id"], S.store(proof)))
             self.mem_evidence[info["id"]] = proof
             self.evidence_seen_at[info["id"]] = self.clock()
             self.outbox.append({"t": "evidence", "proof": proof})

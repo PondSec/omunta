@@ -4,6 +4,7 @@ from collections.abc import Sequence
 from hashlib import sha3_256
 
 from .core.codec import decode, require
+from .storage import unpack
 
 
 class History(Sequence):
@@ -47,9 +48,9 @@ class History(Sequence):
         raw = self.cache.get(step)
         if raw is None:
             row = self.db.execute('SELECT record FROM registry WHERE step=?', (step,)).fetchone()
-            require(row is not None and sha3_256(row[0]).digest() == self.digests[step],
+            raw = None if row is None else unpack(row[0])
+            require(raw is not None and sha3_256(raw).digest() == self.digests[step],
                     'missing or modified registry record')
-            raw = row[0]
             self._cache(step, raw)
         else:
             self.cache.move_to_end(step)

@@ -20,6 +20,7 @@ from ..core.registry import REGISTRY, step_value
 from ..ledger import Ledger, SafetyHalt
 from .custody import Worker
 from .sync import PAGE_RECORDS as SYNC_PAGE, page
+from .. import storage
 
 MAX_PENDING_COIN_BYTES = 4 * 1024 * 1024
 MAX_COIN_CURSORS = 16
@@ -66,7 +67,7 @@ class NodeLogic:
             db.execute("CREATE TABLE IF NOT EXISTS pending_inputs(coin TEXT, tid TEXT, data BLOB, PRIMARY KEY(coin,tid))")
             for cid, tid, raw in list(db.execute("SELECT coin,tid,data FROM pending_inputs ORDER BY rowid")):
                 try:
-                    done = self._accept_synced_coin(decode(raw))
+                    done = self._accept_synced_coin(storage.load(raw))
                 except Reject:
                     # An untrusted dependency can become objectively invalid as
                     # parents arrive. Never let it block authenticated replay.
@@ -434,7 +435,7 @@ class NodeLogic:
                 self._forget_pending(oldest)
                 self.pending_coin_bytes -= removed_size
             if led.db is not None:
-                led.db.execute("INSERT OR IGNORE INTO pending_inputs VALUES(?,?,?)", (*key, encode(record)))
+                led.db.execute("INSERT OR IGNORE INTO pending_inputs VALUES(?,?,?)", (*key, storage.store(record)))
             self.pending_coins[key] = (record, size)
             self.pending_coin_bytes += size
         return False
