@@ -83,6 +83,8 @@ class Ledger:
         self.genesis_accepts: dict[str, str] = {}
         self.probation: dict[int, dict] = {}   # step -> {op: sig}
         self.ready_sigs: dict[str, dict] = {}  # body value -> {seat: sig}
+        self.freeze_reports: dict[str, dict] = {}  # v0.23 OCGP: seat -> {"claims", "sig", "proofs"}
+        self.endorsements: dict[tuple, dict] = {}  # (version, target, decision) -> {seat: entry}
         self.evidence_seen_at: dict[str, float] = {}
         self.outbox: list = []                 # messages for the node to gossip
         self.db = None
@@ -215,10 +217,118 @@ class Ledger:
                 for c in tx["inputs"]:
                     if c["id"] in self.coins and c["id"] not in self.spent:
                         out.append((c["id"], C.COIN_STEP))
+            if self.reg.ocgp is not None and self.reg.s["ocgp"]["freeze"] is None:
+                for obj in self.reg.s["ocgp"]["carry"]:
+                    if obj in self.coins and obj not in self.spent:
+                        out.append((obj, C.COIN_STEP))
             return out
 
     def _registry_items(self) -> bool:
-        return bool(self.mem_claims or self.mem_evidence or self.mem_change or self._fee_proofs())
+        return bool(self.mem_claims or self.mem_evidence or self.mem_change or self._fee_proofs()
+                    or self.ocgp_change() is not None)
+
+    # ------------------------------------------------------ OCGP (v0.23)
+    def ocgp_change(self):
+        """The next certified OCGP step this node would propose, if any."""
+        if self.reg.ocgp is None:
+            return None
+        o = self.reg.s["ocgp"]
+        plan, fz = o["plan"], o["freeze"]
+        if plan is None:
+            return None
+        if fz is None:
+            return {"kind": "freeze", "plan": plan["hash"]}
+        if not fz["sealed"]:
+            return self._seal_change(fz)
+        return None  # handover goes through mem_change (needs READY)
+
+    def _seal_change(self, fz):
+        cfg = self.reg.config()
+        reports = {seat: r for seat, r in self.freeze_reports.items()
+                   if r["step"] == fz["step"] and r["plan"] == fz["plan"] and seat in cfg.eligible}
+        if not cfg.geometry.satisfied(reports):
+            return None
+        best = {}
+        for seat in sorted(reports):
+            for claim, proof in zip(reports[seat]["claims"], reports[seat]["proofs"]):
+                obj, cstep, parent, version, view, phase, value = claim
+                rank = (version, view, {"prepare": 0, "precommit": 1, "commit": 2}[phase])
+                key = (obj, cstep, parent)
+                if key not in best or rank > best[key][0]:
+                    best[key] = (rank, proof)
+        return {"kind": "seal", "plan": fz["plan"],
+                "reports": [[seat, reports[seat]["claims"], reports[seat]["sig"]] for seat in sorted(reports)],
+                "proofs": [best[k][1] for k in sorted(best)]}
+
+    def freeze_claims(self, states: list, version: int):
+        """Claims and proofs of this node for a freeze of ``version``: the
+        highest prepare certificate of every open coin instance in the signer
+        journal, and every coin decision certified under ``version``."""
+        claims, proofs = [], []
+        for obj, step, high, high_body in states:
+            if high is None or high_body is None or obj in self.spent:
+                continue
+            claims.append([obj, step, high["parent"], high["version"], high["view"], "prepare", high["value"]])
+            proofs.append({"qc": high, "body": high_body["body"]})
+        for cid, d in sorted(self.spent.items()):
+            q = d["qc"]
+            if q["version"] == version:
+                claims.append([cid, q["step"], q["parent"], q["version"], q["view"], "commit", q["value"]])
+                proofs.append({"qc": q, "body": self.txs[d["txid"]]})
+        order = sorted(range(len(claims)), key=lambda i: claims[i])
+        return [claims[i] for i in order], [proofs[i] for i in order]
+
+    def add_endorsement(self, e: dict) -> bool:
+        """Collect a signed admission decision of a current guardian seat; a
+        dual-floor quorum of identical decisions becomes a pending change."""
+        from .ocgp import messages as OM
+        with self.mu:
+            require(self.reg.ocgp is not None, "not a cooperative network")
+            require(fields(e, "target cred decision reason expires seat sig version epoch"), "endorsement fields")
+            cfg = self.reg.config()
+            s = self.reg.s
+            require(e["version"] == cfg.version and e["seat"] in cfg.eligible, "endorser")
+            require(e["decision"] in OM.DECISIONS and e["reason"] in OM.REASONS, "decision")
+            require(integer(e["expires"], s["rounds"], s["rounds"] + self.params.endorsement_ttl), "expiry")
+            m = OM.endorsement(self.chain, cfg.version, cfg.digest, e["target"], e["cred"], e["decision"],
+                               e["reason"], e["expires"])
+            require(pq.verify(cfg.key_of[e["seat"]], m, e["sig"]), "endorsement signature")
+            key = (cfg.version, e["target"], e["decision"])
+            bucket = self.endorsements.setdefault(key, {})
+            if e["seat"] in bucket:
+                return False
+            bucket[e["seat"]] = [e["seat"], e["reason"], e["expires"], e["sig"]]
+            if len(self.endorsements) > 256:
+                self.endorsements.pop(next(iter(self.endorsements)))
+            if cfg.geometry.satisfied(bucket):
+                items = [bucket[x] for x in sorted(bucket)]
+                if e["decision"] == "revoke":
+                    ch = {"kind": "revoke", "cred": e["cred"], "epoch": e["epoch"], "endorsements": items}
+                else:
+                    ch = {"kind": "admit" if e["decision"] == "accept" else "decline", "app": e["target"],
+                          "endorsements": items}
+                try:
+                    self.submit_change(ch)
+                except Reject:
+                    pass
+            return True
+
+    def add_freeze_report(self, seat: str, claims: list, sig: str, proofs: list) -> bool:
+        from .ocgp import messages as OM
+        with self.mu:
+            require(self.reg.ocgp is not None, "not a cooperative network")
+            fz = self.reg.s["ocgp"]["freeze"]
+            require(fz is not None and not fz["sealed"], "no open freeze")
+            cfg = self.reg.config()
+            require(seat in cfg.eligible and type(claims) is list and type(proofs) is list
+                    and len(claims) == len(proofs) <= 4096, "freeze report shape")
+            m = OM.freeze_report(self.chain, cfg.version, cfg.digest, fz["step"], fz["plan"], claims)
+            require(pq.verify(cfg.key_of[seat], m, sig), "freeze report signature")
+            if seat in self.freeze_reports and self.freeze_reports[seat]["step"] == fz["step"]:
+                return False
+            self.freeze_reports[seat] = {"claims": claims, "sig": sig, "proofs": proofs, "step": fz["step"],
+                                         "plan": fz["plan"]}
+            return True
 
     def _fee_proofs(self) -> list:
         return [p for t, p in sorted(self.unabsorbed.items()) if t not in self.reg.absorbed][: 64]
@@ -237,6 +347,13 @@ class Ledger:
             require(ready is None and obj in self.coins and obj not in self.spent, "coin instance")
             tid = C.check_tx(body, self.chain)
             require(self.coins[obj] in body["inputs"], "transaction does not spend this coin")
+            if self.reg.ocgp is not None:
+                o = self.reg.s["ocgp"]
+                if o["freeze"] is not None and fresh:
+                    raise Reject("coin consensus frozen for an OCGP handover")
+                carried = o["carry"].get(obj)
+                if carried is not None:
+                    require(carried["value"] == tid, "proposal ignores the carried constraint of a handover")
             return tid
 
     def _check_no_censorship(self, body: dict, now: float) -> None:
@@ -268,6 +385,10 @@ class Ledger:
     def proposal(self, obj: str, step: int, now: float):
         with self.mu:
             if obj != REGISTRY:
+                if self.reg.ocgp is not None:
+                    carried = self.reg.s["ocgp"]["carry"].get(obj)
+                    if carried is not None:
+                        return carried["body"], None
                 for tx in self.mem_tx.values():
                     if any(c["id"] == obj for c in tx["inputs"]):
                         return tx, None
@@ -296,6 +417,10 @@ class Ledger:
                 continue
             base["change"] = ch
             break
+        if base["change"] is None:
+            auto = self.ocgp_change()
+            if auto is not None:
+                base["change"] = auto
         if self.round_due(now):
             local = self.slot(now)
             slot = local if self.params.v20 else max(s["last_slot"] + 1, local - self.params.catchup_window)
@@ -471,11 +596,39 @@ class Ledger:
                     pass
             if b["change"] is not None:
                 self.mem_change = {k: v for k, v in self.mem_change.items() if v != b["change"]}
+            if self.reg.ocgp is not None:
+                self._after_ocgp(eff)
             self.full_receipts.clear()  # every receipt commits to the preceding registry head
             self.probation = {k: v for k, v in self.probation.items() if k >= b["step"]}
             self.events.append({"type": "registry", "step": b["step"], "effects": eff})
             del self.events[:-512]
             return eff
+
+    def _after_ocgp(self, eff: dict) -> None:
+        ch = eff.get("change") or {}
+        o = self.reg.s["ocgp"]
+        if ch.get("kind") == "seal":
+            pending = list(ch.get("decided", []))
+            for _ in range(len(pending) + 1):  # outputs may be inputs of other carried decisions
+                rest = []
+                for rec in pending:
+                    if rec["coin"] in self.coins:
+                        try:
+                            self._apply_coin(rec)
+                        except Reject:
+                            pass
+                    else:
+                        rest.append(rec)
+                if len(rest) == len(pending):
+                    break
+                pending = rest
+            fz = o["freeze"]
+            if fz is not None and fz["sealed"]:
+                h = {"kind": "handover", "plan": fz["plan"]}
+                self.mem_change[H(h)] = h
+        if ch.get("kind") == "handover":
+            self.freeze_reports.clear()
+            self.mem_change = {k: v for k, v in self.mem_change.items() if v.get("kind") != "handover"}
 
     def _store_registry(self, b: dict, raw: bytes) -> None:
         with self.db:
