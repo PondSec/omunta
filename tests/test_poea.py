@@ -2,8 +2,8 @@ import copy
 import random
 from concurrent.futures import ThreadPoolExecutor
 import pytest
-from c3t_cash import poea as P, poea_gossip as G, pq, policy, regional_quorum as A, hybrid_quorum as H
-from c3t_cash.codec import H as digest, Reject
+from omunta_legacy import poea as P, poea_gossip as G, pq, policy, regional_quorum as A, hybrid_quorum as H
+from omunta_legacy.codec import H as digest, Reject
 
 NOW=1_000_000
 

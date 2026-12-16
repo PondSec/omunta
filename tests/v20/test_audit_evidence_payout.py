@@ -3,15 +3,15 @@ from copy import deepcopy
 
 import pytest
 
-from c3t.audit import assignments as A
-from c3t.core import evidence as ev, params as P, pq
-from c3t.core.codec import Reject, decode
-from c3t.core.registry import REGISTRY
-from c3t.node.logic import NodeLogic
-from c3t.node.p2p import P2P
-from c3t.node.payout import Scheduler, sign_policy
-from c3t.node.transport import Conn
-from c3t.wallet import address
+from omunta.audit import assignments as A
+from omunta.core import evidence as ev, params as P, pq
+from omunta.core.codec import Reject, decode
+from omunta.core.registry import REGISTRY
+from omunta.node.logic import NodeLogic
+from omunta.node.p2p import P2P
+from omunta.node.payout import Scheduler, sign_policy
+from omunta.node.transport import Conn
+from omunta.wallet import address
 from test_stabilization import Chain, wire_roundtrip
 
 

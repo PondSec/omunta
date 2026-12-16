@@ -1,8 +1,8 @@
 """Economic invariants over long horizons, including the end of emission."""
 import pytest
 
-from c3t.core import params as P
-from c3t.core.codec import Reject
+from omunta.core import params as P
+from omunta.core.codec import Reject
 from helpers import Driver
 from test_discipline import conflicting_commits
 

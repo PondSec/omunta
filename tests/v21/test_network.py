@@ -5,13 +5,13 @@ from dataclasses import replace
 import pytest
 from hypothesis import given, strategies as st
 
-from c3t import devnet
-from c3t.core import custody, coins, messages, params, pq, rewards
-from c3t.core.codec import MAX_WIRE, Reject, encode
-from c3t.http import HTTPError
-from c3t.node import api
-from c3t.node.logic import NodeLogic
-from c3t.node.sync import page
+from omunta import devnet
+from omunta.core import custody, coins, messages, params, pq, rewards
+from omunta.core.codec import MAX_WIRE, Reject, encode
+from omunta.http import HTTPError
+from omunta.node import api
+from omunta.node.logic import NodeLogic
+from omunta.node.sync import page
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'v20'))
 from test_stabilization import Chain, wire_roundtrip, exchange
@@ -53,7 +53,7 @@ def test_disjoint_fragments_ack_quorum_replay_restart(tmp_path, model):
     chain.ledger = full.ledger
     assert (1, full.worker.op) in full.ledger.full_receipts
     finalize(chain, 1015)
-    from c3t.audit.accounting import Accounts
+    from omunta.audit.accounting import Accounts
     audit = Accounts(g)
     for record in chain.ledger.records:
         audit.apply(record['body'])
@@ -131,8 +131,8 @@ def test_non_ascii_amount_is_protocol_rejection(bad):
 
 
 def test_delayed_evidence_after_retirement_and_censorship(tmp_path):
-    from c3t.core import evidence as ev
-    from c3t.core.registry import REGISTRY, step_value
+    from omunta.core import evidence as ev
+    from omunta.core.registry import REGISTRY, step_value
     c = Chain(params=params.experiment())
     cert = c.round()['qc']
     op = c.ops[3]
@@ -171,7 +171,7 @@ def test_delayed_evidence_after_retirement_and_censorship(tmp_path):
 
 @pytest.mark.parametrize('phase', ['prepare','precommit','commit'])
 def test_observed_original_across_restart(tmp_path, phase):
-    from c3t.core import evidence
+    from omunta.core import evidence
     c = Chain(params=params.experiment(),db_path=str(tmp_path/'votes.db'))
     qc = c.round()['qc']
     op = c.ops[0]
@@ -207,8 +207,8 @@ def test_registry_sqlite_failure_never_publishes_partial_step(tmp_path):
 
 
 def test_unlisted_provider_customer_recovery_once(tmp_path):
-    from c3t.audit.contract import Buyer, order, deliver
-    from c3t.core.codec import sha3
+    from omunta.audit.contract import Buyer, order, deliver
+    from omunta.core.codec import sha3
     c = Chain()
     coin, other, *_ = c.fund(1)
     data = encode(c.ledger.records[0]['body'])[:4096]
@@ -265,8 +265,8 @@ def test_bounded_history_roundtrip_and_storage_integrity(tmp_path):
 
 
 def test_offline_claim_exact_binding_restart_and_finality(tmp_path):
-    from c3t.node.payout import Scheduler, sign_single
-    from c3t.wallet import address
+    from omunta.node.payout import Scheduler, sign_single
+    from omunta.wallet import address
 
     path = str(tmp_path / 'ledger.sqlite3')
     chain = Chain(params=params.experiment(), db_path=path)

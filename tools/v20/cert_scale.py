@@ -5,11 +5,11 @@ import json
 from pathlib import Path
 import time
 
-from c3t import devnet
-from c3t.core import params, pq
-from c3t.core.certs import check_qc
-from c3t.core.codec import encode
-from c3t.core.registry import REGISTRY, Registry
+from omunta import devnet
+from omunta.core import params, pq
+from omunta.core.certs import check_qc
+from omunta.core.codec import encode
+from omunta.core.registry import REGISTRY, Registry
 
 
 def measure(size):

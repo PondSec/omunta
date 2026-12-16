@@ -1,7 +1,7 @@
 import pytest,random,itertools
-from c3t_cash.codec import *
-from c3t_cash.policy import *
-from c3t_cash.network import Peer
+from omunta_legacy.codec import *
+from omunta_legacy.policy import *
+from omunta_legacy.network import Peer
 
 def test_exact_money():
     assert (INITIAL,HALVING,ROUND_SECONDS)==(2_000_000_000,420420,300)

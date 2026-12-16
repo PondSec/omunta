@@ -1,4 +1,4 @@
-# Known limitations – C³T Cash v0.19
+# Known limitations – Omunta v0.19
 
 Stated plainly, so nobody has to discover them.
 

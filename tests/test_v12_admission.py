@@ -1,9 +1,9 @@
 """Real PQ admission tests; synthetic states explicitly distinguished from signed history."""
 import copy
 import pytest
-from c3t_cash import pq, v11_ledger as L, v11_bft as B, v12_admission as A
-from c3t_cash.codec import Reject, encode, MAX_WIRE
-from c3t_cash.policy import INITIAL, ROUND_SECONDS, reward
+from omunta_legacy import pq, v11_ledger as L, v11_bft as B, v12_admission as A
+from omunta_legacy.codec import Reject, encode, MAX_WIRE
+from omunta_legacy.policy import INITIAL, ROUND_SECONDS, reward
 
 class Case:
     def __init__(self,n=7):
@@ -176,7 +176,7 @@ def test_colluding_quorum_can_admit_one_operator(case):
 
 def test_ordinary_rpc_can_sync_large_history_in_pages(history,tmp_path):
     import threading
-    from c3t_cash import v11_rpc as R
+    from omunta_legacy import v11_rpc as R
     w,records=history; l=L.Ledger(w.g,w.pin,records); c=w.proof(); driver=pq.keypair(); nodes=[]; servers=[]; threads=[]; remotes=[]
     try:
         for i,(p,k) in enumerate(w.keys+[w.candidate]):
@@ -231,8 +231,8 @@ def test_retired_keys_cannot_be_readmitted(case):
 
 
 def test_offline_application_cli_workflow(history,tmp_path):
-    from c3t_cash import v12_admission_cli as C
-    from c3t_cash.v11_lab import write
+    from omunta_legacy import v12_admission_cli as C
+    from omunta_legacy.v11_lab import write
     w,records=history; l=L.Ledger(w.g,w.pin,records)
     gp=tmp_path/'genesis.json'; write(gp,encode(w.g)); hp=tmp_path/'receipts.jsonl'
     with hp.open('wb') as f:

@@ -11,9 +11,9 @@ import time
 import urllib.error
 import urllib.request
 
-from c3t import keys
-from c3t.core import pq, rewards
-from c3t.core.codec import H
+from omunta import keys
+from omunta.core import pq, rewards
+from omunta.core.codec import H
 
 
 def base_port():
@@ -58,7 +58,7 @@ def main():
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
     started = time.monotonic()
-    with tempfile.TemporaryDirectory(prefix='c3t-weighted-') as name:
+    with tempfile.TemporaryDirectory(prefix='omunta-weighted-') as name:
         root = Path(name)
         funding = pq.new_seed()
         payout = pq.new_seed()
@@ -69,7 +69,7 @@ def main():
         while abs(p2p - api) < 5:
             api = base_port()
         nodes = root / 'nodes'
-        cmd = [sys.executable, '-m', 'c3t.cli']
+        cmd = [sys.executable, '-m', 'omunta.cli']
         state = json.loads(subprocess.check_output(cmd + ['devnet', 'init', '--dir', str(nodes), '--sizes', '4',
                            '--full-nodes', '1', '--profile', 'v20-weighted-experiment', '--round-seconds', '6',
                            '--full-reward-roster', str(roster), '--p2p-base', str(p2p), '--api-base', str(api)],
@@ -77,7 +77,7 @@ def main():
         processes = []
         try:
             for node in state['nodes']:
-                proc = subprocess.Popen([sys.executable, '-m', 'c3t.node.daemon', '-c', str(nodes / node / 'node.toml')],
+                proc = subprocess.Popen([sys.executable, '-m', 'omunta.node.daemon', '-c', str(nodes / node / 'node.toml')],
                                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 processes.append(proc)
             guardian = f'http://127.0.0.1:{api}'
@@ -101,7 +101,7 @@ def main():
             assert account['locked'] == account['minted'] * 46 // 100
             receiver = pq.key_id(pq.public_key(pq.new_seed()))
             outputs = [{'owner': receiver, 'amount': account['available']}]
-            from c3t.core import messages as M
+            from omunta.core import messages as M
             nonce = account['claim_nonce']
             signed = pq.sign(payout, M.claim(state['fingerprint'], operator, nonce, outputs))
             assert request(full, '/v1/submit', {'t': 'claim', 'claim': {'op': operator, 'nonce': nonce,

@@ -1,4 +1,30 @@
-# C³T Cash research private testnet
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/omunta-logo-light.png">
+    <img src="assets/brand/omunta-logo-dark.png" alt="Omunta" width="240">
+  </picture>
+</p>
+
+# Omunta research private testnet
+
+Omunta is the new name of the project formerly called C³T Cash. From v0.22
+on, the unit is **OMT**, the commands are `omunta`, `omuntad`, `omunta-wallet`
+and `omunta-explorer`, the Python package is `omunta` and the protocol
+identifier is `OMUNTA/v0.19`. Because the protocol identifier is part of every
+signature, address and genesis fingerprint, networks, wallets and genesis files
+created with C³T Cash (up to v0.21) are **not compatible**; create a new
+genesis. Reports and raw data of v0.19 to v0.21 keep the old name as
+historical evidence.
+
+## v0.22.0 research checkpoint
+
+v0.22 reduces ledger storage without changing a signed byte, lets a new node
+join from an IP-only invite without DNS or an open port, and audits every
+requirement as runtime, tool, experiment or model. Start with the
+[progress log](docs/v22/PROGRESS.md), the [bootstrap guide](docs/v22/BOOTSTRAP.md),
+the [storage report](docs/v22/STORAGE.md), the [test report](docs/v22/TEST_REPORT.md)
+and the [requirement audit](docs/v22/REQUIREMENT_AUDIT.md). Guardian admissions
+and live resizing remain disabled.
 
 ## v0.21.0 research checkpoint
 
@@ -21,7 +47,7 @@ weight with fixed 70/30 and alternative weights. See the [v0.20 protocols](docs/
 real funds, do not market it as a currency, and do not treat any number in
 this repository as proof of real-world security.
 
-C³T Cash is an experimental digital cash system without Proof of Work, without
+Omunta is an experimental digital cash system without Proof of Work, without
 Proof of Stake and without mandatory special hardware. v0.19 integrates the
 research results of v0.9–v0.18 into one installable, autonomous network:
 
@@ -35,8 +61,8 @@ research results of v0.9–v0.18 into one installable, autonomous network:
 * **Post-quantum signatures and memos:** ML-DSA-65 and ML-KEM-768 from native
   OpenSSL (system libcrypto ≥ 3.5 or a capable pyca/cryptography 50.x build).
   Startup self-test; no silent fallback to Ed25519 or other classical schemes.
-* **Fixed monetary policy:** 20 C3T per 300 s round, halving every 420,420
-  rounds, 8 decimals, maximum 16,816,799.94534540 C3T, no premine, no founder
+* **Fixed monetary policy:** 20 OMT per 300 s round, halving every 420,420
+  rounds, 8 decimals, maximum 16,816,799.94534540 OMT, no premine, no founder
   share. 54 % of each guardian credit is claimable at once and 46 % is locked
   for 51,840 rounds.
 * **No Mercy:** a verifiable double-signing proof bans the identity and all
@@ -47,11 +73,11 @@ research results of v0.9–v0.18 into one installable, autonomous network:
              TLS 1.3 + ML-DSA handshake (P2P, public)
    ┌───────────┐   ┌───────────┐   ┌───────────┐   ┌───────────┐
    │ guardian  │───│ guardian  │───│ guardian  │───│ full node │
-   │  c3td     │   │  c3td     │   │  c3td     │   │  c3td     │
+   │  omuntad     │   │  omuntad     │   │  omuntad     │   │  omuntad     │
    └───────────┘   └───────────┘   └───────────┘   └─────┬─────┘
                                        read API (127.0.0.1) │
                                        ┌──────────────┬─────┴────────┐
-                                       │ c3t-wallet   │ c3t-explorer │
+                                       │ omunta-wallet   │ omunta-explorer │
                                        │ (keys local) │ (read-only)  │
                                        └──────────────┴──────────────┘
 ```
@@ -73,8 +99,8 @@ generates **insecure development keys** inside a Docker volume; each node
 container sees only its own keys. To claim guardian credit into your wallet:
 
 ```sh
-docker compose exec r0-g0 c3t guardian claim --keys /var/lib/c3t/keys \
-    --api http://127.0.0.1:8645 --to <your c3t… address>
+docker compose exec r0-g0 omunta guardian claim --keys /var/lib/omunta/keys \
+    --api http://127.0.0.1:8645 --to <your omt… address>
 ```
 
 Stop with `docker compose down` (add `-v` to delete the devnet state). The
@@ -89,20 +115,20 @@ Requires Python ≥ 3.11 and either OpenSSL ≥ 3.5 as the system libcrypto or
 
 ```sh
 pip install -e '.[test]'
-c3t devnet init --dir ./devnet --sizes 4 --accelerated
-for n in r0-g0 r0-g1 r0-g2 r0-g3 full0; do c3td -c devnet/$n/node.toml & done
-c3t net status --api http://127.0.0.1:18649
+omunta devnet init --dir ./devnet --sizes 4 --accelerated
+for n in r0-g0 r0-g1 r0-g2 r0-g3 full0; do omuntad -c devnet/$n/node.toml & done
+omunta net status --api http://127.0.0.1:18649
 ```
 
 ## Programs
 
 | Program | Purpose |
 |---|---|
-| `c3td` | the node: P2P, sync, consensus, emission, gossip, persistence, read API, admin socket |
-| `c3t` | keys, genesis ceremony, devnet setup, node/guardian administration, `c3t wallet …` |
-| `c3t-wallet` | local wallet web UI (127.0.0.1 only, session token, keys never leave the process) |
-| `c3t-explorer` | read-only explorer for one node's verified state |
-| `c3t-research-*` | historical v0.9–v0.18 research tools, **not** the v0.19 node |
+| `omuntad` | the node: P2P, sync, consensus, emission, gossip, persistence, read API, admin socket |
+| `omunta` | keys, genesis ceremony, devnet setup, node/guardian administration, `omunta wallet …` |
+| `omunta-wallet` | local wallet web UI (127.0.0.1 only, session token, keys never leave the process) |
+| `omunta-explorer` | read-only explorer for one node's verified state |
+| `omunta-research-*` | historical v0.9–v0.18 research tools, **not** the v0.19 node |
 
 ## Documentation
 
@@ -134,4 +160,4 @@ historical key compromise and economic attack costs; see
 No license has been granted yet. The project owner has to choose one (Apache-2.0
 is proposed in [LICENSE-DECISION.md](LICENSE-DECISION.md)). Until then all
 rights are reserved by the owner. Vendored third-party code keeps its own
-license (`src/c3t/wallet/static/vendor/README.md`).
+license (`src/omunta/wallet/static/vendor/README.md`).

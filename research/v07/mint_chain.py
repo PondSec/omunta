@@ -7,7 +7,7 @@ import argparse, copy, json
 from pathlib import Path
 from experiment import N,Q,U,Instance,Witness,key,pub,H,cap,reward,allocation,round_qc,collect
 
-VERSION='C3T/testnet-mint/v07'
+VERSION='OMUNTA/testnet-mint/v07'
 
 def valid_keys(x):
     return type(x) is list and len(x)==N and len(set(x))==N and all(type(k) is str and len(k)==64 and all(c in '0123456789abcdef' for c in k) for k in x)

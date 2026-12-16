@@ -1,11 +1,11 @@
 import copy,itertools,pickle,os,subprocess,sys,json
 import pytest
-from c3t_cash.codec import *
-from c3t_cash.secure import SealKey
-from c3t_cash.ledger import *
-from c3t_cash.witness import Witness,new_view_ok
-from c3t_cash.client import *
-from c3t_cash.graph import edge,admission
+from omunta_legacy.codec import *
+from omunta_legacy.secure import SealKey
+from omunta_legacy.ledger import *
+from omunta_legacy.witness import Witness,new_view_ok
+from omunta_legacy.client import *
+from omunta_legacy.graph import edge,admission
 
 
 def test_native_zeroization():

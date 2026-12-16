@@ -13,7 +13,7 @@ pyca/cryptography backend.
 import json
 import sys
 
-from c3t.core import pq
+from omunta.core import pq
 
 SEEDS = [bytes([i]) * 32 for i in (1, 2, 3)]
 KEM_SEED = bytes(range(64))

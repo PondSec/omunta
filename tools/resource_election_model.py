@@ -5,9 +5,9 @@ from dataclasses import replace
 from fractions import Fraction
 from itertools import combinations
 from pathlib import Path
-from c3t_cash import pq, storage_counterexample as storage
-from c3t_cash.codec import Reject
-from c3t_cash.resource_election import (Ticket,Inventory,Election,owner_commitment,sign_claim,verify_claims,quorum,failure_probability,union_bound)
+from omunta_legacy import pq, storage_counterexample as storage
+from omunta_legacy.codec import Reject
+from omunta_legacy.resource_election import (Ticket,Inventory,Election,owner_commitment,sign_claim,verify_claims,quorum,failure_probability,union_bound)
 
 CHAIN='11'*32
 SEED='22'*32

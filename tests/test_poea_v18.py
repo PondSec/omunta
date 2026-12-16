@@ -2,8 +2,8 @@
 import copy
 import random
 import pytest
-from c3t_cash import poea_v18 as V, poea_v18_network as N, poea as P, pq, policy, regional_quorum as A, hybrid_quorum as H
-from c3t_cash.codec import H as digest, Reject
+from omunta_legacy import poea_v18 as V, poea_v18_network as N, poea as P, pq, policy, regional_quorum as A, hybrid_quorum as H
+from omunta_legacy.codec import H as digest, Reject
 NOW=1_000_000
 
 @pytest.fixture(scope='module')

@@ -1,3 +1,13 @@
+# v0.22.0 · storage, DNS-free bootstrap and requirement audit
+- Renamed the project from C³T Cash to Omunta: unit OMT, commands omunta/omuntad/omunta-wallet/omunta-explorer, package omunta (legacy research package omunta_legacy), protocol identifier OMUNTA/v0.19, address prefix omt, environment variables OMUNTA_*. This changes every signature domain and genesis fingerprint, so older networks and wallets are incompatible. Added the dark and light Omunta logos.
+- Stored ledger rows in a lossless compact form (exact canonical bytes on read, legacy rows stay readable), bounded the WAL and pruned decided lock state from the signer journal while keeping every commit-once row.
+- Added a storage guard that pauses new guardian signatures before the data medium is critically full (tested with a real ENOSPC on a bounded tmpfs), resumable fragment transfer for records larger than one page, an interruptible and reversible migration tool and experimental attested snapshots.
+- Added signed endpoint announcements, a persistent address book with last-good fallback, bootstrap packages, IP-only invites, heartbeats, outbound-only operation and network status in German and English. Roles still come only from the certified registry.
+- Added /v1/metrics (per-type traffic, duplicates, signature cost, loop lag, write timing) and /v1/rewards/diagnosis (reason per assigned round, German and English).
+- Added an independent accountant across retirements, evictions, key lineages and snapshot starts.
+- Added research models for beacon assignment, availability classes, censorship bounds, open participation, alias concentration and post-emission economics. None is activated.
+- Added process labs for storage, joining (N01–N08) and scaling, a hardware benchmark package and docs/v22 with the full requirement audit. Consensus rules, quorums, emission and genesis data are unchanged.
+
 # v0.21.0 · local research checkpoint
 - Added optional weighted-cursor genesis accounting, offline single-claim signatures, operator resource counters and wallet language controls.
 - Verified buyer-funded archive repair, evidence propagation and per-operator assignment coverage in separate process labs.

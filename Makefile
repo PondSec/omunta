@@ -19,11 +19,11 @@ v19-tla:
 	research/v19/tla/run_tlc.sh
 
 v19-interop: v19-image
-	docker run --rm -i -v $(CURDIR)/tools/v19:/t:ro --entrypoint python c3t-cash:0.19 /t/pq_interop.py emit | $(PYTHON) tools/v19/pq_interop.py check
-	$(PYTHON) tools/v19/pq_interop.py emit | docker run --rm -i -v $(CURDIR)/tools/v19:/t:ro --entrypoint python c3t-cash:0.19 /t/pq_interop.py check
+	docker run --rm -i -v $(CURDIR)/tools/v19:/t:ro --entrypoint python omunta:0.19 /t/pq_interop.py emit | $(PYTHON) tools/v19/pq_interop.py check
+	$(PYTHON) tools/v19/pq_interop.py emit | docker run --rm -i -v $(CURDIR)/tools/v19:/t:ro --entrypoint python omunta:0.19 /t/pq_interop.py check
 
 v19-image:
-	docker build -f docker/Dockerfile -t c3t-cash:0.19 .
+	docker build -f docker/Dockerfile -t omunta:0.19 .
 
 v19-devnet: v19-image
 	docker compose up -d --no-build
@@ -44,12 +44,12 @@ research:
 	$(PYTHON) tools/continuity_model.py
 	$(PYTHON) tools/dsce_model.py
 smoke:
-	$(PYTHON) -m c3t_cash.cli demo
+	$(PYTHON) -m omunta_legacy.cli demo
 	$(PYTHON) tools/lab_smoke.py
 	$(PYTHON) tools/lab_smoke.py --durable
 	$(PYTHON) tools/dsce_smoke.py
 doctor:
-	$(PYTHON) -m c3t_cash.cli doctor
+	$(PYTHON) -m omunta_legacy.cli doctor
 
 dsce:
 	$(PYTHON) -m pytest -q tests/test_dsce.py
@@ -69,33 +69,33 @@ admission:
 rioc:
 	$(PYTHON) -m pytest -q tests/test_rioc.py
 	$(PYTHON) tools/rioc_model.py
-	$(PYTHON) -m c3t_cash.rioc_cli demo
+	$(PYTHON) -m omunta_legacy.rioc_cli demo
 
 resource:
 	$(PYTHON) -m pytest -q tests/test_resource_election.py
 	$(PYTHON) tools/resource_election_model.py
-	$(PYTHON) -m c3t_cash.resource_cli --total 10000 --bad 2000 --seats 301
+	$(PYTHON) -m omunta_legacy.resource_cli --total 10000 --bad 2000 --seats 301
 
 # Research only; no monetary integration
 arq:
 	$(PYTHON) -m pytest -q tests/test_regional_quorum.py
 	$(PYTHON) tools/arq_model.py
-	$(PYTHON) -m c3t_cash.arq_cli --sizes 90,4,3,3 --compromised 90,0,0,0
+	$(PYTHON) -m omunta_legacy.arq_cli --sizes 90,4,3,3 --compromised 90,0,0,0
 
 # Research only: conditional cost models, no monetary integration
 resilience:
 	$(PYTHON) -m pytest -q tests/test_resilience.py
 	$(PYTHON) tools/resilience_model.py
-	$(PYTHON) -m c3t_cash.resilience_cli demo
+	$(PYTHON) -m omunta_legacy.resilience_cli demo
 
 # Research only: isolated PoEA accounting, native ML-DSA and loopback gossip
 poea:
 	$(PYTHON) -m pytest -q tests/test_poea.py
 	$(PYTHON) tools/poea_model.py
-	$(PYTHON) -m c3t_cash.poea_cli demo
+	$(PYTHON) -m omunta_legacy.poea_cli demo
 
 # Research only: conserved recycling, lineage, probation, proof gossip
 poea-v18:
 	$(PYTHON) -m pytest -q tests/test_poea_v18.py
 	$(PYTHON) tools/poea_v18_model.py
-	$(PYTHON) -m c3t_cash.poea_v18_cli demo
+	$(PYTHON) -m omunta_legacy.poea_v18_cli demo

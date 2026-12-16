@@ -1,10 +1,10 @@
 """Local test harness only; faults are not enabled in the shipping RPC server."""
 import os,sys
 from pathlib import Path
-from c3t_cash.network import LabServer, Handler
-from c3t_cash.witness import Witness
-from c3t_cash.secure import harden_process
-from c3t_cash.codec import encode
+from omunta_legacy.network import LabServer, Handler
+from omunta_legacy.witness import Witness
+from omunta_legacy.secure import harden_process
+from omunta_legacy.codec import encode
 p=Path(sys.argv[1]); stage=sys.argv[2]; harden_process()
 def fault(point):
     if point==stage: os._exit(73)

@@ -4,9 +4,9 @@ import os
 
 import pytest
 
-from c3t import devnet
-from c3t.core import messages as M, pq
-from c3t.core.codec import Reject
+from omunta import devnet
+from omunta.core import messages as M, pq
+from omunta.core.codec import Reject
 from helpers import Driver, ready_sigs
 
 

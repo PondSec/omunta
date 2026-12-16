@@ -1,5 +1,5 @@
-from c3t.core.params import shares
-from c3t.core.rewards import assignment_ids
+from omunta.core.params import shares
+from omunta.core.rewards import assignment_ids
 from research.v21.rotation import distribution
 
 
@@ -18,9 +18,9 @@ def test_dust_rotation_against_direct_accounting():
 def test_cursor_balances_complete_service_cycles_including_wraparound():
     from math import gcd
     import pytest
-    from c3t.core.codec import Reject
-    from c3t.core.params import weighted_experiment
-    from c3t.core.rewards import remainder_offset
+    from omunta.core.codec import Reject
+    from omunta.core.params import weighted_experiment
+    from omunta.core.rewards import remainder_offset
 
     with pytest.raises(Reject, match='requires v21'):
         weighted_experiment(model='weighted-cursor')

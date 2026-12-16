@@ -10,10 +10,10 @@ from urllib.request import urlopen
 from urllib.error import HTTPError
 
 from playwright.sync_api import sync_playwright, expect
-from c3t import keys
-from c3t.core import pq
-from c3t.node.payout import sign_policy
-from c3t.wallet.address import encode
+from omunta import keys
+from omunta.core import pq
+from omunta.node.payout import sign_policy
+from omunta.wallet.address import encode
 
 
 def wait(fn):
@@ -36,7 +36,7 @@ def main():
     offline = args.offline
     with tempfile.TemporaryDirectory() as d:
         path = Path(d)
-        state = json.loads(subprocess.check_output([sys.executable,'-m','c3t.cli','devnet','init','--dir',d,
+        state = json.loads(subprocess.check_output([sys.executable,'-m','omunta.cli','devnet','init','--dir',d,
                   '--profile','v21-custody','--reward-model',args.model,'--sizes','4','--full-nodes','1','--delay','5','--round-seconds','6',
                   '--p2p-base','25400','--api-base','25410']))
         config = path/'full0/node.toml'
@@ -50,7 +50,7 @@ def main():
                 return json.load(response)
         try:
             for name in state['nodes']:
-                procs.append(subprocess.Popen([sys.executable,'-m','c3t.node.daemon','-c',str(path/name/'node.toml')]))
+                procs.append(subprocess.Popen([sys.executable,'-m','omunta.node.daemon','-c',str(path/name/'node.toml')]))
             op = wait(lambda:get('rewards')['local_operator'])
             token = (path/'full0/operator.token').read_text().strip()
             url = 'http://127.0.0.1:25420/'
@@ -62,7 +62,7 @@ def main():
             dest = encode(pq.key_id(pq.public_key(pq.new_seed())))
             if offline:
                 wait(lambda:get('guardian/'+op)['available'] >= 1000000)
-                signed = json.loads(subprocess.check_output([sys.executable,'-m','c3t.cli','payout','sign-claim',
+                signed = json.loads(subprocess.check_output([sys.executable,'-m','omunta.cli','payout','sign-claim',
                     '--keys',str(path/'cold'),'--chain',state['fingerprint'],'--confirm-chain',state['fingerprint'],
                     '--operator',op,'--to',dest,'--amount','0.01','--nonce','0']))
             else:

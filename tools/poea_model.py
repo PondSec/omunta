@@ -5,7 +5,7 @@ from itertools import product
 import json
 from pathlib import Path
 import random
-from c3t_cash import poea as P, policy
+from omunta_legacy import poea as P, policy
 
 
 def oracle(keys,period,history):
@@ -69,10 +69,10 @@ def run():
                 pool=Fraction(policy.reward(halvings*policy.HALVING)*rounds*46,100*policy.ATOMS)
                 intersection=pool*threshold/n
                 examples.append({'halvings':halvings,'seats':n,'days':days,'flat_intersection':threshold,
-                                 'nominal_global_reserve_c3t':str(pool),'nominal_intersection_reserve_c3t':str(intersection),
+                                 'nominal_global_reserve_omt':str(pool),'nominal_intersection_reserve_omt':str(intersection),
                                  'nominal_intersection_decimal':round(float(intersection),8),
-                                 'owner_loss_if_included_and_convicted_c3t':round(float(intersection),8),
-                                 'guaranteed_attacker_loss_c3t':0})
+                                 'owner_loss_if_included_and_convicted_omt':round(float(intersection),8),
+                                 'guaranteed_attacker_loss_omt':0})
     return {'exhaustive_histories':cases,'exhaustive_transitions':transitions,'random_histories':random_cases,
             'random_transitions':random_steps,'economic_scenarios':examples,'lock_rounds':P.LOCK_ROUNDS,
             'caveat':'Equal average share; assumes full participation, constant emission tier, no prior burns and valid evidence included before release. Not actual attack costs, no market value estimate.'}

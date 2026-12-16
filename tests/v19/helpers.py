@@ -1,8 +1,8 @@
 """Shared fixtures for v0.19 tests: a registry driven with real ML-DSA
 service signatures, without the networked consensus engine."""
-from c3t import devnet
-from c3t.core import messages as M, pq
-from c3t.core.registry import REGISTRY, Registry, step_value
+from omunta import devnet
+from omunta.core import messages as M, pq
+from omunta.core.registry import REGISTRY, Registry, step_value
 
 
 class Driver:
@@ -64,8 +64,8 @@ class Driver:
 
 def ready_sigs(d, body, extra_seeds=()):
     """READY signatures of the successor configuration for ``body``."""
-    from c3t.core.certs import ready_message
-    from c3t.core.registry import step_value
+    from omunta.core.certs import ready_message
+    from omunta.core.registry import step_value
     cfg = d.reg.successor(body)
     m = ready_message(d.chain, body["step"], body["parent"], step_value(body), cfg)
     out = []

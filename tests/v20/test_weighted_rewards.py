@@ -3,11 +3,11 @@ import asyncio
 
 import pytest
 
-from c3t import devnet
-from c3t.core import genesis as G, messages as M, params as P, pq, rewards
-from c3t.core.codec import H, Reject
-from c3t.core.registry import REGISTRY, step_value
-from c3t.node.logic import NodeLogic
+from omunta import devnet
+from omunta.core import genesis as G, messages as M, params as P, pq, rewards
+from omunta.core.codec import H, Reject
+from omunta.core.registry import REGISTRY, step_value
+from omunta.node.logic import NodeLogic
 from test_stabilization import Chain, wire_roundtrip
 
 

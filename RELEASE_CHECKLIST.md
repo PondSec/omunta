@@ -6,7 +6,7 @@
 4. `make v19-tla` → exactly the three expected violations, no others.
 5. `make v19-image && make v19-interop` → both directions OK.
 6. `docker compose up -d --build`: all services healthy, a claim and a payment work in the wallet UI; `docker compose down -v`.
-7. Version bumped in `pyproject.toml` and `src/c3t/__init__.py`; `CHANGELOG.md` entry.
+7. Version bumped in `pyproject.toml` and `src/omunta/__init__.py`; `CHANGELOG.md` entry.
 8. `make v19-release` → sdist, wheel, SBOM, `SHA256SUMS` in `release-artifacts/` (git-ignored). Inspect the wheel: no keys or state.
 9. `TEST_REPORT.md` and `KNOWN_LIMITATIONS.md` updated with what was actually run.
 10. Pull request `dev → main`, CI green, merge with a merge commit (keeps history). Tag `v0.19.x` only after the owner agrees. Never force-push.

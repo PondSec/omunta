@@ -1,0 +1,57 @@
+{
+ "assumptions": [
+  "idle network: one registry step per round, no payments",
+  "observed_votes bounded at 8192 rows, WAL bounded by journal_size_limit",
+  "12 GiB reserve for OS, Docker images and logs out of 60 GiB"
+ ],
+ "forms": {
+  "compact": {
+   "full_bytes_per_step": 76967,
+   "guardian_bytes_per_step": 104513,
+   "lab_bytes_per_step": 2573138,
+   "observed_votes_cap_bytes_per_node": 29346183,
+   "one_time_bytes_lab": 1165570278,
+   "rounds": {
+    "15": {
+     "days_until_reserve": 3.4,
+     "full_mb_per_day": 443.3,
+     "guardian_mb_per_day": 602.0,
+     "lab_mb_per_day": 14821.3,
+     "lab_mb_per_hour": 617.6
+    },
+    "300": {
+     "days_until_reserve": 68.0,
+     "full_mb_per_day": 22.2,
+     "guardian_mb_per_day": 30.1,
+     "lab_mb_per_day": 741.1,
+     "lab_mb_per_hour": 30.9
+    }
+   }
+  },
+  "legacy": {
+   "full_bytes_per_step": 154081,
+   "guardian_bytes_per_step": 333895,
+   "lab_bytes_per_step": 5649849,
+   "observed_votes_cap_bytes_per_node": 57892634,
+   "one_time_bytes_lab": 2079056700,
+   "rounds": {
+    "15": {
+     "days_until_reserve": 1.5,
+     "full_mb_per_day": 887.5,
+     "guardian_mb_per_day": 1923.2,
+     "lab_mb_per_day": 32543.1,
+     "lab_mb_per_hour": 1356.0
+    },
+    "300": {
+     "days_until_reserve": 30.4,
+     "full_mb_per_day": 44.4,
+     "guardian_mb_per_day": 96.2,
+     "lab_mb_per_day": 1627.2,
+     "lab_mb_per_hour": 67.8
+    }
+   }
+  }
+ },
+ "source": "research/v22/storage-15s-final.json",
+ "steps_measured": 80
+}

@@ -1,7 +1,7 @@
 import copy
 import pytest
-from c3t_cash import pq, rioc as R
-from c3t_cash.codec import Reject
+from omunta_legacy import pq, rioc as R
+from omunta_legacy.codec import Reject
 
 CTX=R.context('a1'*32,42,'b2'*32)
 
@@ -169,7 +169,7 @@ def test_cross_view_same_roster_different_roots():
 
 def test_cli_audit_and_pinned_snapshot(tmp_path):
     import json
-    from c3t_cash import rioc_cli as C
+    from omunta_legacy import rioc_cli as C
     local,d=C.demo(); result=C.audit(local,d)
     assert result==C.audit(local,d,result['certificate'])
     path=tmp_path/'input.json'; path.write_text(json.dumps(d))
@@ -181,13 +181,13 @@ def test_cli_audit_and_pinned_snapshot(tmp_path):
 
 
 def test_cli_missing_pin():
-    from c3t_cash import rioc_cli as C
+    from omunta_legacy import rioc_cli as C
     local,d=C.demo(); local['expected_snapshot']=None
     with pytest.raises(Reject): C.audit(local,d)
 
 
 def test_cli_proposal_cannot_replace_local_policy():
-    from c3t_cash import rioc_cli as C
+    from omunta_legacy import rioc_cli as C
     local,d=C.demo(); d['policy']=local['policy']
     with pytest.raises(Reject,match='untrusted proposal'): C.audit(local,d)
 

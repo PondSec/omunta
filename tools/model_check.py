@@ -3,10 +3,10 @@
 import argparse, itertools, json, random, sys
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
-from c3t_cash.codec import H, msg, pub, sign, verify, Ed25519PrivateKey
-from c3t_cash.ledger import signatures_ok, seal_msg
-from c3t_cash.policy import cap, reward, INITIAL, HALVING, ROUND_SECONDS
-from c3t_cash.graph import N,Q,F
+from omunta_legacy.codec import H, msg, pub, sign, verify, Ed25519PrivateKey
+from omunta_legacy.ledger import signatures_ok, seal_msg
+from omunta_legacy.policy import cap, reward, INITIAL, HALVING, ROUND_SECONDS
+from omunta_legacy.graph import N,Q,F
 
 def subsets(n,k): return [frozenset(x) for x in itertools.combinations(range(n),k)]
 def run():

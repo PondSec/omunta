@@ -1,4 +1,4 @@
-# Architecture – C³T Cash v0.19
+# Architecture – Omunta v0.19
 
 This document describes how the v0.19 code is organised and how data flows
 through it. The normative rules are in [docs/v19/PROTOCOL.md](docs/v19/PROTOCOL.md);
@@ -8,7 +8,7 @@ why they look the way they do is in
 ## 1. Repository layout
 
 ```
-src/c3t/                 v0.19 (this document)
+src/omunta/                 v0.19 (this document)
   core/                  pure, deterministic protocol logic (no I/O)
     codec.py             canonical JSON (ASCII, integers only, no duplicate keys), SHA3
     pq.py                ML-DSA-65 / ML-KEM-768 providers (libcrypto ctypes, pyca), self-test
@@ -32,14 +32,14 @@ src/c3t/                 v0.19 (this document)
     p2p.py               connections, flooding, peer records, anti-eclipse dialing
     netaddr.py           address classification (SSRF / private / loopback rules)
     api.py               read API + submission of self-authenticating objects
-    daemon.py            c3td: configuration, startup checks, admin socket
+    daemon.py            omuntad: configuration, startup checks, admin socket
   wallet/                store (encrypted), verify (local certificate checks), service,
                          cli, server (local UI) + static/ UI
   explorer/              read-only proxy + static/ UI
-  cli.py                 c3t command
+  cli.py                 omunta command
   devnet.py              development-network key/genesis generation
   sim.py                 deterministic in-process network simulator for tests
-src/c3t_cash/            historical v0.9–v0.18 research code (unchanged; c3t-research-* commands)
+src/omunta_legacy/            historical v0.9–v0.18 research code (unchanged; omunta-research-* commands)
 tests/v19/               v0.19 tests        tests/       historical tests
 research/v19/            measured evidence of v0.19 (Docker runs, E2E, TLA+, baseline)
 docker/, docker-compose.yml   images and compose files       tools/v19/   generators and runners
@@ -126,7 +126,7 @@ The registry applies a body atomically or rejects it. Highlights:
 * **Fees.** Absorbed from completion proofs (once per transaction) into a
   per-seat fee backlog, paid to serving seats in later rounds, again 54/46.
 * **Recycling pool.** Receives confiscated reserves. Pays per-seat quotas over
-  `recycle_rounds`, at most `recycle_cap` (20 C3T) per round, only to serving
+  `recycle_rounds`, at most `recycle_cap` (20 OMT) per round, only to serving
   active seats, 54/46.
 * **Claims.** Signed by the guardian's payout key with a strictly increasing
   nonce; atomically debit available credit and create coins.
@@ -143,7 +143,7 @@ The registry applies a body atomically or rejects it. Highlights:
 `NodeLogic` connects engine and ledger to messages: it performs guardian duties
 (genesis acceptance, probation receipts, READY signatures), answers sync
 requests (`get_registry`, `get_coins`), and gossips transactions, claims and
-evidence. `c3td` wires it to the TLS P2P layer, the read API and the admin
+evidence. `omuntad` wires it to the TLS P2P layer, the read API and the admin
 socket, and runs a 0.25 s ticker.
 
 Transport: TLS 1.3 server with a self-signed Ed25519 certificate; clients do
@@ -170,8 +170,8 @@ everything as "verified by the connected node".
 
 | Process | Port / socket | Exposure |
 |---|---|---|
-| c3td P2P | 9645/tcp (TLS) | public |
-| c3td read API | 8645/tcp (HTTP) | 127.0.0.1 or internal network |
-| c3td admin | `<data>/admin.sock` (0600) | local user only |
-| c3t-wallet | 8650/tcp | 127.0.0.1 only, session token |
-| c3t-explorer | 8660/tcp | 127.0.0.1 by default |
+| omuntad P2P | 9645/tcp (TLS) | public |
+| omuntad read API | 8645/tcp (HTTP) | 127.0.0.1 or internal network |
+| omuntad admin | `<data>/admin.sock` (0600) | local user only |
+| omunta-wallet | 8650/tcp | 127.0.0.1 only, session token |
+| omunta-explorer | 8660/tcp | 127.0.0.1 by default |

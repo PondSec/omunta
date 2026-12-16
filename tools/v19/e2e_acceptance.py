@@ -3,7 +3,7 @@
 
     python tools/v19/e2e_acceptance.py [--report research/v19/e2e-acceptance.md]
 
-Starts 4 guardians and 1 full node as separate ``c3td`` processes (TLS P2P on
+Starts 4 guardians and 1 full node as separate ``omuntad`` processes (TLS P2P on
 loopback, accelerated-test profile), drives them only through the public
 CLIs and HTTP APIs, injects crashes, an outage below the threshold, a double
 spend and a real equivocation, and writes a pass/fail report. Every step
@@ -31,10 +31,10 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
-from c3t import keys as K  # noqa: E402
-from c3t.core import coins as C, evidence as EV, pq  # noqa: E402
-from c3t.core.registry import REGISTRY  # noqa: E402
-from c3t.wallet import address as ADDR  # noqa: E402
+from omunta import keys as K  # noqa: E402
+from omunta.core import coins as C, evidence as EV, pq  # noqa: E402
+from omunta.core.registry import REGISTRY  # noqa: E402
+from omunta.wallet import address as ADDR  # noqa: E402
 
 PY = sys.executable
 ENV = dict(os.environ, PYTHONPATH=os.path.join(ROOT, "src"))
@@ -67,10 +67,10 @@ class Net:
         self.fp = None
 
     def cli(self, *args, env=None, check=True, inp=None):
-        r = subprocess.run([PY, "-m", "c3t.cli", *args], capture_output=True, text=True, env=env or ENV,
+        r = subprocess.run([PY, "-m", "omunta.cli", *args], capture_output=True, text=True, env=env or ENV,
                            input=inp, timeout=120)
         if check and r.returncode:
-            raise AssertionError(f"c3t {' '.join(args)} failed: {r.stderr.strip()[-400:]}")
+            raise AssertionError(f"omunta {' '.join(args)} failed: {r.stderr.strip()[-400:]}")
         return r
 
     def init(self):
@@ -85,7 +85,7 @@ class Net:
 
     def start(self, name):
         log = open(os.path.join(self.tmp, name + ".log"), "a")
-        self.procs[name] = subprocess.Popen([PY, "-m", "c3t.node.daemon", "-c", os.path.join(self.dir, name, "node.toml")],
+        self.procs[name] = subprocess.Popen([PY, "-m", "omunta.node.daemon", "-c", os.path.join(self.dir, name, "node.toml")],
                                             stdout=log, stderr=subprocess.STDOUT, env=ENV)
 
     def kill(self, name, sig=signal.SIGKILL):
@@ -136,7 +136,7 @@ class Wallet:
         with open(pp, "w") as f:
             f.write("e2e-passphrase-" + name)
         os.chmod(pp, 0o600)
-        self.env = dict(ENV, C3T_WALLET_PASSPHRASE_FILE=pp, C3T_GENESIS_FINGERPRINT=net.fp)
+        self.env = dict(ENV, OMUNTA_WALLET_PASSPHRASE_FILE=pp, OMUNTA_GENESIS_FINGERPRINT=net.fp)
 
     def run(self, *args, check=True):
         return self.net.cli("wallet", args[0], "--wallet", self.path, "--api", self.net.url("full0"), *args[1:],
@@ -147,7 +147,7 @@ class Wallet:
 
     def balance(self):
         out = self.run("balance").stdout
-        m = re.search(r"spendable \(verified\):\s+([0-9.]+) C3T in (\d+) coins", out)
+        m = re.search(r"spendable \(verified\):\s+([0-9.]+) OMT in (\d+) coins", out)
         state = re.search(r"sync state:\s+(\S+)", out).group(1)
         return int(m.group(1).replace(".", "")), int(m.group(2)), state
 
@@ -191,13 +191,13 @@ def s01(c):
 @check(2, "node refuses to start with a wrong genesis pin")
 def s02(c):
     cfg = os.path.join(c.net.dir, "full0", "node.toml")
-    r = subprocess.run([PY, "-m", "c3t.node.daemon", "-c", cfg], capture_output=True, text=True, timeout=60,
-                       env=dict(ENV, C3T_GENESIS_FINGERPRINT="00" * 32))
+    r = subprocess.run([PY, "-m", "omunta.node.daemon", "-c", cfg], capture_output=True, text=True, timeout=60,
+                       env=dict(ENV, OMUNTA_GENESIS_FINGERPRINT="00" * 32))
     assert r.returncode != 0 and "does not match" in (r.stderr + r.stdout)
     return "exit code %d" % r.returncode
 
 
-@check(3, "five c3td processes start and report healthy")
+@check(3, "five omuntad processes start and report healthy")
 def s03(c):
     for n in c.net.names:
         c.net.start(n)
@@ -236,11 +236,11 @@ def s07(c):
     return "identical step value on 5 nodes"
 
 
-@check(8, "emission: 20 C3T per certified round, issued > 0, ≤ cap")
+@check(8, "emission: 20 OMT per certified round, issued > 0, ≤ cap")
 def s08(c):
     s = c.net.get("full0", "/v1/supply")
     assert s["current_reward"] == 20 * 10**8 and 0 < s["issued"] <= s["max_supply"] == 1681679994534540
-    return f"issued {s['issued'] / 1e8:.2f} C3T after {s['rounds']} rounds"
+    return f"issued {s['issued'] / 1e8:.2f} OMT after {s['rounds']} rounds"
 
 
 @check(9, "supply invariant holds on every node")
@@ -283,17 +283,17 @@ def claim(c, guardian, to, amount=None):
 def s12(c):
     r = claim(c, "r0-g0", c.A.address(), "30")
     assert r["accepted"]
-    return f"claimed {r['amount']} C3T"
+    return f"claimed {r['amount']} OMT"
 
 
 @check(13, "wallet A sees the claim coin as verified spendable")
 def s13(c):
     c.net.wait(lambda: c.A.balance()[0] == 30 * 10**8, 60, what="A balance")
     bal, coins, state = c.A.balance()
-    return f"{bal / 1e8} C3T in {coins} coin, sync {state}"
+    return f"{bal / 1e8} OMT in {coins} coin, sync {state}"
 
 
-@check(14, "A pays 12.5 C3T to B")
+@check(14, "A pays 12.5 OMT to B")
 def s14(c):
     out = json.loads(c.A.run("send", "--to", c.B.address(), "--amount", "12.5", "--yes").stdout.split("\n", 1)[1])
     c.tx1 = out["txid"]
@@ -339,7 +339,7 @@ def s18(c):
 def s19(c):
     claim(c, "r0-g2", c.B.address(), "3")
     c.net.wait(lambda: c.B.balance()[1] >= 3, 60, what="B third coin")
-    w = __import__("c3t.wallet.store", fromlist=["Wallet"]).Wallet.open(c.B.path, "e2e-passphrase-bob")
+    w = __import__("omunta.wallet.store", fromlist=["Wallet"]).Wallet.open(c.B.path, "e2e-passphrase-bob")
     coins = [r["coin"] for r in c.net.get("full0", "/v1/address/" + w.key_id(0))["coins"] if r["status"] == "unspent"]
     coin = next(x for x in coins if x["amount"] == 3 * 10**8)
     seeds = w.seeds_by_owner()
@@ -362,7 +362,7 @@ def s19(c):
                for r in c.net.get("full0", "/v1/address/" + d)["coins"])
     assert paid <= coin["amount"] - 10_000
     assert c.net.get("full0", "/v1/supply")["conserved"]
-    return f"submit codes {r1[0]}/{r2[0]}; recipients got {paid / 1e8} C3T total (≤ coin)"
+    return f"submit codes {r1[0]}/{r2[0]}; recipients got {paid / 1e8} OMT total (≤ coin)"
 
 
 @check(20, "replaying a final transaction is rejected")
@@ -386,7 +386,7 @@ def s21(c):
 
 @check(22, "wallet refuses a node that serves another network")
 def s22(c):
-    env = dict(c.A.env, C3T_GENESIS_FINGERPRINT="11" * 32)
+    env = dict(c.A.env, OMUNTA_GENESIS_FINGERPRINT="11" * 32)
     r = c.net.cli("wallet", "balance", "--wallet", c.A.path, "--api", c.net.url("full0"), env=env, check=False)
     assert r.returncode != 0 or "another network" in (r.stdout + r.stderr)
     return (r.stderr or r.stdout).strip().splitlines()[-1][:90]
@@ -453,7 +453,7 @@ def s28(c):
     g = c.net.get("full0", f"/v1/guardian/{c.victim}")
     s = c.net.get("full0", "/v1/supply")
     assert g["locked"] == 0 and g["penalty"] > 0 and s["burned"] == 0 and s["conserved"]
-    return f"confiscated {g['penalty'] / 1e8} C3T -> pool"
+    return f"confiscated {g['penalty'] / 1e8} OMT -> pool"
 
 
 @check(29, "network continues with the remaining 3 guardians; recycling pays out")
@@ -461,7 +461,7 @@ def s29(c):
     a = c.net.step()
     c.net.wait(lambda: c.net.step() >= a + 4, 60, what="progress after ban")
     s = c.net.get("full0", "/v1/supply")
-    return f"step {a} -> {c.net.step()}, pool {s['recycling_pool'] / 1e8} C3T, recycled {s['recycled'] / 1e8}"
+    return f"step {a} -> {c.net.step()}, pool {s['recycling_pool'] / 1e8} OMT, recycled {s['recycled'] / 1e8}"
 
 
 @check(30, "no private key material in logs or API responses; admin sockets 0600")
@@ -491,7 +491,7 @@ def main():
     ap.add_argument("--report")
     ap.add_argument("--keep", action="store_true")
     a = ap.parse_args()
-    tmp = tempfile.mkdtemp(prefix="c3t-e2e-")
+    tmp = tempfile.mkdtemp(prefix="omunta-e2e-")
 
     class Ctx:
         pass

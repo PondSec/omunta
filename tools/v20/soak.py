@@ -18,7 +18,7 @@ def get(url):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--api', default='http://127.0.0.1:8645')
-    p.add_argument('--project', default='c3t-v20-lab')
+    p.add_argument('--project', default='omunta-v20-lab')
     p.add_argument('--minutes', type=int, default=7 * 24 * 60)
     p.add_argument('--interval', type=int, default=60)
     p.add_argument('--samples', type=int, help='optional shorter sample limit')
