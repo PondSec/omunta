@@ -1,0 +1,13 @@
+{
+  "sampled_unix": 1797406609,
+  "services": {
+    "full0": {
+      "peak_rss_kib": 83448,
+      "rss_kib": 83020,
+      "cpu_seconds": 25.8,
+      "volume_file_bytes": 310189158,
+      "rx_bytes": 4345,
+      "tx_bytes": 36477
+    }
+  }
+}

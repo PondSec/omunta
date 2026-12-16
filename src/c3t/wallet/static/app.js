@@ -53,7 +53,7 @@ function el(tag, attrs, ...kids) {
   return e;
 }
 const short = (h) => (h && h.length > 20 ? h.slice(0, 10) + "…" + h.slice(-8) : h || "");
-function badge(text, kind) { return el("span", { class: "badge " + kind }, text); }
+function badge(text, kind) { return el("span", { class: "badge " + kind }, labelFor(text)); }
 function toast(msg) {
   const t = $("#toast");
   t.textContent = msg;
@@ -63,7 +63,7 @@ function toast(msg) {
 }
 function kv(dl, rows) {
   dl.replaceChildren();
-  for (const [k, v] of rows) dl.append(el("dt", {}, k), el("dd", {}, v instanceof Node ? v : String(v)));
+  for (const [k, v] of rows) dl.append(el("dt", {}, labelFor(k)), el("dd", {}, v instanceof Node ? v : String(v)));
 }
 const STATE_BADGE = {
   "unspent-per-node": ["unspent (per node)", "ok"], "spending-in-flight": ["spending…", "warn"],
@@ -103,17 +103,17 @@ async function boot() {
     STATE = await api("state");
   } catch (e) {
     $("#gate").hidden = false;
-    $("#gate-error").textContent = token() ? "Cannot reach the wallet: " + e.message
-      : "Open the wallet with the link printed by c3t-wallet (it contains a session token).";
+    $("#gate-error").textContent = token() ? labelFor("Cannot reach the wallet: ") + e.message
+      : labelFor("Open the wallet using the token in wallet-ui.token.");
     return;
   }
-  $("#gate-net").textContent = "Network " + short(STATE.network_fingerprint) + " · node " + STATE.node;
+  $("#gate-net").textContent = labelFor("Network ") + short(STATE.network_fingerprint) + labelFor(" · node ") + STATE.node;
   if (STATE.unlocked) return enterApp();
   $("#gate").hidden = false;
   $("#app").hidden = true;
   $("#form-unlock").hidden = !STATE.exists;
   $("#onboard").hidden = STATE.exists;
-  $("#gate-title").textContent = STATE.exists ? "Unlock wallet" : "Set up wallet";
+  $("#gate-title").textContent = STATE.exists ? labelFor("Unlock wallet") : labelFor("Set up wallet");
   (STATE.exists ? $("#unlock-pass") : $("#create-pass")).focus();
 }
 function gateError(e) { $("#gate-error").textContent = e.message || String(e); }
@@ -132,18 +132,19 @@ for (const [tab, form, other, otherForm] of [["#tab-create", "#form-create", "#t
 }
 $("#form-create").addEventListener("submit", async (ev) => {
   ev.preventDefault();
-  if ($("#create-pass").value !== $("#create-pass2").value) return gateError(new Error("Passphrases differ."));
+  if ($("#create-pass").value !== $("#create-pass2").value) return gateError(new Error(labelFor("Passphrases differ.")));
   try {
     const r = await api("create", { passphrase: $("#create-pass").value });
     $("#create-pass").value = $("#create-pass2").value = "";
     $("#onboard").hidden = true;
     $("#recovery").hidden = false;
+    $("#gate .language").disabled = true;
     $("#recovery-code").textContent = r.recovery_code;
-    $("#gate-title").textContent = "Wallet created";
+    $("#gate-title").textContent = labelFor("Wallet created");
   } catch (e) { gateError(e); }
 });
 $("#recovery-ok").addEventListener("change", (e) => { $("#recovery-done").disabled = !e.target.checked; });
-$("#recovery-done").addEventListener("click", () => { $("#recovery-code").textContent = ""; enterApp(); });
+$("#recovery-done").addEventListener("click", () => { $("#recovery-code").textContent = ""; $("#recovery").hidden = true; $("#gate .language").disabled = false; enterApp(); });
 $("#form-restore").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   try {
@@ -199,15 +200,15 @@ function setSync(state, err) {
   const [label, kind] = SYNC[state] || [state, "warn"];
   const s = $("#sync");
   s.className = "sync " + kind;
-  s.querySelector(".label").textContent = label + (OV && OV.sync && OV.sync.verified_step !== undefined
-    ? " · step " + OV.sync.verified_step : "");
+  s.querySelector(".label").textContent = labelFor(label) + (OV && OV.sync && OV.sync.verified_step !== undefined
+    ? labelFor(" · step ") + OV.sync.verified_step : "");
   s.title = err || "";
 }
 
 function renderOverview() {
   const b = OV.balance;
   $("#bal-spendable").textContent = fmt(b.spendable);
-  $("#bal-coins").textContent = b.coins + " coin(s) · largest " + fmt(b.largest_coin);
+  $("#bal-coins").textContent = b.coins + labelFor(" coin(s) · largest ") + fmt(b.largest_coin);
   $("#bal-unverified").textContent = fmt(b.unverified_incoming);
   $("#bal-pending").textContent = fmt(b.pending_outgoing);
   const tb = $("#coins tbody");
@@ -228,7 +229,7 @@ function renderReceive() {
   const sel = $("#addr-select");
   const addrs = OV.addresses;
   if (sel.options.length !== addrs.length) {
-    sel.replaceChildren(...addrs.map((a) => el("option", { value: a.index }, (a.label || "Address " + a.index) + " · " + short(a.address))));
+    sel.replaceChildren(...addrs.map((a) => el("option", { value: a.index }, (a.label || labelFor("Address ") + a.index) + " · " + short(a.address))));
     sel.value = String(selected);
   }
   const a = addrs[selected] || addrs[0];
@@ -250,15 +251,15 @@ function drawQR(text) {
 }
 $("#addr-select").addEventListener("change", (e) => { selected = Number(e.target.value); renderReceive(); });
 $("#addr-copy").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText($("#addr-full").textContent); toast("Address copied"); }
-  catch { toast("Copy failed – select the address manually"); }
+  try { await navigator.clipboard.writeText($("#addr-full").textContent); toast(labelFor("Address copied")); }
+  catch { toast(labelFor("Copy failed – select the address manually")); }
 });
 $("#addr-new").addEventListener("click", async () => {
-  const label = "Address " + OV.addresses.length;
+  const label = labelFor("Address ") + OV.addresses.length;
   const r = await api("address", { label });
   selected = r.addresses.length - 1;
   await refresh();
-  toast("New address created");
+  toast(labelFor("New address created"));
 });
 
 // ---------------------------------------------------------------- send
@@ -297,13 +298,13 @@ $("#form-send").addEventListener("submit", async (ev) => {
   $("#send-error").textContent = "";
   const to = $("#send-to").value.trim(), amount = $("#send-amount").value.trim();
   const fee = $("#send-fee").value.trim() || "0.0001";
-  if (!/^c3t[0-9a-f]{72}$/.test(to)) { $("#send-error").textContent = "This is not a valid C3T address."; return; }
+  if (!/^c3t[0-9a-f]{72}$/.test(to)) { $("#send-error").textContent = labelFor("This is not a valid C3T address."); return; }
   try {
     const p = await api("plan", { amount, fee });
     pendingSend = { to, amount, fee, memo: $("#send-memo").value, memo_key: $("#send-memokey").value.trim() };
     kv($("#send-summary"), [["To", el("span", { class: "mono" }, to)], ["Amount", amount + " C3T"], ["Fee", fmt(p.fee)],
-      ["Inputs", p.inputs + " coin(s)"], ["Change back to you", fmt(p.change)],
-      ["Memo", pendingSend.memo ? "encrypted (ML-KEM-768)" : "none"]]);
+      ["Inputs", p.inputs + labelFor(" coin(s)")], ["Change back to you", fmt(p.change)],
+      ["Memo", pendingSend.memo ? labelFor("encrypted (ML-KEM-768)") : labelFor("none")]]);
     $("#form-send").hidden = true; $("#send-review").hidden = false; $("#send-confirm").focus();
   } catch (e) { $("#send-error").textContent = e.message; }
 });
@@ -314,10 +315,10 @@ $("#send-confirm").addEventListener("click", async () => {
     const r = await api("send", { ...pendingSend, confirm: true });
     $("#send-review").hidden = true;
     const box = $("#send-result");
-    box.replaceChildren(el("h2", {}, "Payment submitted"),
-      el("p", {}, "Status: ", badge("pending", "warn"), " The wallet marks it final only after it has verified the COMMIT certificates of every input."),
-      el("p", {}, el("a", { href: "#activity/" + r.txid }, "Track transaction " + short(r.txid))),
-      el("button", { class: "btn", onclick: () => { box.hidden = true; $("#form-send").reset(); $("#form-send").hidden = false; } }, "New payment"));
+    box.replaceChildren(el("h2", {}, labelFor("Payment submitted")),
+      el("p", {}, "Status: ", badge("pending", "warn"), " " + labelFor("The wallet marks it final only after it has verified the COMMIT certificates of every input.")),
+      el("p", {}, el("a", { href: "#activity/" + r.txid }, labelFor("Track transaction") + " " + short(r.txid))),
+      el("button", { class: "btn", onclick: () => { box.hidden = true; $("#form-send").reset(); $("#form-send").hidden = false; } }, labelFor("New payment")));
     box.hidden = false;
     refresh();
   } catch (e) {
@@ -333,7 +334,7 @@ async function loadHistory() {
     tb.replaceChildren();
     for (const h of r.items) {
       const [sl, sk] = TX_BADGE[h.status] || [h.status, "info"];
-      const label = h.direction === "out" ? "Sent" : h.origin === "claim" ? "Guardian claim" : h.origin === "refund" ? "Refund" : "Received";
+      const label = h.direction === "out" ? labelFor("Sent") : h.origin === "claim" ? labelFor("Guardian claim") : h.origin === "refund" ? labelFor("Refund") : labelFor("Received");
       const row = el("tr", h.txid ? { class: "clickable", tabindex: "0" } : {},
         el("td", {}, label), el("td", { class: "num" }, (h.direction === "out" ? "−" : "+") + fmt(h.amount)),
         el("td", {}, badge(sl, sk)), el("td", { class: "mono" }, short(h.txid || h.coin)));
@@ -350,11 +351,11 @@ async function loadHistory() {
 async function showTx(tid) {
   const box = $("#tx-detail");
   box.hidden = false;
-  box.replaceChildren(el("p", { class: "muted" }, "Loading…"));
+  box.replaceChildren(el("p", { class: "muted" }, labelFor("Loading…")));
   try {
     const d = await api("tx/" + tid);
     const dl = el("dl", { class: "kv" });
-    kv(dl, [["Transaction", d.txid], ["Wallet verification", d.wallet_status], ["Node status", d.server_status || "unknown"],
+    kv(dl, [["Transaction", d.txid], ["Wallet verification", d.wallet_status], ["Node status", d.server_status || labelFor("unknown")],
       ["Inputs", d.tx ? d.tx.inputs.length : "?"], ["Fee", d.tx ? fmt(d.tx.fee) : "?"],
       ["Outputs", d.tx ? d.tx.outputs.map((o) => fmt(o.amount) + " → " + short(o.owner)).join(", ") : "?"]]);
     box.replaceChildren(el("h2", {}, "Transaction"), dl);
@@ -370,7 +371,7 @@ function renderGuardian() {
   $("#g-available").textContent = fmt(g.available);
   $("#g-locked").textContent = fmt(g.locked);
   $("#g-status").textContent = g.status;
-  $("#g-seat").textContent = g.seat === null ? "no seat" : "seat " + g.seat + " · round " + g.current_round;
+  $("#g-seat").textContent = g.seat === null ? labelFor("no seat") : labelFor("seat ") + g.seat + labelFor(" · round ") + g.current_round;
   const policy = g.reward_policy;
   kv($("#g-earn"), [["Role · Rolle", g.role], ["Emission earned · Emissionsgutschrift", fmt(g.minted)],
     ["Fees earned · Gebühren", fmt(g.fees)], ["Recycling earned · Recycling", fmt(g.recycled)],
@@ -396,19 +397,19 @@ async function loadNetwork() {
   try {
     const s = await api("network");
     const n = OV && OV.network;
-    kv($("#net"), [["Network", s.network], ["Genesis fingerprint", s.genesis_fingerprint], ["Profile", s.profile + (s.accelerated ? " (accelerated test timing)" : "")],
+    kv($("#net"), [["Network", s.network], ["Genesis fingerprint", s.genesis_fingerprint], ["Profile", s.profile + (s.accelerated ? labelFor(" (accelerated test timing)") : "")],
       ["Registry step", s.step], ["Rounds certified", s.registry.rounds], ["Current reward", fmt(s.registry.current_reward)],
       ["Issued so far", fmt(s.registry.issued)], ["Maximum supply", fmt(s.registry.max_supply)], ["Recycling pool", fmt(s.registry.pool)],
       ["Active guardians", s.registry.active], ["Peers of the node", s.peers_connected],
-      ["Local supply check · Lokale Bilanz", s.supply.conserved ? "holds" : "discrepancy"],
-      ["Global coin coverage · Globale Coin-Abdeckung", s.coin_sync?.global_completeness ?? "unknown"],
+      ["Local supply check · Lokale Bilanz", s.supply.conserved ? labelFor("holds") : labelFor("discrepancy")],
+      ["Global coin coverage · Globale Coin-Abdeckung", s.coin_sync?.global_completeness ?? labelFor("unknown")],
       ["Signature", s.crypto.signature + " via " + s.crypto.backend],
-      ["Verified locally by wallet", n ? "step " + OV.sync.verified_step : "no"]]);
+      ["Verified locally by wallet", n ? labelFor("step ") + OV.sync.verified_step : labelFor("no")]]);
   } catch (e) { kv($("#net"), [["Error", e.message]]); }
 }
 async function loadAbout() {
   kv($("#about"), [["Version", STATE.version], ["Node", STATE.node], ["Pinned genesis", STATE.network_fingerprint],
-    ["Auto-lock", Math.round(STATE.idle_lock_seconds / 60) + " min idle"]]);
+    ["Auto-lock", Math.round(STATE.idle_lock_seconds / 60) + labelFor(" min idle")]]);
 }
 $("#form-backup").addEventListener("submit", async (ev) => {
   ev.preventDefault();
@@ -418,7 +419,7 @@ $("#form-backup").addEventListener("submit", async (ev) => {
     const a = el("a", { href: URL.createObjectURL(blob), download: "c3t-wallet-backup.json" });
     document.body.append(a); a.click(); a.remove();
     $("#backup-pass").value = "";
-    $("#backup-msg").textContent = "Encrypted backup downloaded.";
+    $("#backup-msg").textContent = labelFor("Encrypted backup downloaded.");
   } catch (e) { $("#backup-msg").textContent = e.message; }
 });
 

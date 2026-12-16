@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="/app.css">
 <script src="/vendor/qrcode.js" defer></script>
 <script src="/vendor/jsQR.js" defer></script>
+<script src="/language.js" defer></script>
 <script src="/app.js" defer></script>
 </head>
 <body>
@@ -17,6 +18,7 @@
 <section id="gate" class="gate" hidden aria-labelledby="gate-title">
   <div class="gate-card">
     <div class="brand"><span class="logo" aria-hidden="true">C³T</span><span>Wallet</span></div>
+    <select class="language" aria-label="Sprache / Language"><option value="de">Deutsch</option><option value="en">English</option></select>
     <h1 id="gate-title">Unlock wallet</h1>
     <p id="gate-net" class="muted small"></p>
 
@@ -65,6 +67,7 @@
     <div class="brand"><span class="logo" aria-hidden="true">C³T</span><span>Wallet</span></div>
     <div id="sync" class="sync" role="status" aria-live="polite"><span class="dot"></span><span class="label">…</span></div>
     <div class="top-actions">
+      <select class="language" aria-label="Sprache / Language"><option value="de">Deutsch</option><option value="en">English</option></select>
       <button class="btn ghost" id="theme" aria-label="Toggle dark or light theme">Theme</button>
       <button class="btn ghost" id="lock">Lock</button>
     </div>

@@ -66,6 +66,7 @@ details[open] { display: flex; flex-direction: column; gap: .5rem; }
 .recovery { display: block; background: var(--bg); border: 1px dashed var(--warn); padding: 1rem; border-radius: 8px; line-height: 1.9; word-spacing: .3em; margin: 1rem 0; }
 
 .app { display: grid; grid-template-columns: 200px 1fr; grid-template-rows: auto 1fr; min-height: calc(100vh - 1.9rem); }
+select.language { width: auto; }
 .topbar { grid-column: 1 / -1; display: flex; align-items: center; gap: 1rem; padding: .7rem 1.25rem; border-bottom: 1px solid var(--line); background: var(--bg2); }
 .top-actions { margin-left: auto; display: flex; gap: .5rem; }
 .side { border-right: 1px solid var(--line); padding: 1rem .5rem; display: flex; flex-direction: column; gap: .15rem; background: var(--bg2); }
@@ -104,6 +105,8 @@ tr.clickable:hover td { background: var(--bg2); }
 .toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .7rem 1rem; box-shadow: var(--shadow); opacity: 0; transform: translateY(8px); transition: .2s; pointer-events: none; }
 .toast.show { opacity: 1; transform: none; }
 @media (max-width: 760px) {
+  .topbar, .top-actions { flex-wrap: wrap; }
+  .top-actions { margin-left: 0; }
   .app { grid-template-columns: 1fr; }
   .side { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: .5rem; }
   .side a { white-space: nowrap; }
