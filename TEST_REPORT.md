@@ -1,4 +1,4 @@
-# Test report – C³T Cash v0.19.0
+# Test report – Omunta v0.19.0
 
 Everything below was actually executed on 2026-12-15, in a 4-core cloud
 container (Python 3.13, pyca/cryptography with OpenSSL 4.0.2) and in Docker
@@ -8,7 +8,7 @@ Development keys only; no independent operators.
 | Area | What | Result | Evidence |
 |---|---|---|---|
 | Unit, simulation, property, fuzz, Sybil | `pytest tests/v19` (registry, discipline, membership, consensus sims with loss/partition/crash, payments incl. refunds, byzantine, restart, Hypothesis properties, mutation fuzzing, economics to end of emission, 1500 Sybil identities) | **69 passed** | `tests/v19/` |
-| End-to-end | 30 steps over 5 real `c3td` processes with TLS P2P: genesis pin, mesh, emission, PoEA, wallets, claim, payment, multi-input, fees, double spend, replay, forged signature, wrong network, crash/restart, below-threshold halt, recovery, real equivocation → ban and confiscation, no key leaks | **30/30** (run twice on final code paths) | `research/v19/e2e-acceptance.md` |
+| End-to-end | 30 steps over 5 real `omuntad` processes with TLS P2P: genesis pin, mesh, emission, PoEA, wallets, claim, payment, multi-input, fees, double spend, replay, forged signature, wrong network, crash/restart, below-threshold halt, recovery, real equivocation → ban and confiscation, no key leaks | **30/30** (run twice on final code paths) | `research/v19/e2e-acceptance.md` |
 | Docker devnet | `docker compose up` of 4 guardians + full node + wallet + explorer; health, consensus progress, wallet creation and guardian claim in the browser | all healthy, claim credited | this report, screenshots not committed |
 | 16 guardians / 4 regions | Docker; whole-region loss, 11 of 16, 10 of 16, recovery | progress / progress / **halt without fallback** / recovery with bounded catch-up; 2 s rounds too fast for 4 cores, 8 s fine | `research/v19/docker-16-guardian-run.md` |
 | Multi-host ceremony | `keygen` → `declare` → `assemble` → `verify` → 4 nodes with the normative 300 s profile, peers via genesis endpoints | works; found 150 s view-timeout stall, fixed (timeouts capped at 8 s) | regression test in `test_restart_sim.py` |

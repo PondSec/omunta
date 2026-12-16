@@ -4,7 +4,7 @@ Follow the [native installation guide](docs/v21/OPERATOR_GUIDE.md) or
 the [Proxmox lab guide](docs/v21/PROXMOX.md). Use a new directory and the
 separate v21 Compose project. Keep existing fingerprints and volumes intact.
 
-# Testnet guide – C³T Cash v0.19 reference
+# Testnet guide – Omunta v0.19 reference
 
 For the v0.20 Proxmox laboratory, see [the laboratory guide](docs/v20/LAB.md).
 
@@ -16,7 +16,7 @@ no intended monetary value.
 ```sh
 docker compose up -d --build          # 4 guardians, 1 full node, wallet, explorer
 docker compose ps                     # all services should become "healthy"
-docker compose exec -T wallet cat /var/lib/c3t/wallet-ui.token
+docker compose exec -T wallet cat /var/lib/omunta/wallet-ui.token
 ```
 
 * Wallet: open `http://127.0.0.1:8650/#token=…` using the value from the
@@ -28,11 +28,11 @@ docker compose exec -T wallet cat /var/lib/c3t/wallet-ui.token
 Claim a guardian's available credit into your wallet address:
 
 ```sh
-docker compose exec r0-g0 c3t guardian claim --keys /var/lib/c3t/keys \
-    --api http://127.0.0.1:8645 --to c3t…
+docker compose exec r0-g0 omunta guardian claim --keys /var/lib/omunta/keys \
+    --api http://127.0.0.1:8645 --to omt…
 ```
 
-Useful: `docker compose exec full0 c3t node status --data-dir /var/lib/c3t`,
+Useful: `docker compose exec full0 omunta node status --data-dir /var/lib/omunta`,
 `docker compose stop r0-g3` (fault injection), `docker compose down -v`
 (delete everything including keys).
 
@@ -49,11 +49,11 @@ Behind a TLS-intercepting proxy, pass its CA as a build secret:
 
 ```sh
 pip install -e '.[test]'
-c3t devnet init --dir ./devnet --sizes 4 --accelerated
-for n in r0-g0 r0-g1 r0-g2 r0-g3 full0; do c3td -c devnet/$n/node.toml > devnet/$n.log 2>&1 & done
-c3t net status --api http://127.0.0.1:18649
-c3t-wallet --data-dir ./w --node http://127.0.0.1:18649 --network "$(c3t genesis verify devnet/full0/genesis.json | python -c 'import json,sys;print(json.load(sys.stdin)["fingerprint"])')"
-c3t-explorer --node http://127.0.0.1:18649
+omunta devnet init --dir ./devnet --sizes 4 --accelerated
+for n in r0-g0 r0-g1 r0-g2 r0-g3 full0; do omuntad -c devnet/$n/node.toml > devnet/$n.log 2>&1 & done
+omunta net status --api http://127.0.0.1:18649
+omunta-wallet --data-dir ./w --node http://127.0.0.1:18649 --network "$(omunta genesis verify devnet/full0/genesis.json | python -c 'import json,sys;print(json.load(sys.stdin)["fingerprint"])')"
+omunta-explorer --node http://127.0.0.1:18649
 ```
 
 Ports: P2P 19645+i, API 18645+i (i = node index; full0 is index 4).
@@ -65,8 +65,8 @@ The end-to-end acceptance run does all of this automatically:
 Each operator, on their own machine:
 
 ```sh
-c3t keygen --dir ./node/keys                     # guardian, payout, p2p keys (0600)
-c3t genesis declare --keys ./node/keys --network c3t-test-1 \
+omunta keygen --dir ./node/keys                     # guardian, payout, p2p keys (0600)
+omunta genesis declare --keys ./node/keys --network omunta-test-1 \
     --seat r0-g0 --region r0 --label "Alice" --endpoint alice.example.org:9645 \
     > alice.declaration.json
 ```
@@ -76,9 +76,9 @@ and proofs of possession). Agree on seat names, regions, start time and nonce.
 Then **every operator** assembles and verifies independently:
 
 ```sh
-c3t genesis assemble --network c3t-test-1 --profile testnet \
+omunta genesis assemble --network omunta-test-1 --profile testnet \
     --start <unix time> --nonce <64 hex agreed together> -o genesis.json *.declaration.json
-c3t genesis verify genesis.json      # prints the fingerprint
+omunta genesis verify genesis.json      # prints the fingerprint
 ```
 
 Compare the fingerprint by voice or in person. All must be identical.
@@ -86,7 +86,7 @@ Create `./node/node.toml`:
 
 ```toml
 [node]
-data_dir = "/var/lib/c3t"
+data_dir = "/var/lib/omunta"
 genesis = "genesis.json"
 fingerprint = "<verified fingerprint>"
 name = "alice"
@@ -106,7 +106,7 @@ Copy `genesis.json` into `./node/`, make sure `./node` is owned by uid 10001
 (`sudo chown -R 10001:10001 node`), open TCP 9645, and start:
 
 ```sh
-C3T_GENESIS_FINGERPRINT=<fingerprint> docker compose -f docker/compose.guardian.yml up -d
+OMUNTA_GENESIS_FINGERPRINT=<fingerprint> docker compose -f docker/compose.guardian.yml up -d
 ```
 
 Guardian endpoints from genesis are dialed automatically. Full nodes use the
@@ -114,12 +114,12 @@ same setup without a `guardian.key` and with `bootstrap = ["host:9645", …]`.
 
 ## 4. Operations
 
-* **Status:** `c3t node status --data-dir <dir>` (admin socket),
+* **Status:** `omunta node status --data-dir <dir>` (admin socket),
   `curl 127.0.0.1:8645/v1/status`.
-* **Claims:** `c3t guardian claim --keys <dir>/keys --to <address> [--amount X]`.
-* **Retire:** `c3t guardian retire --keys …` (the reserve stays locked for the
+* **Claims:** `omunta guardian claim --keys <dir>/keys --to <address> [--amount X]`.
+* **Retire:** `omunta guardian retire --keys …` (the reserve stays locked for the
   liability tail).
-* **Apply for a vacant seat:** `c3t guardian apply --keys … --seat … --region … --label …`.
+* **Apply for a vacant seat:** `omunta guardian apply --keys … --seat … --region … --label …`.
 * **Safety halt:** if `/v1/status` shows `halted`, two valid certificates
   conflict. Stop, do not delete data, and compare `/v1/registry/step/<k>` with
   other operators.

@@ -8,7 +8,7 @@ Getrennt erfasst: tatsächlich belegte Blöcke (`st_blocks`), logische Dateigrö
 
 | Maßnahme | Wirkung | Status |
 |---|---|---|
-| Verlustfreie kompakte Zeilen (`src/c3t/storage.py`): zlib über einen getaggten Binärbaum, Hex-Strings als Rohbytes. Beim Lesen entstehen exakt die kanonischen Bytes; sonst wird die kanonische Form gespeichert | Registry 152,4 → 76,1 KB je Schritt | Laufzeit, Standard |
+| Verlustfreie kompakte Zeilen (`src/omunta/storage.py`): zlib über einen getaggten Binärbaum, Hex-Strings als Rohbytes. Beim Lesen entstehen exakt die kanonischen Bytes; sonst wird die kanonische Form gespeichert | Registry 152,4 → 76,1 KB je Schritt | Laufzeit, Standard |
 | WAL-Grenze `journal_size_limit` 4 MiB, passive Checkpoints | WAL bleibt begrenzt | Laufzeit |
 | Signer-Journal: Lock-Zustand entschiedener Instanzen löschen (`prune`, `prune_below`); Commit-once-Zeilen bleiben | Signer 13,1 MB → 2,0 MB nach 80 Schritten; ca. 180 → 27,5 KB je Schritt | Laufzeit |
 | DiskGuard: Warnung, Prognose, Signaturpause vor Vollbelegung | kein halb geschriebener Zustand bei ENOSPC | Laufzeit |

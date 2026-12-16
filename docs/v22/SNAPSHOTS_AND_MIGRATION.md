@@ -2,7 +2,7 @@
 
 ## Snapshots – Status: experimentell (Bibliothek + Tests, kein CLI, nicht im Daemon aktiviert)
 
-Implementierung: `src/c3t/snapshot.py`, Einbindung in `Ledger(..., snapshot=..., trusted_configs=...)`.
+Implementierung: `src/omunta/snapshot.py`, Einbindung in `Ledger(..., snapshot=..., trusted_configs=...)`.
 Tests: `tests/v22/test_snapshot.py` (9 Fälle).
 
 Ein Snapshot bei Registry-Schritt N wird nur angenommen, wenn alle Regeln gelten (Wortlaut im Modulkopf):
@@ -38,4 +38,4 @@ python tools/v22/migrate_storage.py legacy   DATA/ledger.sqlite3      # Rückweg
 - Nur auf gestoppten Knoten oder isolierten Kopien. Verweigert Datenbanken mit aktivem WAL und jede `signer*`-Datei (Signer-Zustand wird nie migriert, kopiert oder zurückgerollt).
 - Jede Zeile in eigener kurzer Transaktion: Ein Abbruch hinterlässt eine gemischte Datenbank, die der Knoten normal liest; Fortsetzen oder Rückweg sind jederzeit möglich.
 - Manifest vorher/nachher beweist, dass kein signiertes Byte verändert wurde. Beschädigte kompakte Zeilen werden erkannt.
-- Neue Knoten schreiben automatisch kompakt. Alte Zeilen bleiben lesbar. `C3T_STORAGE=legacy` schaltet das Packen ab.
+- Neue Knoten schreiben automatisch kompakt. Alte Zeilen bleiben lesbar. `OMUNTA_STORAGE=legacy` schaltet das Packen ab.

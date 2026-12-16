@@ -3,21 +3,21 @@
 ## Neue und geänderte Bausteine
 
 ```
-src/c3t/storage.py            verlustfreie kompakte Zeilen (pack/unpack, Bombenschutz, Legacy lesbar)
-src/c3t/ledger.py             alle Blobs über storage; WAL-Grenze; Snapshot-Start; history_from
-src/c3t/history.py            Historie mit Basis-Offset für Snapshot-Knoten
-src/c3t/snapshot.py           attestierte Snapshots (experimentell)
-src/c3t/consensus/signer.py   Pause/Resume (DiskGuard), prune_below (nur Lock-Zustand)
-src/c3t/consensus/engine.py   prune nach Entscheidung
-src/c3t/node/diskguard.py     Speicherwächter
-src/c3t/node/chunks.py        Fragmente großer Datensätze, persistenter Spool
-src/c3t/node/bootstrap.py     Endpunktmeldungen, Adressbuch, Pakete, Einladungen, Peer-FSM, Nachbarwahl
-src/c3t/node/p2p.py           Adressbuch, Key-Pinning, Heartbeats, Outbound-only, Zähler je Nachrichtentyp
-src/c3t/node/daemon.py        [storage], [p2p]-Erweiterungen, Admin-Befehle, /v1/network, /v1/metrics
-src/c3t/node/custody.py       Lieferjournal und Vergütungsdiagnose
-src/c3t/node/api.py           /v1/registry/fragment, /v1/rewards/diagnosis, software/started_unix in /v1/status
-src/c3t/audit/dynamic.py      unabhängige Buchhaltung über wechselnde Sitze
-src/c3t/research/*            Modelle (nicht aktiviert)
+src/omunta/storage.py            verlustfreie kompakte Zeilen (pack/unpack, Bombenschutz, Legacy lesbar)
+src/omunta/ledger.py             alle Blobs über storage; WAL-Grenze; Snapshot-Start; history_from
+src/omunta/history.py            Historie mit Basis-Offset für Snapshot-Knoten
+src/omunta/snapshot.py           attestierte Snapshots (experimentell)
+src/omunta/consensus/signer.py   Pause/Resume (DiskGuard), prune_below (nur Lock-Zustand)
+src/omunta/consensus/engine.py   prune nach Entscheidung
+src/omunta/node/diskguard.py     Speicherwächter
+src/omunta/node/chunks.py        Fragmente großer Datensätze, persistenter Spool
+src/omunta/node/bootstrap.py     Endpunktmeldungen, Adressbuch, Pakete, Einladungen, Peer-FSM, Nachbarwahl
+src/omunta/node/p2p.py           Adressbuch, Key-Pinning, Heartbeats, Outbound-only, Zähler je Nachrichtentyp
+src/omunta/node/daemon.py        [storage], [p2p]-Erweiterungen, Admin-Befehle, /v1/network, /v1/metrics
+src/omunta/node/custody.py       Lieferjournal und Vergütungsdiagnose
+src/omunta/node/api.py           /v1/registry/fragment, /v1/rewards/diagnosis, software/started_unix in /v1/status
+src/omunta/audit/dynamic.py      unabhängige Buchhaltung über wechselnde Sitze
+src/omunta/research/*            Modelle (nicht aktiviert)
 ```
 
 Unverändert: Konsensregeln, Quoren, Zertifikatsformat, Emission, Genesis-Daten, Profile. Neue P2P-Nachrichtentypen (`get_chunk`, `chunk`, `endpoint`, `ping`, `pong`) sind additive Laufzeitnachrichten; ältere Knoten verwerfen sie als unbekannt.

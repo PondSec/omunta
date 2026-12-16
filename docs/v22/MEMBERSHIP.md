@@ -9,7 +9,7 @@
 | Schlüsselrotation (`rotate`), Nominierung/Aktivierung neuer Guardians | in v20+-Profilen **gesperrt** (`registry._change`), nur in älteren Forschungsprofilen | gesperrt |
 | Ausbau 4 → 7 → 10 → 16 im laufenden Netz | kein Live-Wechsel; isoliertes Übergabemodell aus v0.21 (`research/v21/transition.py`, `audit/handoff.py`) | Modell |
 | Dienstrecht einer Full Node (Aufgaben, Vergütung) | Genesis-Roster `full_rewards` | Laufzeit, statisch |
-| Offene Teilnahme ohne Roster | `src/c3t/research/participation.py` | Modell |
+| Offene Teilnahme ohne Roster | `src/omunta/research/participation.py` | Modell |
 
 Damit bleibt die automatische Übertragung von **Stimmgewalt** gesperrt. Grund (unverändert aus v0.21, `docs/v21/DYNAMIC_CONSENSUS.md`): Ein sicherer Übergang setzt einen nicht rücksetzbaren Freeze, vollständige dauerhafte Journale aller alten Mitglieder, nicht kompromittierte historische Schlüssel und die Übernahme aller Lock-/Commit-once-Meldungen voraus. Bei 4 Sitzen und 2 Fehlerhaften (jenseits des Budgets) scheitern 2 von 16 Kombinationen; ein fehlender Bericht stoppt den Fortschritt. Das ist als Gegenbeispiel jenseits des Fehlerbudgets dokumentiert, nicht als Sicherheitslücke innerhalb davon.
 
@@ -22,7 +22,7 @@ Damit bleibt die automatische Übertragung von **Stimmgewalt** gesperrt. Grund (
 
 ## Dynamische Buchhaltung – Laufzeitwerkzeug (unabhängiger Prüfer)
 
-`src/c3t/audit/dynamic.py` (`DynamicAccounts`), Tests `tests/v22/test_dynamic_accounts.py`:
+`src/omunta/audit/dynamic.py` (`DynamicAccounts`), Tests `tests/v22/test_dynamic_accounts.py`:
 
 - Rekonstruiert alle Konten aus den zertifizierten Registry-Datensätzen über `retire`, `evict` und `rotate` (Schlüssel-Lineage, Guthaben bleibt beim Betreiber), inklusive der Haltefrist (`exit_until`) auf Reserven.
 - Start aus einem Snapshot (`from_snapshot`) und Vergleich mit einem Vollreplay: identisch.

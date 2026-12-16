@@ -19,7 +19,7 @@ Mindestens 20 GiB frei für einen Kurztest. Den Dauertest nur mit Prognose aus `
 ## 4+28-Labor (Docker, v0.21-Compose mit v0.22-Image)
 
 ```sh
-docker build -f docker/Dockerfile -t c3t-cash:0.21-lab .   # Compose-Datei referenziert diesen Tag
+docker build -f docker/Dockerfile -t omunta:0.21-lab .   # Compose-Datei referenziert diesen Tag
 tools/v21/lab.sh up -d --no-build
 tools/v21/lab.sh ps
 curl -fsS http://127.0.0.1:8745/v1/status
@@ -28,9 +28,9 @@ curl -fsS http://127.0.0.1:8745/v1/rewards/diagnosis
 ssh -N -L 8745:127.0.0.1:8745 -L 8750:127.0.0.1:8750 -L 8751:127.0.0.1:8751 -L 8760:127.0.0.1:8760 user@vm
 ```
 
-Wallets: `tools/v21/lab.sh exec -T wallet cat /var/lib/c3t/wallet-ui.token` (B: `wallet-b`). Neue Genesis mit frischen Wegwerfschlüsseln; nie einen alten Signer zweimal betreiben, keine Datenbankkopie als zweiten Signer starten.
+Wallets: `tools/v21/lab.sh exec -T wallet cat /var/lib/omunta/wallet-ui.token` (B: `wallet-b`). Neue Genesis mit frischen Wegwerfschlüsseln; nie einen alten Signer zweimal betreiben, keine Datenbankkopie als zweiten Signer starten.
 
-Ressourcenwarnungen: Jeder Knoten hat den Abschnitt `[storage]` (`warn_mib` 2048, `halt_mib` 512, `warn_hours` 24). Unter `halt_mib` freiem Platz signiert ein Guardian keine neuen Stimmen mehr (identische, bereits journalisierte Stimmen dürfen wiederholt werden) und setzt erst ab 125 % von `halt_mib` fort. Status: `echo '{"cmd":"status"}' | socat - UNIX-CONNECT:/var/lib/c3t/admin.sock`.
+Ressourcenwarnungen: Jeder Knoten hat den Abschnitt `[storage]` (`warn_mib` 2048, `halt_mib` 512, `warn_hours` 24). Unter `halt_mib` freiem Platz signiert ein Guardian keine neuen Stimmen mehr (identische, bereits journalisierte Stimmen dürfen wiederholt werden) und setzt erst ab 125 % von `halt_mib` fort. Status: `echo '{"cmd":"status"}' | socat - UNIX-CONNECT:/var/lib/omunta/admin.sock`.
 
 ## Prozesslabor ohne Docker (wie in diesem Bericht)
 
@@ -60,4 +60,4 @@ Unabhängige Bilanzprüfung während des Laufs: `python tools/v21/accounting.py`
 
 ## Aufräumen
 
-`tools/v21/lab.sh down` stoppt das Labor, Volumes bleiben erhalten. Keine Lastprozesse zurücklassen: `pgrep -fa c3t.node.daemon` muss danach leer sein.
+`tools/v21/lab.sh down` stoppt das Labor, Volumes bleiben erhalten. Keine Lastprozesse zurücklassen: `pgrep -fa omunta.node.daemon` muss danach leer sein.

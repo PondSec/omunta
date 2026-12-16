@@ -1,12 +1,12 @@
 # Forschungsmodelle v0.22 (nicht aktiviert)
 
-**Status aller Inhalte dieser Datei: Modell.** Nichts davon ist in einem Laufzeitprofil aktiviert. Code: `src/c3t/research/`, Tests: `tests/v22/test_research_models.py` (16), Rohdaten: `research/v22/models.json`, Befehl: `python tools/v22/models.py --output research/v22/models.json`.
+**Status aller Inhalte dieser Datei: Modell.** Nichts davon ist in einem Laufzeitprofil aktiviert. Code: `src/omunta/research/`, Tests: `tests/v22/test_research_models.py` (16), Rohdaten: `research/v22/models.json`, Befehl: `python tools/v22/models.py --output research/v22/models.json`.
 
 ## 1. Offene Full-Node-Teilnahme ohne Genesis-Roster (`participation.py`)
 
-Modell eines Registers mit Bond (Sicherheitsleistung in vorhandenen C3T, kein Burn): Registrierung → Qualifikation durch nachgewiesenen Dienst → Kapazität (FIFO) → Beacon-Zuweisung → Claim → Austritt mit Haltefrist. Test: Ein-/Austritt, Ertrag, Claim und Geldmengenerhaltung.
+Modell eines Registers mit Bond (Sicherheitsleistung in vorhandenen OMT, kein Burn): Registrierung → Qualifikation durch nachgewiesenen Dienst → Kapazität (FIFO) → Beacon-Zuweisung → Claim → Austritt mit Haltefrist. Test: Ein-/Austritt, Ertrag, Claim und Geldmengenerhaltung.
 
-Ergebnis: Ein Bond macht Identitäten teuer, verhindert aber keine Aliase eines kapitalstarken Betreibers (1.500 Bonds à 1.000 C3T = 1,5 Mio. C3T). Eine begrenzte Kapazität verdrängt Ehrliche, wenn Aliase zuerst in der Warteschlange stehen (Kapazität 64 oder 256: 0 ehrliche Aufnahmen). Stehen Ehrliche zuerst, erreicht die Alias-Gruppe 56 % (64) bzw. 89 % (256). **Sybil-Resistenz ist ökonomisch, nicht identitätsbasiert; ohne Roster gibt es keinen Schutz gegen Konzentration.** Deshalb bleibt im konservativen Profil der Genesis-Roster aktiv.
+Ergebnis: Ein Bond macht Identitäten teuer, verhindert aber keine Aliase eines kapitalstarken Betreibers (1.500 Bonds à 1.000 OMT = 1,5 Mio. OMT). Eine begrenzte Kapazität verdrängt Ehrliche, wenn Aliase zuerst in der Warteschlange stehen (Kapazität 64 oder 256: 0 ehrliche Aufnahmen). Stehen Ehrliche zuerst, erreicht die Alias-Gruppe 56 % (64) bzw. 89 % (256). **Sybil-Resistenz ist ökonomisch, nicht identitätsbasiert; ohne Roster gibt es keinen Schutz gegen Konzentration.** Deshalb bleibt im konservativen Profil der Genesis-Roster aktiv.
 
 ## 2. Unverzerrte, öffentlich prüfbare Zuweisung (`beacon.py`)
 
@@ -52,15 +52,15 @@ Sitzübernahme bei zufälliger Auswahl aus Qualifizierten (4 Sitze, Quorum 3): 2
 
 ## 6. Wirtschaft nach der Emission (`economics.py`)
 
-Parameter unverändert: 20 C3T je 300-s-Slot, 420.420 Slots je Halving, max. 16.816.799,94534540 C3T, kumulativ 54/46, kein Burn. Emission endet nach Epoche 30 (Jahr ≈ 123,9); Gesamtmenge exakt 1.681.679.994.534.540 Atome.
+Parameter unverändert: 20 OMT je 300-s-Slot, 420.420 Slots je Halving, max. 16.816.799,94534540 OMT, kumulativ 54/46, kein Burn. Emission endet nach Epoche 30 (Jahr ≈ 123,9); Gesamtmenge exakt 1.681.679.994.534.540 Atome.
 
 Jahresertrag (16 Guardians, 28 Full Nodes, 4 Aufgaben):
 
-| Epoche | Gebühren/Jahr | Guardian C3T/Jahr | Full Node C3T/Jahr |
+| Epoche | Gebühren/Jahr | Guardian OMUNTA/Jahr | Full Node OMUNTA/Jahr |
 |---|---|---|---|
 | 0 | 0 | 129.867 | 928 |
 | 10 | 0 | 127 | 0,9 |
-| 10 | 36.525 (100.000 Tx/Tag à 0,001) + 10 C3T/Tag Dienste | 2.410 | 131 |
+| 10 | 36.525 (100.000 Tx/Tag à 0,001) + 10 OMUNTA/Tag Dienste | 2.410 | 131 |
 | 31 | 0 | 0 | 0 |
 | 31 | wie oben, 30 % Gebühren an liefernde Full Nodes (nur Modell) | 1.598 | 522 |
 
