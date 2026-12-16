@@ -44,8 +44,9 @@ deaktivierte Qualifikation.
 ## Zusätzliche Identitäten
 
 - Emission je Runde ist fest (`params.reward`). Das Service-Budget je
-  Runde hängt von der Zahl der **Aufgaben** ab, nicht von der Zahl der
-  Identitäten (`rewards.budgets`, `full_task_limit`). Mehr Identitäten
+  Runde ist ein fester Anteil (Standard 40 %, `split-cursor`) und hängt
+  nicht von der Zahl der Identitäten ab (`rewards.budgets`,
+  `full_task_limit`). Mehr Identitäten
   teilen dieselben Aufgaben; `test_many_identities_create_no_extra_emission_and_no_vote`
   prüft das mit 24 Identitäten in Folge.
 - Doppelte Abrechnung: ein Beleg je (Slot, Konto); dieselbe Aufgabe kann

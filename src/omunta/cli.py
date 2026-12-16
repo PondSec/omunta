@@ -71,7 +71,7 @@ def cmd_declare(a):
     sys.stdout.write(encode(d).decode() + "\n")
 
 
-def _params(profile, round_seconds, args=None):
+def _params(profile, round_seconds, args=None, seats=None):
     if profile not in P.COOP_PROFILES and (getattr(args, "qualification_min_rounds", None) is not None
                                            or getattr(args, "qualification_min_tasks", None) is not None):
         raise SystemExit("qualification parameters require a cooperative profile")
@@ -95,8 +95,17 @@ def _params(profile, round_seconds, args=None):
                 value = getattr(args, name, None)
                 if value is not None:
                     extra[name] = value
+        tasks = args.full_task_limit
+        share = None
+        if profile in P.V24_PROFILES:
+            share = getattr(args, "guardian_share", None)
+            if seats is not None:
+                # receipts of one round must fit the wire budget (genesis rule);
+                # v24 genesis tools clamp the default instead of failing at 64 seats
+                from .core.rewards import delivery_task_bound
+                tasks = max(1, min(tasks, delivery_task_bound(seats)))
         return P.cooperative(round_seconds, weight=args.guardian_weight, floor=args.guardian_floor,
-                             tasks=args.full_task_limit, profile=profile, **extra)
+                             tasks=tasks, profile=profile, share=share, **extra)
     if profile == "v20-weighted-experiment":
         return P.weighted_experiment(round_seconds, model=args.reward_model, weight=args.guardian_weight,
                                      floor=args.guardian_floor, tasks=args.full_task_limit)
@@ -114,6 +123,7 @@ def _reward_options(parser):
     parser.add_argument("--reward-model", choices=P.MODELS, default="weighted")
     parser.add_argument("--guardian-weight", choices=P.WEIGHTS, type=int, default=20)
     parser.add_argument("--guardian-floor", type=int, default=40, help="percentage in weighted experimental genesis")
+    parser.add_argument("--guardian-share", type=int, help="v24: fixed guardian share of each emission round in percent (default 60)")
     parser.add_argument("--full-task-limit", type=int, default=4)
     parser.add_argument("--qualification-min-rounds", type=int, help="override cooperative research qualification age")
     parser.add_argument("--qualification-min-tasks", type=int, help="override cooperative research task minimum")
@@ -126,7 +136,7 @@ def _reward_options(parser):
 
 def cmd_assemble(a):
     decls = [decode(open(f, "rb").read().strip()) for f in a.declarations]
-    g = G.assemble(a.network, _params(a.profile, a.round_seconds, a), a.start or int(time.time()) + 60, decls,
+    g = G.assemble(a.network, _params(a.profile, a.round_seconds, a, seats=len(decls)), a.start or int(time.time()) + 60, decls,
                    a.nonce or os.urandom(32).hex(), full_rewards=_reward_roster(a))
     with open(a.output, "wb") as f:
         f.write(encode(g))
@@ -160,7 +170,7 @@ def cmd_devnet(a):
         endpoints[seat] = {"host": host, "port": port}
     ops = devnet.make_operators(sizes, endpoints=endpoints)
     profile = a.profile or ("accelerated-test" if a.accelerated else "testnet")
-    params = _params(profile, a.round_seconds, a)
+    params = _params(profile, a.round_seconds, a, seats=sum(sizes))
     roster = _reward_roster(a)
     if profile in ("v21-custody",) + P.COOP_PROFILES and roster is None:
         roster = []

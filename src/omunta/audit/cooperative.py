@@ -19,9 +19,10 @@ class CooperativeAccounts(DynamicAccounts):
         self.application_keys = {}
         # v0.24 open service pool, replayed independently of ocgp/service.py
         self.open = self.p["profile"] in ("v24-open", "v24-objective")
+        # Which guardians are in a transitional mandate is a membership fact
+        # (certified by the caller, like seat changes); the reduced amount is
+        # recomputed here from the genesis-pinned percentage.
         if self.open:
-            require(self.p["transitional_reward_percent"] == 100,
-                    "auditor replays transitional mandates only at 100 % (documented limitation)")
             self.svc_active = sorted(self.full)
             self.svc_queue = []           # [op, expires]
             self.svc_misses = {op: 0 for op in self.full}
@@ -71,6 +72,7 @@ class CooperativeAccounts(DynamicAccounts):
             service = [entry for entry in rnd["service"]
                        if self.previous_occupants[entry[0]] == self.occupant[entry[0]]]
             rnd = dict(rnd, service=service)
+        self.transitional = set(((verified_effects or {}).get("round") or {}).get("transitional", ()))
         super().apply(dict(body, change=None, round=rnd))
         for proof in body["evidence"]:
             operator = self.evidence_operator(proof["key"])

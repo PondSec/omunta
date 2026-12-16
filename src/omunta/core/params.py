@@ -161,7 +161,7 @@ class Params:
     def __post_init__(self):
         require(self.profile in PROFILES, "unknown parameter profile")
         if self.weighted_rewards:
-            require(self.reward_model != "weighted-cursor" or self.custody,
+            require(self.reward_model not in ("weighted-cursor", "split-cursor") or self.custody,
                     "certified cursor requires v21 custody")
             require(self.reward_model in MODELS and type(self.guardian_weight) is int and self.guardian_weight in WEIGHTS
                     and integer(self.guardian_floor_percent, 0, 100)
@@ -317,8 +317,11 @@ def parse_amount(text: str) -> int:
     return atoms
 
 
+V24_GUARDIAN_SHARE = 60   # percent of each emission round for guardian seats (v24 profiles)
+
+
 def cooperative(round_seconds: int = ROUND_SECONDS, *, weight=20, floor=40, tasks=4, profile="v23-cooperative",
-                **ocgp) -> Params:
+                share=None, **ocgp) -> Params:
     """Cooperative research profiles. 300 s rounds are normative; a shorter
     round marks an accelerated lab network (wallet/explorer warn)."""
     require(profile in COOP_PROFILES, "cooperative profile")
@@ -326,7 +329,13 @@ def cooperative(round_seconds: int = ROUND_SECONDS, *, weight=20, floor=40, task
     if profile in V24_PROFILES:
         values.update(V24_DEFAULTS)
     values.update(ocgp)
+    model = "weighted-cursor"
+    if profile in V24_PROFILES:
+        # v0.24: measured/simulated finding - the weighted model gave Full Nodes
+        # 0.31 % of emission at 64 seats. v24 profiles pin a fixed split;
+        # ``guardian_floor_percent`` is then the guardian share.
+        model, floor = "split-cursor", V24_GUARDIAN_SHARE if share is None else share
     return Params(profile=profile, round_seconds=round_seconds,
                   max_clock_skew=1 if round_seconds < ROUND_SECONDS else MAX_CLOCK_SKEW,
-                  recycle_rounds=V20_RECYCLE_ROUNDS, reward_model="weighted-cursor", guardian_weight=weight,
+                  recycle_rounds=V20_RECYCLE_ROUNDS, reward_model=model, guardian_weight=weight,
                   guardian_floor_percent=floor, full_task_limit=tasks, **values)

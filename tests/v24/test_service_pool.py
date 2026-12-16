@@ -114,7 +114,10 @@ def test_many_identities_create_no_extra_emission_and_no_vote():
     stable = {(g, f) for size, g, f in budgets if size >= limit}
     assert len(stable) == 1                                   # independent of the number of keys
     amount = budgets[-1][1] + budgets[-1][2]
-    assert rewards.budgets(amount, 4, limit, "weighted-cursor", 20, 40) == stable.pop()
+    p = w.params
+    assert p.reward_model == "split-cursor"
+    assert rewards.budgets(amount, 4, limit, p.reward_model, p.guardian_weight, p.guardian_floor_percent) == stable.pop()
+    assert stable == set() and budgets[-1][1] == amount * p.guardian_floor_percent // 100
     s = w.reg.s
     assert s["issued"] + s["unissued"] == s["scheduled"]
     occupants = {st["occupant"] for st in s["seats"].values()}

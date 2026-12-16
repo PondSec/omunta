@@ -182,6 +182,7 @@ def test_incumbents_cannot_extend_by_altering_or_skipping_the_plan():
 
 def test_transitional_reward_percent_is_pinned_and_conserving():
     w = World((4,), profile="v24-open", transitional_reward_percent=50, max_overdue_elections=9)
+    audited(w)                     # independent auditor replays the 50 % rule
     elect(w, 2)
     o = w.reg.s["ocgp"]
     overdue = [op for op, m in o["members"].items() if m["overdue"] > 0]

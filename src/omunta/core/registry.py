@@ -366,6 +366,7 @@ class Registry:
             guardian_budget, full_budget = rewards.budgets(amount, n, len(full_payers), p.reward_model,
                                                          p.guardian_weight, p.guardian_floor_percent)
         paid = {}
+        transitional = []
         for seat, share in zip(self.geometry.seats, shares(guardian_budget, slot, n)):
             op = self.earner(s, seat)
             if op is not None and op in participants:
@@ -375,6 +376,7 @@ class Registry:
                     part = share * p.transitional_reward_percent // 100
                     s["unissued"] += share - part
                     share = part
+                    transitional.append(op)
                 self._credit(s, op, share, "minted")
                 s["issued"] += share
                 paid[seat] = share
@@ -387,7 +389,7 @@ class Registry:
                     s["ops"][op]["assigned"] += 1
                     s["ops"][op]["service"] += int(op in full_recipients)
             offset = slot
-            if full_payers and p.reward_model == "weighted-cursor":
+            if full_payers and p.reward_model in rewards.CURSOR_MODELS:
                 offset = rewards.remainder_offset(r, len(self.pool(s)), len(full_payers), full_budget)
             payouts = shares(full_budget, offset, len(full_payers)) if full_payers else []
             for op, share in zip(full_payers, payouts):
@@ -427,7 +429,7 @@ class Registry:
         ocgp = self.ocgp.on_round(s, s["head"]) if self.ocgp is not None else None
         return {"ocgp": ocgp, "service": service_events, "slot": slot, "reward": amount, "paid": paid,
                 "recycled": recycled,
-                "participants": sorted(participants),
+                "participants": sorted(participants), "transitional": sorted(transitional),
                 # local diagnostics only (effects are not hashed or signed)
                 "full_assigned": sorted(full_payers), "full_delivered": sorted(full_recipients)}
 

@@ -37,7 +37,8 @@ def seats_for(n):
 
 
 def split(amount, g, tasks, prm):
-    if tasks == 0:
+    """(guardian budget, full budget). With no tasks the full budget is unissued."""
+    if tasks == 0 and prm.reward_model != "split-cursor":
         return amount, 0
     return rewards.budgets(amount, g, tasks, prm.reward_model, prm.guardian_weight, prm.guardian_floor_percent)
 
@@ -49,7 +50,7 @@ def scenario(n, prm, churn=0.20, sybil=1):
     pool = min(identities, prm.service_pool_max)
     queue = min(max(0, identities - pool), prm.service_queue_max)
     refused = max(0, identities - pool - queue)
-    tasks = min(prm.full_task_limit, pool)
+    tasks = min(prm.full_task_limit, rewards.delivery_task_bound(g), pool)
     amount = P.reward(0)
     gb, fb = split(amount, g, tasks, prm)
     per_seat_round = gb / g
@@ -64,7 +65,8 @@ def scenario(n, prm, churn=0.20, sybil=1):
         "tasks_per_round": tasks,
         "emission_per_round_omt": amount / P.ATOMS,
         "guardian_share_percent": round(100 * gb / amount, 3),
-        "full_share_percent": round(100 * fb / amount, 3),
+        "full_share_percent": round(100 * fb / amount, 3) if tasks else 0.0,
+        "unissued_share_percent": 0.0 if tasks else round(100 * fb / amount, 3),
         "per_guardian_seat_year_omt": round(per_seat_round * year / P.ATOMS, 2),
         "per_pool_identity_year_omt": round(per_pool_round * year / P.ATOMS, 4),
         "per_full_operator_year_omt": round(per_operator_year / P.ATOMS, 4),
@@ -79,7 +81,7 @@ def exact_year(n, prm, rounds=ROUNDS_PER_YEAR):
     """Integer split for ``rounds`` rounds with the protocol functions."""
     g = seats_for(n)
     pool = min(max(0, n - g), prm.service_pool_max)
-    tasks = min(prm.full_task_limit, pool)
+    tasks = min(prm.full_task_limit, rewards.delivery_task_bound(g), pool)
     issued = scheduled = 0
     earned = {}
     locked = {}
@@ -101,8 +103,6 @@ def exact_year(n, prm, rounds=ROUNDS_PER_YEAR):
                 locked[k] = locked.get(k, 0) + P.reserve_part(earned.get(k, 0), share)
                 earned[k] = earned.get(k, 0) + share
                 issued += share
-        else:
-            issued += 0
     unissued = scheduled - issued
     total_locked = sum(locked.values())
     exact_lock = all(locked[k] == earned[k] * P.RESERVE_PERCENT // 100 for k in earned)
