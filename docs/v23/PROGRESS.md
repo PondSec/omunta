@@ -18,7 +18,7 @@ von `main` angelegt am 2026-12-16.
 ## 2. Ausgangslage prüfen
 | Punkt | Status | Evidenz |
 |---|---|---|
-| Export-Commit 5ba86c4 verifizieren | OFFEN | |
+| Export-Commit 5ba86c4 verifizieren | ERLEDIGT | origin/main = 5ba86c4d1c92…, git archive nach /tmp/v23/export |
 | Sauberer Export + volle Regression (856?) | OFFEN | |
 | 30-Schritte-E2E im sauberen Export | ERLEDIGT | 30/30 in 65 s, research/v23/baseline-e2e-5ba86c4.log |
 | v21/v22-Dokumente gelesen | OFFEN | |
