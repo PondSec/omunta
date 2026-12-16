@@ -195,12 +195,15 @@ class NodeLogic:
         seat = cfg.seat_of_key.get(self.signer.public) if self.signer else None
         require(seat in cfg.eligible, "only a current guardian seat can endorse")
         s = led.reg.s
+        require(decision in OM.DECISIONS and reason in OM.REASONS, "decision")
+        epoch = s["ocgp"]["election"] if epoch is None else epoch
+        led.check_endorsement_target(target, cred, decision, epoch)
         expires = s["rounds"] + led.params.endorsement_ttl
         sig = self.signer.sign_ocgp(OM.endorsement(self.chain, cfg.version, cfg.digest, target, cred, decision,
                                                    reason, expires))
         e = {"target": target, "cred": cred, "decision": decision, "reason": reason, "expires": expires,
              "seat": seat, "sig": sig, "version": cfg.version,
-             "epoch": s["ocgp"]["election"] if epoch is None else epoch}
+             "epoch": epoch}
         led.add_endorsement(e)
         return {"t": "endorsement", "endorsement": e}
 

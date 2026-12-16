@@ -306,6 +306,33 @@ def cmd_apply(a):
     _out(_api(a.api, "/v1/submit", {"t": "change", "change": {"kind": "nominate", "seat": a.seat, "application": d}}))
 
 
+def cmd_ocgp_application(a):
+    from .ocgp import messages as OM
+    from .core.codec import hexstr, integer
+    if not hexstr(a.chain, 32) or not hexstr(a.head, 32) or not integer(a.epoch) or not integer(a.expires, 1):
+        raise SystemExit("use a verified chain, certified head, election and expiry round")
+    if a.chain != a.confirm_chain:
+        raise SystemExit("chain confirmation mismatch")
+    if not a.label.isascii() or len(a.label) > 64:
+        raise SystemExit("use an ASCII pseudonym of at most 64 characters")
+    seeds = {kind: K.read_key(os.path.join(a.keys, kind + ".key"), kind)
+             for kind in ("guardian", "payout", "p2p")}
+    body = {"credential": None, "region": a.region, "keys": {k: pq.public_key(v) for k, v in seeds.items()},
+            "endpoint": None, "label": a.label, "registry_head": a.head, "epoch": a.epoch,
+            "expires": a.expires, "service": None, "disclosure": None}
+    message = OM.application(a.chain, body)
+    _out({"t": "change", "change": {"kind": "apply", "application": body,
+                                   "sigs": {k: pq.sign(v, message) for k, v in seeds.items()}}})
+
+
+def cmd_ocgp_endorse(a):
+    result = _admin(a.data_dir, "ocgp_endorse", chain=a.chain, target=a.application,
+                    credential=a.credential, decision=a.decision, reason=a.reason)
+    if "error" in result:
+        raise SystemExit(result["error"])
+    _out(result)
+
+
 def build_parser():
     ap = argparse.ArgumentParser(prog="omunta", description=BANNER)
     ap.add_argument("--version", action="version", version=f"omunta {__version__}")
@@ -358,6 +385,21 @@ def build_parser():
         x = nd.add_parser(name)
         x.add_argument("--data-dir", required=True)
         x.set_defaults(fn=fn)
+
+    from .ocgp import messages as OM
+    governance = sub.add_parser("ocgp", help="experimental cooperative admission").add_subparsers(required=True)
+    app = governance.add_parser("sign-application", help="sign an application offline with existing keys")
+    for option in ("keys", "chain", "confirm-chain", "head", "region", "label"):
+        app.add_argument("--" + option, required=True)
+    app.add_argument("--epoch", type=int, required=True)
+    app.add_argument("--expires", type=int, required=True)
+    app.set_defaults(fn=cmd_ocgp_application)
+    endorse = governance.add_parser("endorse", help="submit one current guardian's local recommendation")
+    for option in ("data-dir", "chain", "application", "credential"):
+        endorse.add_argument("--" + option, required=True)
+    endorse.add_argument("--decision", choices=("accept", "reject"), required=True)
+    endorse.add_argument("--reason", choices=tuple(OM.REASONS), required=True)
+    endorse.set_defaults(fn=cmd_ocgp_endorse)
 
     rewards = sub.add_parser("payout", help="local payout policy and claim history").add_subparsers(dest="action", required=True)
     x = rewards.add_parser("status")

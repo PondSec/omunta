@@ -232,6 +232,20 @@ def build(node, p2p_peers=lambda: [], submit=None) -> Router:
         pending = [{"txid": t, "status": "pending"} for t in led.mem_tx]
         return jsonr({"recent": list(reversed(items)), "pending": pending})
 
+    @r.get("/v1/ocgp")
+    async def cooperative(req):
+        if led.reg.ocgp is None:
+            raise HTTPError(404, "cooperative profile required")
+        s = led.reg.s
+        o = s["ocgp"]
+        return jsonr({"chain": led.chain, "head": led.reg.head, "step": led.reg.step,
+                      "config": led.config().digest, "rounds": s["rounds"],
+                      "summary": led.reg.ocgp.summary(s),
+                      "applications": [{"id": key, **{k: row[k] for k in ("cred", "expires")}}
+                                       for key, row in sorted(o["apps"].items())],
+                      "decisions": o["decisions"],
+                      "transport_blocker": led.ocgp_transport_blocker})
+
     @r.get("/v1/evidence")
     async def evidence(req):
         conv = [{"evidence": eid, "op": op, "seat": led.reg.s["ops"][op]["seat"],

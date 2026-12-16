@@ -40,11 +40,14 @@ class Accounts:
         if delta:
             self.locks[op][str(((self.round+51840+287)//288)*288)] += delta
 
+    def evidence_operator(self, key):
+        return pq.key_id(key)
+
     def apply(self, body):
         require(body['step'] == self.step and body['change'] is None, 'gap or unsupported seat change')
         n = len(self.seats)
         for proof in body['evidence']:
-            op = pq.key_id(proof['key'])
+            op = self.evidence_operator(proof['key'])
             require(op not in self.banned, 'duplicate sanction')
             self.banned.add(op)
             b = self.balances[op]

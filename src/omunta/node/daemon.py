@@ -24,7 +24,7 @@ import tomllib
 
 from .. import __version__, keys as K
 from ..core import genesis as G, pq
-from ..core.codec import Reject, decode, encode
+from ..core.codec import Reject, decode, encode, require
 from ..core.registry import REGISTRY
 from ..http import serve
 from . import api, netaddr
@@ -261,6 +261,11 @@ class Daemon:
             elif cmd == "book":
                 res = [{"addr": f"{h}:{p}", **{k: v for k, v in e.items() if k != "next"}}
                        for (h, p), e in sorted(self.p2p.book.items())]
+            elif cmd == "ocgp_endorse":
+                require(req["chain"] == self.node.chain, "wrong chain")
+                msg = self.node.endorse(req["target"], req["credential"], req["decision"], req["reason"])
+                self.route([("all", msg)])
+                res = {"status": "locally-endorsed", "seat": msg["endorsement"]["seat"]}
             elif cmd == "submit":
                 outs = self.node.handle(req["msg"])
                 self.route(outs)

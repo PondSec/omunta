@@ -290,6 +290,18 @@ class Ledger:
         order = sorted(range(len(claims)), key=lambda i: claims[i])
         return [claims[i] for i in order], [proofs[i] for i in order]
 
+    def check_endorsement_target(self, target, credential, decision, epoch):
+        require(self.reg.ocgp is not None, "not a cooperative network")
+        o = self.reg.s["ocgp"]
+        require(integer(epoch) and epoch == o["election"], "endorsement epoch")
+        if decision == "revoke":
+            from .ocgp import messages as OM
+            require(credential in o["members"] and target == H([OM.D_ENDORSEMENT, "revoke", credential, epoch]),
+                    "invalid revocation target")
+        else:
+            application = o["apps"].get(target)
+            require(application and application["cred"] == credential, "unknown application or credential")
+
     def add_endorsement(self, e: dict) -> bool:
         """Collect a signed admission decision of a current guardian seat; a
         dual-floor quorum of identical decisions becomes a pending change."""
@@ -301,12 +313,16 @@ class Ledger:
             s = self.reg.s
             require(e["version"] == cfg.version and e["seat"] in cfg.eligible, "endorser")
             require(e["decision"] in OM.DECISIONS and e["reason"] in OM.REASONS, "decision")
+            self.check_endorsement_target(e["target"], e["cred"], e["decision"], e["epoch"])
             require(integer(e["expires"], s["rounds"], s["rounds"] + self.params.endorsement_ttl), "expiry")
             m = OM.endorsement(self.chain, cfg.version, cfg.digest, e["target"], e["cred"], e["decision"],
                                e["reason"], e["expires"])
             require(pq.verify(cfg.key_of[e["seat"]], m, e["sig"]), "endorsement signature")
             key = (cfg.version, e["target"], e["decision"])
             bucket = self.endorsements.setdefault(key, {})
+            for seat in list(bucket):
+                if bucket[seat][2] < s["rounds"]:
+                    del bucket[seat]
             if e["seat"] in bucket:
                 return False
             bucket[e["seat"]] = [e["seat"], e["reason"], e["expires"], e["sig"]]

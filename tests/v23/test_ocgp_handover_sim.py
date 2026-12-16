@@ -1,7 +1,13 @@
 """Certified handover through real NodeLogic and signers on a virtual network."""
 from omunta import sim
+from omunta.audit.cooperative import CooperativeAccounts
 from omunta.ledger import Ledger
 import sqlite3
+
+import pytest
+from omunta import snapshot
+from omunta.core.codec import H, Reject
+from omunta.ocgp.checkpoint import verify_checkpoint
 from omunta.core import coins, messages, pq
 from omunta.node.logic import NodeLogic
 from ocgp_world import World
@@ -78,8 +84,29 @@ def test_open_payment_survives_certified_handover(tmp_path):
         until(lambda: observer.config().version == 1, 45)
         assert observer.reg.s["ocgp"]["carry"][carried]["value"] == txid
         until(lambda: all(txid in n.ledger.completed for n in net.nodes.values()), 45)
+        until(lambda: observer.reg.s["rounds"] >= 21)
         assert all(n.ledger.config().version == 1 for n in net.nodes.values())
+        auditor = CooperativeAccounts(world.genesis)
+        archive = Ledger(world.genesis)
+        for record in observer.records:
+            effects = archive._apply_registry(record)
+            auditor.apply(record["body"], effects)
+            auditor.compare(archive.reg.s)
         assert net.nodes["successor"].seat() is not None
+        snap = snapshot.export(observer)
+        for node in net.nodes.values():
+            if node.seat() in observer.config().eligible:
+                snap["attestations"].append(snapshot.attest(snap, node.seat(), node.guardian_seed))
+        snap["attestations"].sort()
+        pin = H(snap)
+        now = int(net.t)
+        assert verify_checkpoint(world.genesis, snap, pin=pin, now=now)["conserved"]
+        with pytest.raises(Reject, match="stale"):
+            verify_checkpoint(world.genesis, snap, pin=pin,
+                              now=now + 1 + world.params.checkpoint_max_age * world.params.round_seconds)
+        with pytest.raises(Reject, match="pin"):
+            verify_checkpoint(world.genesis, snap, pin="00" * 32, now=now)
+
         for node in net.nodes.values():
             assert node.ledger.spent[carried]["qc"]["version"] == 1
             assert node.ledger.supply()["conserved"]
