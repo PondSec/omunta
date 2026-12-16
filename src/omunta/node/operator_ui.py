@@ -80,7 +80,7 @@ class Operator:
             balance['nonce'] = account['claim_nonce']
             balance['next_release'] = min((int(k)-reg.s['rounds']+1 for k in account['maturities']), default=None)
         duty = None
-        if led.params.profile == custody.PROFILE and reg.step and not led.halted:
+        if led.params.custody and reg.step and not led.halted:
             assignment = node.worker.assignment(led.clock())
             task = assignment['tasks'].get(op)
             if task:

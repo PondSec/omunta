@@ -92,7 +92,7 @@ class Registry:
         self.absorbed: set[str] = set()
         if self.params.weighted_rewards:
             self.s["last_reward_budget"] = None
-        if self.params.profile == custody.PROFILE:
+        if self.params.custody:
             self.s["fragments"] = []
             for op in self.full_operators:
                 ops[op]["assigned"] = 0
@@ -268,7 +268,7 @@ class Registry:
                 "weighted experimental slot")
         # Genesis service is a separate ceremony. No Full Node delivery is assigned there.
         eligible = rewards.assignment_ids(self.full_operators, slot, self.params.full_task_limit) if state["last"] else []
-        if self.params.profile == custody.PROFILE:
+        if self.params.custody:
             tasks = custody.snapshot(state, self.full_operators, self.params.full_task_limit)
             return {"chain": self.chain, "parent": state["head"], "step": state["step"], "slot": slot,
                     "tasks": tasks, "operators": sorted(tasks), "config": self.config(state["version"]).digest}
@@ -352,7 +352,7 @@ class Registry:
                 s["unissued"] += share
         if p.weighted_rewards:
             paid_full = {}
-            if p.profile == custody.PROFILE:
+            if p.custody:
                 for op in full_payers:
                     s["ops"][op]["assigned"] += 1
                     s["ops"][op]["service"] += int(op in full_recipients)
@@ -588,7 +588,7 @@ class Registry:
         require(value == step_value(body), "step value")
         old_cfg = self.configs[self.s["version"]]
         s, effects, new_cfg = self.preview(body, ready, value=value)
-        if self.params.profile == custody.PROFILE:
+        if self.params.custody:
             width = min(len(self.full_operators), self.params.full_task_limit)
             s["fragments"] = [H([custody.DOMAIN, b.hex()]) for b in custody.split(body, width)]
         s["last"] = {"step": body["step"], "parent": body["parent"], "version": old_cfg.version,

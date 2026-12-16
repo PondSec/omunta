@@ -81,6 +81,14 @@ def _params(profile, round_seconds, args=None):
                         recycle_rounds=P.V20_RECYCLE_ROUNDS, reward_model=args.reward_model,
                         guardian_weight=args.guardian_weight, guardian_floor_percent=args.guardian_floor,
                         full_task_limit=args.full_task_limit)
+    if profile == "v23-cooperative":
+        extra = {}
+        if getattr(args, "qualification_min_rounds", None) is not None:
+            extra["qualification_min_rounds"] = args.qualification_min_rounds
+        if getattr(args, "qualification_min_tasks", None) is not None:
+            extra["qualification_min_tasks"] = args.qualification_min_tasks
+        return P.cooperative(round_seconds, weight=args.guardian_weight, floor=args.guardian_floor,
+                             tasks=args.full_task_limit, **extra)
     if profile == "v20-weighted-experiment":
         return P.weighted_experiment(round_seconds, model=args.reward_model, weight=args.guardian_weight,
                                      floor=args.guardian_floor, tasks=args.full_task_limit)
@@ -140,7 +148,7 @@ def cmd_devnet(a):
     profile = a.profile or ("accelerated-test" if a.accelerated else "testnet")
     params = _params(profile, a.round_seconds, a)
     roster = _reward_roster(a)
-    if profile == "v21-custody" and roster is None:
+    if profile in ("v21-custody", "v23-cooperative") and roster is None:
         roster = []
         for j in range(a.full_nodes):
             root = os.path.join(a.dir, f"full{j}", "keys")

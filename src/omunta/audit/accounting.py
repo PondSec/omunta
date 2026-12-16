@@ -18,7 +18,7 @@ def divide(value, count, offset):
 class Accounts:
     def __init__(self, genesis):
         self.p = genesis['params']
-        require(self.p['profile'] == 'v21-custody', 'requires v21 custody')
+        require(self.p['profile'] in ('v21-custody', 'v23-cooperative'), 'requires a custody profile')
         self.seats = [seat for region in genesis['geometry'] for seat in region['seats']]
         self.ids = {d['seat']: pq.key_id(d['guardian_key']) for d in genesis['operators']}
         self.full = sorted(pq.key_id(d['service_key']) for d in genesis['full_rewards'])
