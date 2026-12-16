@@ -1,0 +1,71 @@
+{
+ "profile": "v24-open",
+ "round_seconds": 2,
+ "seconds": 120,
+ "processes": {
+  "r0-g0": {
+   "cpu_seconds": 2.84,
+   "peak_rss_kib": 66148,
+   "data_bytes": 13794492
+  },
+  "r0-g1": {
+   "cpu_seconds": 2.82,
+   "peak_rss_kib": 65988,
+   "data_bytes": 13703183
+  },
+  "r0-g2": {
+   "cpu_seconds": 2.85,
+   "peak_rss_kib": 66188,
+   "data_bytes": 13712178
+  },
+  "r0-g3": {
+   "cpu_seconds": 2.75,
+   "peak_rss_kib": 66072,
+   "data_bytes": 13774302
+  },
+  "full0": {
+   "cpu_seconds": 2.53,
+   "peak_rss_kib": 63192,
+   "data_bytes": 5530856
+  }
+ },
+ "steps_before_proof": 58,
+ "submit": {
+  "accepted": true,
+  "status": "locally-verified"
+ },
+ "conviction_seconds": 0.73,
+ "convicted_everywhere": true,
+ "locked_before": 7866000000,
+ "penalty_after": 7866000000,
+ "supply_conserved": true,
+ "economics": {
+  "status": "INSUFFICIENT_DATA",
+  "green": false,
+  "reserve": {
+   "available": 66312151527,
+   "claimed": 0,
+   "confiscated": 7866000000,
+   "exclusive_binding": false,
+   "finalized_release": null,
+   "locked": 48622129078,
+   "obligation_bound": null,
+   "obligation_counters": null,
+   "obligations_open": null,
+   "pending_release": null,
+   "recycled": 280605,
+   "recycling_pool": 7865719395,
+   "total_earned": 122800280605,
+   "unallocated": null
+  },
+  "R": null,
+  "results": {
+   "CONSERVATIVE": "UNKNOWN",
+   "GUARANTEED": "0.000000",
+   "MODEL": "UNKNOWN",
+   "OBSERVED": "UNKNOWN"
+  },
+  "history_points": 1
+ },
+ "final_step": 64
+}
