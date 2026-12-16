@@ -392,7 +392,9 @@ class Registry:
             s["ops"][op]["last_service_round"] = r
         s["rounds"] += 1
         return {"slot": slot, "reward": amount, "paid": paid, "recycled": recycled,
-                "participants": sorted(participants)}
+                "participants": sorted(participants),
+                # local diagnostics only (effects are not hashed or signed)
+                "full_assigned": sorted(full_payers), "full_delivered": sorted(full_recipients)}
 
     # ------------------------------------------------------------- claims
     def _claim(self, s: dict, c: dict, step: int) -> list:

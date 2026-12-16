@@ -141,6 +141,15 @@ def build(node, p2p_peers=lambda: [], submit=None) -> Router:
         return jsonr({"profile": led.params.profile, "policy": led.reg.summary()["reward_policy"],
                       "local_operator": node.worker.op, "assignment": assignment, "audit_payable_atoms": 0})
 
+    @r.get("/v1/rewards/diagnosis")
+    async def rewards_diagnosis(req):
+        from .custody import diagnose
+        op = node.worker.op
+        if not led.params.weighted_rewards or not op:
+            return jsonr({"operator": op, "observed_rounds": 0, "counts": {}, "rounds": [],
+                          "note": "no Full Node service key or no service rewards in this profile"})
+        return jsonr(diagnose(led.events, node.worker.journal, op))
+
     @r.get("/v1/coin/{cid}")
     async def coin(req):
         cid = req.params["cid"]
