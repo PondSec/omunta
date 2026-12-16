@@ -1,0 +1,33 @@
+[01] PASS  devnet init writes per-node keys (mode 0600) and one pinned genesis  fingerprint 31f195e6ebbd766b…, premine 0
+[02] PASS  node refuses to start with a wrong genesis pin  exit code 1
+[03] PASS  five omuntad processes start and report healthy  r0-g0, r0-g1, r0-g2, r0-g3, full0
+[04] PASS  ML-DSA-65 / ML-KEM-768 provider active, no classical fallback  libcrypto (OpenSSL 3.5.4 30 Sep 2025)
+[05] PASS  TLS P2P mesh forms (every node sees ≥3 peers)  {'r0-g0': 4, 'r0-g1': 4, 'r0-g2': 4, 'r0-g3': 3, 'full0': 3}
+[06] PASS  registry chain advances autonomously  step 0 -> 5
+[07] PASS  all nodes agree on the head  identical step value on 5 nodes
+[08] PASS  emission: 20 OMT per certified round, issued > 0, ≤ cap  issued 85.00 OMT after 5 rounds
+[09] PASS  supply invariant holds on every node  conserved on 5/5
+[10] PASS  PoEA accounting: available + locked + claimed + penalty = earned, 46 % locked  4 guardians consistent
+[11] PASS  two wallets created (encrypted, mode 0600, recovery code shown once)  A=omtb67012b0848…  B=omtfc8623f1afe…
+[12] PASS  guardian claims its available credit to wallet A (payout key)  claimed 30.00000000 OMT
+[13] PASS  wallet A sees the claim coin as verified spendable  30.0 OMT in 1 coin, sync synchronized
+[14] PASS  A pays 12.5 OMT to B  tx 5ec27940bccf3b36…
+[15] PASS  payment becomes final (COMMIT certificate verified by the wallet)  finalized
+[16] PASS  B's balance is verified; A holds the change  B 12.5, A 17.4999
+[17] PASS  atomic multi-input payment (2 coins -> 1 payment)  tx a8880d612e66178f… with 2 inputs final
+[18] PASS  fee is absorbed by the registry and paid to guardians (not burned)  absorbed fees 20000 atoms
+[19] PASS  double spend of one coin to two nodes: at most one succeeds, value conserved  submit codes 200/200; recipients got 2.9999 OMT total (≤ coin)
+[20] PASS  replaying a final transaction is rejected  HTTP 422: transaction is already final (replay)
+[21] PASS  transaction with a forged owner signature is rejected by the API  missing owner authorization
+[22] PASS  wallet refuses a node that serves another network  error: wallet belongs to another network
+[23] PASS  crash (SIGKILL) of one guardian: network keeps finalizing  step 18 -> 22
+[24] PASS  restarted guardian catches up to the common head  r0-g3 at 23, full0 at 23
+[25] PASS  below the threshold (2/4 guardians) there is no progress and no fallback  step 23 -> 23 in 12 s
+[26] PASS  after recovery progress resumes; missed slots are skipped, not minted  skipped_slots 0 -> 3
+[27] PASS  a real equivocation by r0-g1 is proven and gossiped  proof accepted
+[28] PASS  No Mercy: certified ban, reserve confiscated into the recycling pool, nothing burned  confiscated 13.8 OMT -> pool
+[29] PASS  network continues with the remaining 3 guardians; recycling pays out  step 29 -> 33, pool 8.625 OMT, recycled 5.175
+[30] PASS  no private key material in logs or API responses; admin sockets 0600  12 seeds checked against 30 logs/responses
+
+30/30 steps passed in 65 s
+done
