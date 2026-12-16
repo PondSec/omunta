@@ -345,7 +345,10 @@ def cmd_ocgp_verify_checkpoint(a):
     try:
         genesis = load_genesis(a.genesis, a.chain)
         with open(a.snapshot, "rb") as stream:
-            snapshot = decode(stream.read(MAX_WIRE + 1).strip())
+            raw = stream.read(MAX_WIRE + 1)
+        if len(raw) > MAX_WIRE:
+            raise Reject("snapshot exceeds offline command size limit")
+        snapshot = decode(raw.strip())
         _out(verify_checkpoint(genesis, snapshot, pin=a.digest, now=int(time.time())))
     except (OSError, Reject, KeyError, TypeError, IndexError) as error:
         raise SystemExit(f"checkpoint refused: {error}") from None

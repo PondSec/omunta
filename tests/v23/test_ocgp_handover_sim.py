@@ -6,7 +6,7 @@ import sqlite3
 
 import pytest
 from omunta import snapshot
-from omunta.core.codec import H, Reject
+from omunta.core.codec import H, Reject, encode
 from omunta.ocgp.checkpoint import verify_checkpoint
 from omunta.core import coins, messages, pq
 from omunta.core.registry import REGISTRY
@@ -14,7 +14,7 @@ from omunta.node.logic import NodeLogic
 from ocgp_world import World
 
 
-def test_open_payment_survives_certified_handover(tmp_path):
+def test_open_payment_survives_certified_handover(tmp_path, monkeypatch, capsys):
     world = World(full=0)
     net = sim.SimNet(start=1000)
     applicant = world.new_applicant()
@@ -111,6 +111,15 @@ def test_open_payment_survives_certified_handover(tmp_path):
         for node in net.nodes.values():
             assert node.ledger.spent[carried]["qc"]["version"] == 1
             assert node.ledger.supply()["conserved"]
+        from omunta import cli
+        genesis_file, snapshot_file = tmp_path / "genesis.json", tmp_path / "snapshot.json"
+        genesis_file.write_bytes(encode(world.genesis))
+        snapshot_file.write_bytes(encode(snap))
+        with monkeypatch.context() as patch:
+            patch.setattr(cli.time, "time", lambda: now)
+            cli.main(["ocgp", "verify-checkpoint", "--genesis", str(genesis_file), "--chain", world.chain,
+                      "--snapshot", str(snapshot_file), "--digest", pin])
+        assert observer.reg.head in capsys.readouterr().out
         restarted = net.nodes["successor"]
         restarted.ledger.close()
         restarted.signer.close()
