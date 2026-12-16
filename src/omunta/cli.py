@@ -338,6 +338,19 @@ def cmd_ocgp_endorse(a):
     _out(result)
 
 
+def cmd_ocgp_verify_checkpoint(a):
+    from .core.codec import MAX_WIRE, Reject
+    from .node.daemon import load_genesis
+    from .ocgp.checkpoint import verify_checkpoint
+    try:
+        genesis = load_genesis(a.genesis, a.chain)
+        with open(a.snapshot, "rb") as stream:
+            snapshot = decode(stream.read(MAX_WIRE + 1).strip())
+        _out(verify_checkpoint(genesis, snapshot, pin=a.digest, now=int(time.time())))
+    except (OSError, Reject, KeyError, TypeError, IndexError) as error:
+        raise SystemExit(f"checkpoint refused: {error}") from None
+
+
 def build_parser():
     ap = argparse.ArgumentParser(prog="omunta", description=BANNER)
     ap.add_argument("--version", action="version", version=f"omunta {__version__}")
@@ -405,6 +418,12 @@ def build_parser():
     endorse.add_argument("--decision", choices=("accept", "reject"), required=True)
     endorse.add_argument("--reason", choices=tuple(OM.REASONS), required=True)
     endorse.set_defaults(fn=cmd_ocgp_endorse)
+    verify = governance.add_parser("verify-checkpoint", help="verify a pinned OCGP snapshot offline")
+    for option in ("genesis", "chain", "snapshot"):
+        verify.add_argument("--" + option, required=True)
+    verify.add_argument("--digest", required=True, help="independently obtained canonical Omunta snapshot hash")
+    verify.set_defaults(fn=cmd_ocgp_verify_checkpoint)
+
 
     rewards = sub.add_parser("payout", help="local payout policy and claim history").add_subparsers(dest="action", required=True)
     x = rewards.add_parser("status")

@@ -72,3 +72,17 @@ erfüllen. Die lokale Simulation benutzt dafür explizite Forschungswerte.
 Wartezeit und Qualifikation können unter realer Last ungeeignet sein.
 Die nächste Forschungsstufe braucht zertifizierte Dienstnachweise ohne
 Startkapital und ohne einen zusätzlichen Stimmrechtskanal.
+
+## Gepinnter Offline-Checkpoint
+
+Für ein separat erhaltenes öffentliches Paket und einen unabhängig
+bestätigten kanonischen Omunta-Digest kann der Checkpoint gegen die lokale
+Genesis geprüft werden. Der Digest bindet die kanonische Darstellung
+des ganzen Pakets und ist kein SHA-256-Wert der formatierten Datei.
+Die CLI verwendet die lokale Uhr, den Genesis-basierten Altersrahmen
+und eine begrenzte Eingabegröße. Sie richtet keinen aktiven Signer ein.
+
+~~~sh
+omunta ocgp verify-checkpoint --genesis genesis.json --chain "$PIN" \
+  --snapshot snapshot.json --digest "$TRUSTED_CHECKPOINT_DIGEST"
+~~~
