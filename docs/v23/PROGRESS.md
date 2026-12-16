@@ -103,3 +103,7 @@ Testnet und Mainnet bleiben nach KNOWN_LIMITATIONS.md gesperrt.
 - a779108 und f6d9ca7. Browserfehler „inactive custody“ auf alte
   Profilprüfung im Worker zurückgeführt. Beide Custody-Profile gezielt
   getestet. Versuchsrunner um separaten Anbieter, Claim und Zahlung ergänzt.
+- f6d9ca7. Korrigierter Sechs-Prozess-Lauf mit Chromium und
+  Dienstanbieter erfolgreich. Gemeinsamer Schritt 27, Sitzwechsel,
+  Neustart, Claim, Zahlung und Bilanz. Rohdaten
+  research/v23/handover-service-browser-f6d9ca7.json.

@@ -16,6 +16,7 @@ Die lokale C3T-Cash-Kopie blieb unangetastet.
 | f848553 | Bootstrap-Reproduktion N01–N05 und N08 im konservativen v21-Profil | 6/6 geprüft, null DNS-Aufrufe, N08 1500 Meldungen abgewiesen; N07 vorzeitig beendet, da der vorherige Test bereits einen Sitz entfernt hatte |
 | f848553 | 64 Guardians, ein Auftrag, nominelles Fenster 65 s | letzte Stichprobe 49 von 65 RPC-Antworten, deren zertifizierter Schritt 0. Kein nachgewiesener gemeinsamer Schritt 2. |
 | f848553 | fünf native Prozesse, erste Zulassung, erster Wechsel und Neustart | gemeinsamer Schritt 26, Sitz r0-g0 übernommen, Konfiguration 1, Bilanz erhalten, 67,837 s |
+| f6d9ca7 | sechs Prozesse und Chromium in DE/EN, native Bewerbung, Sitzwechsel, Neustart, Dienst-Claim und Zahlung | gemeinsamer Schritt 27, Konfiguration 1, 10.000 Atome abgerufen, 9.999 Atome bezahlt, Bilanz erhalten, 70,967 s |
 | 799e72d | Wheel und sdist aus isoliertem Export mit uv build --no-sources | gebaut und mit CycloneDX-Inventar und SHA-256 geprüft |
 
 Python 3.13.5, System-libcrypto OpenSSL 3.5.7, ML-DSA-65 und ML-KEM-768.
@@ -45,3 +46,12 @@ Unterbrechungstest gehören zur abgegebenen Revision. Die erste
 regionale Negativkontrolle erwartete bei drei Fehlern einen Konflikt.
 Die gemessene Mindestüberschneidung beträgt vier. Der korrigierte
 Test simuliert entsprechend vier kontrollierte Sitze.
+
+Der erste Browserlauf auf 799e72d scheiterte mit „inactive custody“.
+Die Runtime prüfte das alte Profil im Worker weiter per Namensgleichheit.
+Die korrigierte Fassung nutzt die gemeinsame Eigenschaft des Profils.
+Der Fragmenttest läuft für beide Profile. Die Browserprüfung auf f6d9ca7
+öffnete die geschützte Betreiberansicht per Playwright. Die Oberfläche
+zeigt den Wahlstatus. Antrag und Empfehlung wurden während dieses
+Tests über CLI und den lokalen Socket eingegeben. Der QR-Wallet-Ablauf
+im konservativen Labor und der OCGP-Operatorbrowser sind getrennte Tests.

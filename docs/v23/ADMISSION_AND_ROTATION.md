@@ -16,9 +16,10 @@ python -m pip install '.[test,research]' -c constraints-dev.txt
 python -c 'from omunta.core import pq; print(pq.info())'
 python -m pytest -q tests/v23
 python tools/v23/handover_lab.py
+python tools/v23/handover_lab.py --with-service --chromium /usr/bin/chromium
 ~~~
 
-Das Skript nutzt 24160–24164 und 24180–24184, erzeugt fünf getrennte
+Das Skript nutzt 24160–24165 und 24180–24185, erzeugt fünf oder sechs getrennte
 Schlüsselordner und beendet die eigenen Prozesse. Es setzt die
 Mindestwartezeit und Aufgabenanforderung im Labor auf null. Die
 Teilnehmer laufen auf einem Host. Keine Schlussfolgerung zur
