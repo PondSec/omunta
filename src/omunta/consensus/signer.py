@@ -26,6 +26,18 @@ import threading
 
 from ..core import messages as M, pq
 from ..core.codec import Reject, decode, encode, require
+from ..ocgp import messages as OM
+
+# object id of the serialized registry (same derivation as core.registry.REGISTRY)
+_REGISTRY = None
+
+
+def _registry_id() -> str:
+    global _REGISTRY
+    if _REGISTRY is None:
+        from ..core.registry import REGISTRY
+        _REGISTRY = REGISTRY
+    return _REGISTRY
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT NOT NULL);
@@ -55,6 +67,7 @@ class Signer:
         self._seed = seed
         self.chain = chain
         self.paused: str | None = None
+        self._frozen: int | None = None
         self.mu = threading.RLock()
         if path != ":memory:":
             new = not os.path.exists(path)
@@ -140,6 +153,8 @@ class Signer:
                     self.db.execute("COMMIT")
                     return row[2]
                 self._check_paused()
+                if obj != _registry_id() and v["version"] <= self.coin_frozen():
+                    raise SignOnceViolation("coin voting frozen for an OCGP handover (v0.23)")
                 if phase == "commit":
                     c = self.db.execute("SELECT value FROM commits WHERE obj=? AND step=?", (obj, step)).fetchone()
                     if c is not None and c[0] != value:
@@ -157,6 +172,44 @@ class Signer:
                 if self.db.in_transaction:
                     self.db.execute("ROLLBACK")
                 raise
+
+    # ------------------------------------------------------ OCGP (v0.23)
+    def coin_frozen(self) -> int:
+        """Highest configuration version for which coin votes are frozen (-1: none)."""
+        if self._frozen is None:
+            r = self.db.execute("SELECT v FROM meta WHERE k='coin_frozen'").fetchone()
+            self._frozen = -1 if r is None else int(r[0])
+        return self._frozen
+
+    def freeze_coins(self, version: int) -> list:
+        """Durably stop all coin votes under ``version`` (and older) and return
+        the per-instance HotStuff state that exists at that moment. Runs in the
+        same transaction, so no vote can slip in between."""
+        require(type(version) is int and version >= 0, "freeze version")
+        with self.mu:
+            self.db.execute("BEGIN IMMEDIATE")
+            try:
+                if self.coin_frozen() < version:
+                    self.db.execute("INSERT OR REPLACE INTO meta VALUES('coin_frozen', ?)", (str(version),))
+                    self._frozen = version
+                rows = self.db.execute("SELECT obj, step, high, high_body FROM state WHERE obj != ? AND high IS NOT NULL",
+                                       (_registry_id(),)).fetchall()
+                self.db.execute("COMMIT")
+            except BaseException:
+                if self.db.in_transaction:
+                    self.db.execute("ROLLBACK")
+                raise
+        return [(o, st, decode(h), None if b is None else decode(b)) for o, st, h, b in rows]
+
+    def sign_ocgp(self, msg: list) -> str:
+        """Sign an OCGP statement of this node's own construction: an
+        endorsement decision or a freeze report (only after freezing)."""
+        self._check_paused()
+        require(type(msg) is list and len(msg) >= 3 and msg[1] == self.chain, "OCGP message chain")
+        require(msg[0] in (OM.D_ENDORSEMENT, OM.D_FREEZE, OM.D_MEMBER, OM.D_APPLICATION), "OCGP domain")
+        if msg[0] == OM.D_FREEZE:
+            require(type(msg[2]) is int and msg[2] <= self.coin_frozen(), "freeze report before freezing")
+        return pq.sign(self._seed, msg)
 
     def committed_value(self, obj: str, step: int):
         with self.mu:
