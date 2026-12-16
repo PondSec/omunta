@@ -48,7 +48,7 @@ von `main` angelegt am 2026-12-16.
 ## 5. Rotation
 | Punkt | Status | Evidenz |
 |---|---|---|
-| Round-Robin-Formel implementiert | OFFEN | |
+| Round-Robin-Formel implementiert | ERLEDIGT | src/omunta/ocgp/rotation.py, tests/v23/test_ocgp_rotation.py |
 | Unabhängige Reproduktion 10.062 Konfigurationen / 460.635 Perioden | OFFEN | |
 | Regionale Kohorten | OFFEN | |
 | Cluster-Gegenbeispiel M=20,n=4,k=1 | OFFEN | |
