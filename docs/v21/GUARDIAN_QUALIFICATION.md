@@ -22,8 +22,8 @@ Reserveziels stehen in ECONOMIC_SECURITY.md.
 
 tools/v21/accounting.py rekonstruiert aus dem zertifizierten Verlauf ab
 Genesis auch die Zuweisungen und Lieferungen für jeden Betreiber, prüft die
-Zähler nach jedem Schritt und gibt die letzten 180 vollständigen Fenster
-sowie ein mögliches angebrochenes Fenster aus. Der Schlüssel ist der
+Zähler nach jedem Schritt und gibt bis zu 181 Fenster,
+davon höchstens ein angebrochenes Fenster aus. Der Schlüssel ist der
 nullbasierte Index von jeweils 288 zertifizierten Runden. Das Labor beschleunigt
 die Uhr. Diese Fenster belegen keine realen Kalendertage oder Erreichbarkeit.
 

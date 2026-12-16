@@ -1,14 +1,11 @@
 # v0.21 Arbeitsjournal
 
-Status: ACTIVE
+Status: CHECKPOINT · Forschungsstand, offene Anforderungen in ACCEPTANCE_MATRIX.md
 
-Baseline 634804e sichert v0.20 auf dev, ausgehend von ef2471f. Keine externen Veröffentlichungen.
-Seit 22:57 UTC läuft tools/v20/soak.py im bestehenden privaten v20-Labor, Protokoll /workspace/scratch/v21/soak.jsonl.
-Auftrag in /workspace/attachments/458c6a08-4f07-4185-ae67-7032f4515faf/Eingefügter Text.txt.
-Vor Wiederaufnahme git status, git log, laufende Prozesse und Logs unter /workspace/scratch/v21 prüfen.
-Zeitfenster der Kontrolle bis 16.12.2026 09:00 Europe/Berlin. Cloud-Thread lokal nicht verfügbar.
-Nächste Arbeit: Regression, historische Lieferungen, Qualifikationsbeobachtung, Modelle, Labor, Bericht und Export.
-Kein automatischer Machtwechsel ohne sicheren Locktransfer. Keine Vergütung für reine Prüfergebnisse.
+Baseline 634804e sichert v0.20 auf dev, ausgehend von ef2471f.
+Kein automatischer Machtwechsel ohne sicheren Locktransfer. Keine Vergütung
+für reine Prüfergebnisse. Die historischen Einträge weiter unten sind
+Momentaufnahmen. Für den aktuellen Stand den letzten Eintrag lesen.
 
 ## Wiederaufnahme ohne Chat
 
@@ -16,9 +13,10 @@ Auftrag in ASSIGNMENT.txt vollständig lesen, MASTER_V20.txt und ../v20/TEST_REP
 Bestehendes lokales Repository /workspace/C3T_Cash, dev, keine Resets, kein Push, keine Käufe.
 Zuerst git log -5, git status -sb, git diff, ps -eo pid,etime,comm, docker compose ls und
 /workspace/scratch/v21 prüfen. Keine doppelte Entwicklung oder Tests starten. Bestehende
-Labore und Volumes erhalten. .venv/bin/python -m pytest -q läuft seit 22:58 UTC als
-Baseline mit Ausgabe in /workspace/scratch/v21/regression.log. Einzeltests unter tests/v21.
-Zeitsteuerung prüft lokal nur Zustand, kein Zugriff auf externe Cloud-Zeitplanung.
+Labore und Volumes erhalten. Keine Cloud-Zeitplanung verfügbar, keine lokale CLI-Warteschlange.
+Das gewünschte Zeitfenster endet am 16.12.2026 um 09:00 Europe/Berlin.
+Neue Arbeit nur bei inaktivem früherem Lauf. Bereits bestandene Schritte nur
+nach relevanten Änderungen wiederholen. Einzeltests unter tests/v21.
 Nach Quota-Unterbrechung nur bei ausreichendem Kontingent weiterarbeiten. Je Teilziel lokal committen.
 Am Ende alle Ergebnisse dokumentieren, SHA256SUMS erneuern, aus git archive prüfen und auf Deutsch berichten.
 
@@ -90,3 +88,33 @@ Keine Änderung an laufenden Netzen. Browserprüfung cursor.json mit 0,01 Test-C
 a290342 läuft in /workspace/scratch/v21/clean-regression.log. Keine zweite
 Regression starten. Nächste Schritte Käuferablauf im Prozesslabor, Bericht,
 Manifest, Git-Bundle und verifizierter Export.
+
+## 16.12.2026 07:54 UTC · Übergabe
+
+Der saubere Export a290342 bestand 790 Tests in 350,95 s und 30/30
+Prozessschritte in 68 s. Seitdem sind src und tests unverändert. Spätere
+Laborskripte separat ausgeführt. f7d8d7d umfasst den Käufertransfer,
+Beweisweiterleitung über die API und Abgleich aller 1546 Schritte mit
+Tagesfenstern. coverage.json enthält die verifizierten Zähler. Der
+Restatomvergleich late_epoch.py reproduziert die 24 unbezahlten Dienstschlüssel
+und die Gegenvariante in echten signierten Registerschritten. economics.csv,
+identities.csv, rotation.csv, metrics.json und transition.json bytegenau
+reproduziert. Einzelheiten und Befehle in TEST_REPORT.md.
+
+Das private v21-Labor ist gestoppt, das Volume erhalten. Das v20-Labor wurde
+nicht heruntergefahren. Die Dauerbeobachtung endete um 05:23 UTC. Keine
+laufende Regression oder automatische Fortsetzung. Bei Neustart auf derselben
+Maschine tools/v21/lab.sh ps -a und den verfügbaren Speicher prüfen.
+Andere Maschinen haben ohne Volume nur Quellen und Messergebnisse. Für
+Reproduktion neue Wegwerfschlüssel und frische Genesis nach PROXMOX.md.
+Keinen alten Signer gleichzeitig zweimal betreiben. Ein Git-Bundle des
+lokalen dev kann in einem leeren Arbeitsbereich mit
+`git clone -b dev /pfad/c3t-cash-dev.bundle C3T_Cash` ausgecheckt werden.
+
+Nächste sinnvolle Arbeit bei Fortsetzung ist das Profiling des 32er-Laufs
+mit ausreichend reservierter CPU und getrennten Messungen von P2P-Warteschlange,
+Signaturprüfung und RPC. Parallelität von Arbeitsläufen vermeiden. Die
+Aufnahme- und Freeze-Modelle erst nach belastbaren Nachweisen für korrekte
+vollständige Übernahme offener Entscheidungen weiter integrieren. Kein
+Quorum reduzieren. Für den Hardwaretest und die echte Sieben-Tage-Messung
+fehlen Zielgerät, bestätigter Langzeitspeicher und gesicherte Laufzeit.

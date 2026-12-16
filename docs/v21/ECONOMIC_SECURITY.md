@@ -104,3 +104,16 @@ ein oder zwei Atome je Betreiber im gesamten Fenster. Das ergibt bei
 weder zu geringe Nachfrage noch das fehlende Sicherheitsbudget. Sie würde
 auch den bisherigen Erlös der Guardians mindern und ist nur simuliert.
 Die große Geometrie liegt außerhalb der Laufzeitgrenzen.
+
+Der Gegenversuch `python research/v21/late_epoch.py` reproduziert den
+Unterschied direkt im Register. Vier Guardian-Schlüssel und 32 Dienstschlüssel
+verwenden in einem Prozess dasselbe Ledger. Die Uhr springt in Epoche 29.
+Nach der ersten Runde liefern die Worker 128 Fragmente in 32 Runden mit
+echten Signaturen und Quittungen. Alle Dienstschlüssel erfüllen je vier
+Aufträge. Bei Slotrotation erhalten acht je vier Atome und 24 null.
+Bei weighted-cursor erhalten alle je ein Atom. Der separate Prüfer stimmt
+in beiden Fällen nach jedem der 33 Schritte überein. Je Netz sind 99 Atome
+vorgesehen, 83 ausgegeben. Die Proberunden verwenden nach der Genesis
+nur drei Guardian-Signaturen pro COMMIT. Nicht verdiente Guardian-Anteile
+bleiben ungeschöpft. Das Experiment prüft weder Netzlaufzeit noch reale
+Betriebsjahre. Die Rohwerte stehen in late_epoch.json.
