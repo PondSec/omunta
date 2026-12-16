@@ -1,3 +1,11 @@
+# v0.21.0 · local research checkpoint
+
+- Added v21-custody with per-operator byte ranges, direct quorum acknowledgments and replayable SQLite receipts.
+- Added a loopback operator interface with German and English controls, signed policy import, manual payouts and local participation preferences.
+- Persisted pending coin dependencies and bounded original vote observations. Made registry publication conditional on durable commit.
+- Added an independent static-seat accountant, buyer-funded recovery prototype, election and freeze studies, demand and alias comparisons, real process and browser tests.
+- Preserved the fixed Guardian set. See docs/v21/KNOWN_LIMITATIONS.md for open safety and deployment questions.
+
 # v0.20.0a1 — stabilization and separate research profiles
 - Peer-local snapshot reconciliation, exact-byte Registry and Coin pages, bounded transport queues and restart-safe Guardian service receipts.
 - Verified evidence before relay, locally durable proof admission, stronger Wallet checks and a journal for scheduled claims.

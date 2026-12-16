@@ -223,7 +223,8 @@ def build(node, p2p_peers=lambda: [], submit=None) -> Router:
     @r.get("/v1/emissions")
     async def emissions(req):
         rows = []
-        for rec in led.records[-200:]:
+        for i in range(max(0,len(led.records)-200),len(led.records)):
+            rec = led.records[i]
             b = rec["body"]
             if b["round"] is not None:
                 rows.append({"step": b["step"], "slot": b["round"]["slot"], "issued_at": b["round"]["issued_at"],
@@ -311,7 +312,8 @@ def op_view(led, op, o, brief=True) -> dict:
 def signed_decisions(led, o) -> list:
     keys = {k for k, _, _ in o["keys"]}
     out = []
-    for rec in led.records[-200:]:
+    for i in range(max(0,len(led.records)-200),len(led.records)):
+        rec = led.records[i]
         cfg = led.config(rec["qc"]["version"])
         seats = {s for s, _ in rec["qc"]["sigs"]}
         if any(cfg.key_of.get(s) in keys for s in seats):

@@ -68,7 +68,8 @@ class Scheduler:
         return next((op for op, o in self.ledger.reg.s['ops'].items() if o['payout'] == self.payout_key), None)
 
     def _confirm(self, op, nonce, claim, after_step):
-        for record in self.ledger.records[after_step:]:
+        for index in range(after_step, len(self.ledger.records)):
+            record = self.ledger.records[index]
             for certified in record['body']['claims']:
                 if certified['op'] == op and certified['nonce'] == nonce:
                     status = 'confirmed' if certified['outputs'] == claim['outputs'] else 'superseded'

@@ -68,7 +68,8 @@ def freeze(ledger, start, end):
                 and end - start <= MAX_STEPS, 'audit scope')
         entries = []
         prior_slot, number = -1, 0
-        for k, rec in enumerate(ledger.records[:end]):
+        for k in range(end):
+            rec = ledger.records[k]
             body, qc = rec['body'], rec['qc']
             config = ledger.config(body['version'])
             if k >= start:

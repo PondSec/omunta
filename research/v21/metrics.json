@@ -38,14 +38,14 @@
     }
   },
   "interval": 644,
-  "soak_seconds": 1066.399406,
-  "samples": 23,
+  "soak_seconds": 23189.571736,
+  "samples": 489,
   "start": 134,
-  "last": 205,
+  "last": 1680,
   "errors": 0,
   "halts": 0,
   "conservation_failures": 0,
-  "max_gap": 51.370815,
+  "max_gap": 54.643513,
   "burst_tps": 1.0697286675608872,
   "elapsed_tps": 0.37703248856521543
 }

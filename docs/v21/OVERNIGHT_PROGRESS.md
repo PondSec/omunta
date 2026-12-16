@@ -62,3 +62,16 @@ Erster Integrationslauf 102 bestanden. Zusätzliche Käuferstudie begleicht
 42 Testatome einmalig an einen freien Dienstanbieter, kein Stimmrecht.
 Tests für SQLite-Abbruch und synchronisierte Register folgen im Abschlusslauf.
 Keine neue Wallet auf bestehendem Volume anlegen, bestehende Testzahlung prüfen.
+
+## 16.12.2026 07:35 UTC
+
+Nach der Wiederaufnahme liefern 489 Stichproben des v20-Labors über 23189,57 Sekunden
+keine lokale Bilanzabweichung und keinen Halt. Kein Nachweis für die Zeit nach 05:23 UTC.
+Voriger Lauf 769 bestanden, ein historischer RPC-Fehler, isoliert reproduziert.
+Instrumentierung misst ein inventory-Timeout bei 3,02 s. Der alte RPC validierte für
+jeden Aufruf die komplette Historie erneut. Cache für bereits authentifizierte exakte
+Präfixe mit Kontrolle auf geänderte Bytes ergänzt. Kein Quorum oder Zeitlimit gesenkt.
+SQLite-Register der aktuellen Node auf 4 MiB Rohdaten-Cache mit SHA3-Index umgestellt.
+Das v21-Labor ist für ein Upgrade mit erhaltenen Volumes angehalten, v20 läuft.
+Volltest protokolliert nach /workspace/scratch/v21/regression-final.log.
+Nächste Aktion Wiederanlauf der gespeicherten v21-Historie, neue Prüfung und Quellarchiv.

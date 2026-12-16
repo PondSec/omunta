@@ -1,5 +1,17 @@
 # C³T Cash research private testnet
 
+## v0.21.0 research checkpoint
+
+Start the [private 32-node lab](docs/v21/PROXMOX.md) or the
+[native operator interface](docs/v21/OPERATOR_GUIDE.md). The separate
+`v21-custody` genesis adds disjoint signed fragment deliveries, quorum
+receipts and certified credits. It assumes a controlled roster and lab demand.
+Guardian admissions and live resizing remain disabled. Review the
+[test report](docs/v21/TEST_REPORT.md), [acceptance matrix](docs/v21/ACCEPTANCE_MATRIX.md)
+and [limitations](docs/v21/KNOWN_LIMITATIONS.md) before running long tests.
+
+## Earlier profiles
+
 The v0.20 alpha keeps the v0.19 reference profiles and adds genesis-pinned
 research profiles. The separate weighted laboratory compares 20× Guardian
 weight with fixed 70/30 and alternative weights. See the [v0.20 protocols](docs/v20/PROTOCOL.md),

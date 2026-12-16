@@ -3,6 +3,7 @@ Inspired by Basic HotStuff/PBFT, not a proof of full HotStuff or an Internet pac
 Safety assumes <= f Byzantine identities per historical roster and intact honest state.
 No signing service is exposed by the public relay mesh.
 """
+import copy, hashlib
 import os, sqlite3, threading, time, secrets
 from contextlib import contextmanager
 from pathlib import Path
@@ -90,9 +91,26 @@ class Guardian:
             if isinstance(e,HistoricalConflict):
                 self.quarantined=True; self.db.execute("INSERT OR REPLACE INTO meta VALUES('quarantine','certified-history-conflict')")
             raise
-    def _local(self): return Ledger(self.g,self.pin,[decode(r[0]) for r in self.db.execute('SELECT record FROM known ORDER BY rowid')])
+    def _local(self):
+        # Reuse only the exact, already verified prefix. No remote inventory
+        # can populate this cache. A rollback, rewrite or changed genesis
+        # forces validation from scratch, including every historical QC.
+        rows = [r[0] for r in self.db.execute('SELECT record FROM known ORDER BY rowid')]
+        hashes = tuple(hashlib.sha3_256(raw).digest() for raw in rows)
+        genesis = hashlib.sha3_256(encode(self.g)).digest()
+        old = getattr(self, '_verified_prefix', None)
+        if old and old[0] == (self.pin, genesis) and hashes[:len(old[1])] == old[1]:
+            ledger = copy.deepcopy(old[2])
+            for raw in rows[len(old[1]):]:
+                ledger.apply(decode(raw))
+        else:
+            ledger = Ledger(self.g, self.pin, [decode(raw) for raw in rows])
+        self._verified_prefix = ((self.pin, genesis), hashes, copy.deepcopy(ledger))
+        return ledger
     def _sync(self,records):
-        local=self._local(); l=merge(local,records) if records else local
+        local=self._local()
+        if not records: return local
+        l=merge(local,records)
         for r in l.records:
             obj=r['body']['core']['input']; self.db.execute('INSERT OR IGNORE INTO known VALUES (?,?)',(obj,encode(r)))
         return l

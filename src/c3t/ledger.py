@@ -20,6 +20,7 @@ import threading
 import time
 
 from .consensus.engine import Ctx
+from .history import History
 from .core import coins as C, evidence as ev, messages as M, pq
 from .core.certs import ConfigView, check_qc, check_ready
 from .core.codec import H, Reject, decode, encode, fields, hexstr, integer, require
@@ -57,7 +58,7 @@ class Ledger:
         self.mu = threading.RLock()
         self.engine = None              # set by the node
         self.seat_key = seat_key        # our guardian public key, if any
-        self.records: list[dict] = []   # registry step records
+        self.records: list[dict] | History = []   # registry step records
         self.coins: dict[str, dict] = {}
         self.spent: dict[str, dict] = {}        # coin -> {"txid", "qc"}
         self.coin_history: list[str] = []      # peer-local, append only
@@ -95,6 +96,7 @@ class Ledger:
         self.db.execute("PRAGMA synchronous=FULL")
         self.db.execute("PRAGMA trusted_schema=OFF")
         self.db.executescript(SCHEMA)
+        self.records = History(self.db)
         row = self.db.execute("SELECT v FROM meta WHERE k='chain'").fetchone()
         if row is None:
             self.db.execute("INSERT INTO meta VALUES('chain', ?)", (self.chain,))
@@ -416,7 +418,10 @@ class Ledger:
                         self.db.execute("DELETE FROM genesis_service")
 
             eff = self.reg.apply(b, value, rec["ready"], persist=store if persist and self.db is not None else None)
-            self.records.append(rec)
+            if isinstance(self.records, History):
+                self.records.append_verified(raw)
+            else:
+                self.records.append(rec)
             for coin in eff["coins"]:
                 self.coins[coin["id"]] = coin
                 self.claim_origin[coin["id"]] = b["step"]

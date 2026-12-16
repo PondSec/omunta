@@ -262,3 +262,23 @@ def test_historical_registry_compromise_remains_possible(history):
     m=l1.manifest(); anchor=L.checkpoint_pin(l1)
     with pytest.raises(Reject): L.from_checkpoint(w.g,w.pin,m,anchor,l2.records)
     assert L.from_checkpoint(w.g,w.pin,m,anchor,l1.records).manifest()==m
+
+
+def test_verified_prefix_invalidated_by_disk_rewrite(history, tmp_path):
+    w, records = history
+    folder = tmp_path/'prefix'
+    B.provision(folder,w.pin,w.keys[0][1])
+    node = B.Guardian(folder,w.g,w.pin)
+    try:
+        node.ingest(records[:2])
+        local = node.history()
+        local.clear()
+        assert len(node.history()) == 2
+        corrupted = copy.deepcopy(records[0])
+        corrupted['commit']['sigs'] = {}
+        node.db.execute('UPDATE known SET record=? WHERE obj=?',
+                        (encode(corrupted),records[0]['body']['core']['input']))
+        with pytest.raises(Reject):
+            node.history()
+    finally:
+        node.close()

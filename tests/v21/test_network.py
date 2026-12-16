@@ -235,3 +235,17 @@ def test_unlisted_provider_customer_recovery_once(tmp_path):
     assert sum(o['amount'] for o in c.ledger.coins.values() if o['owner']==destination)==42
     assert c.ledger.reg.s['issued']==issued and c.ledger.supply()['conserved']
     buyer.db.close()
+
+
+def test_bounded_history_roundtrip_and_storage_integrity(tmp_path):
+    c = Chain(db_path=str(tmp_path/'history.db'))
+    history = c.ledger.records
+    history.limit = 100000
+    items = [c.round() for _ in range(6)]
+    assert history.size <= history.limit and len(history.cache)<6
+    assert history[-1] == items[-1] and history[::-1] == items[::-1]
+    evicted = next(i for i in range(len(history)) if i not in history.cache)
+    c.ledger.db.execute('UPDATE registry SET record=? WHERE step=?',(encode(items[(evicted+1)%6]),evicted))
+    with pytest.raises(Reject,match='modified'):
+        history[evicted]
+    c.ledger.close()

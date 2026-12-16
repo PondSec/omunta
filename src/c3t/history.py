@@ -1,0 +1,56 @@
+"""Small verified registry index, with an optional bounded SQLite read cache."""
+from collections import OrderedDict
+from collections.abc import Sequence
+from hashlib import sha3_256
+
+from .core.codec import decode, require
+
+
+class History(Sequence):
+    """Preserve list-style indexing without retaining all QCs in RAM.
+
+    Only entries just authenticated by Ledger appear in the index. Hash raw
+    bytes on eviction/reload so even a changed disk row cannot enter a page.
+    The caller holds the ledger lock during writes and background audits.
+    """
+
+    def __init__(self, db, limit=4*1024*1024):
+        self.db = db
+        self.limit = limit
+        self.size = 0
+        self.cache = OrderedDict()
+        self.digests = []
+
+    def __len__(self):
+        return len(self.digests)
+
+    def _cache(self, step, raw):
+        if len(raw) > self.limit:
+            return
+        while self.size + len(raw) > self.limit:
+            self.size -= len(self.cache.popitem(last=False)[1])
+        self.cache[step] = raw
+        self.size += len(raw)
+
+    def append_verified(self, raw):
+        step = len(self)
+        self.digests.append(sha3_256(raw).digest())
+        self._cache(step, raw)
+
+    def __getitem__(self, step):
+        if isinstance(step, slice):
+            return [self[i] for i in range(*step.indices(len(self)))]
+        if step < 0:
+            step += len(self)
+        if not 0 <= step < len(self):
+            raise IndexError(step)
+        raw = self.cache.get(step)
+        if raw is None:
+            row = self.db.execute('SELECT record FROM registry WHERE step=?', (step,)).fetchone()
+            require(row is not None and sha3_256(row[0]).digest() == self.digests[step],
+                    'missing or modified registry record')
+            raw = row[0]
+            self._cache(step, raw)
+        else:
+            self.cache.move_to_end(step)
+        return decode(raw)

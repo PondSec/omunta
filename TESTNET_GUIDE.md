@@ -1,3 +1,9 @@
+# v0.21 private lab
+
+Follow the [native installation guide](docs/v21/OPERATOR_GUIDE.md) or
+the [Proxmox lab guide](docs/v21/PROXMOX.md). Use a new directory and the
+separate v21 Compose project. Keep existing fingerprints and volumes intact.
+
 # Testnet guide – C³T Cash v0.19 reference
 
 For the v0.20 Proxmox laboratory, see [the laboratory guide](docs/v20/LAB.md).
