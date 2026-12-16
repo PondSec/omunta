@@ -203,6 +203,14 @@ def cmd_payout_status(a):
     _out(_admin(a.data_dir, "payout_status"))
 
 
+def cmd_sign_single(a):
+    from .node.payout import sign_single
+    if a.confirm_chain != a.chain:
+        raise SystemExit("confirm the exact genesis fingerprint before signing")
+    seed = K.read_key(os.path.join(a.keys, "payout.key"), "payout")
+    _out(sign_single(a.chain, a.operator, a.to, a.nonce, a.amount, seed))
+
+
 def cmd_payout_policy(a):
     from .node.payout import sign_policy
     if a.confirm_chain != a.chain:
@@ -347,6 +355,11 @@ def build_parser():
     x = rewards.add_parser("status")
     x.add_argument("--data-dir", required=True)
     x.set_defaults(fn=cmd_payout_status)
+    x = rewards.add_parser("sign-claim", help="sign one payout offline")
+    for arg in ("keys", "chain", "confirm-chain", "operator", "to", "amount"):
+        x.add_argument("--" + arg, required=True)
+    x.add_argument("--nonce", type=int, required=True)
+    x.set_defaults(fn=cmd_sign_single)
     x = rewards.add_parser("sign-policy")
     for arg in ("keys", "chain", "confirm-chain", "operator", "to"):
         x.add_argument("--" + arg, required=True)

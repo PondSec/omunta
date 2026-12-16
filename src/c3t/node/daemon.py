@@ -98,7 +98,8 @@ class Daemon:
                               name=n["name"], service_seed=service)
         payout_path = os.path.join(keydir, "payout.key")
         payout_seed = K.read_key(payout_path, "payout") if self.node.ledger.params.v20 and os.path.exists(payout_path) else None
-        self.payout = Scheduler(self.node.ledger, cfg["rewards"], payout_seed)
+        self.payout = Scheduler(self.node.ledger, cfg["rewards"], payout_seed,
+                                self.node.worker.op or self.node.op())
         from .operator_ui import Operator
         self.operator = Operator(self)
         log.info("node %s role=%s chain=%s step=%d", n["name"], self.node.role(), self.node.chain[:16],

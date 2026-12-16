@@ -14,7 +14,7 @@
 * 32 und 64 Guardians verfehlten das Prozessziel in dieser Umgebung.
   Keine physische Pi-, Apple- oder Proxmox-Messung, keine echte Betriebswoche.
 * Die lokale zweisprachige Verwaltung ersetzt keine vollständig lokalisierte
-  Wallet. Direkte Offline-Signierung einzelner Claims und Starten des Daemons
-  aus der Oberfläche bleiben offen.
+  Wallet. Einzelclaims werden offline per CLI signiert und grafisch importiert.
+  Der Daemon muss außerhalb der Oberfläche gestartet werden.
 * Die frühere 23-Punkte-Liste ist in den vorliegenden Quellen nicht enthalten.
   Die Abnahmematrix trennt dieses Problem vom belegten 30-Schritte-Lauf.

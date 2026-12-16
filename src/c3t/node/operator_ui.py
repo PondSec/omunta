@@ -34,7 +34,8 @@ class Operator:
         require(type(target) is str, 'address')
         if target:
             recipient(target)
-        if data['auto_claim']:
+        if data['auto_claim'] and save:
+            require(self.pay.seed is not None, 'offline key cannot sign scheduled claims')
             require(target and self.pay.operator(), 'missing payout operator or destination')
         if save:
             self.db.execute('INSERT OR REPLACE INTO operator_settings VALUES(1,?)', (encode(data),))
@@ -57,6 +58,7 @@ class Operator:
         balance = None
         if account:
             balance = {k:params.fmt(account[k]) for k in ('earned','locked','available','claimed')}
+            balance['nonce'] = account['claim_nonce']
             balance['next_release'] = min((int(k)-reg.s['rounds']+1 for k in account['maturities']), default=None)
         return dict(node=self.daemon.status(), settings=self.settings, payout=self.pay.status(),
                     operator=op, balance=balance, qualification=q, sanctions=len(reg.s['convictions']),
@@ -95,6 +97,12 @@ class Operator:
             policy = decode(req.body)
             require(policy['operator'] == self.pay.operator(), 'wrong operator')
             return jsonr(self.pay.install(policy))
+
+        @router.post('/api/offline')
+        async def offline(req):
+            c = self.pay.import_single(decode(req.body), time.time())
+            self.daemon.route(self.daemon.node.handle(dict(t='claim', claim=c)))
+            return jsonr(dict(pending=c['nonce']))
 
         @router.post('/api/claim')
         async def claim(req):

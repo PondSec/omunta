@@ -1,4 +1,5 @@
 """Loopback administration, signed destination and real manual claim, disposable keys."""
+import argparse
 import json
 from pathlib import Path
 import subprocess
@@ -28,6 +29,9 @@ def wait(fn):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--offline', action='store_true')
+    offline = parser.parse_args().offline
     with tempfile.TemporaryDirectory() as d:
         path = Path(d)
         state = json.loads(subprocess.check_output([sys.executable,'-m','c3t.cli','devnet','init','--dir',d,
@@ -35,6 +39,9 @@ def main():
                   '--p2p-base','25400','--api-base','25410']))
         config = path/'full0/node.toml'
         config.write_text(config.read_text().replace('[node]','[node]\noperator_port = 25420'))
+        if offline:
+            (path/'cold').mkdir(mode=0o700)
+            (path/'full0/keys/payout.key').rename(path/'cold/payout.key')
         procs = []
         def get(route):
             with urlopen('http://127.0.0.1:25414/v1/'+route,timeout=4) as response:
@@ -51,8 +58,14 @@ def main():
             except HTTPError as e:
                 assert e.code == 401
             dest = encode(pq.key_id(pq.public_key(pq.new_seed())))
-            seed = keys.read_key(path/'full0/keys/payout.key','payout')
-            signed = sign_policy(state['fingerprint'],op,dest,1,seed)
+            if offline:
+                wait(lambda:get('guardian/'+op)['available'] >= 1000000)
+                signed = json.loads(subprocess.check_output([sys.executable,'-m','c3t.cli','payout','sign-claim',
+                    '--keys',str(path/'cold'),'--chain',state['fingerprint'],'--confirm-chain',state['fingerprint'],
+                    '--operator',op,'--to',dest,'--amount','0.01','--nonce','0']))
+            else:
+                seed = keys.read_key(path/'full0/keys/payout.key','payout')
+                signed = sign_policy(state['fingerprint'],op,dest,1,seed)
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(executable_path='/usr/bin/chromium')
                 page = browser.new_page(viewport=dict(width=390,height=844))
@@ -71,14 +84,18 @@ def main():
                 page.set_input_files('#policy',dict(name='policy.json',mimeType='application/json',
                                                       buffer=json.dumps(signed).encode()))
                 expect(page.locator('#notice')).to_contain_text('Angenommen')
-                earned = wait(lambda:get('guardian/'+op)['available'])
-                page.click('#claim')
+                if offline:
+                    expect(page.locator('#claim')).to_be_hidden()
+                    earned = 1000000
+                else:
+                    earned = wait(lambda:get('guardian/'+op)['available'])
+                    page.click('#claim')
                 paid = wait(lambda:get('address/'+dest)['unspent'])
-                assert paid >= earned
+                assert (paid == earned if offline else paid >= earned)
                 expect(page.locator('#history')).to_contain_text('bestätigt',timeout=40000)
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 print(json.dumps(dict(profile='v21-custody', mobile_width=390, languages=['de','en'],
-                     unauthenticated=401, certified_payout_atoms=paid, conserved=get('supply')['conserved'])))
+                     offline=offline, unauthenticated=401, certified_payout_atoms=paid, conserved=get('supply')['conserved'])))
                 browser.close()
         finally:
             for p in procs:

@@ -63,6 +63,9 @@ async function refresh(reset=false){
   $("manage").textContent=tr("Teilnahme und Zeitplan","Participation and schedule");
   $("pay").textContent=tr("Auszahlung","Payout");$("claim").textContent=tr("Jetzt abrufen","Claim now");
   $("hint").textContent=tr("Signierte Zielrichtlinie als JSON laden. Keine privaten Schlüssel hochladen.","Load signed destination policy JSON. Never upload private keys.");
+  metric("Claim nonce", b.nonce);
+  $("claim").hidden=s.payout.offline;
+  if(s.payout.offline)$("hint").textContent=tr("Offline signierte Einzelauszahlung laden. Keine privaten Schlüssel hochladen.","Load a single offline signed claim. Never upload private keys.");
   $("history").replaceChildren();
   for(const h of s.payout.history){
     const row=document.createElement("li");row.textContent="#"+h.nonce+" · "+tr(({pending:"offen",confirmed:"bestätigt",superseded:"ersetzt"})[h.status],h.status)+" · "+(h.registry_step??"–");$("history").append(row);
@@ -82,6 +85,13 @@ $("policy").onchange=async e=>{
   try{const file=e.target.files[0];if(!file||file.size>16384)throw Error("JSON ≤ 16 KiB");
     const p=JSON.parse(await file.text());
     if(!p.sig||!p.operator||!p.address||p.seed)throw Error(tr("Nur signierte Richtlinien","Signed policies only"));
+    if(current.payout.offline){
+      if(Object.keys(p).sort().join()!=="address,amount,chain,nonce,operator,sig"||typeof p.amount!=="string"||
+          !Number.isSafeInteger(p.nonce)||p.address!==current.settings.payout_address||
+          p.operator!==current.operator||p.chain!==current.node.fingerprint)throw Error(tr("Einzelauszahlung prüfen","Check offline claim"));
+      await submit("offline",p,p.amount+" Test-C3T\n"+p.chain+"\n"+p.operator+"\n"+p.address+" #"+p.nonce);
+      return;
+    }
     await submit("policy",p,p.chain+"\n"+p.operator+"\n"+p.address+" #"+p.nonce);
   }catch(err){error(err)}finally{e.target.value=""}
 };

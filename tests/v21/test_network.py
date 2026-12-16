@@ -249,3 +249,38 @@ def test_bounded_history_roundtrip_and_storage_integrity(tmp_path):
     with pytest.raises(Reject,match='modified'):
         history[evicted]
     c.ledger.close()
+
+
+def test_offline_claim_exact_binding_restart_and_finality(tmp_path):
+    from c3t.node.payout import Scheduler, sign_single
+    from c3t.wallet import address
+
+    path = str(tmp_path / 'ledger.sqlite3')
+    chain = Chain(params=params.experiment(), db_path=path)
+    chain.round()
+    op = chain.ops[0]
+    dest = address.encode(chain.owner)
+    config = dict(payout_address=dest, auto_claim=False, minimum_payout='1',
+                  payout_interval_hours=24, claim_on_maturity=False)
+    scheduler = Scheduler(chain.ledger, config, offline_op=op.op_id)
+    assert scheduler.tick(1000, manual=True) is None
+    envelope = sign_single(chain.ledger.chain, op.op_id, dest, 0, '0.01', op.payout_seed)
+    for mutation in [dict(chain='00'*32), dict(operator=chain.ops[1].op_id), dict(nonce=False),
+                     dict(nonce=1), dict(address=address.encode('ab'*32)), dict(amount='0.02000000'),
+                     dict(amount='0.01'), dict(sig='00'), dict(seed='unexpected')]:
+        with pytest.raises(Reject):
+            scheduler.import_single(envelope | mutation, 1000)
+    assert scheduler.status()['history'] == []
+    claim = scheduler.import_single(envelope, 1001)
+    with pytest.raises(Reject, match='pending'):
+        scheduler.import_single(envelope, 1002)
+    chain.ledger.close()
+    chain.ledger = NodeLogic(chain.genesis, db_path=path).ledger
+    scheduler = Scheduler(chain.ledger, config, offline_op=op.op_id)
+    assert scheduler.tick(1100) == claim
+    chain.round([claim])
+    assert scheduler.tick(1101) is None
+    assert scheduler.status()['history'][0]['status'] == 'confirmed'
+    with pytest.raises(Reject, match='stale'):
+        scheduler.import_single(envelope, 1102)
+    chain.ledger.close()
