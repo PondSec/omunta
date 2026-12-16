@@ -48,12 +48,17 @@ MIN_RESERVE_ATOMS = ATOMS
 MATURITY_PERCENT = 80          # candidate must hold 80 % of the nominal reserve
 SERVICE_PERCENT = 90           # and have served 90 % of probation rounds
 PROFILES = ("testnet", "accelerated-test", "v20-conservative", "v20-experiment", "v20-weighted-experiment", "v21-custody",
-            "v23-cooperative", "v24-open", "v24-objective")
+            "v23-cooperative", "v24-open", "v24-objective", "v25-secure")
 # v0.24: cooperative profiles. "v24-open" adds the certified open service pool and
 # binding mandate terms; "v24-objective" (experimental) additionally replaces
 # discretionary endorsement by objective, capacity-limited admission.
-COOP_PROFILES = ("v23-cooperative", "v24-open", "v24-objective")
-V24_PROFILES = ("v24-open", "v24-objective")
+COOP_PROFILES = ("v23-cooperative", "v24-open", "v24-objective", "v25-secure")
+V24_PROFILES = ("v24-open", "v24-objective", "v25-secure")
+# v0.25: "v25-secure" = v24-open plus exclusive reserve obligations (core/reserve.py).
+V25_PROFILES = ("v25-secure",)
+V25_FIELDS = ("obligation_rounds", "evidence_window")
+# One signing epoch per day at 300 s rounds; proofs for it are accepted for one more day.
+V25_DEFAULTS = dict(obligation_rounds=288, evidence_window=288)
 V24_FIELDS = ("service_pool_max", "service_queue_max", "service_admit_interval", "service_inactivity",
               "service_registration_window", "transitional_reward_percent")
 V24_DEFAULTS = dict(service_pool_max=1024, service_queue_max=256, service_admit_interval=1, service_inactivity=8,
@@ -157,6 +162,8 @@ class Params:
     service_inactivity: int | None = None
     service_registration_window: int | None = None
     transitional_reward_percent: int | None = None
+    obligation_rounds: int | None = None
+    evidence_window: int | None = None
 
     def __post_init__(self):
         require(self.profile in PROFILES, "unknown parameter profile")
@@ -191,6 +198,11 @@ class Params:
             require(integer(self.transitional_reward_percent, 0, 100), "transitional_reward_percent")
         else:
             require(all(getattr(self, field) is None for field in V24_FIELDS), "open service parameters require a v24 profile")
+        if self.reserve_obligations:
+            require(integer(self.obligation_rounds, 1, LOCK_ROUNDS), "obligation_rounds")
+            require(integer(self.evidence_window, 1, LOCK_ROUNDS), "evidence_window")
+        else:
+            require(all(getattr(self, field) is None for field in V25_FIELDS), "reserve obligations require v25-secure")
         fixed = dict(initial_reward=INITIAL_REWARD, halving_interval=HALVING_INTERVAL,
                      reserve_percent=RESERVE_PERCENT, recycle_cap=RECYCLE_CAP_PER_ROUND,
                      max_rounds_per_slot=MAX_ROUNDS_PER_SLOT, max_supply=MAX_SUPPLY_ATOMS)
@@ -208,7 +220,12 @@ class Params:
             require(integer(self.round_seconds, 1, ROUND_SECONDS), "round_seconds")
             experiment = self.profile in ("v20-experiment", "v20-weighted-experiment", "v21-custody") + COOP_PROFILES
             if experiment:
-                require(self.lock_rounds == LOCK_ROUNDS and self.recycle_rounds == V20_RECYCLE_ROUNDS,
+                # v0.25: an *accelerated* v25-secure lab network may shorten the
+                # lock horizon so that maturity, proof deadlines and deferred
+                # releases can be observed in minutes. Normative 300 s networks
+                # keep 51,840 rounds.
+                short_lock = self.reserve_obligations and self.accelerated
+                require((short_lock or self.lock_rounds == LOCK_ROUNDS) and self.recycle_rounds == V20_RECYCLE_ROUNDS,
                         "v20 experiment reserve and recycling horizons")
             for k, hi in (("lock_rounds", LOCK_ROUNDS), ("probation_rounds", PROBATION_ROUNDS),
                           ("recycle_rounds", V20_RECYCLE_ROUNDS if experiment else RECYCLE_ROUNDS),
@@ -225,6 +242,8 @@ class Params:
             drop |= set(OCGP_FIELDS)
         if not self.open_service:
             drop |= set(V24_FIELDS)
+        if not self.reserve_obligations:
+            drop |= set(V25_FIELDS)
         return {k: v for k, v in obj.items() if k not in drop}
 
     @property
@@ -258,6 +277,11 @@ class Params:
         return self.profile in V24_PROFILES
 
     @property
+    def reserve_obligations(self) -> bool:
+        """v0.25: exclusive reserve obligations with proof deadlines."""
+        return self.profile in V25_PROFILES
+
+    @property
     def objective_admission(self) -> bool:
         """v0.24 experimental: admission by objective service record, no endorsement veto."""
         return self.profile == "v24-objective"
@@ -268,9 +292,10 @@ def parse(w: object) -> Params:
     weighted = profile in ("v20-weighted-experiment", "v21-custody") + COOP_PROFILES
     coop = profile in COOP_PROFILES
     v24 = profile in V24_PROFILES
+    v25 = profile in V25_PROFILES
     expected = (f for f in Params.__dataclass_fields__
                 if (weighted or f not in REWARD_FIELDS) and (coop or f not in OCGP_FIELDS)
-                and (v24 or f not in V24_FIELDS))
+                and (v24 or f not in V24_FIELDS) and (v25 or f not in V25_FIELDS))
     require(fields(w, " ".join(expected)), "parameter fields")
     return Params(**w)
 
@@ -328,6 +353,8 @@ def cooperative(round_seconds: int = ROUND_SECONDS, *, weight=20, floor=40, task
     values = dict(OCGP_DEFAULTS)
     if profile in V24_PROFILES:
         values.update(V24_DEFAULTS)
+    if profile in V25_PROFILES:
+        values.update(V25_DEFAULTS)
     values.update(ocgp)
     model = "weighted-cursor"
     if profile in V24_PROFILES:

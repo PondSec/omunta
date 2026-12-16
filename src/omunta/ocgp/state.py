@@ -578,6 +578,9 @@ class Cooperative:
             mi["mandate_since"] = r
             mi["mandates"] += 1
             st["occupant"] = incoming
+            if self.reg.reserve is not None:
+                # v0.25: the new mandate's signatures are backed from now on
+                self.reg.reserve.on_activation(s, incoming, step)
         for seat, op in plan.get("vacate", []):
             st = s["seats"][seat]
             require(st["occupant"] == op and s["ops"][op]["status"] == ACTIVE, "seat changed since the plan")

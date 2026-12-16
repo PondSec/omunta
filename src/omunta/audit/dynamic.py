@@ -90,6 +90,13 @@ class DynamicAccounts(Accounts):
         self.history.append((step, kind, op))
 
     # ---------------------------------------------------------------- round
+    def _release(self, op, buckets, r):
+        """Matured reserve buckets become available (v0.25 overrides this)."""
+        for k in [k for k in buckets if int(k) <= r]:
+            value = buckets.pop(k)
+            self.balances[op]["available"] += value
+            self.balances[op]["locked"] -= value
+
     def issue(self, rnd):
         r, slot, n = self.round, rnd["slot"], len(self.seats)
         for op, buckets in self.locks.items():
@@ -97,10 +104,7 @@ class DynamicAccounts(Accounts):
                 continue
             if self.status.get(op) in ("retired", "evicted") and r < self.exit_until[op]:
                 continue
-            for k in [k for k in buckets if int(k) <= r]:
-                value = buckets.pop(k)
-                self.balances[op]["available"] += value
-                self.balances[op]["locked"] -= value
+            self._release(op, buckets, r)
         keep = []
         for start, quotas in self.tranches:
             age = r - start

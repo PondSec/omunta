@@ -109,6 +109,11 @@ class Registry:
             from ..ocgp.service import ServicePool, initial as service_initial
             self.service = ServicePool(self)
             self.s["service_pool"] = service_initial(self.full_operators)
+        self.reserve = None
+        if self.params.reserve_obligations:
+            from .reserve import ReserveBook, initial as reserve_initial
+            self.reserve = ReserveBook(self)
+            self.s["reserve"] = reserve_initial(self.chain)
         self.configs: list[ConfigView] = [self._config(self.s, 0)]
         self.vote_contexts: list[tuple[int, str]] = []
         self.check_invariants()
@@ -194,6 +199,10 @@ class Registry:
     def _ban(self, s: dict, op: str, eid: str) -> int:
         o = s["ops"][op]
         require(o["status"] != BANNED, "operator already convicted; no double punishment")
+        if self.reserve is not None:
+            # v0.25: close the bound obligations; the whole locked reserve
+            # (bound and unallocated) is confiscated below as before.
+            self.reserve.confiscate(s, op, eid)
         n = o["locked"]
         o["locked"] = 0
         o["maturities"] = {}
@@ -334,11 +343,30 @@ class Registry:
         n = self.geometry.n
         seat_index = {seat: i for i, seat in enumerate(self.geometry.seats)}
 
+        # (a0) v0.25: obligations whose proof deadline passed release their binding
+        if self.reserve is not None:
+            self.reserve.finalize(s, r)
         # (a) reserve releases (retired/evicted operators keep a liability tail)
         for op, o in s["ops"].items():
             if o["status"] == BANNED or not o["maturities"]:
                 continue
             if o["status"] in (RETIRED, EVICTED) and r < o["exit_until"]:
+                continue
+            if self.reserve is not None:
+                # v0.25: release needs the lock period *and* every bound proof
+                # deadline; bound atoms stay locked (pending release).
+                for k in sorted((k for k in o["maturities"] if int(k) <= r), key=int):
+                    amt = o["maturities"][k]
+                    free = self.reserve.releasable(s, op, amt)
+                    if free < amt:
+                        s["reserve"]["counters"]["deferred_releases"] += 1
+                    if free == amt:
+                        del o["maturities"][k]
+                    elif free:
+                        o["maturities"][k] = amt - free
+                    o["locked"] -= free
+                    o["available"] += free
+                    s["reserve"]["counters"]["matured_atoms"] += free
                 continue
             for k in [k for k in o["maturities"] if int(k) <= r]:
                 amt = o["maturities"].pop(k)
@@ -427,7 +455,8 @@ class Registry:
         if self.service is not None:
             service_events = self.service.on_round(s, full_payers, full_recipients)
         ocgp = self.ocgp.on_round(s, s["head"]) if self.ocgp is not None else None
-        return {"ocgp": ocgp, "service": service_events, "slot": slot, "reward": amount, "paid": paid,
+        obligations = self.reserve.on_round(s, s["step"]) if self.reserve is not None else None
+        return {"ocgp": ocgp, "service": service_events, "obligations": obligations, "slot": slot, "reward": amount, "paid": paid,
                 "recycled": recycled,
                 "participants": sorted(participants), "transitional": sorted(transitional),
                 # local diagnostics only (effects are not hashed or signed)
@@ -674,6 +703,8 @@ class Registry:
             self.ocgp.check(s)
         if self.service is not None:
             self.service.check(s)
+        if self.reserve is not None:
+            self.reserve.check(s)
 
     def check_invariants(self) -> None:
         self._check(self.s)
@@ -702,6 +733,8 @@ class Registry:
             summary["ocgp"] = self.ocgp.summary(s)
         if self.service is not None:
             summary["service_pool"] = self.service.summary(s)
+        if self.reserve is not None:
+            summary["reserve"] = self.reserve.summary(s)
         if self.params.weighted_rewards:
             p = self.params
             summary["reward_policy"] = {"model": p.reward_model, "guardian_weight": p.guardian_weight,
