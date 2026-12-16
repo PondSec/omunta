@@ -72,6 +72,9 @@ def cmd_declare(a):
 
 
 def _params(profile, round_seconds, args=None):
+    if profile != "v23-cooperative" and (getattr(args, "qualification_min_rounds", None) is not None
+                                          or getattr(args, "qualification_min_tasks", None) is not None):
+        raise SystemExit("qualification parameters require v23-cooperative")
     if profile in ("testnet", "v20-conservative"):
         return P.Params(profile=profile)
     if profile == "v20-experiment":

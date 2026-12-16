@@ -44,7 +44,7 @@ def study():
     independent = old & frozen
     assert independent == {a, b}
     return {
-        "cuts": [check([4], f) for f in (0, 1, 2)] + [check([4, 4], f) for f in (1, 2, 3)],
+        "cuts": [check([4], f) for f in (0, 1, 2)] + [check([4, 4], f) for f in (1, 3, 4)],
         "mobile_faults": {"old": sorted(old), "freeze": sorted(frozen), "exposed": [a, b],
                           "honest_retained_intersection": len(independent - {a, b})},
         "ready_without_freeze": {"old_can_commit": True, "new_can_commit": True,

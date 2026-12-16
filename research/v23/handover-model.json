@@ -65,10 +65,10 @@
         4,
         4
       ],
-      "faults": 2,
+      "faults": 3,
       "min_intersection": 4,
       "min_block": 2,
-      "checked": 17500,
+      "checked": 35000,
       "unwitnessed_commit": 0,
       "example": null
     },
@@ -77,12 +77,35 @@
         4,
         4
       ],
-      "faults": 3,
+      "faults": 4,
       "min_intersection": 4,
       "min_block": 2,
-      "checked": 35000,
-      "unwitnessed_commit": 0,
-      "example": null
+      "checked": 43750,
+      "unwitnessed_commit": 144,
+      "example": {
+        "faulty": [
+          "r0-g0",
+          "r0-g1",
+          "r1-g0",
+          "r1-g1"
+        ],
+        "commit": [
+          "r0-g0",
+          "r0-g1",
+          "r0-g2",
+          "r1-g0",
+          "r1-g1",
+          "r1-g2"
+        ],
+        "freeze": [
+          "r0-g0",
+          "r0-g1",
+          "r0-g3",
+          "r1-g0",
+          "r1-g1",
+          "r1-g3"
+        ]
+      }
     }
   ],
   "mobile_faults": {
