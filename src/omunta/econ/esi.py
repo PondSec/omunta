@@ -362,7 +362,7 @@ def evaluate_security_status(results: dict, *, target=DEFAULT_TARGET, measuremen
         reasons.append("complete series but conservative inputs unknown")
         return Assessment("UNKNOWN" if not known else "INSUFFICIENT_DATA", results, t, tuple(reasons))
     if measurement == "incomplete":
-        reasons.append("measurement series incomplete")
+        reasons.append("no complete measurement for this network")
         return Assessment("INSUFFICIENT_DATA" if known else "UNKNOWN", results, t, tuple(reasons))
     m = results.get("MODEL")
     reasons.append("no measurement series")

@@ -280,6 +280,26 @@ const I18N = {
 };
 let LANG = localStorage.getItem("omunta-lang") || ((navigator.language || "en").startsWith("de") ? "de" : "en");
 const T = (k) => I18N[LANG][k] ?? I18N.en[k] ?? k;
+// German renderings of fixed English sentences returned by /v1/economics; unknown text is shown unchanged.
+const API_DE = {
+  "measurement series incomplete": "Messreihe unvollständig",
+  "measured in an isolated lab simulation, not on this network": "in einer isolierten Laborsimulation gemessen, nicht in diesem Netz",
+  "no measurement series": "keine Messreihe",
+  "no complete measurement for this network": "keine vollständige Messung für dieses Netz",
+  "no sanction measurement report loaded": "kein Sanktionsmessbericht geladen",
+  "conservative bound below target": "konservative Schranke unter dem Ziel",
+  "no category has all inputs": "keine Kategorie hat alle Eingaben",
+  "guarantee assumptions verified": "Garantieannahmen verifiziert",
+  "guaranteed value needs verified assumptions": "Garantiewert braucht verifizierte Annahmen",
+  "complete series but conservative inputs unknown": "Messreihe vollständig, konservative Eingaben aber unbekannt",
+  "no reference gain G given": "kein Bezugsgewinn G angegeben",
+  "MODEL = declared planning values; OBSERVED = point estimates; CONSERVATIVE = Bonferroni Clopper-Pearson lower bound and worst observed loss share; GUARANTEED = no probabilistic assumption (P = 0 unless every assumption is verified)":
+    "MODEL = deklarierte Planungswerte; OBSERVED = Punktschätzer; CONSERVATIVE = Bonferroni-Clopper-Pearson-Untergrenze und schlechtester beobachteter Verlustanteil; GUARANTEED = keine Wahrscheinlichkeitsannahme (P = 0, solange nicht jede Annahme verifiziert ist)",
+  "Seat and credential counts only. The reserve is not evidence of independent operators.": "Nur Sitz- und Credential-Zahlen. Die Reserve belegt keine unabhängigen Betreiber.",
+  "isolated deterministic simulation (SimNet) with real node logic and signatures; one process, simulated latency/loss; not a field measurement":
+    "isolierte deterministische Simulation (SimNet) mit echter Knotenlogik und Signaturen; ein Prozess, simulierte Latenz/Verluste; keine Feldmessung",
+};
+const TA = (s) => (LANG === "de" && API_DE[s]) || s;
 // Only measured or proven attainment is green; unknown is never green.
 const ESI_BADGE = { GUARANTEED: "ok", OBSERVED_TARGET_MET: "ok", MODEL_TARGET_MET: "neutral", INSUFFICIENT_DATA: "warn", UNKNOWN: "warn", BELOW_TARGET: "bad" };
 const maybe = (a) => (a === null || a === undefined ? "UNKNOWN" : fmt(a));
@@ -356,7 +376,7 @@ views.economics = async function (q) {
   page(T("title"), [["#/", "Dashboard"]],
     el("p", { class: "note" }, T("intro")),
     card(T("status"), el("div", { class: "esi-status" }, badge(I18N[LANG].S[sec.status] || sec.status, ESI_BADGE[sec.status] || "warn"),
-      el("div", {}, el("strong", {}, "ESI ≥ " + sec.target), el("ul", {}, sec.reasons.map((r) => el("li", {}, r))))),
+      el("div", {}, el("strong", {}, "ESI ≥ " + sec.target), el("ul", {}, sec.reasons.map((r) => el("li", {}, TA(r)))))),
       el("p", { class: "hint" }, T("gainHint")), form),
     card(T("reserve"), rs.exclusive_binding ? "" : el("p", { class: "note" }, T("noBinding")), kv([
       [T("total"), fmt(rs.locked)], [T("free"), maybe(rs.unallocated)], [T("bound"), maybe(rs.obligation_bound)],
@@ -365,12 +385,12 @@ views.economics = async function (q) {
       [T("earned"), fmt(rs.total_earned)], [T("available"), fmt(rs.available)]])),
     card(T("esi"), el("p", { class: "hint" }, T("rInfo") + ": " + maybe(sec.inputs.R) + " · " + T("coalition") + ": " + (sec.inputs.min_conflict ?? "–") + " · C = 0"),
       table([T("cat"), T("p"), T("v"), T("esiv"), T("cover")], esiRows, [1, 2, 3, 4]),
-      el("p", { class: "hint" }, sec.categories_note),
+      el("p", { class: "hint" }, TA(sec.categories_note)),
       cond ? el("details", {}, el("summary", {}, T("cond")),
         el("p", {}, T("condText") + " " + maybe(cond.max_covered_gain_atoms) + " (P = " + cond.P + ", V = " + cond.V + ") — " + T("unverified")),
         el("ol", { class: "assumptions" }, cond.assumptions.map((a) => el("li", {}, a)))) : ""),
     card(T("meas"), st ? el("div", {}, kv([[T("trials"), st.trials + " (" + st.successes + " ✓)"], [T("scope"), m.scope === "lab-sim" ? T("labScope") : m.scope],
-      [T("quality"), m.data_quality || "–"], [T("rev"), (m.git_revision || []).join(", ")], ["α", st.alpha_total + " · " + st.alpha_group + " / " + T("group")]]),
+      [T("quality"), m.data_quality ? TA(m.data_quality) : "–"], [T("rev"), (m.git_revision || []).join(", ")], ["α", st.alpha_total + " · " + st.alpha_group + " / " + T("group")]]),
       table([T("group"), T("succ"), T("lower")], Object.entries(st.groups).map(([g, r]) => [g, r.successes + " / " + r.trials, r.lower]), [1, 2]))
       : el("p", { class: "empty" }, T("noMeas"))),
     card(T("history"), hist.length > 1 ? lineChart(hist, [
