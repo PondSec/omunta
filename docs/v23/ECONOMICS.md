@@ -36,7 +36,7 @@ Kollusion kann Entdeckung und Durchsetzung reduzieren sowie einen
 Teil der Recyclingzahlungen indirekt zurückbringen. Keine dieser
 Wahrscheinlichkeiten ist als Feldwert gemessen.
 
-Die bestehende Studie über alle Halvings in research/economics.py
+Die bestehende Studie über alle Halvings in src/omunta/research/economics.py
 setzt nach der letzten Emission auf vorhandene Gebühren, Kundenmittel
 und tatsächlich verfügbares Recycling. Kundenfinanzierte Aufträge
 können auch bei null Emission als gewöhnliche Ausgaben vorhandener

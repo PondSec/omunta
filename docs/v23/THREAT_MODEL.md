@@ -42,7 +42,7 @@ Audits und Mehrpersonenlabore.
 
 ## Experimentelle Vote-Weiterleitung
 
-Mit `[p2p] targeted_votes = true` tagt ein Prepare/Precommit auf einer
+Mit `[p2p] targeted_votes = true` sendet der Knoten Prepare/Precommit über eine
 bestehenden authentisierten Verbindung zum Leader und zu einem separaten
 berechtigten Beobachter. Gibt es keinen sicheren lokalen Pfad oder hat die
 Queue kein Budget, nutzt der Knoten denselben Flood wie bisher. Commit-
