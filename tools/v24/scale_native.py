@@ -122,6 +122,7 @@ def run(n, *, base, window, sample, routing, profile, round_seconds, require_ste
                     "views": [None if m is None else m["engine"].get("views") for _, m in rows],
                     "verify_backend": [None if m is None else m["pq"].get("verify_backend") for _, m in rows],
                 })
+        out["storage"] = storage(root, nodes, out["samples"])
     finally:
         for p in procs:
             p.terminate()
@@ -141,6 +142,34 @@ def run(n, *, base, window, sample, routing, profile, round_seconds, require_ste
         out["log_tail"] = logs
         shutil.rmtree(root, ignore_errors=True)
     return summarize(out)
+
+
+def du(path):
+    total = 0
+    for dirpath, _, files in os.walk(path):
+        for f in files:
+            if f.endswith((".key", ".toml", ".json", ".sock", ".token")):
+                continue
+            try:
+                total += os.lstat(os.path.join(dirpath, f)).st_blocks * 512
+            except OSError:
+                pass
+    return total
+
+
+def storage(root, nodes, samples):
+    """Allocated bytes of the data directories at the end (measured)."""
+    step = next((s["common"] for s in reversed(samples) if s["common"] is not None), None)
+    guardian = next(n for n in nodes if n.startswith("r"))
+    full = next((n for n in nodes if not n.startswith("r")), None)
+    res = {"common_step": step, "guardian_bytes": du(os.path.join(root, guardian))}
+    if full:
+        res["full_node_bytes"] = du(os.path.join(root, full))
+    if step:
+        res["guardian_bytes_per_step"] = round(res["guardian_bytes"] / step)
+        if full:
+            res["full_node_bytes_per_step"] = round(res["full_node_bytes"] / step)
+    return res
 
 
 def summarize(r):

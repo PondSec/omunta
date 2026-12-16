@@ -188,16 +188,15 @@ QUALIFICATION = {"qualification_min_rounds": 0, "qualification_min_tasks": 3}
 
 
 def handover(lab):
-    """Certified guardian change: the genesis Full Node applies with its
-    service record, three guardians endorse, the plan is frozen, sealed and
-    handed over. Returns timing and the new configuration."""
+    """Certified guardian change. A new guardian process ("successor", fresh
+    guardian/payout/p2p keys, own data directory) applies with the service
+    record of the genesis Full Node (same operator, linked with a proof of
+    possession of the service key), three guardians endorse, the plan is
+    frozen, sealed and handed over. Returns timing and the new configuration."""
     from omunta.cli import _admin
     from omunta.core.codec import decode
     from omunta.ocgp.messages import application_hash
     full = lab.nodes[-1]
-    d = os.path.join(lab.root, full)
-    for kind in ("guardian", "p2p"):
-        keys.ensure_key(os.path.join(d, "keys", kind + ".key"), kind)
     t0 = time.monotonic()
 
     def qualified():
@@ -206,38 +205,51 @@ def handover(lab):
         q = row.get("qualification") or {}
         return row if q.get("meets_service_record") else None
     service = lab.wait(qualified, 400, 2)
+    succ = lab.add_node("successor", 50, f"invites = [{json.dumps(lab.invite(lab.guardians()[:2]))}]")
+    d = os.path.join(lab.root, succ)
+    for kind in ("guardian", "payout", "p2p"):
+        keys.ensure_key(os.path.join(d, "keys", kind + ".key"), kind)
+    path = os.path.join(d, "node.toml")
+    text = open(path).read().replace("connect_guardians = false", "connect_guardians = true")
+    open(path, "w").write(text)
+    lab.p2p_keys[succ] = pq.public_key(keys.read_key(os.path.join(d, "keys", "p2p.key"), "p2p"))
+    lab.nodes.insert(len(lab.nodes) - 1, succ)
+    lab.start(succ)
+    lab.wait(lambda: lab.api(succ, "status")["step"] >= lab.api(lab.nodes[0], "status")["step"] - 1, 180)
 
     def head():
         rows = [lab.api(n, "ocgp") for n in lab.nodes]
         return rows[-1] if len({r["head"] for r in rows}) == 1 else None
     anchor = lab.wait(head, 60)
     cmd = [sys.executable, "-m", "omunta.cli", "ocgp", "sign-application", "--keys", os.path.join(d, "keys"),
-           "--service-keys", os.path.join(d, "keys"), "--chain", lab.chain, "--confirm-chain", lab.chain,
+           "--service-keys", os.path.join(lab.root, full, "keys"), "--chain", lab.chain, "--confirm-chain", lab.chain,
            "--head", anchor["head"], "--epoch", str(anchor["summary"]["election"]),
            "--expires", str(anchor["rounds"] + 10), "--region", "r0", "--label", "lab-successor"]
     signed = decode(subprocess.check_output(cmd))
     application = signed["change"]["application"]
     target = application_hash(lab.chain, application)
     cred = pq.key_id(application["keys"]["guardian"])
-    assert lab.api(full, "submit", signed)["accepted"]
+    from urllib.error import HTTPError
+    try:
+        assert lab.api(succ, "submit", signed)["accepted"]
+    except HTTPError as e:
+        raise RuntimeError("application refused: " + e.read().decode(errors="replace")) from None
     lab.wait(lambda: all(any(a["id"] == target for a in lab.api(n, "ocgp")["applications"]) for n in lab.nodes), 60)
     old = lab.guardians()
     for g in old[:3]:
         r = _admin(os.path.join(lab.root, g), "ocgp_endorse", chain=lab.chain, target=target,
                    credential=cred, decision="accept", reason="ok")
         assert r.get("status") == "locally-endorsed", r
-    lab.wait(lambda: lab.api(full, "status")["role"] == "guardian"
+    lab.wait(lambda: lab.api(succ, "status")["role"] == "guardian"
              and all(lab.api(n, "status")["version"] >= 1 for n in lab.nodes), 900, 2)
     lab.dynamic = True
-    lab.p2p_keys[full] = pq.public_key(keys.read_key(os.path.join(d, "keys", "p2p.key"), "p2p"))
     new = lab.guardians()
-    # the successor keeps a working Full Node role on a restart
-    lab.stop(full)
-    lab.start(full)
-    lab.wait(lambda: lab.api(full, "status")["role"] == "guardian", 60)
-    return {"seconds": round(time.monotonic() - t0, 1), "service_record": service, "successor": full,
+    lab.stop(succ)
+    lab.start(succ)
+    lab.wait(lambda: lab.api(succ, "status")["role"] == "guardian", 60)
+    return {"seconds": round(time.monotonic() - t0, 1), "service_record": service, "successor": succ,
             "credential": cred, "guardians_before": old, "guardians_after": new,
-            "version": lab.api(full, "status")["version"], "qualification": QUALIFICATION, "pass": full in new}
+            "version": lab.api(succ, "status")["version"], "qualification": QUALIFICATION, "pass": succ in new}
 
 
 def fund(lab, owner_seed, amount_each, count):

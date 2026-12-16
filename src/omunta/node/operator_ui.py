@@ -100,7 +100,126 @@ class Operator:
             }
         return dict(node=self.daemon.status(), duty=duty, resources=self.resources(), settings=self.settings, payout=self.pay.status(),
                     operator=op, balance=balance, qualification=q, sanctions=len(reg.s['convictions']),
-                    pending_proofs=len(led.mem_evidence), pending_receipts=len(led.full_receipts), governance=governance)
+                    pending_proofs=len(led.mem_evidence), pending_receipts=len(led.full_receipts), governance=governance,
+                    open=self.open_view())
+
+    # ------------------------------------------------------------ v0.24
+    def open_view(self):
+        """Service pool, term, handover and application state (v24 profiles)."""
+        node = self.daemon.node
+        led = node.ledger
+        reg = led.reg
+        if reg.ocgp is None:
+            return None
+        from ..ocgp.service import account_view
+        s = reg.s
+        o = s['ocgp']
+        p = led.params
+        cfg = led.config()
+        seat = node.seat()
+        cred = node.op()
+        member = o['members'].get(cred) if cred else None
+        fz = o['freeze']
+        wanted = led.ocgp_wanted()
+        ready = {v: len(x) for v, x in (wanted or {}).get('ready', {}).items()}
+        svc_op = node.worker.op
+        svc = account_view(led, svc_op) if svc_op else None
+        apps = []
+        for key, row in sorted(o['apps'].items()):
+            votes = [e for (ver, target, decision), entries in led.endorsements.items() if target == key
+                     for e in entries.values()]
+            apps.append({'id': key, 'cred': row['cred'], 'region': row['region'], 'label': row['label'],
+                         'expires': row['expires'], 'service': row.get('service'),
+                         'accepts': sum(1 for e in votes if e['decision'] == 'accept'),
+                         'mine': any(e['seat'] == seat for e in votes)})
+        return {
+            'profile': p.profile, 'open_service': p.open_service, 'objective_admission': p.objective_admission,
+            'pool': reg.service.summary(s) if reg.service is not None else None,
+            'service': svc,
+            'can_register_service': bool(p.open_service and node.worker.seed and self.pay.seed and svc is None),
+            'can_exit_service': bool(svc and svc['status'] != 'service-exited'),
+            'term': None if member is None else {
+                'status': s['ops'][cred]['status'], 'seat': seat, 'mandate_since': member['mandate_since'],
+                'overdue': member['overdue'], 'max_overdue': p.max_overdue_elections,
+                'cooldown_until': member.get('cooldown_until'), 'service_op': member.get('service_op')},
+            'handover': {
+                'plan': None if o['plan'] is None else {'election': o['plan']['election'],
+                                                        'changes': len(o['plan']['changes'])},
+                'frozen': fz is not None, 'sealed': bool(fz and fz['sealed']),
+                'reports': len(led.freeze_reports), 'eligible': len(cfg.eligible),
+                'reports_satisfy_quorum': bool(fz and cfg.geometry.satisfied(set(led.freeze_reports))),
+                'ready': ready, 'collecting': wanted is not None,
+                'blocker': led.ocgp_transport_blocker, 'halt': o['halt']},
+            'applications': apps, 'can_endorse': seat in cfg.eligible and not p.objective_admission,
+            'can_apply': node.guardian_seed is not None and member is None and self.pay.seed is not None,
+        }
+
+    def register_service(self, label):
+        from ..cli import service_registration
+        node = self.daemon.node
+        led = node.ledger
+        require(led.params.open_service, 'open service profile required')
+        require(node.worker.seed and self.pay.seed, 'service and payout keys must be on this node')
+        require(type(label) is str and label.isascii() and 0 < len(label) <= 64, 'label')
+        msg = service_registration({'service': node.worker.seed, 'payout': self.pay.seed}, led.chain,
+                                   led.reg.step, led.reg.head, led.reg.s['rounds'] + 10, label)
+        led.submit_change(msg['change'])
+        self.daemon.route([('all', msg)])
+        return {'submitted': 'service_register', 'op': node.worker.op}
+
+    def exit_service(self):
+        from ..core import pq
+        from ..ocgp import service as SV
+        node = self.daemon.node
+        led = node.ledger
+        require(node.worker.seed, 'service key must be on this node')
+        op = node.worker.op
+        step = led.reg.step
+        ch = {'kind': 'service_exit', 'op': op, 'step': step,
+              'sig': pq.sign(node.worker.seed, SV.exit_message(led.chain, op, step))}
+        led.submit_change(ch)
+        self.daemon.route([('all', {'t': 'change', 'change': ch})])
+        return {'submitted': 'service_exit', 'op': op}
+
+    def endorse(self, data):
+        require(fields(data, 'target credential decision reason'), 'endorsement fields')
+        msg = self.daemon.node.endorse(data['target'], data['credential'], data['decision'], data['reason'])
+        self.daemon.route([('all', msg)])
+        return {'status': 'locally-endorsed', 'seat': msg['endorsement']['seat']}
+
+    def apply(self, data):
+        """Guardian application signed with this node's guardian, payout and
+        p2p keys. A service record is linked only with the service key from a
+        separate local key directory on this machine (never uploaded)."""
+        from .. import keys as K
+        from ..core import pq
+        from ..ocgp import messages as OM
+        require(fields(data, 'region label service_keys'), 'application fields')
+        node = self.daemon.node
+        led = node.ledger
+        s = led.reg.s
+        require(led.reg.ocgp is not None, 'cooperative profile required')
+        require(node.guardian_seed is not None and self.pay.seed is not None, 'guardian and payout keys required')
+        require(type(data['label']) is str and data['label'].isascii() and 0 < len(data['label']) <= 64, 'label')
+        require(data['region'] in [r for r, _ in led.reg.geometry.regions], 'region')
+        seeds = {'guardian': node.guardian_seed, 'payout': self.pay.seed, 'p2p': self.daemon.p2p_seed}
+        service = service_seed = None
+        if data['service_keys']:
+            path = data['service_keys']
+            require(type(path) is str and os.path.isabs(path) and os.path.isdir(path), 'service key directory')
+            service_seed = K.read_key(os.path.join(path, 'service.key'), 'service')
+            service = pq.key_id(pq.public_key(service_seed))
+        body = {'credential': None, 'region': data['region'], 'keys': {k: pq.public_key(v) for k, v in seeds.items()},
+                'endpoint': None, 'label': data['label'], 'registry_head': led.reg.head,
+                'epoch': s['ocgp']['election'], 'expires': s['rounds'] + 10, 'service': service, 'disclosure': None}
+        message = OM.application(led.chain, body)
+        sigs = {k: pq.sign(v, message) for k, v in seeds.items()}
+        if service_seed is not None:
+            sigs['service'] = pq.sign(service_seed, message)
+        msg = {'t': 'change', 'change': {'kind': 'apply', 'application': body, 'sigs': sigs}}
+        led.submit_change(msg['change'])
+        self.daemon.route([('all', msg)])
+        return {'submitted': 'apply', 'credential': pq.key_id(body['keys']['guardian'])}
 
     async def start(self, port):
         token = secrets.token_urlsafe(32)
@@ -150,6 +269,23 @@ class Operator:
             require(c, self.pay.error or 'pending claim or insufficient credit')
             self.daemon.route(self.daemon.node.handle(dict(t='claim', claim=c)))
             return jsonr(dict(pending=c['nonce']))
+
+        @router.post('/api/service/register')
+        async def service_register(req):
+            return jsonr(self.register_service(decode(req.body)))
+
+        @router.post('/api/service/exit')
+        async def service_exit(req):
+            require(decode(req.body) == 'exit', 'confirm exit')
+            return jsonr(self.exit_service())
+
+        @router.post('/api/endorse')
+        async def endorse(req):
+            return jsonr(self.endorse(decode(req.body)))
+
+        @router.post('/api/apply')
+        async def apply(req):
+            return jsonr(self.apply(decode(req.body)))
 
         return await serve(router, '127.0.0.1', port, guard=guard,
                            fallback=static_handler(str(Path(__file__).parent/'static')))

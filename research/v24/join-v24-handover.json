@@ -1,0 +1,483 @@
+{
+ "cases": {
+  "N01": {
+   "dns_lookups": [],
+   "network": {
+    "bootstrap": null,
+    "connections": {
+     "guardian_links": 2,
+     "inbound": 0,
+     "outbound": 3
+    },
+    "hint": null,
+    "known_addresses": 4,
+    "listening": true,
+    "loaded_from_disk": 0,
+    "own_reachability": "no-inbound-observed",
+    "signer_paused": null,
+    "sources": [
+     "announcement",
+     "invite"
+    ],
+    "states": {
+     "ready": 3
+    },
+    "status": "connected",
+    "storage": {
+     "free_bytes": 62564671488,
+     "growth_bytes_per_hour": null,
+     "halt_bytes": 536870912,
+     "hours_until_halt": null,
+     "own_allocated_bytes": 389120,
+     "own_logical_bytes": 372008,
+     "samples": 1,
+     "state": "ok",
+     "warn_bytes": 2147483648
+    },
+    "verified_addresses": 3
+   },
+   "pass": true,
+   "payment": {
+    "seconds": 0.509,
+    "txid": "20ba2f6fb3fbed203d34462c569a54c639bf15029951d84d7077c80e5d43f003"
+   },
+   "synced_seconds": 6.215
+  },
+  "N02": {
+   "nat1": {
+    "bootstrap": null,
+    "connections": {
+     "guardian_links": 1,
+     "inbound": 0,
+     "outbound": 1
+    },
+    "hint": null,
+    "known_addresses": 1,
+    "listening": false,
+    "loaded_from_disk": 0,
+    "own_reachability": "outbound-only",
+    "signer_paused": null,
+    "sources": [
+     "invite"
+    ],
+    "states": {
+     "ready": 1
+    },
+    "status": "connected",
+    "storage": {
+     "free_bytes": 62555156480,
+     "growth_bytes_per_hour": null,
+     "halt_bytes": 536870912,
+     "hours_until_halt": null,
+     "own_allocated_bytes": 389120,
+     "own_logical_bytes": 371975,
+     "samples": 1,
+     "state": "ok",
+     "warn_bytes": 2147483648
+    },
+    "verified_addresses": 1
+   },
+   "nat2": {
+    "bootstrap": null,
+    "connections": {
+     "guardian_links": 1,
+     "inbound": 0,
+     "outbound": 1
+    },
+    "hint": null,
+    "known_addresses": 1,
+    "listening": false,
+    "loaded_from_disk": 0,
+    "own_reachability": "outbound-only",
+    "signer_paused": null,
+    "sources": [
+     "invite"
+    ],
+    "states": {
+     "ready": 1
+    },
+    "status": "connected",
+    "storage": {
+     "free_bytes": 62555275264,
+     "growth_bytes_per_hour": null,
+     "halt_bytes": 536870912,
+     "hours_until_halt": null,
+     "own_allocated_bytes": 389120,
+     "own_logical_bytes": 371973,
+     "samples": 1,
+     "state": "ok",
+     "warn_bytes": 2147483648
+    },
+    "verified_addresses": 1
+   },
+   "pass": true,
+   "payment": {
+    "seconds": 0.508,
+    "txid": "bdae0c4d68ddc8cf853db246bfff5db92ae40f46f22766f07a13dc202239f3c2"
+   }
+  },
+  "N03": {
+   "entry_point": "successor",
+   "network": {
+    "bootstrap": null,
+    "connections": {
+     "guardian_links": 2,
+     "inbound": 0,
+     "outbound": 4
+    },
+    "hint": null,
+    "known_addresses": 5,
+    "listening": true,
+    "loaded_from_disk": 4,
+    "own_reachability": "no-inbound-observed",
+    "signer_paused": null,
+    "sources": [
+     "announcement",
+     "invite"
+    ],
+    "states": {
+     "backoff": 1,
+     "ready": 4
+    },
+    "status": "connected",
+    "storage": {
+     "free_bytes": 62554415104,
+     "growth_bytes_per_hour": null,
+     "halt_bytes": 536870912,
+     "hours_until_halt": null,
+     "own_allocated_bytes": 1441792,
+     "own_logical_bytes": 1420582,
+     "samples": 1,
+     "state": "ok",
+     "warn_bytes": 2147483648
+    },
+    "verified_addresses": 5
+   },
+   "pass": true,
+   "step_after": 34,
+   "step_before": 32
+  },
+  "N04": {
+   "import": {
+    "contacts": 1,
+    "source": "invite",
+    "status": "unconfirmed-until-connected"
+   },
+   "offline": {
+    "bootstrap": null,
+    "connections": {
+     "guardian_links": 0,
+     "inbound": 0,
+     "outbound": 0
+    },
+    "hint": "Kein erreichbarer Einstiegspunkt: aktuellen Kontakt importieren (omunta bootstrap import <Einladung|Paket> oder admin add_peer).",
+    "known_addresses": 2,
+    "listening": true,
+    "loaded_from_disk": 0,
+    "own_reachability": "no-inbound-observed",
+    "signer_paused": null,
+    "sources": [
+     "invite"
+    ],
+    "states": {
+     "backoff": 2
+    },
+    "status": "no-reachable-entry-point",
+    "storage": {
+     "free_bytes": 62539108352,
+     "growth_bytes_per_hour": 7348998,
+     "halt_bytes": 536870912,
+     "hours_until_halt": 8436.83,
+     "own_allocated_bytes": 512000,
+     "own_logical_bytes": 491184,
+     "samples": 2,
+     "state": "ok",
+     "warn_bytes": 2147483648
+    },
+    "verified_addresses": 0
+   },
+   "pass": true,
+   "recovered_step": 42
+  },
+  "N05": {
+   "joiner_entries": [
+    {
+     "addr": "127.99.0.1:31003",
+     "fails": 0,
+     "kid": "dcc7425e90ec8cff9cdc76b11fd90752d020f9768c5d2684d310ff1f0422fa34",
+     "ok": 0.0,
+     "rtt": null,
+     "seen": 1797436937.9144697,
+     "source": "announcement"
+    }
+   ],
+   "new": "127.99.0.1",
+   "old": "127.13.0.1",
+   "pass": true
+  },
+  "N07": {
+   "all_synced_seconds": 6.294,
+   "entry_point_stopped": "r0-g1",
+   "guardian_connections": {
+    "r0-g1": {
+     "guardian_links": 3,
+     "inbound": 13,
+     "outbound": 1
+    },
+    "r0-g2": {
+     "guardian_links": 3,
+     "inbound": 12,
+     "outbound": 2
+    },
+    "r0-g3": {
+     "guardian_links": 3,
+     "inbound": 8,
+     "outbound": 6
+    },
+    "successor": {
+     "guardian_links": 3,
+     "inbound": 10,
+     "outbound": 4
+    }
+   },
+   "guardian_step_after": 57,
+   "joiner_connections": {
+    "crowd0": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 7
+    },
+    "crowd1": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 7
+    },
+    "crowd2": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 7
+    },
+    "crowd3": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 7
+    },
+    "crowd4": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 7
+    },
+    "crowd5": {
+     "guardian_links": 4,
+     "inbound": 2,
+     "outbound": 5
+    },
+    "crowd6": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 7
+    },
+    "crowd7": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 7
+    }
+   },
+   "joiner_steps_after": {
+    "crowd0": 57,
+    "crowd1": 57,
+    "crowd2": 57,
+    "crowd3": 57,
+    "crowd4": 57,
+    "crowd5": 57,
+    "crowd6": 57,
+    "crowd7": 57
+   },
+   "joiners": 8,
+   "pass": true
+  },
+  "N08": {
+   "after_unsupported": [
+    {
+     "convictions": [],
+     "note": "pending_local = verified locally and awaiting certification",
+     "pending_local": []
+    },
+    {
+     "convictions": [],
+     "note": "pending_local = verified locally and awaiting certification",
+     "pending_local": []
+    }
+   ],
+   "certified_seconds_after_return": 48.117,
+   "conserved": {
+    "joiner": true,
+    "r0-g1": true,
+    "r0-g2": true,
+    "r0-g3": true,
+    "successor": true
+   },
+   "convictions": [
+    {
+     "confiscated": 11130864192,
+     "evidence": "0a631bdecce390d616a4e4549b6935a5f7232cb5d491e3b65e4ca93f6dfd28e8",
+     "op": "2aac2557a46928f9443c26eb3236bd19b407c9fa0e4c7e4aab5bbdd0ab350518",
+     "seat": "r0-g3"
+    }
+   ],
+   "final": {
+    "joiner": {
+     "convictions": [
+      {
+       "confiscated": 11130864192,
+       "evidence": "0a631bdecce390d616a4e4549b6935a5f7232cb5d491e3b65e4ca93f6dfd28e8",
+       "op": "2aac2557a46928f9443c26eb3236bd19b407c9fa0e4c7e4aab5bbdd0ab350518",
+       "seat": "r0-g3"
+      }
+     ],
+     "note": "pending_local = verified locally and awaiting certification",
+     "pending_local": []
+    },
+    "r0-g1": {
+     "convictions": [
+      {
+       "confiscated": 11130864192,
+       "evidence": "0a631bdecce390d616a4e4549b6935a5f7232cb5d491e3b65e4ca93f6dfd28e8",
+       "op": "2aac2557a46928f9443c26eb3236bd19b407c9fa0e4c7e4aab5bbdd0ab350518",
+       "seat": "r0-g3"
+      }
+     ],
+     "note": "pending_local = verified locally and awaiting certification",
+     "pending_local": []
+    },
+    "r0-g2": {
+     "convictions": [
+      {
+       "confiscated": 11130864192,
+       "evidence": "0a631bdecce390d616a4e4549b6935a5f7232cb5d491e3b65e4ca93f6dfd28e8",
+       "op": "2aac2557a46928f9443c26eb3236bd19b407c9fa0e4c7e4aab5bbdd0ab350518",
+       "seat": "r0-g3"
+      }
+     ],
+     "note": "pending_local = verified locally and awaiting certification",
+     "pending_local": []
+    },
+    "r0-g3": {
+     "convictions": [
+      {
+       "confiscated": 11130864192,
+       "evidence": "0a631bdecce390d616a4e4549b6935a5f7232cb5d491e3b65e4ca93f6dfd28e8",
+       "op": "2aac2557a46928f9443c26eb3236bd19b407c9fa0e4c7e4aab5bbdd0ab350518",
+       "seat": "r0-g3"
+      }
+     ],
+     "note": "pending_local = verified locally and awaiting certification",
+     "pending_local": []
+    },
+    "successor": {
+     "convictions": [
+      {
+       "confiscated": 11130864192,
+       "evidence": "0a631bdecce390d616a4e4549b6935a5f7232cb5d491e3b65e4ca93f6dfd28e8",
+       "op": "2aac2557a46928f9443c26eb3236bd19b407c9fa0e4c7e4aab5bbdd0ab350518",
+       "seat": "r0-g3"
+      }
+     ],
+     "note": "pending_local = verified locally and awaiting certification",
+     "pending_local": []
+    }
+   },
+   "no_quorum": {
+    "g0": {
+     "convictions": [],
+     "note": "pending_local = verified locally and awaiting certification",
+     "pending_local": [
+      "0a631bdecce390d616a4e4549b6935a5f7232cb5d491e3b65e4ca93f6dfd28e8"
+     ]
+    },
+    "g1": {
+     "convictions": [],
+     "note": "pending_local = verified locally and awaiting certification",
+     "pending_local": [
+      "0a631bdecce390d616a4e4549b6935a5f7232cb5d491e3b65e4ca93f6dfd28e8"
+     ]
+    },
+    "step_after_20s": 58,
+    "step_before": 58
+   },
+   "pass": true,
+   "persisted_across_restart": true,
+   "submit": {
+    "accepted": true,
+    "status": "locally-verified"
+   },
+   "unsupported": {
+    "refused_422": 1500,
+    "seconds": 1.383,
+    "sent": 1500
+   }
+  }
+ },
+ "chain": "6722991f4d1a727e50f9695dfdbcec9564b331e5e21b3d7e09a5d8ff11d9f123",
+ "dns_lookups_total": [],
+ "handover": {
+  "credential": "1cec2b3a5a2bda9e97e88ea23a240d73efd00894e67fd5cd2641814f68c2b2d3",
+  "guardians_after": [
+   "successor",
+   "r0-g1",
+   "r0-g2",
+   "r0-g3"
+  ],
+  "guardians_before": [
+   "r0-g0",
+   "r0-g1",
+   "r0-g2",
+   "r0-g3"
+  ],
+  "pass": true,
+  "qualification": {
+   "qualification_min_rounds": 0,
+   "qualification_min_tasks": 3
+  },
+  "seconds": 145.1,
+  "service_record": {
+   "assigned": 3,
+   "balances": {
+    "available": 40000002,
+    "claimed": 0,
+    "earned": 74074077,
+    "locked": 34074075,
+    "minted": 74074077
+   },
+   "delivered": 3,
+   "inactivity_limit": 8,
+   "label": "Full Node",
+   "maturities": {
+    "52128": 34074075
+   },
+   "misses": 0,
+   "note": "Service rights never give a guardian vote. A guardian seat needs a separate application.",
+   "op": "7c8167205d0d7a5f518a351915542f3d90213283fadeefd51ee0d0eea98bcaa3",
+   "qualification": {
+    "assigned": 3,
+    "delivered": 3,
+    "linked_credentials": [],
+    "meets_service_record": true,
+    "min_member_rounds": 0,
+    "min_percent": 95,
+    "min_tasks": 3
+   },
+   "queue_position": null,
+   "status": "full-reward"
+  },
+  "successor": "successor",
+  "version": 1
+ },
+ "profile": "v24-open",
+ "seconds": 494.0,
+ "simulated": [
+  "NAT = node without listening socket",
+  "distinct 127.x/16 loopback addresses instead of separate hosts"
+ ],
+ "started_unix": 1797436633.429522
+}

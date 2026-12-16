@@ -190,5 +190,32 @@ class ServicePool:
         sp = s["service_pool"]
         return {"active": len(sp["active"]), "queue": len(sp["queue"]),
                 "queue_head": [q[0] for q in sp["queue"][:8]], "counters": dict(sp["counters"]),
-                "pool_max": self.p.service_pool_max, "admit_interval": self.p.service_admit_interval,
+                "pool_max": self.p.service_pool_max, "queue_max": self.p.service_queue_max,
+                "admit_interval": self.p.service_admit_interval,
                 "inactivity": self.p.service_inactivity}
+
+
+def account_view(led, op: str) -> dict | None:
+    """Public view of one service account (API and operator GUI)."""
+    s = led.reg.s
+    o = s["ops"].get(op)
+    if led.reg.service is None or o is None or "assigned" not in o:
+        return None
+    sp = s["service_pool"]
+    queue = [q[0] for q in sp["queue"]]
+    p = led.params
+    record = led.reg.ocgp.service_record(s, op)
+    linked = [cid for cid, m in s["ocgp"]["members"].items() if m.get("service_op") == op]
+    return {
+        "op": op, "status": o["status"], "label": o["label"],
+        "queue_position": queue.index(op) + 1 if op in queue else None,
+        "misses": sp["misses"].get(op), "inactivity_limit": p.service_inactivity,
+        "assigned": o["assigned"], "delivered": o["service"],
+        "balances": {k: o[k] for k in ("available", "locked", "minted", "claimed", "earned")},
+        "maturities": o["maturities"],
+        "qualification": {"min_tasks": p.qualification_min_tasks, "min_percent": p.qualification_percent,
+                          "min_member_rounds": p.qualification_min_rounds,
+                          "delivered": record["delivered"], "assigned": record["assigned"],
+                          "meets_service_record": led.reg.ocgp.service_record_ok(s, op),
+                          "linked_credentials": linked},
+        "note": "Service rights never give a guardian vote. A guardian seat needs a separate application."}

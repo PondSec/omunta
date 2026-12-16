@@ -161,3 +161,15 @@ def test_late_full_node_syncs_through_the_generation_change(lab, tmp_path):
     k = late.reg.step - 1
     assert late.records[k] == lab.observer.records[k]
     assert late.supply()["conserved"]
+
+
+def test_testnet_genesis_cannot_claim_a_mainnet_name():
+    from omunta.core import genesis as G
+    from omunta.core.codec import Reject
+    world = World(full=0)
+    g = dict(world.genesis, network="omunta-mainnet")
+    with pytest.raises(Reject, match="mainnet"):
+        G.validate(g)
+    # same declarations under another network name give another chain id
+    other = dict(world.genesis, network="omunta-testnet-b")
+    assert G.fingerprint(other) != G.fingerprint(world.genesis)
