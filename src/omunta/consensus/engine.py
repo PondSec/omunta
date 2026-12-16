@@ -112,7 +112,13 @@ class Engine:
                 i.decided = True
                 return None
             if ctx.cfg.version != i.ctx.cfg.version or ctx.parent != i.ctx.parent:
+                # v0.23: votes, reports and proposals of another configuration
+                # never mix with the new one (certificates are per configuration).
                 i.ctx = ctx
+                i.votes.clear()
+                i.newviews.clear()
+                i.qcs_sent.clear()
+                i.proposals.clear()
             return i
         if i is not None:
             return None
