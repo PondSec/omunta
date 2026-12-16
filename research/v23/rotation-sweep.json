@@ -1,0 +1,260 @@
+{
+ "max_M": 80,
+ "configurations": 10062,
+ "election_periods": 460635,
+ "seconds": 4.73,
+ "commit": "483d98faff8066ee35eba0b066bc9915bc22e81e",
+ "examples": [
+  {
+   "M": 32,
+   "n": 16,
+   "k": 2,
+   "cycle": 16,
+   "term": 8,
+   "active_per_cycle": 8
+  },
+  {
+   "M": 20,
+   "n": 4,
+   "k": 1,
+   "cycle": 20,
+   "term": 4,
+   "active_per_cycle": 4
+  },
+  {
+   "M": 7,
+   "n": 4,
+   "k": 1,
+   "cycle": 7,
+   "term": 4,
+   "active_per_cycle": 4
+  },
+  {
+   "M": 37,
+   "n": 32,
+   "k": 4,
+   "cycle": 37,
+   "term": 8,
+   "active_per_cycle": 32
+  }
+ ],
+ "clusters": [
+  {
+   "M": 20,
+   "n": 4,
+   "k": 1,
+   "bad": 2,
+   "contiguous": {
+    "global_share": 0.1,
+    "worst_committee_bad": 2,
+    "election": 0,
+    "committee_size": 4
+   },
+   "spread": {
+    "global_share": 0.1,
+    "worst_committee_bad": 1,
+    "election": 0,
+    "committee_size": 4
+   }
+  },
+  {
+   "M": 20,
+   "n": 4,
+   "k": 1,
+   "bad": 4,
+   "contiguous": {
+    "global_share": 0.2,
+    "worst_committee_bad": 4,
+    "election": 0,
+    "committee_size": 4
+   },
+   "spread": {
+    "global_share": 0.2,
+    "worst_committee_bad": 1,
+    "election": 0,
+    "committee_size": 4
+   }
+  },
+  {
+   "M": 20,
+   "n": 4,
+   "k": 1,
+   "bad": 5,
+   "contiguous": {
+    "global_share": 0.25,
+    "worst_committee_bad": 4,
+    "election": 0,
+    "committee_size": 4
+   },
+   "spread": {
+    "global_share": 0.25,
+    "worst_committee_bad": 1,
+    "election": 0,
+    "committee_size": 4
+   }
+  },
+  {
+   "M": 20,
+   "n": 4,
+   "k": 1,
+   "bad": 6,
+   "contiguous": {
+    "global_share": 0.3,
+    "worst_committee_bad": 4,
+    "election": 0,
+    "committee_size": 4
+   },
+   "spread": {
+    "global_share": 0.35,
+    "worst_committee_bad": 2,
+    "election": 0,
+    "committee_size": 4
+   }
+  },
+  {
+   "M": 32,
+   "n": 16,
+   "k": 2,
+   "bad": 3,
+   "contiguous": {
+    "global_share": 0.09375,
+    "worst_committee_bad": 3,
+    "election": 0,
+    "committee_size": 16
+   },
+   "spread": {
+    "global_share": 0.125,
+    "worst_committee_bad": 3,
+    "election": 9,
+    "committee_size": 16
+   }
+  },
+  {
+   "M": 32,
+   "n": 16,
+   "k": 2,
+   "bad": 6,
+   "contiguous": {
+    "global_share": 0.1875,
+    "worst_committee_bad": 6,
+    "election": 0,
+    "committee_size": 16
+   },
+   "spread": {
+    "global_share": 0.21875,
+    "worst_committee_bad": 4,
+    "election": 0,
+    "committee_size": 16
+   }
+  },
+  {
+   "M": 32,
+   "n": 16,
+   "k": 2,
+   "bad": 8,
+   "contiguous": {
+    "global_share": 0.25,
+    "worst_committee_bad": 8,
+    "election": 0,
+    "committee_size": 16
+   },
+   "spread": {
+    "global_share": 0.25,
+    "worst_committee_bad": 4,
+    "election": 0,
+    "committee_size": 16
+   }
+  },
+  {
+   "M": 32,
+   "n": 16,
+   "k": 2,
+   "bad": 10,
+   "contiguous": {
+    "global_share": 0.3125,
+    "worst_committee_bad": 10,
+    "election": 0,
+    "committee_size": 16
+   },
+   "spread": {
+    "global_share": 0.34375,
+    "worst_committee_bad": 6,
+    "election": 0,
+    "committee_size": 16
+   }
+  },
+  {
+   "M": 64,
+   "n": 16,
+   "k": 4,
+   "bad": 6,
+   "contiguous": {
+    "global_share": 0.09375,
+    "worst_committee_bad": 6,
+    "election": 0,
+    "committee_size": 16
+   },
+   "spread": {
+    "global_share": 0.109375,
+    "worst_committee_bad": 3,
+    "election": 15,
+    "committee_size": 16
+   }
+  },
+  {
+   "M": 64,
+   "n": 16,
+   "k": 4,
+   "bad": 12,
+   "contiguous": {
+    "global_share": 0.1875,
+    "worst_committee_bad": 12,
+    "election": 0,
+    "committee_size": 16
+   },
+   "spread": {
+    "global_share": 0.203125,
+    "worst_committee_bad": 4,
+    "election": 0,
+    "committee_size": 16
+   }
+  },
+  {
+   "M": 64,
+   "n": 16,
+   "k": 4,
+   "bad": 16,
+   "contiguous": {
+    "global_share": 0.25,
+    "worst_committee_bad": 16,
+    "election": 0,
+    "committee_size": 16
+   },
+   "spread": {
+    "global_share": 0.25,
+    "worst_committee_bad": 4,
+    "election": 0,
+    "committee_size": 16
+   }
+  },
+  {
+   "M": 64,
+   "n": 16,
+   "k": 4,
+   "bad": 21,
+   "contiguous": {
+    "global_share": 0.328125,
+    "worst_committee_bad": 16,
+    "election": 0,
+    "committee_size": 16
+   },
+   "spread": {
+    "global_share": 0.34375,
+    "worst_committee_bad": 6,
+    "election": 0,
+    "committee_size": 16
+   }
+  }
+ ],
+ "limit": "Arithmetic only. Says nothing about BFT safety of any committee."
+}
