@@ -5,7 +5,7 @@
 | Recht | Profil v20/v21 (konservativ) | Status |
 |---|---|---|
 | Sitz freiwillig abgeben (`retire`) | zertifizierter Registry-Wechsel | Laufzeit |
-| Sitz nach zertifiziertem Beweis entziehen (`evict`) | nur nach verifiziertem Doppel-Signatur-Beweis, nie wegen Schweigen | Laufzeit |
+| Inaktiven Sitz freimachen (`evict`) | nicht strafend: nur wenn der zertifizierte Verlauf zeigt, dass der Guardian seit mindestens `inactivity_rounds` (Standard 8.640) zertifizierten Runden keine Dienstleistung mehr erbracht hat (`registry._change`, `last_service_round`). Keine Konfiszierung, Reserve läuft über `exit_until` normal aus. Doppel-Signatur-Beweise sind ein getrennter Weg (`evidence` → `banned`, Konfiszierung) | Laufzeit |
 | Schlüsselrotation (`rotate`), Nominierung/Aktivierung neuer Guardians | in v20+-Profilen **gesperrt** (`registry._change`), nur in älteren Forschungsprofilen | gesperrt |
 | Ausbau 4 → 7 → 10 → 16 im laufenden Netz | kein Live-Wechsel; isoliertes Übergabemodell aus v0.21 (`research/v21/transition.py`, `audit/handoff.py`) | Modell |
 | Dienstrecht einer Full Node (Aufgaben, Vergütung) | Genesis-Roster `full_rewards` | Laufzeit, statisch |
@@ -32,3 +32,13 @@ Damit bleibt die automatische Übertragung von **Stimmgewalt** gesperrt. Grund (
 ## Offen (nicht bewiesen)
 
 Nicht rücksetzbarer Freeze, Vollständigkeit des übergebenen Zustands (Claims, Nonces, Reserven, Recyclingquoten), konkurrierende Übergänge, Kompromittierung historischer Schlüssel, erzwungene Verfügbarkeit, regionale Schwellen bei wechselnden Fehlermengen, gemeinsam kontrollierte Sitze. M01 (keine zweite Wartefrist) und M02 (Wechsel während Multi-Input-Zahlung) sind daher nur im Modell bzw. für retire/evict geprüft, nicht für eine Live-Erweiterung.
+
+## Korrektur (v0.23)
+
+Die frühere Zeile zu `evict` beschrieb eine Entziehung „nur nach verifiziertem
+Doppel-Signatur-Beweis“. Das war falsch. Der Code (`src/omunta/core/registry.py`,
+Zweig `else: # evict`) verlangt nur einen aktiven Status und
+`rounds - last_service_round >= inactivity_rounds`. Es wird nichts konfisziert.
+Doppel-Signaturen laufen ausschließlich über `evidence` (`_ban`). Eine
+Inaktivitätsentfernung ist damit eine zertifizierte, nicht strafende
+Zustandsänderung; sie beweist kein Fehlverhalten.
