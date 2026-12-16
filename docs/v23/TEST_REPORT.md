@@ -72,3 +72,14 @@ bleibt ein eigener Abnahmepunkt.
 ~~~sh
 python -m pytest -q tests/v23/test_ocgp_handover_sim.py -k all_founder
 ~~~
+
+Die optionale Direktweiterleitung wurde in zwei Kurzläufen auf 4ca6ca7
+geprüft. 32 Guardians mit einem Full Node lieferten bei 30 von 33
+Antworten Schritt 2. Bei 64 Guardians blieb der antwortende Teil
+wie im Gegenlauf bei Schritt 0. Die beobachteten Grenzen und der
+Wiederholungsbefehl stehen in [SCALING.md](SCALING.md).
+
+Der spätere SQLite-Grenztest der neuen Commit-Zeugentabelle begrenzt
+nur die Seiten dieser Testdatenbank. Bei SQLITE_FULL blieben Stimme,
+Commit-once-Eintrag und gespeichertes Zeugnis unveröffentlicht.
+Er ergänzt den übersprungenen echten tmpfs-Mount, ersetzt ihn nicht.
