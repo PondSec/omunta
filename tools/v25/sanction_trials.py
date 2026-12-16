@@ -61,6 +61,10 @@ PER_GROUP = 42
 CONFIG = {"sizes": [4], "round_seconds": 1, "obligation_rounds": 6, "evidence_window": 6, "lock_rounds": 18,
           "base_timeout": 1.0, "latency": [0.01, 0.05], "full_nodes": 1, "min_effective_loss": "4/5",
           "admissions_per_election": 1, "rotation_k": 1}
+# Series 1 (seeds 25000+) ran with two harness defects in group C (see
+# research/v25/SANCTION_EXPERIMENTS.md); it is kept and reported unchanged.
+SERIES = "s2"
+SEED_BASE = {"s1": 25_000, "s2": 26_000}
 CRITERIA = ("proof_valid", "validated_by_all", "final_before_deadline", "reserve_accounted",
             "effective_loss", "supply_conserved", "no_uninvolved_sanction", "restart_reproducible")
 
@@ -207,11 +211,16 @@ def run_trial(spec: dict) -> dict:
             if not lab.admit_member():
                 out["notes"].append("member admission failed")
                 return out
-            # vote signed during the offender's mandate, proof only after its mandate ended
-            proof = None
-            target = 20  # first election E_1 = 20 certified rounds
-            if not lab.until(lambda: lab.led().reg.s["rounds"] >= target - 1, 120):
-                out["notes"].append("no rounds before election")
+            # vote signed during the offender's mandate, proof only after its mandate ended.
+            # Series 1 took the vote at round 19 and assumed the handover at the
+            # first election; when the admission missed the snapshot cutoff the
+            # handover came one election later, after the vote's deadline.
+            # Series 2 waits until a plan that replaces the offender exists.
+            def planned():
+                plan = lab.led().reg.s["ocgp"]["plan"]
+                return plan is not None and any(c[1] == offender.op_id for c in plan["changes"])
+            if not lab.until(planned, 160):
+                out["notes"].append("no plan replacing the offender")
                 return out
             proof = make_proof(lab.led(), offender)
             r_vote = lab.led().reg.s["rounds"]
@@ -259,7 +268,8 @@ def run_trial(spec: dict) -> dict:
 
         def convicted():
             return all(lab.led(n).reg.s["ops"][offender.op_id]["status"] == "banned" for n in names)
-        horizon = (deadline - lab.led().reg.s["rounds"] + 4) * CONFIG["round_seconds"] * 3 + 20
+        # series 1 bug: this horizon could be <= 0 and the network got no time at all
+        horizon = max(30, (deadline - lab.led().reg.s["rounds"] + 4) * CONFIG["round_seconds"] * 3 + 20)
         lab.until(convicted, horizon)
         led = lab.led()
         s = led.reg.s
@@ -324,8 +334,9 @@ def make_plan() -> dict:
     trials = []
     for gi, group in enumerate(GROUPS):
         for i in range(PER_GROUP):
-            trials.append({"id": f"{group[0]}{i + 1:02d}", "group": group, "seed": 25_000 + 1_000 * gi + i})
-    plan = {"version": "0.25", "groups": list(GROUPS), "per_group": PER_GROUP, "config": CONFIG,
+            trials.append({"id": f"{SERIES}-{group[0]}{i + 1:02d}", "group": group,
+                           "seed": SEED_BASE[SERIES] + 1_000 * gi + i})
+    plan = {"version": "0.25", "series": SERIES, "groups": list(GROUPS), "per_group": PER_GROUP, "config": CONFIG,
             "criteria": list(CRITERIA), "alpha_total": "0.05", "correction": "bonferroni",
             "trials": trials, "git_revision": git_revision()}
     plan["hash"] = hashlib.sha256(json.dumps(plan, sort_keys=True).encode()).hexdigest()
