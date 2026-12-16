@@ -72,3 +72,12 @@ def test_capture_bound_one_seat_per_election_accumulates():
 def test_capture_bound_with_removal_can_be_stationary():
     r = capture_series(3, 50, B=1, removed=1, threshold=6)
     assert r["first_reaching_threshold"] is None and set(r["series"]) == {3}
+
+
+def test_cut_intersections_with_static_and_mobile_faults():
+    import runpy
+    from pathlib import Path
+    study = runpy.run_path(str(Path(__file__).resolve().parents[2] / "research/v23/handover_model.py"))["study"]
+    report = study()
+    assert [row["unwitnessed_commit"] > 0 for row in report["cuts"]] == [False, False, True, False, False, True]
+    assert report["mobile_faults"]["honest_retained_intersection"] == 0
