@@ -40,7 +40,7 @@ curl -s http://127.0.0.1:API/v1/network
 
 ## Abnahme N01–N08
 
-Echte Prozesse, siehe `tools/v22/join_lab.py` und `research/v22/join.json`. Simuliert ist: NAT = Knoten ohne Listen-Socket; getrennte Hosts = getrennte 127.x/16-Loopback-Adressen mit `source_host`. Echte Netzwerk-Namespaces standen im Container nicht zur Verfügung. DNS wird in den Beitrittsprozessen per `sitecustomize`-Hook blockiert und jede Anfrage protokolliert.
+Echte Prozesse, siehe `tools/v22/join_lab.py`. N01–N05 bestanden (`research/v22/join-n01-n05-pre-rename.json`), N07 und N08 sind implementiert, aber nicht gelaufen. Simuliert ist: NAT = Knoten ohne Listen-Socket; getrennte Hosts = getrennte 127.x/16-Loopback-Adressen mit `source_host`. Echte Netzwerk-Namespaces standen im Container nicht zur Verfügung. DNS wird in den Beitrittsprozessen per `sitecustomize`-Hook blockiert und jede Anfrage protokolliert.
 
 N06 (veraltetes Paket, abgelöster Schlüssel, einseitige Peersicht) ist als Unit-Test in `tests/v22/test_bootstrap.py` abgedeckt: falsche Chain wird abgewiesen, ein Paket ohne prüfbare Referenz bleibt `unconfirmed`, Meldungen abgelöster Schlüssel werden verworfen, und eine Meldung verleiht nie Guardian-Rechte.
 

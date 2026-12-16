@@ -55,7 +55,7 @@ Modell (`research/v22/forecast.json`): Wachstum je zertifiziertem Schritt aus de
 | 300 s | vorher | 96 | 44 | 68 | 1.627 | 30 Tage |
 | 300 s | v0.22 | 30 | 22 | 31 | 741 | **68 Tage** |
 
-Zum Vergleich mit der Vorgabe 48 GiB / 168 h ≈ 293 MiB/h: Ein Sieben-Tage-Test mit 300-s-Runden braucht nach diesem Modell ca. 5,2 GB plus 1,2 GB einmalig und passt mit großer Reserve. Mit 15-s-Runden passt eine Woche nicht (3,4 Tage). Die 300-s-Zahl beruht auf Schritt-Messungen bei 15 s; der 300-s-Kontrolllauf steht in `research/v22/storage-300s.json` (siehe TEST_REPORT.md).
+Zum Vergleich mit der Vorgabe 48 GiB / 168 h ≈ 293 MiB/h: Ein Sieben-Tage-Test mit 300-s-Runden braucht nach diesem Modell ca. 5,2 GB plus 1,2 GB einmalig und passt mit großer Reserve. Mit 15-s-Runden passt eine Woche nicht (3,4 Tage). Die 300-s-Zahl beruht auf Schritt-Messungen bei 15 s; ein 300-s-Kontrolllauf wurde nicht ausgeführt.
 
 ## Grenzen
 

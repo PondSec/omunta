@@ -17,10 +17,10 @@ Befehle: Tests `LD_LIBRARY_PATH=/opt/openssl35/lib python -m pytest -q <datei>` 
 | G01 | 1 oder 1.500 Identitäten melden denselben unbewiesenen Vorwurf: null Wirkung | `tests/v19/test_byzantine_sim.py::test_million_accusations_without_proof_do_nothing`, `tools/v21/gossip_lab.py`, N08 (`tools/v22/join_lab.py`) | bestanden: 1.500 × HTTP 422, keine Weiterleitung, keine Markierung | – | Laufzeit |
 | G02 | Falsche Signatur, fremdes Netz, falscher historischer Schlüssel, legitimer View-Wechsel: keine Weiterleitung/Strafe | `tests/v19/test_discipline.py::test_view_change_votes_are_not_fraud`, `test_evidence_from_unknown_key_rejected`, `tests/v19/test_tamper_fuzz.py::test_evidence_*` | bestanden | – | Laufzeit (Unit) |
 | G03 | Historischer Kontext fehlt, später geliefert: erst lokal offen, dann Prüfung und Weiterleitung | `node/logic.py` `deferred_evidence`, `tests/v21/test_network.py::test_delayed_evidence_after_retirement_and_censorship` | bestanden | – | Laufzeit (Unit) |
-| G04 | Ein Prüfer, zwei gültige widersprüchliche COMMITs: sofortige Prüfung und Verbreitung | `tests/v19/test_byzantine_sim.py::test_equivocation_detected_gossiped_and_convicted`, `tools/v21/gossip_lab.py`, N08 | bestanden; Zeiten in `research/v22/join.json` | – | Laufzeit |
-| G05 | Wiederholt, vertauscht, Neustart: eine Identität, max. eine Sanktion | `ledger.add_evidence` (Dedup über Beweis-ID), N08 (wiederholter Beweis mit neuer Signatur nach Zertifizierung) | bestanden: genau eine Verurteilung auf allen Knoten | – | Laufzeit |
-| G06 | Ungeprüfte Vorabmeldung, später Reconnect: echter Beweis wird nachgereicht | N08: Beweis bei gestoppten Guardians eingereicht, nach Rückkehr per `get_evidence`-Sync nachgeliefert | bestanden (Lauf in `join.json`) | – | Laufzeit |
-| G07 | Gültiger Beweis ohne Quorum: kein ungeprüfter Wechsel, keine Quorumsenkung, persistente Evidenz | N08: 2 von 4 Guardians gestoppt, Schritt bleibt stehen, Beweis bleibt `pending_local`, übersteht Neustart | bestanden | – | Laufzeit |
+| G04 | Ein Prüfer, zwei gültige widersprüchliche COMMITs: sofortige Prüfung und Verbreitung | `tests/v19/test_byzantine_sim.py::test_equivocation_detected_gossiped_and_convicted`, `tools/v21/gossip_lab.py`, N08 | bestanden (Unit, v0.21-Labor); N08 implementiert, nicht gelaufen | – | Laufzeit |
+| G05 | Wiederholt, vertauscht, Neustart: eine Identität, max. eine Sanktion | `ledger.add_evidence` (Dedup über Beweis-ID), N08 (wiederholter Beweis mit neuer Signatur nach Zertifizierung) | bestanden (Unit, Dedup); N08-Prozesslauf nicht gelaufen | – | Laufzeit (Unit) |
+| G06 | Ungeprüfte Vorabmeldung, später Reconnect: echter Beweis wird nachgereicht | N08: Beweis bei gestoppten Guardians eingereicht, nach Rückkehr per `get_evidence`-Sync nachgeliefert | Logik vorhanden; N08-Prozesslauf nicht gelaufen | – | Offen (Prozesstest) |
+| G07 | Gültiger Beweis ohne Quorum: kein ungeprüfter Wechsel, keine Quorumsenkung, persistente Evidenz | N08: 2 von 4 Guardians gestoppt, Schritt bleibt stehen, Beweis bleibt `pending_local`, übersteht Neustart | implementiert, nicht gelaufen; bisher `tests/v21/test_network.py::test_delayed_evidence_after_retirement_and_censorship` | – | Offen (Prozesstest) |
 | G08 | Fehlende Daten, Partition, defekter Index, abweichende Bilanz: Diagnose ohne Schuldzuweisung | `/v1/rewards/diagnosis` (`tests/v22/test_reward_diagnosis.py`), `/v1/network`, Verfügbarkeitsklassen (Modell) | teilweise: Diagnose für Vergütung und Netz, keine öffentliche Markierung | Verfügbarkeitsklassen nur Modell | Laufzeit + Modell |
 | G09 | Beweis von unregistrierter Full Node ohne Wallet: gleicher Prüfpfad, kein Bonus | `/v1/submit` ohne Identität; `tools/v21/gossip_lab.py` | bestanden: Einreichung ist identitätslos | – | Laufzeit |
 | G10 | Zwei gültige widersprüchliche Finalitätszertifikate: persistenter Safety Halt, auch nach Neustart | `tests/v22/test_safety_halt.py` (Registry und Coin, Neustart, ungültiger Rivale hält nicht an) | bestanden | Test auf Ledger-Ebene, nicht im Prozesslabor | Laufzeit (Unit) |
@@ -36,7 +36,8 @@ Befehle: Tests `LD_LIBRARY_PATH=/opt/openssl35/lib python -m pytest -q <datei>` 
 
 | ID | Ergebnis | Beleg | Simuliert |
 |---|---|---|---|
-| N01–N05, N07, N08 | siehe `research/v22/join.json` und `TEST_REPORT.md` | `tools/v22/join_lab.py` | NAT = kein Listen-Socket; Hosts = getrennte 127.x/16 |
+| N01–N05 | 5/5 bestanden (vor Umbenennung) | `research/v22/join-n01-n05-pre-rename.json` | NAT = kein Listen-Socket; Hosts = getrennte 127.x/16 |
+| N07, N08 | implementiert, nicht gelaufen | `tools/v22/join_lab.py` | – |
 | N06 | bestanden | `tests/v22/test_bootstrap.py::test_n06_*` | Unit |
 
 ## 3. Zusatzanforderungen (Abschnitte 1–9)
@@ -59,7 +60,7 @@ Befehle: Tests `LD_LIBRARY_PATH=/opt/openssl35/lib python -m pytest -q <datei>` 
 |---|---|---|
 | 1 Speicher | kompakte Zeilen, WAL-Grenze, Signer-Pruning, Fragmente, DiskGuard (echtes ENOSPC auf 1-MiB-tmpfs), Migration, Snapshots; Messungen in `STORAGE.md` | Laufzeit (Speicher, Guard, Fragmente), Werkzeug (Migration), Experimentell (Snapshots) |
 | 2 Bootstrap | `BOOTSTRAP.md` | Laufzeit |
-| 3 Skalierung | `SCALING.md` | siehe dort |
+| 3 Skalierung | `SCALING.md`: bis 25 stabil, 32 durch CPU-Sättigung und Duplikatflut gebremst | teilweise |
 | 4 Übergabe | `MEMBERSHIP.md` | Gesperrt / Modell / Werkzeug |
 | 5 Wirtschaft/Bedienung | `RESEARCH_MODELS.md`, `UNCONFIRMED_ASSIGNMENTS.md`, Diagnose-API DE/EN | Modell + Laufzeit |
 | 6 Proxmox/Dauerbetrieb | kein Zielhost verfügbar; kein Sieben-Tage-Test (Container ist kurzlebig) | Offen |
@@ -75,5 +76,5 @@ Befehle: Tests `LD_LIBRARY_PATH=/opt/openssl35/lib python -m pytest -q <datei>` 
 | O02 | 6060/6168, keine unabhängige Verfügbarkeit | 108 Fälle aufgeschlüsselt, Diagnose je Runde |
 | P03 | kein Live-Wechsel | unverändert gesperrt |
 | Q03 | Detailtexte teilweise englisch | Diagnose- und Netzwerktexte DE/EN |
-| R02 | 32/64 verfehlt | `SCALING.md` |
+| R02 | 32/64 verfehlt | Ursache gemessen (CPU 97 %, 95 % Duplikate), 64 offen |
 | R03 | keine Betriebswoche | weiterhin offen |
