@@ -240,6 +240,159 @@ const views = {
   },
 };
 
+
+// ---------------------------------------------------------------- v0.25 economic security (DE/EN)
+const I18N = {
+  en: {
+    title: "Economic Security", nav: "Economic Security",
+    intro: "Economic deterrence of the connected network, computed from the verified reserve book. ESI = (C + R·P·V) / G. The target ESI ≥ 10 is a research requirement, not an established standard. A high ESI never replaces a consensus guarantee, and the reserve is no evidence of independent operators.",
+    status: "Status", reasons: "Why", gain: "Reference gain G (OMT)", apply: "Compute", gainHint: "Maximum plausible gross gain of an attack. Without G the ESI stays UNKNOWN; the coverable gain is shown regardless.",
+    reserve: "Security reserve", total: "Total security reserve (locked)", free: "Free (unallocated)", bound: "Obligation-bound", pending: "Pending release", finalized: "Finalized release (matured)", confiscated: "Confiscated", pool: "Recycling pool", earned: "Total earned", available: "Available balance",
+    noBinding: "This profile has no exclusive reserve binding (v25-secure required): bound reserve and ESI inputs are UNKNOWN.",
+    esi: "ESI by category", cat: "Category", p: "P", v: "V", esiv: "ESI", cover: "Max. covered gain (target)",
+    MODEL: "Model value (assumption)", OBSERVED: "Observed point estimate", CONSERVATIVE: "Confidence lower bound", GUARANTEED: "Guaranteed value",
+    rInfo: "R = smallest exclusive current-epoch reserve of any conflicting coalition", coalition: "Coalition size (min. conflicting seats)",
+    cond: "Conditional bound (not a guarantee)", condText: "If every assumption below held, the coverable gain would be", unverified: "assumptions unverified — therefore not GUARANTEED",
+    meas: "Sanction measurements", trials: "Valid trials", period: "Measurement", quality: "Data quality", scope: "Scope", rev: "Code revision", group: "Group", succ: "Successes", lower: "Lower bound",
+    labScope: "isolated lab simulation (not this network)", noMeas: "No measurement report loaded.",
+    history: "Development over time", locked: "Locked reserve", boundS: "Bound reserve", poolS: "Recycling pool", round: "Round", noHistory: "No samples yet.", tableView: "Table view",
+    conc: "Guardian concentration (as far as provable)", overlap: "Min. quorum overlap (seats)", block: "Min. blocking seats", avail: "Required availability", nonq: "Largest non-quorum seat set", vlow: "Loss share bound V (recapture)", mand: "Credentials with a mandate", maxm: "Max. mandates of one credential", hhi: "HHI of mandates", concNote: "Seat and credential counts only; one person can hold several credentials.",
+    obligations: "Open reserve obligations", op: "Operator", epoch: "Epoch", amount: "Amount", deadline: "Proof deadline", st: "Status",
+    S: { UNKNOWN: "UNKNOWN", INSUFFICIENT_DATA: "INSUFFICIENT DATA", BELOW_TARGET: "BELOW TARGET", MODEL_TARGET_MET: "MODEL TARGET MET (model only)", OBSERVED_TARGET_MET: "OBSERVED TARGET MET", GUARANTEED: "GUARANTEED" },
+  },
+  de: {
+    title: "Wirtschaftliche Sicherheit", nav: "Wirtschaftliche Sicherheit",
+    intro: "Wirtschaftliche Abschreckung des verbundenen Netzes, berechnet aus dem verifizierten Reservebuch. ESI = (C + R·P·V) / G. Das Ziel ESI ≥ 10 ist eine Forschungsanforderung, kein etablierter Standard. Ein hoher ESI ersetzt keine Konsensgarantie, und die Reserve belegt keine unabhängigen Betreiber.",
+    status: "Status", reasons: "Begründung", gain: "Bezugsgewinn G (OMT)", apply: "Berechnen", gainHint: "Maximal plausibler Bruttovorteil eines Angriffs. Ohne G bleibt der ESI UNKNOWN; der absicherbare Vorteil wird trotzdem angezeigt.",
+    reserve: "Sicherheitsreserve", total: "Gesamte Sicherheitsreserve (gesperrt)", free: "Frei (nicht gebunden)", bound: "Verpflichtungsgebunden", pending: "Ausstehende Freigabe", finalized: "Abgeschlossene Freigabe (gereift)", confiscated: "Beschlagnahmt", pool: "Recycling-Pool", earned: "Insgesamt verdient", available: "Verfügbares Guthaben",
+    noBinding: "Dieses Profil hat keine exklusive Reservebindung (v25-secure nötig): gebundene Reserve und ESI-Eingaben sind UNKNOWN.",
+    esi: "ESI nach Kategorie", cat: "Kategorie", p: "P", v: "V", esiv: "ESI", cover: "Max. absicherbarer Vorteil (Ziel)",
+    MODEL: "Modellwert (Annahme)", OBSERVED: "Beobachteter Punktschätzer", CONSERVATIVE: "Konfidenzuntergrenze", GUARANTEED: "Garantiewert",
+    rInfo: "R = kleinste exklusive Reserve der laufenden Epoche einer beliebigen Konfliktkoalition", coalition: "Koalitionsgröße (min. Konfliktsitze)",
+    cond: "Bedingte Schranke (keine Garantie)", condText: "Gälten alle Annahmen unten, wäre der absicherbare Vorteil", unverified: "Annahmen nicht verifiziert — daher nicht GUARANTEED",
+    meas: "Sanktionierungsmessungen", trials: "Gültige Versuche", period: "Messung", quality: "Datenqualität", scope: "Geltungsbereich", rev: "Code-Revision", group: "Gruppe", succ: "Erfolge", lower: "Untergrenze",
+    labScope: "isolierte Laborsimulation (nicht dieses Netz)", noMeas: "Kein Messbericht geladen.",
+    history: "Entwicklung über die Zeit", locked: "Gesperrte Reserve", boundS: "Gebundene Reserve", poolS: "Recycling-Pool", round: "Runde", noHistory: "Noch keine Messpunkte.", tableView: "Tabellenansicht",
+    conc: "Guardian-Konzentration (soweit belegbar)", overlap: "Min. Quorumsüberschneidung (Sitze)", block: "Min. blockierende Sitze", avail: "Erforderliche Verfügbarkeit", nonq: "Größte Sitzmenge ohne Quorum", vlow: "Schranke Verlustanteil V (Rückfluss)", mand: "Credentials mit Mandat", maxm: "Max. Mandate eines Credentials", hhi: "HHI der Mandate", concNote: "Nur Sitz- und Credential-Zahlen; eine Person kann mehrere Credentials halten.",
+    obligations: "Offene Reserveverpflichtungen", op: "Betreiber", epoch: "Epoche", amount: "Betrag", deadline: "Beweisfrist", st: "Status",
+    S: { UNKNOWN: "UNBEKANNT", INSUFFICIENT_DATA: "UNZUREICHENDE DATEN", BELOW_TARGET: "UNTER ZIEL", MODEL_TARGET_MET: "MODELLZIEL ERREICHT (nur Modell)", OBSERVED_TARGET_MET: "BEOBACHTETES ZIEL ERREICHT", GUARANTEED: "GARANTIERT" },
+  },
+};
+let LANG = localStorage.getItem("omunta-lang") || ((navigator.language || "en").startsWith("de") ? "de" : "en");
+const T = (k) => I18N[LANG][k] ?? I18N.en[k] ?? k;
+// Only measured or proven attainment is green; unknown is never green.
+const ESI_BADGE = { GUARANTEED: "ok", OBSERVED_TARGET_MET: "ok", MODEL_TARGET_MET: "neutral", INSUFFICIENT_DATA: "warn", UNKNOWN: "warn", BELOW_TARGET: "bad" };
+const maybe = (a) => (a === null || a === undefined ? "UNKNOWN" : fmt(a));
+
+function parseOmt(text) {
+  const t = text.trim();
+  if (!/^\d{1,9}(\.\d{1,8})?$/.test(t)) return null;
+  const [w, f = ""] = t.split(".");
+  return (BigInt(w) * ATOMS + BigInt((f + "00000000").slice(0, 8))).toString();
+}
+
+function lineChart(rows, series) {
+  // one y-axis (OMT), shared x (round); crosshair tooltip; table view below
+  const W = 720, H = 220, L = 70, R = 12, Tp = 10, B = 26;
+  const xs = rows.map((r) => r.rounds);
+  const vals = rows.flatMap((r) => series.map((s) => Number(BigInt(r[s.key] ?? 0) / 1000000n) / 100));
+  const xmin = Math.min(...xs), xmax = Math.max(...xs, xmin + 1), ymax = Math.max(1e-8, ...vals) * 1.1;
+  const X = (x) => L + (x - xmin) / (xmax - xmin) * (W - L - R), Y = (y) => Tp + (1 - y / ymax) * (H - Tp - B);
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", series.map((s) => s.label).join(", "));
+  const add = (tag, attrs, text) => { const e = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; svg.append(e); return e; };
+  for (let i = 0; i <= 4; i++) {
+    const y = ymax * i / 4;
+    add("line", { x1: L, x2: W - R, y1: Y(y), y2: Y(y), class: "gridline" });
+    add("text", { x: L - 6, y: Y(y) + 4, "text-anchor": "end", class: "axis" }, y.toFixed(y < 10 ? 2 : 0));
+  }
+  add("text", { x: L, y: H - 6, class: "axis" }, xmin); add("text", { x: W - R, y: H - 6, "text-anchor": "end", class: "axis" }, xmax + " " + T("round"));
+  for (const s of series) {
+    const pts = rows.map((r) => `${X(r.rounds).toFixed(1)},${Y(Number(BigInt(r[s.key] ?? 0) / 1000000n) / 100).toFixed(1)}`).join(" ");
+    add("polyline", { points: pts, fill: "none", stroke: `var(${s.color})`, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" });
+  }
+  const cross = add("line", { y1: Tp, y2: H - B, stroke: "var(--muted)", "stroke-width": 1, visibility: "hidden" });
+  const wrap = el("div", { class: "chart" });
+  const tip = el("div", { class: "tip", hidden: "" });
+  const hit = add("rect", { x: L, y: Tp, width: W - L - R, height: H - Tp - B, fill: "transparent" });
+  hit.addEventListener("mousemove", (ev) => {
+    const box = svg.getBoundingClientRect();
+    const x = (ev.clientX - box.left) / box.width * W;
+    let best = rows[0];
+    for (const r of rows) if (Math.abs(X(r.rounds) - x) < Math.abs(X(best.rounds) - x)) best = r;
+    cross.setAttribute("x1", X(best.rounds)); cross.setAttribute("x2", X(best.rounds)); cross.setAttribute("visibility", "visible");
+    tip.replaceChildren(el("div", {}, T("round") + " " + best.rounds), ...series.map((s) => el("div", {}, el("i", { style: `display:inline-block;width:10px;height:3px;background:var(${s.color});margin-right:4px;vertical-align:middle` }), s.label + ": " + maybe(best[s.key]))));
+    tip.hidden = false;
+    tip.style.left = Math.min(box.width - 220, (X(best.rounds) / W) * box.width + 12) + "px"; tip.style.top = "8px";
+  });
+  hit.addEventListener("mouseleave", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
+  wrap.append(svg, tip);
+  return el("div", {},
+    el("div", { class: "legend" }, series.map((s) => el("span", {}, el("i", { style: `background:var(${s.color})` }), s.label))),
+    wrap,
+    el("details", {}, el("summary", {}, T("tableView")),
+      table([T("round"), ...series.map((s) => s.label)], rows.map((r) => [r.rounds, ...series.map((s) => maybe(r[s.key]))]), series.map((_, i) => i + 1))));
+}
+
+views.economics = async function (q) {
+  const gain = q.get("gain");
+  const d = await get("economics" + (gain ? "?gain=" + gain : ""));
+  const sec = d.security, rs = d.reserve;
+  const input = el("input", { id: "gain", inputmode: "decimal", placeholder: "0.1", value: gain ? fmt(gain).replace(" OMT", "").replace(/ /g, "") : "" });
+  const form = el("form", { class: "gain-form", onsubmit: (ev) => {
+    ev.preventDefault();
+    const a = parseOmt(input.value);
+    location.hash = "#/economics" + (a && a !== "0" ? "?gain=" + a : "");
+  } }, el("div", { class: "stack" }, el("label", { for: "gain" }, T("gain")), input), el("button", { class: "btn primary" }, T("apply")));
+  const cats = ["MODEL", "OBSERVED", "CONSERVATIVE", "GUARANTEED"];
+  const esiRows = cats.map((c) => [T(c), sec.inputs.P[c] ?? "UNKNOWN", sec.inputs.V[c] ?? "UNKNOWN",
+    sec.results[c].display, sec.covered_gain[c].atoms === null ? "UNKNOWN" : fmt(sec.covered_gain[c].atoms)]);
+  const m = sec.measurement, st = m.statistics;
+  const cond = sec.conditional_guarantee;
+  const hist = d.history || [];
+  const cq = d.concentration.quorum, mand = d.concentration.mandates;
+  page(T("title"), [["#/", "Dashboard"]],
+    el("p", { class: "note" }, T("intro")),
+    card(T("status"), el("div", { class: "esi-status" }, badge(I18N[LANG].S[sec.status] || sec.status, ESI_BADGE[sec.status] || "warn"),
+      el("div", {}, el("strong", {}, "ESI ≥ " + sec.target), el("ul", {}, sec.reasons.map((r) => el("li", {}, r))))),
+      el("p", { class: "hint" }, T("gainHint")), form),
+    card(T("reserve"), rs.exclusive_binding ? "" : el("p", { class: "note" }, T("noBinding")), kv([
+      [T("total"), fmt(rs.locked)], [T("free"), maybe(rs.unallocated)], [T("bound"), maybe(rs.obligation_bound)],
+      [T("pending"), maybe(rs.pending_release)], [T("finalized"), maybe(rs.finalized_release)],
+      [T("confiscated"), fmt(rs.confiscated)], [T("pool"), fmt(rs.recycling_pool)],
+      [T("earned"), fmt(rs.total_earned)], [T("available"), fmt(rs.available)]])),
+    card(T("esi"), el("p", { class: "hint" }, T("rInfo") + ": " + maybe(sec.inputs.R) + " · " + T("coalition") + ": " + (sec.inputs.min_conflict ?? "–") + " · C = 0"),
+      table([T("cat"), T("p"), T("v"), T("esiv"), T("cover")], esiRows, [1, 2, 3, 4]),
+      el("p", { class: "hint" }, sec.categories_note),
+      cond ? el("details", {}, el("summary", {}, T("cond")),
+        el("p", {}, T("condText") + " " + maybe(cond.max_covered_gain_atoms) + " (P = " + cond.P + ", V = " + cond.V + ") — " + T("unverified")),
+        el("ol", { class: "assumptions" }, cond.assumptions.map((a) => el("li", {}, a)))) : ""),
+    card(T("meas"), st ? el("div", {}, kv([[T("trials"), st.trials + " (" + st.successes + " ✓)"], [T("scope"), m.scope === "lab-sim" ? T("labScope") : m.scope],
+      [T("quality"), m.data_quality || "–"], [T("rev"), (m.git_revision || []).join(", ")], ["α", st.alpha_total + " · " + st.alpha_group + " / " + T("group")]]),
+      table([T("group"), T("succ"), T("lower")], Object.entries(st.groups).map(([g, r]) => [g, r.successes + " / " + r.trials, r.lower]), [1, 2]))
+      : el("p", { class: "empty" }, T("noMeas"))),
+    card(T("history"), hist.length > 1 ? lineChart(hist, [
+      { key: "locked", label: T("locked"), color: "--series-1" }, { key: "bound", label: T("boundS"), color: "--series-2" },
+      { key: "pool", label: T("poolS"), color: "--series-3" }]) : el("p", { class: "empty" }, T("noHistory"))),
+    card(T("conc"), kv([[T("overlap"), cq.min_quorum_overlap], [T("block"), cq.min_blocking_keys], [T("avail"), cq.required_available_seats + " / " + cq.seats],
+      [T("nonq"), cq.max_non_quorum], [T("vlow"), sec.recapture.v_lower ?? "–"],
+      ...(mand ? [[T("mand"), mand.credentials_with_mandate + " / " + mand.credentials], [T("maxm"), mand.max_mandates_one_credential], [T("hhi"), mand.hhi_mandates]] : [])]),
+      el("p", { class: "hint" }, T("concNote"))),
+    card(T("obligations"), d.obligations.length ? table([T("op"), T("epoch"), T("amount"), T("deadline"), T("st")],
+      d.obligations.slice(0, 40).map((o) => [link("#/guardian/" + o.op, short(o.op)), o.epoch, fmt(o.amount), o.deadline,
+        badge(o.status, o.status === "open" ? "info" : o.status === "confiscated" ? "bad" : "neutral")]), [2, 3]) : el("p", { class: "empty" }, "–")));
+};
+
+function applyLang() {
+  document.documentElement.lang = LANG;
+  $("#lang").textContent = LANG === "de" ? "EN" : "DE";
+  $("#nav-econ").textContent = T("nav");
+}
+$("#lang").addEventListener("click", () => { LANG = LANG === "de" ? "en" : "de"; localStorage.setItem("omunta-lang", LANG); applyLang(); route(); });
+applyLang();
+
 function stepTable(records) {
   return table(["Step", "Round", "Reward", "Fees", "Claims", "Proofs", "Change", "Signers"], records.map((r) => [
     link("#/step/" + r.step, r.step, false), r.round ? "slot " + r.round.slot : "–", r.round ? fmt(r.round.reward) : "–",
