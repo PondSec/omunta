@@ -16,6 +16,14 @@ created with C³T Cash (up to v0.21) are **not compatible**; create a new
 genesis. Reports and raw data of v0.19 to v0.21 keep the old name as
 historical evidence.
 
+## Cooperative admission research on dev
+
+The `v23-cooperative` profile is an isolated lab experiment. It supports
+publicly verifiable applications and a staged guardian handover. Developer
+fixtures use disposable keys and explicit qualification overrides. See the
+[operator guide](docs/v23/ADMISSION_AND_ROTATION.md) and
+[release gates](docs/v23/KNOWN_LIMITATIONS.md).
+
 ## v0.22.0 research checkpoint
 
 v0.22 reduces ledger storage without changing a signed byte, lets a new node

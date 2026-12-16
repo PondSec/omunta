@@ -1,3 +1,11 @@
+# v0.23 cooperative research on dev
+
+- Added quorum-reviewed admission, certified election cutoffs and staged guardian rotation in an isolated profile.
+- Recover sealed Coin decisions on restart and persist the precommit certificate before releasing a Coin commit vote.
+- Added CLI application signing, a local endorsement socket, and independent accounting of a verified handover.
+- Added an offline checkpoint experiment with externally supplied digest and age checks.
+
+
 # v0.22.0 · storage, DNS-free bootstrap and requirement audit
 - Renamed the project from C³T Cash to Omunta: unit OMT, commands omunta/omuntad/omunta-wallet/omunta-explorer, package omunta (legacy research package omunta_legacy), protocol identifier OMUNTA/v0.19, address prefix omt, environment variables OMUNTA_*. This changes every signature domain and genesis fingerprint, so older networks and wallets are incompatible. Added the dark and light Omunta logos.
 - Stored ledger rows in a lossless compact form (exact canonical bytes on read, legacy rows stay readable), bounded the WAL and pruned decided lock state from the signer journal while keeping every commit-once row.
