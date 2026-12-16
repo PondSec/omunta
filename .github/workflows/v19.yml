@@ -10,7 +10,9 @@ jobs:
     runs-on: ubuntu-latest
     container: python:3.13-slim-trixie   # OpenSSL 3.5: native ML-DSA / ML-KEM
     steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git   # checkout needs git for a real repository
       - uses: actions/checkout@v4
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - run: pip install -e '.[test]'
       - run: |
           OMUNTA_PQ_BACKEND=libcrypto python -c "from omunta.core import pq; print(pq.info())"
