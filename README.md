@@ -1,4 +1,16 @@
-# C³T Cash research private testnet
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/omunta-logo-light.png">
+    <img src="assets/brand/omunta-logo-dark.png" alt="Omunta" width="240">
+  </picture>
+</p>
+
+# Omunta research private testnet
+
+Omunta is the new name of the project formerly called C³T Cash. The unit
+(C3T), the command names (`c3t`, `c3td`, `c3t-wallet`, `c3t-explorer`), the
+Python package `c3t` and the protocol identifier stay unchanged, because the
+protocol identifier is part of every signature and genesis fingerprint.
 
 ## v0.22.0 research checkpoint
 
@@ -31,7 +43,7 @@ weight with fixed 70/30 and alternative weights. See the [v0.20 protocols](docs/
 real funds, do not market it as a currency, and do not treat any number in
 this repository as proof of real-world security.
 
-C³T Cash is an experimental digital cash system without Proof of Work, without
+Omunta is an experimental digital cash system without Proof of Work, without
 Proof of Stake and without mandatory special hardware. v0.19 integrates the
 research results of v0.9–v0.18 into one installable, autonomous network:
 

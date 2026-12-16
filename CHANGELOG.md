@@ -1,4 +1,5 @@
 # v0.22.0 · storage, DNS-free bootstrap and requirement audit
+- Renamed the project to Omunta and added the dark and light Omunta logos (assets/brand, wallet, explorer and operator UI). Unit, commands, package and protocol identifier are unchanged.
 - Stored ledger rows in a lossless compact form (exact canonical bytes on read, legacy rows stay readable), bounded the WAL and pruned decided lock state from the signer journal while keeping every commit-once row.
 - Added a storage guard that pauses new guardian signatures before the data medium is critically full (tested with a real ENOSPC on a bounded tmpfs), resumable fragment transfer for records larger than one page, an interruptible and reversible migration tool and experimental attested snapshots.
 - Added signed endpoint announcements, a persistent address book with last-good fallback, bootstrap packages, IP-only invites, heartbeats, outbound-only operation and network status in German and English. Roles still come only from the certified registry.
