@@ -32,6 +32,8 @@ from .codec import H, encode, fields, hexstr, integer, require
 from .params import (MATURITY_PERCENT, SERVICE_PERCENT, Params, reserve_part, reward, shares)
 from .quorum import Geometry
 
+OCGP_KINDS = ("apply", "admit", "decline", "member", "revoke", "freeze", "seal", "handover")
+
 REGISTRY = H([M.PROTOCOL, "object", "registry"])  # object id of the serialized registry
 MAX_EVIDENCE = 8
 MAX_FEES = 128
@@ -96,6 +98,11 @@ class Registry:
             self.s["fragments"] = []
             for op in self.full_operators:
                 ops[op]["assigned"] = 0
+        self.ocgp = None
+        if self.params.cooperative:
+            from ..ocgp.state import Cooperative, initial
+            self.ocgp = Cooperative(self)
+            self.s["ocgp"] = initial(self)
         self.configs: list[ConfigView] = [self._config(self.s, 0)]
         self.vote_contexts: list[tuple[int, str]] = []
         self.check_invariants()
@@ -180,11 +187,13 @@ class Registry:
         o["penalty"] += n
         o["status"] = BANNED
         o["conviction"] = eid
-        seat = s["seats"][o["seat"]]
-        if seat["occupant"] == op:
+        seat = s["seats"].get(o["seat"]) if o["seat"] is not None else None
+        if seat is not None and seat["occupant"] == op:
             seat["occupant"] = None
-        if seat["candidate"] == op:
+        if seat is not None and seat["candidate"] == op:
             seat["candidate"] = None
+        if self.ocgp is not None and op in s["ocgp"]["pool"]:
+            s["ocgp"]["pool"].remove(op)
         s["pool"] += n
         if n:
             s["tranches"].append([s["rounds"], n, 0])
@@ -391,7 +400,8 @@ class Registry:
         for op in participants | full_recipients:
             s["ops"][op]["last_service_round"] = r
         s["rounds"] += 1
-        return {"slot": slot, "reward": amount, "paid": paid, "recycled": recycled,
+        ocgp = self.ocgp.on_round(s, s["head"]) if self.ocgp is not None else None
+        return {"ocgp": ocgp, "slot": slot, "reward": amount, "paid": paid, "recycled": recycled,
                 "participants": sorted(participants),
                 # local diagnostics only (effects are not hashed or signed)
                 "full_assigned": sorted(full_payers), "full_delivered": sorted(full_recipients)}
@@ -423,6 +433,8 @@ class Registry:
 
     def _change(self, s: dict, ch: dict) -> dict:
         p = self.params
+        if self.ocgp is not None and type(ch) is dict and ch.get("kind") in OCGP_KINDS:
+            return self.ocgp.change(s, ch, s["step"])
         require(type(ch) is dict and ch.get("kind") in ("nominate", "activate", "rotate", "retire", "evict"),
                 "membership kind")
         kind = ch["kind"]
@@ -627,6 +639,8 @@ class Registry:
                     "operator accounting")
             require(o["locked"] == sum(o["maturities"].values()), "reserve maturities")
             require(o["status"] != BANNED or o["locked"] == 0, "banned operator holds no reserve")
+        if self.ocgp is not None:
+            self.ocgp.check(s)
 
     def check_invariants(self) -> None:
         self._check(self.s)
@@ -651,6 +665,8 @@ class Registry:
             "candidates": sum(o["status"] == CANDIDATE for o in ops),
             "maturity_target": self.target(s),
         }
+        if self.ocgp is not None:
+            summary["ocgp"] = self.ocgp.summary(s)
         if self.params.weighted_rewards:
             p = self.params
             summary["reward_policy"] = {"model": p.reward_model, "guardian_weight": p.guardian_weight,
@@ -669,6 +685,12 @@ class Registry:
             parts[field] = acc
         header = {k: v for k, v in self.s.items() if k not in parts}
         return H([M.PROTOCOL, "registry-state-v2", header, parts])
+
+    def check_coin_body(self, obj: str, body, value: str) -> None:
+        """A carried coin value must be a valid transaction spending ``obj``."""
+        require(coins.check_tx(body, self.chain) == value, "carried transaction value")
+        require(any(type(c) is dict and c.get("id") == obj for c in body["inputs"]),
+                "carried transaction does not spend this coin")
 
     def op_of_key(self, key: str):
         x = self.s["lineage"].get(key)

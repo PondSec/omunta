@@ -436,6 +436,7 @@ class Cooperative:
                     oo["status"] = MEMBER
                 m["mandate_since"] = None
                 m["queue_since"] = r
+                oo["seat"] = None
                 m["overdue"] = 0
                 # mandate end is no sanction: the reserve stays liable for the lock horizon
                 oo["exit_until"] = max(oo["exit_until"], r + self.p.lock_rounds)
@@ -455,3 +456,40 @@ class Cooperative:
         o["counters"]["handovers"] += 1
         s["last_change_round"] = r
         return {"kind": "handover", "new_keys": True, "changes": plan["changes"]}
+
+
+    # -------------------------------------------------------- invariants
+    def check(self, s: dict) -> None:
+        o = s["ocgp"]
+        seated = {}
+        for seat, st in s["seats"].items():
+            op = st["occupant"]
+            if op is None:
+                continue
+            require(op not in seated, "one credential holds at most one seat")
+            seated[op] = seat
+            require(s["ops"][op]["seat"] == seat, "seat back-reference")
+        for cid, m in o["members"].items():
+            st = s["ops"][cid]["status"]
+            if st == ACTIVE:
+                require(cid in seated and m["mandate_since"] is not None, "active credential holds a seat")
+            else:
+                require(cid not in seated or st in (RETIRED, EVICTED, BANNED), "non-active credential holds a seat")
+        require(len(set(o["pool"])) == len(o["pool"]), "pool entries unique")
+        for cid in o["pool"]:
+            require(s["ops"][cid]["status"] in (MEMBER, ACTIVE, PAUSED), "pool holds only admitted credentials")
+        require(len(o["apps"]) <= MAX_APPS and len(o["carry"]) <= MAX_CARRY, "bounded OCGP state")
+
+    def summary(self, s: dict) -> dict:
+        o = s["ocgp"]
+        statuses = {}
+        for cid in o["members"]:
+            st = s["ops"][cid]["status"]
+            statuses[st] = statuses.get(st, 0) + 1
+        return {"election": o["election"], "pool": len(o["pool"]), "applications": len(o["apps"]),
+                "statuses": statuses, "plan": None if o["plan"] is None else
+                {"election": o["plan"]["election"], "hash": o["plan"]["hash"], "changes": len(o["plan"]["changes"])},
+                "frozen": o["freeze"] is not None, "sealed": bool(o["freeze"] and o["freeze"]["sealed"]),
+                "carried": len(o["carry"]), "halt": o["halt"], "counters": o["counters"],
+                "next_cutoff": self.cutoff(o["election"] + 1),
+                "next_election_round": (o["election"] + 1) * self.p.election_interval}
