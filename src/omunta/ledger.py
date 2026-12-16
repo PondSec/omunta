@@ -117,6 +117,15 @@ class Ledger:
         # v0.22: truncate the WAL after checkpoints instead of keeping its peak size.
         self.db.execute("PRAGMA journal_size_limit=%d" % WAL_LIMIT)
         self.db.executescript(SCHEMA)
+        # v0.24: observations that are not consensus decisions (other guardians'
+        # votes for fraud detection and service evidence) use a second
+        # connection with synchronous=NORMAL. Measured: one fsync per received
+        # vote dominated ledger CPU at 16+ guardians. A power loss can drop the
+        # last few observations; it cannot corrupt or roll back a decision,
+        # which stays on the synchronous=FULL connection.
+        self.aux = sqlite3.connect(path, isolation_level=None, check_same_thread=False, timeout=5.0)
+        self.aux.execute("PRAGMA synchronous=NORMAL")
+        self.aux.execute("PRAGMA trusted_schema=OFF")
         self.records = History(self.db)
         row = self.db.execute("SELECT v FROM meta WHERE k='chain'").fetchone()
         if row is None:
@@ -182,6 +191,9 @@ class Ledger:
         return {"busy": busy, "wal_frames": log, "checkpointed": done}
 
     def close(self):
+        if getattr(self, "aux", None) is not None:
+            self.aux.close()
+            self.aux = None
         if self.db is not None:
             self.db.close()
             self.db = None
@@ -526,15 +538,15 @@ class Ledger:
         view = -1 if v["phase"] == "commit" else v["view"]
         identity = (pq.key_id(key), v["obj"], v["step"], v["phase"], view)
         with self.mu:
-            row = self.db.execute("SELECT vote FROM observed_votes WHERE signer=? AND obj=? AND step=? "
+            row = self.aux.execute("SELECT vote FROM observed_votes WHERE signer=? AND obj=? AND step=? "
                                   "AND phase=? AND view=?", identity).fetchone()
             if row:
                 old = S.load(row[0])
                 return {k: old[k] for k in ev.VOTE_FIELDS.split()}, old["sig"]
-            cur = self.db.execute("INSERT INTO observed_votes(signer,obj,step,phase,view,vote) VALUES(?,?,?,?,?,?)",
+            cur = self.aux.execute("INSERT INTO observed_votes(signer,obj,step,phase,view,vote) VALUES(?,?,?,?,?,?)",
                                   (*identity, S.store(v)))
             if cur.lastrowid % 64 == 0:
-                self.db.execute("DELETE FROM observed_votes WHERE id<=?", (cur.lastrowid - 8192,))
+                self.aux.execute("DELETE FROM observed_votes WHERE id<=?", (cur.lastrowid - 8192,))
         return None
 
     def record_service_vote(self, v):
@@ -548,7 +560,7 @@ class Ledger:
                 return
         elif last is None or not self._service_vote_matches(v, last):
             return
-        self.db.execute("INSERT OR IGNORE INTO registry_service VALUES(?,?,?)",
+        self.aux.execute("INSERT OR IGNORE INTO registry_service VALUES(?,?,?)",
                         (v["step"], v["seat"], S.store(v)))
 
     def _evidence_for_step(self) -> list:
