@@ -118,3 +118,20 @@ von `main` angelegt am 2026-12-16.
 ## Protokoll
 - 2026-12-16 14:40 MEZ: `dev` angelegt, Fortschrittsdatei begonnen.
 - 2026-12-16 14:58 MEZ: Arbeit auf Wunsch beendet. Übergabe in `docs/v23/HANDOFF.md`.
+
+## Fortsetzung auf dem tatsächlichen Omunta-Branch
+
+- Basis ccf95fe von PondSec/omunta auf dev. origin/main bei
+  5ba86c4 blieb der gemeinsame Vorfahr. Historischer C3T-Checkout erhalten.
+- c3a3f67 testet echten Knoten- und Signercode in SimNet. Neustartfehler
+  beim erneuten Einfügen einer bereits gespeicherten Coin-Entscheidung
+  korrigiert, persistenter Zeuge des Precommit-QC ergänzt.
+- a61adc7 bringt CLI-Antrag, lokalen Empfehlungsweg, Status-API,
+  geldseitigen Replay und streng gepinnte Offline-Checkpoint-Prüfung.
+  Sauberer Export 992 bestanden, 1 übersprungen. Konservatives E2E 30/30.
+- f848553 enthält die korrigierte endliche Negativkontrolle. Zwei Viererregionen
+  haben Schnittschwelle vier.
+- 799e72d verknüpft READY mit bekannten offenen Coin-Abhängigkeiten,
+  führt ausstehende Seal-Entscheidungen nach und zeigt Wahlstatus in DE/EN.
+  Labor- und Release-Nachweise in TEST_REPORT.md. Nicht freigegebene
+  Pfade in KNOWN_LIMITATIONS.md und ACCEPTANCE_MATRIX.md.

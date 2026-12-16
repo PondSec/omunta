@@ -1,0 +1,44 @@
+# Omunta dev · Testbericht
+
+Ausgangspunkt ist PondSec/omunta, Branch dev bei ccf95fe. Gemeinsamer
+Vorfahr des dort vorhandenen Stands und origin/main ist
+5ba86c4d1c9200137e7aba92ad2b671f04bcf267. Der vorige Arbeitsstand hatte
+die Basis mit 856 Tests und 30 Prozessschritten bereits getestet.
+Die lokale C3T-Cash-Kopie blieb unangetastet.
+
+| Revision | Prüfung | Ergebnis |
+|---|---|---|
+| 5ba86c4 | vorheriger v0.23-Ausgangslauf | 856 Tests und 30/30 Prozessschritte, vorliegende Berichte unter research/v23/baseline-* |
+| a61adc7e43eb6e46cdd011fc4ca547ed653d97b8 | sauberer Git-Export, gesamte Suite | 992 bestanden, 1 übersprungen in 374,20 s |
+| a61adc7e43eb6e46cdd011fc4ca547ed653d97b8 | konservatives Fünf-Prozess-Labor tools/v19/e2e_acceptance.py | 30/30 in 65 s |
+| nach a61adc7 | gezielte Suite v23 plus v22 Snapshot-Tests nach Abhängigkeitskorrektur | 147 bestanden in 26,17 s |
+| nach a61adc7 | zusätzlicher Seal-Nachholtest in test_ocgp_handover_sim.py | 1 bestanden in 8,16 s |
+| 799e72d | Wheel und sdist aus isoliertem Export mit uv build --no-sources | gebaut und mit CycloneDX-Inventar und SHA-256 geprüft |
+
+Python 3.13.5, System-libcrypto OpenSSL 3.5.7, ML-DSA-65 und ML-KEM-768.
+Alle Prozessversuche lokal mit getrennten Schlüsseln. Die Regression
+benutzt geerbte Python-Abhängigkeiten mit importiertem Quellstand über
+PYTHONPATH. Das Python-Paket trägt im Branch noch die Version 0.22.0.
+Die Artefakte sind über Commit und Prüfsumme identifiziert.
+Die Buildprüfung belegt ein lokales plattformunabhängiges Python-Wheel.
+Bitreproduzierbarkeit, getrennte Container- und Hardwarebuilds bleiben offen.
+
+~~~sh
+git archive a61adc7 | tar -x -C /pfad/zum/leeren/export
+cd /pfad/zum/leeren/export
+export PYTHONPATH="$PWD/src"
+python -m pytest -q --durations=8
+python tools/v19/e2e_acceptance.py --report /pfad/zum/ergebnis.md
+~~~
+
+Mit einer Python-Umgebung aus ADMISSION_AND_ROTATION.md ausführen.
+Die gezielten Tests werden nicht zur Gesamtzahl addiert. Die beiden
+Rohberichte heißen regression-a61adc7.txt und e2e-a61adc7.md.
+Der erste Simulationsversuch startete die Bewerbung zu früh. Nach
+Bindung an einen gemeinsamen zertifizierten Kopf reproduzierte er einen
+SQLite-Eindeutigkeitsfehler beim Replay eines Seal. Die korrigierte
+Anwendung gespeicherter Coin-Zeilen und der gezielte
+Unterbrechungstest gehören zur abgegebenen Revision. Die erste
+regionale Negativkontrolle erwartete bei drei Fehlern einen Konflikt.
+Die gemessene Mindestüberschneidung beträgt vier. Der korrigierte
+Test simuliert entsprechend vier kontrollierte Sitze.
