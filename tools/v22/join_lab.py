@@ -1,4 +1,4 @@
-"""Network join acceptance N01–N05 and N07 with real processes (v0.22).
+"""Network join acceptance N01–N05, N07 and N08 with real processes (v0.22).
 
 Every node gets its own loopback address (127.<n>.0.1, a separate /16
 network group), its own ports, keys and data directory. Guardians listen on
@@ -203,6 +203,7 @@ def main():
     ap.add_argument("--output", required=True)
     ap.add_argument("--base", type=int, default=27000)
     ap.add_argument("--round-seconds", type=int, default=8)
+    ap.add_argument("--n08", type=int, default=1, help="evidence distribution with peer loss (0 = skip)")
     ap.add_argument("--n07", type=int, default=28, help="simultaneous joiners for N07 (0 = skip)")
     a = ap.parse_args()
     root = tempfile.mkdtemp(prefix="c3t-v22-join-")
@@ -283,8 +284,11 @@ def main():
         entries = lab.wait(adopted, 200, 3)
         res["cases"]["N05"] = {"old": old_ip, "new": new_ip, "joiner_entries": entries, "pass": True}
 
-        for n in (j, c1, c2, stale):
+        for n in (c1, c2, stale):
             lab.stop(n)
+        if a.n08:
+            res["cases"]["N08"] = n08(lab, j)
+        lab.stop(j)
 
         # N07: many simultaneous joiners via one entry point, then that entry point fails
         if a.n07:
@@ -326,6 +330,74 @@ def main():
                 shutil.copy(os.path.join(root, name), logs)
         shutil.rmtree(root)
     print(json.dumps({k: v.get("pass") for k, v in res["cases"].items()}))
+
+
+def n08(lab, full):
+    """Evidence distribution while guardians and a Full Node drop out and return.
+
+    Two of four guardians stop, so no quorum exists. 1,500 unsupported allegations must be refused,
+    a valid double-vote proof must stay locally pending (persistent across a restart), reach the
+    returning peers through the evidence sync on reconnect and lead to exactly one conviction."""
+    from urllib.error import HTTPError
+    from c3t.core import evidence
+    g0, g1, g2, g3 = lab.guardians()
+    out = {}
+    lab.stop(g2, g3)
+    lab.stop(full)
+    t = time.monotonic()
+    refused = 0
+    for i in range(1500):
+        try:
+            lab.api(g0, "submit", dict(t="evidence", proof=dict(report=i)))
+        except HTTPError as e:
+            with e:
+                refused += e.code == 422
+    out["unsupported"] = {"sent": 1500, "refused_422": refused, "seconds": round(time.monotonic() - t, 3)}
+    clean = [lab.api(n, "evidence") for n in (g0, g1)]
+    out["after_unsupported"] = clean
+    seed = keys.read_key(os.path.join(lab.root, g3, "keys", "guardian.key"), "guardian")
+    key = pq.public_key(seed)
+    vote = {k: v for k, v in lab.api(g0, "registry/step/0")["record"]["qc"].items() if k in evidence.VOTE_FIELDS.split()}
+    other = dict(vote, value="fe" * 32, view=vote["view"] + 1)
+
+    def proof():
+        return evidence.make(key, vote, pq.sign(seed, evidence.message(vote)),
+                             other, pq.sign(seed, evidence.message(other)))
+    data = proof()
+    eid = evidence.verify(data, lab.chain)["id"]
+    out["submit"] = lab.api(g0, "submit", dict(t="evidence", proof=data))
+    lab.wait(lambda: eid in lab.api(g1, "evidence")["pending_local"], 60)
+    step_noquorum = lab.api(g0, "status")["step"]
+    time.sleep(20)
+    out["no_quorum"] = {"step_before": step_noquorum, "step_after_20s": lab.api(g0, "status")["step"],
+                        "g0": lab.api(g0, "evidence"), "g1": lab.api(g1, "evidence")}
+    lab.stop(g1)                       # pending evidence must survive a restart
+    lab.start(g1)
+    lab.wait(lambda: eid in lab.api(g1, "evidence")["pending_local"], 60)
+    out["persisted_across_restart"] = True
+    t = time.monotonic()
+    lab.start(g2)                      # was unreachable when the proof appeared
+    lab.start(g3)
+
+    def certified():
+        rows = [lab.api(n, "evidence")["convictions"] for n in (g0, g1, g2)]
+        return rows if all(r for r in rows) else None
+    rows = lab.wait(certified, 240, 2)
+    out["certified_seconds_after_return"] = round(time.monotonic() - t, 3)
+    lab.start(full)                    # Full Node returns after certification
+    lab.wait(lambda: lab.api(full, "status")["step"] >= lab.api(g0, "status")["step"] - 1, 180)
+    lab.api(g2, "submit", dict(t="evidence", proof=proof()))   # repeated proof, new signature randomness
+    s = lab.api(g0, "status")["step"]
+    lab.wait(lambda: lab.api(g0, "status")["step"] >= s + 2, 120)
+    final = {n: lab.api(n, "evidence") for n in (g0, g1, g2, g3, full)}
+    conserved = {n: lab.api(n, "supply")["conserved"] for n in final}
+    one = all(len(v["convictions"]) == 1 and v["convictions"][0]["evidence"] == eid and not v["pending_local"]
+              for v in final.values())
+    out.update(convictions=rows[0], final=final, conserved=conserved,
+               pass_=refused == 1500 and not any(c["pending_local"] or c["convictions"] for c in clean)
+               and out["no_quorum"]["step_after_20s"] == step_noquorum and one and all(conserved.values()))
+    out["pass"] = out.pop("pass_")
+    return out
 
 
 def lab_invite_dead(lab):
