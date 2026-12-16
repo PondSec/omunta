@@ -1,0 +1,119 @@
+# Omunta v0.23 (OCGP) – Fortschritt
+
+Laufend gepflegter Stand des Auftrags „Omunta v0.23: Cooperative Guardian
+Protocol (OCGP)“. Jeder Eintrag wird beim Erledigen sofort aktualisiert und
+einzeln auf `dev` gepusht.
+
+Status: `ERLEDIGT` · `IN ARBEIT` · `OFFEN` · `NICHT GELAUFEN` · `BLOCKIERT`
+
+Ausgangspunkt: `main` = 5ba86c4 (Merge dev: Omunta v0.22). Branch `dev` neu
+von `main` angelegt am 2026-12-16.
+
+## 0. Arbeitsumgebung
+| Punkt | Status | Evidenz |
+|---|---|---|
+| Branch `dev` von `main` angelegt und gepusht | ERLEDIGT | origin/dev = 5ba86c4 |
+| Fortschrittsdatei angelegt | ERLEDIGT | diese Datei |
+
+## 2. Ausgangslage prüfen
+| Punkt | Status | Evidenz |
+|---|---|---|
+| Export-Commit 5ba86c4 verifizieren | OFFEN | |
+| Sauberer Export + volle Regression (856?) | OFFEN | |
+| 30-Schritte-E2E im sauberen Export | OFFEN | |
+| v21/v22-Dokumente gelesen | OFFEN | |
+| MEMBERSHIP.md: evict-Beschreibung korrigieren | OFFEN | |
+| Code-Review registry/quorum/engine/signer/audit/research | OFFEN | |
+
+## 3. OCGP Rollen und Zulassung
+| Punkt | Status | Evidenz |
+|---|---|---|
+| Profil `v23-cooperative` (Genesis-gepinnt) | OFFEN | |
+| Berechtigung (Credential) getrennt von Betriebsschlüsseln | OFFEN | |
+| AdmissionApplication / Endorsement / AdmissionCertificate | OFFEN | |
+| QualificationSnapshot / ElectionPlan | OFFEN | |
+| Dedup pro Antrag/Berechtigung/Prüfersitz | OFFEN | |
+| Zustände Full Node/Bewerber/Mitglied/Guardian/Ausgeschieden/Pausiert/Entzogen | OFFEN | |
+| Begründete Entscheidungen und Ablehnungsgründe | OFFEN | |
+| Aufnahmebegrenzung pro Epoche | OFFEN | |
+
+## 4. Mathematik
+| Punkt | Status | Evidenz |
+|---|---|---|
+| Quorum-Überschneidung aus echter Geometrie | OFFEN | |
+| Referenzmodell n=3f+1 | OFFEN | |
+| Capture-Bound + Gegenbeispiel | OFFEN | |
+| Sicherheitsbegriffe getrennt | OFFEN | |
+
+## 5. Rotation
+| Punkt | Status | Evidenz |
+|---|---|---|
+| Round-Robin-Formel implementiert | OFFEN | |
+| Unabhängige Reproduktion 10.062 Konfigurationen / 460.635 Perioden | OFFEN | |
+| Regionale Kohorten | OFFEN | |
+| Cluster-Gegenbeispiel M=20,n=4,k=1 | OFFEN | |
+| Sichtbarer Halt bei fehlenden Nachfolgern | OFFEN | |
+
+## 6. Generationswechsel
+| Punkt | Status | Evidenz |
+|---|---|---|
+| TLA+-Übergangsmodell | OFFEN | |
+| Historische Schlüssel / Weak-Subjectivity-Checkpoints | OFFEN | |
+
+## 7. Full-Node-Dienste und Wirtschaft
+| Punkt | Status | Evidenz |
+|---|---|---|
+| Servicezulassung getrennt | OFFEN | |
+| Atomgenaue Geldmengenprüfung | OFFEN | |
+| Machtneutralität Vergütung/Reserve | OFFEN | |
+
+## 8. Tests
+| ID | Status | Evidenz |
+|---|---|---|
+| A1 | OFFEN | |
+| A2 | OFFEN | |
+| A3 | OFFEN | |
+| A4 | OFFEN | |
+| R1 | OFFEN | |
+| R2 | OFFEN | |
+| H1 | OFFEN | |
+| H2 | OFFEN | |
+| E1 | OFFEN | |
+| E2 | OFFEN | |
+| N1 | OFFEN | |
+| P1 | OFFEN | |
+| V1 | OFFEN | |
+| V2 | OFFEN | |
+| V3 | OFFEN | |
+| V4 | OFFEN | |
+| V5 | OFFEN | |
+| V6 | OFFEN | |
+| V7 (optional) | OFFEN | |
+| V8 (optional) | OFFEN | |
+
+## 9. Dokumente
+| Dokument | Status |
+|---|---|
+| OCGP_PROTOCOL.md | OFFEN |
+| MATHEMATICAL_SECURITY.md | OFFEN |
+| ADMISSION_AND_ROTATION.md | OFFEN |
+| ELECTION_INTEGRITY.md | OFFEN |
+| THREAT_MODEL.md | OFFEN |
+| TEST_REPORT.md | OFFEN |
+| ACCEPTANCE_MATRIX.md | OFFEN |
+| KNOWN_LIMITATIONS.md | OFFEN |
+| ROADMAP.md | OFFEN |
+| README/CHANGELOG | OFFEN |
+
+## 10. Gesamtabschluss (A–F)
+| Paket | Status |
+|---|---|
+| A Konsens/Mitgliedschaft/Recovery/Governance | OFFEN |
+| B Wirtschaft/Dienste | OFFEN |
+| C Zensur/Datenverfügbarkeit/P2P | OFFEN |
+| D Speicher/Performance/Betrieb | OFFEN |
+| E Privatsphäre/PQ | OFFEN |
+| F Release/Testnachweis | OFFEN |
+
+## Protokoll
+- 2026-12-16 14:40 MEZ: `dev` angelegt, Fortschrittsdatei begonnen.
