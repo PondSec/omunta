@@ -18,7 +18,7 @@ def divide(value, count, offset):
 class Accounts:
     def __init__(self, genesis):
         self.p = genesis['params']
-        require(self.p['profile'] == 'v21-custody', 'requires v21 custody')
+        require(self.p['profile'] in ('v21-custody', 'v23-cooperative'), 'requires a custody profile')
         self.seats = [seat for region in genesis['geometry'] for seat in region['seats']]
         self.ids = {d['seat']: pq.key_id(d['guardian_key']) for d in genesis['operators']}
         self.full = sorted(pq.key_id(d['service_key']) for d in genesis['full_rewards'])
@@ -40,11 +40,14 @@ class Accounts:
         if delta:
             self.locks[op][str(((self.round+51840+287)//288)*288)] += delta
 
+    def evidence_operator(self, key):
+        return pq.key_id(key)
+
     def apply(self, body):
         require(body['step'] == self.step and body['change'] is None, 'gap or unsupported seat change')
         n = len(self.seats)
         for proof in body['evidence']:
-            op = pq.key_id(proof['key'])
+            op = self.evidence_operator(proof['key'])
             require(op not in self.banned, 'duplicate sanction')
             self.banned.add(op)
             b = self.balances[op]

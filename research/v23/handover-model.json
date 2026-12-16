@@ -1,0 +1,139 @@
+{
+  "cuts": [
+    {
+      "regions": [
+        4
+      ],
+      "faults": 0,
+      "min_intersection": 2,
+      "min_block": 2,
+      "checked": 25,
+      "unwitnessed_commit": 0,
+      "example": null
+    },
+    {
+      "regions": [
+        4
+      ],
+      "faults": 1,
+      "min_intersection": 2,
+      "min_block": 2,
+      "checked": 100,
+      "unwitnessed_commit": 0,
+      "example": null
+    },
+    {
+      "regions": [
+        4
+      ],
+      "faults": 2,
+      "min_intersection": 2,
+      "min_block": 2,
+      "checked": 150,
+      "unwitnessed_commit": 12,
+      "example": {
+        "faulty": [
+          "r0-g0",
+          "r0-g1"
+        ],
+        "commit": [
+          "r0-g0",
+          "r0-g1",
+          "r0-g2"
+        ],
+        "freeze": [
+          "r0-g0",
+          "r0-g1",
+          "r0-g3"
+        ]
+      }
+    },
+    {
+      "regions": [
+        4,
+        4
+      ],
+      "faults": 1,
+      "min_intersection": 4,
+      "min_block": 2,
+      "checked": 5000,
+      "unwitnessed_commit": 0,
+      "example": null
+    },
+    {
+      "regions": [
+        4,
+        4
+      ],
+      "faults": 3,
+      "min_intersection": 4,
+      "min_block": 2,
+      "checked": 35000,
+      "unwitnessed_commit": 0,
+      "example": null
+    },
+    {
+      "regions": [
+        4,
+        4
+      ],
+      "faults": 4,
+      "min_intersection": 4,
+      "min_block": 2,
+      "checked": 43750,
+      "unwitnessed_commit": 144,
+      "example": {
+        "faulty": [
+          "r0-g0",
+          "r0-g1",
+          "r1-g0",
+          "r1-g1"
+        ],
+        "commit": [
+          "r0-g0",
+          "r0-g1",
+          "r0-g2",
+          "r1-g0",
+          "r1-g1",
+          "r1-g2"
+        ],
+        "freeze": [
+          "r0-g0",
+          "r0-g1",
+          "r0-g3",
+          "r1-g0",
+          "r1-g1",
+          "r1-g3"
+        ]
+      }
+    }
+  ],
+  "mobile_faults": {
+    "old": [
+      "r0-g0",
+      "r0-g1",
+      "r0-g2"
+    ],
+    "freeze": [
+      "r0-g0",
+      "r0-g1",
+      "r0-g3"
+    ],
+    "exposed": [
+      "r0-g0",
+      "r0-g1"
+    ],
+    "honest_retained_intersection": 0
+  },
+  "ready_without_freeze": {
+    "old_can_commit": true,
+    "new_can_commit": true,
+    "shared_coin_value_required": false
+  },
+  "assumptions": [
+    "static faulty seats during the transition",
+    "complete reports of honest witnesses",
+    "authenticated old and new configuration",
+    "READY is tied to one certified plan"
+  ]
+}

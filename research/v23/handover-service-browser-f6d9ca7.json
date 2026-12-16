@@ -1,0 +1,1 @@
+{"processes": 6, "operator_browser": true, "service_payment": {"claim_atoms": 10000, "paid_atoms": 9999, "txid": "b1c3ca18bb33fa50f87ebe622bc69d7161f78d42f7464007f3cae06222b759c4"}, "head": "7f679188473a8a6438e6ad2f82d3ee6df388497f8f468e6c601fb5f01ebc5400", "steps": 27, "successor_seat": "r0-g0", "version": 1, "conserved": true, "restart": true, "seconds": 70.967}

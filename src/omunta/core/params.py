@@ -47,8 +47,18 @@ MAX_SUPPLY_ATOMS = 1_681_679_994_534_540
 MIN_RESERVE_ATOMS = ATOMS
 MATURITY_PERCENT = 80          # candidate must hold 80 % of the nominal reserve
 SERVICE_PERCENT = 90           # and have served 90 % of probation rounds
-PROFILES = ("testnet", "accelerated-test", "v20-conservative", "v20-experiment", "v20-weighted-experiment", "v21-custody")
+PROFILES = ("testnet", "accelerated-test", "v20-conservative", "v20-experiment", "v20-weighted-experiment", "v21-custody",
+            "v23-cooperative")
 REWARD_FIELDS = ("reward_model", "guardian_weight", "guardian_floor_percent", "full_task_limit")
+# v0.23 OCGP research parameters (genesis-pinned, only in the v23-cooperative profile)
+OCGP_FIELDS = ("election_interval", "snapshot_lead", "rotation_k", "admissions_per_election",
+               "application_ttl", "endorsement_ttl", "qualification_min_tasks", "qualification_percent",
+               "qualification_min_rounds", "max_overdue_elections", "checkpoint_max_age")
+ELECTION_INTERVAL = 20   # certified emission rounds between regular elections (fixed)
+OCGP_DEFAULTS = dict(election_interval=ELECTION_INTERVAL, snapshot_lead=4, rotation_k=1, admissions_per_election=1,
+                     application_ttl=40, endorsement_ttl=40, qualification_min_tasks=100,
+                     qualification_percent=95, qualification_min_rounds=51_840, max_overdue_elections=2,
+                     checkpoint_max_age=8_640)
 
 
 def reward(slot: int) -> int:
@@ -121,23 +131,48 @@ class Params:
     guardian_weight: int | None = None
     guardian_floor_percent: int | None = None
     full_task_limit: int | None = None
+    election_interval: int | None = None
+    snapshot_lead: int | None = None
+    rotation_k: int | None = None
+    admissions_per_election: int | None = None
+    application_ttl: int | None = None
+    endorsement_ttl: int | None = None
+    qualification_min_tasks: int | None = None
+    qualification_percent: int | None = None
+    qualification_min_rounds: int | None = None
+    max_overdue_elections: int | None = None
+    checkpoint_max_age: int | None = None
 
     def __post_init__(self):
         require(self.profile in PROFILES, "unknown parameter profile")
         if self.weighted_rewards:
-            require(self.reward_model != "weighted-cursor" or self.profile == "v21-custody",
+            require(self.reward_model != "weighted-cursor" or self.custody,
                     "certified cursor requires v21 custody")
             require(self.reward_model in MODELS and type(self.guardian_weight) is int and self.guardian_weight in WEIGHTS
                     and integer(self.guardian_floor_percent, 0, 100)
                     and integer(self.full_task_limit, 1, MAX_TASKS), "experimental reward policy")
         else:
             require(all(getattr(self, field) is None for field in REWARD_FIELDS), "reward policy requires experimental genesis")
+        if self.cooperative:
+            require(self.election_interval == ELECTION_INTERVAL, "OCGP election interval is 20 certified rounds")
+            require(integer(self.snapshot_lead, 1, ELECTION_INTERVAL - 1), "snapshot lead 1 <= d < 20")
+            require(integer(self.rotation_k, 1, 16), "rotation_k")
+            require(integer(self.admissions_per_election, 1, 16), "admissions_per_election")
+            require(integer(self.application_ttl, 1, 10 * ELECTION_INTERVAL), "application_ttl")
+            require(integer(self.endorsement_ttl, 1, 10 * ELECTION_INTERVAL), "endorsement_ttl")
+            require(integer(self.qualification_min_tasks, 0, 1_000_000), "qualification_min_tasks")
+            require(integer(self.qualification_percent, 0, 100), "qualification_percent")
+            require(integer(self.qualification_min_rounds, 0, 10 * PROBATION_ROUNDS), "qualification_min_rounds")
+            require(integer(self.max_overdue_elections, 0, 16), "max_overdue_elections")
+            require(integer(self.checkpoint_max_age, 1, 10 * INACTIVITY_ROUNDS), "checkpoint_max_age")
+        else:
+            require(all(getattr(self, field) is None for field in OCGP_FIELDS), "OCGP parameters require v23-cooperative")
         fixed = dict(initial_reward=INITIAL_REWARD, halving_interval=HALVING_INTERVAL,
                      reserve_percent=RESERVE_PERCENT, recycle_cap=RECYCLE_CAP_PER_ROUND,
                      max_rounds_per_slot=MAX_ROUNDS_PER_SLOT, max_supply=MAX_SUPPLY_ATOMS)
         for k, v in fixed.items():
             require(getattr(self, k) == v and type(getattr(self, k)) is int, f"{k} is fixed by the monetary policy")
-        if not self.accelerated:
+        if not self.accelerated and not self.cooperative:
             normative = dict(round_seconds=ROUND_SECONDS, lock_rounds=LOCK_ROUNDS,
                              probation_rounds=PROBATION_ROUNDS, recycle_rounds=RECYCLE_ROUNDS,
                              rotation_cooldown=ROTATION_COOLDOWN, catchup_window=CATCHUP_WINDOW,
@@ -147,7 +182,7 @@ class Params:
                 require(getattr(self, k) == v, f"testnet profile requires {k}={v}")
         else:
             require(integer(self.round_seconds, 1, ROUND_SECONDS), "round_seconds")
-            experiment = self.profile in ("v20-experiment", "v20-weighted-experiment", "v21-custody")
+            experiment = self.profile in ("v20-experiment", "v20-weighted-experiment", "v21-custody", "v23-cooperative")
             if experiment:
                 require(self.lock_rounds == LOCK_ROUNDS and self.recycle_rounds == V20_RECYCLE_ROUNDS,
                         "v20 experiment reserve and recycling horizons")
@@ -161,24 +196,43 @@ class Params:
 
     def wire(self) -> dict:
         obj = asdict(self)
-        return obj if self.weighted_rewards else {k: v for k, v in obj.items() if k not in REWARD_FIELDS}
+        drop = set() if self.weighted_rewards else set(REWARD_FIELDS)
+        if not self.cooperative:
+            drop |= set(OCGP_FIELDS)
+        return {k: v for k, v in obj.items() if k not in drop}
 
     @property
     def accelerated(self) -> bool:
+        """Shortened time horizons. v23-cooperative is accelerated only when
+        its round is shorter than the normative 300 s (lab mode)."""
+        if self.profile == "v23-cooperative":
+            return self.round_seconds != ROUND_SECONDS
         return self.profile in ("accelerated-test", "v20-experiment", "v20-weighted-experiment", "v21-custody")
 
     @property
     def v20(self) -> bool:
-        return self.profile in ("v20-conservative", "v20-experiment", "v20-weighted-experiment", "v21-custody")
+        return self.profile in ("v20-conservative", "v20-experiment", "v20-weighted-experiment", "v21-custody",
+                                "v23-cooperative")
 
     @property
     def weighted_rewards(self) -> bool:
-        return self.profile in ("v20-weighted-experiment", "v21-custody")
+        return self.profile in ("v20-weighted-experiment", "v21-custody", "v23-cooperative")
+
+    @property
+    def custody(self) -> bool:
+        return self.profile in ("v21-custody", "v23-cooperative")
+
+    @property
+    def cooperative(self) -> bool:
+        return self.profile == "v23-cooperative"
 
 
 def parse(w: object) -> Params:
-    weighted = type(w) is dict and w.get("profile") in ("v20-weighted-experiment", "v21-custody")
-    expected = (f for f in Params.__dataclass_fields__ if weighted or f not in REWARD_FIELDS)
+    profile = w.get("profile") if type(w) is dict else None
+    weighted = profile in ("v20-weighted-experiment", "v21-custody", "v23-cooperative")
+    coop = profile == "v23-cooperative"
+    expected = (f for f in Params.__dataclass_fields__
+                if (weighted or f not in REWARD_FIELDS) and (coop or f not in OCGP_FIELDS))
     require(fields(w, " ".join(expected)), "parameter fields")
     return Params(**w)
 
@@ -223,3 +277,14 @@ def parse_amount(text: str) -> int:
     atoms = int(whole or "0") * ATOMS + int((frac + "0" * DECIMALS)[:DECIMALS])
     require(0 < atoms <= MAX_SUPPLY_ATOMS, "amount out of range")
     return atoms
+
+
+def cooperative(round_seconds: int = ROUND_SECONDS, *, weight=20, floor=40, tasks=4, **ocgp) -> Params:
+    """v23-cooperative research profile. 300 s rounds are normative; a shorter
+    round marks an accelerated lab network (wallet/explorer warn)."""
+    values = dict(OCGP_DEFAULTS)
+    values.update(ocgp)
+    return Params(profile="v23-cooperative", round_seconds=round_seconds,
+                  max_clock_skew=1 if round_seconds < ROUND_SECONDS else MAX_CLOCK_SKEW,
+                  recycle_rounds=V20_RECYCLE_ROUNDS, reward_model="weighted-cursor", guardian_weight=weight,
+                  guardian_floor_percent=floor, full_task_limit=tasks, **values)

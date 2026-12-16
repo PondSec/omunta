@@ -1,0 +1,213 @@
+{
+ "cases": {
+  "N07": {
+   "all_synced_seconds": 6.23,
+   "entry_point_stopped": "r0-g1",
+   "guardian_connections": {
+    "r0-g0": {
+     "guardian_links": 3,
+     "inbound": 32,
+     "outbound": 0
+    },
+    "r0-g1": {
+     "guardian_links": 3,
+     "inbound": 29,
+     "outbound": 3
+    },
+    "r0-g2": {
+     "guardian_links": 3,
+     "inbound": 31,
+     "outbound": 1
+    },
+    "r0-g3": {
+     "guardian_links": 3,
+     "inbound": 30,
+     "outbound": 2
+    }
+   },
+   "guardian_step_after": 18,
+   "joiner_connections": {
+    "crowd0": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 6
+    },
+    "crowd1": {
+     "guardian_links": 4,
+     "inbound": 8,
+     "outbound": 6
+    },
+    "crowd10": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 6
+    },
+    "crowd11": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 6
+    },
+    "crowd12": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 6
+    },
+    "crowd13": {
+     "guardian_links": 4,
+     "inbound": 13,
+     "outbound": 6
+    },
+    "crowd14": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 6
+    },
+    "crowd15": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 6
+    },
+    "crowd16": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 6
+    },
+    "crowd17": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 6
+    },
+    "crowd18": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 6
+    },
+    "crowd19": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 6
+    },
+    "crowd2": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 6
+    },
+    "crowd20": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 6
+    },
+    "crowd21": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 6
+    },
+    "crowd22": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 6
+    },
+    "crowd23": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 6
+    },
+    "crowd24": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 6
+    },
+    "crowd25": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 6
+    },
+    "crowd26": {
+     "guardian_links": 4,
+     "inbound": 1,
+     "outbound": 6
+    },
+    "crowd27": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 6
+    },
+    "crowd3": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 6
+    },
+    "crowd4": {
+     "guardian_links": 4,
+     "inbound": 2,
+     "outbound": 6
+    },
+    "crowd5": {
+     "guardian_links": 4,
+     "inbound": 4,
+     "outbound": 6
+    },
+    "crowd6": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 6
+    },
+    "crowd7": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 6
+    },
+    "crowd8": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 6
+    },
+    "crowd9": {
+     "guardian_links": 4,
+     "inbound": 0,
+     "outbound": 6
+    }
+   },
+   "joiner_steps_after": {
+    "crowd0": 18,
+    "crowd1": 18,
+    "crowd10": 18,
+    "crowd11": 18,
+    "crowd12": 18,
+    "crowd13": 18,
+    "crowd14": 18,
+    "crowd15": 18,
+    "crowd16": 18,
+    "crowd17": 18,
+    "crowd18": 18,
+    "crowd19": 18,
+    "crowd2": 18,
+    "crowd20": 18,
+    "crowd21": 18,
+    "crowd22": 18,
+    "crowd23": 18,
+    "crowd24": 18,
+    "crowd25": 18,
+    "crowd26": 18,
+    "crowd27": 18,
+    "crowd3": 18,
+    "crowd4": 18,
+    "crowd5": 18,
+    "crowd6": 18,
+    "crowd7": 18,
+    "crowd8": 18,
+    "crowd9": 18
+   },
+   "joiners": 28,
+   "pass": true
+  }
+ },
+ "chain": "4ae385ca75704ebb17f01ad730bd907707fe4107300f1483d62e6027e534a990",
+ "dns_lookups_total": [],
+ "seconds": 93.2,
+ "simulated": [
+  "NAT = node without listening socket",
+  "distinct 127.x/16 loopback addresses instead of separate hosts"
+ ],
+ "started_unix": 1797432019.43406
+}

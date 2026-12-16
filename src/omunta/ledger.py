@@ -83,6 +83,10 @@ class Ledger:
         self.genesis_accepts: dict[str, str] = {}
         self.probation: dict[int, dict] = {}   # step -> {op: sig}
         self.ready_sigs: dict[str, dict] = {}  # body value -> {seat: sig}
+        self.ocgp_transport_blocker = None
+        self.sealed_pending = {}  # certified seal decisions awaiting Coin dependencies
+        self.freeze_reports: dict[str, dict] = {}  # v0.23 OCGP: seat -> {"claims", "sig", "proofs"}
+        self.endorsements: dict[tuple, dict] = {}  # (version, target, decision) -> {seat: entry}
         self.evidence_seen_at: dict[str, float] = {}
         self.outbox: list = []                 # messages for the node to gossip
         self.db = None
@@ -130,9 +134,11 @@ class Ledger:
             self.db.execute("INSERT INTO registry VALUES(?,?)", (snapshot["step"] - 1, S.store(snapshot["anchor"])))
         elif stored is not None:
             self._install_snapshot(S.load(stored[0]), set(S.load(stored[1])), persist=False)
+        sealed_decisions = []
         for (rec,) in self.db.execute("SELECT record FROM registry WHERE step >= ? ORDER BY step",
                                       (self.reg.step,)):
-            self._apply_registry(S.load(rec), persist=False)
+            effects = self._apply_registry(S.load(rec), persist=False)
+            sealed_decisions.extend((effects.get("change") or {}).get("decided", []))
         pending = [S.load(r) for (r,) in self.db.execute("SELECT record FROM coin_decisions ORDER BY seq")]
         progress = True
         while pending and progress:
@@ -145,6 +151,9 @@ class Ledger:
                     rest.append(r)
             pending = rest
         require(not pending, "stored coin decision without known coin (corrupt database)")
+        # Replay persisted Coin rows in their original order first. A crash
+        # can leave the certified seal on disk without all of its Coin rows.
+        self._apply_sealed_decisions(sealed_decisions)
         for (p,) in self.db.execute("SELECT proof FROM evidence"):
             try:
                 self.add_evidence(S.load(p), persist=False)
@@ -215,10 +224,142 @@ class Ledger:
                 for c in tx["inputs"]:
                     if c["id"] in self.coins and c["id"] not in self.spent:
                         out.append((c["id"], C.COIN_STEP))
+            if self.reg.ocgp is not None and self.reg.s["ocgp"]["freeze"] is None:
+                for obj in self.reg.s["ocgp"]["carry"]:
+                    if obj in self.coins and obj not in self.spent:
+                        out.append((obj, C.COIN_STEP))
             return out
 
     def _registry_items(self) -> bool:
-        return bool(self.mem_claims or self.mem_evidence or self.mem_change or self._fee_proofs())
+        return bool(self.mem_claims or self.mem_evidence or self.mem_change or self._fee_proofs()
+                    or self.ocgp_change() is not None)
+
+    # ------------------------------------------------------ OCGP (v0.23)
+    def ocgp_change(self):
+        """The next certified OCGP step this node would propose, if any."""
+        if self.reg.ocgp is None:
+            return None
+        o = self.reg.s["ocgp"]
+        plan, fz = o["plan"], o["freeze"]
+        if plan is None:
+            return None
+        if fz is None:
+            return {"kind": "freeze", "plan": plan["hash"]}
+        if not fz["sealed"]:
+            return self._seal_change(fz)
+        return None  # handover goes through mem_change (needs READY)
+
+    def _seal_change(self, fz):
+        cfg = self.reg.config()
+        reports = {seat: r for seat, r in self.freeze_reports.items()
+                   if r["step"] == fz["step"] and r["plan"] == fz["plan"] and seat in cfg.eligible}
+        if not cfg.geometry.satisfied(reports):
+            return None
+        best = {}
+        for seat in sorted(reports):
+            for claim, proof in zip(reports[seat]["claims"], reports[seat]["proofs"]):
+                obj, cstep, parent, version, view, phase, value = claim
+                rank = (version, view, {"prepare": 0, "precommit": 1, "commit": 2}[phase])
+                key = (obj, cstep, parent)
+                if key not in best or rank > best[key][0]:
+                    best[key] = (rank, proof)
+        change = {"kind": "seal", "plan": fz["plan"],
+                  "reports": [[seat, reports[seat]["claims"], reports[seat]["sig"]] for seat in sorted(reports)],
+                  "proofs": [best[k][1] for k in sorted(best)]}
+        try:
+            encode(change)
+        except Reject:
+            self.ocgp_transport_blocker = "seal exceeds canonical message limits"
+            return None
+        return change
+
+    def freeze_claims(self, states: list, version: int):
+        """Claims and proofs of this node for a freeze of ``version``: the
+        highest prepare certificate of every open coin instance in the signer
+        journal, and every coin decision certified under ``version``."""
+        claims, proofs = [], []
+        for obj, step, high, high_body in states:
+            if high is None or high_body is None or obj in self.spent:
+                continue
+            claims.append([obj, step, high["parent"], high["version"], high["view"], high["phase"], high["value"]])
+            proofs.append({"qc": high, "body": high_body["body"]})
+        for cid, d in sorted(self.spent.items()):
+            q = d["qc"]
+            if q["version"] == version:
+                claims.append([cid, q["step"], q["parent"], q["version"], q["view"], "commit", q["value"]])
+                proofs.append({"qc": q, "body": self.txs[d["txid"]]})
+        order = sorted(range(len(claims)), key=lambda i: claims[i])
+        return [claims[i] for i in order], [proofs[i] for i in order]
+
+    def check_endorsement_target(self, target, credential, decision, epoch):
+        require(self.reg.ocgp is not None, "not a cooperative network")
+        o = self.reg.s["ocgp"]
+        require(integer(epoch) and epoch == o["election"], "endorsement epoch")
+        if decision == "revoke":
+            from .ocgp import messages as OM
+            require(credential in o["members"] and target == H([OM.D_ENDORSEMENT, "revoke", credential, epoch]),
+                    "invalid revocation target")
+        else:
+            application = o["apps"].get(target)
+            require(application and application["cred"] == credential, "unknown application or credential")
+
+    def add_endorsement(self, e: dict) -> bool:
+        """Collect a signed admission decision of a current guardian seat; a
+        dual-floor quorum of identical decisions becomes a pending change."""
+        from .ocgp import messages as OM
+        with self.mu:
+            require(self.reg.ocgp is not None, "not a cooperative network")
+            require(fields(e, "target cred decision reason expires seat sig version epoch"), "endorsement fields")
+            cfg = self.reg.config()
+            s = self.reg.s
+            require(e["version"] == cfg.version and e["seat"] in cfg.eligible, "endorser")
+            require(e["decision"] in OM.DECISIONS and e["reason"] in OM.REASONS, "decision")
+            self.check_endorsement_target(e["target"], e["cred"], e["decision"], e["epoch"])
+            require(integer(e["expires"], s["rounds"], s["rounds"] + self.params.endorsement_ttl), "expiry")
+            m = OM.endorsement(self.chain, cfg.version, cfg.digest, e["target"], e["cred"], e["decision"],
+                               e["reason"], e["expires"])
+            require(pq.verify(cfg.key_of[e["seat"]], m, e["sig"]), "endorsement signature")
+            key = (cfg.version, e["target"], e["decision"])
+            bucket = self.endorsements.setdefault(key, {})
+            for seat in list(bucket):
+                if bucket[seat][2] < s["rounds"]:
+                    del bucket[seat]
+            if e["seat"] in bucket:
+                return False
+            bucket[e["seat"]] = [e["seat"], e["reason"], e["expires"], e["sig"]]
+            if len(self.endorsements) > 256:
+                self.endorsements.pop(next(iter(self.endorsements)))
+            if cfg.geometry.satisfied(bucket):
+                items = [bucket[x] for x in sorted(bucket)]
+                if e["decision"] == "revoke":
+                    ch = {"kind": "revoke", "cred": e["cred"], "epoch": e["epoch"], "endorsements": items}
+                else:
+                    ch = {"kind": "admit" if e["decision"] == "accept" else "decline", "app": e["target"],
+                          "endorsements": items}
+                try:
+                    self.submit_change(ch)
+                except Reject:
+                    pass
+            return True
+
+    def add_freeze_report(self, seat: str, claims: list, sig: str, proofs: list) -> bool:
+        from .ocgp import messages as OM
+        with self.mu:
+            require(self.reg.ocgp is not None, "not a cooperative network")
+            fz = self.reg.s["ocgp"]["freeze"]
+            require(fz is not None and not fz["sealed"], "no open freeze")
+            cfg = self.reg.config()
+            require(seat in cfg.eligible and type(claims) is list and type(proofs) is list
+                    and len(claims) == len(proofs) <= 4096, "freeze report shape")
+            m = OM.freeze_report(self.chain, cfg.version, cfg.digest, fz["step"], fz["plan"], claims)
+            require(pq.verify(cfg.key_of[seat], m, sig), "freeze report signature")
+            if seat in self.freeze_reports and self.freeze_reports[seat]["step"] == fz["step"]:
+                return False
+            for claim, proof in zip(claims, proofs):
+                self.reg.ocgp.verify_coin_proof(claim, proof)
+            self.freeze_reports[seat] = {"claims": claims, "sig": sig, "proofs": proofs, "step": fz["step"],
+                                         "plan": fz["plan"]}
+            return True
 
     def _fee_proofs(self) -> list:
         return [p for t, p in sorted(self.unabsorbed.items()) if t not in self.reg.absorbed][: 64]
@@ -237,6 +378,13 @@ class Ledger:
             require(ready is None and obj in self.coins and obj not in self.spent, "coin instance")
             tid = C.check_tx(body, self.chain)
             require(self.coins[obj] in body["inputs"], "transaction does not spend this coin")
+            if self.reg.ocgp is not None:
+                o = self.reg.s["ocgp"]
+                if o["freeze"] is not None and fresh:
+                    raise Reject("coin consensus frozen for an OCGP handover")
+                carried = o["carry"].get(obj)
+                if carried is not None:
+                    require(carried["value"] == tid, "proposal ignores the carried constraint of a handover")
             return tid
 
     def _check_no_censorship(self, body: dict, now: float) -> None:
@@ -268,6 +416,10 @@ class Ledger:
     def proposal(self, obj: str, step: int, now: float):
         with self.mu:
             if obj != REGISTRY:
+                if self.reg.ocgp is not None:
+                    carried = self.reg.s["ocgp"]["carry"].get(obj)
+                    if carried is not None:
+                        return carried["body"], None
                 for tx in self.mem_tx.values():
                     if any(c["id"] == obj for c in tx["inputs"]):
                         return tx, None
@@ -296,6 +448,10 @@ class Ledger:
                 continue
             base["change"] = ch
             break
+        if base["change"] is None:
+            auto = self.ocgp_change()
+            if auto is not None:
+                base["change"] = auto
         if self.round_due(now):
             local = self.slot(now)
             slot = local if self.params.v20 else max(s["last_slot"] + 1, local - self.params.catchup_window)
@@ -471,11 +627,50 @@ class Ledger:
                     pass
             if b["change"] is not None:
                 self.mem_change = {k: v for k, v in self.mem_change.items() if v != b["change"]}
+            if self.reg.ocgp is not None:
+                self._after_ocgp(eff, persist=persist)
+                if persist:
+                    self._drain_sealed_decisions()
             self.full_receipts.clear()  # every receipt commits to the preceding registry head
             self.probation = {k: v for k, v in self.probation.items() if k >= b["step"]}
             self.events.append({"type": "registry", "step": b["step"], "effects": eff})
             del self.events[:-512]
             return eff
+
+    def _apply_sealed_decisions(self, decisions):
+        for record in decisions:
+            cid, txid = record["coin"], record["qc"]["value"]
+            self.sealed_pending.setdefault((cid, txid), record)
+        self._drain_sealed_decisions()
+
+    def _drain_sealed_decisions(self):
+        while self.sealed_pending:
+            ready = [key for key in self.sealed_pending if key[0] in self.coins]
+            if not ready:
+                return
+            for key in ready:
+                record = self.sealed_pending[key]
+                self._apply_coin(record, drain_seals=False)
+                del self.sealed_pending[key]
+
+    def _handover_dependencies_known(self):
+        return not self.sealed_pending and all(
+            cid in self.coins for cid in self.reg.s["ocgp"]["carry"]
+        )
+
+    def _after_ocgp(self, eff: dict, *, persist: bool) -> None:
+        ch = eff.get("change") or {}
+        o = self.reg.s["ocgp"]
+        if ch.get("kind") == "seal":
+            if persist:
+                self._apply_sealed_decisions(ch.get("decided", []))
+            fz = o["freeze"]
+            if fz is not None and fz["sealed"]:
+                h = {"kind": "handover", "plan": fz["plan"]}
+                self.mem_change[H(h)] = h
+        if ch.get("kind") == "handover":
+            self.freeze_reports.clear()
+            self.mem_change = {k: v for k, v in self.mem_change.items() if v.get("kind") != "handover"}
 
     def _store_registry(self, b: dict, raw: bytes) -> None:
         with self.db:
@@ -515,7 +710,7 @@ class Ledger:
                             (area, S.store({"reason": reason, "detail": detail})))
         self.events.append({"type": "SAFETY_HALT", "area": area, "reason": reason})
 
-    def _apply_coin(self, rec: dict, persist: bool = True) -> None:
+    def _apply_coin(self, rec: dict, persist: bool = True, *, drain_seals=True) -> None:
         with self.mu:
             require(fields(rec, "coin tx qc"), "coin record")
             cid = rec["coin"]
@@ -544,6 +739,8 @@ class Ledger:
                     self._settle(other)
             self.events.append({"type": "coin", "coin": cid, "txid": tid})
             del self.events[:-512]
+            if drain_seals and persist:
+                self._drain_sealed_decisions()
 
     def coin_record(self, index: int) -> dict:
         cid = self.coin_history[index]
@@ -670,6 +867,8 @@ class Ledger:
         out = []
         s = self.reg.s
         for ch in self.mem_change.values():
+            if ch["kind"] == "handover" and not self._handover_dependencies_known():
+                continue
             body = {"chain": self.chain, "step": s["step"], "parent": s["head"], "version": s["version"],
                     "round": None, "evidence": [], "fees": [], "claims": [], "change": ch}
             try:

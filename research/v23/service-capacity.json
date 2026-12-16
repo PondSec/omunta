@@ -1,0 +1,240 @@
+{
+  "admission": [
+    {
+      "initial": 28,
+      "capacity": 28,
+      "grants_requested": 0,
+      "new_rights": 0,
+      "rounds": 7,
+      "work_items": 28,
+      "aliased_operator_fraction": 0.03571428571428571,
+      "hhi": 0.03571428571428571
+    },
+    {
+      "initial": 28,
+      "capacity": 1528,
+      "grants_requested": 1500,
+      "new_rights": 1500,
+      "rounds": 382,
+      "work_items": 1528,
+      "aliased_operator_fraction": 0.9823298429319371,
+      "hhi": 0.9649834845536033
+    },
+    {
+      "initial": 28,
+      "capacity": 28,
+      "grants_requested": 1500,
+      "new_rights": 0,
+      "rounds": 7,
+      "work_items": 28,
+      "aliased_operator_fraction": 0.03571428571428571,
+      "hhi": 0.03571428571428571
+    },
+    {
+      "initial": 1000,
+      "capacity": 1000,
+      "grants_requested": 0,
+      "new_rights": 0,
+      "rounds": 250,
+      "work_items": 1000,
+      "aliased_operator_fraction": 0.001,
+      "hhi": 0.001
+    },
+    {
+      "initial": 1000,
+      "capacity": 2500,
+      "grants_requested": 1500,
+      "new_rights": 1500,
+      "rounds": 625,
+      "work_items": 2500,
+      "aliased_operator_fraction": 0.6004,
+      "hhi": 0.36064
+    },
+    {
+      "initial": 1000,
+      "capacity": 1000,
+      "grants_requested": 1500,
+      "new_rights": 0,
+      "rounds": 250,
+      "work_items": 1000,
+      "aliased_operator_fraction": 0.001,
+      "hhi": 0.001
+    },
+    {
+      "initial": 100000,
+      "capacity": 100000,
+      "grants_requested": 0,
+      "new_rights": 0,
+      "rounds": 25000,
+      "work_items": 100000,
+      "aliased_operator_fraction": 1e-05,
+      "hhi": 1e-05
+    },
+    {
+      "initial": 100000,
+      "capacity": 101500,
+      "grants_requested": 1500,
+      "new_rights": 1500,
+      "rounds": 25375,
+      "work_items": 101500,
+      "aliased_operator_fraction": 0.014788177339901478,
+      "hhi": 0.00022839670945667208
+    },
+    {
+      "initial": 100000,
+      "capacity": 100000,
+      "grants_requested": 1500,
+      "new_rights": 0,
+      "rounds": 25000,
+      "work_items": 100000,
+      "aliased_operator_fraction": 1e-05,
+      "hhi": 1e-05
+    }
+  ],
+  "deterrence": [
+    {
+      "detect_bps": 1000,
+      "enforce_bps_conditional": 1000,
+      "retained_penalty_bps": 1000,
+      "reserve_atoms": 46000000,
+      "profit_atoms": 1000000,
+      "cost_atoms": 100000,
+      "net_atoms_times_1e12": 854000000000000000
+    },
+    {
+      "detect_bps": 1000,
+      "enforce_bps_conditional": 1000,
+      "retained_penalty_bps": 1000,
+      "reserve_atoms": 46000000,
+      "profit_atoms": 10000000,
+      "cost_atoms": 100000,
+      "net_atoms_times_1e12": 9854000000000000000
+    },
+    {
+      "detect_bps": 1000,
+      "enforce_bps_conditional": 1000,
+      "retained_penalty_bps": 10000,
+      "reserve_atoms": 46000000,
+      "profit_atoms": 1000000,
+      "cost_atoms": 100000,
+      "net_atoms_times_1e12": 440000000000000000
+    },
+    {
+      "detect_bps": 1000,
+      "enforce_bps_conditional": 1000,
+      "retained_penalty_bps": 10000,
+      "reserve_atoms": 46000000,
+      "profit_atoms": 10000000,
+      "cost_atoms": 100000,
+      "net_atoms_times_1e12": 9440000000000000000
+    },
+    {
+      "detect_bps": 1000,
+      "enforce_bps_conditional": 9000,
+      "retained_penalty_bps": 1000,
+      "reserve_atoms": 46000000,
+      "profit_atoms": 1000000,
+      "cost_atoms": 100000,
+      "net_atoms_times_1e12": 486000000000000000
+    },
+    {
+      "detect_bps": 1000,
+      "enforce_bps_conditional": 9000,
+      "retained_penalty_bps": 1000,
+      "reserve_atoms": 46000000,
+      "profit_atoms": 10000000,
+      "cost_atoms": 100000,
+      "net_atoms_times_1e12": 9486000000000000000
+    },
+    {
+      "detect_bps": 1000,
+      "enforce_bps_conditional": 9000,
+      "retained_penalty_bps": 10000,
+      "reserve_atoms": 46000000,
+      "profit_atoms": 1000000,
+      "cost_atoms": 100000,
+      "net_atoms_times_1e12": -3240000000000000000
+    },
+    {
+      "detect_bps": 1000,
+      "enforce_bps_conditional": 9000,
+      "retained_penalty_bps": 10000,
+      "reserve_atoms": 46000000,
+      "profit_atoms": 10000000,
+      "cost_atoms": 100000,
+      "net_atoms_times_1e12": 5760000000000000000
+    },
+    {
+      "detect_bps": 9000,
+      "enforce_bps_conditional": 1000,
+      "retained_penalty_bps": 1000,
+      "reserve_atoms": 46000000,
+      "profit_atoms": 1000000,
+      "cost_atoms": 100000,
+      "net_atoms_times_1e12": 486000000000000000
+    },
+    {
+      "detect_bps": 9000,
+      "enforce_bps_conditional": 1000,
+      "retained_penalty_bps": 1000,
+      "reserve_atoms": 46000000,
+      "profit_atoms": 10000000,
+      "cost_atoms": 100000,
+      "net_atoms_times_1e12": 9486000000000000000
+    },
+    {
+      "detect_bps": 9000,
+      "enforce_bps_conditional": 1000,
+      "retained_penalty_bps": 10000,
+      "reserve_atoms": 46000000,
+      "profit_atoms": 1000000,
+      "cost_atoms": 100000,
+      "net_atoms_times_1e12": -3240000000000000000
+    },
+    {
+      "detect_bps": 9000,
+      "enforce_bps_conditional": 1000,
+      "retained_penalty_bps": 10000,
+      "reserve_atoms": 46000000,
+      "profit_atoms": 10000000,
+      "cost_atoms": 100000,
+      "net_atoms_times_1e12": 5760000000000000000
+    },
+    {
+      "detect_bps": 9000,
+      "enforce_bps_conditional": 9000,
+      "retained_penalty_bps": 1000,
+      "reserve_atoms": 46000000,
+      "profit_atoms": 1000000,
+      "cost_atoms": 100000,
+      "net_atoms_times_1e12": -2826000000000000000
+    },
+    {
+      "detect_bps": 9000,
+      "enforce_bps_conditional": 9000,
+      "retained_penalty_bps": 1000,
+      "reserve_atoms": 46000000,
+      "profit_atoms": 10000000,
+      "cost_atoms": 100000,
+      "net_atoms_times_1e12": 6174000000000000000
+    },
+    {
+      "detect_bps": 9000,
+      "enforce_bps_conditional": 9000,
+      "retained_penalty_bps": 10000,
+      "reserve_atoms": 46000000,
+      "profit_atoms": 1000000,
+      "cost_atoms": 100000,
+      "net_atoms_times_1e12": -36360000000000000000
+    },
+    {
+      "detect_bps": 9000,
+      "enforce_bps_conditional": 9000,
+      "retained_penalty_bps": 10000,
+      "reserve_atoms": 46000000,
+      "profit_atoms": 10000000,
+      "cost_atoms": 100000,
+      "net_atoms_times_1e12": -27360000000000000000
+    }
+  ]
+}

@@ -28,10 +28,11 @@ MAX_PENDING_COIN_BYTES = 4 * 1024 * 1024
 MAX_COIN_CURSORS = 16
 MAX_DEFERRED_PROOFS = 32
 RELAY_TYPES = frozenset(("proposal", "vote", "qc", "newview", "tx", "claim", "accept",
-                         "probation", "ready", "change"))
+                         "probation", "ready", "change", "freeze_report", "endorsement"))
 APP_TYPES = ("tx", "claim", "evidence", "accept", "probation", "ready", "change", "get_registry",
              "registry_records", "get_coins", "coin_records", "get_evidence", "evidence_records",
-             "full_delivery", "fragment", "fragment_ack", "status", "get_chunk", "chunk")
+             "full_delivery", "fragment", "fragment_ack", "status", "get_chunk", "chunk",
+             "freeze_report", "endorsement")
 SYNC_BUDGET = None    # tests may lower the page budget to force fragment transfer
 
 
@@ -57,6 +58,7 @@ class NodeLogic:
         self.sent_accept = False
         self.sent_probation: set = set()
         self.sent_ready: set = set()
+        self.sent_freeze: set = set()  # v0.23: freeze steps this guardian reported
         self.last_sync_request = 0.0
         self.sync_hint = 0
         self.sync_interval = min(max(2.0, self.ledger.params.round_seconds * 2), 30.0)
@@ -143,6 +145,7 @@ class NodeLogic:
             except Reject:
                 pass
             out.append(("all", {"t": "probation", "step": last["step"], "op": op, "sig": sig}))
+        out += self._freeze_duty()
         for body, cfg in led.pending_ready_bodies():
             seat = cfg.seat_of_key.get(self.signer.public)
             v = step_value(body)
@@ -152,6 +155,67 @@ class NodeLogic:
                 led.add_ready(v, seat, sig)
                 out.append(("all", {"t": "ready", "value": v, "seat": seat, "sig": sig, "version": cfg.version}))
         return out
+
+    # ------------------------------------------------------ OCGP (v0.23)
+    def _freeze_duty(self) -> list:
+        """After a certified freeze: stop coin votes durably, then report."""
+        from ..ocgp import messages as OM
+        led = self.ledger
+        if led.reg.ocgp is None:
+            return []
+        fz = led.reg.s["ocgp"]["freeze"]
+        if fz is None or fz["sealed"] or fz["step"] in self.sent_freeze:
+            return []
+        cfg = led.config()
+        seat = cfg.seat_of_key.get(self.signer.public)
+        if seat not in cfg.eligible:
+            return []
+        states = self.signer.freeze_coins(fz["version"])
+        claims, proofs = led.freeze_claims(states, fz["version"])
+        try:
+            sig = self.signer.sign_ocgp(OM.freeze_report(
+                self.chain, cfg.version, cfg.digest, fz["step"], fz["plan"], claims))
+            report = {"t": "freeze_report", "seat": seat, "claims": claims, "sig": sig, "proofs": proofs}
+            encode({"t": "flood", "ttl": 4, "m": report})
+            led.add_freeze_report(seat, claims, sig, proofs)
+        except Reject:
+            # Never truncate a report. A missing lock or commit could change
+            # which payment the new group is allowed to finalize.
+            led.ocgp_transport_blocker = "local freeze report cannot be verified or sent"
+            return []
+        led.ocgp_transport_blocker = None
+        self.sent_freeze.add(fz["step"])
+        return [("all", report)]
+
+    def endorse(self, target: str, cred: str, decision: str, reason: str, *, epoch: int | None = None) -> dict:
+        """Local operator decision of this guardian (never automatic)."""
+        from ..ocgp import messages as OM
+        led = self.ledger
+        cfg = led.config()
+        seat = cfg.seat_of_key.get(self.signer.public) if self.signer else None
+        require(seat in cfg.eligible, "only a current guardian seat can endorse")
+        s = led.reg.s
+        require(decision in OM.DECISIONS and reason in OM.REASONS, "decision")
+        epoch = s["ocgp"]["election"] if epoch is None else epoch
+        led.check_endorsement_target(target, cred, decision, epoch)
+        expires = s["rounds"] + led.params.endorsement_ttl
+        sig = self.signer.sign_ocgp(OM.endorsement(self.chain, cfg.version, cfg.digest, target, cred, decision,
+                                                   reason, expires))
+        e = {"target": target, "cred": cred, "decision": decision, "reason": reason, "expires": expires,
+             "seat": seat, "sig": sig, "version": cfg.version,
+             "epoch": epoch}
+        led.add_endorsement(e)
+        return {"t": "endorsement", "endorsement": e}
+
+    def _app_endorsement(self, msg, now):
+        require(fields(msg, "t endorsement"), "endorsement message")
+        return [("all", msg)] if self.ledger.add_endorsement(msg["endorsement"]) else []
+
+    def _app_freeze_report(self, msg, now):
+        require(fields(msg, "t seat claims sig proofs"), "freeze report message")
+        if self.ledger.add_freeze_report(msg["seat"], msg["claims"], msg["sig"], msg["proofs"]):
+            return [("all", msg)]
+        return []
 
     # ------------------------------------------------------------- messages
     def handle(self, msg: dict, now: float | None = None) -> list:
@@ -511,6 +575,7 @@ class NodeLogic:
         return {"name": self.name, "role": self.role(), "seat": self.seat(), "step": led.reg.step,
                 "head": led.reg.head, "version": led.reg.s["version"], "halted": dict(led.halted),
                 "supply": led.supply(), "registry": led.reg.summary(), "engine": dict(self.engine.stats),
+                "ocgp_transport_blocker": led.ocgp_transport_blocker,
                 "coin_sync": {"global_completeness": "unknown", "peer_prefix": self.coin_checkpoint,
                               "pending_dependencies": len(self.pending_coins)},
                 "mempool": {"tx": len(led.mem_tx), "claims": len(led.mem_claims),

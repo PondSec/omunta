@@ -72,6 +72,9 @@ def cmd_declare(a):
 
 
 def _params(profile, round_seconds, args=None):
+    if profile != "v23-cooperative" and (getattr(args, "qualification_min_rounds", None) is not None
+                                          or getattr(args, "qualification_min_tasks", None) is not None):
+        raise SystemExit("qualification parameters require v23-cooperative")
     if profile in ("testnet", "v20-conservative"):
         return P.Params(profile=profile)
     if profile == "v20-experiment":
@@ -81,6 +84,14 @@ def _params(profile, round_seconds, args=None):
                         recycle_rounds=P.V20_RECYCLE_ROUNDS, reward_model=args.reward_model,
                         guardian_weight=args.guardian_weight, guardian_floor_percent=args.guardian_floor,
                         full_task_limit=args.full_task_limit)
+    if profile == "v23-cooperative":
+        extra = {}
+        if getattr(args, "qualification_min_rounds", None) is not None:
+            extra["qualification_min_rounds"] = args.qualification_min_rounds
+        if getattr(args, "qualification_min_tasks", None) is not None:
+            extra["qualification_min_tasks"] = args.qualification_min_tasks
+        return P.cooperative(round_seconds, weight=args.guardian_weight, floor=args.guardian_floor,
+                             tasks=args.full_task_limit, **extra)
     if profile == "v20-weighted-experiment":
         return P.weighted_experiment(round_seconds, model=args.reward_model, weight=args.guardian_weight,
                                      floor=args.guardian_floor, tasks=args.full_task_limit)
@@ -99,6 +110,8 @@ def _reward_options(parser):
     parser.add_argument("--guardian-weight", choices=P.WEIGHTS, type=int, default=20)
     parser.add_argument("--guardian-floor", type=int, default=40, help="percentage in weighted experimental genesis")
     parser.add_argument("--full-task-limit", type=int, default=4)
+    parser.add_argument("--qualification-min-rounds", type=int, help="override cooperative research qualification age")
+    parser.add_argument("--qualification-min-tasks", type=int, help="override cooperative research task minimum")
     parser.add_argument("--full-reward-roster", help="JSON file of explicitly approved public service and payout keys")
 
 
@@ -140,7 +153,7 @@ def cmd_devnet(a):
     profile = a.profile or ("accelerated-test" if a.accelerated else "testnet")
     params = _params(profile, a.round_seconds, a)
     roster = _reward_roster(a)
-    if profile == "v21-custody" and roster is None:
+    if profile in ("v21-custody", "v23-cooperative") and roster is None:
         roster = []
         for j in range(a.full_nodes):
             root = os.path.join(a.dir, f"full{j}", "keys")
@@ -298,6 +311,49 @@ def cmd_apply(a):
     _out(_api(a.api, "/v1/submit", {"t": "change", "change": {"kind": "nominate", "seat": a.seat, "application": d}}))
 
 
+def cmd_ocgp_application(a):
+    from .ocgp import messages as OM
+    from .core.codec import hexstr, integer
+    if not hexstr(a.chain, 32) or not hexstr(a.head, 32) or not integer(a.epoch) or not integer(a.expires, 1):
+        raise SystemExit("use a verified chain, certified head, election and expiry round")
+    if a.chain != a.confirm_chain:
+        raise SystemExit("chain confirmation mismatch")
+    if not a.label.isascii() or len(a.label) > 64:
+        raise SystemExit("use an ASCII pseudonym of at most 64 characters")
+    seeds = {kind: K.read_key(os.path.join(a.keys, kind + ".key"), kind)
+             for kind in ("guardian", "payout", "p2p")}
+    body = {"credential": None, "region": a.region, "keys": {k: pq.public_key(v) for k, v in seeds.items()},
+            "endpoint": None, "label": a.label, "registry_head": a.head, "epoch": a.epoch,
+            "expires": a.expires, "service": None, "disclosure": None}
+    message = OM.application(a.chain, body)
+    _out({"t": "change", "change": {"kind": "apply", "application": body,
+                                   "sigs": {k: pq.sign(v, message) for k, v in seeds.items()}}})
+
+
+def cmd_ocgp_endorse(a):
+    result = _admin(a.data_dir, "ocgp_endorse", chain=a.chain, target=a.application,
+                    credential=a.credential, decision=a.decision, reason=a.reason)
+    if "error" in result:
+        raise SystemExit(result["error"])
+    _out(result)
+
+
+def cmd_ocgp_verify_checkpoint(a):
+    from .core.codec import MAX_WIRE, Reject
+    from .node.daemon import load_genesis
+    from .ocgp.checkpoint import verify_checkpoint
+    try:
+        genesis = load_genesis(a.genesis, a.chain)
+        with open(a.snapshot, "rb") as stream:
+            raw = stream.read(MAX_WIRE + 1)
+        if len(raw) > MAX_WIRE:
+            raise Reject("snapshot exceeds offline command size limit")
+        snapshot = decode(raw.strip())
+        _out(verify_checkpoint(genesis, snapshot, pin=a.digest, now=int(time.time())))
+    except (OSError, Reject, KeyError, TypeError, IndexError) as error:
+        raise SystemExit(f"checkpoint refused: {error}") from None
+
+
 def build_parser():
     ap = argparse.ArgumentParser(prog="omunta", description=BANNER)
     ap.add_argument("--version", action="version", version=f"omunta {__version__}")
@@ -350,6 +406,27 @@ def build_parser():
         x = nd.add_parser(name)
         x.add_argument("--data-dir", required=True)
         x.set_defaults(fn=fn)
+
+    from .ocgp import messages as OM
+    governance = sub.add_parser("ocgp", help="experimental cooperative admission").add_subparsers(required=True)
+    app = governance.add_parser("sign-application", help="sign an application offline with existing keys")
+    for option in ("keys", "chain", "confirm-chain", "head", "region", "label"):
+        app.add_argument("--" + option, required=True)
+    app.add_argument("--epoch", type=int, required=True)
+    app.add_argument("--expires", type=int, required=True)
+    app.set_defaults(fn=cmd_ocgp_application)
+    endorse = governance.add_parser("endorse", help="submit one current guardian's local recommendation")
+    for option in ("data-dir", "chain", "application", "credential"):
+        endorse.add_argument("--" + option, required=True)
+    endorse.add_argument("--decision", choices=("accept", "reject"), required=True)
+    endorse.add_argument("--reason", choices=tuple(OM.REASONS), required=True)
+    endorse.set_defaults(fn=cmd_ocgp_endorse)
+    verify = governance.add_parser("verify-checkpoint", help="verify a pinned OCGP snapshot offline")
+    for option in ("genesis", "chain", "snapshot"):
+        verify.add_argument("--" + option, required=True)
+    verify.add_argument("--digest", required=True, help="independently obtained canonical Omunta snapshot hash")
+    verify.set_defaults(fn=cmd_ocgp_verify_checkpoint)
+
 
     rewards = sub.add_parser("payout", help="local payout policy and claim history").add_subparsers(dest="action", required=True)
     x = rewards.add_parser("status")

@@ -80,15 +80,27 @@ class Operator:
             balance['nonce'] = account['claim_nonce']
             balance['next_release'] = min((int(k)-reg.s['rounds']+1 for k in account['maturities']), default=None)
         duty = None
-        if led.params.profile == custody.PROFILE and reg.step and not led.halted:
+        if led.params.custody and reg.step and not led.halted:
             assignment = node.worker.assignment(led.clock())
             task = assignment['tasks'].get(op)
             if task:
                 duty = dict(slot=assignment['slot'], id=task['id'],
                             receipt=(assignment['slot'], op) in led.full_receipts)
+        governance = None
+        if reg.ocgp is not None:
+            state = reg.s["ocgp"]
+            credential = node.op()
+            member = state["members"].get(credential)
+            governance = {
+                "credential": credential,
+                "mandate_since": member["mandate_since"] if member else None,
+                "overdue": member["overdue"] if member else None,
+                "recent_decisions": state["decisions"][-5:],
+                "pending_coin_dependencies": len(led.sealed_pending),
+            }
         return dict(node=self.daemon.status(), duty=duty, resources=self.resources(), settings=self.settings, payout=self.pay.status(),
                     operator=op, balance=balance, qualification=q, sanctions=len(reg.s['convictions']),
-                    pending_proofs=len(led.mem_evidence), pending_receipts=len(led.full_receipts))
+                    pending_proofs=len(led.mem_evidence), pending_receipts=len(led.full_receipts), governance=governance)
 
     async def start(self, port):
         token = secrets.token_urlsafe(32)

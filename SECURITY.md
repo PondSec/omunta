@@ -1,8 +1,24 @@
-# Security policy – Omunta v0.19
+# Security policy – Omunta
 
-Omunta v0.19 is a **research private testnet**. Test units have no intended
+Omunta is a **research private testnet**. Test units have no intended
 monetary value. Never use it for real funds. The security policies of earlier
 research versions are preserved in [docs/history/SECURITY-v0.18.md](docs/history/SECURITY-v0.18.md).
+
+## Cooperative admission profile
+
+The experimental v23-cooperative profile uses one vote per current seat and
+a quorum-certified admission process. Reviewers assess organizational
+independence. Credentials and transport addresses cannot prove that
+independence. A stale historical quorum can sign a convincing alternative
+history for an isolated client. Treat independently pinned, recent
+checkpoint material and a full historical replay as different trust paths.
+
+Payouts, reserves and recycled amounts confer no voting weight. Record and
+report any case where a valid old vote counts toward a successor
+configuration, a signer releases a new Coin vote after its durable freeze,
+an invalid or missing transition is presented as completed, or independent
+accounting detects a discrepancy. See the [v23 threat model](docs/v23/THREAT_MODEL.md)
+and [release gates](docs/v23/KNOWN_LIMITATIONS.md).
 
 ## Reporting a vulnerability
 

@@ -1,0 +1,517 @@
+"""OCGP registry state machine (profile ``v23-cooperative``).
+
+Lives inside the serialized registry state ``s["ocgp"]`` and is changed only
+by certified registry steps. Roles:
+
+* full node   - not represented here at all (open P2P, no rights);
+* applicant   - an on-chain application with expiry (``apps``);
+* member      - admitted credential (``op`` id of its first guardian key),
+                stable across key rotation, waits in the rotation queue;
+* guardian    - member holding exactly one seat (registry status ``active``);
+* paused / withdrawn / revoked / banned - explicit non-voting states.
+
+Equal weight: every admitted credential is one queue entry and every seat is
+one vote. Coins, reserves, keys, uptime and founder status give no weight.
+
+Elections happen every ``election_interval`` (20) certified emission rounds.
+The qualification snapshot for election ``e`` is taken when the round counter
+reaches ``S_e = 20 e - d``; the plan for ``e`` is derived only from that
+snapshot and the seat state at ``E_e = 20 e``. A plan becomes effective via
+three certified steps: ``freeze`` and ``seal`` (old configuration) and
+``handover`` (READY of the new configuration). See docs/v23/OCGP_PROTOCOL.md.
+"""
+from __future__ import annotations
+
+from ..core import coins, pq
+from ..core.certs import check_qc
+from ..core.codec import H, fields, hexstr, integer, require
+from . import messages as OM
+
+MEMBER, PAUSED, WITHDRAWN, REVOKED = "member", "paused", "withdrawn", "revoked"
+ACTIVE, RETIRED, EVICTED, BANNED = "active", "retired", "evicted", "banned"
+QUEUE_STATES = (MEMBER,)
+MAX_APPS = 64
+MAX_DECISIONS = 64
+MAX_REPORT_CLAIMS = 4096
+MAX_CARRY = 4096
+PHASE_RANK = {"prepare": 0, "precommit": 1, "commit": 2}
+KINDS = ("apply", "admit", "decline", "member", "revoke", "freeze", "seal", "handover")
+
+
+def initial(reg) -> dict:
+    """Genesis guardians are ordinary credentials: admitted at round 0, in
+    mandate since round 0. No founder flag exists anywhere."""
+    members, pool = {}, []
+    for d in reg.genesis["operators"]:
+        op = pq.key_id(d["guardian_key"])
+        members[op] = _member(d["region"], 0, mandate=0)
+        pool.append(op)
+    return {"apps": {}, "members": members, "pool": pool, "admitted": {}, "election": 0,
+            "snapshot": None, "plan": None, "freeze": None, "carry": {}, "decisions": [],
+            "counters": {"admitted": 0, "declined": 0, "expired": 0, "revoked": 0, "handovers": 0,
+                         "halted_elections": 0},
+            "halt": None}
+
+
+def _member(region: str, admitted: int, mandate=None) -> dict:
+    return {"region": region, "admitted": admitted, "queue_since": admitted, "mandate_since": mandate,
+            "mandates": 0 if mandate is None else 1, "overdue": 0, "revoke_pending": False}
+
+
+def _decision(o: dict, entry: dict) -> None:
+    o["decisions"].append(entry)
+    del o["decisions"][:-MAX_DECISIONS]
+
+
+class Cooperative:
+    def __init__(self, reg):
+        self.reg = reg
+        self.p = reg.params
+        self.chain = reg.chain
+        self.geometry = reg.geometry
+
+    # ------------------------------------------------------------ timing
+    def election_of_round(self, rounds: int):
+        """Election index whose E_e equals ``rounds`` (or None)."""
+        iv = self.p.election_interval
+        return rounds // iv if rounds > 0 and rounds % iv == 0 else None
+
+    def snapshot_election(self, rounds: int):
+        """Election index whose cutoff S_e = 20e - d equals ``rounds``."""
+        iv, d = self.p.election_interval, self.p.snapshot_lead
+        return (rounds + d) // iv if (rounds + d) % iv == 0 and rounds + d >= iv else None
+
+    def cutoff(self, e: int) -> int:
+        return e * self.p.election_interval - self.p.snapshot_lead
+
+    # ----------------------------------------------------------- queries
+    def qualified(self, s: dict, cid: str) -> bool:
+        m = s["ocgp"]["members"][cid]
+        o = s["ops"][cid]
+        return (o["status"] == MEMBER and not m["revoke_pending"]
+                and s["rounds"] - m["admitted"] >= self.p.qualification_min_rounds
+                and o["service"] >= self.p.qualification_min_tasks)
+
+    def region_seats(self, region: str) -> tuple:
+        return dict(self.geometry.regions)[region]
+
+    # ------------------------------------------------------------ rounds
+    def on_round(self, s: dict, parent: str) -> dict:
+        """Called by the registry after ``s["rounds"]`` was incremented."""
+        o = s["ocgp"]
+        r = s["rounds"]
+        events = []
+        for h, a in sorted(o["apps"].items()):
+            if a["expires"] < r:
+                del o["apps"][h]
+                o["counters"]["expired"] += 1
+                _decision(o, {"app": h, "cred": a["cred"], "outcome": "expired", "round": r,
+                              "reason": "no quorum decision before expiry"})
+                events.append("expired")
+        e = self.snapshot_election(r)
+        if e is not None:
+            pool = [[cid, o["members"][cid]["region"], o["members"][cid]["queue_since"],
+                     o["members"][cid]["mandate_since"]]
+                    for cid in o["pool"] if cid in o["members"] and self.qualified_or_active(s, cid)]
+            o["snapshot"] = {"election": e, "cutoff": r, "parent": parent, "step": s["step"],
+                             "version": s["version"], "pool": pool,
+                             "root": OM.snapshot_root(self.chain, e, r, parent, pool)}
+            events.append("snapshot")
+        e = self.election_of_round(r)
+        if e is not None:
+            o["election"] = e
+            o["admitted"] = {}
+            if o["plan"] is not None and o["freeze"] is None:
+                # previous plan never got frozen: visible halt, then replanned
+                o["counters"]["halted_elections"] += 1
+                o["halt"] = {"election": o["plan"]["election"], "reason": "plan not executed before next election"}
+            if o["freeze"] is None:
+                o["plan"] = self.plan(s, e)
+            events.append("election")
+        return {"events": events}
+
+    def qualified_or_active(self, s, cid) -> bool:
+        st = s["ops"][cid]["status"]
+        return st == ACTIVE or (st == MEMBER and self.qualified(s, cid))
+
+    # -------------------------------------------------------------- plan
+    def plan(self, s: dict, e: int):
+        """Deterministic plan for election e from the snapshot taken at S_e.
+
+        Per region: fill vacant seats first, then replace revoked-pending
+        guardians, then the ``rotation_k`` longest-serving guardians, each by
+        the longest-waiting qualified member of the snapshot pool. Ties are
+        broken by admission order (pool index), never by key value.
+        """
+        o = s["ocgp"]
+        snap = o["snapshot"]
+        if snap is None or snap["election"] != e:
+            o["halt"] = {"election": e, "reason": "no snapshot for this election"}
+            return None
+        pos = {cid: i for i, cid in enumerate(o["pool"])}
+        in_snapshot = {row[0] for row in snap["pool"]}
+        changes, overdue = [], []
+        term = {}
+        for region, seats in self.geometry.regions:
+            k = min(self.p.rotation_k, len(seats))
+            term[region] = max(1, len(seats) // k)
+            occupants = [(seat, s["seats"][seat]["occupant"]) for seat in seats]
+            vacant = [seat for seat, op in occupants if op is None]
+            active = [(seat, op) for seat, op in occupants
+                      if op is not None and s["ops"][op]["status"] == ACTIVE]
+            forced = [(seat, op) for seat, op in active if o["members"][op]["revoke_pending"]]
+            due = sorted((x for x in active if x not in forced),
+                         key=lambda x: (o["members"][x[1]]["mandate_since"], pos.get(x[1], 1 << 30)))
+            candidates = sorted((cid for cid in in_snapshot
+                                 if o["members"].get(cid, {}).get("region") == region
+                                 and s["ops"][cid]["status"] == MEMBER and self.qualified(s, cid)),
+                                key=lambda c: (o["members"][c]["queue_since"], pos[c]))
+            slots = [(seat, None) for seat in vacant] + forced + due[:k]
+            for (seat, out), incoming in zip(slots, candidates):
+                changes.append([seat, out, incoming])
+            for seat, op in slots[len(candidates):]:
+                if op is not None:
+                    overdue.append([seat, op])
+        if not changes and not overdue:
+            return None
+        plan = {"election": e, "snapshot": snap["root"], "version": s["version"], "changes": changes,
+                "overdue": overdue, "terms": [[r, term[r]] for r, _ in self.geometry.regions]}
+        if not changes:
+            o["halt"] = {"election": e, "reason": "no qualified successor", "overdue": overdue}
+            for _, op in overdue:
+                o["members"][op]["overdue"] += 1
+            return None
+        plan["hash"] = OM.plan_hash(self.chain, {k: v for k, v in plan.items() if k != "hash"})
+        return plan
+
+    # ----------------------------------------------------------- changes
+    def change(self, s: dict, ch: dict, step: int) -> dict:
+        kind = ch["kind"]
+        require(kind in KINDS, "OCGP change kind")
+        return getattr(self, "_" + kind)(s, ch, step)
+
+    def _apply(self, s, ch, step):
+        require(fields(ch, "kind application sigs"), "application fields")
+        o = s["ocgp"]
+        a = ch["application"]
+        require(fields(a, "credential region keys endpoint label registry_head epoch expires service disclosure"),
+                "application body")
+        require(len(o["apps"]) < MAX_APPS, "application queue full (resource bound)")
+        keys = a["keys"]
+        require(fields(keys, "guardian payout p2p") and all(pq.valid_public(keys[k]) for k in keys), "keys")
+        require(len({keys["guardian"], keys["payout"], keys["p2p"]}) == 3, "keys must differ")
+        require(a["region"] in dict(self.geometry.regions), "unknown region")
+        require(a["registry_head"] == s["head"] and a["epoch"] == o["election"], "application bound to head/epoch")
+        require(integer(a["expires"], s["rounds"] + 1, s["rounds"] + self.p.application_ttl), "application expiry")
+        require(a["service"] is None or hexstr(a["service"], 32), "service reference")
+        require(a["disclosure"] is None or hexstr(a["disclosure"], 32), "disclosure digest")
+        require(a["endpoint"] is None or (type(a["endpoint"]) is dict), "endpoint")
+        require(type(a["label"]) is str and len(a["label"]) <= 64, "label")
+        cred = a["credential"]
+        if cred is None:
+            for k in keys.values():
+                require(k not in s["lineage"], "key was used before (no fresh identity from old keys)")
+            cid = pq.key_id(keys["guardian"])
+            require(cid not in s["ops"], "credential exists")
+        else:
+            require(cred in o["members"] and s["ops"][cred]["status"] in (WITHDRAWN, REVOKED), "re-application")
+            require(keys["guardian"] == s["ops"][cred]["keys"][-1][0], "re-application uses the current key")
+            cid = cred
+        require(not any(x["cred"] == cid for x in o["apps"].values()), "one open application per credential")
+        h = OM.application_hash(self.chain, a)
+        require(h not in o["apps"], "duplicate application")
+        msg = OM.application(self.chain, a)
+        require(fields(ch["sigs"], "guardian payout p2p"), "proof of possession")
+        for k in ("guardian", "payout", "p2p"):
+            require(pq.verify(keys[k], msg, ch["sigs"][k]), "proof of possession of " + k)
+        o["apps"][h] = {"cred": cid, "region": a["region"], "keys": keys, "endpoint": a["endpoint"],
+                        "label": a["label"], "expires": a["expires"], "registered": s["rounds"], "new": cred is None}
+        _decision(o, {"app": h, "cred": cid, "outcome": "registered", "round": s["rounds"]})
+        return {"kind": "apply", "new_keys": False, "config": False, "app": h}
+
+    def _quorum(self, s, ch, app_hash, cid, decision):
+        """Verify endorsements from the *current* configuration only."""
+        cfg = self.reg._config(s, s["version"])
+        seats, reasons = [], {}
+        for item in ch["endorsements"]:
+            require(type(item) is list and len(item) == 4, "endorsement entry")
+            seat, reason, expires, sig = item
+            require(seat in cfg.eligible, "endorser is not a current guardian seat")
+            require(reason in OM.REASONS and integer(expires, s["rounds"]), "endorsement reason/expiry")
+            require(expires <= s["rounds"] + self.p.endorsement_ttl, "endorsement expiry too far")
+            m = OM.endorsement(self.chain, cfg.version, cfg.digest, app_hash, cid, decision, reason, expires)
+            require(pq.verify(cfg.key_of[seat], m, sig), "endorsement signature")
+            seats.append(seat)
+            reasons[reason] = reasons.get(reason, 0) + 1
+        require(seats == sorted(set(seats)), "one endorsement per seat (sorted, deduplicated)")
+        require(cfg.geometry.satisfied(seats), "endorsements do not satisfy the dual floor of the current configuration")
+        return seats, reasons
+
+    def _admit(self, s, ch, step):
+        require(fields(ch, "kind app endorsements"), "admission fields")
+        o = s["ocgp"]
+        a = o["apps"].get(ch["app"])
+        require(a is not None, "unknown or expired application")
+        seats, reasons = self._quorum(s, ch, ch["app"], a["cred"], "accept")
+        region = a["region"]
+        require(o["admitted"].get(region, 0) < self.p.admissions_per_election,
+                "admission capacity of this election reached")
+        cid = a["cred"]
+        if a["new"]:
+            for k in a["keys"].values():
+                require(k not in s["lineage"], "key was used before")
+            d = {"seat": None, "region": region, "label": a["label"], "tags": (), "guardian_key": a["keys"]["guardian"],
+                 "payout_key": a["keys"]["payout"], "p2p_key": a["keys"]["p2p"], "endpoint": a["endpoint"]}
+            s["ops"][cid] = self.reg._new_op(d, MEMBER, s["rounds"])
+            s["lineage"][a["keys"]["guardian"]] = [cid, "guardian"]
+            s["lineage"][a["keys"]["payout"]] = [cid, "payout"]
+            s["lineage"][a["keys"]["p2p"]] = [cid, "p2p"]
+            o["members"][cid] = _member(region, s["rounds"])
+            o["pool"].append(cid)
+        else:
+            s["ops"][cid]["status"] = MEMBER
+            m = o["members"][cid]
+            m.update(region=region, queue_since=s["rounds"], revoke_pending=False)
+            if cid not in o["pool"]:
+                o["pool"].append(cid)
+        o["admitted"][region] = o["admitted"].get(region, 0) + 1
+        o["counters"]["admitted"] += 1
+        del o["apps"][ch["app"]]
+        _decision(o, {"app": ch["app"], "cred": cid, "outcome": "admitted", "round": s["rounds"],
+                      "endorsers": seats, "reasons": reasons})
+        return {"kind": "admit", "new_keys": False, "config": False, "op": cid}
+
+    def _decline(self, s, ch, step):
+        require(fields(ch, "kind app endorsements"), "decline fields")
+        o = s["ocgp"]
+        a = o["apps"].get(ch["app"])
+        require(a is not None, "unknown or expired application")
+        seats, reasons = self._quorum(s, ch, ch["app"], a["cred"], "reject")
+        del o["apps"][ch["app"]]
+        o["counters"]["declined"] += 1
+        _decision(o, {"app": ch["app"], "cred": a["cred"], "outcome": "declined", "round": s["rounds"],
+                      "endorsers": seats, "reasons": reasons})
+        return {"kind": "decline", "new_keys": False, "config": False}
+
+    def _revoke(self, s, ch, step):
+        """Quorum withdraws an admission (non-punitive, no confiscation)."""
+        require(fields(ch, "kind cred epoch endorsements"), "revocation fields")
+        o = s["ocgp"]
+        cid = ch["cred"]
+        require(cid in o["members"] and ch["epoch"] == o["election"], "revocation target/epoch")
+        st = s["ops"][cid]["status"]
+        require(st in (MEMBER, PAUSED, ACTIVE), "credential cannot be revoked")
+        target = H([OM.D_ENDORSEMENT, "revoke", cid, ch["epoch"]])
+        seats, reasons = self._quorum(s, ch, target, cid, "revoke")
+        if st == ACTIVE:
+            o["members"][cid]["revoke_pending"] = True  # leaves at the next handover
+        else:
+            s["ops"][cid]["status"] = REVOKED
+            if cid in o["pool"]:
+                o["pool"].remove(cid)
+        o["counters"]["revoked"] += 1
+        _decision(o, {"cred": cid, "outcome": "revoked" if st != ACTIVE else "revocation-pending",
+                      "round": s["rounds"], "endorsers": seats, "reasons": reasons})
+        return {"kind": "revoke", "new_keys": False, "config": False}
+
+    def _member(self, s, ch, step):
+        require(fields(ch, "kind cred action body sig"), "member request fields")
+        o = s["ocgp"]
+        cid, action, body = ch["cred"], ch["action"], ch["body"]
+        require(cid in o["members"] and action in OM.MEMBER_ACTIONS, "member request")
+        op = s["ops"][cid]
+        require(fields(body, "version step new_key pop") and body["version"] == s["version"]
+                and body["step"] == s["step"], "request bound to the current step")
+        m = OM.member_request(self.chain, cid, action, body)
+        require(pq.verify(op["keys"][-1][0], m, ch["sig"]), "request not signed by the current credential key")
+        st = op["status"]
+        mem = o["members"][cid]
+        if action == "pause":
+            require(st == MEMBER and body["new_key"] is None, "only waiting members can pause")
+            op["status"] = PAUSED
+        elif action == "resume":
+            require(st == PAUSED and body["new_key"] is None, "not paused")
+            op["status"] = MEMBER
+            mem["queue_since"] = s["rounds"]  # back of the queue: pausing never gains position
+        elif action == "withdraw":
+            require(st in (MEMBER, PAUSED) and body["new_key"] is None, "active guardians retire instead")
+            op["status"] = WITHDRAWN
+            op["exit_until"] = max(op["exit_until"], s["rounds"] + self.p.lock_rounds)
+            if cid in o["pool"]:
+                o["pool"].remove(cid)
+        else:  # rotate-key: same credential, same history, no new position
+            require(st in (MEMBER, PAUSED), "active guardian keys change only through a handover")
+            nk = body["new_key"]
+            require(pq.valid_public(nk) and nk not in s["lineage"], "new key invalid or used before")
+            require(type(body["pop"]) is str and pq.verify(
+                nk, OM.member_request(self.chain, cid, "pop", {"new_key": nk, "step": s["step"]}), body["pop"]),
+                "new key proof of possession")
+            op["keys"][-1][2] = s["version"]
+            op["keys"].append([nk, s["version"] + 1, None])
+            s["lineage"][nk] = [cid, "guardian"]
+        _decision(o, {"cred": cid, "outcome": action, "round": s["rounds"]})
+        return {"kind": "member", "new_keys": False, "config": False, "op": cid}
+
+    # ---------------------------------------------------------- handover
+    def _freeze(self, s, ch, step):
+        require(fields(ch, "kind plan"), "freeze fields")
+        o = s["ocgp"]
+        require(o["plan"] is not None and o["plan"]["hash"] == ch["plan"], "freeze must name the due plan")
+        require(o["plan"]["version"] == s["version"], "plan was made for another configuration")
+        require(o["freeze"] is None, "already frozen")
+        o["freeze"] = {"plan": ch["plan"], "version": s["version"], "step": step, "sealed": False}
+        return {"kind": "freeze", "new_keys": False, "config": False, "freeze_version": s["version"]}
+
+    def verify_coin_proof(self, claim, proof):
+        require(type(claim) is list and len(claim) == 7, "claim shape")
+        obj, step, parent, version, view, phase, value = claim
+        require(step == coins.COIN_STEP and integer(version, 0, self.reg.s["version"])
+                and integer(view) and phase in PHASE_RANK and hexstr(obj, 32)
+                and hexstr(parent, 32) and hexstr(value, 32), "coin claim")
+        require(fields(proof, "qc body"), "proof fields")
+        qc, body = proof["qc"], proof["body"]
+        check_qc(qc, self.reg.config(version), chain=self.chain, obj=obj, step=step,
+                 parent=parent, phase=phase, value=value)
+        require(qc["view"] == view, "proof view")
+        self.reg.check_coin_body(obj, body, value)
+        coin = next(c for c in body["inputs"] if c["id"] == obj)
+        require(coins.coin_digest(coin) == parent, "proof input does not match certified parent")
+
+    def _seal(self, s, ch, step):
+        """Certified collection of freeze reports from a dual-floor quorum of
+        the frozen configuration plus, per open coin instance, the single
+        highest certificate any reporter claimed."""
+        require(fields(ch, "kind plan reports proofs"), "seal fields")
+        o = s["ocgp"]
+        fz = o["freeze"]
+        require(fz is not None and not fz["sealed"] and fz["plan"] == ch["plan"], "seal needs the freeze")
+        require(fz["version"] == s["version"], "frozen configuration changed")
+        cfg = self.reg._config(s, s["version"])
+        seats, best = [], {}
+        require(type(ch["reports"]) is list, "reports")
+        for item in ch["reports"]:
+            require(type(item) is list and len(item) == 3, "report entry")
+            seat, claims, sig = item
+            require(seat in cfg.eligible, "reporter not in the frozen configuration")
+            require(type(claims) is list and len(claims) <= MAX_REPORT_CLAIMS, "claims bound")
+            m = OM.freeze_report(self.chain, cfg.version, cfg.digest, fz["step"], fz["plan"], claims)
+            require(pq.verify(cfg.key_of[seat], m, sig), "freeze report signature")
+            for c in claims:
+                require(type(c) is list and len(c) == 7, "claim shape")
+                obj, cstep, parent, version, view, phase, value = c
+                require(hexstr(obj, 32) and hexstr(parent, 32) and hexstr(value, 32) and integer(cstep)
+                        and integer(version, 0, s["version"]) and integer(view) and phase in PHASE_RANK, "claim")
+                rank = (version, view, PHASE_RANK[phase])
+                key = (obj, cstep, parent)
+                if key not in best or rank > best[key][0]:
+                    best[key] = (rank, value, c)
+            seats.append(seat)
+        require(seats == sorted(set(seats)), "one report per seat")
+        require(cfg.geometry.satisfied(seats), "freeze reports do not satisfy the dual floor")
+        require(type(ch["proofs"]) is list and len(ch["proofs"]) == len(best), "one proof per claimed instance")
+        carry = dict(o["carry"])
+        decided = []
+        for proof, (key, (rank, value, claim)) in zip(ch["proofs"], sorted(best.items())):
+            self.verify_coin_proof(claim, proof)
+            q = proof["qc"]
+            obj, cstep, parent, version, view, phase, _ = claim
+            prev = carry.get(obj)
+            if phase == "commit":
+                # final: delivered to every ledger through this certified step, no longer a constraint
+                require(prev is None or prev["value"] == value,
+                        "commit certificate contradicts a carried constraint (safety assumption violated)")
+                carry.pop(obj, None)
+                decided.append({"coin": obj, "tx": proof["body"], "qc": q})
+            elif prev is None or (version, view, PHASE_RANK[phase]) > tuple(prev["rank"]):
+                # a new configuration only votes for the carried value: a different
+                # value is legitimate only inside the version the constraint came from
+                require(prev is None or prev["value"] == value or version == prev["rank"][0],
+                        "carried constraint conflict (safety assumption violated)")
+                carry[obj] = {"step": cstep, "parent": parent, "value": value, "body": proof["body"],
+                              "rank": [version, view, PHASE_RANK[phase]]}
+        require(len(carry) <= MAX_CARRY, "carried coin constraints exceed the bound (handover halts visibly)")
+        o["carry"] = carry
+        fz["sealed"] = True
+        fz["reporters"] = seats
+        return {"kind": "seal", "new_keys": False, "config": False, "carried": len(carry), "decided": decided}
+
+    def _handover(self, s, ch, step):
+        require(fields(ch, "kind plan"), "handover fields")
+        o = s["ocgp"]
+        fz, plan = o["freeze"], o["plan"]
+        require(fz is not None and fz["sealed"] and plan is not None and plan["hash"] == ch["plan"] == fz["plan"],
+                "handover needs a sealed freeze of this plan")
+        r = s["rounds"]
+        for seat, out, incoming in plan["changes"]:
+            st = s["seats"][seat]
+            require(st["occupant"] == out, "seat changed since the plan")
+            require(s["ops"][incoming]["status"] == MEMBER, "successor no longer eligible")
+            if out is not None:
+                oo = s["ops"][out]
+                m = o["members"][out]
+                if m["revoke_pending"]:
+                    oo["status"] = REVOKED
+                    m["revoke_pending"] = False
+                    if out in o["pool"]:
+                        o["pool"].remove(out)
+                else:
+                    oo["status"] = MEMBER
+                m["mandate_since"] = None
+                m["queue_since"] = r
+                oo["seat"] = None
+                m["overdue"] = 0
+                # mandate end is no sanction: the reserve stays liable for the lock horizon
+                oo["exit_until"] = max(oo["exit_until"], r + self.p.lock_rounds)
+            ni = s["ops"][incoming]
+            ni["status"] = ACTIVE
+            ni["seat"] = seat
+            ni["last_service_round"] = r
+            mi = o["members"][incoming]
+            mi["mandate_since"] = r
+            mi["mandates"] += 1
+            st["occupant"] = incoming
+        for seat, op in plan["overdue"]:
+            o["members"][op]["overdue"] += 1
+        o["plan"] = None
+        o["freeze"] = None
+        o["halt"] = None
+        o["counters"]["handovers"] += 1
+        s["last_change_round"] = r
+        return {"kind": "handover", "new_keys": True, "changes": plan["changes"]}
+
+
+    # -------------------------------------------------------- invariants
+    def check(self, s: dict) -> None:
+        o = s["ocgp"]
+        seated = {}
+        for seat, st in s["seats"].items():
+            op = st["occupant"]
+            if op is None:
+                continue
+            require(op not in seated, "one credential holds at most one seat")
+            seated[op] = seat
+            require(s["ops"][op]["seat"] == seat, "seat back-reference")
+        for cid, m in o["members"].items():
+            st = s["ops"][cid]["status"]
+            if st == ACTIVE:
+                require(cid in seated and m["mandate_since"] is not None, "active credential holds a seat")
+            else:
+                require(cid not in seated or st in (RETIRED, EVICTED, BANNED), "non-active credential holds a seat")
+        require(len(set(o["pool"])) == len(o["pool"]), "pool entries unique")
+        for cid in o["pool"]:
+            require(s["ops"][cid]["status"] in (MEMBER, ACTIVE, PAUSED), "pool holds only admitted credentials")
+        require(len(o["apps"]) <= MAX_APPS and len(o["carry"]) <= MAX_CARRY, "bounded OCGP state")
+
+    def summary(self, s: dict) -> dict:
+        o = s["ocgp"]
+        statuses = {}
+        for cid in o["members"]:
+            st = s["ops"][cid]["status"]
+            statuses[st] = statuses.get(st, 0) + 1
+        return {"election": o["election"], "pool": len(o["pool"]), "applications": len(o["apps"]),
+                "statuses": statuses, "plan": None if o["plan"] is None else
+                {"election": o["plan"]["election"], "hash": o["plan"]["hash"], "changes": len(o["plan"]["changes"])},
+                "frozen": o["freeze"] is not None, "sealed": bool(o["freeze"] and o["freeze"]["sealed"]),
+                "carried": len(o["carry"]), "halt": o["halt"], "counters": o["counters"],
+                "next_cutoff": self.cutoff(o["election"] + 1),
+                "next_election_round": (o["election"] + 1) * self.p.election_interval}

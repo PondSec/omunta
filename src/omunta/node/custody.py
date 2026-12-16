@@ -57,13 +57,13 @@ class Worker:
     def assignment(self, now):
         led = self.ledger
         reg = led.reg
-        require(led.params.profile == C.PROFILE and not led.halted and reg.step, 'inactive custody')
+        require(led.params.custody and not led.halted and reg.step, 'inactive custody')
         slot = max(led.slot(now), reg.s['last_slot'] + 1)
         return reg.full_assignment(reg.s, slot)
 
     def send(self, now):
         led = self.ledger
-        if not self.enabled or not self.seed or not led.reg.step or led.halted or led.params.profile != C.PROFILE:
+        if not self.enabled or not self.seed or not led.reg.step or led.halted or not led.params.custody:
             return []
         a = self.assignment(now)
         if self.op not in a['tasks'] or (a['slot'], self.op) in led.full_receipts:
