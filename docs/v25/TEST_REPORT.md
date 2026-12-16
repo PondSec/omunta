@@ -97,3 +97,23 @@ Serie 2: 168/168, Serie 1: 156/168 (siehe
 * Messung über mehrere Hosts / WAN – BLOCKED.
 * Prozessnetze mit 16 oder mehr Guardians für v25 – nicht ausgeführt
   (Zeit); Registry-Messung bis 64 Sitze vorhanden.
+
+## Experimentsteckbrief der Ressourcenmessungen
+
+* **Ziel:** Mehraufwand von v0.25 gegenüber v0.24 bei CPU, RAM, SQLite,
+  Netzwerk, Signaturen, Replay und Reserveoperationen.
+* **Hypothese:** Die Verpflichtungen verursachen nur lokalen
+  Rechenaufwand; Nachrichten, Signaturen und Speicherbedarf der Datenbank
+  bleiben gleich.
+* **Ergebnis:** bestätigt für Nachrichten, Signaturen und SQLite-Größe;
+  lokaler Mehraufwand +19 bis +40 % bei der Registry-Anwendung, +11 %
+  CPU im SimNet-Gesamtlauf; Zustand +36 bis +120 KB, begrenzt.
+* **Gegenbeispiele:** keine beobachtet.
+* **Einschränkungen:** ein Container, ein Lauf je Profil, keine schwache
+  Hardware.
+* **Reproduktion:**
+  ```
+  python3 tools/v25/resource_probe.py --out research/v25/resources.json --seconds 120
+  NODE_PATH=$(npm root -g) python3 tools/v25/process_lab.py --profile v24-open --out process-v24.json --seconds 120
+  NODE_PATH=$(npm root -g) python3 tools/v25/process_lab.py --profile v25-secure --out process-v25.json --shots gui --seconds 120
+  ```
