@@ -23,19 +23,19 @@ von `main` angelegt am 2026-12-16.
 | 30-Schritte-E2E im sauberen Export | ERLEDIGT | 30/30 in 65 s, research/v23/baseline-e2e-5ba86c4.log |
 | v21/v22-Dokumente gelesen | OFFEN | |
 | MEMBERSHIP.md: evict-Beschreibung korrigieren | ERLEDIGT | 1542182; docs/v22/MEMBERSHIP.md |
-| Code-Review registry/quorum/engine/signer/audit/research | OFFEN | |
+| Code-Review registry/quorum/engine/signer/audit/research | IN ARBEIT | registry, quorum, engine, signer, certs, ledger gelesen; audit/research nicht |
 
 ## 3. OCGP Rollen und Zulassung
 | Punkt | Status | Evidenz |
 |---|---|---|
 | Profil `v23-cooperative` (Genesis-gepinnt) | ERLEDIGT | params.cooperative(), Genesis-gepinnte OCGP-Felder, 890bb97 |
 | Berechtigung (Credential) getrennt von Betriebsschlüsseln | IN ARBEIT | Credential = op-id des ersten Guardian-Schlüssels, Lineage bleibt (ocgp/state.py) |
-| AdmissionApplication / Endorsement / AdmissionCertificate | OFFEN | |
-| QualificationSnapshot / ElectionPlan | OFFEN | |
-| Dedup pro Antrag/Berechtigung/Prüfersitz | OFFEN | |
+| AdmissionApplication / Endorsement / AdmissionCertificate | ERLEDIGT | ocgp/messages.py, ocgp/state.py |
+| QualificationSnapshot / ElectionPlan | ERLEDIGT | Snapshot bei S_e, Plan bei E_e |
+| Dedup pro Antrag/Berechtigung/Prüfersitz | ERLEDIGT | test_ocgp_admission.py |
 | Zustände Full Node/Bewerber/Mitglied/Guardian/Ausgeschieden/Pausiert/Entzogen | OFFEN | |
-| Begründete Entscheidungen und Ablehnungsgründe | OFFEN | |
-| Aufnahmebegrenzung pro Epoche | OFFEN | |
+| Begründete Entscheidungen und Ablehnungsgründe | ERLEDIGT (Registry) | Reason-Codes, decisions-Liste; UI offen |
+| Aufnahmebegrenzung pro Epoche | ERLEDIGT | admissions_per_election |
 
 ## 4. Mathematik
 | Punkt | Status | Evidenz |
@@ -52,12 +52,12 @@ von `main` angelegt am 2026-12-16.
 | Unabhängige Reproduktion 10.062 Konfigurationen / 460.635 Perioden | ERLEDIGT | sweep(80) = 10.062 / 460.635, exakt reproduziert (test_sweep_reproduces…) |
 | Regionale Kohorten | OFFEN | |
 | Cluster-Gegenbeispiel M=20,n=4,k=1 | ERLEDIGT | cluster_exposure: 20 % global, Komitee 4/4 bösartig |
-| Sichtbarer Halt bei fehlenden Nachfolgern | OFFEN | |
+| Sichtbarer Halt bei fehlenden Nachfolgern | ERLEDIGT (Registry) | halt + overdue; max_overdue noch nicht durchgesetzt |
 
 ## 6. Generationswechsel
 | Punkt | Status | Evidenz |
 |---|---|---|
-| TLA+-Übergangsmodell | OFFEN | |
+| TLA+-Übergangsmodell | OFFEN | Protokoll freeze/seal/handover implementiert, Ledger/Logic ungetestet (siehe HANDOFF.md) |
 | Historische Schlüssel / Weak-Subjectivity-Checkpoints | OFFEN | |
 
 ## 7. Full-Node-Dienste und Wirtschaft
@@ -117,3 +117,4 @@ von `main` angelegt am 2026-12-16.
 
 ## Protokoll
 - 2026-12-16 14:40 MEZ: `dev` angelegt, Fortschrittsdatei begonnen.
+- 2026-12-16 14:58 MEZ: Arbeit auf Wunsch beendet. Übergabe in `docs/v23/HANDOFF.md`.
