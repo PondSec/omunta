@@ -187,7 +187,8 @@ class Cooperative:
                          key=lambda x: (o["members"][x[1]]["mandate_since"], pos.get(x[1], 1 << 30)))
             candidates = sorted((cid for cid in in_snapshot
                                  if o["members"].get(cid, {}).get("region") == region
-                                 and s["ops"][cid]["status"] == MEMBER and self.qualified(s, cid)),
+                                 and s["ops"][cid]["status"] == MEMBER and self.qualified(s, cid)
+                                 and not self.cooling(o["members"][cid], e)),
                                 key=lambda c: (o["members"][c]["queue_since"], pos[c]))
             slots = [(seat, None) for seat in vacant] + forced + due[:k]
             for (seat, out), incoming in zip(slots, candidates):
@@ -214,6 +215,12 @@ class Cooperative:
         return plan
 
     # --------------------------------------------------- binding terms (v0.24)
+    def cooling(self, m: dict, e: int) -> bool:
+        """v0.24: a mandate that just ended (term or vacancy) cannot be renewed
+        in the next election. Without it a vacated guardian would refill its own
+        vacancy at once, which is an unbounded self-extension in disguise."""
+        return self.p.open_service and m.get("cooldown_until", -1) >= e
+
     def live_margin(self, seats: set) -> int:
         """-1 if ``seats`` cannot satisfy the unchanged dual-floor quorum, 0 if
         it can but one further arbitrary seat loss would break it, 1 if it
@@ -559,6 +566,8 @@ class Cooperative:
                 m["queue_since"] = r
                 oo["seat"] = None
                 m["overdue"] = 0
+                if self.p.open_service:
+                    m["cooldown_until"] = o["election"] + 1
                 # mandate end is no sanction: the reserve stays liable for the lock horizon
                 oo["exit_until"] = max(oo["exit_until"], r + self.p.lock_rounds)
             ni = s["ops"][incoming]
@@ -580,6 +589,7 @@ class Cooperative:
             m["mandate_since"] = None
             m["queue_since"] = r
             m["overdue"] = 0
+            m["cooldown_until"] = o["election"] + 1
             oo["seat"] = None
             oo["exit_until"] = max(oo["exit_until"], r + self.p.lock_rounds)
             st["occupant"] = None
