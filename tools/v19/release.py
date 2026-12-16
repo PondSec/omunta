@@ -11,7 +11,6 @@ import argparse
 import hashlib
 import json
 import os
-import shutil
 import subprocess
 import sys
 import time
@@ -52,11 +51,16 @@ def dist_version(name):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default="release-artifacts")
+    ap.add_argument("--from-build", action="store_true", help="inventory an already built wheel and sdist")
     a = ap.parse_args()
     out = os.path.join(ROOT, a.out)
-    shutil.rmtree(out, ignore_errors=True)
-    os.makedirs(out)
-    subprocess.run([sys.executable, "-m", "build", "--sdist", "--wheel", "--outdir", out, ROOT], check=True)
+    if a.from_build:
+        files = os.listdir(out)
+        if sum(f.endswith(".whl") for f in files) != 1 or sum(f.endswith(".tar.gz") for f in files) != 1:
+            raise SystemExit("use a directory with exactly one wheel and sdist for this source revision")
+    else:
+        os.makedirs(out)
+        subprocess.run([sys.executable, "-m", "build", "--sdist", "--wheel", "--outdir", out, ROOT], check=True)
 
     sys.path.insert(0, os.path.join(ROOT, "src"))
     from omunta import __version__
@@ -81,7 +85,7 @@ def main():
         "metadata": {"timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                      "component": component("omunta", __version__, None, f"pkg:pypi/omunta@{__version__}",
                                             kind="application",
-                                            desc="Omunta v0.19 research private testnet; license not yet chosen"),
+                                            desc="Omunta research private testnet; license not yet chosen"),
                      "properties": [{"name": "omunta:license", "value": "undecided (see LICENSE-DECISION.md)"}]},
         "components": comps,
     }
