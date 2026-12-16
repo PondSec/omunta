@@ -19,3 +19,15 @@ OpenSSL 3.5.4 unter `/opt/openssl35` für die älteren Forschungsmodule.
 | 6 Hardware | Benchmarkpaket mit Erkennung realer Hardware vs. VM/Emulation | f6a0f25 |
 
 Laufende und offene Punkte stehen in `REQUIREMENT_AUDIT.md`.
+
+## Weitere Schritte (16.12.2026)
+
+| Thema | Stand | Commit(s) |
+|---|---|---|
+| Speicher-Endstand | Laborwachstum −52 %, Signer-Journal 13,1 → 2,0 MB, Prognose 300 s: 68 statt 30 Tage auf 48 GiB | b93e660, 5b0e8c8, 1cb33e1 |
+| Diagnose | `/v1/rewards/diagnosis` DE/EN, 108er-Analyse | 0e0760f, 34f8025 |
+| G10 | persistenter Safety Halt getestet | 04a0613 |
+| Dauertest | `tools/v22/soak_runner.py`, LAB.md | 7e3c565, 982c0a3 |
+| Umbenennung | Omunta: Logos, Paket `omunta`, Einheit OMT, Protokoll `OMUNTA/v0.19`; Repo auf GitHub `PondSec/omunta` | a4ddc53 … 3997ba4 |
+| Skalierung | 4–25 stabil, 32: CPU 97 %, 95 % Duplikate | 37a66f5, 78c1fef |
+| Abschluss | auf Wunsch keine weiteren Tests nach dem 32er-Lauf | – |
