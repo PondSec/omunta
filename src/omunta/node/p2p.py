@@ -432,7 +432,15 @@ class P2P:
                 continue
             (gk if pq.key_id(k) in guardians else others).append((k, c))
         gk.sort(key=lambda kc: H([h, kc[0][:64]]))
-        for k, c in others + gk[: self.fanout]:
+        # Fanout gossip is only redundancy on top of a full guardian mesh.
+        # Without direct sessions to every other guardian (NAT, address
+        # limits, failures), relay to all guardian peers: delivery first,
+        # bytes second (bounded by SEMANTIC_COPIES per slot and node).
+        linked = sum(1 for k in self.conns if pq.key_id(k) in guardians)
+        partial = linked < len(guardians) - (1 if pq.key_id(self.key) in guardians else 0)
+        if partial:
+            self.stats["partial_relays"] = self.stats.get("partial_relays", 0) + 1
+        for k, c in others + (gk if partial else gk[: self.fanout]):
             if c.enqueue(frame, data):
                 self._count("tx", str(m.get("t"))[:24])
             else:

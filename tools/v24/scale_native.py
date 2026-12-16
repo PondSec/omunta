@@ -65,7 +65,8 @@ def proc_sample(pid):
         return None, None
 
 
-def run(n, *, base, window, sample, routing, profile, round_seconds, require_steps, warmup, full_nodes, env):
+def run(n, *, base, window, sample, routing, profile, round_seconds, require_steps, warmup, full_nodes, env,
+        stop_guardians=0, stop_at=0):
     root = tempfile.mkdtemp(prefix=f"omunta-v24-native-{n}-")
     prof = ["--profile", profile]
     if profile == "v21-custody":
@@ -95,28 +96,36 @@ def run(n, *, base, window, sample, routing, profile, round_seconds, require_ste
             return get(api[i], "status"), get(api[i], "metrics")
         except (OSError, ValueError):
             return None, None
+    stopped = set()
     try:
         with ThreadPoolExecutor(max_workers=min(64, len(nodes))) as pool:
             while time.monotonic() - t_start < window:
                 time.sleep(sample)
-                rows = list(pool.map(one, range(len(nodes))))
                 t = round(time.monotonic() - t_start, 1)
+                if stop_guardians and not stopped and t >= stop_at:
+                    # failure scenario: the last k guardian processes stop for good
+                    for i in range(n - stop_guardians, n):
+                        procs[i].terminate()
+                        stopped.add(i)
+                    out["stopped"] = {"guardians": [nodes[i] for i in sorted(stopped)], "at": t}
+                rows = list(pool.map(one, range(len(nodes))))
                 ps = [proc_sample(p.pid) for p in procs]
                 heads = {}
                 for st, _ in rows:
                     if st:
                         heads.setdefault(st["step"], set()).add(st["head"])
                 steps = [None if st is None else st["step"] for st, _ in rows]
-                answered = [x for x in steps if x is not None]
+                answered = [x for i, x in enumerate(steps) if x is not None and i not in stopped]
                 out["samples"].append({
                     "t": t, "steps": steps, "answered": len(answered),
-                    "common": min(answered) if len(answered) == len(nodes) else None,
+                    "common": min(answered) if len(answered) == len(nodes) - len(stopped) else None,
                     "min_answered": min(answered) if answered else None,
                     "max_answered": max(answered) if answered else None,
                     "forks": sum(len(v) > 1 for v in heads.values()),
                     "cpu": [c for c, _ in ps], "rss": [r for _, r in ps],
                     "net": [None if m is None else [m["p2p"].get("sent_bytes"), m["p2p"].get("received_bytes"),
-                                                    m["p2p"]["stats"].get("dropped"), m["p2p"].get("throttled_seconds")]
+                                                    m["p2p"]["stats"].get("dropped"), m["p2p"].get("throttled_seconds"),
+                                                    m["p2p"]["stats"].get("partial_relays", 0), m["p2p"].get("connections")]
                             for _, m in rows],
                     "lag": [None if m is None else m["loop"].get("max") for _, m in rows],
                     "views": [None if m is None else m["engine"].get("views") for _, m in rows],
@@ -124,6 +133,8 @@ def run(n, *, base, window, sample, routing, profile, round_seconds, require_ste
                 })
         out["storage"] = storage(root, nodes, out["samples"])
     finally:
+        crashed = [nodes[i] for i, p in enumerate(procs) if p.poll() is not None and i not in stopped]
+        out["exited_during_run"] = crashed
         for p in procs:
             p.terminate()
         for p in procs:
@@ -133,10 +144,10 @@ def run(n, *, base, window, sample, routing, profile, round_seconds, require_ste
                 p.kill()
         out["early_exits"] = sum(p.returncode not in (0, -15) for p in procs)
         logs = {}
-        for node in nodes[:3]:
+        for node in crashed[:3] + nodes[:2]:
             try:
                 with open(os.path.join(root, node + ".log")) as f:
-                    logs[node] = f.read()[-1500:]
+                    logs[node] = f.read()[-4000:]
             except OSError:
                 pass
         out["log_tail"] = logs
@@ -204,6 +215,10 @@ def summarize(r):
         "loop_lag_max": max((x for x in s1["lag"] if x is not None), default=None),
         "view_changes_total": sum(x for x in s1["views"] if x is not None),
         "dropped_total": sum(x[2] for x in s1["net"] if x and x[2] is not None),
+        "partial_mesh_relays_total": sum(x[4] for x in s1["net"] if x and len(x) > 4 and x[4]),
+        "connections_min_guardian": min((x[5] for x in s1["net"][:g] if x and len(x) > 5 and x[5] is not None),
+                                        default=None),
+        "exited_during_run": r.get("exited_during_run", []),
     }
     r["timeline"] = [[s["t"], s["common"], s["min_answered"], s["max_answered"], s["answered"]] for s in ss]
     del r["samples"]
@@ -222,7 +237,9 @@ def main():
     ap.add_argument("--round-seconds", type=int, default=15)
     ap.add_argument("--require-steps", type=int, default=10)
     ap.add_argument("--full-nodes", type=int, default=1)
-    ap.add_argument("--base", type=int, default=33000)
+    ap.add_argument("--base", type=int, default=21000)
+    ap.add_argument("--stop-guardians", type=int, default=0, help="failure scenario: stop k guardians")
+    ap.add_argument("--stop-at", type=int, default=0, help="seconds after start")
     ap.add_argument("--output", required=True)
     a = ap.parse_args()
     env = dict(os.environ, PYTHONPATH=os.path.join(ROOT, "src"))
@@ -231,7 +248,8 @@ def main():
         for rep in range(a.repeats):
             r = run(n, base=a.base + 600 * (k % 8), window=a.window, sample=a.sample, routing=a.routing,
                     profile=a.profile, round_seconds=a.round_seconds, require_steps=a.require_steps,
-                    warmup=a.warmup, full_nodes=a.full_nodes, env=env)
+                    warmup=a.warmup, full_nodes=a.full_nodes, env=env,
+                    stop_guardians=a.stop_guardians, stop_at=a.stop_at)
             r["repeat"] = rep
             k += 1
             with open(a.output, "a") as f:

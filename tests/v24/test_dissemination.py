@@ -179,3 +179,43 @@ def test_verify_cache_binds_key_message_and_signature():
     assert not pq.verify(k2, m, sig) and not pq.verify(k1, {"m": "y"}, sig)
     forged = sig[:-2] + ("00" if sig[-2:] != "00" else "01")
     assert not pq.verify(k1, m, forged)
+
+
+def test_registry_guardians_in_one_network_group_fill_the_book():
+    """32 guardians in one /16 (one hoster) must all be reachable; gossip
+    addresses from that group stay capped (eclipse protection)."""
+    from omunta.node import bootstrap as B
+    book = B.AddressBook(None)
+    for i in range(64):
+        assert book.add(f"10.1.{i}.1", 9000, "%064x" % i, "registry")
+    added = sum(book.add(f"10.1.{i}.2", 9000, "%064x" % (1000 + i), "announcement") for i in range(40))
+    assert added == 16 and len(book.entries) == 80
+
+
+class _Conn:
+    def __init__(self):
+        self.sent = []
+
+    def enqueue(self, frame, data=None):
+        self.sent.append(frame)
+        return True
+
+
+def _gossip_node(links, total):
+    p = P.P2P.__new__(P.P2P)
+    p.routing, p.semantic_count, p.types, p.stats, p.fanout = "v24", {}, {}, {"dropped": 0}, 4
+    keys = [pq.public_key(pq.new_seed()) for _ in range(total)]
+    p.key = keys[0]
+    p.guardian_keys = lambda: {pq.key_id(k) for k in keys}
+    p.conns = {k: _Conn() for k in keys[1:1 + links]}
+    return p
+
+
+def test_gossip_relays_to_every_guardian_peer_when_the_mesh_is_partial():
+    msg = {"t": "vote", "vote": {"obj": "a", "step": 1, "view": 0, "phase": "commit", "seat": "r0-g1", "value": "x"}}
+    full = _gossip_node(9, 10)                 # direct session to all 9 other guardians
+    full._gossip(msg, 3, "aa" * 32)
+    assert sum(bool(c.sent) for c in full.conns.values()) == 4
+    partial = _gossip_node(6, 10)              # three guardians unreachable directly
+    partial._gossip(msg, 3, "aa" * 32)
+    assert all(c.sent for c in partial.conns.values())

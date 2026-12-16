@@ -36,7 +36,7 @@ def set_operator_port(lab, node, port):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--output", required=True)
-    ap.add_argument("--base", type=int, default=33000)
+    ap.add_argument("--base", type=int, default=21000)
     ap.add_argument("--chromium", default=None)
     ap.add_argument("--screenshots", default=None)
     a = ap.parse_args()

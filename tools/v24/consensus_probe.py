@@ -220,6 +220,19 @@ def probe(n, steps, routing, round_seconds, heap=False, budget=900.0, fanout=4):
         },
         "views": sum(nd.engine.stats["views"] for nd in net.nodes.values()),
     }
+    # Steady-state storage growth per certified step (compact stored rows),
+    # separate from bounded one-time costs (WAL, observed_votes cap, signer).
+    lo, hi = start_step, start_step + done
+    growth = {}
+    for name in ("full0", next(k for k in net.nodes if k != "full0")):
+        db = net.nodes[name].ledger.db
+        reg_b = db.execute("SELECT COALESCE(SUM(LENGTH(record)),0) FROM registry WHERE step>=? AND step<?",
+                           (lo, hi)).fetchone()[0]
+        svc_b = db.execute("SELECT COALESCE(SUM(LENGTH(vote)),0) FROM registry_service WHERE step>=? AND step<?",
+                           (lo, hi)).fetchone()[0]
+        growth[name] = {"registry_bytes_per_step": round(reg_b / steps_done),
+                        "registry_service_bytes_per_step": round(svc_b / steps_done)}
+    out["storage_growth"] = growth
     if heap:
         cur, peak = tracemalloc.get_traced_memory()
         out["heap_mib"] = {"current": round(cur / 2**20, 1), "peak": round(peak / 2**20, 1),

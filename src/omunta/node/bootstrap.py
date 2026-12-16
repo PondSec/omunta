@@ -161,7 +161,14 @@ class AddressBook:
                 return False
             del self.entries[worst]
         g = netaddr.group(host)
-        if sum(1 for h, _ in self.entries if netaddr.group(h) == g) >= self.per_group:
+        # v0.24: certified guardian endpoints (genesis/registry, at most
+        # MAX_SEATS) are exempt from the per-group cap. The cap protects the
+        # book against addresses injected by gossip; registry entries are not
+        # injectable. Measured: with 32 guardians in one /16 the cap left a
+        # partial guardian mesh and stalled consensus (docs/v24/SCALING.md).
+        if source != "registry" and sum(1 for h, _ in self.entries
+                                        if netaddr.group(h) == g and self.entries[(h, _)]["source"] != "registry"
+                                        ) >= self.per_group:
             return False
         self.entries[k] = {"kid": kid, "source": source, "ok": 0.0, "fails": 0, "next": 0.0, "rtt": None, "seen": now}
         self.dirty = True

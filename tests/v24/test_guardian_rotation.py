@@ -44,8 +44,24 @@ def elect(w, count, execute=True):
     return out
 
 
+def audited(w):
+    """Feed every applied body to the independent auditor and compare."""
+    from omunta.audit.cooperative import CooperativeAccounts
+    auditor = CooperativeAccounts(w.genesis)
+    apply = w.apply
+
+    def checked(body, ready=None):
+        effects = apply(body, ready)
+        auditor.apply(body, effects)
+        auditor.compare(w.reg.s)
+        return effects
+    w.apply = checked
+    return auditor
+
+
 def test_three_full_generations_on_one_chain_with_bounded_terms():
     w = v24()
+    audited(w)
     founders = set(seated(w))
     members = [admit(w) for _ in range(4)]
     history = elect(w, 4)
