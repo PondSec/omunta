@@ -118,3 +118,11 @@ Aufnahme- und Freeze-Modelle erst nach belastbaren Nachweisen für korrekte
 vollständige Übernahme offener Entscheidungen weiter integrieren. Kein
 Quorum reduzieren. Für den Hardwaretest und die echte Sieben-Tage-Messung
 fehlen Zielgerät, bestätigter Langzeitspeicher und gesicherte Laufzeit.
+
+## 07:56 UTC · Exportkontrolle
+
+Der erste Archivtest ergab bei identischen Zahlen eine andere Reihenfolge
+der Histogrammschlüssel. Sortierung in late_epoch.py festgelegt und die
+Ausgabe mit neuen Schlüsseln byteweise verglichen. Das Quellarchiv und
+c3t-cash-dev.bundle werden lokal unter /workspace/scratch/v21 erzeugt.
+Die Prüfsummen neben den Dateien beziehen sich auf den jeweiligen Export.

@@ -52,7 +52,7 @@ def experiment(model):
     assert all(a['assigned'] == a['service'] == 4 for a in accounts)
     paid = Counter(a['minted'] for a in accounts)
     assert paid == ({0: 24, 4: 8} if model == 'weighted' else {1: 32})
-    return dict(model=model, era=29, deliveries=128, recipients_by_atoms=paid,
+    return dict(model=model, era=29, deliveries=128, recipients_by_atoms=dict(sorted(paid.items())),
                 scheduled=ledger.reg.s['scheduled'], issued=ledger.reg.s['issued'],
                 verified_steps=replay.step, conserved=True)
 
