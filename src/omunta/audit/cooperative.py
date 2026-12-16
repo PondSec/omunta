@@ -34,6 +34,12 @@ class CooperativeAccounts(DynamicAccounts):
                        if self.previous_occupants[entry[0]] == self.occupant[entry[0]]]
             rnd = dict(rnd, service=service)
         super().apply(dict(body, change=None, round=rnd))
+        for proof in body["evidence"]:
+            operator = self.evidence_operator(proof["key"])
+            self.status[operator] = "banned"
+            for seat, occupant in self.occupant.items():
+                if occupant == operator:
+                    self.occupant[seat] = None
         self.previous_occupants = previous
         change = body["change"]
         if change is None:

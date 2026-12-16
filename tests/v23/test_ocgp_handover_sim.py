@@ -9,6 +9,7 @@ from omunta import snapshot
 from omunta.core.codec import H, Reject
 from omunta.ocgp.checkpoint import verify_checkpoint
 from omunta.core import coins, messages, pq
+from omunta.core.registry import REGISTRY
 from omunta.node.logic import NodeLogic
 from ocgp_world import World
 
@@ -155,3 +156,37 @@ def test_open_payment_survives_certified_handover(tmp_path):
             node.ledger.close()
             if node.signer:
                 node.signer.close()
+
+
+def test_objective_evidence_preserves_money_and_historical_lineage():
+    from omunta.core import evidence
+
+    world = World()
+    auditor = CooperativeAccounts(world.genesis)
+    founder = world.ops[-1]
+
+    def apply(body):
+        effects = world.apply(body)
+        auditor.apply(body, effects)
+        auditor.compare(world.reg.s)
+
+    first = world.base(rnd=world.round_body())
+    apply(first)
+    last = world.reg.s["last"]
+    vote = dict(chain=world.chain, obj=REGISTRY, step=0, parent=last["parent"], version=0,
+                config=last["config"], view=0, phase="commit", value=last["value"])
+    conflict = dict(vote, value="ee"*32)
+    proof = evidence.make(founder.guardian_key, vote, pq.sign(founder.guardian_seed, evidence.message(vote)),
+                          conflict, pq.sign(founder.guardian_seed, evidence.message(conflict)))
+    reserve = world.reg.s["ops"][founder.op_id]["locked"]
+    assert reserve > 0
+    apply(dict(world.base(), evidence=[proof]))
+    assert world.reg.s["pool"] == reserve
+    assert world.reg.s["ops"][founder.op_id]["penalty"] == reserve
+    with pytest.raises(Reject):
+        world.apply(dict(world.base(), evidence=[proof]))
+    assert world.reg.s["pool"] == reserve
+    apply(world.base(rnd=world.round_body()))
+    assert world.reg.summary()["burned"] == 0
+
+
