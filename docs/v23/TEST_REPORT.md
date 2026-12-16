@@ -102,3 +102,10 @@ Der entsprechende Nachweis nach einem echten Guardian-Wechsel steht aus.
 ~~~sh
 python tools/v22/join_lab.py --base 29500 --round-seconds 5 --only-n07 --output /pfad/n07/result.json
 ~~~
+
+Der saubere Export aac0674 bestand 176 gezielte Tests in 44,70 s
+(v23, v21-Dienstpfad, v22-Snapshot und v19-Disziplin). Darin ist der
+Offline-Checkpoint-Befehl über einen echten Handover-Präfix geprüft.
+Der danach ergänzte SQLITE_FULL-Zeugentest wurde einzeln ausgeführt
+und bestanden. Beide vollständigen Regressionen bleiben mit ihrem
+getesteten Code-Stand separat angegeben.

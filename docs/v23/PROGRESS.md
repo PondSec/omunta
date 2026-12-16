@@ -107,3 +107,11 @@ Testnet und Mainnet bleiben nach KNOWN_LIMITATIONS.md gesperrt.
   Dienstanbieter erfolgreich. Gemeinsamer Schritt 27, Sitzwechsel,
   Neustart, Claim, Zahlung und Bilanz. Rohdaten
   research/v23/handover-service-browser-f6d9ca7.json.
+- 799e72d. Zweite Regression aus sauberem Export, 993 bestanden.
+  Nur der echte tmpfs-Mount wurde ohne Root übersprungen.
+- 4ca6ca7. 213 gezielte Tests bestanden, ein tmpfs-Skip. 32/64-Kurzläufe
+  schließen die Freigabe nicht. Rohdaten und SCALING.md.
+- 59211e9. N07 isoliert bestanden. 28/28 synchronisierten, waren
+  nach Ausfall des einzigen Startkontakts bei Schritt 18.
+- aac0674. 176 gezielte Tests aus sauberem Export bestanden.
+  Vollständiger Quellstand und Ergebnisdateien lokal auf dev gesichert.
