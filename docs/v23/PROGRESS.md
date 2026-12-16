@@ -51,7 +51,7 @@ von `main` angelegt am 2026-12-16.
 | Round-Robin-Formel implementiert | ERLEDIGT | src/omunta/ocgp/rotation.py, tests/v23/test_ocgp_rotation.py |
 | Unabhängige Reproduktion 10.062 Konfigurationen / 460.635 Perioden | ERLEDIGT | sweep(80) = 10.062 / 460.635, exakt reproduziert (test_sweep_reproduces…) |
 | Regionale Kohorten | OFFEN | |
-| Cluster-Gegenbeispiel M=20,n=4,k=1 | OFFEN | |
+| Cluster-Gegenbeispiel M=20,n=4,k=1 | ERLEDIGT | cluster_exposure: 20 % global, Komitee 4/4 bösartig |
 | Sichtbarer Halt bei fehlenden Nachfolgern | OFFEN | |
 
 ## 6. Generationswechsel
