@@ -17,7 +17,7 @@ fünf Nachfragepunkte, fünf Epochen, feste 70/30 und jeweils 35 Kombinationen
 aus Gewicht 5/10/20/30/50 und Floor 0 bis 60 in Zehnerschritten für drei
 Verfahren. Die Referenz rechnet über aktive Aufgaben. Die Alternativen
 verwenden die Rostergröße oder deckeln den Guardian-Anteil auf 80 Prozent.
-Die Deckelvariante rundet am oberen Rand ab. Nur die Aufgabenvariante und
+Die Deckelvariante rundet am oberen Rand ab. Nur die Aufgabenvariante mit beiden Restregeln und
 70/30 sind konfigurierbar. Vollständige Lieferung und besetzte Sitze werden
 im Vergleich unterstellt. Die CSV trennt zugewiesene Emission und Gebühren.
 
@@ -66,3 +66,41 @@ Arbeitszeit nicht in C3T umrechenbar.
 behalten. 80-Prozent-Deckel als nächsten kontrollierten Vergleich testen.
 Keine öffentliche Festlegung. Echte zahlende Nachfrage, Feldkosten und
 eine Finanzierung nach Emissionsende fehlen.
+
+## Restatome und alternative Gebührenfinanzierung
+
+Die Ganzzahlstudie in rotation.py betrachtet 51840 vollständige Runden in
+einer Epoche ohne ausgelassene Slots, bei gleichbleibender Nachfrage und
+unveränderter Gruppe. Anfangs ist die Sperre null. Die erste Runde im
+Modell hat bereits Aufgaben. Ein versetzter Start ändert die Namen der
+Begünstigten. In Epoche 29 verbleiben drei Atome. Bei vier Guardians und
+vier Aufträgen erhalten die Full Nodes zusammen ein Atom. Mit 28 Full Nodes
+erhält jeder 1851 oder 1852 Atome. Bei 32 kehrt dieselbe Vierergruppe alle
+acht Runden wieder. Der Slot modulo vier ist dann immer gleich. 24 Full
+Nodes erhalten null, acht jeweils 6480 Atome. Gleichmäßige Arbeitsverteilung
+allein gewährleistet somit kein gleichmäßiges Einkommen.
+
+Die optionale Genesis-Einstellung `--reward-model weighted-cursor` für
+v21-custody ändert ausschließlich die Reihenfolge der Restatome für Full
+Nodes. Bei N registrierten Schlüsseln und w Aufträgen wiederholt sich das
+Zuweisungsfenster nach P = N / ggT(N,w) zertifizierten Runden. In Runde r
+ab null beginnt die Verteilung der Reste an Position
+(floor(r/P) · (Full-Budget mod w)) mod w der sortierten Gruppe.
+Für konstante Budgets und vollständige Lieferungen erhält jedes Mitglied
+bei w Besuchen eines Fensters dieselbe Summe. Jedes Mitglied erscheint
+in gleich vielen Fenstern eines Zyklus. Über P·w Runden gilt damit
+Gleichheit, auch bei überlappenden Gruppen. Im Beispiel erhalten alle
+32 jeweils 1620 Atome. Bei einem Budgetwechsel gilt der neue Rest und
+derselbe absolute Besuchszähler. Keine Nachzahlung früherer Abweichungen.
+
+Im heutigen Gebührenbetrieb erhalten Full Nodes null. Verteilt man
+hypothetisch 10000 Gebührenatome mit derselben Formel bei 1000 Guardians
+und 100000 Aufgaben, bleiben nach 40 Prozent Mindestbudget 6000 Atome.
+Slotrotation lässt im Beobachtungsfenster 42161 Betreiber ohne Gutschrift,
+die alternative Rotation ergibt 3110 oder 3111 Atome je Betreiber.
+Bei nur vier Aufträgen bleiben zwei Atome pro Runde und mit der Alternative
+ein oder zwei Atome je Betreiber im gesamten Fenster. Das ergibt bei
+46 Prozent Abrundung keine Reserve. Eine Gebührenbeteiligung korrigiert
+weder zu geringe Nachfrage noch das fehlende Sicherheitsbudget. Sie würde
+auch den bisherigen Erlös der Guardians mindern und ist nur simuliert.
+Die große Geometrie liegt außerhalb der Laufzeitgrenzen.

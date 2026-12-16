@@ -66,3 +66,24 @@ Ben-Sasson et al., Scalable, transparent, and post-quantum secure computational
 integrity, 2018. RFC 9162 Abschnitt 2 zur Merkle-Inklusion. Dies sind fachliche
 Bezugspunkte aus Vorwissen. Der öffentliche RFC-Abruf lieferte HTTP 403, eine
 erneute externe Quellenprüfung ist ausstehend.
+
+## Zahlung im privaten Prozessnetz
+
+`python tools/v21/customer_lab.py` startet vier Guardians, einen Full Node
+und einen Anbieter als eigenen Prozess. Ein separat gegen die Genesis
+geprüfter Präfix liefert einen durch Claim entstandenen Input von 10000
+Atomen. Ein Käufer simuliert in einer Archivkopie den Verlust der ersten
+4096 Bytes. Der unregistrierte Anbieter liest die Originaldaten über einen
+Guardian, signiert den Bereich und liefert über eine lokale Pipe. Nach
+Wiederherstellung prüft der Käufer den Hash des ganzen Registry-Body.
+Nach erneutem Öffnen der Auftragsdatenbank verwendet er dieselbe Transaktion.
+Der Käufer prüft das COMMIT-Zertifikat der Zahlung selbst. 42 Atome gingen
+an den Anbieter, 9958 zurück an den Käufer. Vom Absenden des Auftrags bis
+zum bestätigten Transfer vergingen im ersten Lauf 0,317 s. Siehe customer.json.
+
+Der Versuch zeigt ausdrücklich, wie ein Anbieter aus einer vorhandenen
+Kopie bezahlt werden kann. Der Käufer hatte in seinem Prüfer noch eine
+eigene Kopie, der künstliche Ausfall betraf das zweite Archiv. Keine
+Marktnachfrage, kein Beweis unabhängiger Speicherung, keine automatische
+Dienstsuche. Bei Nullgebühr ist ein Selbstgeschäft im Idealfall neutral.
+Der Transfer erzeugt keine neue Reserve und keinen Anreiz aus der Emission.

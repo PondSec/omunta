@@ -18,9 +18,14 @@ Laständerungen können die Werte stark ändern. Bei naiver Multiplikation über
 die Rollen entstehen rund 1,83 GB/h. 60 GiB genügen damit nicht als gesicherte
 Wochenkapazität. Im aktualisierten Code bleiben bis zu 8255 Originalstimmen
 je SQLite-Journal zusätzlich erhalten. Für eine Woche zuerst langfristige
-Dateideltas messen, Reserve einplanen und überwachen. Die Node hält außerdem
-Registry-Records im RAM. Grenzen von 192 MiB pro Full-Node-Container können
-bei langen Läufen erreicht werden.
+Dateideltas messen, Reserve einplanen und überwachen. Die SQLite-Node hält jetzt höchstens
+4 MiB rohe Registerdaten im Cache sowie pro Schritt einen 32-Byte-Hash
+mit Python-Verwaltungsaufwand. Weitere Indizes und Coin-Daten wachsen.
+Beim Kaltstart mit 1525 Schritten erreichte full0 nach 27,84 s die frühere
+Höhe. Der Prozess benötigte bis zur Messung 25,8 CPU-Sekunden, 81,49 MiB
+Spitzen-RSS und 310189158 Byte im Volume. Die QR-Zahlung blieb final.
+Siehe cold.json und recovered.json. Dies garantiert keine Dauergrenze von
+192 MiB pro Container.
 
 Eine sichere Kompaktierung müsste neben Registry- und Coin-Wurzeln auch
 unaufgelöste Transaktionen, Refunds, Commit-once-Tabellen, alle Haftungsfristen,
@@ -58,3 +63,11 @@ sequenzielle HTTP-Abrufe überzogen werden. sparse.jsonl mit vier statischen
 Zielen je Guardian zeigte 0/1. Unter Last waren zeitweise zwei Docker-Dienste
 unhealthy und erholten sich wieder. Keine beobachtete Konflikturkunde.
 Ein Timeout beweist weder Sicherheit noch gegensätzliche Finalität.
+
+Im Kontrollversuch parallel.jsonl prüft scale.py die HTTP-Endpunkte je
+Prozess zeitgleich in eigenen Threads. In 120 Sekunden erreichte der
+einzelne Full Node Schritt 2. Maximal 14 von 33 Prozessen antworteten im
+selben Durchgang mit einem zertifizierten Wert für Schritt 1. Kein Prozess
+war vorher beendet. Mit ausstehenden HTTP-Anfragen vergingen 131,448 s.
+Die seriellen Abrufe waren somit nicht das einzige Problem. Der Test
+belegt keine zuverlässige Verfügbarkeit unter dieser Last.

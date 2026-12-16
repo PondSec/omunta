@@ -22,15 +22,15 @@ alle A01–S03. Nachfolgend stehen die konkret erneut beauftragten offenen Befun
 | B03 | bestanden im Nachrichtenlauf | 48 Inputs, fehlende Entscheidung, Refund und Kind, Teilseiten, zwei SQLite-Neustarts, test_refund_across_incomplete_peers_and_two_restarts |
 | C03 | teilweise | test_oversized_history_stops_at_cursor und HTTP 413, keine Rekonstruktion übergroßer Einzelobjekte |
 | D03 | teilweise | traffic.jsonl, restartfähige Receipts, test_observed_original_across_restart für drei Phasen, begrenzte Historie |
-| G03 | teilweise | replay.json, eigener statischer Abgleich über 1525 Schritte, keine wechselnden Sitze |
+| G03 | teilweise | coverage.json, eigener statischer Abgleich über 1546 Schritte, keine wechselnden Sitze |
 | H03 | teilweise | Aufgaben aus zertifiziertem Kopf, keine manipulationssichere Zufallsquelle |
 | I02 | Gegenbeispiel bestätigt | proofs.json, korrekt geratene Ergebnisse nicht unterscheidbar |
 | I03 | teilweise | reale Fragmente und Käuferstudie, physischer Ursprung offen |
-| J03 | teilweise | 1500 Meldungen, lokale Laufzeit, keine Mehrtagemessung |
+| J03 | teilweise | gossip.json, 1500 HTTP-Meldungen und Einzug auf fünf Prozessen, keine WAN-Messung |
 | K03 | teilweise | test_delayed_evidence_after_retirement_and_censorship, keine offene Erweiterung |
 | M03 | teilweise | economics.csv, keine Feldkosten |
 | N03 | teilweise | identities.csv, kein Alias-Orakel |
-| O02 | teilweise | zertifizierte Zuweisung und Lieferung, keine unabhängige Verfügbarkeit |
+| O02 | teilweise | coverage.json, 6060 von 6168, keine unabhängige Verfügbarkeit |
 | O03 | offen | lokale Einwilligung und review, keine Aufnahme |
 | P03 | offen | Freeze-Studie und getrennte Prozessgruppen, kein Live-Wechsel |
 | Q03 | teilweise | online.json, offline.json, language.json, Detailtexte teilweise englisch |

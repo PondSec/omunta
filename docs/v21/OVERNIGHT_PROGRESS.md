@@ -75,3 +75,18 @@ SQLite-Register der aktuellen Node auf 4 MiB Rohdaten-Cache mit SHA3-Index umges
 Das v21-Labor ist für ein Upgrade mit erhaltenen Volumes angehalten, v20 läuft.
 Volltest protokolliert nach /workspace/scratch/v21/regression-final.log.
 Nächste Aktion Wiederanlauf der gespeicherten v21-Historie, neue Prüfung und Quellarchiv.
+
+## 16.12.2026 07:47 UTC
+
+786 Tests im vorigen Lauf bestanden, 30/30 Prozessschritte in 72 s.
+Nach dem Neustart bestätigte full0 Schritt 1525 mit der früheren QR-Zahlung.
+Nachrechnung über 1525 Schritte ohne Abweichung. Fortschritt bis Schritt 1546
+beobachtet, danach ausschließlich eigenes v21-Labor gestoppt, Volumes erhalten.
+ec33cfb Wallet-Sprachwahl, af8b4d8 Einzelclaims ohne Auszahlungsschlüssel
+auf der Node, 1d1abe2 Überlappungsschutz und Ressourcen, a290342 alternative
+Restatomrotation. Die Variante weighted-cursor benötigt eine neue Genesis.
+Keine Änderung an laufenden Netzen. Browserprüfung cursor.json mit 0,01 Test-C3T.
+32er-Test auch mit parallelen Abfragen verfehlt. Volltest des sauberen Exports
+a290342 läuft in /workspace/scratch/v21/clean-regression.log. Keine zweite
+Regression starten. Nächste Schritte Käuferablauf im Prozesslabor, Bericht,
+Manifest, Git-Bundle und verifizierter Export.

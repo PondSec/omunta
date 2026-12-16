@@ -1,4 +1,6 @@
 # v0.21.0 · local research checkpoint
+- Added optional weighted-cursor genesis accounting, offline single-claim signatures, operator resource counters and wallet language controls.
+- Verified buyer-funded archive repair, evidence propagation and per-operator assignment coverage in separate process labs.
 
 - Added v21-custody with per-operator byte ranges, direct quorum acknowledgments and replayable SQLite receipts.
 - Added a loopback operator interface with German and English controls, signed policy import, manual payouts and local participation preferences.

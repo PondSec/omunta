@@ -36,3 +36,22 @@ c3t payout status --data-dir devnet-v21/full0
 ```
 
 Für das integrierte Netz mit zwei Wallets siehe [PROXMOX.md](PROXMOX.md).
+
+Für die experimentelle Restatomverteilung eine separate Genesis erzeugen.
+Das Verzeichnis muss neu sein. Die Ports sind vom obigen Aufbau getrennt.
+
+```sh
+c3t devnet init --dir devnet-cursor --profile v21-custody --sizes 4 \
+  --full-nodes 4 --round-seconds 15 --reward-model weighted-cursor \
+  --guardian-weight 20 --guardian-floor 40 --full-task-limit 4 \
+  --api-base 28510 --p2p-base 28500
+```
+
+Alle erzeugten node.toml wie oben mit c3td starten. Die API von full0 liegt
+dann auf 28514. Für den direkten Vergleich in einem neuen Verzeichnis
+`--reward-model weighted` bzw. `--reward-model fixed-70-30` verwenden.
+Ein Wechsel über vorhandenen Datenbanken wird nicht unterstützt.
+Die Operatoranzeige trennt bezahlte Atome der letzten Runde, eigene
+Gutschriften, Sperren, offene Aufgaben und die lokale Prozesslast.
+CPU-Sekunden sind kumuliert. Die Datenbankgröße umfasst Ledger und
+Signer inklusive WAL und SHM. Auszahlungen siehe [Wallet](WALLET.md).
