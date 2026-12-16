@@ -25,7 +25,7 @@ import sqlite3
 import threading
 
 from ..core import messages as M, pq
-from ..core.codec import decode, encode, require
+from ..core.codec import Reject, decode, encode, require
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT NOT NULL);
@@ -41,12 +41,20 @@ class SignOnceViolation(Exception):
     """Refused: signing would contradict an earlier persisted vote."""
 
 
+class SignerPaused(SignOnceViolation, Reject):
+    """Refused: the storage guard paused all new signatures (v0.22).
+
+    A paused signer releases nothing new. Returning an already journalled
+    identical vote is still allowed because it reveals no new statement."""
+
+
 class Signer:
     def __init__(self, path: str, seed: bytes, chain: str):
         require(type(seed) is bytes and len(seed) == 32, "guardian seed")
         self.public = pq.public_key(seed)
         self._seed = seed
         self.chain = chain
+        self.paused: str | None = None
         self.mu = threading.RLock()
         if path != ":memory:":
             new = not os.path.exists(path)
@@ -70,6 +78,16 @@ class Signer:
     def close(self) -> None:
         with self.mu:
             self.db.close()
+
+    def pause(self, reason: str) -> None:
+        self.paused = reason
+
+    def resume(self) -> None:
+        self.paused = None
+
+    def _check_paused(self) -> None:
+        if self.paused is not None:
+            raise SignerPaused("signer paused: " + self.paused)
 
     # ---------------------------------------------------------------- state
     def load_state(self, obj: str, step: int) -> dict:
@@ -121,6 +139,7 @@ class Signer:
                         raise SignOnceViolation(f"already voted {phase} in view {view} for another value")
                     self.db.execute("COMMIT")
                     return row[2]
+                self._check_paused()
                 if phase == "commit":
                     c = self.db.execute("SELECT value FROM commits WHERE obj=? AND step=?", (obj, step)).fetchone()
                     if c is not None and c[0] != value:
@@ -145,17 +164,21 @@ class Signer:
         return None if r is None else r[0]
 
     def sign_new_view(self, msg: list) -> str:
+        self._check_paused()
         require(msg[0] == M.PROTOCOL and msg[1] == "new-view" and msg[2] == self.chain, "new-view message")
         return pq.sign(self._seed, msg)
 
     def sign_ready(self, msg: list) -> str:
+        self._check_paused()
         require(msg[0] == M.PROTOCOL and msg[1] == "ready" and msg[2] == self.chain, "ready message")
         return pq.sign(self._seed, msg)
 
     def sign_genesis_accept(self) -> str:
+        self._check_paused()
         return pq.sign(self._seed, M.genesis_accept(self.chain))
 
     def sign_probation(self, step: int, value: str) -> str:
+        self._check_paused()
         return pq.sign(self._seed, M.probation(self.chain, step, value))
 
     def prune(self, obj: str, step: int) -> None:

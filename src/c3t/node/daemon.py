@@ -28,6 +28,7 @@ from ..core.codec import Reject, decode, encode
 from ..core.registry import REGISTRY
 from ..http import serve
 from . import api, netaddr
+from .diskguard import DiskGuard
 from .logic import NodeLogic
 from .p2p import P2P
 from .payout import Scheduler
@@ -41,6 +42,7 @@ DEFAULTS = {
             "advertise_host": "", "advertise_port": 0, "max_inbound": 64, "max_per_ip": 8, "outbound_target": 8,
             "connect_guardians": True},
     "api": {"listen_host": "127.0.0.1", "listen_port": 8645},
+    "storage": {"warn_mib": 2048, "halt_mib": 512, "warn_hours": 24, "sample_seconds": 60},
     "rewards": {"payout_address": "", "auto_claim": False, "minimum_payout": "10.00000000",
                 "payout_interval_hours": 24, "claim_on_maturity": False},
 }
@@ -117,6 +119,11 @@ class Daemon:
                 e = d["endpoint"]
                 if e and d["p2p_key"] != self.p2p.key:
                     self.p2p.add_static(e["host"], e["port"], d["p2p_key"])
+        st = cfg["storage"]
+        self.guard = DiskGuard(self.dir, warn_bytes=int(st["warn_mib"]) * 1024 * 1024,
+                               halt_bytes=int(st["halt_mib"]) * 1024 * 1024, warn_hours=float(st["warn_hours"]))
+        self.guard_every = max(5, int(st["sample_seconds"]))
+        self.guard_due = 0.0
         self.started = time.time()
         self.stop_event = asyncio.Event()
 
@@ -142,6 +149,9 @@ class Daemon:
         while not self.stop_event.is_set():
             try:
                 now = time.time()
+                if now >= self.guard_due:
+                    self.guard_due = now + self.guard_every
+                    self._storage(now)
                 claim = self.payout.tick(now)
                 if claim is not None:
                     self.route(self.node.handle({"t": "claim", "claim": claim}, now))
@@ -149,6 +159,15 @@ class Daemon:
             except Exception:  # never let the service die on a single bad tick
                 log.exception("tick failed")
             await asyncio.sleep(0.25)
+
+    def _storage(self, now: float) -> None:
+        before = self.guard.state
+        info = self.guard.sample(now)
+        self.guard.apply(self.node.signer)
+        self.node.ledger.checkpoint()
+        if info["state"] != before and info["state"] != "ok":
+            log.warning("storage %s: %d bytes free, %s h until the signing halt", info["state"],
+                        info["free_bytes"], info["hours_until_halt"])
 
     # ------------------------------------------------------------------ admin
     async def admin(self, reader, writer):
@@ -186,7 +205,8 @@ class Daemon:
     def status(self) -> dict:
         st = self.node.status()
         st.update(version=__version__, uptime=int(time.time() - self.started), peers=len(self.p2p.conns),
-                  p2p=self.p2p.stats, fingerprint=self.node.chain)
+                  p2p=self.p2p.stats, fingerprint=self.node.chain, storage=self.guard.last,
+                  signer_paused=None if self.node.signer is None else self.node.signer.paused)
         return st
 
     async def run(self):
