@@ -117,3 +117,16 @@ def test_real_enospc_on_bounded_tmpfs():
     finally:
         subprocess.run(["umount", d])
         os.rmdir(d)
+
+
+def test_prune_keeps_commit_once_and_votes():
+    s = Signer(":memory:", os.urandom(32), CHAIN)
+    s.vote(vote("a" * 64, phase="precommit"), lock={"x": 1}, high={"q": 1}, high_body={"b": "x" * 1000})
+    s.vote(vote("a" * 64))
+    assert s.db.execute("SELECT COUNT(*) FROM state").fetchone()[0] == 1
+    s.prune_below("registry", 4)
+    assert s.db.execute("SELECT COUNT(*) FROM state").fetchone()[0] == 0
+    assert s.committed_value("registry", 3) == "a" * 64
+    from c3t.consensus.signer import SignOnceViolation
+    with pytest.raises(SignOnceViolation):
+        s.vote(vote("b" * 64, view=2))            # commit-once still enforced after pruning

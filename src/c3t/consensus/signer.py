@@ -181,6 +181,12 @@ class Signer:
         self._check_paused()
         return pq.sign(self._seed, M.probation(self.chain, step, value))
 
+    def prune_below(self, obj: str, step: int) -> None:
+        """Drop per-view state of an ordered object's instances below a decided
+        step (also those decided through synchronisation instead of the engine)."""
+        with self.mu:
+            self.db.execute("DELETE FROM state WHERE obj=? AND step < ?", (obj, step))
+
     def prune(self, obj: str, step: int) -> None:
         """Keep commit-once rows forever; drop per-view rows of finished instances."""
         with self.mu:
