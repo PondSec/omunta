@@ -29,7 +29,7 @@ von `main` angelegt am 2026-12-16.
 | Punkt | Status | Evidenz |
 |---|---|---|
 | Profil `v23-cooperative` (Genesis-gepinnt) | ERLEDIGT | params.cooperative(), Genesis-gepinnte OCGP-Felder, 890bb97 |
-| Berechtigung (Credential) getrennt von Betriebsschlüsseln | OFFEN | |
+| Berechtigung (Credential) getrennt von Betriebsschlüsseln | IN ARBEIT | Credential = op-id des ersten Guardian-Schlüssels, Lineage bleibt (ocgp/state.py) |
 | AdmissionApplication / Endorsement / AdmissionCertificate | OFFEN | |
 | QualificationSnapshot / ElectionPlan | OFFEN | |
 | Dedup pro Antrag/Berechtigung/Prüfersitz | OFFEN | |
