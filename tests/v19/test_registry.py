@@ -1,7 +1,7 @@
 import pytest
 
-from c3t.core import messages as M, params as P, pq
-from c3t.core.codec import Reject
+from omunta.core import messages as M, params as P, pq
+from omunta.core.codec import Reject
 from helpers import Driver
 
 

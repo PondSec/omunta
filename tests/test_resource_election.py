@@ -3,10 +3,10 @@ from fractions import Fraction
 from itertools import combinations
 import hashlib
 import pytest
-from c3t_cash import pq
-from c3t_cash.codec import Reject
-from c3t_cash.resource_election import (Ticket,Inventory,Election,owner_commitment,sign_claim,verify_claims,quorum,failure_probability,union_bound)
-from c3t_cash import storage_counterexample as storage
+from omunta_legacy import pq
+from omunta_legacy.codec import Reject
+from omunta_legacy.resource_election import (Ticket,Inventory,Election,owner_commitment,sign_claim,verify_claims,quorum,failure_probability,union_bound)
+from omunta_legacy import storage_counterexample as storage
 
 CHAIN='11'*32
 SEED='22'*32
@@ -132,18 +132,18 @@ def test_merkle_tampering(merkle):
     assert not storage.verify(root,n,i,(i,data,path[:-1]))
 
 def test_minimum_committee_exact_and_minimal():
-    from c3t_cash.resource_election import minimum_committee
+    from omunta_legacy.resource_election import minimum_committee
     n=minimum_committee(1000,100,100,Fraction(1,1000000),1,301)
     assert n is not None
     assert union_bound(failure_probability(1000,100,n),100)<=Fraction(1,1000000)
     assert all(union_bound(failure_probability(1000,100,k),100)>Fraction(1,1000000) for k in range(4,n,3))
 
 def test_budget_can_be_infeasible():
-    from c3t_cash.resource_election import minimum_committee
+    from omunta_legacy.resource_election import minimum_committee
     assert minimum_committee(100,90,100,Fraction(1,1000000),1,61) is None
 
 def test_budget_accounts_for_seed_choices():
-    from c3t_cash.resource_election import minimum_committee
+    from omunta_legacy.resource_election import minimum_committee
     a=minimum_committee(1000,100,100,Fraction(1,1000000),1,301)
     b=minimum_committee(1000,100,100,Fraction(1,1000000),64,301)
     assert b is not None and b>=a

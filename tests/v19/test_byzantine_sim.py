@@ -3,8 +3,8 @@ gossip -> certified conviction -> confiscation into the recycling pool."""
 import copy
 import random
 
-from c3t.core import evidence as ev, pq
-from c3t.core.registry import REGISTRY
+from omunta.core import evidence as ev, pq
+from omunta.core.registry import REGISTRY
 from simkit import Net
 
 

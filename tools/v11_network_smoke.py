@@ -2,8 +2,8 @@
 """Real loopback process test: no public network traffic, no real money."""
 import argparse, json, os, socket, subprocess, sys, tempfile, time
 from pathlib import Path
-from c3t_cash import pq, v11_lab as lab, v11_ledger as L, v11_bft as B, v11_rpc as R, v11_mesh as M
-from c3t_cash.codec import Reject
+from omunta_legacy import pq, v11_lab as lab, v11_ledger as L, v11_bft as B, v11_rpc as R, v11_mesh as M
+from omunta_legacy.codec import Reject
 
 def base_port(n):
     for _ in range(100):
@@ -23,7 +23,7 @@ def run(root):
     n=7; path=root/'lab'; config=lab.init(path,n,base_port(n)); p,g,pin,cfg=lab.load(path); ps=lab.peers(p,g,pin,cfg); procs={}; logfiles={}; counts={'guardian_process_starts':0,'abrupt_stops':0}; meshes=[]
     def start(i):
         log=open(root/f'g{i}.log','ab'); logfiles[i]=log
-        proc=subprocess.Popen([sys.executable,'-m','c3t_cash.v11_lab','--dir',str(path),'guardian',str(i)],stdout=log,stderr=log); procs[i]=proc; counts['guardian_process_starts']+=1
+        proc=subprocess.Popen([sys.executable,'-m','omunta_legacy.v11_lab','--dir',str(path),'guardian',str(i)],stdout=log,stderr=log); procs[i]=proc; counts['guardian_process_starts']+=1
         end=time.monotonic()+15
         while time.monotonic()<end:
             if proc.poll() is not None: raise RuntimeError(f'guardian {i} exited: {(root/f"g{i}.log").read_text()}')
@@ -70,7 +70,7 @@ def run(root):
 
 def main():
     ap=argparse.ArgumentParser(); ap.add_argument('--output'); args=ap.parse_args()
-    with tempfile.TemporaryDirectory(prefix='c3t-v11-smoke-') as td: result=run(Path(td))
+    with tempfile.TemporaryDirectory(prefix='omunta-v11-smoke-') as td: result=run(Path(td))
     text=json.dumps(result,indent=2); print(text)
     if args.output: Path(args.output).write_text(text+'\n')
 if __name__=='__main__': main()

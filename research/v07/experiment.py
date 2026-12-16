@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""C3T Cash v0.7 research: signed single-instance view-change and seal model.
+"""Omunta v0.7 research: signed single-instance view-change and seal model.
 No network, no durable storage, no actual secure erasure; not production BFT.
 View change is PBFT-inspired, not a fully implemented PBFT protocol/pacemaker.
 """
@@ -22,13 +22,13 @@ def verify(p,m,s):
     except (ValueError,TypeError,InvalidSignature): return False
 
 def genesis(phase,seal,reward=64,interval=4):
-    return {'version':'C3T-test-v07','network':'research-only','phase':phase,'seal':seal,'initial_units':0,'reward':reward,'halving_interval':interval}
+    return {'version':'OMUNTA-test-v07','network':'research-only','phase':phase,'seal':seal,'initial_units':0,'reward':reward,'halving_interval':interval}
 
 class Instance:
     def __init__(self,chain,instance,phase,seal,valid):
         assert len(phase)==len(seal)==N and len(set(phase+seal))==2*N
         self.chain,self.id,self.phase,self.seal,self.valid=chain,instance,phase,seal,valid
-    def msg(self,typ,r,v): return ['C3T/v07',self.chain,self.id,typ,r,v]
+    def msg(self,typ,r,v): return ['OMUNTA/v07',self.chain,self.id,typ,r,v]
     def vote(self,k,typ,r,v): return sign(k,self.msg(typ,r,v))
     def cert(self,typ,r,v,sigs): return {'phase':typ,'view':r,'value':v,'sigs':sigs}
     def qc(self,c,typ):
@@ -103,18 +103,18 @@ def round_qc(p,w,r,v,changes,ids):
 # Abstract admission rule: seven capped trust lineages with 5 signed cross-approvals.
 # A nomination is pre-authorized by a lineage's local, externally verified policy.
 # It does not prove that the local policy reflects independent real operators.
-def admission_message(chain,epoch,old,new,slot): return ['C3T/v07/admit',chain,epoch,old,new,slot]
+def admission_message(chain,epoch,old,new,slot): return ['OMUNTA/v07/admit',chain,epoch,old,new,slot]
 def admission_ok(chain,epoch,roster,new,slot,sigs,pop):
     if type(slot) is not int or slot not in U or new in roster or not Q<=len(sigs)<=N: return False
     m=admission_message(chain,epoch,roster[slot],new,slot)
-    return verify(new,['C3T/v07/pop',m],pop) and all(type(i) is int and i in U and verify(roster[i],m,s) for i,s in sigs.items())
+    return verify(new,['OMUNTA/v07/pop',m],pop) and all(type(i) is int and i in U and verify(roster[i],m,s) for i,s in sigs.items())
 
 
 # A handoff is an ordinary competing decision of the parent instance.
 # Readiness is acquired before old commit; it is not an authorization to spend.
 def handoff_body(chain,source,new_phase,new_seal,owner,amount):
     return {'chain':chain,'source':source,'kind':'handoff','phase':new_phase,'seal':new_seal,'owner':owner,'amount':amount}
-def ready_msg(body): return ['C3T/v07/handoff-ready',H(body)]
+def ready_msg(body): return ['OMUNTA/v07/handoff-ready',H(body)]
 def ready_ok(body,ready):
     try:
         a,b=body['phase'],body['seal']
@@ -126,7 +126,7 @@ def activate(parent,body,ready,commit,seals,owner,amount):
     # Parent owner and amount come from an authenticated parent state; admission is external.
     if body.get('chain')!=parent.chain or body.get('source')!=parent.id or body.get('owner')!=owner or type(body.get('amount')) is not int or body['amount']!=amount or not ready_ok(body,ready): return None
     if commit.get('value')!=H(body) or not parent.receipt(commit,seals): return None
-    return H(['C3T/v07/child',H(body)])
+    return H(['OMUNTA/v07/child',H(body)])
 
 def infiltration(p,epochs):
     # Markov illustration, not an estimate of actual takeover probabilities.
@@ -227,7 +227,7 @@ def run():
     a_s={i:sign(sk[i],p.sealmsg('A')) for i in a}; b_s={i:sign(sk[i],p.sealmsg('B')) for i in b}
     check('three_byzantine_slots_can_create_two_receipts',p.receipt(a_cc,a_s) and p.receipt(b_cc,b_s),True)
     # Admission and independent domains: signatures certify authorization, not independence.
-    k=key(); new=pub(k); msg=admission_message(p.chain,1,p.phase[0],new,0); pop=sign(k,['C3T/v07/pop',msg]); adm={i:sign(pk[i],msg) for i in honest}
+    k=key(); new=pub(k); msg=admission_message(p.chain,1,p.phase[0],new,0); pop=sign(k,['OMUNTA/v07/pop',msg]); adm={i:sign(pk[i],msg) for i in honest}
     check('five_admissions_authorize_exact_slot',admission_ok(p.chain,1,p.phase,new,0,adm,pop))
     check('two_bad_slots_cannot_admit_alone',not admission_ok(p.chain,1,p.phase,new,0,{i:sign(pk[i],msg) for i in bad},pop))
     check('admission_cannot_be_replayed_in_other_epoch',not admission_ok(p.chain,2,p.phase,new,0,adm,pop))

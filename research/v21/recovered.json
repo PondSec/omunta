@@ -1,0 +1,9 @@
+{
+  "step": 1525,
+  "head": "6d48cab569d42c466a907de94222392c6aea386065c6d7a14433183bdd9e4f0f",
+  "genesis_fingerprint": "21e88c04188b7c15975c1a0c49e1bff8d810ec3ef095ca6cbfadc756c900cdb8",
+  "halted": {},
+  "profile": "v21-custody",
+  "tx": "finalized",
+  "conserved": true
+}

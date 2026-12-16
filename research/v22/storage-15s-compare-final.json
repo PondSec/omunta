@@ -1,0 +1,132 @@
+{
+ "after": {
+  "lab_alloc_bytes_per_hour": 962760516,
+  "mode": "compact",
+  "per_kind": {
+   "full": {
+    "alloc_bytes_per_hour": 29420235,
+    "alloc_bytes_per_step": 122707,
+    "end_alloc_bytes_mean": 11877669,
+    "end_files_mean": {
+     "ledger.sqlite3": 9310208,
+     "ledger.sqlite3-shm": 32768,
+     "ledger.sqlite3-wal": 2153765
+    },
+    "nodes": 28,
+    "rss_mean": 101821879,
+    "write_bytes_per_hour": 190112973
+   },
+   "guardian": {
+    "alloc_bytes_per_hour": 34748484,
+    "alloc_bytes_per_step": 144930,
+    "end_alloc_bytes_mean": 17727488,
+    "end_files_mean": {
+     "ledger.sqlite3": 8982528,
+     "ledger.sqlite3-shm": 32768,
+     "ledger.sqlite3-wal": 2140160,
+     "signer.sqlite3": 1969152,
+     "signer.sqlite3-wal": 4190208
+    },
+    "nodes": 4,
+    "rss_mean": 136792064,
+    "write_bytes_per_hour": 298656096
+   }
+  },
+  "round_seconds": 15,
+  "steps": 60,
+  "window_seconds": 900.9
+ },
+ "before": {
+  "lab_alloc_bytes_per_hour": 2021893632,
+  "mode": "legacy",
+  "per_kind": {
+   "full": {
+    "alloc_bytes_per_hour": 57787680,
+    "alloc_bytes_per_step": 241023,
+    "end_alloc_bytes_mean": 21699145,
+    "end_files_mean": {
+     "ledger.sqlite3": 18352713,
+     "ledger.sqlite3-shm": 32768,
+     "ledger.sqlite3-wal": 2932736
+    },
+    "nodes": 28,
+    "rss_mean": 99324489,
+    "write_bytes_per_hour": 272315899
+   },
+   "guardian": {
+    "alloc_bytes_per_hour": 100959648,
+    "alloc_bytes_per_step": 421086,
+    "end_alloc_bytes_mean": 38534144,
+    "end_files_mean": {
+     "ledger.sqlite3": 17712128,
+     "ledger.sqlite3-shm": 32768,
+     "ledger.sqlite3-wal": 2944000,
+     "signer.sqlite3": 13111296,
+     "signer.sqlite3-wal": 4321280
+    },
+    "nodes": 4,
+    "rss_mean": 135754752,
+    "write_bytes_per_hour": 416924515
+   }
+  },
+  "round_seconds": 15,
+  "steps": 60,
+  "window_seconds": 900.9
+ },
+ "closed_same_history": {
+  "note": "see 'closed' in the run files: same history copied and compacted both ways"
+ },
+ "comparison": {
+  "full": {
+   "alloc_bytes_per_hour": {
+    "after": 29420235,
+    "before": 57787680,
+    "saved_percent": 49.09
+   },
+   "end_alloc_bytes_mean": {
+    "after": 11877669,
+    "before": 21699145,
+    "saved_percent": 45.26
+   },
+   "write_bytes_per_hour": {
+    "after": 190112973,
+    "before": 272315899,
+    "saved_percent": 30.19
+   }
+  },
+  "guardian": {
+   "alloc_bytes_per_hour": {
+    "after": 34748484,
+    "before": 100959648,
+    "saved_percent": 65.58
+   },
+   "end_alloc_bytes_mean": {
+    "after": 17727488,
+    "before": 38534144,
+    "saved_percent": 54.0
+   },
+   "write_bytes_per_hour": {
+    "after": 298656096,
+    "before": 416924515,
+    "saved_percent": 28.37
+   }
+  },
+  "lab": {
+   "after": 962760516,
+   "before": 2021893632,
+   "saved_percent": 52.38,
+   "vm_forecast_60gib_reserve_12gib": {
+    "after": {
+     "days": 2.23,
+     "hours": 53.5,
+     "usable_gib": 48
+    },
+    "before": {
+     "days": 1.06,
+     "hours": 25.5,
+     "usable_gib": 48
+    }
+   }
+  }
+ }
+}

@@ -1,7 +1,7 @@
 """End-to-end monetary flows through real consensus (simulated network)."""
 import os
 
-from c3t.core import coins as C, params as P
+from omunta.core import coins as C, params as P
 from simkit import Net, wallet
 
 

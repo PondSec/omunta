@@ -1,0 +1,19 @@
+{
+  "seed": 2101,
+  "rows": 40,
+  "clean_match": true,
+  "payable": 0,
+  "cpu_median_us": {
+    "audit": 4247.7085,
+    "blind": 2637.266,
+    "merkle_build": 9911.878,
+    "merkle_check_16": 1253.7165,
+    "reconstruct_4k": 23.204,
+    "verify_signature": 208.776
+  },
+  "bytes_opened": 139815,
+  "unsupported_count": 1500,
+  "unsupported_seconds": 0.08368458099721465,
+  "local_relay_seconds": 0.0017250950004381593,
+  "relayed": 1
+}

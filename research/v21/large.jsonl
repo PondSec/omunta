@@ -1,0 +1,2 @@
+{"guardians": 32, "success": false, "max_step": 3, "elapsed": 154.266, "early_exits": 0}
+{"guardians": 64, "success": false, "max_step": 1, "elapsed": 130.349, "early_exits": 0}

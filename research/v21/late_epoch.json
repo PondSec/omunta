@@ -1,0 +1,1 @@
+[{"model": "weighted", "era": 29, "deliveries": 128, "recipients_by_atoms": {"0": 24, "4": 8}, "scheduled": 99, "issued": 83, "verified_steps": 33, "conserved": true}, {"model": "weighted-cursor", "era": 29, "deliveries": 128, "recipients_by_atoms": {"1": 32}, "scheduled": 99, "issued": 83, "verified_steps": 33, "conserved": true}]

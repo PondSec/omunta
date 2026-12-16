@@ -11,17 +11,24 @@ if [ -f "$OUT/shared/fingerprint" ]; then
 fi
 umask 077
 TMP=$(mktemp -d)
-c3t devnet init --dir "$TMP/dn" --host-pattern '{seat}' --sizes "${C3T_SIZES:-4}" \
-  --full-nodes "${C3T_FULL_NODES:-1}" --p2p-base 9645 --api-base 8645 \
-  --round-seconds "${C3T_ROUND_SECONDS:-2}" --delay "${C3T_START_DELAY:-20}" \
-  --network "${C3T_NETWORK:-c3t-docker-devnet}" ${C3T_ACCELERATED:+--accelerated} > "$TMP/out.json"
+if [ -n "${OMUNTA_PROFILE:-}" ]; then
+  set -- --profile "$OMUNTA_PROFILE"
+elif [ -n "${OMUNTA_ACCELERATED:-}" ]; then
+  set -- --accelerated
+else
+  set --
+fi
+omunta devnet init --dir "$TMP/dn" --host-pattern '{seat}' --sizes "${OMUNTA_SIZES:-4}" \
+  --full-nodes "${OMUNTA_FULL_NODES:-1}" --p2p-base 9645 --api-base 8645 \
+  --round-seconds "${OMUNTA_ROUND_SECONDS:-2}" --delay "${OMUNTA_START_DELAY:-20}" \
+  --network "${OMUNTA_NETWORK:-omunta-docker-devnet}" "$@" > "$TMP/out.json"
 cat "$TMP/out.json"
 for d in "$TMP"/dn/*/; do
   name=$(basename "$d")
   mkdir -p "$OUT/$name"
   cp -R "$d". "$OUT/$name/"
 done
-mkdir -p "$OUT/shared" "$OUT/wallet" "$OUT/explorer"
+mkdir -p "$OUT/shared" "$OUT/wallet" "$OUT/wallet-b" "$OUT/explorer"
 python -c "import json,sys; print(json.load(open(sys.argv[1]))['fingerprint'])" "$TMP/out.json" > "$OUT/shared/fingerprint.tmp"
 cp "$TMP"/dn/full0/genesis.json "$OUT/shared/genesis.json"
 mv "$OUT/shared/fingerprint.tmp" "$OUT/shared/fingerprint"

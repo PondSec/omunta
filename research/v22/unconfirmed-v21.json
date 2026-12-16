@@ -1,0 +1,102 @@
+{
+ "assigned": 6168,
+ "delivered": 6060,
+ "per_assignment_records": false,
+ "unconfirmed": 108,
+ "verified_steps": 1546,
+ "windows": {
+  "0": {
+   "assigned": 1148,
+   "gap_histogram": {
+    "1": 12,
+    "3": 1,
+    "4": 3
+   },
+   "missing": 27,
+   "nodes": {
+    "0429a93f": 1,
+    "0e779bbd": 1,
+    "2135f660": 1,
+    "27b8379c": 1,
+    "416df8a5": 1,
+    "4c62db01": 1,
+    "4f31e6c4": 1,
+    "729b2ef4": 1,
+    "737188e9": 1,
+    "7a2fc01e": 1,
+    "8a8749c9": 1,
+    "8d07ed5e": 1,
+    "bb369d50": 3,
+    "bc377b20": 4,
+    "bf411ea5": 4,
+    "ce2e136d": 4
+   },
+   "nodes_with_gap": 16
+  },
+  "1": {
+   "assigned": 1152,
+   "gap_histogram": {},
+   "missing": 0,
+   "nodes": {},
+   "nodes_with_gap": 0
+  },
+  "2": {
+   "assigned": 1152,
+   "gap_histogram": {},
+   "missing": 0,
+   "nodes": {},
+   "nodes_with_gap": 0
+  },
+  "3": {
+   "assigned": 1152,
+   "gap_histogram": {},
+   "missing": 0,
+   "nodes": {},
+   "nodes_with_gap": 0
+  },
+  "4": {
+   "assigned": 1152,
+   "gap_histogram": {},
+   "missing": 0,
+   "nodes": {},
+   "nodes_with_gap": 0
+  },
+  "5": {
+   "assigned": 412,
+   "gap_histogram": {
+    "3": 27
+   },
+   "missing": 81,
+   "nodes": {
+    "0429a93f": 3,
+    "0e779bbd": 3,
+    "2135f660": 3,
+    "27b8379c": 3,
+    "416df8a5": 3,
+    "4c62db01": 3,
+    "4f31e6c4": 3,
+    "729b2ef4": 3,
+    "737188e9": 3,
+    "7a2fc01e": 3,
+    "8a8749c9": 3,
+    "8d07ed5e": 3,
+    "8d41176a": 3,
+    "a1d403bd": 3,
+    "a66dd7e4": 3,
+    "acbd7245": 3,
+    "bb369d50": 3,
+    "bc377b20": 3,
+    "bf411ea5": 3,
+    "ce2e136d": 3,
+    "d94655ab": 3,
+    "db062e2b": 3,
+    "e6be84ac": 3,
+    "ed2dbff2": 3,
+    "ef4369fe": 3,
+    "f4f56171": 3,
+    "f6b4e0c9": 3
+   },
+   "nodes_with_gap": 27
+  }
+ }
+}

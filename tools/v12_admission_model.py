@@ -2,9 +2,9 @@
 """Deterministic admission models: no claim of real-world independence."""
 import argparse, itertools, json, math, random, time
 from pathlib import Path
-from c3t_cash.v11_ledger import fault_budget, quorum, allocation
-from c3t_cash.v12_admission import COOLDOWN
-from c3t_cash.policy import reward
+from omunta_legacy.v11_ledger import fault_budget, quorum, allocation
+from omunta_legacy.v12_admission import COOLDOWN
+from omunta_legacy.policy import reward
 
 
 def threshold():

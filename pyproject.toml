@@ -3,14 +3,14 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "c3t-cash"
-version = "0.19.0"
-description = "C³T Cash v0.19 research private testnet (post-quantum, guardian consensus); test units have no intended monetary value"
+name = "omunta"
+version = "0.22.0"
+description = "Omunta (formerly C³T Cash) research private testnet with v0.19 compatibility and isolated v0.20 and v0.21 profiles"
 readme = "README.md"
 requires-python = ">=3.11"
 # ML-DSA-65 / ML-KEM-768 need either system OpenSSL >= 3.5 (libcrypto backend)
-# or cryptography >= 46 built against an OpenSSL with ML-DSA support.
-dependencies = ["cryptography>=46,<48"]
+# or a pyca build whose bundled OpenSSL passes both native capability tests.
+dependencies = ["cryptography>=50,<51"]
 
 [project.optional-dependencies]
 test = ["pytest>=8,<10", "hypothesis>=6,<7"]
@@ -18,31 +18,32 @@ research = ["networkx>=3,<4", "pytest>=8,<10", "scipy>=1.13,<2"]
 
 [project.scripts]
 # v0.19 integrated testnet
-c3t = "c3t.cli:main"
-c3td = "c3t.node.daemon:main"
-c3t-wallet = "c3t.wallet.server:main"
-c3t-explorer = "c3t.explorer.server:main"
+omunta = "omunta.cli:main"
+omuntad = "omunta.node.daemon:main"
+omunta-wallet = "omunta.wallet.server:main"
+omunta-explorer = "omunta.explorer.server:main"
 # historical v0.9–v0.18 research tools (NOT the v0.19 node)
-c3t-research-cli = "c3t_cash.cli:main"
-c3t-research-lab = "c3t_cash.labctl:main"
-c3t-research-dsce = "c3t_cash.dsce_rpc:main"
-c3t-research-dsce-lab = "c3t_cash.dsce_lab:main"
-c3t-research-pq-lab = "c3t_cash.v11_lab:main"
-c3t-research-pq-relay = "c3t_cash.v11_mesh:main"
-c3t-research-admission = "c3t_cash.v12_admission_cli:main"
-c3t-research-rioc = "c3t_cash.rioc_cli:main"
-c3t-research-resource-risk = "c3t_cash.resource_cli:main"
-c3t-research-arq = "c3t_cash.arq_cli:main"
-c3t-research-resilience = "c3t_cash.resilience_cli:main"
-c3t-research-poea = "c3t_cash.poea_cli:main"
-c3t-research-poea-v18 = "c3t_cash.poea_v18_cli:main"
+omunta-research-cli = "omunta_legacy.cli:main"
+omunta-research-lab = "omunta_legacy.labctl:main"
+omunta-research-dsce = "omunta_legacy.dsce_rpc:main"
+omunta-research-dsce-lab = "omunta_legacy.dsce_lab:main"
+omunta-research-pq-lab = "omunta_legacy.v11_lab:main"
+omunta-research-pq-relay = "omunta_legacy.v11_mesh:main"
+omunta-research-admission = "omunta_legacy.v12_admission_cli:main"
+omunta-research-rioc = "omunta_legacy.rioc_cli:main"
+omunta-research-resource-risk = "omunta_legacy.resource_cli:main"
+omunta-research-arq = "omunta_legacy.arq_cli:main"
+omunta-research-resilience = "omunta_legacy.resilience_cli:main"
+omunta-research-poea = "omunta_legacy.poea_cli:main"
+omunta-research-poea-v18 = "omunta_legacy.poea_v18_cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-"c3t.wallet" = ["static/*", "static/vendor/*"]
-"c3t.explorer" = ["static/*"]
+"omunta.node" = ["static/*"]
+"omunta.wallet" = ["static/*", "static/vendor/*"]
+"omunta.explorer" = ["static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

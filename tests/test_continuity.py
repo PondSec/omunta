@@ -2,12 +2,12 @@
 import os, shutil, sqlite3, subprocess, sys
 from pathlib import Path
 import pytest
-from c3t_cash.codec import H, pub, verify, Reject, encode
-from c3t_cash.continuity import provision, CONFIG, ANCHOR
-from c3t_cash.witness import Witness, init_identity
-from c3t_cash.client import build_genesis, make_core, make_body, finalize, complete, qc, fresh
-from c3t_cash.ledger import Ledger, decision, seal_msg, enroll_pop
-from c3t_cash.policy import INITIAL
+from omunta_legacy.codec import H, pub, verify, Reject, encode
+from omunta_legacy.continuity import provision, CONFIG, ANCHOR
+from omunta_legacy.witness import Witness, init_identity
+from omunta_legacy.client import build_genesis, make_core, make_body, finalize, complete, qc, fresh
+from omunta_legacy.ledger import Ledger, decision, seal_msg, enroll_pop
+from omunta_legacy.policy import INITIAL
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 
@@ -241,7 +241,7 @@ def test_old_coin_database_and_wrapping_key_after_seal_rejected(tmp_path):
         assert not file.exists(); restore_db(p,snap); file.write_bytes(copied); file.chmod(0o600)
         # Do not silently erase the restored key or write an anchor on a mismatched DB.
         with pytest.raises(Reject,match='STATE_ROLLBACK'): Witness(p)
-        from c3t_cash.codec import decode
+        from omunta_legacy.codec import decode
         assert decode((a/ANCHOR).read_bytes())['seq']==seq
     finally: n.close()
 
@@ -254,7 +254,7 @@ def test_unknown_digest_with_pending_anchor_is_rejected(tmp_path):
 
 def test_negative_copied_wrap_and_capsule_can_sign_outside_witness(tmp_path):
     """Expected counterexample: software keys are not hardware-non-exportable."""
-    from c3t_cash.continuity import SoftwareVault
+    from omunta_legacy.continuity import SoftwareVault
     n=Net(tmp_path); w=n.nodes[0]; a=tmp_path/'w0-anchor'
     try:
         s,b=n.mint_body(); obj=s['id']; key=s['seals'][0]

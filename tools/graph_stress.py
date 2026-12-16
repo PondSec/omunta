@@ -5,8 +5,8 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'src')); sys.path.insert(0,str(ROOT/'research/v07'))
 from graph_admission import graph,paths,ROOTS,TARGET
-from c3t_cash.codec import H,pub,sign,Ed25519PrivateKey,Reject
-from c3t_cash.graph import admission,edge
+from omunta_legacy.codec import H,pub,sign,Ed25519PrivateKey,Reject
+from omunta_legacy.graph import admission,edge
 
 def run():
     keys=[Ed25519PrivateKey.generate() for _ in range(100)]; pubs=[pub(k) for k in keys]; roots=[pubs[i] for i in ROOTS]; cand=pubs[TARGET]; chain=H('graph-test-chain'); results=[]; signed_checks=0

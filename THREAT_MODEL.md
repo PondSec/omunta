@@ -1,6 +1,6 @@
-# Threat model – C³T Cash v0.19
+# Threat model – Omunta v0.19
 
-Scope: the v0.19 private research testnet (`src/c3t/`). Test units have no
+Scope: the v0.19 private research testnet (`src/omunta/`). Test units have no
 intended monetary value.
 
 ## 1. Assets

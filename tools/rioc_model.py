@@ -4,8 +4,8 @@ import itertools as I
 import json
 import random
 from pathlib import Path
-from c3t_cash import rioc as R
-from c3t_cash.codec import Reject
+from omunta_legacy import rioc as R
+from omunta_legacy.codec import Reject
 
 CTX=R.context('a1'*32,1,'b2'*32)
 

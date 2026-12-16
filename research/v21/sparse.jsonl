@@ -1,0 +1,2 @@
+{"sparse": true, "guardians": 32, "success": false, "max_step": 0, "elapsed": 104.605, "early_exits": 0}
+{"sparse": true, "guardians": 64, "success": false, "max_step": 1, "elapsed": 100.541, "early_exits": 0}

@@ -59,10 +59,10 @@ def main():
     subprocess.run([sys.executable, "-m", "build", "--sdist", "--wheel", "--outdir", out, ROOT], check=True)
 
     sys.path.insert(0, os.path.join(ROOT, "src"))
-    from c3t import __version__
-    from c3t.core import pq
+    from omunta import __version__
+    from omunta.core import pq
 
-    vendored = os.path.join(ROOT, "src/c3t/wallet/static/vendor/qrcode.js")
+    vendored = os.path.join(ROOT, "src/omunta/wallet/static/vendor/qrcode.js")
     comps = [
         component("cryptography", dist_version("cryptography") or "unknown", "Apache-2.0 OR BSD-3-Clause",
                   f"pkg:pypi/cryptography@{dist_version('cryptography')}", desc="ML-DSA/ML-KEM provider (pyca backend), AES-GCM, scrypt, HKDF"),
@@ -79,13 +79,13 @@ def main():
     sbom = {
         "bomFormat": "CycloneDX", "specVersion": "1.5", "serialNumber": f"urn:uuid:{uuid.uuid4()}", "version": 1,
         "metadata": {"timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                     "component": component("c3t-cash", __version__, None, f"pkg:pypi/c3t-cash@{__version__}",
+                     "component": component("omunta", __version__, None, f"pkg:pypi/omunta@{__version__}",
                                             kind="application",
-                                            desc="C3T Cash v0.19 research private testnet; license not yet chosen"),
-                     "properties": [{"name": "c3t:license", "value": "undecided (see LICENSE-DECISION.md)"}]},
+                                            desc="Omunta v0.19 research private testnet; license not yet chosen"),
+                     "properties": [{"name": "omunta:license", "value": "undecided (see LICENSE-DECISION.md)"}]},
         "components": comps,
     }
-    with open(os.path.join(out, f"c3t-cash-{__version__}.cdx.json"), "w") as f:
+    with open(os.path.join(out, f"omunta-{__version__}.cdx.json"), "w") as f:
         json.dump(sbom, f, indent=2)
     files = sorted(x for x in os.listdir(out) if x != "SHA256SUMS")
     with open(os.path.join(out, "SHA256SUMS"), "w") as f:

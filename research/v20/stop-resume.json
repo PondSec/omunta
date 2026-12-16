@@ -1,0 +1,8 @@
+{
+  "profile": "v20-experiment",
+  "before_step": 88,
+  "after_step": 89,
+  "same_genesis": true,
+  "previous_payment_finalized": true,
+  "seconds_since_start_command": 8.53
+}

@@ -1,0 +1,5 @@
+# Dynamic membership
+
+The executable abstraction in `research/v20/model.py` examines stages 4 → 7 → 10 → 16 → 25 → 37 → 55 → 82 → 121 → 181 and a nominal review interval of 8,640 certified rounds. It enumerates combinations of old decisions, a cut barrier, imported decisions and old work after the cut. In the abstraction both a barrier and a complete import prevent the modeled two-decision outcome. The scenario without them admits divergent Coin decisions despite Registry agreement. This is a bounded model of one independent object.
+
+The implementation keeps geometry fixed. Activation requires a separate protocol that commits to outstanding objects, locks, signer journals, claims and state transfer at the boundary. It also must account for delayed certificates, key changes, regional and flat quorum overlaps, competing proposals and recycling quotas. Old COMMIT and new READY on a Registry record leave the independent histories unaccounted for. A voting quorum can withhold approval for a candidate. Its censorship and recovery bounds remain unresolved.

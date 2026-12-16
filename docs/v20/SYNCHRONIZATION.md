@@ -1,0 +1,7 @@
+# Synchronization
+
+The server fixes a coin-history length and rolling digest for the duration of a scan. Leaves are the exact canonical records in that peer's local append order. The requester proves a known prefix or starts at zero. Each continuation is tied to the same snapshot length and digest. Registry pages follow their separately certified step numbers. Pages account for canonical payload bytes, metadata and separators within the existing 2 MiB limit. A blocked cursor identifies a single record that cannot fit. It remains a gap until it can be transferred by a supported representation.
+
+The receiver verifies certificates independently. A bounded 4 MiB dependency cache holds verified child decisions awaiting an input. Subsequent pages and registry catch-up retry them. Unavailable registry versions cause a later scan. SQLite retains applied decisions over a restart. The network reestablishes any uncommitted receive position from a verified prefix. No local sequence is assumed to match another peer's sequence. Legacy readers have fewer guarantees and are served a compatible page shape.
+
+Completeness is always reported as unknown globally. A peer can commit to a strict subset and quiet peers can withhold independently finalized decisions. A verified prefix is evidence for that peer's snapshot only. The regression with 47 decisions and the lexicographically first missing spend keeps a conserved local sum, which demonstrates why head, count and arithmetic cannot prove completeness.

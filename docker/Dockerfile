@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1.7
-# C³T Cash v0.19 – one image for c3td, c3t, c3t-wallet and c3t-explorer.
+# Omunta v0.19 – one image for omuntad, omunta, omunta-wallet and omunta-explorer.
 #
 # * Debian trixie ships OpenSSL 3.5, which provides ML-DSA-65 and ML-KEM-768
 #   natively; the node checks this at startup (no classical fallback).
@@ -19,22 +19,22 @@ RUN --mount=type=secret,id=pipca,required=false \
     pip wheel --wheel-dir /wheels .
 
 FROM ${PYTHON_IMAGE} AS runtime
-LABEL org.opencontainers.image.title="C3T Cash v0.19 private testnet" \
+LABEL org.opencontainers.image.title="Omunta private testnet" \
       org.opencontainers.image.description="Research private testnet; test units have no intended monetary value" \
-      org.opencontainers.image.version="0.19.0"
+      org.opencontainers.image.version="0.21.0"
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_NO_CACHE_DIR=1 \
-    C3T_PQ_BACKEND=auto
+    OMUNTA_PQ_BACKEND=auto
 RUN --mount=type=bind,from=build,source=/wheels,target=/wheels \
-    pip install --no-index --find-links /wheels c3t-cash \
- && groupadd --system --gid 10001 c3t \
- && useradd --system --uid 10001 --gid c3t --home-dir /var/lib/c3t --shell /usr/sbin/nologin c3t \
- && install -d -o c3t -g c3t -m 0700 /var/lib/c3t /devnet \
- && python -c "from c3t.core import pq; i = pq.info(); print('PQ self-test OK:', i); assert not i['classical_fallback']"
-COPY --chmod=0755 docker/devnet-init.sh /usr/local/bin/c3t-devnet-init
+    pip install --no-index --find-links /wheels omunta \
+ && groupadd --system --gid 10001 omunta \
+ && useradd --system --uid 10001 --gid omunta --home-dir /var/lib/omunta --shell /usr/sbin/nologin omunta \
+ && install -d -o omunta -g omunta -m 0700 /var/lib/omunta /devnet \
+ && python -c "from omunta.core import pq; i = pq.info(); print('PQ self-test OK:', i); assert not i['classical_fallback']"
+COPY --chmod=0755 docker/devnet-init.sh /usr/local/bin/omunta-devnet-init
 USER 10001:10001
-WORKDIR /var/lib/c3t
+WORKDIR /var/lib/omunta
 EXPOSE 9645 8645 8650 8660
 HEALTHCHECK --interval=15s --timeout=4s --start-period=20s --retries=4 \
   CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8645/healthz', timeout=3)" || exit 1
-ENTRYPOINT ["c3td"]
-CMD ["-c", "/var/lib/c3t/node.toml"]
+ENTRYPOINT ["omuntad"]
+CMD ["-c", "/var/lib/omunta/node.toml"]

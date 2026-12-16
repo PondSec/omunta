@@ -1,0 +1,136 @@
+{
+  "cuts": [
+    {
+      "n": 4,
+      "faults": 1,
+      "cuts": 16,
+      "old_ready_alone": 16,
+      "freeze_union_conflicts": 0,
+      "example": null
+    },
+    {
+      "n": 4,
+      "faults": 2,
+      "cuts": 16,
+      "old_ready_alone": 16,
+      "freeze_union_conflicts": 2,
+      "example": {
+        "old": [
+          0,
+          1,
+          2
+        ],
+        "frozen": [
+          0,
+          1,
+          3
+        ],
+        "hidden": [
+          2
+        ]
+      }
+    },
+    {
+      "n": 7,
+      "faults": 2,
+      "cuts": 441,
+      "old_ready_alone": 441,
+      "freeze_union_conflicts": 0,
+      "example": null
+    },
+    {
+      "n": 10,
+      "faults": 3,
+      "cuts": 14400,
+      "old_ready_alone": 14400,
+      "freeze_union_conflicts": 0,
+      "example": null
+    },
+    {
+      "n": 16,
+      "faults": 5,
+      "cuts": 19079424,
+      "old_ready_alone": 19079424,
+      "freeze_union_conflicts": 0,
+      "example": null
+    }
+  ],
+  "journals": {
+    "states": 15625,
+    "conflicting_reports_blocked": 12816
+  },
+  "stages": [
+    {
+      "old": 4,
+      "new": 7,
+      "old_floor": 3,
+      "new_floor": 5,
+      "minimum_old_overlap": 2,
+      "assumed_faults": 1
+    },
+    {
+      "old": 7,
+      "new": 10,
+      "old_floor": 5,
+      "new_floor": 7,
+      "minimum_old_overlap": 3,
+      "assumed_faults": 2
+    },
+    {
+      "old": 10,
+      "new": 16,
+      "old_floor": 7,
+      "new_floor": 11,
+      "minimum_old_overlap": 4,
+      "assumed_faults": 3
+    },
+    {
+      "old": 16,
+      "new": 25,
+      "old_floor": 11,
+      "new_floor": 17,
+      "minimum_old_overlap": 6,
+      "assumed_faults": 5
+    },
+    {
+      "old": 25,
+      "new": 37,
+      "old_floor": 17,
+      "new_floor": 25,
+      "minimum_old_overlap": 9,
+      "assumed_faults": 8
+    },
+    {
+      "old": 37,
+      "new": 55,
+      "old_floor": 25,
+      "new_floor": 37,
+      "minimum_old_overlap": 13,
+      "assumed_faults": 12
+    },
+    {
+      "old": 55,
+      "new": 82,
+      "old_floor": 37,
+      "new_floor": 55,
+      "minimum_old_overlap": 19,
+      "assumed_faults": 18
+    },
+    {
+      "old": 82,
+      "new": 121,
+      "old_floor": 55,
+      "new_floor": 81,
+      "minimum_old_overlap": 28,
+      "assumed_faults": 27
+    },
+    {
+      "old": 121,
+      "new": 181,
+      "old_floor": 81,
+      "new_floor": 121,
+      "minimum_old_overlap": 41,
+      "assumed_faults": 40
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+{"n": 4, "ip": "distinct", "tasks": 1, "common2": 30.0, "steps": [36, 36], "answered": 5, "cpu_sat": 0.008, "conn_min": 4, "verify_s": 0.18, "lag": 0.036, "forks": 0}
+{"n": 7, "ip": "distinct", "tasks": 1, "common2": 30.0, "steps": [36, 36], "answered": 8, "cpu_sat": 0.025, "conn_min": 7, "verify_s": 0.36, "lag": 0.152, "forks": 0}

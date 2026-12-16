@@ -1,3 +1,29 @@
+# v0.22.0 · storage, DNS-free bootstrap and requirement audit
+- Renamed the project from C³T Cash to Omunta: unit OMT, commands omunta/omuntad/omunta-wallet/omunta-explorer, package omunta (legacy research package omunta_legacy), protocol identifier OMUNTA/v0.19, address prefix omt, environment variables OMUNTA_*. This changes every signature domain and genesis fingerprint, so older networks and wallets are incompatible. Added the dark and light Omunta logos.
+- Stored ledger rows in a lossless compact form (exact canonical bytes on read, legacy rows stay readable), bounded the WAL and pruned decided lock state from the signer journal while keeping every commit-once row.
+- Added a storage guard that pauses new guardian signatures before the data medium is critically full (tested with a real ENOSPC on a bounded tmpfs), resumable fragment transfer for records larger than one page, an interruptible and reversible migration tool and experimental attested snapshots.
+- Added signed endpoint announcements, a persistent address book with last-good fallback, bootstrap packages, IP-only invites, heartbeats, outbound-only operation and network status in German and English. Roles still come only from the certified registry.
+- Added /v1/metrics (per-type traffic, duplicates, signature cost, loop lag, write timing) and /v1/rewards/diagnosis (reason per assigned round, German and English).
+- Added an independent accountant across retirements, evictions, key lineages and snapshot starts.
+- Added research models for beacon assignment, availability classes, censorship bounds, open participation, alias concentration and post-emission economics. None is activated.
+- Added process labs for storage, joining (N01–N08) and scaling, a hardware benchmark package and docs/v22 with the full requirement audit. Consensus rules, quorums, emission and genesis data are unchanged.
+
+# v0.21.0 · local research checkpoint
+- Added optional weighted-cursor genesis accounting, offline single-claim signatures, operator resource counters and wallet language controls.
+- Verified buyer-funded archive repair, evidence propagation and per-operator assignment coverage in separate process labs.
+
+- Added v21-custody with per-operator byte ranges, direct quorum acknowledgments and replayable SQLite receipts.
+- Added a loopback operator interface with German and English controls, signed policy import, manual payouts and local participation preferences.
+- Persisted pending coin dependencies and bounded original vote observations. Made registry publication conditional on durable commit.
+- Added an independent static-seat accountant, buyer-funded recovery prototype, election and freeze studies, demand and alias comparisons, real process and browser tests.
+- Preserved the fixed Guardian set. See docs/v21/KNOWN_LIMITATIONS.md for open safety and deployment questions.
+
+# v0.20.0a1 — stabilization and separate research profiles
+- Peer-local snapshot reconciliation, exact-byte Registry and Coin pages, bounded transport queues and restart-safe Guardian service receipts.
+- Verified evidence before relay, locally durable proof admission, stronger Wallet checks and a journal for scheduled claims.
+- Conservative, accelerated and weighted genesis profiles. The weighted experiment supports 5× to 50× and fixed 70/30 control, a configurable Guardian floor and a bounded roster of approved Full Node deliveries.
+- Read-only audit assignments, seeded comparison models and a two-wallet 32-node Compose laboratory.
+
 # v0.19.0 — integrated private testnet
 
 - New package `src/c3t/`: one monetary core (emission credits 54/46, claims into coins, fees, keyless recycling pool, supply invariant), serial registry chain plus independent one-shot coin histories, atomic multi-input payments by refund rule.

@@ -3,9 +3,9 @@ import os
 
 import pytest
 
-from c3t.core import evidence as ev, messages as M, pq
-from c3t.core.codec import Reject
-from c3t.core.registry import REGISTRY
+from omunta.core import evidence as ev, messages as M, pq
+from omunta.core.codec import Reject
+from omunta.core.registry import REGISTRY
 from helpers import Driver
 
 

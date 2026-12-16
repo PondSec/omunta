@@ -1,6 +1,6 @@
-# Security policy – C³T Cash v0.19
+# Security policy – Omunta v0.19
 
-C³T Cash v0.19 is a **research private testnet**. Test units have no intended
+Omunta v0.19 is a **research private testnet**. Test units have no intended
 monetary value. Never use it for real funds. The security policies of earlier
 research versions are preserved in [docs/history/SECURITY-v0.18.md](docs/history/SECURITY-v0.18.md).
 
@@ -9,7 +9,7 @@ research versions are preserved in [docs/history/SECURITY-v0.18.md](docs/history
 Report privately to the repository owner (PondSec) through the repository
 hosting platform's private vulnerability reporting, or by direct contact with
 the owner. Do not open public issues for unfixed vulnerabilities. Include the
-version (`c3t --version`), a description, reproduction steps and the impact.
+version (`omunta --version`), a description, reproduction steps and the impact.
 There is no bug bounty.
 
 Especially relevant: anything that lets fewer keys than `min_conflict_keys`
@@ -20,7 +20,7 @@ guardian, read private keys, or make a wallet show unverified funds as final.
 
 1. **Keys.** Guardian, payout and P2P keys are separate ML-DSA-65 seeds in
    JSON files with mode `0600` (the node refuses group/world-readable key
-   files). Generate them on the machine that uses them (`c3t keygen`). Never
+   files). Generate them on the machine that uses them (`omunta keygen`). Never
    copy guardian keys between machines and never run two nodes with the same
    guardian key: the sign-once journal is per machine, and running a key twice
    is exactly what the fraud rules punish.
@@ -35,7 +35,7 @@ guardian, read private keys, or make a wallet show unverified funds as final.
    Unix socket (`admin.sock`, mode 0600). The wallet UI refuses non-loopback
    binds unless `--unsafe-bind` is given (used inside Docker, where the port is
    published only on the host's 127.0.0.1).
-5. **Development keys.** `c3t devnet init` and the Docker init container create
+5. **Development keys.** `omunta devnet init` and the Docker init container create
    insecure keys for a local test network. They are not independent operators
    and must never be reused elsewhere. Images contain no keys, wallets,
    databases or devnet state (`.dockerignore`, verified by inspection).

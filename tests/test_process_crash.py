@@ -1,12 +1,12 @@
 import os,sys,subprocess,secrets,select
 from pathlib import Path
 import pytest
-from c3t_cash.codec import *
-from c3t_cash.client import *
-from c3t_cash.ledger import *
-from c3t_cash.network import Peer
-from c3t_cash.witness import Witness,init_identity
-from c3t_cash.demo import private_file
+from omunta_legacy.codec import *
+from omunta_legacy.client import *
+from omunta_legacy.ledger import *
+from omunta_legacy.network import Peer
+from omunta_legacy.witness import Witness,init_identity
+from omunta_legacy.demo import private_file
 
 @pytest.mark.parametrize('stage',['before_stage','after_stage','after_wipe','after_release'])
 def test_abrupt_exit_after_signing(tmp_path,stage):

@@ -1,0 +1,1048 @@
+C³T CASH — AUTONOMOUS OVERNIGHT ENGINEERING AND RESEARCH SESSION
+Target: v0.21.0 — Independent Participation and Dynamic Consensus
+
+You are continuing development of C³T Cash from the latest
+v0.20.0a1 implementation and its engineering handoff report.
+
+The user is going to sleep. Work autonomously for as long as
+the execution environment permits.
+
+This is an extended engineering and scientific research assignment.
+
+Do not stop after producing a plan, preliminary implementation,
+partial test suite or intermediate research report.
+
+Continue implementing, testing, investigating, correcting,
+benchmarking and improving until all achievable requirements
+are completed or genuine technical limitations prevent further
+progress.
+
+Do not wait for routine user decisions.
+
+Make reasonable engineering decisions independently and document
+important assumptions.
+
+Do not repeatedly ask for confirmation regarding ordinary
+implementation choices.
+
+If one research direction fails, document the counterexample,
+investigate alternatives and continue with other work.
+
+Use available execution time productively.
+
+============================================================
+0. REPOSITORY AND CONTINUITY
+============================================================
+
+Inspect the current repository, local working tree, branches,
+existing commits and uncommitted changes before starting.
+
+The previous work began from dev commit ef2471f.
+
+The latest v0.20 implementation may still contain uncommitted
+local changes. Preserve them completely.
+
+Do not accidentally overwrite them by resetting, checking out
+an older branch or pulling conflicting remote changes.
+
+Read the complete previous engineering report, original master
+prompt, implementation, tests, research models and documentation.
+
+Preserve a recoverable v0.20 baseline.
+
+Create a persistent progress document:
+
+docs/v21/OVERNIGHT_PROGRESS.md
+
+Maintain:
+
+- Completed work.
+- Active work.
+- Outstanding requirements.
+- Test results.
+- Design decisions.
+- Rejected approaches.
+- Outstanding assumptions.
+- Reproduction commands.
+- Next autonomous action.
+
+Update this document regularly.
+
+Use meaningful local commits or equivalent recoverable checkpoints
+when supported.
+
+Do not publish releases, push externally, deploy a public network,
+spend money or modify unrelated infrastructure.
+
+============================================================
+1. OVERALL MISSION
+============================================================
+
+Transform C³T Cash from a controlled experimental testnet into
+a substantially more autonomous, decentralized, economically
+sustainable and independently verifiable research network.
+
+Preserve the following fundamental principles:
+
+- No conventional Proof of Work.
+- No conventional Proof of Stake.
+- No compulsory specialized hardware.
+- No artificial computational puzzles.
+- No purchased consensus authority.
+- No founder allocation.
+- No premine.
+- No coin burning.
+- Fixed maximum supply.
+- Native post-quantum cryptography.
+- Independent coin histories.
+- Dual-floor quorum consensus.
+- Earned economic accountability.
+- 54% available rewards.
+- 46% temporarily locked reserves.
+- 180-day normative reserve horizon.
+- 365-day normative recycling horizon.
+- Objective cryptographic fraud evidence.
+- No punishment based on unsupported accusations.
+
+Maintain two active network roles:
+
+1. Full Node
+2. Guardian Node
+
+Wallet is a client.
+
+Qualification, pending election, probation, retirement and
+maintenance are lifecycle states, not additional permanent roles.
+
+============================================================
+2. COMPLETE ALL UNFINISHED V0.20 REQUIREMENTS
+============================================================
+
+Review every outstanding requirement from the previous release.
+
+Explicitly address:
+
+B03 — Combined synchronization failure involving missing
+decisions, refunds, multiple incomplete peers and restarts.
+
+C03 — Oversized historical objects and transport limits across
+all relevant API and P2P paths.
+
+D03 — Simultaneous restart of all Guardians, recovery of service
+proofs and long-term evidence retention.
+
+G03 — Independent reconstruction of balances, reserves, fees,
+maturities, emissions and recycling across historical ranges.
+
+H03 — Consensus-certified task registration and a justified,
+available and bias-resistant assignment mechanism.
+
+I02 — Inability to distinguish independently computed clean
+audit results from copied or guessed results.
+
+I03 — Physical delivery assumptions, delegated work and actual
+service costs.
+
+J03 — Extended gossip performance, propagation and abuse testing.
+
+K03 — Evidence censorship and recovery during configuration
+changes.
+
+M03 — Economic cost and incentive analysis.
+
+N03 — Unknown aliases, operator independence and legitimate
+shared infrastructure.
+
+O02 — Real qualification tracking using certified service history.
+
+O03 — Automatic nomination, activation, retirement, replacement
+and key rotation.
+
+P03 — Live Guardian expansion and complete consensus state handoff.
+
+Q03 — Complete graphical administration, German and English
+localization and offline payout authorization.
+
+R02 — Hardware benchmarks and representative consensus throughput.
+
+R03 — Extended operation, resource measurements and reproducible
+multi-day testing.
+
+These identifiers refer to the v0.20 handoff report.
+
+Additionally recover the original 23 acceptance criteria from
+the previous master prompt.
+
+Do not redefine their identifiers or substitute unrelated tests.
+
+Provide separate traceability matrices for:
+
+- Original acceptance criteria.
+- v0.20 handoff findings.
+- New v0.21 requirements.
+
+============================================================
+3. HIGHEST PRIORITY: INDEPENDENT WORK VERIFICATION
+============================================================
+
+The previous implementation correctly demonstrated that a
+participant may return correct audit results without performing
+the claimed independent computation.
+
+This is a central unresolved research problem.
+
+Research multiple approaches to independently verifiable,
+economically useful network participation.
+
+Investigate at least:
+
+- Verifiable computation.
+- Proofs of retrievability.
+- Proofs of data possession.
+- Authenticated data availability.
+- Erasure-coded data custody.
+- Randomized historical state reconstruction.
+- Independently selected overlapping assignments.
+- Unpredictable interactive challenges.
+- Commitments to intermediate computation.
+- Merkle-authenticated execution traces.
+- Succinct verification where technically justified.
+- Optimistic verification and dispute mechanisms.
+- Verifiable customer-funded service contracts.
+- Economically meaningful resource accounting.
+
+Review relevant scientific literature and established protocols
+where research access is available.
+
+For every approach evaluate:
+
+1. What is actually proven?
+2. Can the result be copied?
+3. Can the result be delegated?
+4. Can one operator reuse the result across many identities?
+5. Is verification cheaper than performing the original work?
+6. Does the computation provide actual network utility?
+7. Does it require trusted hardware or external authorities?
+8. Does it remain practical on inexpensive ARM devices?
+9. Can it support post-quantum security goals?
+10. Does it introduce centralization pressure?
+
+Develop independent prototypes for promising approaches.
+
+Benchmark and compare them.
+
+Integrate the strongest justified design into the working
+experimental network.
+
+Do not confuse proof of a correct computation with proof that
+a particular physical machine performed that computation.
+
+Do not claim to prove physical operator independence using
+cryptographic signatures alone.
+
+If independent auditing cannot safely justify payment, investigate
+alternative useful service classes that can justify payment.
+
+The objective is a functioning economic participation model.
+
+============================================================
+4. INDIVIDUAL FULL NODE ASSIGNMENTS
+============================================================
+
+Develop an integrated assignment protocol.
+
+Every eligible Full Node should receive independently assigned
+network duties whenever genuine demand exists.
+
+Possible duties include:
+
+- Guardian signature verification.
+- Historical certificate verification.
+- Monetary state reconstruction.
+- Coin history reconstruction.
+- Double-signing evidence detection.
+- Reserve maturity verification.
+- Fee allocation verification.
+- Recycling accounting.
+- Authenticated historical data delivery.
+- Data availability and recovery assistance.
+
+Implement:
+
+- Certified assignment snapshots.
+- Unique assignment identifiers.
+- Historical state commitments.
+- Operator and key-version binding.
+- Assignment expiration.
+- Unpredictable task selection.
+- Bounded intentional overlap.
+- Commit-reveal where appropriate.
+- Verifiable result structures.
+- Independent challenge generation.
+- Deterministic settlement.
+- Exactly-once reward accounting.
+- Persistent assignment recovery.
+- Evidence preservation.
+- Coverage measurement.
+
+Different participants must receive genuinely different
+workloads where possible.
+
+Changing only a nonce or identity must not qualify as distinct
+useful work.
+
+Prevent indiscriminate payment for repeated public information.
+
+Compare honest processing against:
+
+- Copying.
+- Cached results.
+- Delegation.
+- Blindly reporting success.
+- Shared computation across identities.
+- Repeated claims.
+- Unperformed duties.
+
+Never require deliberately wasteful computation merely to
+increase participation costs.
+
+============================================================
+5. SYBIL RESISTANCE AND OPEN PARTICIPATION
+============================================================
+
+The existing genesis-pinned reward roster is acceptable for
+controlled experiments but insufficient as the long-term
+participation model.
+
+Investigate and implement a transition toward open participation
+without a permanently centralized admission authority.
+
+Allow ordinary users to:
+
+- Download the software.
+- Generate keys.
+- Connect to the network.
+- Synchronize.
+- Register service participation.
+- Accumulate verifiable service history.
+- Earn eligible rewards.
+- Build earned reserves.
+- Become Guardian candidates.
+
+Distinguish between:
+
+- Running multiple legitimate machines.
+- Running multiple identities on shared resources.
+- Providing additional useful capacity.
+- Artificially multiplying reward entitlement.
+- Acquiring disproportionate consensus influence.
+
+Multiple nodes owned by one person are permitted.
+
+A person providing ten times the independently measurable useful
+capacity may receive proportionate service compensation.
+
+Ten identities providing the same underlying useful capacity
+must not automatically receive ten times the compensation.
+
+Do not equate paid service capacity with Guardian voting power.
+
+Investigate and compare:
+
+- Conserved admission capacity.
+- Earned participation credentials.
+- Operator continuity.
+- Independent trust paths.
+- Correlated infrastructure analysis.
+- Probation and admission pacing.
+- Resource-backed service entitlement.
+- Time-limited renewable credentials.
+- Shared capacity accounting.
+
+Use the existing research from v0.12 through v0.19.
+
+Preserve and explicitly test previously discovered counterexamples.
+
+Simulate populations containing:
+
+1 honest operator.
+10 honest operators.
+100 honest operators.
+1,000 honest operators.
+10,000 honest operators.
+
+Compare against operators using:
+
+1 additional identity.
+10 additional identities.
+100 additional identities.
+1,500 additional identities.
+10,000 additional identities.
+
+Include shared hardware, real additional hardware, honest shared
+NAT, residential broadband, shared hosting and unknown aliases.
+
+Measure:
+
+- Additional reward per identity.
+- Additional reward per genuine service unit.
+- Qualification advantages.
+- Election concentration.
+- Infrastructure concentration.
+- False-positive operator grouping.
+- Cost of additional participation.
+- Impact on honest operator revenue.
+
+If a fully permissionless solution cannot be justified, clearly
+identify the remaining assumptions and implement the strongest
+defensible alternative.
+
+============================================================
+6. GUARDIAN ACCOUNTABILITY AND GOSSIP
+============================================================
+
+Complete the independent Guardian monitoring system.
+
+One honest Full Node possessing valid cryptographic evidence
+must be capable of submitting that evidence regardless of how
+many other nodes ignore it.
+
+One thousand five hundred unsupported accusations must never
+be equivalent to one valid cryptographic proof.
+
+Implement and verify:
+
+- Full historical signer eligibility.
+- Original signed statement verification.
+- Canonical evidence identifiers.
+- Deduplication across alternative signature encodings.
+- Persistent evidence storage.
+- Independent verification before propagation.
+- Recovery after restarts.
+- Direct evidence submission.
+- Multiple independent communication paths where available.
+- Bounded evidence synchronization.
+- Evidence prioritization.
+- Certified conviction.
+- Exactly-once confiscation.
+- Permanent known-lineage revocation.
+- Recycling without additional emission.
+
+Never propagate unsupported accusations as verified evidence.
+
+Never apply financial punishment to a participant based solely on:
+
+- Silence.
+- Missing messages.
+- Network partition.
+- Ordinary downtime.
+- A majority accusation.
+- Local disagreement.
+- Unavailable historical data.
+
+Explicitly distinguish local suspicion, verified evidence,
+certified conviction and global safety halt.
+
+Test scenarios involving:
+
+- One honest observer.
+- 1,500 simulated dishonest or silent peers.
+- Two Byzantine Guardians.
+- Incomplete peer connectivity.
+- Temporary evidence censorship.
+- Conflicting certificates.
+- Delayed historical evidence.
+- Guardian retirement before evidence arrival.
+- Configuration changes during evidence processing.
+
+Use isolated local simulations and controlled development keys.
+
+Document the exact boundary between evidence validity,
+evidence delivery and enforceability.
+
+============================================================
+7. AUTOMATIC GUARDIAN QUALIFICATION
+============================================================
+
+Implement the full Guardian lifecycle.
+
+The initial experimental parameters remain:
+
+- Seven-day onboarding period.
+- Limited paid assignments during early operation.
+- Regular participation after thirty days.
+- Guardian qualification after 180 normative days.
+- 51,840 certified qualification rounds.
+- Target availability of 98%.
+- Target successful valid assignments of 95%.
+- Sufficient individually earned security reserve.
+- No certified severe misconduct.
+- Explicit operator opt-in.
+
+Implement qualification before seat availability.
+
+A qualified participant must not restart the complete probation
+period simply because all Guardian seats are occupied.
+
+Implement:
+
+- Persistent qualification history.
+- Minimum observation coverage.
+- Assignment-adjusted performance statistics.
+- Fair treatment during insufficient task demand.
+- Eligibility expiration and renewal.
+- Maintenance periods.
+- Automatic candidate registration.
+- Verifiable candidate snapshots.
+- Automatic vacancy detection.
+- Deterministic eligibility decisions.
+- Appointment proposal generation.
+- Certified activation.
+- Safe retirement.
+- Safe key rotation.
+- Inactivity-based replacement.
+
+Demonstrate that honest ordinary operators can realistically
+qualify under the actual reward distribution.
+
+Model qualification during low demand, halvings and the
+post-emission period.
+
+============================================================
+8. DYNAMIC GUARDIAN CONSENSUS
+============================================================
+
+Resolve the previously identified counterexample involving
+outstanding independent coin decisions during membership changes.
+
+Develop a safe configuration transition protocol.
+
+Investigate:
+
+- Certified transition checkpoints.
+- Transfer of unresolved consensus instances.
+- Persistent lock transfer.
+- Commit-once continuity.
+- Certified state transfer.
+- Historical configuration authentication.
+- Old-key compromise.
+- Explicit configuration activation boundaries.
+- Safe handling of in-flight payments and refunds.
+- Cross-configuration quorum intersection.
+- Continuing evidence liability.
+- Configuration disagreement.
+- Recovery following interrupted transitions.
+
+Do not rely only on old COMMIT plus new READY certificates
+unless their sufficiency is formally demonstrated for all
+relevant independent coin states.
+
+Investigate automatic expansion stages:
+
+4 → 7 → 10 → 16 → 25 → 37 → 55 → 82 → 121 → 181
+
+Prioritize working live transitions:
+
+4 → 7 → 10 → 16
+
+Test expansion while transactions, claims, reserve releases,
+evidence and synchronization are active.
+
+Preserve dual-floor quorum requirements.
+
+Never introduce automatic threshold reduction during outages.
+
+Evaluate expansion periodically using actual resilience,
+candidate diversity and measured capacity.
+
+Use appropriate formal verification tools where available.
+
+Produce counterexamples for unsafe designs, correct them and
+rerun the models.
+
+Clearly document what is proven, bounded, simulated and assumed.
+
+Keep transitions disabled in conservative profiles until
+their safety requirements are justified.
+
+============================================================
+9. ECONOMIC MODEL
+============================================================
+
+Continue investigating the experimental weighted reward model.
+
+Initial parameters:
+
+Full Node weight: 1.
+Guardian weight: 20.
+Minimum aggregate Guardian budget: 40%.
+
+All consensus-critical economic parameters must be bound to
+genesis or certified protocol upgrades.
+
+Evaluate:
+
+- 5x Guardian weighting.
+- 10x Guardian weighting.
+- 20x Guardian weighting.
+- 30x Guardian weighting.
+- 50x Guardian weighting.
+
+Evaluate Guardian minimum budgets:
+
+- 0%
+- 10%
+- 20%
+- 30%
+- 40%
+- 50%
+- 60%
+
+Compare against fixed 70/30 distribution.
+
+Include both registered participant count and actual certified
+task demand.
+
+The previous experiment showed a Guardian budget of 95.24%
+when only four Full Node assignments were simultaneously
+available in a four-Guardian network.
+
+Investigate whether this creates unacceptable reward starvation
+or economic centralization.
+
+Compare alternative assignment rotation and budget allocation
+mechanisms.
+
+Investigate:
+
+- Fairness among equivalent participants.
+- Revenue concentration.
+- Long-term Guardian attractiveness.
+- Incentives to prevent Guardian expansion.
+- Economic impact of multiple identities.
+- Reserve adequacy.
+- Cost of dishonest participation.
+- Low demand.
+- High demand.
+- Network growth.
+- Halvings.
+- End of issuance.
+- Fee-only operation.
+
+Use reproducible economic models.
+
+Expand the previous 780-case comparison with additional
+meaningful scenarios.
+
+Do not optimize merely for the number of scenarios.
+
+Provide clear recommendations supported by observed results.
+
+Preserve:
+
+20 C3T initial emission.
+300-second normative rounds.
+420,420-slot halvings.
+Maximum supply of 16,816,799.94534540 C3T.
+Eight decimal places.
+54/46 cumulative earned accounting.
+51,840-round reserve horizon.
+105,120-round recycling horizon.
+
+Maintain exact integer-based monetary conservation.
+
+Never assume an artificial market price to declare the
+network economically secure.
+
+============================================================
+10. COMPLETE WALLET AND OPERATOR EXPERIENCE
+============================================================
+
+Complete the graphical user experience.
+
+The software should become usable by technically interested
+ordinary users without manually constructing protocol messages.
+
+Implement a professional, modern, responsive interface.
+
+Provide complete German and English localization.
+
+Required functionality:
+
+- Wallet creation.
+- Wallet import and recovery.
+- Multiple receiving addresses where supported.
+- QR-code generation and scanning.
+- Transaction preparation.
+- Transaction review.
+- Finality verification.
+- Transaction history.
+- Available balance.
+- Pending balance.
+- Earned balance.
+- Locked reserve.
+- Remaining maturity periods.
+- Automatic payout configuration.
+- Manual payout.
+- Payout history.
+- Payout destination authorization.
+
+Operator dashboard:
+
+- Start and configure Full Node participation.
+- Enable or disable reward participation.
+- Configure automatic Guardian candidacy.
+- Current network role.
+- Connected peers.
+- Synchronization progress.
+- Current certified registry state.
+- Completed and pending assignments.
+- Verified performance statistics.
+- Earned rewards.
+- Guardian qualification progress.
+- Missing qualification requirements.
+- Candidate position where justified.
+- Guardian configuration.
+- Network health.
+- Verified fraud evidence.
+- Certified sanctions.
+- Recycling pool.
+- Resource usage.
+
+Keep estimated, experimental and actually spendable balances
+visually distinct.
+
+Retain local private key ownership.
+
+Never require the personal wallet seed on a network node.
+
+Complete offline payout authorization where practical.
+
+Test actual GUI workflows using browser automation.
+
+============================================================
+11. PROXMOX AND HARDWARE OPTIMIZATION
+============================================================
+
+The intended initial deployment hardware is:
+
+Dell OptiPlex 3070 SFF
+Intel Core i5-9500
+6 physical CPU cores
+16 GB total RAM
+256 GB SSD
+Proxmox virtualization
+
+Provide an optimized Linux VM deployment using approximately:
+
+6 vCPU.
+10–12 GiB RAM.
+60 GiB initial virtual disk.
+
+Maintain the integrated 32-node laboratory:
+
+- 4 Guardians.
+- 28 Full Nodes.
+- 2 independent wallets.
+- 1 Explorer.
+- 15-second accelerated rounds.
+- Persistent volumes.
+- Secure local administration.
+
+Ensure all components work together.
+
+Implement an additional experimental deployment in which
+the actual eligible Full Node reward flow can be demonstrated
+alongside Wallet and Explorer functionality.
+
+Provide simple documented commands for starting, stopping,
+restarting, monitoring and inspecting the entire network.
+
+Investigate optimization for:
+
+- Raspberry Pi Zero 2 W.
+- Raspberry Pi 4.
+- Raspberry Pi 5.
+- Linux amd64.
+- Linux arm64.
+- Apple Silicon where available.
+
+Measure:
+
+- CPU usage.
+- Peak and steady-state RAM.
+- Disk growth per hour.
+- Projected disk growth per year.
+- Network traffic.
+- Signature verification throughput.
+- Transaction throughput.
+- Audit processing overhead.
+- Consensus finality latency.
+- Synchronization speed.
+- Restart recovery.
+- Gossip propagation.
+
+Do not represent emulation or container resource limits as
+physical Raspberry Pi benchmark results.
+
+Investigate safe storage compaction, authenticated snapshots,
+pruning and historical synchronization without weakening
+proof availability or monetary correctness.
+
+============================================================
+12. EXTENDED AUTOMATED TESTING
+============================================================
+
+Start an extended isolated soak test early in the session
+after establishing a stable baseline.
+
+Where supported, allow the soak test to run concurrently
+with independent development work.
+
+Use separate disposable environments for experimental changes.
+
+Preserve actual elapsed testing duration.
+
+Run realistic payment traffic, claims, reserve maturation,
+assigned services, synchronization and controlled restarts.
+
+Monitor:
+
+- Memory growth.
+- Database growth.
+- Resource exhaustion.
+- Lost decisions.
+- Missing rewards.
+- Duplicate rewards.
+- Incorrect balances.
+- Unhandled exceptions.
+- Consensus stalls.
+- Diverging histories.
+- Evidence loss.
+- Wallet inconsistencies.
+
+Run the longest practical real-time duration available.
+
+Provide a separate reproducible seven-day soak test.
+
+Never claim seven days of real operation unless seven days
+have actually elapsed.
+
+Run the existing complete regression suite.
+
+The previous run reported 761 passing tests.
+
+Retain or improve coverage.
+
+Run the original 30-step real-process acceptance suite.
+
+Add comprehensive v0.21 regression tests.
+
+Perform:
+
+- Unit tests.
+- Property-based tests.
+- Integration tests.
+- Multi-process tests.
+- Docker tests.
+- Deterministic simulations.
+- Independent accounting verification.
+- Restart tests.
+- Configuration transition tests.
+- Formal model checking.
+- Browser workflow tests.
+- Long-running stability tests.
+
+Test multiple network configurations:
+
+4 Guardians.
+7 Guardians.
+10 Guardians.
+16 Guardians.
+25 Guardians.
+32 Guardians.
+64 Guardians where resources permit.
+
+Clearly distinguish actual full network tests from isolated
+certificate benchmarks.
+
+Do not hide failing tests.
+
+When a test fails:
+
+1. Reproduce the failure.
+2. Identify its root cause.
+3. Correct the implementation when possible.
+4. Add a regression test.
+5. Rerun dependent tests.
+6. Continue the assignment.
+
+============================================================
+13. ENGINEERING QUALITY
+============================================================
+
+Review the complete integrated codebase for correctness,
+maintainability and long-term operational reliability.
+
+Focus on:
+
+- Deterministic state transitions.
+- Thread safety.
+- Async task lifecycle.
+- SQLite durability.
+- Atomic persistence.
+- Consistent crash recovery.
+- Bounded resource usage.
+- Canonical serialization.
+- Dependency compatibility.
+- Message size limits.
+- Error handling.
+- Safe logging.
+- Secret handling.
+- Reliable shutdown.
+- Reproducible releases.
+- Backward compatibility boundaries.
+
+Remove unnecessary duplication and obsolete implementation
+paths where safe.
+
+Preserve historically relevant research and test evidence.
+
+Update dependency constraints and release checksums.
+
+Do not replace working functionality with mocks or placeholders.
+
+============================================================
+14. DELIVERABLES
+============================================================
+
+Deliver a complete integrated repository and verified
+source archive.
+
+Include:
+
+docs/v21/OVERNIGHT_PROGRESS.md
+docs/v21/ARCHITECTURE.md
+docs/v21/PROTOCOL.md
+docs/v21/INDEPENDENT_WORK.md
+docs/v21/SYBIL_RESISTANCE.md
+docs/v21/GUARDIAN_QUALIFICATION.md
+docs/v21/GUARDIAN_ELECTION.md
+docs/v21/DYNAMIC_CONSENSUS.md
+docs/v21/ECONOMIC_SECURITY.md
+docs/v21/ACCOUNTABILITY.md
+docs/v21/GOSSIP.md
+docs/v21/WALLET.md
+docs/v21/OPERATOR_GUIDE.md
+docs/v21/PROXMOX.md
+docs/v21/HARDWARE_REQUIREMENTS.md
+docs/v21/PERFORMANCE.md
+docs/v21/THREAT_MODEL.md
+docs/v21/TEST_REPORT.md
+docs/v21/KNOWN_LIMITATIONS.md
+docs/v21/ACCEPTANCE_MATRIX.md
+
+research/v21/
+tests/v21/
+tools/v21/
+
+Update the main README, CHANGELOG, installation instructions,
+Docker Compose deployments and release manifests.
+
+Include all reproduction commands and raw benchmark results.
+
+Provide a final SHA256-verified source archive.
+
+============================================================
+15. FINAL INDEPENDENT REVIEW
+============================================================
+
+Before declaring completion, perform a fresh review of your
+own implementation.
+
+Challenge your earlier assumptions.
+
+Attempt to identify incorrect conclusions, missing test
+coverage, economic inconsistencies and unsupported claims.
+
+Verify the release from a clean export.
+
+Check that every documented command corresponds to an
+implemented working command.
+
+Check that every claimed feature exists in the actual runtime.
+
+Check that every experimental feature is clearly identified.
+
+Check that all previous defects remain fixed.
+
+Check that the original user requirements have been addressed.
+
+If further meaningful engineering work remains achievable,
+perform it before ending the session.
+
+============================================================
+16. FINAL REPORT
+============================================================
+
+Provide the final report in German.
+
+Include:
+
+1. What was actually implemented overnight?
+2. What previously unfinished requirements were completed?
+3. What remains unresolved and why?
+4. How many tests passed, failed or were skipped?
+5. How long did the actual soak test run?
+6. How much RAM and CPU does each role require?
+7. How many transactions per second were measured?
+8. How fast are payments finalized?
+9. How are Full Nodes actually rewarded?
+10. Can copied results generate rewards?
+11. What happens when one operator creates 1,500 identities?
+12. Can one honest observer expose a dishonest Guardian?
+13. Can unsupported accusations trigger gossip or punishment?
+14. Can Guardians join automatically?
+15. Can the Guardian population safely grow?
+16. Can the complete system run on the intended Proxmox VM?
+17. Which economic parameters are recommended and why?
+18. Which properties are mathematically established?
+19. Which properties are only experimentally supported?
+20. What prevents a public mainnet launch today?
+
+Include a concise operational quick-start guide for tomorrow.
+
+============================================================
+17. AUTONOMOUS EXECUTION DIRECTIVE
+============================================================
+
+The user is sleeping.
+
+Use the available session time for substantive implementation,
+research, experimentation, correction and verification.
+
+Do not stop simply because the first implementation works.
+
+Do not stop simply because the existing tests pass.
+
+Do not stop after identifying an unresolved problem without
+first investigating reasonable alternative approaches.
+
+Do not spend time waiting unnecessarily.
+
+Do not fabricate progress to appear complete.
+
+Do not weaken security requirements to achieve completion.
+
+Do not activate an economically unsafe design merely because
+the user requested an ambitious feature.
+
+If the execution environment imposes a time or resource limit,
+preserve all work, test evidence and a precise continuation
+checkpoint before termination where possible.
+
+Continue until the requested work is genuinely complete or
+all currently available productive approaches have been
+exhausted.
+
+Begin immediately.

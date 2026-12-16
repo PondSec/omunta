@@ -1,6 +1,6 @@
 import pytest
-from c3t_cash.labctl import atoms,init,read,save,wallet,get_peers
-from c3t_cash.codec import Reject,pub
+from omunta_legacy.labctl import atoms,init,read,save,wallet,get_peers
+from omunta_legacy.codec import Reject,pub
 
 def test_exact_amount():
     assert atoms('0.00000001')==1 and atoms('20')==2_000_000_000 and atoms('1.23456789')==123456789

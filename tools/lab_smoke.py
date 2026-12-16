@@ -4,10 +4,10 @@ import argparse, contextlib, json, os, random, socket, subprocess, sys, tempfile
 from pathlib import Path
 from types import SimpleNamespace
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
-from c3t_cash.labctl import operate,init,wallet,get_peers,get_state
-from c3t_cash.codec import pub,require,Reject
-from c3t_cash.policy import INITIAL,ATOMS
-from c3t_cash.network import Peer
+from omunta_legacy.labctl import operate,init,wallet,get_peers,get_state
+from omunta_legacy.codec import pub,require,Reject
+from omunta_legacy.policy import INITIAL,ATOMS
+from omunta_legacy.network import Peer
 import urllib.request,urllib.error
 
 def port_range():
@@ -25,13 +25,13 @@ def port_range():
 
 def run(durable=False):
     t=time.monotonic()
-    with tempfile.TemporaryDirectory(prefix='c3t-manual-') as td:
+    with tempfile.TemporaryDirectory(prefix='omunta-manual-') as td:
         root=Path(td)/'lab'; init(root,port_range(),Path(td)/'anchors' if durable else None); peers=get_peers(root); ps=[]
         env=os.environ.copy(); env['PYTHONPATH']=str(Path(__file__).resolve().parents[1]/'src')
         def op(cmd,**args): return operate(root,SimpleNamespace(cmd=cmd,**args))
         try:
             def start(i):
-                return subprocess.Popen([sys.executable,'-m','c3t_cash.labctl','--dir',str(root),'node',str(i)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
+                return subprocess.Popen([sys.executable,'-m','omunta_legacy.labctl','--dir',str(root),'node',str(i)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
             def ready(indices):
                 end=time.monotonic()+30
                 for i in indices:

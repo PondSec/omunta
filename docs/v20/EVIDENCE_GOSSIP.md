@@ -1,0 +1,7 @@
+# Evidence handling
+
+The verified evidence path accepts either a forbidden same-view vote pair or conflicting COMMITs with the same object and step. Preflight checks shapes, signature lengths and chain before historic configuration checks and original signature verification. V0.20 registry votes must match the certified step's parent and configuration. Allowed PREPARE and PRECOMMIT view changes, timeouts and omissions carry no sanctions.
+
+Direct submissions, wrapped gossip and bounded historic requests converge on the same ledger verification. The verified proof is stored before gossip. Missing context is queued locally within a fixed bound and retried after registry sync. Valid proofs are identified by canonical signed messages, independently of reporter, signature randomness or vote order. Embedded evidence gates generic forwarding. The local admin socket routes validated outputs. Only certification applies the existing conviction, removes Guardian eligibility and transfers locked reserve. Quorums retain their original sizes.
+
+Registry certificates retain their original included statements. SQLite also retains locally observed recent service votes beyond the minimal certificate, with recent service entries pruned as certified steps advance. It is an operational receipt store with no global coverage guarantee. The historical audit uses only votes included in common certified records. Non-public PREPARE and PRECOMMIT signatures and durable indexed storage for arbitrary old observations remain open.

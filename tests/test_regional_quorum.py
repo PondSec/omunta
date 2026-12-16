@@ -4,8 +4,8 @@ import random
 import shutil
 from collections import Counter
 import pytest
-from c3t_cash import pq, rioc, regional_quorum as A
-from c3t_cash.codec import H, Reject, encode
+from omunta_legacy import pq, rioc, regional_quorum as A
+from omunta_legacy.codec import H, Reject, encode
 
 CHAIN='ab'*32; OBJ='cd'*32; PIN='ef'*32; X='01'*32; Y='02'*32
 
@@ -369,7 +369,7 @@ def test_real_process_exit_preserves_vote(tmp_path,small):
     payload.write_text(json.dumps({'key':sk.hex(),'policy':p.wire(),'chain':s.chain,'object':s.object_id,'head':s.head,'step':s.step,'x':X}))
     # Abrupt exit after commit, no sqlite close or interpreter cleanup.
     code='''import json, os, sys
-from c3t_cash import regional_quorum as A
+from omunta_legacy import regional_quorum as A
 f=json.load(open(sys.argv[1])); s=A.State(f['chain'],f['object'],f['step'],f['head'],A.parse_policy(f['policy']))
 v=A.PersistentVoter(sys.argv[2],bytes.fromhex(f['key'])); sig=v.sign(s,A.proposal(s,f['x'])); print(json.dumps(sig),flush=True); os._exit(17)
 '''
