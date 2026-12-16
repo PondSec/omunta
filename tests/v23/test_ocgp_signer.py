@@ -70,3 +70,22 @@ def test_freeze_retains_precommit_qc_even_without_prepare(tmp_path):
         assert signer.freeze_coins(0) == [(obj, 0, lock, body)]
     finally:
         signer.close()
+
+
+def test_full_database_rolls_back_commit_and_witness_together(tmp_path):
+    import sqlite3
+    obj = "39" * 32
+    signer = Signer(str(tmp_path / "limited.db"), pq.new_seed(), CHAIN)
+    pages = signer.db.execute("PRAGMA page_count").fetchone()[0]
+    signer.db.execute(f"PRAGMA max_page_count={pages}")
+    ballot = vote(obj, 0, "commit")
+    certificate = vote(obj, 0, "precommit")
+    try:
+        with pytest.raises(sqlite3.OperationalError, match="full"):
+            signer.vote(ballot, lock={"view": 0, "value": ballot["value"]},
+                        commit_witness=(certificate, {"body": "aa" * 16_384, "ready": None}))
+        assert signer.committed_value(obj, 0) is None
+        assert signer.db.execute("SELECT COUNT(*) FROM commit_witnesses").fetchone()[0] == 0
+        assert signer.db.execute("SELECT COUNT(*) FROM votes").fetchone()[0] == 0
+    finally:
+        signer.close()
