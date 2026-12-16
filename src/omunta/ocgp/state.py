@@ -227,7 +227,7 @@ class Cooperative:
         o["apps"][h] = {"cred": cid, "region": a["region"], "keys": keys, "endpoint": a["endpoint"],
                         "label": a["label"], "expires": a["expires"], "registered": s["rounds"], "new": cred is None}
         _decision(o, {"app": h, "cred": cid, "outcome": "registered", "round": s["rounds"]})
-        return {"kind": "apply", "new_keys": False, "app": h}
+        return {"kind": "apply", "new_keys": False, "config": False, "app": h}
 
     def _quorum(self, s, ch, app_hash, cid, decision):
         """Verify endorsements from the *current* configuration only."""
@@ -279,7 +279,7 @@ class Cooperative:
         del o["apps"][ch["app"]]
         _decision(o, {"app": ch["app"], "cred": cid, "outcome": "admitted", "round": s["rounds"],
                       "endorsers": seats, "reasons": reasons})
-        return {"kind": "admit", "new_keys": False, "op": cid}
+        return {"kind": "admit", "new_keys": False, "config": False, "op": cid}
 
     def _decline(self, s, ch, step):
         require(fields(ch, "kind app endorsements"), "decline fields")
@@ -291,7 +291,7 @@ class Cooperative:
         o["counters"]["declined"] += 1
         _decision(o, {"app": ch["app"], "cred": a["cred"], "outcome": "declined", "round": s["rounds"],
                       "endorsers": seats, "reasons": reasons})
-        return {"kind": "decline", "new_keys": False}
+        return {"kind": "decline", "new_keys": False, "config": False}
 
     def _revoke(self, s, ch, step):
         """Quorum withdraws an admission (non-punitive, no confiscation)."""
@@ -312,7 +312,7 @@ class Cooperative:
         o["counters"]["revoked"] += 1
         _decision(o, {"cred": cid, "outcome": "revoked" if st != ACTIVE else "revocation-pending",
                       "round": s["rounds"], "endorsers": seats, "reasons": reasons})
-        return {"kind": "revoke", "new_keys": False}
+        return {"kind": "revoke", "new_keys": False, "config": False}
 
     def _member(self, s, ch, step):
         require(fields(ch, "kind cred action body sig"), "member request fields")
@@ -350,7 +350,7 @@ class Cooperative:
             op["keys"].append([nk, s["version"] + 1, None])
             s["lineage"][nk] = [cid, "guardian"]
         _decision(o, {"cred": cid, "outcome": action, "round": s["rounds"]})
-        return {"kind": "member", "new_keys": False, "op": cid}
+        return {"kind": "member", "new_keys": False, "config": False, "op": cid}
 
     # ---------------------------------------------------------- handover
     def _freeze(self, s, ch, step):
@@ -360,7 +360,7 @@ class Cooperative:
         require(o["plan"]["version"] == s["version"], "plan was made for another configuration")
         require(o["freeze"] is None, "already frozen")
         o["freeze"] = {"plan": ch["plan"], "version": s["version"], "step": step, "sealed": False}
-        return {"kind": "freeze", "new_keys": False, "freeze_version": s["version"]}
+        return {"kind": "freeze", "new_keys": False, "config": False, "freeze_version": s["version"]}
 
     def _seal(self, s, ch, step):
         """Certified collection of freeze reports from a dual-floor quorum of
@@ -411,7 +411,7 @@ class Cooperative:
         o["carry"] = carry
         fz["sealed"] = True
         fz["reporters"] = seats
-        return {"kind": "seal", "new_keys": False, "carried": len(best)}
+        return {"kind": "seal", "new_keys": False, "config": False, "carried": len(best)}
 
     def _handover(self, s, ch, step):
         require(fields(ch, "kind plan"), "handover fields")

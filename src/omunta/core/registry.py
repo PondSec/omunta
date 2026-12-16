@@ -576,7 +576,9 @@ class Registry:
         new_cfg = None
         if body["change"] is not None:
             effects["change"] = self._change(s, body["change"])
-            eligibility_changed = True
+            # OCGP bookkeeping (applications, admission, freeze, seal) never
+            # changes who may sign; only a handover creates a new configuration.
+            eligibility_changed |= effects["change"].get("config", True)
         if eligibility_changed:
             new_cfg = self._config(s, s["version"] + 1)
             require(new_cfg.capacity() or (effects["change"] or {}).get("kind") == "evict"
