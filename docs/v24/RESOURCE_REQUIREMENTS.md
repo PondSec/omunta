@@ -8,7 +8,16 @@ standen nicht zur Verfügung; alle Aussagen über sie sind Projektionen.
 
 ## 1. Je Prozess (gemessen, native Matrix, 15-s-Runden)
 
-{{NATIVE_RESOURCES}}
+| Routing | Guardians | Läufe | nachhaltig | s/Schritt (Median) | Schritte nach Warm-up | CPU-Kerne gesamt | CPU je Guardian | RSS MiB je Prozess | Senden KiB/s je Guardian | Empfang KiB/s je Guardian | View-Wechsel | Forks |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| v24 | 4 | 3 | 3/3 | 15.01 | 16, 16, 16 | 0.03 | 0.006 | 53.8 | 45.2 | 49.4 | 0, 0, 0 | 0 |
+| v24 | 7 | 3 | 3/3 | 15.03 | 16, 16, 16 | 0.06 | 0.008 | 58.7 | 115.5 | 116.3 | 0, 0, 0 | 0 |
+| v24 | 10 | 3 | 3/3 | 15.03 | 16, 16, 16 | 0.10 | 0.009 | 64.2 | 173.7 | 167.4 | 0, 0, 0 | 0 |
+| v24 | 16 | 3 | 3/3 | 15.05 | 16, 16, 16 | 0.21 | 0.012 | 77.3 | 305.0 | 284.6 | 0, 0, 0 | 0 |
+| v24 | 25 | 3 | 3/3 | 15.09 | 16, 16, 16 | 0.51 | 0.019 | 99.2 | 550.8 | 509.8 | 0, 0, 0 | 0 |
+| v24 | 32 | 1 | 1/1 | 15.18 | 30 | 0.83 | 0.024 | 131.2 | 757.8 | 700.3 | 0 | 0 |
+
+Code-Stand `d7ecefb`. 64 Guardians wurden in der finalen Reihe nicht gemessen (Reihe auf Wunsch abgebrochen, siehe TEST_REPORT.md).
 
 Bei 300-s-Runden (normativ) sinken Bandbreite und CPU je Sekunde etwa
 um den Faktor 20, weil die Arbeit je Schritt anfällt (hergeleitet; ein
@@ -68,8 +77,8 @@ Snapshot neu aufgesetzt; Archivknoten tragen die volle Historie.
 
 | Gerät | Rolle | Projektion | Grundlage | messen mit |
 |---|---|---|---|---|
-| Raspberry Pi Zero 2 W (4× Cortex-A53, 512 MB RAM) | Full Node (Forschung) | RAM ist die Grenze: gemessener RSS je Prozess {{RSS_SMALL}} bei ≤ 16 Guardians; bei 64 Guardians {{RSS_64}}. Speicher: nur als Snapshot-Knoten realistisch (Tabelle 2). | gemessener RSS, Speichertabelle | `tools/v22/hwbench/bench.py --quick` |
-| Raspberry Pi 5 (4× Cortex-A76, 4–8 GB) | Guardian | CPU je Guardian gemessen {{CPU_64}} Kerne bei 64 Guardians und 15-s-Runden auf Xeon; auch bei mehrfach langsamerer Einzelkernleistung unter einem Kern. Speicher bei 64 Guardians ≈ 37 GiB/Jahr ohne Zahlungen → externe SSD nötig. | gemessene CPU, Speichertabelle | `bench.py --minutes 10` |
+| Raspberry Pi Zero 2 W (4× Cortex-A53, 512 MB RAM) | Full Node (Forschung) | RAM ist die Grenze: gemessener RSS je Prozess 54–77 MiB bei ≤ 16 Guardians; bei 32 Guardians 131 MiB (64 nicht gemessen). Speicher: nur als Snapshot-Knoten realistisch (Tabelle 2). | gemessener RSS, Speichertabelle | `tools/v22/hwbench/bench.py --quick` |
+| Raspberry Pi 5 (4× Cortex-A76, 4–8 GB) | Guardian | CPU je Guardian gemessen 0,024 Kerne bei 32 Guardians (64 nicht gemessen) und 15-s-Runden auf Xeon; auch bei mehrfach langsamerer Einzelkernleistung unter einem Kern. Speicher bei 64 Guardians ≈ 37 GiB/Jahr ohne Zahlungen → externe SSD nötig. | gemessene CPU, Speichertabelle | `bench.py --minutes 10` |
 | Dell OptiPlex i5-9500, 16 GB | Labor mit vielen Knoten | ähnliche Klasse wie dieser Container je Kern; 6 Kerne statt 4 | Vergleich Kernzahl | `bench.py`, `tools/v24/scale_native.py` |
 
 Keine dieser Zeilen ist eine Messung. Erst `hwbench`-Berichte mit
