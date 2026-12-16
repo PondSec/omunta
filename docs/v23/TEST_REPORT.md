@@ -83,3 +83,9 @@ Der spätere SQLite-Grenztest der neuen Commit-Zeugentabelle begrenzt
 nur die Seiten dieser Testdatenbank. Bei SQLITE_FULL blieben Stimme,
 Commit-once-Eintrag und gespeichertes Zeugnis unveröffentlicht.
 Er ergänzt den übersprungenen echten tmpfs-Mount, ersetzt ihn nicht.
+
+Die getrennte Regression v23, v22 und v19-Disziplin aus dem sauberen
+Export 4ca6ca7 ergab 213 bestandene Tests und einen übersprungenen
+tmpfs-Mount in 41,14 s. Sie enthält die Prüfung des Leader-/Beobachter-
+Paares und des Flood-Ausweichpfads. Die Zahl wird nicht zur vollständigen
+Regression addiert.
