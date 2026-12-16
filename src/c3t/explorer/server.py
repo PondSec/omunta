@@ -59,7 +59,7 @@ def build(node_url: str) -> Router:
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="c3t-explorer", description="C³T Cash read-only explorer")
+    ap = argparse.ArgumentParser(prog="c3t-explorer", description="Omunta read-only explorer")
     ap.add_argument("--node", default=os.environ.get("C3T_NODE_API", "http://127.0.0.1:8645"))
     ap.add_argument("--bind", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=8660)

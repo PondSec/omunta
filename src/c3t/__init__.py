@@ -1,4 +1,4 @@
-"""C³T Cash v0.19 — integrated research private testnet.
+"""Omunta (formerly C³T Cash) — integrated research private testnet.
 
 RESEARCH SOFTWARE. Test units have no intended monetary value.
 The historical research branches live in the separate ``c3t_cash`` package.

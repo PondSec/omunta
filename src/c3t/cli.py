@@ -1,4 +1,4 @@
-"""``c3t`` – command line for C³T Cash v0.19 (nodes, genesis, guardians, network).
+"""``c3t`` – command line for Omunta (nodes, genesis, guardians, network).
 
 The wallet has its own command group (``c3t wallet``) and a separate local
 web UI (``c3t-wallet``). Historical research tools are only available as
@@ -18,7 +18,7 @@ from . import __version__, devnet, keys as K
 from .core import genesis as G, messages as M, params as P, pq
 from .core.codec import decode, encode
 
-BANNER = "C³T Cash v0.19 research private testnet – test units have no intended monetary value."
+BANNER = "Omunta research private testnet – test units have no intended monetary value."
 
 
 def _out(obj):

@@ -181,7 +181,7 @@ def _hosts(bind: str, port: int, extra: list) -> set:
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="c3t-wallet", description="C³T Cash local wallet UI (test units only)")
+    ap = argparse.ArgumentParser(prog="c3t-wallet", description="Omunta local wallet UI (test units only)")
     ap.add_argument("--data-dir", default=os.path.expanduser("~/.c3t"))
     ap.add_argument("--node", default=os.environ.get("C3T_NODE_API", "http://127.0.0.1:8645"))
     ap.add_argument("--network", default=os.environ.get("C3T_GENESIS_FINGERPRINT"),

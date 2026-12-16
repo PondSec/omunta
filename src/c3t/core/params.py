@@ -23,7 +23,7 @@ from .codec import fields, integer, require
 from .rewards import MAX_TASKS, MODELS, WEIGHTS
 
 TICKER = "C3T"
-NAME = "C³T Cash"
+NAME = "Omunta"
 DECIMALS = 8
 ATOMS = 10**DECIMALS
 INITIAL_REWARD = 20 * ATOMS

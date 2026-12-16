@@ -1,4 +1,4 @@
-"""c3td – the long-running C³T Cash v0.19 node service.
+"""c3td – the long-running Omunta node service.
 
 Start-up sequence:
 1. load config, verify the genesis file against the *pinned* fingerprint
@@ -348,7 +348,7 @@ class Daemon:
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="c3td", description="C³T Cash v0.19 node (research private testnet)")
+    ap = argparse.ArgumentParser(prog="c3td", description="Omunta node (research private testnet)")
     ap.add_argument("-c", "--config", help="node.toml")
     ap.add_argument("--version", action="version", version=f"c3td {__version__}")
     args = ap.parse_args(argv)
