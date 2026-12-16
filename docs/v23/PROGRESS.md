@@ -49,7 +49,7 @@ von `main` angelegt am 2026-12-16.
 | Punkt | Status | Evidenz |
 |---|---|---|
 | Round-Robin-Formel implementiert | ERLEDIGT | src/omunta/ocgp/rotation.py, tests/v23/test_ocgp_rotation.py |
-| Unabhängige Reproduktion 10.062 Konfigurationen / 460.635 Perioden | OFFEN | |
+| Unabhängige Reproduktion 10.062 Konfigurationen / 460.635 Perioden | ERLEDIGT | sweep(80) = 10.062 / 460.635, exakt reproduziert (test_sweep_reproduces…) |
 | Regionale Kohorten | OFFEN | |
 | Cluster-Gegenbeispiel M=20,n=4,k=1 | OFFEN | |
 | Sichtbarer Halt bei fehlenden Nachfolgern | OFFEN | |
