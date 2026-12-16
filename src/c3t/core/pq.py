@@ -23,6 +23,7 @@ import ctypes.util
 import hashlib
 import os
 import threading
+import time
 from functools import lru_cache
 
 from cryptography.exceptions import UnsupportedAlgorithm
@@ -295,22 +296,40 @@ def keypair() -> tuple[str, bytes]:
 
 def sign(seed: bytes, message: object) -> str:
     require(type(seed) is bytes and len(seed) == DSA_SEED, "ML-DSA seed must be 32 bytes")
-    return backend().dsa_sign(seed, encode(message)).hex()
+    t0 = time.perf_counter()
+    try:
+        return backend().dsa_sign(seed, encode(message)).hex()
+    finally:
+        STATS["sign_calls"] += 1
+        STATS["sign_seconds"] += time.perf_counter() - t0
+
+
+STATS = {"verify_calls": 0, "verify_backend": 0, "verify_seconds": 0.0, "sign_calls": 0, "sign_seconds": 0.0}
+
+
+def _backend_verify(pub: str, msg: bytes, sig: str) -> bool:
+    t0 = time.perf_counter()
+    try:
+        return backend().dsa_verify(bytes.fromhex(pub), msg, bytes.fromhex(sig))
+    finally:
+        STATS["verify_backend"] += 1
+        STATS["verify_seconds"] += time.perf_counter() - t0
 
 
 @lru_cache(maxsize=4096)
 def _verify_cached(pub: str, msg: bytes, sig: str) -> bool:
-    return backend().dsa_verify(bytes.fromhex(pub), msg, bytes.fromhex(sig))
+    return _backend_verify(pub, msg, sig)
 
 
 def verify(pub: object, message: object, sig: object) -> bool:
     """Total function: malformed input returns False, never raises."""
     if not valid_public(pub) or not hexstr(sig, DSA_SIG):
         return False
+    STATS["verify_calls"] += 1
     try:
         msg = encode(message)
         if len(msg) > 4096:
-            return backend().dsa_verify(bytes.fromhex(pub), msg, bytes.fromhex(sig))
+            return _backend_verify(pub, msg, sig)
         return _verify_cached(pub, msg, sig)
     except (Reject, ValueError, TypeError):
         return False

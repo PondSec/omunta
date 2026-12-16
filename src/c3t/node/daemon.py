@@ -204,7 +204,14 @@ class Daemon:
         self.route(self.node.handle(msg, time.time()), conn)
 
     async def ticker(self):
+        self.loop_lag = {"max": 0.0, "ewma": 0.0, "ticks": 0, "tick_max": 0.0}
+        expected = time.monotonic()
         while not self.stop_event.is_set():
+            lag = max(0.0, time.monotonic() - expected)
+            self.loop_lag["max"] = max(self.loop_lag["max"], lag)
+            self.loop_lag["ewma"] = 0.95 * self.loop_lag["ewma"] + 0.05 * lag
+            self.loop_lag["ticks"] += 1
+            t_tick = time.monotonic()
             try:
                 now = time.time()
                 if now >= self.guard_due:
@@ -216,6 +223,8 @@ class Daemon:
                 self.route(self.node.tick(now))
             except Exception:  # never let the service die on a single bad tick
                 log.exception("tick failed")
+            self.loop_lag["tick_max"] = max(self.loop_lag["tick_max"], time.monotonic() - t_tick)
+            expected = time.monotonic() + 0.25
             await asyncio.sleep(0.25)
 
     def _storage(self, now: float) -> None:
@@ -280,6 +289,22 @@ class Daemon:
         a = self.cfg["api"]
         router = api.build(self.node, self.p2p.peers, submit=lambda m: self.route([("all", m)]))
         router.get("/healthz")(self._health)
+
+        @router.get("/v1/metrics")
+        async def metrics(req):
+            from ..http import jsonr
+            from ..core import pq as PQ
+            led = self.node.ledger
+            try:
+                with open(f"/proc/{os.getpid()}/stat") as f:
+                    fs = f.read().rsplit(")", 1)[1].split()
+                cpu = (int(fs[11]) + int(fs[12])) / os.sysconf("SC_CLK_TCK")
+            except (OSError, ValueError, IndexError):
+                cpu = None
+            return jsonr({"t": time.time(), "step": led.reg.step, "cpu_seconds": cpu,
+                          "engine": dict(self.node.engine.stats), "pq": dict(PQ.STATS),
+                          "loop": getattr(self, "loop_lag", {}), "p2p": self.p2p.metrics(),
+                          "store": dict(led.timing)})
 
         @router.get("/v1/network")
         async def network(req):

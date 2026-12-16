@@ -87,6 +87,7 @@ class Ledger:
         self.outbox: list = []                 # messages for the node to gossip
         self.db = None
         self.history_from = 0          # v0.22: first stored registry step (0 = archive)
+        self.timing = {"registry_writes": 0, "registry_write_seconds": 0.0, "registry_write_max": 0.0}
         if path:
             self._open(path, snapshot, set(trusted_configs))
         elif snapshot is not None:
@@ -444,14 +445,12 @@ class Ledger:
             raw = encode(rec)  # fail before applying an unpersistable certificate
             value = self._check_registry_record(rec)
             def store():
-                with self.db:
-                    self.db.execute("BEGIN IMMEDIATE")
-                    self.db.execute("INSERT INTO registry VALUES(?,?)", (b["step"], S.pack(raw)))
-                    if self.params.weighted_rewards:
-                        self.db.execute("DELETE FROM deliveries")
-                    self.db.execute("DELETE FROM registry_service WHERE step < ?", (b["step"],))
-                    if b["step"] == 0:
-                        self.db.execute("DELETE FROM genesis_service")
+                t0 = time.perf_counter()
+                self._store_registry(b, raw)
+                dt = time.perf_counter() - t0
+                self.timing["registry_writes"] += 1
+                self.timing["registry_write_seconds"] += dt
+                self.timing["registry_write_max"] = max(self.timing["registry_write_max"], dt)
 
             eff = self.reg.apply(b, value, rec["ready"], persist=store if persist and self.db is not None else None)
             if isinstance(self.records, History):
@@ -477,6 +476,16 @@ class Ledger:
             self.events.append({"type": "registry", "step": b["step"], "effects": eff})
             del self.events[:-512]
             return eff
+
+    def _store_registry(self, b: dict, raw: bytes) -> None:
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            self.db.execute("INSERT INTO registry VALUES(?,?)", (b["step"], S.pack(raw)))
+            if self.params.weighted_rewards:
+                self.db.execute("DELETE FROM deliveries")
+            self.db.execute("DELETE FROM registry_service WHERE step < ?", (b["step"],))
+            if b["step"] == 0:
+                self.db.execute("DELETE FROM genesis_service")
 
     def _compare_historical(self, rec: dict) -> dict:
         """A certificate for an already decided step: same value or HALT."""

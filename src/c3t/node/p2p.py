@@ -88,6 +88,7 @@ class P2P:
             self.addrbook.add(h, p, None, "config")
         self.server = None
         self.tasks: set = set()
+        self.types: dict[str, dict] = {}     # v0.22 per message type counters
         self.stats = {"in": 0, "out": 0, "dropped": 0, "rejected": 0, "handshake_fail": 0, "key_mismatch": 0,
                       "pings": 0, "stale_closed": 0, "announcements": 0}
         self._any_cursor = 0
@@ -278,8 +279,14 @@ class P2P:
             conn.close()
 
     # ------------------------------------------------------------- routing
+    def _count(self, kind, key, n=1):
+        t = self.types.setdefault(key, {"rx": 0, "rx_dup": 0, "tx": 0, "tx_drop": 0})
+        t[kind] += n
+
     async def _receive(self, conn, msg):
         require(type(msg) is dict and type(msg.get("t")) is str, "frame")
+        inner_t = msg["m"].get("t") if msg["t"] == "flood" and type(msg.get("m")) is dict else msg["t"]
+        self._count("rx", str(inner_t)[:24])
         if msg["t"] == "flood":
             require(fields(msg, "t ttl m") and integer(msg["ttl"], 0, 8) and type(msg["m"]) is dict, "flood")
             inner = msg["m"]
@@ -298,6 +305,7 @@ class P2P:
                 return
             h = H(inner)
             if not self.seen.add(h):
+                self._count("rx_dup", str(inner.get("t"))[:24])
                 return
             if msg["ttl"] > 0:
                 self._flood(inner, msg["ttl"] - 1, exclude=conn.peer_key, mark=False)
@@ -337,8 +345,13 @@ class P2P:
             self.stats["dropped"] += 1
             return
         for k, c in list(self.conns.items()):
-            if k != exclude and not c.enqueue(frame, data):
+            if k == exclude:
+                continue
+            if c.enqueue(frame, data):
+                self._count("tx", str(m.get("t"))[:24])
+            else:
                 self.stats["dropped"] += 1
+                self._count("tx_drop", str(m.get("t"))[:24])
 
     def broadcast(self, m: dict, ttl: int = 4):
         self._flood(m, ttl)
@@ -424,6 +437,13 @@ class P2P:
                     self.addrbook.save(success=any(c.outbound for c in self.conns.values()))
                 except OSError as e:
                     log.warning("address book not saved: %s", e)
+
+    def metrics(self) -> dict:
+        queued = [c.queue.qsize() for c in self.conns.values()]
+        return {"types": self.types, "stats": self.stats, "connections": len(self.conns),
+                "queue_max": max(queued, default=0), "queue_sum": sum(queued),
+                "queued_bytes_max": max((c.queued_bytes for c in self.conns.values()), default=0),
+                "dialing": len(self.dialing)}
 
     def overview(self) -> dict:
         """Operator view: bootstrap sources, states, known vs verified peers, reachability."""
