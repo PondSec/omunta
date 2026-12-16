@@ -13,11 +13,11 @@ jobs:
       - uses: actions/checkout@v4
       - run: pip install -e '.[test]'
       - run: |
-          C3T_PQ_BACKEND=libcrypto python -c "from c3t.core import pq; print(pq.info())"
-          C3T_PQ_BACKEND=pyca python -c "from c3t.core import pq; print(pq.info())"
+          OMUNTA_PQ_BACKEND=libcrypto python -c "from omunta.core import pq; print(pq.info())"
+          OMUNTA_PQ_BACKEND=pyca python -c "from omunta.core import pq; print(pq.info())"
           set -o pipefail
-          C3T_PQ_BACKEND=libcrypto python tools/v19/pq_interop.py emit | C3T_PQ_BACKEND=pyca python tools/v19/pq_interop.py check
-          C3T_PQ_BACKEND=pyca python tools/v19/pq_interop.py emit | C3T_PQ_BACKEND=libcrypto python tools/v19/pq_interop.py check
+          OMUNTA_PQ_BACKEND=libcrypto python tools/v19/pq_interop.py emit | OMUNTA_PQ_BACKEND=pyca python tools/v19/pq_interop.py check
+          OMUNTA_PQ_BACKEND=pyca python tools/v19/pq_interop.py emit | OMUNTA_PQ_BACKEND=libcrypto python tools/v19/pq_interop.py check
       - run: python -m pytest -q tests/v19
       - run: python -m pytest -q tests/v20 tests/v21
       - run: python tools/v19/e2e_acceptance.py --report e2e-acceptance.md
@@ -46,11 +46,11 @@ jobs:
       - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
       - name: build amd64 + arm64
-        run: docker buildx build --platform linux/amd64,linux/arm64 -f docker/Dockerfile -t c3t-cash:0.19 .
+        run: docker buildx build --platform linux/amd64,linux/arm64 -f docker/Dockerfile -t omunta:0.19 .
       - name: load amd64 and self-test
         run: |
-          docker buildx build --platform linux/amd64 --load -f docker/Dockerfile -t c3t-cash:0.19 .
-          docker run --rm --entrypoint python c3t-cash:0.19 -c "from c3t.core import pq; assert pq.info()['backend']=='libcrypto'"
+          docker buildx build --platform linux/amd64 --load -f docker/Dockerfile -t omunta:0.19 .
+          docker run --rm --entrypoint python omunta:0.19 -c "from omunta.core import pq; assert pq.info()['backend']=='libcrypto'"
           docker compose config -q
           docker compose -f docker/compose.v20-lab.yml config -q
           docker compose -f docker/compose.v21.yml config -q
