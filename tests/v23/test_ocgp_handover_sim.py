@@ -188,3 +188,52 @@ def test_objective_evidence_preserves_money_and_historical_lineage():
     assert world.reg.s["pool"] == reserve
     apply(world.base(rnd=world.round_body()))
     assert world.reg.summary()["burned"] == 0
+
+
+def test_all_founder_mandates_rotate_in_same_simulated_chain():
+    world = World(full=0, admissions_per_election=4)
+    applicants = [world.new_applicant() for _ in range(4)]
+    net = sim.SimNet(start=1000, seed=23)
+    founders = {op.op_id for op in world.ops}
+    seeds = {op.seat: op.guardian_seed for op in world.ops}
+    seeds.update({f"member{i}": app["seeds"]["guardian"] for i, app in enumerate(applicants)})
+    seeds["observer"] = None
+    for name, seed in seeds.items():
+        net.add(name, NodeLogic(world.genesis, guardian_seed=seed, clock=net.clock, base_timeout=1))
+    observer = net.nodes["observer"].ledger
+
+    def until(check, seconds=25):
+        limit = net.t + seconds
+        while not check() and net.t < limit:
+            net.run(net.t + 0.25)
+        assert check(), (net.t, observer.reg.summary().get("ocgp"))
+
+    try:
+        until(lambda: all(node.ledger.reg.step >= 1 for node in net.nodes.values()))
+        world.reg = observer.reg
+        for applicant in applicants:
+            change, app = world.application(applicant)
+            net.submit("observer", dict(t="change", change=change))
+            until(lambda: all(app in net.nodes[op.seat].ledger.reg.s["ocgp"]["apps"] for op in world.ops))
+            for op in world.ops[:3]:
+                message = net.nodes[op.seat].endorse(app, applicant["cid"], "accept", "ok")
+                net.route(op.seat, [("all", message)])
+            until(lambda: applicant["cid"] in observer.reg.s["ocgp"]["members"])
+
+        until(lambda: all(node.ledger.config().version >= 4 for node in net.nodes.values()), 1250)
+        expected = {app["cid"] for app in applicants}
+        assert expected.isdisjoint(founders)
+        for node in net.nodes.values():
+            registry = node.ledger.reg
+            assert {seat["occupant"] for seat in registry.s["seats"].values()} == expected
+            assert registry.config().geometry.flat == 3
+            assert registry.config(0).digest != registry.config().digest
+            assert node.ledger.supply()["conserved"]
+        height = min(node.ledger.reg.step for node in net.nodes.values()) - 1
+        assert len({node.ledger.records[height]["qc"]["value"] for node in net.nodes.values()}) == 1
+        assert all(net.nodes[op.seat].seat() is None for op in world.ops)
+    finally:
+        for node in net.nodes.values():
+            node.ledger.close()
+            if node.signer:
+                node.signer.close()

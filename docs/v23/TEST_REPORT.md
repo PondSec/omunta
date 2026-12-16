@@ -56,3 +56,18 @@ Der Fragmenttest läuft für beide Profile. Die Browserprüfung auf f6d9ca7
 zeigt den Wahlstatus. Antrag und Empfehlung wurden während dieses
 Tests über CLI und den lokalen Socket eingegeben. Der QR-Wallet-Ablauf
 im konservativen Labor und der OCGP-Operatorbrowser sind getrennte Tests.
+
+## Vollständige Gründerablösung
+
+Zusätzlich lief eine Simulation mit vier Gründern, vier unabhängig
+erzeugten Mitgliedsschlüsseln und einem Beobachter. Dieselbe Chain
+zertifizierte vier aufeinanderfolgende Übergaben. Die Knoten prüften
+Version 4, drei nötige Stimmen, keine aktiven Gründersitze, gemeinsamen
+zertifizierten Präfix und Erhaltung auf allen neun Knoten. Der gezielte
+Test dauerte 12,84 s. Die unabhängigen Schlüssel standen auf demselben
+Rechner. Eine vollständige Ablösung in einem realen Mehrpersonennetz
+bleibt ein eigener Abnahmepunkt.
+
+~~~sh
+python -m pytest -q tests/v23/test_ocgp_handover_sim.py -k all_founder
+~~~

@@ -6,7 +6,7 @@
 | A2 | Einzelsitz/Minderheit zertifiziert nicht allein. `test_ocgp_security.py`, `test_ocgp_admission.py` | Modell und Registry-Test. Region mit drei Sitzen liefert Vetogegenbeispiel. | unabhängige Betreiber und gezielte Fehler unter Netzlast |
 | A3 | Replay, fremder Kontext, Kettenwechsel, Deduplikation, Ablauf. `test_ocgp_admission.py`, `test_ocgp_rotation_registry.py` | Codeexperimente abgeschlossen | mehrere durch Quorum genehmigte Betreiberaliase |
 | A4 | Fehlende Zustimmung gibt kein Recht. `test_ocgp_admission.py`, `test_ocgp_operator.py` | Codeexperiment. Status, Ablehnung und Ablauf reproduzierbar. | fairer Beitritt trotz wiederkehrender Leader-Zensur |
-| R1 | Zwei oder mehr Wahlzyklen, faire Referenzzahlen und alle Gründer ablösen. `test_ocgp_rotation*.py` | 10.062 Referenzfälle, 460.635 Perioden, 4/4 Gründer im Registry-Test ersetzt. | vollständig erzwungene Amtszeit, realer Mehrgenerationenlauf |
+| R1 | Zwei oder mehr Wahlzyklen, faire Referenzzahlen und alle Gründer ablösen. `test_ocgp_rotation*.py` | 10.062 Referenzfälle, 460.635 Perioden, 4/4 Gründer im Registry-Test und in SimNet ersetzt. | vollständig erzwungene Amtszeit, realer Mehrgenerationenlauf |
 | R2 | Cluster, Capture, regionale Blockade, zu wenige Nachfolger. `test_ocgp_security.py`, `test_ocgp_rotation_registry.py` | Negativkontrollen belegt. Haltgrund sichtbar, gleiche Schwellen. | Ablauf und Wiederaufnahme aller blockierten Fälle |
 | H1 | Freeze, Seal, READY und Mehrfacheingang. `test_ocgp_handover_sim.py`, `test_ocgp_signer.py` | Reale Engine/SQLite in Simulation, ein alter und ein neuer Coin-COMMIT, Neustart und Seal-Crash-Recovery. | beliebige konkurrierende Übergänge, Race-/Partition- und Größenfälle |
 | H2 | Historische Schlüssel, falscher, alter Checkpoint. `ocgp/checkpoint.py`, `test_ocgp_handover_sim.py` | Gepinnter Offline-Prüfpfad akzeptiert passenden und verwirft geänderten oder alten Anker. | unabhängige Aktualitätsquellen, vollständiges Bootstrap nach kompromittierter Historie |
@@ -18,7 +18,7 @@
 | V2 | Vor, am, nach Cutoff. `test_ocgp_rotation_registry.py` | Registry-Test, Anwendung nach dem Rundenwechsel wartet auf spätere Wahl | Netztests an der Grenze unter Partition |
 | V3 | Divergierende Mempools/Roots, frei gewählte oder konkurrierende Snapshot-ID | Vorzeitiger Freeze und gefälschte Plan-Digests in der Registry abgewiesen. | konkurrierende Netzsicht und View-Change im Prozesslauf |
 | V4 | Entzug, Wechsel, aktueller Schlüssel und Zertifikatsprüfung. `test_ocgp_rotation_registry.py`, `test_ocgp_handover_sim.py` | Schlüsselwechsel in der Warteschlange, Nachfolger übernimmt im Simulationslauf. | aktiver Key-Recovery-Pfad und abgrenzende Übernahmetests |
-| V5 | Generationenwechsel, Churn, Neustart, Quoren. `test_ocgp_rotation_registry.py`, `test_ocgp_handover_sim.py` | volle Ablösung im Registry-Test, ein Sitzwechsel mit Restart in der Simulation | gesamte Generation unter unabhängigen realen Betreibern |
+| V5 | Generationenwechsel, Churn, Neustart, Quoren. `test_ocgp_rotation_registry.py`, `test_ocgp_handover_sim.py` | volle Ablösung in SimNet mit neun Knoten, ein nativer Sitzwechsel mit Restart | gesamte Generation unter unabhängigen realen Betreibern |
 | V6 | Adaptive Einflüsse vor Wahlbeginn. `research/v23/handover_model.py`, `test_ocgp_security.py` | mobile Fehler, deterministische Cluster und schleichende Capture-Serie als Gegenbeispiele | operative Erkennung korrelierter Standorte und Betreiber |
 | V7/V8 | optionale Commit-Reveal-/ZK-Pfade | Konzept und Grenzen dokumentiert | keine aktive Funktion |
 
@@ -26,9 +26,9 @@
 
 | Paket | Stand und Evidenz |
 |---|---|
-| A Konsens, Mitgliedschaft, Recovery, Governance | Experimentell über isolierte Profile. Neue CLI und Status-API. Sicherheitsargument und negatives Modell siehe OCGP_PROTOCOL.md. GUI, verbindlicher Ablauf und sichere Aktivierung bei breit verteilter Last offen. |
+| A Konsens, Mitgliedschaft, Recovery, Governance | Experimentell über isolierte Profile. Neue CLI und Status-API. Sicherheitsargument und negatives Modell siehe OCGP_PROTOCOL.md. GUI für Anträge und Empfehlungen, verbindlicher Ablauf und sichere Aktivierung bei breit verteilter Last offen. |
 | B Wirtschaft und Dienste | Geldrechnung im Sitzwechsel. Buyer-/Alias-/Beacon-Modelle und Runtime-Dienstquittung aus v0.22 erhalten. Offener zertifizierter Dienstpool, sichere vollständige Inklusionsfristen und Feldnachfrage fehlen. |
-| C Zensur, Datenverfügbarkeit, P2P | Berichtslimits und Prüfung historischer Zertifikate. Ausfall und fehlende Beobachtung verleihen kein Recht. Keine sichere erzwungene Aufnahme gegen ein korruptes Quorum und keine neue globale Vote-Weiterleitung. |
+| C Zensur, Datenverfügbarkeit, P2P | Berichtslimits und Prüfung historischer Zertifikate. Ausfall und fehlende Beobachtung verleihen kein Recht. Keine sichere erzwungene Aufnahme gegen ein korruptes Quorum und globale Vote-Weiterleitung noch nicht ersetzt. |
 | D Speicher, Performance und Betrieb | Wiederherstellung aus unterbrochenem Seal getestet. Bestehende v0.22-Prognosen und Runner bleiben verfügbar. 7 Tage, physische Pi/Dell, stabiler 64er-Lauf und fachliche Browser-Recovery fehlen. |
 | E Privatsphäre/PQ | Signaturdomänen und tatsächlicher PQ-Startup belegt. Privatsphäre und TLS-Grenzen beschrieben. Kompatible vertrauliche Zahlungen, Review und Schlüssel-Lifecycle im Feld ausstehend. |
 | F Release und Testnachweis | saubere Exporte, Prüflogs und lokale Commits. Reproduzierbare Release-Container, externe Signaturen, neue plattformübergreifende SBOM und externe Audits offen. HARD FAIL siehe KNOWN_LIMITATIONS.md. |
