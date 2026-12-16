@@ -42,7 +42,7 @@ von `main` angelegt am 2026-12-16.
 |---|---|---|
 | Quorum-Überschneidung aus echter Geometrie | ERLEDIGT | ocgp/security.py bounds(); Befund: Regionen mit 3 Sitzen → 1-Sitz-Veto |
 | Referenzmodell n=3f+1 | ERLEDIGT | test_reference_model n=4..64 |
-| Capture-Bound + Gegenbeispiel | OFFEN | |
+| Capture-Bound + Gegenbeispiel | ERLEDIGT | capture_series, Gegenbeispiel B=1 → Schwelle nach 6 Wahlen (16 Sitze) |
 | Sicherheitsbegriffe getrennt | OFFEN | |
 
 ## 5. Rotation
