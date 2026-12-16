@@ -242,11 +242,18 @@ def main(argv=None):
     ap.add_argument("--budget", type=float, default=900.0, help="host seconds per size")
     ap.add_argument("--research-max-seats", type=int, default=0,
                     help="raise the protocol seat limit (64) for this process only; research, not a profile")
+    ap.add_argument("--research-max-wire", type=int, default=0,
+                    help="raise the 2 MiB canonical message limit for this process only (research)")
     ap.add_argument("--output")
     a = ap.parse_args(argv)
     if a.research_max_seats:
         from omunta.core import quorum
         quorum.MAX_SEATS = a.research_max_seats
+    if a.research_max_wire:
+        from omunta.core import codec
+        codec.MAX_WIRE = a.research_max_wire
+        from omunta import storage
+        storage.MAX_WIRE = a.research_max_wire
     for n in a.sizes:
         r = probe(n, a.steps, a.routing, a.round_seconds, heap=a.heap, budget=a.budget)
         line = json.dumps(r, sort_keys=True)
