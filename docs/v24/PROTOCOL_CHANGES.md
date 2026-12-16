@@ -19,6 +19,9 @@ unverändert.
 | Drosselung statt Bann bei Bandbreitenüberschreitung | `node/transport.py` | keine selbstverursachte Partition | Missbrauchsschutz bleibt (Token-Bucket, max. 5 s Wartezeit) |
 | Verifikationscache nach Digest (65.536) | `core/pq.py` | jede Signatur einmal geprüft | Schlüssel, Nachricht und Signatur gebunden (`test_verify_cache_binds_key_message_and_signature`) |
 | Beobachtungsjournal mit `synchronous=NORMAL` | `ledger.py` | weniger fsync | nur Beobachtungen; Entscheidungen bleiben `FULL` |
+| eigene Proposal/Vote/NEW-VIEW/QC-Nachrichten bis zu 3× pro View erneut senden (bei 1/4, 2/4, 3/4 des Timeouts), nur solange die Instanz offen ist | `engine.py` (`RESEND_ROUNDS`) | Fortschritt bei 10 % Verlust (Simulation 40/40 statt 13–22 Schritte) | identische signierte Bytes; Duplikate werden verworfen; ohne Verlust entscheidet die Instanz vor der ersten Wiederholung |
+| Gossip-Fanout +2 je fehlender Guardian-Direktverbindung (dünnes Netz → praktisch Flooding, ein ausgefallener Guardian → nur +2 Frames) | `p2p.py` | Fortschritt trotz fehlender Direktverbindungen | mehr Bandbreite nur in diesem Fall (`partial_relays`) |
+| Registry-Endpunkte zählen nicht gegen die /16-Gruppengrenze des Adressbuchs | `node/bootstrap.py` | volles Guardian-Netz ab 32 Guardians auf einem Host/Netz | Grenze gilt weiter für Gossip-Adressen |
 | Freeze-Berichte/READY gespeichert und abrufbar (`get_ocgp`) | `ledger.py`, `node/logic.py` | Übergabe nach Partition/Neustart | Berichte werden beim Laden erneut verifiziert |
 
 Konfiguration: `[p2p] routing = "v24"` (Standard) oder `"v23"`;
@@ -33,7 +36,9 @@ Konfiguration: `[p2p] routing = "v24"` (Standard) oder `"v23"`;
 | Qualifikation aus Service-Datensatz, Verknüpfung per Besitznachweis | `ocgp/state.py` `service_record_ok` |
 | Wiederwahlsperre einer Wahl nach Amtsende | `cooldown_until` |
 | Räumung nach `max_overdue_elections` nur mit Liveness-Marge | Plan-Feld `vacate` |
-| Vergütung im Übergangsmandat | `transitional_reward_percent` (Standard 100) |
+| Vergütung im Übergangsmandat | `transitional_reward_percent` (Standard 100); unabhängiger Auditor rechnet jeden Wert nach |
+| Aufteilung Guardian/Full Node `split-cursor`: fester Guardian-Anteil, Rest nur für gelieferte Aufgaben, leerer Pool → unausgegeben | `core/rewards.py`, `guardian_floor_percent` 60, Genesis-Option `--guardian-share` |
+| Full-Node-Aufgaben je Runde ≤ `delivery_task_bound(Sitze)` | `cli.py` beim Erzeugen der Genesis |
 | objektive Aufnahme ohne Empfehlung (nur `v24-objective`, experimentell) | `_objective_admission`, `objective_next` |
 
 ## Genesis

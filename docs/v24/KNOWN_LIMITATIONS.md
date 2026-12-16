@@ -22,17 +22,21 @@ Sybil-Resistenz wird **nicht** behauptet.
 dezentrale Zulassung ohne Vertrauensannahme. Sortition (C) braucht eine
 nicht beeinflussbare Zufallsquelle, die fehlt.
 
-**Wirtschaft.** Full Nodes erhalten ab 64 Sitzen 0,31 % der Emission.
-Pool bei 1.024 gedeckelt; darüber Wartezeit und abgewiesene Anmeldungen.
-Der unabhängige Auditor prüft nur `transitional_reward_percent = 100`.
+**Wirtschaft.** Die 60/40-Aufteilung ist ein gesetzter Parameter, keine
+hergeleitete Optimallösung. Pool bei 1.024 gedeckelt (gebunden an die
+Qualifikationszeit: 2 Aufgaben je Runde bei 64 Sitzen); darüber Wartezeit
+und abgewiesene Anmeldungen. Mehrere Identitäten eines Betreibers
+verteilen den Full-Node-Anteil um (keine Geldschöpfung), sind aber nicht
+verhinderbar.
 
 **Skalierung.** Nativ gemessen bis 64 Guardians auf einem 4-Kern-Rechner
 (alle Prozesse auf demselben Host; siehe [SCALING.md](SCALING.md)). 128
 und 256 nur als Modell bzw. Größengrenze; `MAX_SEATS` bleibt 64, die
-Genesis mit 128 Guardians überschreitet `MAX_WIRE` (2 MiB). Bei 10 %
-Paketverlust kommen v23 und v24 in der Simulation kaum voran (0–6
-Schritte in 80 s); getestet ist Fortschritt bis 3 % Verlust, Sicherheit
-bei allen Verlustraten.
+Genesis mit 128 Guardians überschreitet `MAX_WIRE` (2 MiB). Mit der
+Wiederholung eigener Nachrichten (bis zu 3× pro View) erreicht v24 in der
+Simulation (7 Guardians, 80 s) bei 10 % Verlust volle Geschwindigkeit
+(40/40 Schritte, vorher 13–22); bei 20 % Verlust nur teilweisen
+Fortschritt (1–30 Schritte). Sicherheit bei allen Verlustraten.
 
 **Kollektoren.** Ein bösartiger Leader kann das Commit-Zertifikat
 zurückhalten; Backup-Kollektoren senden nach `backup_delay`. Halten alle

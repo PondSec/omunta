@@ -9,9 +9,9 @@
 2. **Hardware vor Ort messen**: `tools/v22/hwbench/bench.py` auf
    Pi Zero 2 W (Full Node), Pi 5 (Guardian), i5-9500; die Projektionen in
    [RESOURCE_REQUIREMENTS.md](RESOURCE_REQUIREMENTS.md) ersetzen.
-3. **Entscheidung Wirtschaft** (Personenentscheidung, ändert
-   Emissionsaufteilung, nicht die Emission): Full-Node-Anteil bei 0,31 %
-   lassen oder Gewicht/Aufgabenzahl genesisfixiert anheben.
+3. **Wirtschaft überprüfen**: die 60/40-Aufteilung im echten Lauf
+   beobachten (Betriebskosten Guardian vs. Full Node) und den
+   Genesis-Wert vor einem öffentlichen Testnet festlegen.
 
 ## Forschung (ungelöst)
 
@@ -21,13 +21,12 @@
 | unverzerrbare Zufallsquelle für Sortition (Konzept C) | ungelöst | Schwellen-VRF/Commit-Reveal unter den Guardians; Abbruch-Bias analysieren |
 | Supermehrheits-Veto (Konzept D) | entworfen, nicht implementiert | einmaliges Veto je Bewerbung mit Begründungscode |
 | > 64 Guardians | gemessen bis 64, Modell darüber | Aggregation oder Komitees je Instanz; bei PQ-Signaturen ohne Aggregation bleibt O(n) Signaturen je Zertifikat |
-| Paketverlust ≥ 10 % | kein Fortschritt in der Simulation | adaptive Timeouts, Pull für fehlende Votes |
+| Paketverlust ≥ 20 % | teilweiser Fortschritt in der Simulation (10 % gelöst durch Wiederholung) | adaptive Timeouts, Pull für fehlende Votes |
 | Speicher über Jahre | lineares Wachstum | regelmäßige attestierte Checkpoints, Archivknoten getrennt von Pruned-Knoten |
 | NAT | nicht gelöst | Relays mit Ende-zu-Ende-Authentisierung |
 
 ## Technisch
 
 - formale Prüfung der Kollektor- und Backup-Regel (TLA+ oder ähnliches);
-- Auditor für beliebige `transitional_reward_percent`;
 - reproduzierbarer Release-Build, SBOM, Signatur der Artefakte;
 - Messung über mehrere Hosts (Latenz, Uhrabweichung).
