@@ -33,8 +33,8 @@ von `main` angelegt am 2026-12-16.
 | AdmissionApplication / Endorsement / AdmissionCertificate | ERLEDIGT | ocgp/messages.py, ocgp/state.py |
 | QualificationSnapshot / ElectionPlan | ERLEDIGT | Snapshot bei S_e, Plan bei E_e |
 | Dedup pro Antrag/Berechtigung/Prüfersitz | ERLEDIGT | test_ocgp_admission.py |
-| Zustände Full Node/Bewerber/Mitglied/Guardian/Ausgeschieden/Pausiert/Entzogen | OFFEN | |
-| Begründete Entscheidungen und Ablehnungsgründe | ERLEDIGT (Registry) | Reason-Codes, decisions-Liste; UI offen |
+| Zustände Full Node/Bewerber/Mitglied/Guardian/Ausgeschieden/Pausiert/Entzogen | CODE EXPERIMENT | OCGP_PROTOCOL.md, test_ocgp_admission.py, test_ocgp_rotation_registry.py |
+| Begründete Entscheidungen und Ablehnungsgründe | CODE EXPERIMENT | Reason-Codes, Status-API und Betreiberansicht. Einreichung und Empfehlung per CLI |
 | Aufnahmebegrenzung pro Epoche | ERLEDIGT | admissions_per_election |
 
 ## 4. Mathematik
@@ -43,77 +43,36 @@ von `main` angelegt am 2026-12-16.
 | Quorum-Überschneidung aus echter Geometrie | ERLEDIGT | ocgp/security.py bounds(); Befund: Regionen mit 3 Sitzen → 1-Sitz-Veto |
 | Referenzmodell n=3f+1 | ERLEDIGT | test_reference_model n=4..64 |
 | Capture-Bound + Gegenbeispiel | ERLEDIGT | capture_series, Gegenbeispiel B=1 → Schwelle nach 6 Wahlen (16 Sitze) |
-| Sicherheitsbegriffe getrennt | OFFEN | |
+| Sicherheitsbegriffe getrennt | DOKUMENTIERT | MATHEMATICAL_SECURITY.md |
 
 ## 5. Rotation
 | Punkt | Status | Evidenz |
 |---|---|---|
 | Round-Robin-Formel implementiert | ERLEDIGT | src/omunta/ocgp/rotation.py, tests/v23/test_ocgp_rotation.py |
 | Unabhängige Reproduktion 10.062 Konfigurationen / 460.635 Perioden | ERLEDIGT | sweep(80) = 10.062 / 460.635, exakt reproduziert (test_sweep_reproduces…) |
-| Regionale Kohorten | OFFEN | |
+| Regionale Kohorten | CODE EXPERIMENT | plan in ocgp/state.py. Gleiche Quoten nur für feste gleichartige Regionen formalisiert. |
 | Cluster-Gegenbeispiel M=20,n=4,k=1 | ERLEDIGT | cluster_exposure: 20 % global, Komitee 4/4 bösartig |
 | Sichtbarer Halt bei fehlenden Nachfolgern | ERLEDIGT (Registry) | halt + overdue; max_overdue noch nicht durchgesetzt |
 
 ## 6. Generationswechsel
 | Punkt | Status | Evidenz |
 |---|---|---|
-| TLA+-Übergangsmodell | OFFEN | Protokoll freeze/seal/handover implementiert, Ledger/Logic ungetestet (siehe HANDOFF.md) |
-| Historische Schlüssel / Weak-Subjectivity-Checkpoints | OFFEN | |
+| Übergangsmodell | MODELL UND CODE EXPERIMENT | Quorumschnitte endlich geprüft, SimNet und erster nativer Sitzwechsel bestanden. Volle TLA+-Verifikation ausstehend. |
+| Historische Schlüssel / Weak-Subjectivity-Checkpoints | CODE EXPERIMENT | Offline-Prüfer mit externem Digest und Altersgrenze, kein automatisierter Vertrauensanker |
 
 ## 7. Full-Node-Dienste und Wirtschaft
 | Punkt | Status | Evidenz |
 |---|---|---|
-| Servicezulassung getrennt | OFFEN | |
-| Atomgenaue Geldmengenprüfung | OFFEN | |
-| Machtneutralität Vergütung/Reserve | OFFEN | |
+| Servicezulassung getrennt | MODELL | ECONOMICS.md, zertifizierter kapazitätsbegrenzter Dienstpool noch nicht aktiviert |
+| Atomgenaue Geldmengenprüfung | CODE EXPERIMENT | unabhängige Rechnung in der Handover-Simulation und Evidenztest |
+| Machtneutralität Vergütung/Reserve | GEPRÜFT IM LABOR | V1 mit signiertem Claim, fester Geometrie und 1 Mio. synthetischen IDs |
 
-## 8. Tests
-| ID | Status | Evidenz |
-|---|---|---|
-| A1 | IN ARBEIT | CODE EXPERIMENT – Registry-Ebene: fremde Schlüssel ohne Rechte, Antragswarteschlange begrenzt (test_ocgp_admission); Netzlast offen |
-| A2 | IN ARBEIT | CODE EXPERIMENT – Minderheit zertifiziert nicht, Einzelverweigerung blockiert nicht (4 Sitze); Geometrie-Grenzen in test_ocgp_security |
-| A3 | IN ARBEIT | CODE EXPERIMENT – Doppelstimmen, Replay, fremde Kette, alter Kopf, Ablauf, Schlüsselwiederverwendung abgewiesen |
-| A4 | IN ARBEIT | CODE EXPERIMENT – ohne Quorum kein Zugang, Ablauf sichtbar |
-| R1 | OFFEN | |
-| R2 | OFFEN | |
-| H1 | OFFEN | |
-| H2 | OFFEN | |
-| E1 | OFFEN | |
-| E2 | OFFEN | |
-| N1 | OFFEN | |
-| P1 | OFFEN | |
-| V1 | OFFEN | |
-| V2 | OFFEN | |
-| V3 | OFFEN | |
-| V4 | OFFEN | |
-| V5 | OFFEN | |
-| V6 | OFFEN | |
-| V7 (optional) | OFFEN | |
-| V8 (optional) | OFFEN | |
+## 8–10. Abnahme, Dokumente und Gesamtabschluss
 
-## 9. Dokumente
-| Dokument | Status |
-|---|---|
-| OCGP_PROTOCOL.md | OFFEN |
-| MATHEMATICAL_SECURITY.md | OFFEN |
-| ADMISSION_AND_ROTATION.md | OFFEN |
-| ELECTION_INTEGRITY.md | OFFEN |
-| THREAT_MODEL.md | OFFEN |
-| TEST_REPORT.md | OFFEN |
-| ACCEPTANCE_MATRIX.md | OFFEN |
-| KNOWN_LIMITATIONS.md | OFFEN |
-| ROADMAP.md | OFFEN |
-| README/CHANGELOG | OFFEN |
-
-## 10. Gesamtabschluss (A–F)
-| Paket | Status |
-|---|---|
-| A Konsens/Mitgliedschaft/Recovery/Governance | OFFEN |
-| B Wirtschaft/Dienste | OFFEN |
-| C Zensur/Datenverfügbarkeit/P2P | OFFEN |
-| D Speicher/Performance/Betrieb | OFFEN |
-| E Privatsphäre/PQ | OFFEN |
-| F Release/Testnachweis | OFFEN |
+Die ursprünglichen Test-IDs, Abhängigkeiten, Revisionen, Evidenz und
+offenen Punkte stehen in ACCEPTANCE_MATRIX.md und TEST_REPORT.md.
+Die v0.23-Dokumente sind angelegt. Mehrpersonen-Testnet, öffentliches
+Testnet und Mainnet bleiben nach KNOWN_LIMITATIONS.md gesperrt.
 
 ## Protokoll
 - 2026-12-16 14:40 MEZ: `dev` angelegt, Fortschrittsdatei begonnen.
@@ -135,3 +94,12 @@ von `main` angelegt am 2026-12-16.
   führt ausstehende Seal-Entscheidungen nach und zeigt Wahlstatus in DE/EN.
   Labor- und Release-Nachweise in TEST_REPORT.md. Nicht freigegebene
   Pfade in KNOWN_LIMITATIONS.md und ACCEPTANCE_MATRIX.md.
+- f848553. Nativer Sitzwechsel auf 5 Prozessen, gemeinsamer Schritt 26,
+  Neustart und Bilanz. Bootstrap N01–N05/N08 bestanden, N07-Aufbau
+  wegen bereits fehlender dritter aktiver Stimme korrigiert.
+- 4ca6ca7. Optionale Weiterleitung mit authentisiertem Leader,
+  getrenntem Beobachter und Flood-Ausweichpfad. Konservative
+  Baseline 64 bleibt ohne gemeinsamen Schritt 2.
+- a779108 und f6d9ca7. Browserfehler „inactive custody“ auf alte
+  Profilprüfung im Worker zurückgeführt. Beide Custody-Profile gezielt
+  getestet. Versuchsrunner um separaten Anbieter, Claim und Zahlung ergänzt.
