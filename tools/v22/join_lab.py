@@ -205,7 +205,10 @@ def main():
     ap.add_argument("--round-seconds", type=int, default=8)
     ap.add_argument("--n08", type=int, default=1, help="evidence distribution with peer loss (0 = skip)")
     ap.add_argument("--n07", type=int, default=28, help="simultaneous joiners for N07 (0 = skip)")
+    ap.add_argument("--only-n07", action="store_true", help="run the crowdsourced bootstrap case in isolation")
     a = ap.parse_args()
+    if a.only_n07 and a.n07 < 1:
+        ap.error("--only-n07 requires at least one joiner")
     root = tempfile.mkdtemp(prefix="omunta-v22-join-")
     lab = Lab(root, a.base, 4, a.round_seconds)
     res = {"started_unix": time.time(), "chain": lab.chain, "simulated": ["NAT = node without listening socket",
@@ -216,6 +219,10 @@ def main():
             lab.start(n)
         g0, g1, g2, g3 = lab.guardians()
         lab.wait(lambda: lab.api(g0, "status")["step"] >= 2, 120)
+        if a.only_n07:
+            res["cases"]["N07"] = n07(lab, a.n07)
+            print(json.dumps({"N07": res["cases"]["N07"]["pass"]}))
+            return
         alice, bob = pq.new_seed(), pq.new_seed()
         coin_a, coin_b = fund(lab, alice, 50_000, 2)
 
@@ -286,31 +293,15 @@ def main():
 
         for n in (c1, c2, stale):
             lab.stop(n)
+        if a.n07:
+            res["cases"]["N07"] = n07(lab, a.n07)
+            for name in [f"crowd{i}" for i in range(a.n07)]:
+                lab.stop(name)
+            lab.start(g1)
+            lab.wait(lambda: lab.api(g1, "status")["step"] >= lab.api(g2, "status")["step"] - 1, 120)
         if a.n08:
             res["cases"]["N08"] = n08(lab, j)
         lab.stop(j)
-
-        # N07: many simultaneous joiners via one entry point, then that entry point fails
-        if a.n07:
-            names = [lab.add_node(f"crowd{i}", 10 + i, f"invites = [{json.dumps(lab.invite([g1]))}]")
-                     for i in range(a.n07)]
-            t7 = time.monotonic()
-            for n in names:
-                lab.start(n)
-            target = lab.api(g1, "status")["step"]
-            lab.wait(lambda: all(lab.api(n, "status", timeout=15)["step"] >= target for n in names), 400, 3)
-            joined = round(time.monotonic() - t7, 3)
-            time.sleep(60)          # announcements and neighbour choice settle
-            dist = {n: lab.api(n, "network")["connections"] for n in names}
-            g_in = {g: lab.admin(g, {"cmd": "network"})["connections"] for g in lab.guardians()}
-            lab.stop(g1)
-            s0 = lab.api(g2, "status")["step"]
-            lab.wait(lambda: lab.api(g2, "status")["step"] >= s0 + 3, 240, 2)
-            after = {n: lab.api(n, "status", timeout=15)["step"] for n in names}
-            res["cases"]["N07"] = {"joiners": a.n07, "all_synced_seconds": joined, "joiner_connections": dist,
-                                   "guardian_connections": g_in, "entry_point_stopped": g1,
-                                   "guardian_step_after": lab.api(g2, "status")["step"], "joiner_steps_after": after,
-                                   "pass": min(after.values()) >= s0 + 1}
     except Exception as e:
         res["error"] = repr(e)
         raise
@@ -323,13 +314,38 @@ def main():
         with open(a.output, "w") as f:
             json.dump(res, f, indent=1, sort_keys=True)
         logs = os.path.join(os.path.dirname(os.path.abspath(a.output)), "join-logs")
-        shutil.rmtree(logs, ignore_errors=True)
-        os.makedirs(logs)
+        os.makedirs(logs, exist_ok=True)
         for name in os.listdir(root):
             if name.endswith(".log"):
                 shutil.copy(os.path.join(root, name), logs)
         shutil.rmtree(root)
     print(json.dumps({k: v.get("pass") for k, v in res["cases"].items()}))
+
+
+def n07(lab, joiners):
+    """Join via one endpoint, then stop it without losing a second active seat."""
+    from omunta.core.codec import require
+    _, g1, g2, _ = lab.guardians()
+    require(lab.api(g1, "status")["registry"]["active"] == 4, "N07 requires four active Guardians")
+    names = [lab.add_node(f"crowd{i}", 10 + i, f"invites = [{json.dumps(lab.invite([g1]))}]")
+             for i in range(joiners)]
+    t7 = time.monotonic()
+    for n in names:
+        lab.start(n)
+    target = lab.api(g1, "status")["step"]
+    lab.wait(lambda: all(lab.api(n, "status", timeout=15)["step"] >= target for n in names), 400, 3)
+    joined = round(time.monotonic() - t7, 3)
+    time.sleep(60)          # announcements and neighbour choice settle
+    dist = {n: lab.api(n, "network")["connections"] for n in names}
+    g_in = {g: lab.admin(g, {"cmd": "network"})["connections"] for g in lab.guardians()}
+    lab.stop(g1)
+    s0 = lab.api(g2, "status")["step"]
+    lab.wait(lambda: lab.api(g2, "status")["step"] >= s0 + 3, 240, 2)
+    after = {n: lab.api(n, "status", timeout=15)["step"] for n in names}
+    return {"joiners": joiners, "all_synced_seconds": joined, "joiner_connections": dist,
+                           "guardian_connections": g_in, "entry_point_stopped": g1,
+                           "guardian_step_after": lab.api(g2, "status")["step"], "joiner_steps_after": after,
+                           "pass": min(after.values()) >= s0 + 1}
 
 
 def n08(lab, full):
