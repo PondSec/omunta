@@ -246,6 +246,43 @@ def build(node, p2p_peers=lambda: [], submit=None) -> Router:
                       "decisions": o["decisions"],
                       "transport_blocker": led.ocgp_transport_blocker})
 
+    @r.get("/v1/service")
+    async def service_pool(req):
+        if led.reg.service is None:
+            raise HTTPError(404, "v24 open service profile required")
+        s = led.reg.s
+        return jsonr({"chain": led.chain, "step": led.reg.step, "rounds": s["rounds"],
+                      "summary": led.reg.service.summary(s), "active": s["service_pool"]["active"][:256],
+                      "queue": s["service_pool"]["queue"][:256], "local_operator": node.worker.op})
+
+    @r.get("/v1/service/{op}")
+    async def service_account(req):
+        if led.reg.service is None:
+            raise HTTPError(404, "v24 open service profile required")
+        s = led.reg.s
+        op = req.params["op"]
+        o = s["ops"].get(op)
+        if o is None or "assigned" not in o:
+            raise HTTPError(404, "unknown service account")
+        sp = s["service_pool"]
+        queue = [q[0] for q in sp["queue"]]
+        p = led.params
+        record = led.reg.ocgp.service_record(s, op)
+        linked = [cid for cid, m in s["ocgp"]["members"].items() if m.get("service_op") == op]
+        return jsonr({
+            "op": op, "status": o["status"], "label": o["label"],
+            "queue_position": queue.index(op) + 1 if op in queue else None,
+            "misses": sp["misses"].get(op), "inactivity_limit": p.service_inactivity,
+            "assigned": o["assigned"], "delivered": o["service"],
+            "balances": {k: o[k] for k in ("available", "locked", "minted", "claimed", "earned")},
+            "maturities": o["maturities"],
+            "qualification": {"min_tasks": p.qualification_min_tasks, "min_percent": p.qualification_percent,
+                              "min_member_rounds": p.qualification_min_rounds,
+                              "delivered": record["delivered"], "assigned": record["assigned"],
+                              "meets_service_record": led.reg.ocgp.service_record_ok(s, op),
+                              "linked_credentials": linked},
+            "note": "Service rights never give a guardian vote. A guardian seat needs a separate application."})
+
     @r.get("/v1/evidence")
     async def evidence(req):
         conv = [{"evidence": eid, "op": op, "seat": led.reg.s["ops"][op]["seat"],

@@ -72,9 +72,9 @@ def cmd_declare(a):
 
 
 def _params(profile, round_seconds, args=None):
-    if profile != "v23-cooperative" and (getattr(args, "qualification_min_rounds", None) is not None
-                                          or getattr(args, "qualification_min_tasks", None) is not None):
-        raise SystemExit("qualification parameters require v23-cooperative")
+    if profile not in P.COOP_PROFILES and (getattr(args, "qualification_min_rounds", None) is not None
+                                           or getattr(args, "qualification_min_tasks", None) is not None):
+        raise SystemExit("qualification parameters require a cooperative profile")
     if profile in ("testnet", "v20-conservative"):
         return P.Params(profile=profile)
     if profile == "v20-experiment":
@@ -84,14 +84,19 @@ def _params(profile, round_seconds, args=None):
                         recycle_rounds=P.V20_RECYCLE_ROUNDS, reward_model=args.reward_model,
                         guardian_weight=args.guardian_weight, guardian_floor_percent=args.guardian_floor,
                         full_task_limit=args.full_task_limit)
-    if profile == "v23-cooperative":
+    if profile in P.COOP_PROFILES:
         extra = {}
         if getattr(args, "qualification_min_rounds", None) is not None:
             extra["qualification_min_rounds"] = args.qualification_min_rounds
         if getattr(args, "qualification_min_tasks", None) is not None:
             extra["qualification_min_tasks"] = args.qualification_min_tasks
+        if profile in P.V24_PROFILES:
+            for name in P.V24_FIELDS:
+                value = getattr(args, name, None)
+                if value is not None:
+                    extra[name] = value
         return P.cooperative(round_seconds, weight=args.guardian_weight, floor=args.guardian_floor,
-                             tasks=args.full_task_limit, **extra)
+                             tasks=args.full_task_limit, profile=profile, **extra)
     if profile == "v20-weighted-experiment":
         return P.weighted_experiment(round_seconds, model=args.reward_model, weight=args.guardian_weight,
                                      floor=args.guardian_floor, tasks=args.full_task_limit)
@@ -112,6 +117,10 @@ def _reward_options(parser):
     parser.add_argument("--full-task-limit", type=int, default=4)
     parser.add_argument("--qualification-min-rounds", type=int, help="override cooperative research qualification age")
     parser.add_argument("--qualification-min-tasks", type=int, help="override cooperative research task minimum")
+    for name in ("service_pool_max", "service_queue_max", "service_admit_interval", "service_inactivity",
+                 "service_registration_window", "transitional_reward_percent"):
+        parser.add_argument("--" + name.replace("_", "-"), dest=name, type=int,
+                            help="v24 open service / term parameter (genesis-pinned)")
     parser.add_argument("--full-reward-roster", help="JSON file of explicitly approved public service and payout keys")
 
 
@@ -153,7 +162,7 @@ def cmd_devnet(a):
     profile = a.profile or ("accelerated-test" if a.accelerated else "testnet")
     params = _params(profile, a.round_seconds, a)
     roster = _reward_roster(a)
-    if profile in ("v21-custody", "v23-cooperative") and roster is None:
+    if profile in ("v21-custody",) + P.COOP_PROFILES and roster is None:
         roster = []
         for j in range(a.full_nodes):
             root = os.path.join(a.dir, f"full{j}", "keys")
@@ -322,12 +331,75 @@ def cmd_ocgp_application(a):
         raise SystemExit("use an ASCII pseudonym of at most 64 characters")
     seeds = {kind: K.read_key(os.path.join(a.keys, kind + ".key"), kind)
              for kind in ("guardian", "payout", "p2p")}
+    service = None
+    if getattr(a, "service_keys", None):
+        service_seed = _service_seeds(a.service_keys)["service"]
+        service = pq.key_id(pq.public_key(service_seed))
     body = {"credential": None, "region": a.region, "keys": {k: pq.public_key(v) for k, v in seeds.items()},
             "endpoint": None, "label": a.label, "registry_head": a.head, "epoch": a.epoch,
-            "expires": a.expires, "service": None, "disclosure": None}
+            "expires": a.expires, "service": service, "disclosure": None}
     message = OM.application(a.chain, body)
-    _out({"t": "change", "change": {"kind": "apply", "application": body,
-                                   "sigs": {k: pq.sign(v, message) for k, v in seeds.items()}}})
+    sigs = {k: pq.sign(v, message) for k, v in seeds.items()}
+    if service is not None:
+        sigs["service"] = pq.sign(service_seed, message)
+    _out({"t": "change", "change": {"kind": "apply", "application": body, "sigs": sigs}})
+
+
+def _service_seeds(directory):
+    return {kind: K.read_key(os.path.join(directory, kind + ".key"), kind) for kind in ("service", "payout")}
+
+
+def cmd_service_keygen(a):
+    out = {}
+    for kind in ("service", "payout"):
+        path = os.path.join(a.dir, f"{kind}.key")
+        out[kind] = K.public_of(path, kind) if os.path.exists(path) else K.write_key(path, kind, pq.new_seed())
+    _out({"keys_dir": a.dir, "service_account": pq.key_id(out["service"]),
+          "note": "No capital needed. Private keys stay here (0600). Use a separate directory for guardian keys."})
+
+
+def service_registration(seeds, chain, step, head, expires, label):
+    from .ocgp import service as SV
+    body = {"service_key": pq.public_key(seeds["service"]), "payout_key": pq.public_key(seeds["payout"]),
+            "label": label, "step": step, "head": head, "expires": expires}
+    msg = SV.registration_message(chain, body)
+    return {"t": "change", "change": {"kind": "service_register", "registration": body,
+                                      "sigs": {k: pq.sign(v, msg) for k, v in seeds.items()}}}
+
+
+def cmd_service_register(a):
+    """Sign a registration against the node's current certified head and submit it."""
+    if a.chain != a.confirm_chain:
+        raise SystemExit("chain confirmation mismatch")
+    st = _api(a.api, "/v1/status")
+    if st.get("genesis_fingerprint", a.chain) != a.chain:
+        raise SystemExit("node follows another chain")
+    rounds = st["registry"]["rounds"]
+    msg = service_registration(_service_seeds(a.keys), a.chain, st["step"], st["head"],
+                               rounds + a.valid_rounds, a.label)
+    if a.offline:
+        _out(msg)
+        return
+    _out(dict(_api(a.api, "/v1/submit", msg), service_account=pq.key_id(msg["change"]["registration"]["service_key"])))
+
+
+def cmd_service_exit(a):
+    from .ocgp import service as SV
+    seeds = _service_seeds(a.keys)
+    st = _api(a.api, "/v1/status")
+    op = pq.key_id(pq.public_key(seeds["service"]))
+    ch = {"kind": "service_exit", "op": op, "step": st["step"],
+          "sig": pq.sign(seeds["service"], SV.exit_message(a.chain, op, st["step"]))}
+    _out(_api(a.api, "/v1/submit", {"t": "change", "change": ch}))
+
+
+def cmd_service_status(a):
+    st = _api(a.api, "/v1/status")
+    out = {"pool": st["registry"].get("service_pool")}
+    if a.keys:
+        op = pq.key_id(pq.public_key(_service_seeds(a.keys)["service"]))
+        out["account"] = _api(a.api, "/v1/service/" + op)
+    _out(out)
 
 
 def cmd_ocgp_endorse(a):
@@ -414,7 +486,30 @@ def build_parser():
         app.add_argument("--" + option, required=True)
     app.add_argument("--epoch", type=int, required=True)
     app.add_argument("--expires", type=int, required=True)
+    app.add_argument("--service-keys", help="v24: directory with service.key of the certified service record")
     app.set_defaults(fn=cmd_ocgp_application)
+
+    svc = sub.add_parser("service", help="v24 open Full Node service pool (no capital)").add_subparsers(required=True)
+    x = svc.add_parser("keygen", help="create service and payout keys")
+    x.add_argument("--dir", required=True)
+    x.set_defaults(fn=cmd_service_keygen)
+    x = svc.add_parser("register", help="sign a registration bound to the current certified head and submit it")
+    for option in ("keys", "chain", "confirm-chain"):
+        x.add_argument("--" + option, required=True)
+    x.add_argument("--api", default="http://127.0.0.1:8645")
+    x.add_argument("--label", default="Full Node")
+    x.add_argument("--valid-rounds", type=int, default=100)
+    x.add_argument("--offline", action="store_true", help="print the signed registration instead of submitting")
+    x.set_defaults(fn=cmd_service_register)
+    x = svc.add_parser("exit", help="leave the service pool (balances stay claimable)")
+    for option in ("keys", "chain"):
+        x.add_argument("--" + option, required=True)
+    x.add_argument("--api", default="http://127.0.0.1:8645")
+    x.set_defaults(fn=cmd_service_exit)
+    x = svc.add_parser("status")
+    x.add_argument("--api", default="http://127.0.0.1:8645")
+    x.add_argument("--keys")
+    x.set_defaults(fn=cmd_service_status)
     endorse = governance.add_parser("endorse", help="submit one current guardian's local recommendation")
     for option in ("data-dir", "chain", "application", "credential"):
         endorse.add_argument("--" + option, required=True)

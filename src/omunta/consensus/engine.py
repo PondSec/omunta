@@ -541,7 +541,7 @@ class Engine:
             return []
         sig = self.signer.vote(self._vote_fields(i.ctx, view, "commit", value), lock=i.locked,
                                commit_witness=(q, {"body": msg["body"], "ready": msg["ready"]})
-                               if self.host.params.profile == "v23-cooperative" else None)
+                               if self.host.params.cooperative else None)
         vote = dict(self._vote_fields(i.ctx, view, "commit", value), seat=me, sig=sig)
         i.proposals.setdefault(view, (msg["body"], msg["ready"], value))
         if self.routing == "v24":

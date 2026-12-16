@@ -93,7 +93,8 @@ class Worker:
         op = msg['op']
         require(msg['slot'] == a['slot'] and op in a['tasks'], 'fragment context')
         m = C.message(a, op, H([C.DOMAIN, msg['data']]))
-        require(pq.verify(led.reg.full_operators[op], m, msg['sig']), 'fragment signature')
+        roster = led.reg.pool(led.reg.s)
+        require(op in roster and pq.verify(roster[op], m, msg['sig']), 'fragment signature')
         key = H(m)
         if self.received.get(op, (None,))[0] != key:
             self.received[op] = (key, pq.sign(seed, [rewards.DOMAIN, 'received', key]))

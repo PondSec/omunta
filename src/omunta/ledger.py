@@ -254,12 +254,26 @@ class Ledger:
         o = self.reg.s["ocgp"]
         plan, fz = o["plan"], o["freeze"]
         if plan is None:
-            return None
+            return self._objective_admission()
         if fz is None:
             return {"kind": "freeze", "plan": plan["hash"]}
         if not fz["sealed"]:
             return self._seal_change(fz)
         return None  # handover goes through mem_change (needs READY)
+
+    def _objective_admission(self):
+        """v24-objective: propose the FIFO head of a region with free capacity."""
+        reg = self.reg
+        if not reg.params.objective_admission:
+            return None
+        o = reg.s["ocgp"]
+        for region, _ in reg.geometry.regions:
+            if o["admitted"].get(region, 0) >= reg.params.admissions_per_election:
+                continue
+            h = reg.ocgp.objective_next(reg.s, region)
+            if h is not None:
+                return {"kind": "admit", "app": h, "endorsements": []}
+        return None
 
     def _seal_change(self, fz):
         cfg = self.reg.config()

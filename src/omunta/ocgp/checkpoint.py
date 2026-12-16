@@ -13,7 +13,7 @@ from ..snapshot import config_from_wire, state_unwire
 def verify_checkpoint(genesis, snap, *, pin, now):
     registry = Registry(genesis)
     params = registry.params
-    require(params.profile == "v23-cooperative", "requires cooperative genesis")
+    require(params.cooperative, "requires cooperative genesis")
     require(integer(now) and hexstr(pin, 32) and pin == H(snap), "missing or mismatched independent pin")
     state = state_unwire(snap["registry"]["s"])
     slot = state["last_slot"]

@@ -124,6 +124,7 @@ class P2P:
         self.routing = "v23"
         self.fanout = RELAY_FANOUT
         self.semantic_count: dict = {}
+        self.closed_bytes = [0, 0, 0.0]      # sent, received, throttled seconds of closed sessions
         self.guardian_keys = lambda: set()
 
     # ------------------------------------------------------------ lifecycle
@@ -276,6 +277,9 @@ class P2P:
             sender.cancel()
             beat.cancel()
             conn.close()
+            self.closed_bytes[0] += conn.sent_bytes
+            self.closed_bytes[1] += conn.received_bytes
+            self.closed_bytes[2] += conn.throttled
             if self.conns.get(conn.peer_key) is conn:
                 del self.conns[conn.peer_key]
 
@@ -534,7 +538,11 @@ class P2P:
         return {"types": self.types, "stats": self.stats, "connections": len(self.conns),
                 "queue_max": max(queued, default=0), "queue_sum": sum(queued),
                 "queued_bytes_max": max((c.queued_bytes for c in self.conns.values()), default=0),
-                "dialing": len(self.dialing)}
+                "dialing": len(self.dialing),
+                "sent_bytes": self.closed_bytes[0] + sum(c.sent_bytes for c in self.conns.values()),
+                "received_bytes": self.closed_bytes[1] + sum(c.received_bytes for c in self.conns.values()),
+                "throttled_seconds": round(self.closed_bytes[2] + sum(c.throttled for c in self.conns.values()), 3),
+                "routing": self.routing}
 
     def overview(self) -> dict:
         """Operator view: bootstrap sources, states, known vs verified peers, reachability."""

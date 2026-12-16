@@ -53,9 +53,12 @@ def initial(reg) -> dict:
             "halt": None}
 
 
-def _member(region: str, admitted: int, mandate=None) -> dict:
-    return {"region": region, "admitted": admitted, "queue_since": admitted, "mandate_since": mandate,
-            "mandates": 0 if mandate is None else 1, "overdue": 0, "revoke_pending": False}
+def _member(region: str, admitted: int, mandate=None, service_op=None) -> dict:
+    m = {"region": region, "admitted": admitted, "queue_since": admitted, "mandate_since": mandate,
+         "mandates": 0 if mandate is None else 1, "overdue": 0, "revoke_pending": False}
+    if service_op is not None:
+        m["service_op"] = service_op   # v0.24: certified service record of the applicant
+    return m
 
 
 def _decision(o: dict, entry: dict) -> None:
@@ -88,9 +91,29 @@ class Cooperative:
     def qualified(self, s: dict, cid: str) -> bool:
         m = s["ocgp"]["members"][cid]
         o = s["ops"][cid]
-        return (o["status"] == MEMBER and not m["revoke_pending"]
-                and s["rounds"] - m["admitted"] >= self.p.qualification_min_rounds
-                and o["service"] >= self.p.qualification_min_tasks)
+        base = (o["status"] == MEMBER and not m["revoke_pending"]
+                and s["rounds"] - m["admitted"] >= self.p.qualification_min_rounds)
+        if not self.p.open_service:
+            return base and o["service"] >= self.p.qualification_min_tasks
+        return base and self.service_record_ok(s, m.get("service_op"))
+
+    def service_record(self, s: dict, svc) -> dict:
+        """Certified custody counters of a linked service account (v0.24)."""
+        if svc is None or svc not in s["ops"] or "assigned" not in s["ops"][svc]:
+            return {"assigned": 0, "delivered": 0, "linked": False}
+        a = s["ops"][svc]
+        return {"assigned": a["assigned"], "delivered": a["service"], "linked": True}
+
+    def service_record_ok(self, s: dict, svc) -> bool:
+        """Qualification from certified useful work only: at least
+        ``qualification_min_tasks`` delivered custody tasks and a delivery rate
+        of at least ``qualification_percent`` of all assigned tasks. Coins,
+        reserve size, key count and uptime claims play no role."""
+        r = self.service_record(s, svc)
+        if self.p.qualification_min_tasks == 0 and not r["linked"]:
+            return True
+        return (r["linked"] and r["delivered"] >= self.p.qualification_min_tasks
+                and r["delivered"] * 100 >= r["assigned"] * self.p.qualification_percent)
 
     def region_seats(self, region: str) -> tuple:
         return dict(self.geometry.regions)[region]
@@ -172,17 +195,56 @@ class Cooperative:
             for seat, op in slots[len(candidates):]:
                 if op is not None:
                     overdue.append([seat, op])
-        if not changes and not overdue:
+        vacate = self.expired_mandates(s, changes, overdue) if self.p.open_service else []
+        if vacate:
+            gone = {seat for seat, _ in vacate}
+            overdue = [x for x in overdue if x[0] not in gone]
+        if not changes and not overdue and not vacate:
             return None
         plan = {"election": e, "snapshot": snap["root"], "version": s["version"], "changes": changes,
                 "overdue": overdue, "terms": [[r, term[r]] for r, _ in self.geometry.regions]}
-        if not changes:
+        if self.p.open_service:
+            plan["vacate"] = vacate
+        if not changes and not vacate:
             o["halt"] = {"election": e, "reason": "no qualified successor", "overdue": overdue}
             for _, op in overdue:
                 o["members"][op]["overdue"] += 1
             return None
         plan["hash"] = OM.plan_hash(self.chain, {k: v for k, v in plan.items() if k != "hash"})
         return plan
+
+    # --------------------------------------------------- binding terms (v0.24)
+    def live_margin(self, seats: set) -> int:
+        """-1 if ``seats`` cannot satisfy the unchanged dual-floor quorum, 0 if
+        it can but one further arbitrary seat loss would break it, 1 if it
+        tolerates any single further loss (quorum predicates are monotone)."""
+        geo = self.geometry
+        if not geo.satisfied(set(seats)):
+            return -1
+        return 1 if all(geo.satisfied(set(seats) - {x}) for x in seats) else 0
+
+    def expired_mandates(self, s: dict, changes: list, overdue: list) -> list:
+        """Mandates past their binding term plus ``max_overdue_elections``
+        without a qualified successor are vacated, but only while the
+        remaining active seats keep a liveness margin of at least one seat.
+
+        Safety never depends on this rule: thresholds stay fixed over all n
+        seats, so a vacated seat counts like a crashed one. When vacating would
+        leave no margin, the guardian stays in a visible transitional mandate.
+        Liveness then rests on the remaining seats; see GUARDIAN_ROTATION.md."""
+        o = s["ocgp"]
+        active = {seat for seat, st in s["seats"].items()
+                  if st["occupant"] is not None and s["ops"][st["occupant"]]["status"] == ACTIVE}
+        out = []
+        ranked = sorted(overdue, key=lambda x: (-o["members"][x[1]]["overdue"],
+                                                o["members"][x[1]]["mandate_since"] or 0, x[0]))
+        for seat, op in ranked:
+            if o["members"][op]["overdue"] < self.p.max_overdue_elections:
+                continue
+            remaining = active - {seat} - {v for v, _ in out}
+            if self.live_margin(remaining) >= 1:
+                out.append([seat, op])
+        return sorted(out)
 
     # ----------------------------------------------------------- changes
     def change(self, s: dict, ch: dict, step: int) -> dict:
@@ -221,11 +283,25 @@ class Cooperative:
         h = OM.application_hash(self.chain, a)
         require(h not in o["apps"], "duplicate application")
         msg = OM.application(self.chain, a)
-        require(fields(ch["sigs"], "guardian payout p2p"), "proof of possession")
-        for k in ("guardian", "payout", "p2p"):
-            require(pq.verify(keys[k], msg, ch["sigs"][k]), "proof of possession of " + k)
+        signers = ("guardian", "payout", "p2p")
+        if self.p.open_service and a["service"] is not None:
+            # v0.24: the applicant proves control of the referenced service
+            # account; one service record backs at most one credential.
+            svc = a["service"]
+            require(svc in s["ops"] and "assigned" in s["ops"][svc] and s["ops"][svc]["seat"] is None,
+                    "service reference is not a service account")
+            require(s["ops"][svc]["status"] in ("full-reward", "service-exited"), "service account not admitted")
+            require(not any(m.get("service_op") == svc for m in o["members"].values())
+                    and not any(x.get("service") == svc for x in o["apps"].values()), "service record already linked")
+            signers += ("service",)
+        require(fields(ch["sigs"], " ".join(signers)), "proof of possession")
+        for k in signers:
+            key = s["ops"][a["service"]]["keys"][-1][0] if k == "service" else keys[k]
+            require(pq.verify(key, msg, ch["sigs"][k]), "proof of possession of " + k)
         o["apps"][h] = {"cred": cid, "region": a["region"], "keys": keys, "endpoint": a["endpoint"],
                         "label": a["label"], "expires": a["expires"], "registered": s["rounds"], "new": cred is None}
+        if self.p.open_service and a["service"] is not None:
+            o["apps"][h]["service"] = a["service"]
         _decision(o, {"app": h, "cred": cid, "outcome": "registered", "round": s["rounds"]})
         return {"kind": "apply", "new_keys": False, "config": False, "app": h}
 
@@ -247,12 +323,32 @@ class Cooperative:
         require(cfg.geometry.satisfied(seats), "endorsements do not satisfy the dual floor of the current configuration")
         return seats, reasons
 
+    def objective_next(self, s: dict, region: str):
+        """v24-objective: the oldest open application of ``region`` whose
+        linked service record meets the pinned qualification (FIFO by
+        certified registration round, ties by application hash)."""
+        o = s["ocgp"]
+        ready = sorted((a["registered"], h) for h, a in o["apps"].items()
+                       if a["region"] == region and a.get("service") is not None
+                       and self.service_record_ok(s, a["service"]))
+        return ready[0][1] if ready else None
+
     def _admit(self, s, ch, step):
         require(fields(ch, "kind app endorsements"), "admission fields")
         o = s["ocgp"]
         a = o["apps"].get(ch["app"])
         require(a is not None, "unknown or expired application")
-        seats, reasons = self._quorum(s, ch, ch["app"], a["cred"], "accept")
+        if self.p.objective_admission:
+            # Experimental objective admission: no endorsement, no veto. The
+            # certified service record decides, in FIFO order, within the
+            # pinned per-election capacity. A leader can only delay (censor)
+            # an admission until an honest leader proposes it.
+            require(ch["endorsements"] == [], "objective admission takes no endorsements")
+            require(self.objective_next(s, a["region"]) == ch["app"],
+                    "not the oldest objectively qualified application of its region")
+            seats, reasons = [], {"objective": 1}
+        else:
+            seats, reasons = self._quorum(s, ch, ch["app"], a["cred"], "accept")
         region = a["region"]
         require(o["admitted"].get(region, 0) < self.p.admissions_per_election,
                 "admission capacity of this election reached")
@@ -266,7 +362,7 @@ class Cooperative:
             s["lineage"][a["keys"]["guardian"]] = [cid, "guardian"]
             s["lineage"][a["keys"]["payout"]] = [cid, "payout"]
             s["lineage"][a["keys"]["p2p"]] = [cid, "p2p"]
-            o["members"][cid] = _member(region, s["rounds"])
+            o["members"][cid] = _member(region, s["rounds"], service_op=a.get("service"))
             o["pool"].append(cid)
         else:
             s["ops"][cid]["status"] = MEMBER
@@ -282,6 +378,7 @@ class Cooperative:
         return {"kind": "admit", "new_keys": False, "config": False, "op": cid}
 
     def _decline(self, s, ch, step):
+        require(not self.p.objective_admission, "objective profile has no discretionary decline")
         require(fields(ch, "kind app endorsements"), "decline fields")
         o = s["ocgp"]
         a = o["apps"].get(ch["app"])
@@ -295,6 +392,8 @@ class Cooperative:
 
     def _revoke(self, s, ch, step):
         """Quorum withdraws an admission (non-punitive, no confiscation)."""
+        require(not self.p.objective_admission,
+                "objective profile: only certified fraud proofs remove credentials")
         require(fields(ch, "kind cred epoch endorsements"), "revocation fields")
         o = s["ocgp"]
         cid = ch["cred"]
@@ -470,6 +569,21 @@ class Cooperative:
             mi["mandate_since"] = r
             mi["mandates"] += 1
             st["occupant"] = incoming
+        for seat, op in plan.get("vacate", []):
+            st = s["seats"][seat]
+            require(st["occupant"] == op and s["ops"][op]["status"] == ACTIVE, "seat changed since the plan")
+            oo, m = s["ops"][op], o["members"][op]
+            oo["status"] = MEMBER if not m["revoke_pending"] else REVOKED
+            if m["revoke_pending"] and op in o["pool"]:
+                o["pool"].remove(op)
+            m["revoke_pending"] = False
+            m["mandate_since"] = None
+            m["queue_since"] = r
+            m["overdue"] = 0
+            oo["seat"] = None
+            oo["exit_until"] = max(oo["exit_until"], r + self.p.lock_rounds)
+            st["occupant"] = None
+            o["counters"]["vacated"] = o["counters"].get("vacated", 0) + 1
         for seat, op in plan["overdue"]:
             o["members"][op]["overdue"] += 1
         o["plan"] = None
@@ -477,7 +591,7 @@ class Cooperative:
         o["halt"] = None
         o["counters"]["handovers"] += 1
         s["last_change_round"] = r
-        return {"kind": "handover", "new_keys": True, "changes": plan["changes"]}
+        return {"kind": "handover", "new_keys": True, "changes": plan["changes"], "vacate": plan.get("vacate", [])}
 
 
     # -------------------------------------------------------- invariants
