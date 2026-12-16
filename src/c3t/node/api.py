@@ -7,6 +7,9 @@ membership requests) are validated exactly like P2P gossip.
 """
 from __future__ import annotations
 
+import time
+
+from .. import __version__
 from ..core import custody, coins as C, params as P, pq
 from ..core.codec import Reject, decode, encode, hexstr, integer
 from ..core.registry import REGISTRY
@@ -28,8 +31,12 @@ def build(node, p2p_peers=lambda: [], submit=None) -> Router:
     r = Router()
     led = node.ledger
 
+    started = int(time.time())
+
     def status_obj():
         st = node.status()
+        st["software"] = __version__
+        st["started_unix"] = started
         st["genesis_fingerprint"] = led.chain
         st["network"] = led.genesis["network"]
         st["profile"] = led.params.profile
