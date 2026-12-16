@@ -21,9 +21,16 @@ class History(Sequence):
         self.size = 0
         self.cache = OrderedDict()
         self.digests = []
+        self.base = 0        # v0.22 snapshot mode: steps below base are not stored
+
+    def start_at(self, step, anchor_raw):
+        """Begin an empty index at ``step`` with its already verified anchor record."""
+        require(not self.digests and step >= 0, "history already started")
+        self.base = step
+        self.append_verified(anchor_raw)
 
     def __len__(self):
-        return len(self.digests)
+        return self.base + len(self.digests)
 
     def _cache(self, step, raw):
         if len(raw) > self.limit:
@@ -42,6 +49,7 @@ class History(Sequence):
         """Exact canonical bytes of an authenticated record."""
         if not 0 <= step < len(self):
             raise IndexError(step)
+        require(step >= self.base, 'history before the snapshot anchor is not stored')
         raw = self.cache.get(step)
         if raw is None:
             self[step]
@@ -49,7 +57,8 @@ class History(Sequence):
         if raw is None:     # larger than the cache: read and authenticate again
             row = self.db.execute('SELECT record FROM registry WHERE step=?', (step,)).fetchone()
             raw = None if row is None else unpack(row[0])
-            require(raw is not None and sha3_256(raw).digest() == self.digests[step], 'modified registry record')
+            require(raw is not None and sha3_256(raw).digest() == self.digests[step - self.base],
+                    'modified registry record')
         return raw
 
     def __getitem__(self, step):
@@ -59,11 +68,12 @@ class History(Sequence):
             step += len(self)
         if not 0 <= step < len(self):
             raise IndexError(step)
+        require(step >= self.base, 'history before the snapshot anchor is not stored')
         raw = self.cache.get(step)
         if raw is None:
             row = self.db.execute('SELECT record FROM registry WHERE step=?', (step,)).fetchone()
             raw = None if row is None else unpack(row[0])
-            require(raw is not None and sha3_256(raw).digest() == self.digests[step],
+            require(raw is not None and sha3_256(raw).digest() == self.digests[step - self.base],
                     'missing or modified registry record')
             self._cache(step, raw)
         else:

@@ -51,7 +51,8 @@ class SafetyHalt(Exception):
 
 
 class Ledger:
-    def __init__(self, genesis: dict, path: str | None = None, *, clock=time.time, seat_key: str | None = None):
+    def __init__(self, genesis: dict, path: str | None = None, *, clock=time.time, seat_key: str | None = None,
+                 snapshot: dict | None = None, trusted_configs=()):
         self.reg = Registry(genesis)
         self.genesis = genesis
         self.chain = self.reg.chain
@@ -85,11 +86,22 @@ class Ledger:
         self.evidence_seen_at: dict[str, float] = {}
         self.outbox: list = []                 # messages for the node to gossip
         self.db = None
+        self.history_from = 0          # v0.22: first stored registry step (0 = archive)
         if path:
-            self._open(path)
+            self._open(path, snapshot, set(trusted_configs))
+        elif snapshot is not None:
+            self.records = History(None)
+            self._install_snapshot(snapshot, set(trusted_configs), persist=True)
 
     # ---------------------------------------------------------------- store
-    def _open(self, path: str) -> None:
+    def _install_snapshot(self, snap: dict, trusted: set, persist: bool) -> None:
+        from . import snapshot as SN
+        parsed = SN.verify(snap, self.chain, self.reg.configs[0], trusted)
+        SN.restore(self, snap, parsed)
+        if persist:
+            SN.apply_coins(self, snap)
+
+    def _open(self, path: str, snapshot: dict | None = None, trusted: set = frozenset()) -> None:
         new = not os.path.exists(path)
         if new:
             os.close(os.open(path, os.O_RDWR | os.O_CREAT | os.O_EXCL, 0o600))
@@ -106,7 +118,19 @@ class Ledger:
             self.db.execute("INSERT INTO meta VALUES('chain', ?)", (self.chain,))
         else:
             require(row[0] == self.chain, "database belongs to another chain")
-        for (rec,) in self.db.execute("SELECT record FROM registry ORDER BY step"):
+        self.db.execute("CREATE TABLE IF NOT EXISTS snapshot(id INTEGER PRIMARY KEY CHECK(id=1), data BLOB NOT NULL, "
+                        "trusted BLOB NOT NULL)")
+        stored = self.db.execute("SELECT data, trusted FROM snapshot").fetchone()
+        if snapshot is not None:
+            require(stored is None and self.db.execute("SELECT COUNT(*) FROM registry").fetchone()[0] == 0,
+                    "a snapshot can only start a new data directory")
+            self._install_snapshot(snapshot, trusted, persist=True)
+            self.db.execute("INSERT INTO snapshot VALUES(1,?,?)", (S.store(snapshot), S.store(sorted(trusted))))
+            self.db.execute("INSERT INTO registry VALUES(?,?)", (snapshot["step"] - 1, S.store(snapshot["anchor"])))
+        elif stored is not None:
+            self._install_snapshot(S.load(stored[0]), set(S.load(stored[1])), persist=False)
+        for (rec,) in self.db.execute("SELECT record FROM registry WHERE step >= ? ORDER BY step",
+                                      (self.reg.step,)):
             self._apply_registry(S.load(rec), persist=False)
         pending = [S.load(r) for (r,) in self.db.execute("SELECT record FROM coin_decisions ORDER BY seq")]
         progress = True
@@ -458,6 +482,10 @@ class Ledger:
         """A certificate for an already decided step: same value or HALT."""
         b = rec["body"]
         k = b["step"]
+        if k < self.history_from:
+            # Snapshot mode: no local record to compare. Never treat as agreement.
+            self.events.append({"type": "unverifiable-historical-certificate", "step": k})
+            return {}
         mine = self.records[k]
         if step_value(mine["body"]) == step_value(b):
             return {}
