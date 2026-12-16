@@ -84,6 +84,7 @@ class Ledger:
         self.probation: dict[int, dict] = {}   # step -> {op: sig}
         self.ready_sigs: dict[str, dict] = {}  # body value -> {seat: sig}
         self.ocgp_transport_blocker = None
+        self.sealed_pending = {}  # certified seal decisions awaiting Coin dependencies
         self.freeze_reports: dict[str, dict] = {}  # v0.23 OCGP: seat -> {"claims", "sig", "proofs"}
         self.endorsements: dict[tuple, dict] = {}  # (version, target, decision) -> {seat: entry}
         self.evidence_seen_at: dict[str, float] = {}
@@ -628,6 +629,8 @@ class Ledger:
                 self.mem_change = {k: v for k, v in self.mem_change.items() if v != b["change"]}
             if self.reg.ocgp is not None:
                 self._after_ocgp(eff, persist=persist)
+                if persist:
+                    self._drain_sealed_decisions()
             self.full_receipts.clear()  # every receipt commits to the preceding registry head
             self.probation = {k: v for k, v in self.probation.items() if k >= b["step"]}
             self.events.append({"type": "registry", "step": b["step"], "effects": eff})
@@ -635,19 +638,25 @@ class Ledger:
             return eff
 
     def _apply_sealed_decisions(self, decisions):
-        pending = list(decisions)
-        while pending:
-            remaining = []
-            for record in pending:
-                if record["coin"] not in self.coins:
-                    remaining.append(record)
-                else:
-                    self._apply_coin(record)
-            if len(remaining) == len(pending):
-                # Registry history can reach a node before independent Coin
-                # dependencies. The regular Coin sync path must fill the gap.
-                break
-            pending = remaining
+        for record in decisions:
+            cid, txid = record["coin"], record["qc"]["value"]
+            self.sealed_pending.setdefault((cid, txid), record)
+        self._drain_sealed_decisions()
+
+    def _drain_sealed_decisions(self):
+        while self.sealed_pending:
+            ready = [key for key in self.sealed_pending if key[0] in self.coins]
+            if not ready:
+                return
+            for key in ready:
+                record = self.sealed_pending[key]
+                self._apply_coin(record, drain_seals=False)
+                del self.sealed_pending[key]
+
+    def _handover_dependencies_known(self):
+        return not self.sealed_pending and all(
+            cid in self.coins for cid in self.reg.s["ocgp"]["carry"]
+        )
 
     def _after_ocgp(self, eff: dict, *, persist: bool) -> None:
         ch = eff.get("change") or {}
@@ -701,7 +710,7 @@ class Ledger:
                             (area, S.store({"reason": reason, "detail": detail})))
         self.events.append({"type": "SAFETY_HALT", "area": area, "reason": reason})
 
-    def _apply_coin(self, rec: dict, persist: bool = True) -> None:
+    def _apply_coin(self, rec: dict, persist: bool = True, *, drain_seals=True) -> None:
         with self.mu:
             require(fields(rec, "coin tx qc"), "coin record")
             cid = rec["coin"]
@@ -730,6 +739,8 @@ class Ledger:
                     self._settle(other)
             self.events.append({"type": "coin", "coin": cid, "txid": tid})
             del self.events[:-512]
+            if drain_seals and persist:
+                self._drain_sealed_decisions()
 
     def coin_record(self, index: int) -> dict:
         cid = self.coin_history[index]
@@ -856,6 +867,8 @@ class Ledger:
         out = []
         s = self.reg.s
         for ch in self.mem_change.values():
+            if ch["kind"] == "handover" and not self._handover_dependencies_known():
+                continue
             body = {"chain": self.chain, "step": s["step"], "parent": s["head"], "version": s["version"],
                     "round": None, "evidence": [], "fees": [], "claims": [], "change": ch}
             try:

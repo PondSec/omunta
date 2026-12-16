@@ -115,6 +115,24 @@ def test_open_payment_survives_certified_handover(tmp_path):
         restarted.signer.close()
         net.restart("successor", open_node("successor"))
         assert txid in net.nodes["successor"].ledger.completed
+        # An independently final child may reach an archive before its
+        # parent. Keep the sealed decision until normal Coin sync fills it.
+        output = coins.output_coins(payment)[0]
+        child = coins.sign_tx(coins.make_tx(world.chain, [output],
+            [dict(owner=owner, amount=198, memo=None)], 1, "03"*16), {owner: wallet})
+        child_id = coins.tx_id(child)
+        net.submit("observer", dict(t="tx", tx=child))
+        until(lambda: child_id in observer.completed)
+        child_decision = next(observer.coin_record(i) for i in range(len(observer.coin_history))
+                              if observer.coin_history[i] == output["id"])
+        archive._apply_sealed_decisions([child_decision])
+        assert archive.sealed_pending and not archive._handover_dependencies_known()
+        parent_decision = next(observer.coin_record(i) for i in range(len(observer.coin_history))
+                               if observer.coin_history[i] == carried)
+        archive._apply_coin(parent_decision)
+        assert not archive.sealed_pending and child_id in archive.completed
+        assert archive.supply()["conserved"]
+        archive.close()
         # Simulate the precise crash window between durable registry seal
         # and storing the Coin decisions. Only the test fixture is edited.
         seal = next(r["body"]["step"] for r in observer.records

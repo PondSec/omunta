@@ -2,8 +2,8 @@
 
 Die API zeigt unter `/v1/ocgp` den zertifizierten Kopf, die Wahlphase,
 Bewerbungs-IDs, Ablauf in Runden und kürzlich zertifizierte Entscheidungen.
-In der Browseroberfläche fehlt ein vollständiger Bewerbungs- und
-Abstimmungsablauf. Die nachvollziehbare Bedienung erfolgt über die CLI
+In der Betreiberoberfläche sind Wahlstatus und Mandatsbeginn sichtbar. Ein vollständiger Bewerbungs- und
+Abstimmungsablauf fehlt. Die nachvollziehbare Bedienung erfolgt über die CLI
 und den lokalen Unix-Socket der jeweiligen Wache. Eine API-Instanz soll
 nur lokal oder im ausdrücklich eingerichteten Privatnetz erreichbar sein.
 

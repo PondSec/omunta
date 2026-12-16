@@ -1,4 +1,5 @@
 """Private loopback process test. Uses disposable keys and local endorsement sockets."""
+import argparse
 from contextlib import ExitStack
 from pathlib import Path
 import json
@@ -50,7 +51,27 @@ def stop(process):
             process.wait()
 
 
+def check_browser(successor, chromium):
+    from playwright.sync_api import expect, sync_playwright
+    url = f"http://127.0.0.1:{API_BASE + 10}/"
+    token = (successor / "operator.token").read_text().strip()
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(executable_path=chromium)
+        page = browser.new_page(viewport={"width": 390, "height": 844})
+        page.add_init_script(script="sessionStorage.setItem('operator', " + json.dumps(token) + ")")
+        page.goto(url)
+        expect(page.locator("#metrics")).to_contain_text("Wahlperiode")
+        expect(page.locator("#metrics")).to_contain_text("Amtsbeginn")
+        page.select_option("#lang", "en")
+        expect(page.locator("#metrics")).to_contain_text("Election epoch")
+        expect(page.locator("#metrics")).to_contain_text("Term start")
+        browser.close()
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--chromium", help="also check the operator view using this Chromium executable")
+    args = parser.parse_args()
     start = time.monotonic()
     with tempfile.TemporaryDirectory() as work, ExitStack() as cleanup:
         root = Path(work)
@@ -65,6 +86,9 @@ def main():
         chain = manifest["fingerprint"]
         node_names = manifest["nodes"]
         successor = root / node_names[4]
+        if args.chromium:
+            config = successor / "node.toml"
+            config.write_text(config.read_text().replace("[node]", f"[node]\noperator_port = {API_BASE + 10}"))
         for kind in ("guardian", "payout", "p2p"):
             keys.ensure_key(str(successor / "keys" / (kind + ".key")), kind)
 
@@ -111,7 +135,9 @@ def main():
 
         rows = wait(certified_prefix, 20)
         require(all(r["supply"]["conserved"] and not r["halted"] for r in rows), "balance or conflict")
-        print(json.dumps({"processes": 5, "head": rows[0]["head"], "steps": rows[0]["step"],
+        if args.chromium:
+            check_browser(successor, args.chromium)
+        print(json.dumps({"processes": 5, "operator_browser": bool(args.chromium), "head": rows[0]["head"], "steps": rows[0]["step"],
                           "successor_seat": slot, "version": 1, "conserved": True,
                           "restart": True, "seconds": round(time.monotonic() - start, 3)}))
 

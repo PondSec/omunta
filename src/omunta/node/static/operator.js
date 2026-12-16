@@ -45,6 +45,26 @@ async function refresh(reset=false){
   metric(tr("Globale Vollständigkeit","Global coverage"),tr("Unbekannt","Unknown"));
   metric(tr("Sicherheitsstopp","Safety halt"),Object.keys(n.halted).length);
   metric(tr("Aktive Guardians","Active Guardians"),r.active);
+  if(r.ocgp && s.governance){
+    const g=r.ocgp, local=s.governance;
+    const phase=g.sealed?tr("Versiegelt","Sealed"):
+      g.frozen?tr("Eingefroren","Frozen"):g.plan?tr("Geplant","Planned"):tr("Ausstehend","Pending");
+    metric(tr("Wahlperiode","Election epoch"),g.election);
+    metric(tr("Stichtag · nächste Wahl","Cutoff · next election"),g.next_cutoff+" / "+g.next_election_round);
+    metric(tr("Mitglieder im Pool · Bewerbungen","Pool members · applications"),g.pool+" / "+g.applications);
+    metric(tr("Übergabe","Handover"),phase);
+    metric(tr("Amtsbeginn · zertifizierte Runde","Term start · certified round"),local.mandate_since);
+    metric(tr("Überfällige Wahlperioden","Overdue elections"),local.overdue);
+    metric(tr("Fehlende Coin-Abhängigkeiten","Missing Coin dependencies"),local.pending_coin_dependencies);
+    if(g.halt)metric(tr("Wahl blockiert","Election blocked"),g.halt.reason);
+    if(n.ocgp_transport_blocker)metric(tr("Übergabe blockiert","Handover blocked"),n.ocgp_transport_blocker);
+    for(const decision of local.recent_decisions){
+      const ref=(decision.cred||decision.app||"").slice(0,12);
+      const reasons=(decision.reasons||[]).join(", ");
+      metric(tr("Entscheidung · Runde ","Decision · round ")+decision.round,
+        [ref,decision.outcome,reasons].filter(Boolean).join(" · "));
+    }
+  }
   const policy=r.reward_policy;
   if(policy){
     metric(tr("Vergütungsmodell","Reward model"),policy.model);
