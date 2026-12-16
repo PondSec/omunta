@@ -35,6 +35,8 @@ from ..core.codec import MAX_WIRE, Reject, canonical, encode, fields, hexstr, re
 HANDSHAKE_TIMEOUT = 10.0
 READ_TIMEOUT = 120.0
 MAX_FRAME = MAX_WIRE
+THROTTLE = True            # v0.24: backpressure instead of a ban for rate excess
+MAX_THROTTLE_WAIT = 5.0    # a peer that would need longer is still rejected
 
 
 def make_tls_identity(directory: str) -> tuple[str, str]:
@@ -92,6 +94,13 @@ class TokenBucket:
             return True
         return False
 
+    def delay(self, n: float = 1.0) -> float:
+        """Seconds until ``n`` tokens are available (0 if available now)."""
+        now = time.monotonic()
+        self.tokens = min(self.burst, self.tokens + (now - self.t) * self.rate)
+        self.t = now
+        return 0.0 if self.tokens >= n else (n - self.tokens) / self.rate
+
 
 class Conn:
     """One authenticated peer connection."""
@@ -111,6 +120,7 @@ class Conn:
         self.queued_bytes = 0
         self.sequence = 0
         self.sent_bytes = self.received_bytes = 0
+        self.throttled = 0.0
 
     async def send(self, obj: dict) -> None:
         await self.send_payload(encode(obj))
@@ -146,9 +156,30 @@ class Conn:
         hdr = await asyncio.wait_for(self.reader.readexactly(4), timeout)
         (n,) = struct.unpack(">I", hdr)
         require(0 < n <= MAX_FRAME, "frame size")
-        require(self.bytes.take(n), "bandwidth limit")
+        if THROTTLE:
+            # v0.24 adaptive flow control: an honest peer above the budget is
+            # slowed down through TCP backpressure instead of being banned.
+            # A burst of certificates under load must not partition guardians.
+            wait = self.bytes.delay(n)
+            if wait > MAX_THROTTLE_WAIT:
+                raise Reject("bandwidth limit")
+            if wait:
+                self.throttled += wait
+                await asyncio.sleep(wait)
+            self.bytes.take(n)
+        else:
+            require(self.bytes.take(n), "bandwidth limit")
         data = await asyncio.wait_for(self.reader.readexactly(n), timeout)
-        require(self.msgs.take(), "message rate limit")
+        if THROTTLE:
+            wait = self.msgs.delay()
+            if wait > MAX_THROTTLE_WAIT:
+                raise Reject("message rate limit")
+            if wait:
+                self.throttled += wait
+                await asyncio.sleep(wait)
+            self.msgs.take()
+        else:
+            require(self.msgs.take(), "message rate limit")
         self.received_bytes += 4 + n
         return canonical(data)
 

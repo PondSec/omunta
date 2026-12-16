@@ -41,7 +41,8 @@ DEFAULTS = {
     "p2p": {"listen_host": "0.0.0.0", "listen_port": 9645, "bootstrap": [], "allow_private": False,
             "advertise_host": "", "advertise_port": 0, "max_inbound": 64, "max_per_ip": 8, "outbound_target": 8,
             "connect_guardians": True, "listen": True, "source_host": "", "allow_loopback": False,
-            "invites": [], "package": "", "targeted_votes": False},
+            "invites": [], "package": "", "targeted_votes": False, "routing": "v24",
+            "relay_fanout": 4, "collector_redundancy": 2},
     "api": {"listen_host": "127.0.0.1", "listen_port": 8645},
     "storage": {"warn_mib": 2048, "halt_mib": 512, "warn_hours": 24, "sample_seconds": 60},
     "rewards": {"payout_address": "", "auto_claim": False, "minimum_payout": "10.00000000",
@@ -117,6 +118,12 @@ class Daemon:
                        outbound_target=p["outbound_target"], listen=bool(p["listen"]),
                        source_host=p["source_host"] or None, allow_loopback=bool(p["allow_loopback"]),
                        registry_view=self._registry_view)
+        require(p["routing"] in ("v23", "v24"), "p2p.routing must be v23 or v24")
+        self.node.engine.routing = p["routing"]
+        self.node.engine.redundancy = max(0, int(p["collector_redundancy"]))
+        self.p2p.routing = p["routing"]
+        self.p2p.fanout = max(1, int(p["relay_fanout"]))
+        self.p2p.guardian_keys = lambda: self._registry_view()[0]
         for text in p["invites"]:
             self.import_contacts(text)
         if p["package"]:
@@ -213,6 +220,18 @@ class Daemon:
             return False
         return all(self.p2p.send(session, message) for session in sessions)
 
+    def _direct(self, seat, message) -> bool:
+        """v0.24: seat-addressed consensus messages use the direct authenticated
+        session of the current occupant; without one they fall back to gossip."""
+        registry = self.node.ledger.reg
+        info = registry.s["seats"].get(seat)
+        if not info or info.get("occupant") is None:
+            return False
+        op = registry.s["ops"].get(info["occupant"])
+        if not op or not op.get("p2p"):
+            return False
+        return self.p2p.send_to_key(op["p2p"], message)
+
     def route(self, outs, conn=None):
         any_peer = None
         for dest, msg in outs:
@@ -224,6 +243,9 @@ class Daemon:
                     any_peer = self.p2p.any_peer()
                 if any_peer is not None:
                     self.p2p.send(any_peer, msg)
+            elif self.cfg["p2p"].get("routing", "v23") == "v24" and dest not in ("all", "guardians"):
+                if not self._direct(dest, msg):
+                    self.p2p.broadcast(msg)
             elif not self._target_vote(dest, msg):
                 self.p2p.broadcast(msg)
 

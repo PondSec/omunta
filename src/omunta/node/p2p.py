@@ -25,6 +25,34 @@ BAN_SECONDS = 600
 RECORD_MAX_AGE = 24 * 3600
 BOOK_MAX = 2000
 BOOK_PER_GROUP = 16       # one network group (/16 IPv4, /32 IPv6) cannot fill the address book
+RELAY_FANOUT = 4          # v0.24 structured gossip: extra relay targets per hop
+SEMANTIC_COPIES = 2       # distinct copies relayed per consensus slot (equivocation stays visible)
+
+
+def semantic_key(m: dict):
+    """Consensus slot of a message for relay deduplication (v0.24).
+
+    Distinct encodings of the same slot (e.g. commit certificates of one
+    instance with different signer subsets) are relayed at most
+    ``SEMANTIC_COPIES`` times. Up to two distinct copies keep conflicting
+    votes visible to fraud detection. Processing is unaffected: every node
+    still verifies what it receives directly."""
+    t = m.get("t")
+    try:
+        if t == "vote":
+            v = m["vote"]
+            return ("vote", v["obj"], v["step"], v["view"], v["phase"], v["seat"])
+        if t == "qc":
+            q = m["qc"]
+            view = -1 if q["phase"] == "commit" else q["view"]
+            return ("qc", m["obj"], m["step"], q["phase"], view)
+        if t == "newview":
+            return ("newview", m["obj"], m["step"], m["view"], m["seat"], m.get("high") is None)
+        if t == "proposal":
+            return ("proposal", m["obj"], m["step"], m["view"])
+    except (KeyError, TypeError):
+        return None
+    return None
 
 
 class LRU:
@@ -92,6 +120,11 @@ class P2P:
         self.stats = {"in": 0, "out": 0, "dropped": 0, "rejected": 0, "handshake_fail": 0, "key_mismatch": 0,
                       "pings": 0, "stale_closed": 0, "announcements": 0}
         self._any_cursor = 0
+        # v0.24 dissemination
+        self.routing = "v23"
+        self.fanout = RELAY_FANOUT
+        self.semantic_count: dict = {}
+        self.guardian_keys = lambda: set()
 
     # ------------------------------------------------------------ lifecycle
     async def start(self):
@@ -281,7 +314,7 @@ class P2P:
     # ------------------------------------------------------------- routing
     def _count(self, kind, key, n=1):
         t = self.types.setdefault(key, {"rx": 0, "rx_dup": 0, "tx": 0, "tx_drop": 0})
-        t[kind] += n
+        t[kind] = t.get(kind, 0) + n
 
     async def _receive(self, conn, msg):
         require(type(msg) is dict and type(msg.get("t")) is str, "frame")
@@ -307,8 +340,11 @@ class P2P:
             if not self.seen.add(h):
                 self._count("rx_dup", str(inner.get("t"))[:24])
                 return
-            if msg["ttl"] > 0:
-                self._flood(inner, msg["ttl"] - 1, exclude=conn.peer_key, mark=False)
+            if msg["ttl"] > 0 and self._relay_allowed(inner):
+                if self.routing == "v24":
+                    self._gossip(inner, msg["ttl"] - 1, h, exclude=conn.peer_key)
+                else:
+                    self._flood(inner, msg["ttl"] - 1, exclude=conn.peer_key, mark=False)
             await self.on_message(inner, conn)
         elif msg["t"] in ("fragment", "fragment_ack", "full_delivery"):
             if conn.delivery_rate.take() and self.delivery_rate.take():
@@ -354,7 +390,57 @@ class P2P:
                 self._count("tx_drop", str(m.get("t"))[:24])
 
     def broadcast(self, m: dict, ttl: int = 4):
+        if self.routing == "v24":
+            self._relay_allowed(m)     # own copy occupies one semantic slot
         self._flood(m, ttl)
+
+    def _relay_allowed(self, m: dict) -> bool:
+        if self.routing != "v24":
+            return True
+        key = semantic_key(m)
+        if key is None:
+            return True
+        n = self.semantic_count.get(key, 0)
+        if n >= SEMANTIC_COPIES:
+            self._count("relay_suppressed", str(m.get("t"))[:24])
+            return False
+        self.semantic_count[key] = n + 1
+        if len(self.semantic_count) > SEEN_MAX:
+            for k in list(self.semantic_count)[: SEEN_MAX // 4]:
+                del self.semantic_count[k]
+        return True
+
+    def _gossip(self, m: dict, ttl: int, h: str, exclude=None):
+        """Structured gossip: all non-guardian peers (followers rely on us)
+        plus ``fanout`` guardian peers chosen by a per-message hash order.
+        The origin already sent to every direct peer, so this only adds
+        redundant paths for peers without a direct session."""
+        frame = {"t": "flood", "ttl": ttl, "m": m}
+        try:
+            data = encode(frame)
+        except Reject:
+            self.stats["dropped"] += 1
+            return
+        guardians = self.guardian_keys()
+        others, gk = [], []
+        for k, c in self.conns.items():
+            if k == exclude:
+                continue
+            (gk if pq.key_id(k) in guardians else others).append((k, c))
+        gk.sort(key=lambda kc: H([h, kc[0][:64]]))
+        for k, c in others + gk[: self.fanout]:
+            if c.enqueue(frame, data):
+                self._count("tx", str(m.get("t"))[:24])
+            else:
+                self.stats["dropped"] += 1
+                self._count("tx_drop", str(m.get("t"))[:24])
+
+    def send_to_key(self, key: str, m: dict) -> bool:
+        """Direct authenticated session to a known peer key, if one exists."""
+        c = self.conns.get(key)
+        if c is None or c.closed:
+            return False
+        return self.send(c, m)
 
     def send(self, conn, m: dict) -> bool:
         kind = str(m.get("t"))[:24]
