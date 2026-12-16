@@ -50,8 +50,11 @@ signiert einen regulären Coin-Transfer. SQLite bindet Auftrag und Input.
 Der Regressionstest zahlt einem unbekannten Dienstschlüssel 42 Testatome
 über ein echtes Zertifikat der Testschlüssel. Neustart liefert dieselbe Transaktion,
 ein Alias erhält keine zweite Zahlung für denselben Bereich. Lokale Genehmigung
-und unabhängig bekannter Hash sind Voraussetzungen. Überlappende Aufträge,
-andere Käufer und Verweigerung nach Lieferung sind nicht abgedeckt. Kein
+und unabhängig bekannter Hash sind Voraussetzungen. Ein transaktionaler Bereichsindex verhindert auch überlappende
+Aufträge desselben Käufers für denselben Kopf. Angrenzende Intervalle
+sind zulässig. Alte Aufträge werden beim Öffnen nachindexiert. Schon
+vorhandene Überschneidungen stoppen die Migration. Weitere Käufer, andere
+Köpfe und Verweigerung nach Lieferung sind nicht abgedeckt. Kein
 Escrow, keine automatische Beauftragung, keine Reserve- oder Wahlgutschrift.
 
 ## Literaturhinweise

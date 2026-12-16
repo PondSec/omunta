@@ -74,6 +74,8 @@ def main():
                 expect(page.locator('h1')).to_have_text('Knotenverwaltung')
                 page.select_option('#lang','en')
                 expect(page.locator('h1')).to_have_text('Node management')
+                expect(page.locator('#metrics')).to_contain_text('Process · CPU seconds')
+                expect(page.locator('#metrics')).to_contain_text('Databases · MiB')
                 page.fill('[name=payout_address]',dest)
                 page.check('[name=opt_in]')
                 page.click('#settings button')

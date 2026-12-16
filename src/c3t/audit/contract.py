@@ -14,7 +14,8 @@ DOMAIN = 'C3T/v0.21/customer-recovery'
 
 def order(chain, head, offset, length, digest, provider, destination, price, expires):
     require(all(hexstr(x,32) for x in (chain,head,digest,destination)) and pq.valid_public(provider)
-            and integer(offset) and integer(length,1,65536) and integer(price,1) and integer(expires),
+            and integer(offset) and integer(length,1,65536) and integer(offset+length)
+            and integer(price,1) and integer(expires),
             'order fields')
     return dict(chain=chain,head=head,offset=offset,length=length,digest=digest,provider=provider,
                 destination=destination,price=price,expires=expires)
@@ -31,6 +32,25 @@ class Buyer:
         self.db.execute('PRAGMA synchronous=FULL')
         self.db.execute('CREATE TABLE IF NOT EXISTS orders(demand TEXT PRIMARY KEY, funding TEXT UNIQUE, '
                         'request BLOB, tx BLOB)')
+
+        # Rebuild the derived range index for databases made before range checks.
+        with self.db:
+            self.db.execute('BEGIN IMMEDIATE')
+            self.db.execute('CREATE TABLE IF NOT EXISTS ranges(demand TEXT PRIMARY KEY, chain TEXT, '
+                            'head TEXT, start INTEGER, stop INTEGER)')
+            self.db.execute('CREATE INDEX IF NOT EXISTS by_head ON ranges(chain,head,start)')
+            for demand, raw in self.db.execute('SELECT demand, request FROM orders '
+                                                'WHERE demand NOT IN (SELECT demand FROM ranges)'):
+                self._reserve(demand, order(**decode(raw)))
+
+    def _reserve(self, demand, request):
+        start = request['offset']
+        stop = start + request['length']
+        context = request['chain'], request['head']
+        duplicate = self.db.execute('SELECT 1 FROM ranges WHERE chain=? AND head=? AND start<? AND stop>?',
+                                    (*context, stop, start)).fetchone()
+        require(not duplicate, 'overlapping byte range')
+        self.db.execute('INSERT INTO ranges VALUES(?,?,?,?,?)', (demand, *context, start, stop))
 
     def purchase(self, request, coin, reply, step, seed):
         """For locally approved orders and a locally verified chain, step and unspent input only."""
@@ -49,6 +69,7 @@ class Buyer:
             if old:
                 require(decode(old[0])==request and decode(old[1])['inputs']==[coin], 'already ordered or paid')
                 return decode(old[1])
+            self._reserve(demand, request)
             outs = [dict(owner=request['destination'],amount=request['price'],memo=None)]
             if coin['amount']>request['price']:
                 outs.append(dict(owner=coin['owner'],amount=coin['amount']-request['price'],memo=None))

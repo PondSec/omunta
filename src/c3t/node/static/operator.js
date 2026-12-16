@@ -63,7 +63,12 @@ async function refresh(reset=false){
   $("manage").textContent=tr("Teilnahme und Zeitplan","Participation and schedule");
   $("pay").textContent=tr("Auszahlung","Payout");$("claim").textContent=tr("Jetzt abrufen","Claim now");
   $("hint").textContent=tr("Signierte Zielrichtlinie als JSON laden. Keine privaten Schlüssel hochladen.","Load signed destination policy JSON. Never upload private keys.");
-  metric("Claim nonce", b.nonce);
+  metric(tr("Auftrag im aktuellen Slot","Current slot assignment"),s.duty?.id);
+  if(s.duty)metric("Slot "+s.duty.slot,s.duty.receipt?tr("Beleg vorhanden","Receipt present"):tr("Ausstehend","Outstanding"));
+  metric(tr("Prozess · CPU-Sekunden","Process · CPU seconds"),s.resources.cpu_seconds);
+  metric(tr("Spitzen-RSS · MiB","Peak RSS · MiB"),s.resources.peak_kib==null?null:(s.resources.peak_kib/1024).toFixed(1));
+  metric(tr("Datenbanken · MiB","Databases · MiB"),(s.resources.database_bytes/1048576).toFixed(1));
+  metric(tr("Auszahlungszähler","Claim nonce"), b.nonce);
   $("claim").hidden=s.payout.offline;
   if(s.payout.offline)$("hint").textContent=tr("Offline signierte Einzelauszahlung laden. Keine privaten Schlüssel hochladen.","Load a single offline signed claim. Never upload private keys.");
   $("history").replaceChildren();

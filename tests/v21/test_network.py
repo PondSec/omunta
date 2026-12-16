@@ -228,6 +228,17 @@ def test_unlisted_provider_customer_recovery_once(tmp_path):
         buyer.purchase(changed,other,deliver(changed,data,alias),2,c.seed)
     with pytest.raises(Reject):
         buyer.purchase(request,coin,reply,4,c.seed)
+    # Splitting or moving the range by one byte must not re-sell the same work.
+    buyer.db.execute('DROP TABLE ranges')
+    buyer.db.close()
+    buyer = Buyer(path)
+    subrange = dict(changed, offset=1, length=len(data)-1, digest=sha3(data[1:]))
+    with pytest.raises(Reject, match='overlapping'):
+        buyer.purchase(subrange, other, deliver(subrange, data[1:], alias), 2, c.seed)
+    adjacent_data = encode(c.ledger.records[0]['body'])[len(data):len(data)+10]
+    assert adjacent_data
+    adjacent = dict(changed, offset=len(data), length=len(adjacent_data), digest=sha3(adjacent_data))
+    assert buyer.purchase(adjacent, other, deliver(adjacent, adjacent_data, alias), 2, c.seed)
     issued = c.ledger.reg.s['issued']
     qc = c.qc(coin['id'],0,coins.coin_digest(coin),coins.tx_id(tx))
     c.ledger.decided(coin['id'],0,tx,None,qc)

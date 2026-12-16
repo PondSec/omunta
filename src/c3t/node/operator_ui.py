@@ -3,6 +3,7 @@ import hmac
 import os
 from pathlib import Path
 import secrets
+import sys
 import tempfile
 import time
 
@@ -46,6 +47,24 @@ class Operator:
         self.pay.interval = data['payout_interval_hours']*3600
         self.daemon.node.worker.enabled = data['participate']
 
+    def resources(self):
+        # Private operator view only. Exclude keys and do not enumerate arbitrary files.
+        peak = None
+        try:
+            import resource
+            raw = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+            peak = raw // 1024 if sys.platform == 'darwin' else raw
+        except (ImportError, OSError):
+            pass
+        size = 0
+        for db in ('ledger.sqlite3', 'signer.sqlite3'):
+            for suffix in ('', '-wal', '-shm'):
+                try:
+                    size += (Path(self.daemon.dir) / (db + suffix)).stat().st_size
+                except FileNotFoundError:
+                    pass
+        return dict(peak_kib=peak, database_bytes=size, cpu_seconds=int(time.process_time()))
+
     def status(self):
         node = self.daemon.node
         led = node.ledger
@@ -60,7 +79,14 @@ class Operator:
             balance = {k:params.fmt(account[k]) for k in ('earned','locked','available','claimed')}
             balance['nonce'] = account['claim_nonce']
             balance['next_release'] = min((int(k)-reg.s['rounds']+1 for k in account['maturities']), default=None)
-        return dict(node=self.daemon.status(), settings=self.settings, payout=self.pay.status(),
+        duty = None
+        if led.params.profile == custody.PROFILE and reg.step and not led.halted:
+            assignment = node.worker.assignment(led.clock())
+            task = assignment['tasks'].get(op)
+            if task:
+                duty = dict(slot=assignment['slot'], id=task['id'],
+                            receipt=(assignment['slot'], op) in led.full_receipts)
+        return dict(node=self.daemon.status(), duty=duty, resources=self.resources(), settings=self.settings, payout=self.pay.status(),
                     operator=op, balance=balance, qualification=q, sanctions=len(reg.s['convictions']),
                     pending_proofs=len(led.mem_evidence), pending_receipts=len(led.full_receipts))
 
