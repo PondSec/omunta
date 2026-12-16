@@ -18,7 +18,7 @@ python tools/v22/hwbench/bench.py --quick --output quick.json   # ~2 minutes, Pi
 ```
 
 Measured: platform and kernel, CPU model and count, RAM, free disk, Python
-and OpenSSL provider, the exact imported c3t version plus a SHA3 over its
+and OpenSSL provider, the exact imported omunta version plus a SHA3 over its
 source files, ML-DSA-65 sign and verify rates, SHA3 throughput, SQLite
 durable-commit latency (synchronous=FULL, the signer's mode), compact storage
 codec speed, and a local 4 guardian + 1 Full Node network: steps reached,

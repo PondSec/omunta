@@ -6,7 +6,7 @@ from fractions import Fraction
 from itertools import product
 from pathlib import Path
 import random
-from c3t_cash import poea_v18 as V, policy, resilience as R
+from omunta_legacy import poea_v18 as V, policy, resilience as R
 
 
 def allot(total,seats,t):
@@ -101,7 +101,7 @@ def run():
         assert result['status']=='solver_optimal',result
         threshold=result['minimum'];nominal=Fraction(476928*threshold,217)
         exposure.append(dict(mode=mode,guardians=217,minimum_overlap_keys=threshold,
-                             nominal_loss_c3t=round(float(nominal),8),exact_nominal=str(nominal),guaranteed_attacker_loss_c3t=0))
+                             nominal_loss_omt=round(float(nominal),8),exact_nominal=str(nominal),guaranteed_attacker_loss_omt=0))
     return dict(exhaustive_histories=cases,exhaustive_steps=steps,random_histories=random_cases,random_steps=random_steps,
                 full_default_rounds=b.epoch,default_initial_reserve_atoms=initial['locked_atoms'],full_recycling_completed=b.pool==0,
                 censorship_quota_model={'rounds':100,'total_confiscated_atoms':lost2,'censor_receives_atoms':c.accounts['b'].recycled,'remaining_pool_atoms':c.pool},

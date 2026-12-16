@@ -2,7 +2,7 @@
 import argparse,itertools,json,random,time
 from collections import Counter
 from pathlib import Path
-from c3t_cash import resilience as R, policy
+from omunta_legacy import resilience as R, policy
 
 
 def oracle(p, actions):

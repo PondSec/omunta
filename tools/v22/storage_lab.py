@@ -101,7 +101,7 @@ def compare(path, scratch):
         src.close()
         dst.execute("PRAGMA journal_mode=DELETE")
         dst.close()
-        env = dict(os.environ, C3T_STORAGE="legacy" if mode == "legacy" else "compact")
+        env = dict(os.environ, OMUNTA_STORAGE="legacy" if mode == "legacy" else "compact")
         r = subprocess.run([sys.executable, TOOLS, mode, copy, "--vacuum"], capture_output=True, text=True, env=env)
         info = json.loads(r.stdout)
         out[mode] = {"file_bytes": os.path.getsize(copy), "unchanged": info["canonical_bytes_unchanged"],
@@ -128,8 +128,8 @@ def main():
     ap.add_argument("--base", type=int, default=23600)
     ap.add_argument("--output", required=True)
     a = ap.parse_args()
-    root = tempfile.mkdtemp(prefix="c3t-v22-storage-")
-    cmd = [sys.executable, "-m", "c3t.cli", "devnet", "init", "--dir", root, "--sizes", str(a.guardians),
+    root = tempfile.mkdtemp(prefix="omunta-v22-storage-")
+    cmd = [sys.executable, "-m", "omunta.cli", "devnet", "init", "--dir", root, "--sizes", str(a.guardians),
            "--full-nodes", str(a.full), "--profile", a.profile, "--round-seconds", str(a.round_seconds),
            "--delay", "8", "--p2p-base", str(a.base), "--api-base", str(a.base + 200)]
     if a.profile in ("v21-custody", "v20-weighted-experiment"):
@@ -140,8 +140,8 @@ def main():
         p = os.path.join(root, n, "node.toml")
         text = open(p).read().replace("allow_private = true", "allow_private = true\nmax_per_ip = 64")
         open(p, "w").write(text)
-    env = dict(os.environ, C3T_STORAGE=a.storage)
-    procs = {n: subprocess.Popen([sys.executable, "-m", "c3t.node.daemon", "-c", os.path.join(root, n, "node.toml")],
+    env = dict(os.environ, OMUNTA_STORAGE=a.storage)
+    procs = {n: subprocess.Popen([sys.executable, "-m", "omunta.node.daemon", "-c", os.path.join(root, n, "node.toml")],
                                  stdout=subprocess.DEVNULL, stderr=open(os.path.join(root, n + ".log"), "w"), env=env)
              for n in nodes}
     result = {"started_unix": time.time(), "guardians": a.guardians, "full_nodes": a.full, "profile": a.profile,
@@ -174,7 +174,7 @@ def main():
                 p.kill()
     result["ended_unix"] = time.time()
     result["closed"] = {}
-    scratch = tempfile.mkdtemp(prefix="c3t-v22-cmp-")
+    scratch = tempfile.mkdtemp(prefix="omunta-v22-cmp-")
     for n in nodes:
         path = os.path.join(root, n, "ledger.sqlite3")
         entry = {"files": node_files(os.path.join(root, n)), "dbstat": table_stats(path)}

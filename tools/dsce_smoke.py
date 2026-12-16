@@ -4,12 +4,12 @@ import argparse, json, os, random, socket, subprocess, sys, tempfile, time
 from pathlib import Path
 from types import SimpleNamespace
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'src'))
-from c3t_cash.codec import pub, require, Reject
-from c3t_cash import dsce as d
-from c3t_cash.dsce_lab import init, get, operate, wallet
-from c3t_cash.dsce_rpc import DSCEPeer
-from c3t_cash.labctl import read
-from c3t_cash.policy import INITIAL, ATOMS
+from omunta_legacy.codec import pub, require, Reject
+from omunta_legacy import dsce as d
+from omunta_legacy.dsce_lab import init, get, operate, wallet
+from omunta_legacy.dsce_rpc import DSCEPeer
+from omunta_legacy.labctl import read
+from omunta_legacy.policy import INITIAL, ATOMS
 
 def ports():
     for _ in range(100):
@@ -25,11 +25,11 @@ def ports():
 
 def run():
     t=time.monotonic()
-    with tempfile.TemporaryDirectory(prefix='c3t-dsce-') as td:
+    with tempfile.TemporaryDirectory(prefix='omunta-dsce-') as td:
         root=Path(td)/'lab'; init(root,ports()); g,pin,peers=get(root); ws,gs=peers[:7],peers[7:]; ps={}
         env=os.environ.copy(); env['PYTHONPATH']=str(Path(__file__).resolve().parents[1]/'src')
         def op(cmd,**a): return operate(root,SimpleNamespace(cmd=cmd,**a))
-        def start(i): ps[i]=subprocess.Popen([sys.executable,'-m','c3t_cash.dsce_lab','--dir',str(root),'node',str(i)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
+        def start(i): ps[i]=subprocess.Popen([sys.executable,'-m','omunta_legacy.dsce_lab','--dir',str(root),'node',str(i)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
         def ready(ids):
             end=time.monotonic()+30
             for i in ids:

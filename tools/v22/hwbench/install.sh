@@ -10,4 +10,4 @@ if [ -d wheels ]; then
 else
   pip install -c constraints-dev.txt -e .
 fi
-python -c "import c3t, sys; print('installed', c3t.__file__, sys.version.split()[0])"
+python -c "import omunta, sys; print('installed', omunta.__file__, sys.version.split()[0])"

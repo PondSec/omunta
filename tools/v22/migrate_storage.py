@@ -21,7 +21,7 @@ import os
 import sqlite3
 import sys
 
-from c3t import storage as S
+from omunta import storage as S
 
 TABLES = {"registry": ("step", "record"), "coin_decisions": ("coin", "record"), "evidence": ("id", "proof"),
           "conflicts": ("id", "detail"), "deliveries": ("rowid", "receipt"), "observed_votes": ("id", "vote"),
@@ -84,7 +84,7 @@ def main(argv=None):
     ap.add_argument("--vacuum", action="store_true", help="return free pages to the file system afterwards")
     a = ap.parse_args(argv)
     if a.mode == "legacy":
-        os.environ["C3T_STORAGE"] = "legacy"
+        os.environ["OMUNTA_STORAGE"] = "legacy"
     db = connect(a.db)
     before = manifest(db)
     if a.mode == "manifest":

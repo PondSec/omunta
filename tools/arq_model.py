@@ -8,7 +8,7 @@ import json
 import random
 from collections import Counter
 from pathlib import Path
-from c3t_cash import regional_quorum as A
+from omunta_legacy import regional_quorum as A
 
 
 def mask_oracle(sizes, qs, R):

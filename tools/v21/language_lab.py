@@ -20,7 +20,7 @@ def main():
         with socket.socket() as sock:
             sock.bind(("127.0.0.1", 0))
             port = sock.getsockname()[1]
-        server = subprocess.Popen([sys.executable, "-m", "c3t.wallet.server",
+        server = subprocess.Popen([sys.executable, "-m", "omunta.wallet.server",
                                    "--port", str(port), "--network", "ab" * 32,
                                    "--node", "http://127.0.0.1:1", "--data-dir", directory])
         try:
@@ -30,7 +30,7 @@ def main():
                     break
                 time.sleep(.05)
             page.goto(f"http://127.0.0.1:{port}/")
-            page.evaluate("t => sessionStorage.setItem('c3t-token', t)", token.read_text().strip())
+            page.evaluate("t => sessionStorage.setItem('omunta-token', t)", token.read_text().strip())
             page.reload()
             title = page.locator("#gate-title")
             expect(title).to_have_text("Set up wallet")

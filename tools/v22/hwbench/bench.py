@@ -1,4 +1,4 @@
-"""C3T Cash v0.22 hardware benchmark. See README.md in this directory."""
+"""Omunta v0.22 hardware benchmark. See README.md in this directory."""
 import argparse
 import hashlib
 import json
@@ -68,19 +68,19 @@ def system():
 
 
 def source_identity():
-    import c3t
-    root = os.path.dirname(c3t.__file__)
+    import omunta
+    root = os.path.dirname(omunta.__file__)
     h = hashlib.sha3_256()
     for d, _, files in sorted(os.walk(root)):
         for f in sorted(files):
             if f.endswith(".py"):
                 p = os.path.join(d, f)
                 h.update(os.path.relpath(p, root).encode() + b"\0" + open(p, "rb").read())
-    return {"version": c3t.__version__, "path": root, "source_sha3": h.hexdigest()}
+    return {"version": omunta.__version__, "path": root, "source_sha3": h.hexdigest()}
 
 
 def crypto(seconds):
-    from c3t.core import pq
+    from omunta.core import pq
     seed = pq.new_seed()
     key = pq.public_key(seed)
     msg = ["bench", 1]
@@ -121,9 +121,9 @@ def sqlite_commit(directory, count):
 
 
 def codec(seconds):
-    from c3t import storage
-    from c3t.core import pq
-    from c3t.core.codec import encode
+    from omunta import storage
+    from omunta.core import pq
+    from omunta.core.codec import encode
     seed = pq.new_seed()
     rec = {"qc": {"sigs": [[f"g{i}", pq.sign(seed, ["x", i])] for i in range(16)]}, "body": {"step": 1}}
     raw = encode(rec)
@@ -163,7 +163,7 @@ def du(path):
 
 def network(directory, minutes, round_seconds, base):
     state = json.loads(subprocess.check_output([
-        sys.executable, "-m", "c3t.cli", "devnet", "init", "--dir", directory, "--sizes", "4", "--full-nodes", "2",
+        sys.executable, "-m", "omunta.cli", "devnet", "init", "--dir", directory, "--sizes", "4", "--full-nodes", "2",
         "--profile", "v21-custody", "--round-seconds", str(round_seconds), "--full-task-limit", "1", "--delay", "6",
         "--p2p-base", str(base), "--api-base", str(base + 100)]))
     nodes = state["nodes"]
@@ -171,7 +171,7 @@ def network(directory, minutes, round_seconds, base):
     procs = {}
 
     def start(n):
-        procs[n] = subprocess.Popen([sys.executable, "-m", "c3t.node.daemon", "-c",
+        procs[n] = subprocess.Popen([sys.executable, "-m", "omunta.node.daemon", "-c",
                                      os.path.join(directory, n, "node.toml")],
                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
@@ -243,9 +243,9 @@ def main():
     if a.kind:
         kind = a.kind
     secs = 1 if a.quick else 3
-    report = {"format": "c3t-hwbench-v1", "started_unix": time.time(), "measurement_kind": kind,
-              "kind_evidence": evidence, "system": system(), "c3t": source_identity()}
-    work = tempfile.mkdtemp(prefix="c3t-hwbench-")
+    report = {"format": "omunta-hwbench-v1", "started_unix": time.time(), "measurement_kind": kind,
+              "kind_evidence": evidence, "system": system(), "omunta": source_identity()}
+    work = tempfile.mkdtemp(prefix="omunta-hwbench-")
     try:
         report["crypto"] = crypto(secs)
         report["sqlite"] = sqlite_commit(work, 100 if a.quick else 500)

@@ -31,7 +31,7 @@ def wait_for(operation, timeout=120):
 
 def wallet(page, endpoint, password, token):
     page.goto(endpoint, wait_until='domcontentloaded')
-    page.evaluate("token => sessionStorage.setItem('c3t-token', token)", token)
+    page.evaluate("token => sessionStorage.setItem('omunta-token', token)", token)
     page.reload(wait_until='domcontentloaded')
     page.locator('#form-unlock:not([hidden]), #onboard:not([hidden]), #app:not([hidden])').first.wait_for()
     if page.locator('#form-unlock').is_visible():
@@ -45,7 +45,7 @@ def wallet(page, endpoint, password, token):
         page.click('#recovery-done')
     page.locator('#app').wait_for()
     page.locator('a[data-view="receive"]').click()
-    expect(page.locator('#addr-full')).to_have_text(re.compile(r'^c3t[0-9a-f]{72}$'), timeout=30_000)
+    expect(page.locator('#addr-full')).to_have_text(re.compile(r'^omunta[0-9a-f]{72}$'), timeout=30_000)
     assert page.locator('#qr').evaluate("el => el.getContext('2d').getImageData(0,0,232,232).data.some(x => x > 0)")
     return page.locator('#addr-full').text_content()
 
@@ -70,10 +70,10 @@ def main():
         second = browser.new_page()
         def ui_token(service):
             return subprocess.check_output(compose + ['exec', '-T', service, 'cat',
-                                           '/var/lib/c3t/wallet-ui.token'], text=True).strip()
+                                           '/var/lib/omunta/wallet-ui.token'], text=True).strip()
 
-        first_address = wallet(first, args.wallet_a, 'c3t isolated lab test wallet A', ui_token('wallet'))
-        second_address = wallet(second, args.wallet_b, 'c3t isolated lab test wallet B', ui_token('wallet-b'))
+        first_address = wallet(first, args.wallet_a, 'omunta isolated lab test wallet A', ui_token('wallet'))
+        second_address = wallet(second, args.wallet_b, 'omunta isolated lab test wallet B', ui_token('wallet-b'))
         assert first_address != second_address
         row = lambda owner: fetch(args.api + '/v1/address/' + owner)
         start_b = row(second_address)['unspent']
@@ -82,15 +82,15 @@ def main():
             op = fetch(args.api + '/v1/rewards')['local_operator']
             account = lambda: fetch(args.api + '/v1/guardian/' + op)
             before_credit = wait_for(lambda: (v if (v := account())['available'] > 0 else None), 200)
-            result = subprocess.check_output(compose + ['exec', '-T', 'full0', 'c3t', 'guardian', 'claim',
-                '--operator', op, '--keys', '/var/lib/c3t/keys', '--to', first_address], text=True)
+            result = subprocess.check_output(compose + ['exec', '-T', 'full0', 'omunta', 'guardian', 'claim',
+                '--operator', op, '--keys', '/var/lib/omunta/keys', '--to', first_address], text=True)
             assert json.loads(result)['accepted']
             wait_for(lambda: account()['claim_nonce'] > before_credit['claim_nonce'])
             full_claim = before_credit['available']
             assert row(first_address)['unspent'] >= full_claim
         start_a = row(first_address)['unspent']
-        claim = subprocess.check_output(compose + ['exec', '-T', 'r0-g0', 'c3t', 'guardian', 'claim',
-                                        '--keys', '/var/lib/c3t/keys', '--to', first_address, '--amount', '5'], text=True)
+        claim = subprocess.check_output(compose + ['exec', '-T', 'r0-g0', 'omunta', 'guardian', 'claim',
+                                        '--keys', '/var/lib/omunta/keys', '--to', first_address, '--amount', '5'], text=True)
         assert json.loads(claim)['accepted']
         wait_for(lambda: row(first_address)['unspent'] >= start_a + 500_000_000)
         first.locator('a[data-view="send"]').click()

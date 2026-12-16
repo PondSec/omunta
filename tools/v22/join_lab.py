@@ -23,8 +23,8 @@ import tempfile
 import time
 from urllib.request import Request, urlopen
 
-from c3t import keys
-from c3t.core import coins, messages, pq, params as P
+from omunta import keys
+from omunta.core import coins, messages, pq, params as P
 
 HOOK = '''
 import os, socket, ipaddress
@@ -35,7 +35,7 @@ def _guard(host, *a, **k):
         if h not in (None, "", "localhost"):
             ipaddress.ip_address(h.split("%")[0])
     except ValueError:
-        with open(os.environ["C3T_DNS_LOG"], "a") as f:
+        with open(os.environ["OMUNTA_DNS_LOG"], "a") as f:
             f.write(str(h) + "\\n")
         raise socket.gaierror("lab: DNS blocked")
     return _orig(host, *a, **k)
@@ -47,7 +47,7 @@ class Lab:
     def __init__(self, root, base, guardians, round_seconds):
         self.root, self.base = root, base
         state = json.loads(subprocess.check_output([
-            sys.executable, "-m", "c3t.cli", "devnet", "init", "--dir", root, "--sizes", str(guardians),
+            sys.executable, "-m", "omunta.cli", "devnet", "init", "--dir", root, "--sizes", str(guardians),
             "--full-nodes", "1", "--profile", "v21-custody", "--round-seconds", str(round_seconds),
             "--full-task-limit", "1", "--delay", "6", "--p2p-base", str(base), "--api-base", str(base + 100)]))
         self.chain, self.nodes = state["fingerprint"], state["nodes"]
@@ -112,9 +112,9 @@ listen_port = {api}
         env = dict(os.environ)
         if dns_guard:
             env["PYTHONPATH"] = self.hook + os.pathsep + env.get("PYTHONPATH", "")
-            env["C3T_DNS_LOG"] = self.dnslog
+            env["OMUNTA_DNS_LOG"] = self.dnslog
         log = open(os.path.join(self.root, node + ".log"), "a")
-        self.procs[node] = subprocess.Popen([sys.executable, "-m", "c3t.node.daemon", "-c",
+        self.procs[node] = subprocess.Popen([sys.executable, "-m", "omunta.node.daemon", "-c",
                                              os.path.join(self.root, node, "node.toml")],
                                             stdout=log, stderr=log, env=env)
 
@@ -163,7 +163,7 @@ listen_port = {api}
         raise TimeoutError(f"lab wait timed out ({last})")
 
     def invite(self, seats):
-        from c3t.node import bootstrap as B
+        from omunta.node import bootstrap as B
         ends = [(self.ips[s], self.ports[s][0], pq.key_id(self.p2p_keys[s])) for s in seats]
         return B.invite(self.chain, ends)
 
@@ -206,7 +206,7 @@ def main():
     ap.add_argument("--n08", type=int, default=1, help="evidence distribution with peer loss (0 = skip)")
     ap.add_argument("--n07", type=int, default=28, help="simultaneous joiners for N07 (0 = skip)")
     a = ap.parse_args()
-    root = tempfile.mkdtemp(prefix="c3t-v22-join-")
+    root = tempfile.mkdtemp(prefix="omunta-v22-join-")
     lab = Lab(root, a.base, 4, a.round_seconds)
     res = {"started_unix": time.time(), "chain": lab.chain, "simulated": ["NAT = node without listening socket",
            "distinct 127.x/16 loopback addresses instead of separate hosts"], "cases": {}}
@@ -339,7 +339,7 @@ def n08(lab, full):
     a valid double-vote proof must stay locally pending (persistent across a restart), reach the
     returning peers through the evidence sync on reconnect and lead to exactly one conviction."""
     from urllib.error import HTTPError
-    from c3t.core import evidence
+    from omunta.core import evidence
     g0, g1, g2, g3 = lab.guardians()
     out = {}
     lab.stop(g2, g3)
@@ -401,7 +401,7 @@ def n08(lab, full):
 
 
 def lab_invite_dead(lab):
-    from c3t.node import bootstrap as B
+    from omunta.node import bootstrap as B
     return B.invite(lab.chain, [("127.200.0.1", 1, "00" * 32), ("127.201.0.1", 2, "11" * 32)])
 
 

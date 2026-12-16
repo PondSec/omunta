@@ -11,8 +11,8 @@ from urllib.request import urlopen
 
 
 def run(n, base, timeout, sparse=False):
-    with tempfile.TemporaryDirectory(prefix='c3t-scale-') as name:
-        cmd = [sys.executable, '-m', 'c3t.cli', 'devnet', 'init', '--dir', name, '--sizes', str(n),
+    with tempfile.TemporaryDirectory(prefix='omunta-scale-') as name:
+        cmd = [sys.executable, '-m', 'omunta.cli', 'devnet', 'init', '--dir', name, '--sizes', str(n),
                '--full-nodes', '1', '--profile', 'v21-custody', '--round-seconds', '15',
                '--full-task-limit','1','--delay', '6', '--p2p-base', str(base), '--api-base', str(base+100)]
         state = json.loads(subprocess.check_output(cmd))
@@ -29,7 +29,7 @@ def run(n, base, timeout, sparse=False):
         result = dict(sparse=sparse,guardians=n, success=False, max_step=0)
         try:
             for node in state['nodes']:
-                procs.append(subprocess.Popen([sys.executable, '-m', 'c3t.node.daemon', '-c',
+                procs.append(subprocess.Popen([sys.executable, '-m', 'omunta.node.daemon', '-c',
                     str(Path(name, node, 'node.toml'))], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
 
             def get(i, route="status"):

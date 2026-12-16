@@ -40,11 +40,11 @@ def get(port, route, timeout=10):
 
 
 def run(n, *, base, window, tasks, ip, sparse):
-    root = tempfile.mkdtemp(prefix=f"c3t-v22-scale-{n}-")
+    root = tempfile.mkdtemp(prefix=f"omunta-v22-scale-{n}-")
     profile = ["--profile", "v20-experiment"] if tasks == 0 else ["--profile", "v21-custody", "--full-task-limit", str(tasks)]
     full = max(1, tasks)
     state = json.loads(subprocess.check_output([
-        sys.executable, "-m", "c3t.cli", "devnet", "init", "--dir", root, "--sizes", str(n), "--full-nodes", str(full),
+        sys.executable, "-m", "omunta.cli", "devnet", "init", "--dir", root, "--sizes", str(n), "--full-nodes", str(full),
         *profile, "--round-seconds", "15", "--delay", "10", "--p2p-base", str(base), "--api-base", str(base + 200)]))
     nodes = state["nodes"]
     for i, node in enumerate(nodes):
@@ -56,7 +56,7 @@ def run(n, *, base, window, tasks, ip, sparse):
         if sparse and node.startswith("r"):
             targets = [f"127.0.0.1:{base + (i + j) % n}" for j in (1, 4, 11, 16) if j < n]
             patch(conf, {"connect_guardians": "false", "bootstrap": json.dumps(targets)})
-    procs = [subprocess.Popen([sys.executable, "-m", "c3t.node.daemon", "-c", os.path.join(root, node, "node.toml")],
+    procs = [subprocess.Popen([sys.executable, "-m", "omunta.node.daemon", "-c", os.path.join(root, node, "node.toml")],
                               stdout=subprocess.DEVNULL, stderr=open(os.path.join(root, node + ".log"), "w"))
              for node in nodes]
     api = [base + 200 + i for i in range(len(nodes))]

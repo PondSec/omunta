@@ -6,9 +6,9 @@ import tempfile
 import time
 from urllib.error import HTTPError
 
-from c3t import keys
-from c3t.core import evidence, pq
-from c3t.core.codec import require
+from omunta import keys
+from omunta.core import evidence, pq
+from omunta.core.codec import require
 from customer_lab import api, start_network, wait
 
 

@@ -4,8 +4,8 @@ All random experiments deterministic. Explicit counterexamples are expected.
 """
 import argparse, itertools, json, math, random, time
 from pathlib import Path
-from c3t_cash.policy import INITIAL, HALVING, reward, cap, ROUND_SECONDS, ATOMS
-from c3t_cash.v11_ledger import quorum, fault_budget, allocation, fee_allocation
+from omunta_legacy.policy import INITIAL, HALVING, reward, cap, ROUND_SECONDS, ATOMS
+from omunta_legacy.v11_ledger import quorum, fault_budget, allocation, fee_allocation
 
 def masks(n,k): return [sum(1<<i for i in s) for s in itertools.combinations(range(n),k)]
 def fixed_bad_exhaustive():

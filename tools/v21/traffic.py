@@ -8,8 +8,8 @@ import tempfile
 import time
 from urllib.request import urlopen, Request
 
-from c3t import keys
-from c3t.core import coins, messages, pq
+from omunta import keys
+from omunta.core import coins, messages, pq
 
 
 def api(path, body=None, index=4):
@@ -40,13 +40,13 @@ def main():
     a = parser.parse_args()
     with tempfile.TemporaryDirectory() as name, a.output.open('x',buffering=1) as log:
         path = Path(name)
-        state = json.loads(subprocess.check_output([sys.executable,'-m','c3t.cli','devnet','init','--dir',name,
+        state = json.loads(subprocess.check_output([sys.executable,'-m','omunta.cli','devnet','init','--dir',name,
             '--profile','v21-custody','--sizes','4','--full-nodes','1','--delay','5','--round-seconds','8',
             '--p2p-base','26500','--api-base','26510']))
         chain = state['fingerprint']
         procs = {}
         def launch(node):
-            procs[node] = subprocess.Popen([sys.executable,'-m','c3t.node.daemon','-c',str(path/node/'node.toml')])
+            procs[node] = subprocess.Popen([sys.executable,'-m','omunta.node.daemon','-c',str(path/node/'node.toml')])
         def stop(nodes):
             for node in nodes:
                 procs[node].terminate()

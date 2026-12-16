@@ -6,9 +6,9 @@ from pathlib import Path
 import tempfile
 from urllib.request import urlopen
 
-from c3t.audit.accounting import Accounts
-from c3t.core.codec import decode, require, MAX_WIRE
-from c3t.ledger import Ledger
+from omunta.audit.accounting import Accounts
+from omunta.core.codec import decode, require, MAX_WIRE
+from omunta.ledger import Ledger
 
 
 def audit(get, fingerprint, ledger, end):

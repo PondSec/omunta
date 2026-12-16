@@ -8,12 +8,12 @@ import tempfile
 import time
 from urllib.request import Request, urlopen
 
-from c3t import keys
-from c3t.audit.contract import Buyer, deliver, order
-from c3t.core import coins, messages, pq
-from c3t.core.codec import decode, encode, require, sha3, MAX_WIRE
-from c3t.core.registry import step_value
-from c3t.ledger import Ledger
+from omunta import keys
+from omunta.audit.contract import Buyer, deliver, order
+from omunta.core import coins, messages, pq
+from omunta.core.codec import decode, encode, require, sha3, MAX_WIRE
+from omunta.core.registry import step_value
+from omunta.ledger import Ledger
 
 
 def api(route, body=None, node=4):
@@ -62,11 +62,11 @@ def stop(p):
 
 
 def start_network(directory, cleanup):
-    state = json.loads(subprocess.check_output([sys.executable, '-m', 'c3t.cli', 'devnet', 'init',
+    state = json.loads(subprocess.check_output([sys.executable, '-m', 'omunta.cli', 'devnet', 'init',
         '--dir', directory, '--profile', 'v21-custody', '--sizes', '4', '--full-nodes', '1',
         '--round-seconds', '8', '--delay', '5', '--api-base', '27510', '--p2p-base', '27500']))
     for name in state['nodes']:
-        proc = subprocess.Popen([sys.executable, '-m', 'c3t.node.daemon', '-c',
+        proc = subprocess.Popen([sys.executable, '-m', 'omunta.node.daemon', '-c',
                                  str(Path(directory, name, 'node.toml'))])
         cleanup.callback(stop, proc)
     return state
