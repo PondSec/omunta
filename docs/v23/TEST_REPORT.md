@@ -14,6 +14,7 @@ Die lokale C3T-Cash-Kopie blieb unangetastet.
 | nach a61adc7 | gezielte Suite v23 plus v22 Snapshot-Tests nach Abhängigkeitskorrektur | 147 bestanden in 26,17 s |
 | nach a61adc7 | zusätzlicher Seal-Nachholtest in test_ocgp_handover_sim.py | 1 bestanden in 8,16 s |
 | f848553 | Bootstrap-Reproduktion N01–N05 und N08 im konservativen v21-Profil | 6/6 geprüft, null DNS-Aufrufe, N08 1500 Meldungen abgewiesen; N07 vorzeitig beendet, da der vorherige Test bereits einen Sitz entfernt hatte |
+| f848553 | 64 Guardians, ein Auftrag, nominelles Fenster 65 s | letzte Stichprobe 49 von 65 RPC-Antworten, deren zertifizierter Schritt 0. Kein nachgewiesener gemeinsamer Schritt 2. |
 | f848553 | fünf native Prozesse, erste Zulassung, erster Wechsel und Neustart | gemeinsamer Schritt 26, Sitz r0-g0 übernommen, Konfiguration 1, Bilanz erhalten, 67,837 s |
 | 799e72d | Wheel und sdist aus isoliertem Export mit uv build --no-sources | gebaut und mit CycloneDX-Inventar und SHA-256 geprüft |
 

@@ -39,3 +39,18 @@ parallel gestartet werden. Ein Zertifikat aus exakt vollständiger
 Historie ist technisch von einer nachträglich kopierten Datenbank zu
 unterscheiden. Gegenphasen und unabhängige Betreiber prüfen externe
 Audits und Mehrpersonenlabore.
+
+## Experimentelle Vote-Weiterleitung
+
+Mit `[p2p] targeted_votes = true` tagt ein Prepare/Precommit auf einer
+bestehenden authentisierten Verbindung zum Leader und zu einem separaten
+berechtigten Beobachter. Gibt es keinen sicheren lokalen Pfad oder hat die
+Queue kein Budget, nutzt der Knoten denselben Flood wie bisher. Commit-
+Stimmen, QCs und View-Change-Nachrichten behalten ihre bisherigen Wege und
+Signaturprüfungen. Auch die neuen Direktnachrichten werden vom normalen
+Konsenshandler geprüft. Ein auf dem Socket angekündigter Sitz ist keine
+Autorität, der Zielschlüssel wird aus dem aktuellen Register gelesen.
+Ein bestätigtes Enqueue beweist keine Zustellung. Ein ausgefallener
+Leader kann weiterhin Zeit bis zum nächsten View kosten. Der
+Beobachterpfad ersetzt keine garantierte vollständige Evidenzverteilung.
+Das Experiment ist standardmäßig aus.
