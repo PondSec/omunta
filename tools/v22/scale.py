@@ -39,7 +39,7 @@ def get(port, route, timeout=10):
         return json.load(f)
 
 
-def run(n, *, base, window, tasks, ip, sparse):
+def run(n, *, base, window, tasks, ip, sparse, targeted=False):
     root = tempfile.mkdtemp(prefix=f"omunta-v22-scale-{n}-")
     profile = ["--profile", "v20-experiment"] if tasks == 0 else ["--profile", "v21-custody", "--full-task-limit", str(tasks)]
     full = max(1, tasks)
@@ -53,6 +53,8 @@ def run(n, *, base, window, tasks, ip, sparse):
             addr = f"127.{10 + i // 200}.{i % 200}.1"
             patch(conf, {"listen_host": '"0.0.0.0"' if node.startswith("r") else f'"{addr}"',
                          "source_host": f'"{addr}"', "allow_loopback": "true"})
+        if targeted:
+            patch(conf, {"targeted_votes": "true"})
         if sparse and node.startswith("r"):
             targets = [f"127.0.0.1:{base + (i + j) % n}" for j in (1, 4, 11, 16) if j < n]
             patch(conf, {"connect_guardians": "false", "bootstrap": json.dumps(targets)})
@@ -60,7 +62,7 @@ def run(n, *, base, window, tasks, ip, sparse):
                               stdout=subprocess.DEVNULL, stderr=open(os.path.join(root, node + ".log"), "w"))
              for node in nodes]
     api = [base + 200 + i for i in range(len(nodes))]
-    result = {"guardians": n, "full_nodes": full, "tasks": tasks, "ip": ip, "sparse": sparse, "window": window,
+    result = {"guardians": n, "full_nodes": full, "tasks": tasks, "ip": ip, "sparse": sparse, "window": window, "targeted_votes": targeted,
               "cpus": os.cpu_count(), "samples": []}
     t0 = time.monotonic()
 
@@ -150,11 +152,12 @@ def main():
     ap.add_argument("--tasks", type=int, default=1)
     ap.add_argument("--ip", choices=("shared", "distinct"), default="distinct")
     ap.add_argument("--sparse", action="store_true")
+    ap.add_argument("--targeted-votes", action="store_true")
     ap.add_argument("--base", type=int, default=31000)
     ap.add_argument("--output", required=True)
     a = ap.parse_args()
     for k, n in enumerate(a.sizes):
-        r = run(n, base=a.base + 400 * k, window=a.window, tasks=a.tasks, ip=a.ip, sparse=a.sparse)
+        r = run(n, base=a.base + 400 * k, window=a.window, tasks=a.tasks, ip=a.ip, sparse=a.sparse, targeted=a.targeted_votes)
         with open(a.output, "a") as f:
             f.write(json.dumps(r, sort_keys=True) + "\n")
         s = r["summary"]

@@ -189,4 +189,3 @@ def test_objective_evidence_preserves_money_and_historical_lineage():
     apply(world.base(rnd=world.round_body()))
     assert world.reg.summary()["burned"] == 0
 
-

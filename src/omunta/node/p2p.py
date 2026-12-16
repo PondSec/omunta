@@ -356,9 +356,14 @@ class P2P:
     def broadcast(self, m: dict, ttl: int = 4):
         self._flood(m, ttl)
 
-    def send(self, conn, m: dict):
-        if not conn.enqueue(m):
-            self.stats["dropped"] += 1
+    def send(self, conn, m: dict) -> bool:
+        kind = str(m.get("t"))[:24]
+        if conn.enqueue(m):
+            self._count("tx", kind)
+            return True
+        self.stats["dropped"] += 1
+        self._count("tx_drop", kind)
+        return False
 
     def any_peer(self):
         c = list(self.conns.values())

@@ -41,7 +41,7 @@ DEFAULTS = {
     "p2p": {"listen_host": "0.0.0.0", "listen_port": 9645, "bootstrap": [], "allow_private": False,
             "advertise_host": "", "advertise_port": 0, "max_inbound": 64, "max_per_ip": 8, "outbound_target": 8,
             "connect_guardians": True, "listen": True, "source_host": "", "allow_loopback": False,
-            "invites": [], "package": ""},
+            "invites": [], "package": "", "targeted_votes": False},
     "api": {"listen_host": "127.0.0.1", "listen_port": 8645},
     "storage": {"warn_mib": 2048, "halt_mib": 512, "warn_hours": 24, "sample_seconds": 60},
     "rewards": {"payout_address": "", "auto_claim": False, "minimum_payout": "10.00000000",
@@ -186,6 +186,33 @@ class Daemon:
                               announcements=anns, now=time.time())
 
     # ---------------------------------------------------------------- routing
+    def _target_vote(self, destination, message):
+        """Use direct authenticated sessions for leader-bound phases only."""
+        if not self.cfg["p2p"]["targeted_votes"] or message.get("t") != "vote":
+            return False
+        vote = message["vote"]
+        if vote["phase"] not in ("prepare", "precommit"):
+            return False
+        registry = self.node.ledger.reg
+        cfg = registry.config()
+        if (destination not in cfg.eligible or vote["version"] != cfg.version
+                or vote["config"] != cfg.digest):
+            return False
+        # A separate witness can independently verify evidence. It need not
+        # be the leader and does not receive additional consensus power.
+        eligible = sorted(cfg.eligible - {destination, vote["seat"]})
+        if not eligible:
+            return False
+        witness = eligible[(vote["step"] + vote["view"]) % len(eligible)]
+        keys = [registry.s["ops"][registry.s["seats"][seat]["occupant"]]["p2p"]
+                for seat in (destination, witness)]
+        if len(set(keys)) != 2:
+            return False
+        sessions = [self.p2p.conns.get(key) for key in keys]
+        if any(session is None or session.closed for session in sessions):
+            return False
+        return all(self.p2p.send(session, message) for session in sessions)
+
     def route(self, outs, conn=None):
         any_peer = None
         for dest, msg in outs:
@@ -197,7 +224,7 @@ class Daemon:
                     any_peer = self.p2p.any_peer()
                 if any_peer is not None:
                     self.p2p.send(any_peer, msg)
-            else:   # "all", "guardians" or a seat id: flood (self-authenticating)
+            elif not self._target_vote(dest, msg):
                 self.p2p.broadcast(msg)
 
     async def on_message(self, msg, conn):
