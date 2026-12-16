@@ -1,4 +1,7 @@
 # Release checklist
+The checklist below describes the historical v0.19 lab. The cooperative
+research branch uses the separate [v0.23 release gates](docs/v23/KNOWN_LIMITATIONS.md)
+and [test report](docs/v23/TEST_REPORT.md).
 
 1. All work merged on `dev`; `git status` clean; no keys, wallets, databases or devnet state tracked (`git ls-files | grep -E '\.key$|wallet|sqlite'` is empty).
 2. `make v19-test` green.
