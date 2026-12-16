@@ -395,6 +395,7 @@ class Cooperative:
         require(cfg.geometry.satisfied(seats), "freeze reports do not satisfy the dual floor")
         require(type(ch["proofs"]) is list and len(ch["proofs"]) == len(best), "one proof per claimed instance")
         carry = dict(o["carry"])
+        decided = []
         for proof, (key, (rank, value, claim)) in zip(ch["proofs"], sorted(best.items())):
             require(fields(proof, "qc body"), "proof fields")
             q = proof["qc"]
@@ -404,14 +405,24 @@ class Cooperative:
             require(q["view"] == view, "proof view")
             self.reg.check_coin_body(obj, proof["body"], value)
             prev = carry.get(obj)
-            if prev is None or (version, view, PHASE_RANK[phase]) > tuple(prev["rank"]):
+            if phase == "commit":
+                # final: delivered to every ledger through this certified step, no longer a constraint
+                require(prev is None or prev["value"] == value,
+                        "commit certificate contradicts a carried constraint (safety assumption violated)")
+                carry.pop(obj, None)
+                decided.append({"coin": obj, "tx": proof["body"], "qc": q})
+            elif prev is None or (version, view, PHASE_RANK[phase]) > tuple(prev["rank"]):
+                # a new configuration only votes for the carried value: a different
+                # value is legitimate only inside the version the constraint came from
+                require(prev is None or prev["value"] == value or version == prev["rank"][0],
+                        "carried constraint conflict (safety assumption violated)")
                 carry[obj] = {"step": cstep, "parent": parent, "value": value, "body": proof["body"],
-                              "rank": [version, view, PHASE_RANK[phase]], "qc": q if phase == "commit" else None}
+                              "rank": [version, view, PHASE_RANK[phase]]}
         require(len(carry) <= MAX_CARRY, "carried coin constraints exceed the bound (handover halts visibly)")
         o["carry"] = carry
         fz["sealed"] = True
         fz["reporters"] = seats
-        return {"kind": "seal", "new_keys": False, "config": False, "carried": len(best)}
+        return {"kind": "seal", "new_keys": False, "config": False, "carried": len(carry), "decided": decided}
 
     def _handover(self, s, ch, step):
         require(fields(ch, "kind plan"), "handover fields")
