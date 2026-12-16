@@ -107,6 +107,8 @@ def _reward_options(parser):
     parser.add_argument("--guardian-weight", choices=P.WEIGHTS, type=int, default=20)
     parser.add_argument("--guardian-floor", type=int, default=40, help="percentage in weighted experimental genesis")
     parser.add_argument("--full-task-limit", type=int, default=4)
+    parser.add_argument("--qualification-min-rounds", type=int, help="override cooperative research qualification age")
+    parser.add_argument("--qualification-min-tasks", type=int, help="override cooperative research task minimum")
     parser.add_argument("--full-reward-roster", help="JSON file of explicitly approved public service and payout keys")
 
 
