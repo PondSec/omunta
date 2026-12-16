@@ -7,6 +7,7 @@ validity of any data comes from its signatures, never from who forwarded it.
 """
 from __future__ import annotations
 
+import os
 import time
 
 from ..consensus.engine import Engine
@@ -20,6 +21,7 @@ from ..core.registry import REGISTRY, step_value
 from ..ledger import Ledger, SafetyHalt
 from .custody import Worker
 from .sync import PAGE_RECORDS as SYNC_PAGE, page
+from . import chunks as CH
 from .. import storage
 
 MAX_PENDING_COIN_BYTES = 4 * 1024 * 1024
@@ -29,7 +31,8 @@ RELAY_TYPES = frozenset(("proposal", "vote", "qc", "newview", "tx", "claim", "ac
                          "probation", "ready", "change"))
 APP_TYPES = ("tx", "claim", "evidence", "accept", "probation", "ready", "change", "get_registry",
              "registry_records", "get_coins", "coin_records", "get_evidence", "evidence_records",
-             "full_delivery", "fragment", "fragment_ack", "status")
+             "full_delivery", "fragment", "fragment_ack", "status", "get_chunk", "chunk")
+SYNC_BUDGET = None    # tests may lower the page budget to force fragment transfer
 
 
 class NodeLogic:
@@ -57,6 +60,8 @@ class NodeLogic:
         self.last_sync_request = 0.0
         self.sync_hint = 0
         self.sync_interval = min(max(2.0, self.ledger.params.round_seconds * 2), 30.0)
+        spool = None if not db_path or db_path == ":memory:" else os.path.join(os.path.dirname(os.path.abspath(db_path)), "partial")
+        self.chunks = CH.Assembler(spool)
         self.pending_coins = {}
         self.pending_coin_bytes = 0
         self.coin_cursors = {}
@@ -177,7 +182,8 @@ class NodeLogic:
             return []
         self.last_sync_request = now
         cursor = self.coin_checkpoint or (len(self.ledger.coin_history), self.ledger.coin_prefixes[-1])
-        return [("any", {"t": "get_registry", "from": self.ledger.reg.step}),
+        open_parts = self._chunk_requests("any", 2) if self.chunks.wanted("registry", self.ledger.reg.step) else []
+        return open_parts + [("any", {"t": "get_registry", "from": self.ledger.reg.step}),
                 ("any", self._coin_request(*cursor)),
                 ("any", {"t": "get_evidence", "after": ""})]
 
@@ -306,12 +312,51 @@ class NodeLogic:
             return {"t": "registry_records", "from": k, "next": nxt, "more": more,
                     "blocked": blocked, "records": []}
 
-        return [("reply", page(self.ledger.records.__getitem__, envelope, k, end))]
+        return [("reply", page(self.ledger.records.__getitem__, envelope, k, end, budget=SYNC_BUDGET))]
+
+    def _chunk_requests(self, dest, limit=4):
+        step = self.ledger.reg.step
+        missing = self.chunks.wanted("registry", step)
+        if not missing:
+            return [(dest, {"t": "get_chunk", "kind": "registry", "index": step, "i": 0})]
+        return [(dest, {"t": "get_chunk", "kind": "registry", "index": step, "i": i}) for _, i in missing[:limit]]
+
+    def _app_get_chunk(self, msg, now):
+        require(fields(msg, "t kind index i") and msg["kind"] in CH.KINDS and integer(msg["index"])
+                and integer(msg["i"], 0, 64), "chunk request")
+        records = self.ledger.records
+        if msg["index"] >= len(records):
+            return []
+        raw = records.raw(msg["index"]) if hasattr(records, "raw") else encode(records[msg["index"]])
+        m = CH.manifest("registry", msg["index"], raw)
+        if msg["i"] >= len(m["hashes"]):
+            return []
+        return [("reply", CH.fragment(raw, m, msg["i"]))]
+
+    def _app_chunk(self, msg, now):
+        led = self.ledger
+        raw = self.chunks.add(msg, lambda kind, index: kind == "registry" and index == led.reg.step)
+        if raw is None:
+            return self._chunk_requests("reply", 2)
+        digest = msg["manifest"]["digest"]
+        try:
+            rec = decode(raw)
+            require(type(rec) is dict and type(rec.get("body")) is dict and rec["body"].get("step") == led.reg.step,
+                    "fragmented record step")
+            led._apply_registry(rec)
+        except Reject:
+            self.chunks.fail(digest)
+            raise
+        self.chunks.done("registry", msg["manifest"]["index"])
+        return [("reply", {"t": "get_registry", "from": led.reg.step})]
 
     def _app_registry_records(self, msg, now):
         k = msg["from"]
         require(integer(k) and type(msg["records"]) is list and len(msg["records"]) <= SYNC_PAGE, "page")
         require(k <= self.ledger.reg.step, "registry page gap")
+        if msg.get("blocked") is True and not msg["records"]:
+            require(msg.get("next") == k, "blocked registry cursor")
+            return self._chunk_requests("reply") if k == self.ledger.reg.step else []
         for i, rec in enumerate(msg["records"]):
             require(rec["body"]["step"] == k + i, "registry page order")
             self.ledger._apply_registry(rec)   # also compares historical conflicts

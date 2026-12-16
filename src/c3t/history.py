@@ -38,6 +38,20 @@ class History(Sequence):
         self.digests.append(sha3_256(raw).digest())
         self._cache(step, raw)
 
+    def raw(self, step):
+        """Exact canonical bytes of an authenticated record."""
+        if not 0 <= step < len(self):
+            raise IndexError(step)
+        raw = self.cache.get(step)
+        if raw is None:
+            self[step]
+            raw = self.cache.get(step)
+        if raw is None:     # larger than the cache: read and authenticate again
+            row = self.db.execute('SELECT record FROM registry WHERE step=?', (step,)).fetchone()
+            raw = None if row is None else unpack(row[0])
+            require(raw is not None and sha3_256(raw).digest() == self.digests[step], 'modified registry record')
+        return raw
+
     def __getitem__(self, step):
         if isinstance(step, slice):
             return [self[i] for i in range(*step.indices(len(self)))]

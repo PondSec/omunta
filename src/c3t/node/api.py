@@ -93,6 +93,19 @@ def build(node, p2p_peers=lambda: [], submit=None) -> Router:
 
         return jsonr(page(led.records.__getitem__, envelope, start, end, limit))
 
+    @r.get("/v1/registry/fragment/{k}/{i}")
+    async def registry_fragment(req):
+        """v0.22: one authenticated fragment of a record too large for a page."""
+        from . import chunks
+        k, i = int(req.params["k"]), int(req.params["i"])
+        if not 0 <= k < len(led.records):
+            raise HTTPError(404, "unknown step")
+        raw = led.records.raw(k) if hasattr(led.records, "raw") else encode(led.records[k])
+        m = chunks.manifest("registry", k, raw)
+        if not 0 <= i < len(m["hashes"]):
+            raise HTTPError(404, "unknown fragment")
+        return jsonr(chunks.fragment(raw, m, i))
+
     @r.get("/v1/registry/step/{k}")
     async def step(req):
         k = int(req.params["k"])
