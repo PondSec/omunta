@@ -19,7 +19,7 @@ von `main` angelegt am 2026-12-16.
 | Punkt | Status | Evidenz |
 |---|---|---|
 | Export-Commit 5ba86c4 verifizieren | ERLEDIGT | origin/main = 5ba86c4d1c92…, git archive nach /tmp/v23/export |
-| Sauberer Export + volle Regression (856?) | OFFEN | |
+| Sauberer Export + volle Regression (856?) | ERLEDIGT | 856 passed in 302 s (git archive 5ba86c4, pip -e .[test,research] -c constraints-dev.txt, OpenSSL 3.5.4), research/v23/baseline-regression-5ba86c4.log; erster Versuch ohne hypothesis: Sammelfehler |
 | 30-Schritte-E2E im sauberen Export | ERLEDIGT | 30/30 in 65 s, research/v23/baseline-e2e-5ba86c4.log |
 | v21/v22-Dokumente gelesen | OFFEN | |
 | MEMBERSHIP.md: evict-Beschreibung korrigieren | ERLEDIGT | 1542182; docs/v22/MEMBERSHIP.md |
