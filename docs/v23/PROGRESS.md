@@ -28,7 +28,7 @@ von `main` angelegt am 2026-12-16.
 ## 3. OCGP Rollen und Zulassung
 | Punkt | Status | Evidenz |
 |---|---|---|
-| Profil `v23-cooperative` (Genesis-gepinnt) | OFFEN | |
+| Profil `v23-cooperative` (Genesis-gepinnt) | ERLEDIGT | params.cooperative(), Genesis-gepinnte OCGP-Felder, 890bb97 |
 | Berechtigung (Credential) getrennt von Betriebsschlüsseln | OFFEN | |
 | AdmissionApplication / Endorsement / AdmissionCertificate | OFFEN | |
 | QualificationSnapshot / ElectionPlan | OFFEN | |
