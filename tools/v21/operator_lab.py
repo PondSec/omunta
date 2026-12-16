@@ -31,11 +31,13 @@ def wait(fn):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--offline', action='store_true')
-    offline = parser.parse_args().offline
+    parser.add_argument('--model', default='weighted', choices=['weighted','weighted-cursor','fixed-70-30'])
+    args = parser.parse_args()
+    offline = args.offline
     with tempfile.TemporaryDirectory() as d:
         path = Path(d)
         state = json.loads(subprocess.check_output([sys.executable,'-m','c3t.cli','devnet','init','--dir',d,
-                  '--profile','v21-custody','--sizes','4','--full-nodes','1','--delay','5','--round-seconds','6',
+                  '--profile','v21-custody','--reward-model',args.model,'--sizes','4','--full-nodes','1','--delay','5','--round-seconds','6',
                   '--p2p-base','25400','--api-base','25410']))
         config = path/'full0/node.toml'
         config.write_text(config.read_text().replace('[node]','[node]\noperator_port = 25420'))
@@ -74,6 +76,7 @@ def main():
                 expect(page.locator('h1')).to_have_text('Knotenverwaltung')
                 page.select_option('#lang','en')
                 expect(page.locator('h1')).to_have_text('Node management')
+                expect(page.locator('#metrics')).to_contain_text(args.model)
                 expect(page.locator('#metrics')).to_contain_text('Process · CPU seconds')
                 expect(page.locator('#metrics')).to_contain_text('Databases · MiB')
                 page.fill('[name=payout_address]',dest)
@@ -97,7 +100,7 @@ def main():
                 expect(page.locator('#history')).to_contain_text('bestätigt',timeout=40000)
                 assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
                 print(json.dumps(dict(profile='v21-custody', mobile_width=390, languages=['de','en'],
-                     offline=offline, unauthenticated=401, certified_payout_atoms=paid, conserved=get('supply')['conserved'])))
+                     model=args.model, offline=offline, unauthenticated=401, certified_payout_atoms=paid, conserved=get('supply')['conserved'])))
                 browser.close()
         finally:
             for p in procs:

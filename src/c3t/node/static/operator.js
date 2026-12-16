@@ -45,6 +45,20 @@ async function refresh(reset=false){
   metric(tr("Globale Vollständigkeit","Global coverage"),tr("Unbekannt","Unknown"));
   metric(tr("Sicherheitsstopp","Safety halt"),Object.keys(n.halted).length);
   metric(tr("Aktive Guardians","Active Guardians"),r.active);
+  const policy=r.reward_policy;
+  if(policy){
+    metric(tr("Vergütungsmodell","Reward model"),policy.model);
+    if(policy.model!=="fixed-70-30"){
+      metric(tr("Gewicht Guardian / Full Node","Guardian / Full Node weight"),policy.guardian_weight+" / "+policy.full_node_weight);
+      metric(tr("Guardian-Mindestbudget","Guardian floor"),policy.guardian_floor_percent+" %");
+    }
+    const last=policy.last;
+    if(last){
+      metric(tr("Letzte Runde · Lieferungen","Last round · deliveries"),last.full_delivered+" / "+last.full_assigned);
+      metric(tr("Full Nodes · gezahlte Atome","Full Nodes · atoms paid"),last.full_paid);
+      metric(tr("Guardians · gezahlte Atome","Guardians · atoms paid"),last.guardian_paid);
+    }
+  }
   metric(tr("Verdient · Test-C3T","Earned · test C3T"),b.earned);
   metric(tr("Abrufbar · kein Walletsaldo","Claimable · outside wallet"),b.available);
   metric(tr("Gesperrte Reserve","Locked reserve"),b.locked);

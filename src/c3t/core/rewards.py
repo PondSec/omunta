@@ -1,11 +1,13 @@
 """Genesis-pinned reward budgets for the isolated weighted experiment."""
+from math import gcd
+
 from . import pq
 from .certs import check_sigs
 from .codec import H, MAX_WIRE, fields, hexstr, integer, require
 
 DOMAIN = 'C3T/v0.20/reward-delivery'
 WEIGHTS = (5, 10, 20, 30, 50)
-MODELS = ('weighted', 'fixed-70-30')
+MODELS = ('weighted', 'fixed-70-30', 'weighted-cursor')
 MAX_ROSTER = 64
 MAX_TASKS = 8
 
@@ -27,6 +29,19 @@ def budgets(amount, guardian_slots, full_tasks, model, weight, floor_percent):
         guardian = max(amount * guardian_mass // (guardian_mass + full_tasks),
                        (amount * floor_percent + 99) // 100)
     return guardian, amount - guardian
+
+
+def remainder_offset(rounds, roster_size, width, budget):
+    """Advance extras on each visit of the same assignment window.
+
+    The window repeats every roster_size/gcd(roster_size,width) rounds.
+    Only certified rounds count. At a budget change use the new remainder
+    and the absolute visit index, without carrying debt between epochs.
+    """
+    require(integer(rounds) and integer(roster_size, 1) and integer(width, 1, roster_size)
+            and integer(budget), 'remainder inputs')
+    period = roster_size // gcd(roster_size, width)
+    return ((rounds // period) * (budget % width)) % width
 
 
 def assignment_ids(roster, slot, limit):

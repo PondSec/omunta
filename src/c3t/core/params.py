@@ -125,6 +125,8 @@ class Params:
     def __post_init__(self):
         require(self.profile in PROFILES, "unknown parameter profile")
         if self.weighted_rewards:
+            require(self.reward_model != "weighted-cursor" or self.profile == "v21-custody",
+                    "certified cursor requires v21 custody")
             require(self.reward_model in MODELS and type(self.guardian_weight) is int and self.guardian_weight in WEIGHTS
                     and integer(self.guardian_floor_percent, 0, 100)
                     and integer(self.full_task_limit, 1, MAX_TASKS), "experimental reward policy")

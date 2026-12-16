@@ -167,7 +167,7 @@ const views = {
       card("Genesis policy · Genesis-Regel", kv([["Profile · Profil", data.profile],
         ["Model · Modell", policy?.model ?? "legacy registry / bisheriges Register"],
         ["Weights · Gewichte", policy ? `${policy.guardian_weight} : ${policy.full_node_weight}` : "–"],
-        ["Guardian floor · Mindestanteil", policy?.model === "weighted" ? `${policy.guardian_floor_percent} %` : "–"],
+        ["Guardian floor · Mindestanteil", ["weighted", "weighted-cursor"].includes(policy?.model) ? `${policy.guardian_floor_percent} %` : "–"],
         ["Approved Full Node operators · Freigegebene Betreiber", policy?.registered_full_operators ?? 0],
         ["Payable audit credit · Auszahlbare Auditgutschrift", fmt(data.audit_payable_atoms)]])),
       ...(data.assignment?.tasks ? [card("Next fragments · Nächste Fragmente",

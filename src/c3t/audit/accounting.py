@@ -98,7 +98,11 @@ class Accounts:
                 self.recycle[seat] -= paid
         if count:
             delivered = {v['op'] for v in rnd['full_service']}
-            for op, value in zip(selected, divide(amount-g,count,slot)):
+            offset = slot
+            if self.p['reward_model'] == 'weighted-cursor':
+                period = next(i for i in range(1, len(self.full)+1) if i*count % len(self.full) == 0)
+                offset = (r // period) * (amount-g)
+            for op, value in zip(selected, divide(amount-g,count,offset)):
                 if op in delivered:
                     self.credit(op, 'minted', value)
         self.round += 1

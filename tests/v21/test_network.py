@@ -18,11 +18,13 @@ from test_stabilization import Chain, wire_roundtrip, exchange
 from test_weighted_rewards import finalize
 
 
-def test_disjoint_fragments_ack_quorum_replay_restart(tmp_path):
+@pytest.mark.parametrize('model', ['weighted', 'weighted-cursor'])
+def test_disjoint_fragments_ack_quorum_replay_restart(tmp_path, model):
     chain = Chain()
     seeds = [pq.new_seed() for _ in range(2)]
     roster = [dict(service_key=pq.public_key(s), payout_key=pq.public_key(pq.new_seed())) for s in seeds]
-    p = replace(params.weighted_experiment(), profile='v21-custody')
+    p = replace(params.weighted_experiment(), profile='v21-custody', reward_model=model,
+                guardian_weight=50 if model == 'weighted-cursor' else 20)
     g = devnet.make_genesis(chain.ops, params=p, start_unix=1000, full_rewards=roster)
     db = str(tmp_path / 'ledger.db')
     full = NodeLogic(g, service_seed=seeds[0], db_path=db)

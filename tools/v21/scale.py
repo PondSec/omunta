@@ -1,5 +1,6 @@
 """Fresh loopback processes, one guardian group at a time. No synthetic votes."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import subprocess
@@ -34,23 +35,38 @@ def run(n, base, timeout, sparse=False):
             def get(i, route="status"):
                 with urlopen(f'http://127.0.0.1:{base+100+i}/v1/{route}', timeout=5) as f:
                     return json.load(f)
-            while time.monotonic()-start < timeout:
-                time.sleep(1)
+            def sample(i):
                 try:
-                    last = get(n)
+                    status = get(i)
+                    if status['step'] < 2:
+                        return status, None
+                    return status, get(i, 'registry/step/1')['record']['qc']['value']
+                except (OSError, ValueError):
+                    return None, None
+
+            result.update(responded=0, certified=0, budget_seconds=timeout)
+            with ThreadPoolExecutor(max_workers=n+1) as pool:
+                while time.monotonic()-start < timeout:
+                    time.sleep(1)
+                    try:
+                        last = get(n)
+                    except OSError:
+                        continue
                     result['max_step'] = max(last['step'], result['max_step'])
                     if last['step'] < 2:
                         continue
-                    status = [get(i) for i in range(n)] + [last]
-                    if min(s['step'] for s in status) < 2:
-                        continue
-                    values = {get(i, 'registry/step/1')['record']['qc']['value'] for i in range(n+1)}
-                    if len(values) == 1 and all(not s['halted'] for s in status):
-                        result.update(success=True, common_step_one=values.pop(), minimum_peers=min(
-                            s['peers_connected'] for s in status))
+                    rows = list(pool.map(sample, range(n+1)))
+                    statuses = [s for s, _ in rows if s]
+                    certified = [v for _, v in rows if v is not None]
+                    result['responded'] = max(len(statuses), result['responded'])
+                    result['certified'] = max(len(certified), result['certified'])
+                    if len(set(certified)) > 1 or any(s['halted'] for s in statuses):
+                        result['conflict_or_halt'] = True
                         break
-                except OSError:
-                    continue
+                    if len(certified) == n+1 and time.monotonic()-start <= timeout:
+                        result.update(success=True, common_step_one=certified[0], minimum_peers=min(
+                            s['peers_connected'] for s in statuses))
+                        break
             result['elapsed'] = round(time.monotonic()-start, 3)
             result['early_exits'] = sum(p.poll() is not None for p in procs)
             return result

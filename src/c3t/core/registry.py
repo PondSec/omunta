@@ -356,7 +356,11 @@ class Registry:
                 for op in full_payers:
                     s["ops"][op]["assigned"] += 1
                     s["ops"][op]["service"] += int(op in full_recipients)
-            for op, share in zip(full_payers, shares(full_budget, slot, len(full_payers)) if full_payers else []):
+            offset = slot
+            if full_payers and p.reward_model == "weighted-cursor":
+                offset = rewards.remainder_offset(r, len(self.full_operators), len(full_payers), full_budget)
+            payouts = shares(full_budget, offset, len(full_payers)) if full_payers else []
+            for op, share in zip(full_payers, payouts):
                 if op in full_recipients:
                     self._credit(s, op, share, "minted")
                     s["issued"] += share
