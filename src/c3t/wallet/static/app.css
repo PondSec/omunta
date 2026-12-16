@@ -1,4 +1,4 @@
-/* C³T Wallet – no external fonts or assets. Dark and light themes, WCAG AA contrast. */
+/* Omunta Wallet – no external fonts or assets. Dark and light themes, WCAG AA contrast. */
 :root {
   --bg: #0e1116; --bg2: #151a21; --card: #1a2029; --line: #2a3340; --text: #e6ebf2; --muted: #9aa6b5;
   --accent: #5aa9ff; --accent-ink: #06121f; --ok: #3ecf8e; --warn: #f3b23f; --bad: #ff6b6b;
@@ -113,3 +113,14 @@ tr.clickable:hover td { background: var(--bg2); }
   main { padding: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* Omunta mark: light logo on dark theme, dark logo on light theme */
+.logo-mark { height: 1.6rem; width: auto; vertical-align: middle; }
+.logo-mark.on-light { display: none; }
+:root[data-theme="light"] .logo-mark.on-dark { display: none; }
+:root[data-theme="light"] .logo-mark.on-light { display: inline; }
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) .logo-mark.on-dark { display: none; }
+  :root:not([data-theme="dark"]) .logo-mark.on-light { display: inline; }
+}
+.brand-name { font-weight: 800; }

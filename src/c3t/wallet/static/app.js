@@ -1,4 +1,4 @@
-// C³T Wallet UI. Talks only to the local wallet process (same origin).
+// Omunta Wallet UI. Talks only to the local wallet process (same origin).
 // All data is rendered with textContent (never innerHTML) to rule out XSS.
 "use strict";
 

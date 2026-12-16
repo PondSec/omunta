@@ -1,7 +1,7 @@
 "use strict";
 // Only local UI labels go through this dictionary. Never translate transaction data.
 const german = {
-  "C³T Wallet – private testnet":"C³T Wallet – privates Testnetz",
+  "Omunta Wallet – private testnet":"Omunta Wallet – privates Testnetz",
   "Skip to content":"Zum Inhalt",
   "Private research testnet · test units have no intended monetary value":"Privates Forschungsnetz · Testeinheiten haben keinen vorgesehenen Geldwert",
   "Unlock wallet":"Wallet entsperren","Passphrase":"Passwort","Unlock":"Entsperren",

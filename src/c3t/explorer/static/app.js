@@ -1,4 +1,4 @@
-// C³T Explorer – read-only, hash-routed SPA. Renders with textContent only.
+// Omunta Explorer – read-only, hash-routed SPA. Renders with textContent only.
 "use strict";
 
 const ATOMS = 100000000n;
@@ -45,7 +45,7 @@ function page(title, crumbs, ...kids) {
   m.replaceChildren(
     crumbs ? el("div", { class: "crumbs" }, crumbs.flatMap(([h, t], i) => [i ? " / " : "", link(h, t, false)])) : "",
     el("h1", {}, title), ...kids);
-  document.title = title + " – C³T Explorer";
+  document.title = title + " – Omunta Explorer";
   m.focus({ preventScroll: true });
 }
 const json = (o) => el("details", {}, el("summary", {}, "Raw JSON"), el("pre", { class: "json" }, JSON.stringify(o, null, 2)));
