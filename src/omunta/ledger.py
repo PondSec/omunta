@@ -94,6 +94,11 @@ class Ledger:
         self.db = None
         self.history_from = 0          # v0.22: first stored registry step (0 = archive)
         self.timing = {"registry_writes": 0, "registry_write_seconds": 0.0, "registry_write_max": 0.0}
+        # v0.25: bounded economic time series, rebuilt by the replay at startup
+        # (node-local view, not consensus state)
+        self.econ_history: list[dict] = []
+        p = self.reg.params
+        self.econ_sample = p.obligation_rounds if p.reserve_obligations else max(1, 3600 // p.round_seconds)
         if path:
             self._open(path, snapshot, set(trusted_configs))
         elif snapshot is not None:
@@ -667,7 +672,24 @@ class Ledger:
             self.probation = {k: v for k, v in self.probation.items() if k >= b["step"]}
             self.events.append({"type": "registry", "step": b["step"], "effects": eff})
             del self.events[:-512]
+            if eff["round"] is not None and (self.reg.s["rounds"] % self.econ_sample == 0
+                                             or self.reg.s["rounds"] == 1):
+                self._econ_sample()
             return eff
+
+    def _econ_sample(self) -> None:
+        """One bounded time-series point (O(operators), every sample interval)."""
+        s = self.reg.s
+        ops = s["ops"].values()
+        row = {"step": s["step"], "rounds": s["rounds"], "slot": s["last_slot"], "issued": s["issued"],
+               "unissued": s["unissued"], "locked": sum(o["locked"] for o in ops),
+               "available": sum(o["available"] for o in ops), "claimed": s["claimed"], "pool": s["pool"],
+               "confiscated": sum(o["penalty"] for o in ops), "recycled": sum(o["recycled"] for o in ops),
+               "bound": None, "active": sum(o["status"] == "active" for o in ops)}
+        if self.reg.reserve is not None:
+            row["bound"] = sum(s["reserve"]["bound"].values())
+        self.econ_history.append(row)
+        del self.econ_history[:-512]
 
     def _apply_sealed_decisions(self, decisions):
         for record in decisions:

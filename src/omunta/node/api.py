@@ -265,6 +265,28 @@ def build(node, p2p_peers=lambda: [], submit=None) -> Router:
             raise HTTPError(404, "unknown service account")
         return jsonr(view)
 
+    @r.get("/v1/economics")
+    async def economics(req):
+        """v0.25 economic security: reserve classes, ESI categories, history."""
+        from ..econ import view as EV
+        gain = req.query.get("gain", [None])[0]
+        if gain is not None:
+            if not gain.isdigit() or len(gain) > 17:
+                raise HTTPError(400, "gain must be integer atoms")
+            gain = int(gain)
+        report = getattr(node, "econ_report", None)
+        if report is None:
+            report = EV.load_report(getattr(node, "econ_report_path", EV.DEFAULT_REPORT))
+        with led.mu:
+            body = {"chain": led.chain, "step": led.reg.step, "rounds": led.reg.s["rounds"],
+                    "profile": led.params.profile, "reserve": EV.reserve_totals(led.reg),
+                    "security": EV.security_view(led.reg, report=report, gain=gain),
+                    "concentration": EV.concentration_view(led.reg),
+                    "history": led.econ_history[-200:],
+                    "obligations": (led.reg.reserve.obligations(led.reg.s)[:128]
+                                    if led.reg.reserve is not None else [])}
+        return jsonr(body)
+
     @r.get("/v1/evidence")
     async def evidence(req):
         conv = [{"evidence": eid, "op": op, "seat": led.reg.s["ops"][op]["seat"],

@@ -90,6 +90,11 @@ def _params(profile, round_seconds, args=None, seats=None):
             extra["qualification_min_rounds"] = args.qualification_min_rounds
         if getattr(args, "qualification_min_tasks", None) is not None:
             extra["qualification_min_tasks"] = args.qualification_min_tasks
+        if profile in P.V25_PROFILES:
+            for name in P.V25_FIELDS + ("lock_rounds",):
+                value = getattr(args, name, None)
+                if value is not None:
+                    extra[name] = value
         if profile in P.V24_PROFILES:
             for name in P.V24_FIELDS:
                 value = getattr(args, name, None)
@@ -131,6 +136,10 @@ def _reward_options(parser):
                  "service_registration_window", "transitional_reward_percent"):
         parser.add_argument("--" + name.replace("_", "-"), dest=name, type=int,
                             help="v24 open service / term parameter (genesis-pinned)")
+    for name in P.V25_FIELDS + ("lock_rounds",):
+        parser.add_argument("--" + name.replace("_", "-"), dest=name, type=int,
+                            help="v25-secure reserve obligation parameter (genesis-pinned; lock_rounds only "
+                                 "shorter in an accelerated lab)")
     parser.add_argument("--full-reward-roster", help="JSON file of explicitly approved public service and payout keys")
 
 
