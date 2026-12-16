@@ -1,5 +1,15 @@
 # C³T Cash research private testnet
 
+## v0.22.0 research checkpoint
+
+v0.22 reduces ledger storage without changing a signed byte, lets a new node
+join from an IP-only invite without DNS or an open port, and audits every
+requirement as runtime, tool, experiment or model. Start with the
+[progress log](docs/v22/PROGRESS.md), the [bootstrap guide](docs/v22/BOOTSTRAP.md),
+the [storage report](docs/v22/STORAGE.md), the [test report](docs/v22/TEST_REPORT.md)
+and the [requirement audit](docs/v22/REQUIREMENT_AUDIT.md). Guardian admissions
+and live resizing remain disabled.
+
 ## v0.21.0 research checkpoint
 
 Start the [private 32-node lab](docs/v21/PROXMOX.md) or the
