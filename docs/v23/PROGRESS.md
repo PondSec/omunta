@@ -71,7 +71,7 @@ von `main` angelegt am 2026-12-16.
 | ID | Status | Evidenz |
 |---|---|---|
 | A1 | IN ARBEIT | CODE EXPERIMENT – Registry-Ebene: fremde Schlüssel ohne Rechte, Antragswarteschlange begrenzt (test_ocgp_admission); Netzlast offen |
-| A2 | OFFEN | |
+| A2 | IN ARBEIT | CODE EXPERIMENT – Minderheit zertifiziert nicht, Einzelverweigerung blockiert nicht (4 Sitze); Geometrie-Grenzen in test_ocgp_security |
 | A3 | OFFEN | |
 | A4 | OFFEN | |
 | R1 | OFFEN | |
