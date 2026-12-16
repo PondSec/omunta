@@ -70,7 +70,7 @@ von `main` angelegt am 2026-12-16.
 ## 8. Tests
 | ID | Status | Evidenz |
 |---|---|---|
-| A1 | OFFEN | |
+| A1 | IN ARBEIT | CODE EXPERIMENT – Registry-Ebene: fremde Schlüssel ohne Rechte, Antragswarteschlange begrenzt (test_ocgp_admission); Netzlast offen |
 | A2 | OFFEN | |
 | A3 | OFFEN | |
 | A4 | OFFEN | |
