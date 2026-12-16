@@ -143,3 +143,16 @@ def test_backoff_and_state_machine():
     p.go("stale", 42)
     p.go("backoff", 42)
     assert p.fails == 1
+
+
+def test_announcements_survive_restart_until_they_expire(tmp_path, net):
+    ops, g, reg = net
+    book = B.AddressBook(str(tmp_path))
+    b = B.check_announcement(reg.chain, B.announce(reg.chain, ops[2].p2p_seed, "93.184.216.20", 9645, 5, NOW), NOW,
+                             allow_private=False)
+    book.accept_announcement(b, NOW)
+    book.save(success=True)
+    again = B.AddressBook(str(tmp_path))
+    assert again.expire(NOW + 60, set()) == 0 and ("93.184.216.20", 9645) in again.entries
+    assert again.ann[b["key"]]["seq"] == 5
+    assert again.expire(NOW + B.ANN_DEFAULT_LIFETIME + 1, set()) == 1

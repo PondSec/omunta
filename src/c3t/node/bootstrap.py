@@ -111,6 +111,9 @@ class AddressBook:
                 self.entries[(e["host"], int(e["port"]))] = {
                     "kid": e.get("kid"), "source": e.get("source", "persistent"), "ok": float(e.get("ok", 0)),
                     "fails": int(e.get("fails", 0)), "next": 0.0, "rtt": e.get("rtt"), "seen": float(e.get("seen", 0))}
+            for body in data.get("announcements", []):
+                if fields(body, "key host port seq expires") and pq.valid_public(body["key"]):
+                    self.ann[body["key"]] = body
             return bool(self.entries)
         except (OSError, ValueError, KeyError, TypeError, Reject):
             return False
@@ -118,7 +121,9 @@ class AddressBook:
     def snapshot(self) -> dict:
         rows = [{"host": h, "port": p, "kid": e["kid"], "source": e["source"], "ok": e["ok"], "fails": e["fails"],
                  "rtt": e.get("rtt"), "seen": e.get("seen", 0)} for (h, p), e in sorted(self.entries.items())]
-        return {"format": "c3t-peers-v1", "entries": rows}
+        # announcement bodies were verified on receipt; kept so restarts keep their expiry and sequence
+        return {"format": "c3t-peers-v1", "entries": rows,
+                "announcements": [self.ann[k] for k in sorted(self.ann)]}
 
     def save(self, *, success: bool) -> None:
         """Atomically replace peers.json; promote to .good only after a success."""
