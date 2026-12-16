@@ -20,7 +20,7 @@ von `main` angelegt am 2026-12-16.
 |---|---|---|
 | Export-Commit 5ba86c4 verifizieren | OFFEN | |
 | Sauberer Export + volle Regression (856?) | OFFEN | |
-| 30-Schritte-E2E im sauberen Export | OFFEN | |
+| 30-Schritte-E2E im sauberen Export | ERLEDIGT | 30/30 in 65 s, research/v23/baseline-e2e-5ba86c4.log |
 | v21/v22-Dokumente gelesen | OFFEN | |
 | MEMBERSHIP.md: evict-Beschreibung korrigieren | ERLEDIGT | 1542182; docs/v22/MEMBERSHIP.md |
 | Code-Review registry/quorum/engine/signer/audit/research | OFFEN | |
