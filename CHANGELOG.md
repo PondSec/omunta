@@ -1,3 +1,10 @@
+# v0.25.0 economic security research on dev
+
+- Added the isolated profile `v25-secure` with exclusive reserve obligations per signing epoch (`obligation_rounds`, `evidence_window`). Matured reserve is released only up to the unbound part; a conviction closes open obligations once. Older profiles replay byte-identically.
+- Added the Economic Security Index with exact fractions and integer atoms, separate model, observed, conservative and guaranteed categories and an UNKNOWN status for missing inputs. Added exact one-sided Clopper-Pearson bounds with Bonferroni correction.
+- Added an independent obligation accountant, quorum and concentration analysis, GET /v1/economics and an "Economic Security" explorer page in German and English, light and dark.
+- Added pre-registered sanction trials (168 per series), a long-term reserve simulation to the last emission, a rotation concentration study, resource and process measurements and docs/v25.
+
 # v0.23 cooperative research on dev
 
 - Added quorum-reviewed admission, certified election cutoffs and staged guardian rotation in an isolated profile.
