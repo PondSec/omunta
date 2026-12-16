@@ -22,7 +22,7 @@ von `main` angelegt am 2026-12-16.
 | Sauberer Export + volle Regression (856?) | OFFEN | |
 | 30-Schritte-E2E im sauberen Export | OFFEN | |
 | v21/v22-Dokumente gelesen | OFFEN | |
-| MEMBERSHIP.md: evict-Beschreibung korrigieren | OFFEN | |
+| MEMBERSHIP.md: evict-Beschreibung korrigieren | ERLEDIGT | 1542182; docs/v22/MEMBERSHIP.md |
 | Code-Review registry/quorum/engine/signer/audit/research | OFFEN | |
 
 ## 3. OCGP Rollen und Zulassung
