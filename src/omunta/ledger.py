@@ -39,6 +39,8 @@ CREATE TABLE IF NOT EXISTS observed_votes(id INTEGER PRIMARY KEY, signer TEXT, o
     step INTEGER, phase TEXT, view INTEGER, vote BLOB, UNIQUE(signer,obj,step,phase,view));
 CREATE TABLE IF NOT EXISTS registry_service(step INTEGER NOT NULL, seat TEXT NOT NULL,
     vote BLOB NOT NULL, PRIMARY KEY(step, seat));
+CREATE TABLE IF NOT EXISTS ocgp_pending(kind TEXT NOT NULL, k TEXT NOT NULL, seat TEXT NOT NULL,
+    record BLOB NOT NULL, PRIMARY KEY(kind, k, seat));
 """
 MAX_MEMPOOL_TX = 4096
 MAX_PENDING_CLAIMS = 256
@@ -181,6 +183,7 @@ class Ledger:
         if self.reg.step == 0:
             for seat, sig in self.db.execute("SELECT seat,sig FROM genesis_service"):
                 self.add_genesis_accept(seat, sig, persist=False)
+        self._load_ocgp_pending()
 
     def checkpoint(self) -> dict:
         """Passive WAL checkpoint. Never blocks writers, never removes history."""
@@ -368,7 +371,7 @@ class Ledger:
                     pass
             return True
 
-    def add_freeze_report(self, seat: str, claims: list, sig: str, proofs: list) -> bool:
+    def add_freeze_report(self, seat: str, claims: list, sig: str, proofs: list, persist: bool = True) -> bool:
         from .ocgp import messages as OM
         with self.mu:
             require(self.reg.ocgp is not None, "not a cooperative network")
@@ -385,6 +388,9 @@ class Ledger:
                 self.reg.ocgp.verify_coin_proof(claim, proof)
             self.freeze_reports[seat] = {"claims": claims, "sig": sig, "proofs": proofs, "step": fz["step"],
                                          "plan": fz["plan"]}
+            if persist:
+                self._persist_pending("freeze", "%d:%s" % (fz["step"], fz["plan"]), seat,
+                                      {"claims": claims, "sig": sig, "proofs": proofs})
             return True
 
     def _fee_proofs(self) -> list:
@@ -669,6 +675,77 @@ class Ledger:
             self.sealed_pending.setdefault((cid, txid), record)
         self._drain_sealed_decisions()
 
+    # v0.24 recovery: freeze reports and READY signatures are not consensus
+    # decisions, but a handover cannot finish without a quorum of them. They
+    # are kept on disk (aux connection) until the handover, so that a restart
+    # in any handover phase does not lose what this node already verified,
+    # and peers can fetch them later with ``get_ocgp``.
+    def _persist_pending(self, kind: str, k: str, seat: str, record) -> None:
+        if getattr(self, "aux", None) is None:
+            return
+        self.aux.execute("INSERT OR IGNORE INTO ocgp_pending VALUES(?,?,?,?)", (kind, k, seat, S.store(record)))
+
+    def _clear_pending(self, kind: str | None = None) -> None:
+        if getattr(self, "aux", None) is None:
+            return
+        if kind is None:
+            self.aux.execute("DELETE FROM ocgp_pending")
+        else:
+            self.aux.execute("DELETE FROM ocgp_pending WHERE kind=?", (kind,))
+
+    def _load_ocgp_pending(self) -> None:
+        if self.reg.ocgp is None:
+            return
+        rows = list(self.aux.execute("SELECT kind, k, seat, record FROM ocgp_pending"))
+        fz = self.reg.s["ocgp"]["freeze"]
+        stale = False
+        for kind, k, seat, raw in rows:
+            r = S.load(raw)
+            if kind == "freeze":
+                if fz is None or fz["sealed"] or k != "%d:%s" % (fz["step"], fz["plan"]):
+                    stale = True
+                    continue
+                try:
+                    self.add_freeze_report(seat, r["claims"], r["sig"], r["proofs"], persist=False)
+                except Reject:
+                    stale = True
+            elif kind == "ready":
+                # verified again when a body is proposed (preview checks READY)
+                self.ready_sigs.setdefault(k, {})[seat] = r["sig"]
+        if stale and fz is None:
+            self._clear_pending("freeze")
+
+    def missing_ocgp(self, have_reports: list, have_ready: dict) -> list:
+        """Messages a peer lacks for the open freeze or pending READY bodies."""
+        out = []
+        fz = self.reg.s["ocgp"]["freeze"] if self.reg.ocgp is not None else None
+        if fz is not None and not fz["sealed"]:
+            for seat in sorted(self.freeze_reports):
+                r = self.freeze_reports[seat]
+                if seat not in have_reports and r["step"] == fz["step"] and r["plan"] == fz["plan"]:
+                    out.append({"t": "freeze_report", "seat": seat, "claims": r["claims"], "sig": r["sig"],
+                                "proofs": r["proofs"]})
+        values = {step_value(body): cfg for body, cfg in self.pending_ready_bodies()}
+        for v, cfg in values.items():
+            for seat, sig in sorted(self.ready_sigs.get(v, {}).items()):
+                if seat not in have_ready.get(v, ()):
+                    out.append({"t": "ready", "value": v, "seat": seat, "sig": sig, "version": cfg.version})
+        return out
+
+    def ocgp_wanted(self) -> dict | None:
+        """What this node still collects for a handover (None if nothing)."""
+        if self.reg.ocgp is None:
+            return None
+        fz = self.reg.s["ocgp"]["freeze"]
+        reports = None
+        if fz is not None and not fz["sealed"]:
+            reports = sorted(s for s, r in self.freeze_reports.items() if r["step"] == fz["step"])
+        ready = {step_value(body): sorted(self.ready_sigs.get(step_value(body), {}))
+                 for body, _ in self.pending_ready_bodies()}
+        if reports is None and not ready:
+            return None
+        return {"reports": reports or [], "ready": ready}
+
     def _drain_sealed_decisions(self):
         while self.sealed_pending:
             ready = [key for key in self.sealed_pending if key[0] in self.coins]
@@ -696,6 +773,8 @@ class Ledger:
                 self.mem_change[H(h)] = h
         if ch.get("kind") == "handover":
             self.freeze_reports.clear()
+            if persist:
+                self._clear_pending()
             self.mem_change = {k: v for k, v in self.mem_change.items() if v.get("kind") != "handover"}
 
     def _store_registry(self, b: dict, raw: bytes) -> None:
@@ -886,7 +965,10 @@ class Ledger:
 
     def add_ready(self, value: str, seat: str, sig: str) -> None:
         with self.mu:
+            known = seat in self.ready_sigs.get(value, {})
             self.ready_sigs.setdefault(value, {})[seat] = sig
+            if not known and self.reg.ocgp is not None:
+                self._persist_pending("ready", value, seat, {"sig": sig})
 
     def pending_ready_bodies(self) -> list:
         """Canonical change-only bodies needing readiness at the current step."""

@@ -11,6 +11,12 @@ What is simulated: NAT is modelled as a node without any listening socket
 address translation here; see docs/v22/BOOTSTRAP.md.
 
     python tools/v22/join_lab.py --output research/v22/join.json [--n07 28]
+
+v0.24: ``--profile v24-open --handover`` first runs a complete certified
+guardian change (the genesis Full Node applies with its service record and
+three guardians endorse it), then runs every case against the new
+configuration. The research qualification thresholds are lowered and
+reported in the result (``qualification``).
 """
 import argparse
 import json
@@ -44,12 +50,14 @@ socket.getaddrinfo = _guard
 
 
 class Lab:
-    def __init__(self, root, base, guardians, round_seconds):
+    def __init__(self, root, base, guardians, round_seconds, profile="v21-custody", extra=()):
         self.root, self.base = root, base
+        self.dynamic = False
         state = json.loads(subprocess.check_output([
             sys.executable, "-m", "omunta.cli", "devnet", "init", "--dir", root, "--sizes", str(guardians),
-            "--full-nodes", "1", "--profile", "v21-custody", "--round-seconds", str(round_seconds),
-            "--full-task-limit", "1", "--delay", "6", "--p2p-base", str(base), "--api-base", str(base + 100)]))
+            "--full-nodes", "1", "--profile", profile, "--round-seconds", str(round_seconds),
+            "--full-task-limit", "1", "--delay", "6", "--p2p-base", str(base), "--api-base", str(base + 100),
+            *extra]))
         self.chain, self.nodes = state["fingerprint"], state["nodes"]
         self.procs, self.ports, self.ips = {}, {}, {}
         self.hook = os.path.join(root, "hook")
@@ -168,7 +176,68 @@ listen_port = {api}
         return B.invite(self.chain, ends)
 
     def guardians(self):
+        if self.dynamic:
+            # after a generation change: the nodes that currently hold a seat,
+            # ordered by seat (the former guardian is no longer listed)
+            rows = {n: self.api(n, "status") for n in self.nodes if n in self.procs}
+            return sorted((n for n, r in rows.items() if r.get("role") == "guardian"), key=lambda n: rows[n]["seat"])
         return [n for n in self.nodes if n.startswith("r")]
+
+
+QUALIFICATION = {"qualification_min_rounds": 0, "qualification_min_tasks": 3}
+
+
+def handover(lab):
+    """Certified guardian change: the genesis Full Node applies with its
+    service record, three guardians endorse, the plan is frozen, sealed and
+    handed over. Returns timing and the new configuration."""
+    from omunta.cli import _admin
+    from omunta.core.codec import decode
+    from omunta.ocgp.messages import application_hash
+    full = lab.nodes[-1]
+    d = os.path.join(lab.root, full)
+    for kind in ("guardian", "p2p"):
+        keys.ensure_key(os.path.join(d, "keys", kind + ".key"), kind)
+    t0 = time.monotonic()
+
+    def qualified():
+        op = lab.api(full, "rewards")["local_operator"]
+        row = lab.api(full, "service/" + op)
+        q = row.get("qualification") or {}
+        return row if q.get("meets_service_record") else None
+    service = lab.wait(qualified, 400, 2)
+
+    def head():
+        rows = [lab.api(n, "ocgp") for n in lab.nodes]
+        return rows[-1] if len({r["head"] for r in rows}) == 1 else None
+    anchor = lab.wait(head, 60)
+    cmd = [sys.executable, "-m", "omunta.cli", "ocgp", "sign-application", "--keys", os.path.join(d, "keys"),
+           "--service-keys", os.path.join(d, "keys"), "--chain", lab.chain, "--confirm-chain", lab.chain,
+           "--head", anchor["head"], "--epoch", str(anchor["summary"]["election"]),
+           "--expires", str(anchor["rounds"] + 10), "--region", "r0", "--label", "lab-successor"]
+    signed = decode(subprocess.check_output(cmd))
+    application = signed["change"]["application"]
+    target = application_hash(lab.chain, application)
+    cred = pq.key_id(application["keys"]["guardian"])
+    assert lab.api(full, "submit", signed)["accepted"]
+    lab.wait(lambda: all(any(a["id"] == target for a in lab.api(n, "ocgp")["applications"]) for n in lab.nodes), 60)
+    old = lab.guardians()
+    for g in old[:3]:
+        r = _admin(os.path.join(lab.root, g), "ocgp_endorse", chain=lab.chain, target=target,
+                   credential=cred, decision="accept", reason="ok")
+        assert r.get("status") == "locally-endorsed", r
+    lab.wait(lambda: lab.api(full, "status")["role"] == "guardian"
+             and all(lab.api(n, "status")["version"] >= 1 for n in lab.nodes), 900, 2)
+    lab.dynamic = True
+    lab.p2p_keys[full] = pq.public_key(keys.read_key(os.path.join(d, "keys", "p2p.key"), "p2p"))
+    new = lab.guardians()
+    # the successor keeps a working Full Node role on a restart
+    lab.stop(full)
+    lab.start(full)
+    lab.wait(lambda: lab.api(full, "status")["role"] == "guardian", 60)
+    return {"seconds": round(time.monotonic() - t0, 1), "service_record": service, "successor": full,
+            "credential": cred, "guardians_before": old, "guardians_after": new,
+            "version": lab.api(full, "status")["version"], "qualification": QUALIFICATION, "pass": full in new}
 
 
 def fund(lab, owner_seed, amount_each, count):
@@ -206,19 +275,29 @@ def main():
     ap.add_argument("--n08", type=int, default=1, help="evidence distribution with peer loss (0 = skip)")
     ap.add_argument("--n07", type=int, default=28, help="simultaneous joiners for N07 (0 = skip)")
     ap.add_argument("--only-n07", action="store_true", help="run the crowdsourced bootstrap case in isolation")
+    ap.add_argument("--profile", default="v21-custody")
+    ap.add_argument("--handover", action="store_true", help="v24: run all cases after a certified guardian change")
     a = ap.parse_args()
     if a.only_n07 and a.n07 < 1:
         ap.error("--only-n07 requires at least one joiner")
     root = tempfile.mkdtemp(prefix="omunta-v22-join-")
-    lab = Lab(root, a.base, 4, a.round_seconds)
+    extra = []
+    if a.handover:
+        extra = ["--qualification-min-rounds", str(QUALIFICATION["qualification_min_rounds"]),
+                 "--qualification-min-tasks", str(QUALIFICATION["qualification_min_tasks"])]
+    lab = Lab(root, a.base, 4, a.round_seconds, a.profile, extra)
     res = {"started_unix": time.time(), "chain": lab.chain, "simulated": ["NAT = node without listening socket",
            "distinct 127.x/16 loopback addresses instead of separate hosts"], "cases": {}}
     t_start = time.monotonic()
     try:
         for n in lab.nodes:
             lab.start(n)
-        g0, g1, g2, g3 = lab.guardians()
-        lab.wait(lambda: lab.api(g0, "status")["step"] >= 2, 120)
+        lab.wait(lambda: lab.api(lab.nodes[0], "status")["step"] >= 2, 120)
+        res["profile"] = a.profile
+        if a.handover:
+            res["handover"] = handover(lab)
+            print(json.dumps({"handover": res["handover"]["pass"]}))
+        g0, g1, g2, g3 = lab.guardians()[:4]
         if a.only_n07:
             res["cases"]["N07"] = n07(lab, a.n07)
             print(json.dumps({"N07": res["cases"]["N07"]["pass"]}))
@@ -281,7 +360,7 @@ def main():
         lab.patch(g3, {"advertise_host": f'"{new_ip}"', "source_host": f'"{new_ip}"'})
         lab.ips[g3] = new_ip
         lab.start(g3)
-        kid = pq.key_id(lab.p2p_keys["r0-g3"] if "r0-g3" in lab.p2p_keys else list(lab.p2p_keys.values())[3])
+        kid = pq.key_id(lab.p2p_keys[g3])
 
         def adopted():
             book = lab.admin(j, {"cmd": "book"})
@@ -325,7 +404,7 @@ def main():
 def n07(lab, joiners):
     """Join via one endpoint, then stop it without losing a second active seat."""
     from omunta.core.codec import require
-    _, g1, g2, _ = lab.guardians()
+    _, g1, g2, _ = lab.guardians()[:4]
     require(lab.api(g1, "status")["registry"]["active"] == 4, "N07 requires four active Guardians")
     names = [lab.add_node(f"crowd{i}", 10 + i, f"invites = [{json.dumps(lab.invite([g1]))}]")
              for i in range(joiners)]
@@ -356,7 +435,7 @@ def n08(lab, full):
     returning peers through the evidence sync on reconnect and lead to exactly one conviction."""
     from urllib.error import HTTPError
     from omunta.core import evidence
-    g0, g1, g2, g3 = lab.guardians()
+    g0, g1, g2, g3 = lab.guardians()[:4]
     out = {}
     lab.stop(g2, g3)
     lab.stop(full)
