@@ -18,11 +18,11 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| P0 | 7 | 17 | 9 | 0 | 0 | 10 | 0 | 0 | 43 |
+| P0 | 7 | 16 | 10 | 0 | 0 | 10 | 0 | 0 | 43 |
 | P1 | 15 | 2 | 1 | 0 | 7 | 2 | 0 | 0 | 27 |
 | P2 | 3 | 2 | 1 | 0 | 1 | 0 | 0 | 0 | 7 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **26** | **21** | **12** | **0** | **8** | **12** | **1** | **0** | **80** |
+| **Summe** | **26** | **20** | **13** | **0** | **8** | **12** | **1** | **0** | **80** |
 
 Offene P0-Einträge (33): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [TODO-001b](#todo-001b--ci-job-für-pull-requests-und-pushes), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001b](#base-001b--ci-deckt-alle-aktuellen-suiten-ab), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [PAY-001g](#pay-001g--wartezeit-neuer-bei-vollem-service-pool-begrenzen), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [Q7-003b](#q7-003b--wiederaufnahme-nach-halt-im-28er-netz), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [ROT-001a](#rot-001a--diversitätshorizont-nachrechnen-307-wochen-bei-308-sitzen), [ROT-001b](#rot-001b--regelvergleich-mit-identischen-kriterien), [ROT-001c](#rot-001c--mandatsarten-und-sonderfälle-getrennt-testen), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit), [ECON-001b](#econ-001b--atomgenaue-geldmengenerhaltung-über-zustandswechsel)
 
@@ -37,14 +37,23 @@ Blockiert (0): keine
 - **SCALE-001:** Jede Geometrie über 64 Sitze scheitert an `MAX_SEATS`; ab 196 Sitzen passt keine Lieferbestätigung in die Rundengrenze (Standard: vier), ab ≈ 316 Sitzen kein vollständiges Zertifikat in einen 2-MiB-Rahmen (SCALE-001h). Formatentwurf liegt vor, Implementierung offen (SCALE-001f).
 - **HEAL-001d:** Jeder ausgegebene Coin steht mit eigenem Zertifikat im Snapshot; nach höchstens 532 (28 Sitze) bzw. 49 (308 Sitze) Coin-Entscheidungen verweigert der Proposer Checkpoints. Heal ist zudem fest auf 7 × 4 (HEAL-001e).
 - **PAY-001:** Qualifikation nur bis 2.073 (W = 4) bzw. 4.147 (W = 8) aktive Mitglieder erreichbar; bei vollem Pool unbeschränkte Wartezeit für Neue (PAY-001g). Rotationsprototyp belegt die Lösung im Modell; die Grenze bleibt das Arbeitsvolumen.
-- **Q7-001 … Q7-003, POCC-001:** im Thread „Build v0.32 Adaptive Q7 und PoCC“ (Branch `dev-adaptive-q7`, auf GitHub). Q7-002 in Prüfung; neu offen: Q7-001a (formales Modell), Q7-003a (Live-Rekonfiguration), Q7-003b (keine Wiederaufnahme nach Halt im 28er-Netz).
+- **Q7-001 … Q7-003, POCC-001:** in dev integriert, siehe [AQ7-Bericht](docs/v32/aq7/ABSCHLUSSBERICHT.md). Q7-002 in Prüfung; neu offen: Q7-001a (formales Modell), Q7-003a (Live-Rekonfiguration), Q7-003b (keine Wiederaufnahme nach Halt im 28er-Netz).
 - **ECON-001, ROT-001:** Teilbelege vorhanden, Abnahmen offen.
 
 ### Nächste fünf konkret ausführbaren Aufgaben
 
-1. **SCALE-001f** – getrennt übertragene, verifizierbare Lieferbelege mit einer Bestätigung je Runde als genesis-gebundenes Forschungsprofil (Entwurf: [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md) §5).
-2. **HEAL-001d** – Snapshotformat ohne ein Zertifikat je Coin entwerfen und messen (gemeinsam mit SCALE-001e Variante B).
-3. **PAY-001g** – Rotation aus [src/omunta/research/service_rotation.py](src/omunta/research/service_rotation.py) als Profil in `ocgp/service.py`, mit Test „Pool voll, keine Fluktuation“.
+Wiederaufnahme ab dev nach 12a4527. Im vorhandenen Checkout `git fetch origin dev`,
+`git status -sb` und `git log -1 FETCH_HEAD` prüfen. Arbeitsbranch nur per Fast-Forward
+mit dev abgleichen. `source /workspace/venv/bin/activate`, dann die Prüfungen im
+[Regressionsbericht](research/v32/DEV_REGRESSION.md). Pro Schritt neue Tests, Eintrag
+und Protokollzeile, `make todo-update`, `make todo-check`, `python tools/v20/manifest.py write`,
+Indexprüfung mit `python tools/todo/todo_check.py diff --base HEAD --staged`.
+Im laufenden Auftrag jeden geprüften Commit mit `git push origin HEAD:dev` sichern.
+Kein Force-Push, kein Merge, main unberührt lassen.
+
+1. **HEAL-001d** – [Stapel](docs/v32/HEAL_BATCH.md) aus finalisierten Transaktionen ableiten. Alle Stapel an ein Manifest binden, fehlende und doppelte Stapel ablehnen, Refund und Weiterleitung vor Import klären.
+2. **SCALE-001f / SCALE-001h** – [Labor](docs/v32/SKALIERUNG.md) an Genesis und Registry anbinden. Authentisierte Digest-Ankündigung, Abruf nach Abbruch, Speicher je Quelle und Zahlungsäquivalenz testen.
+3. **PAY-001g** – [Rotationsprofil](docs/v32/PROTOCOL.md) mit echten Lieferungen über lange Zeit prüfen. Wartezeiten bis Aufnahme und erster bezahlter Aufgabe getrennt messen.
 4. **HEAL-001b** – streamende Kodierung mit Staging und atomarer Übernahme für Snapshots > 64 MiB.
 5. **ECON-001b** – Erhaltungstest um Guardian-Wechsel und Wiederherstellung aus Checkpoint erweitern.
 
@@ -62,7 +71,7 @@ Blockiert (0): keine
 - **Stand 2026-12-17:** Branch `dev-todo` (Basis `dev` = `c8bac69`), nur lokal, kein Push (Vorgabe Masterprompt). Sicherung als Git-Bundle in den Projektdateien (`omunta/v32-todo/dev-todo.bundle`). Abschlussbericht: [docs/v32/ABSCHLUSSBERICHT.md](docs/v32/ABSCHLUSSBERICHT.md).
 - **Parallel:** Thread „Build v0.32 Adaptive Q7 und PoCC“ auf `dev-adaptive-q7` (Q7-001, Q7-002, Q7-003, POCC-001). Nicht anfassen; beim Zusammenführen dessen Ergebnisse in diese Einträge übernehmen. Konfliktgefahr: `core/params.py` (Profile), `core/quorum.py`, `heal/manifest.py` (HEAL-001e), Monotonietest der neuen Regel in `tests/v32/test_heal_planner_scale.py` ergänzen (SCALE-001c).
 - **Umgebung:** `python3 -m venv /tmp/ov && /tmp/ov/bin/pip install -e '.[test,research]' pytest-xdist`. Für das Legacy-Paket OpenSSL ≥ 3.5 als System-libcrypto: OpenSSL 3.5.4 aus https://github.com/openssl/openssl/releases (SHA-256 `967311f84955316969bdb1d8d4b983718ef42338639c621ec4c34fddef355e99`) nach `/tmp/openssl35` bauen und `LD_LIBRARY_PATH=/tmp/openssl35/lib` setzen.
-- **Letztes belegtes Ergebnis:** Abschlussregression siehe [research/v32/TEST_REPORT_V32.md](research/v32/TEST_REPORT_V32.md).
+- **Letztes belegtes Ergebnis:** [Integrationsregression auf dev](research/v32/DEV_REGRESSION.md).
 - **Nächster Befehl:** `make todo-check && LD_LIBRARY_PATH=/tmp/openssl35/lib /tmp/ov/bin/python -m pytest -q -n 4 tests`, danach Punkt 1 der nächsten fünf Aufgaben.
 
 ## Aufgaben
@@ -196,14 +205,14 @@ Blockiert (0): keine
 - Abnahmenachweis: Abschlussregression mit OpenSSL 3.5.4 und Forschungsabhängigkeiten ohne Fehlschlag; damit sind alle 431 Baseline-Ausfälle als Umgebung belegt. Der Einzelfall ist als BASE-001f getrennt geführt.
 
 ### BASE-001d – Abschlussregression auf dem Endstand
-- Status: IN_ARBEIT
+- Status: IN_PRUEFUNG
 - Priorität: P0
 - Bereich: Tests
 - Abhängigkeiten: BASE-001a
 - Abnahme: Vollständige Regression, `make v19-e2e`, Manifestprüfung, TODO-Prüfung und `git diff --check` auf dem letzten Commit; Testzahlen beziehen sich genau auf diesen Stand.
-- Stand: Nachlauf mit chiapos senkte das harte Dateilimit zweier Worker von 16.384 auf 600. Plot-Erstellung isoliert, 16 Tests in tests/v31/test_space_tickets.py und tests/v32/test_pocc.py grün. dev f0db8da, Linux x86_64, Python 3.12.14, OpenSSL 3.5.7, vier Worker, 959,69 s. 1.864 bestanden, ein Fehler (v28 setzt Q7 als letztes Profil voraus), ein Skip (Root für tmpfs). E2E 30/30, PQ-Interop beidseitig, Quellmanifest 1.795 Dateien OK. Sieben veraltete Heal-Hashes nach AQ7-Merge korrigiert.
-- Beleg: `OPENBLAS_NUM_THREADS=1 python -m pytest -n 4 -q tests`, [Manifesttest](tests/v32/test_heal_manifest.py), `python tools/v19/e2e_acceptance.py --report /tmp/base-e2e.md`
-- Restarbeit: Abschlussregression wiederholen. Profiltest korrigiert, 32 Tests in tests/v28/test_q7_profile.py und tests/v32/test_aq7_profile.py bestanden.
+- Stand: Auf 12a4527 alle 1.874 Fälle gesammelt, 1.873 bestanden, ein tmpfs-Skip, keine Fehler. E2E 30/30, beide Manifeste und TODO-Prüfung bestanden. Ausgangsfehler im Profiltest, sieben veraltete Heal-Hashes und Dateilimit des Plotters korrigiert.
+- Beleg: [Ausgangslauf, Nachlauf, Endlauf und Reproduktion](research/v32/DEV_REGRESSION.md)
+- Restarbeit: ENOSPC auf isoliertem Linux mit tmpfs-Mount-Rechten nachholen, bei Codeänderungen wiederholen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
@@ -1099,3 +1108,4 @@ Blockiert (0): keine
 | 2026-12-17 | SCALE-001f | IN_ARBEIT | Getrennte Custody-Belege mit gemeinsamer Bestätigung | Eigenes Genesis-Profil, Belegverfügbarkeit, Neustart und Zahlungsäquivalenz. |
 | 2026-12-17 | BASE-001d | IN_ARBEIT | Worker-Ausfall bei 600 offenen Dateien reproduziert, Plotter in Kindprozess isoliert, Dateilimit geprüft | Erneuter Gesamtlauf |
 | 2026-12-17 | PAY-001g | IN_ARBEIT | Genesis-gebundene FIFO-Rotation mit garantierter Frist ab akzeptierter Registrierung | Langlauf mit echten Lieferungen, vollständige Altprofilvergleiche und Review der Aufgabengerechtigkeit. |
+| 2026-12-17 | BASE-001d | IN_PRUEFUNG | 1.873 bestanden, 0 Fehler, 1 Skip, E2E 30/30 auf 12a4527. Wiederaufnahme aktualisiert | ENOSPC mit tmpfs-Mount-Rechten |
