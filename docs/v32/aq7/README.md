@@ -44,7 +44,7 @@ Q7-003, Q7-003a, Q7-003b und POCC-001.
 | [ACCEPTANCE_MATRIX.md](ACCEPTANCE_MATRIX.md) | Abnahme je Anforderung |
 | [NEXT_STEPS.md](NEXT_STEPS.md) | Verweis auf TODO.md |
 | [ABSCHLUSSBERICHT.md](ABSCHLUSSBERICHT.md) | Abschlussbericht |
-| [paper/](paper/) | englisches Forschungspapier (LaTeX/PDF) |
+| Paper | englisches Forschungspapier, offen (TODO Q7-004) |
 
 Alle Zahlen stammen aus [research/v32/TABLES.md](../../../research/v32/TABLES.md), das
 `tools/v32/report.py` aus den Rohdaten erzeugt.

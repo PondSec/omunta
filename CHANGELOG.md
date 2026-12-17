@@ -1,3 +1,10 @@
+# v0.32 Adaptive Q7 and PoCC research profiles on dev-adaptive-q7
+
+- Added the genesis-bound research profile `v32-adaptive-q7` with the rule `aq7` for 7 regions × n seats (n = 4 … 804, multiple of 4): T = ⌊2N/3⌋+1, F = ⌊0.3N⌋, d = ⌊2F/5⌋+1 (3 for n = 4), h = ⌊(5d−1)/2⌋; accept iff sum ≥ T and the five largest capped deficits min(n−s, d) sum to ≤ h. Identical to Q7 at n = 4; own geometry digest domain `OMUNTA/v0.32/geometry`; seat limit lifted only for aq7. All other profiles unchanged (Q7-001).
+- Independent 21-group reference, exhaustive checks, proofs and maximality result; risk-based sizing over 30 years replaces factor 20 (Q7-002).
+- Lab epoch/reconfiguration engine (`omunta.v32.epochs`, `controller`) with COMMIT/READY certificates, lineage, sign-once journals, SafetyHalt, carried transactions and reserve without burn; not yet in omuntad (Q7-003).
+- Lab-only PoCC model (`omunta.v32.pocc`), heal planner `plan_monotone`, AQ7 returner priority, certified coded checkpoints, `GET /v1/consensus` and the "Consensus & Decentralization" UI (POCC-001). Docs: docs/v32/aq7.
+
 # v0.32 work list and scaling groundwork on dev-todo (not merged)
 
 - Added TODO.md as the single authoritative task list with a standard-library checker (`tools/todo/todo_check.py`), Makefile targets `todo-check`, `todo-update`, `todo-diff`, `todo-hook`, `todo-test`, an optional staged-index pre-commit check, the CI workflow `todo` (job `todo-check`) and rules in CLAUDE.md, AGENTS.md and CONTRIBUTING.md (TODO-001).
