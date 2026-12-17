@@ -22,7 +22,7 @@ Gemessen wurden Verschlüsselung, Aufteilung, Prüfungen, der Angriff, Versiegel
 | 5+2-Aufteilung | Reed-Solomon in 7 Fragmente, SHA3-256 je Fragment | Systematisches Reed-Solomon über GF(256) mit Cauchy-Matrix. Alle 21 Kombinationen aus 5 von 7 Fragmenten rekonstruieren die Datei. |
 | Anker | 7 Hashes, Dauer und Gebühr | **Geändert:** 7 SHA3-256-**Merkle-Wurzeln** statt einfacher Hashes. Mit einem einfachen Hash müsste ein Node für jede Prüfung das ganze Fragment senden. Die Transaktion umfasst rund 790 Byte, davon etwa 150 Byte für Besitzer und Kennung. |
 | Auslieferung | 7 Nodes aus 7 Regionen | **Geändert:** Ein öffentlicher Beacon wählt die Nodes aus, nicht der Client. Selbst gewählte Regionen sind nicht beweisbar und gelten nur als Bezeichnung. |
-| Dienstnachweise | Zufalls-Challenge schaltet Gebühr frei | Beacon wählt Blätter zu 4 KiB, der Node liefert Blätter und Merkle-Pfade. **Neu:** Ein fester Teil jeder Gebühr wird verbrannt (Labor: 20 %). |
+| Dienstnachweise | Zufalls-Challenge schaltet Gebühr frei | Beacon wählt Blätter zu 4 KiB, der Node liefert Blätter und Merkle-Pfade. **Kein Verbrennen:** Jede Münze landet bei einem Node, der sie verdient hat, oder zurück beim Besitzer. |
 
 Gemessen (research/v31/results/storage_pipeline.json):
 
@@ -47,7 +47,7 @@ Der Angreifer erzeugt seinen Klartext aus einem Seed und kennt den Dateischlüss
 | ab Höhe 6 | 24.704 B | 93,99 MB | 2,6 · 10⁻⁴ | 41 / 84 ms | 140 / 140 |
 | ab Höhe 8 | 7.232 B | 93,99 MB | 7,7 · 10⁻⁵ | 155 / 319 ms | 140 / 140 |
 
-Die Frist aus v0.30 beträgt 5 Sekunden, die Antwort dauert hier höchstens 0,3 Sekunden. Gleichzeitig fließt die Gebühr zum Angreifer selbst zurück. Netto kostet ihn nur der verbrannte Anteil etwas. **Folge:** Dienstnachweise im Tresor sind eine Abrechnung für Kunden, deren Daten man nicht kennt. Als Nachweis knapper Ressourcen taugen sie nicht. Wahlberechtigung, Guardian-Lose oder Emissionsanteile dürfen deshalb nicht daran hängen. Fremde Kunden bleiben durch die Beacon-Zuteilung geschützt: Ihre Fragmente landen bei zufälligen Nodes, die den Schlüssel nicht kennen.
+Die Frist aus v0.30 beträgt 5 Sekunden, die Antwort dauert hier höchstens 0,3 Sekunden. Gleichzeitig fließt die Gebühr zum Angreifer selbst zurück, Selbsthandel kostet ihn also nichts. Das ist unschädlich, solange der Tresor weder Stimmen noch Emission vergibt. Deshalb ist auch kein Verbrennen als Abschreckung nötig. **Folge:** Dienstnachweise im Tresor sind eine Abrechnung für Kunden, deren Daten man nicht kennt. Als Nachweis knapper Ressourcen taugen sie nicht. Wahlberechtigung, Guardian-Lose oder Emissionsanteile dürfen deshalb nicht daran hängen. Fremde Kunden bleiben durch die Beacon-Zuteilung geschützt: Ihre Fragmente landen bei zufälligen Nodes, die den Schlüssel nicht kennen.
 
 ## 3. Tresor-Speicher als Sybil-Gewicht mit Versiegelung?
 
@@ -141,7 +141,7 @@ Umgesetzt in src/omunta/research/vault.py, gemessen in research/v31/results/vaul
 * **Papiercode:** 56 Zeichen Crockford-Base32 in Fünfergruppen, also ohne die leicht verwechselbaren Zeichen I, L, O und U. Eine 24-Bit-Prüfsumme erkennt Tippfehler. Groß- und Kleinschreibung sowie Leerzeichen sind egal.
 * **3-von-5-Teilung (Shamir über GF(256)):** fünf Zettel mit je 64 Zeichen, zum Beispiel für Familie, Notar und Bankschließfach. Drei beliebige Zettel ergeben das Geheimnis, zwei verraten nichts darüber. Jede Teilung trägt eine zufällige Kennung, damit Zettel aus zwei verschiedenen Teilungen nicht unbemerkt vermischt werden.
 
-**Reparatur.** Besteht ein Halter drei Prüfungen hintereinander nicht, wählt der Beacon einen Ersatz-Node in einer noch nicht genutzten Region. Der Ersatz holt sich k geprüfte Fragmente, baut das fehlende neu und muss dabei exakt die verankerte Merkle-Wurzel treffen. Reed-Solomon ist deterministisch, deshalb ändert sich der Anker nie. Im Ledger wird nur der Halterwechsel festgehalten. Nicht verdiente Anteile werden verbrannt und nicht an andere verteilt.
+**Reparatur.** Besteht ein Halter drei Prüfungen hintereinander nicht, wählt der Beacon einen Ersatz-Node in einer noch nicht genutzten Region. Der Ersatz holt sich k geprüfte Fragmente, baut das fehlende neu und muss dabei exakt die verankerte Merkle-Wurzel treffen. Reed-Solomon ist deterministisch, deshalb ändert sich der Anker nie. Im Ledger wird nur der Halterwechsel festgehalten. Nicht verdiente Prüfungsanteile wandern in die Reparaturreserve dieser Datei und bezahlen den Ersatz-Node. Nichts wird verbrannt.
 
 **Abruf.** Beliebige k Fragmente, die zur Wurzel passen, genügen. Ein manipuliertes Fragment wird erkannt und übersprungen. Ausgelieferte Fragmente werden pro Node gezählt, als Grundlage für eine spätere Abrufvergütung.
 
@@ -165,7 +165,7 @@ Umgesetzt in src/omunta/research/vault.py, gemessen in research/v31/results/vaul
 
 **Empfehlung:** Für Dokumente 8 von 14 als Standard. Der Speicherfaktor ist 1,75 statt 1,4, das Verlustrisiko liegt in allen Zeilen um Größenordnungen unter 5+2. Bei 0,5 % Abgang pro Tag und 3 Tagen Reparatur verliert 5+2 rund 2,7 % der Dateien pro Jahr, 8 von 14 rund 0,00002 %. 5+2 bleibt als günstige Option für unwichtige Daten. Die Aufteilung steht im Anker, beide laufen im selben Netz. 8 von 14 braucht mindestens 14 Regionen mit Nodes.
 
-**Bezahlung für Reparatur und Abruf.** Der Anker enthält drei zusätzliche Bedingungen. Standardmäßig fließen 10 % der Gebühr in eine Reparaturreserve. Jede gelungene Reparatur zahlt dem Ersatz-Node einen festen Betrag aus dieser Reserve. Für den Abruf gilt ein Preis pro *geprüftem* Fragment: Ein Node mit beschädigtem Fragment bekommt nichts. Nach Ablauf bekommt der Besitzer die ungenutzte Reserve und den Rundungsrest zurück. Ein Test prüft, dass Auszahlungen, Verbranntes und Rückzahlung zusammen genau die Gebühr ergeben.
+**Bezahlung für Reparatur und Abruf.** Der Anker enthält drei zusätzliche Bedingungen. Standardmäßig fließen 10 % der Gebühr in eine Reparaturreserve. Jede gelungene Reparatur zahlt dem Ersatz-Node einen festen Betrag aus dieser Reserve. Für den Abruf gilt ein Preis pro *geprüftem* Fragment: Ein Node mit beschädigtem Fragment bekommt nichts. Nach Ablauf bekommt der Besitzer die ungenutzte Reserve und alle Rundungsreste zurück. Tests prüfen nach jeder Epoche und am Ende, dass Auszahlungen, offene Reserve, Treuhand und Rückzahlung zusammen genau die Gebühr ergeben. Damit wird keine einzige Münze verbrannt, auch nicht bei 0, 2 oder 6 ausgefallenen Haltern.
 
 **Korrelierte Ausfälle (Modell).** Weil die Halter einer Datei in verschiedenen Regionen liegen, kostet ein Regionsausfall höchstens ein Fragment. Wenn ein Anteil p aller Regionen gleichzeitig dunkel ist, ist die Datei in dieser Zeit mit folgender Wahrscheinlichkeit nicht abrufbar (Daten gehen dabei nicht verloren):
 
@@ -197,7 +197,7 @@ Ab etwa 20 % Anteil eines einzigen Betreibers ist der Tresor für wichtige Dokum
 * Plot mit k = 32 auf einem Heimrechner und auf einem Pi messen: Dauer, RAM, Strom.
 * Komprimierte Plots gegen die Frist messen.
 * Deckel und Untergrenze mit echten Felddaten zum freien Speicher kalibrieren.
-* Reparatur und Neuzuteilung im Tresor modellieren, außerdem Gebührenkurve und Burn-Anteil.
+* Gebührenkurve des Tresors mit Felddaten kalibrieren.
 * Kombinierte Risikoauswertung mit den exakten Q7- und AGR-Musterzählungen aus v0.30 statt der Näherung „10 von 28“.
 
 ## Reproduktion

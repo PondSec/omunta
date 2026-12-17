@@ -11,8 +11,9 @@ Flow
    every check), the sizes, the duration and the fee. Nothing else.
 4. Service. The 7 holders are drawn from a public beacon, never chosen by the
    client. Each epoch the beacon picks leaves per fragment; a node answers with
-   leaves and Merkle paths. A passed check unlocks a share of the escrow, a
-   fixed part of every fee is burned.
+   leaves and Merkle paths. A passed check unlocks a share of the escrow.
+   No coin is ever burned: unearned shares fund repairs, the rest returns to
+   the owner at expiry.
 
 What this module also shows (``GenerationAttacker``): an uploader that pays
 its own nodes can answer every check while storing only a few kilobytes,
@@ -228,19 +229,19 @@ def prepare(blob: bytes, k: int = K, n: int = N) -> dict:
             "roots": [lv[-1][0] for lv in levels]}
 
 
-def anchor(prep: dict, *, owner: str, duration_epochs: int, fee: int, burn_permille: int,
+def anchor(prep: dict, *, owner: str, duration_epochs: int, fee: int,
            repair_permille: int = 0, repair_fee: int = 0, retrieval_price: int = 0) -> dict:
     """The ledger transaction: n roots, sizes, duration, fee terms. No ciphertext, no key material.
 
     Optional terms (only written when used, so default anchors keep their bytes):
     repair_permille of the fee is held as a repair reserve, each repair pays
     repair_fee from it, retrieval_price is paid per verified fragment served."""
-    require(0 < duration_epochs and 0 < fee and 0 <= burn_permille <= 1000, "anchor parameters")
+    require(0 < duration_epochs and 0 < fee, "anchor parameters")
     require(0 <= repair_permille < 1000 and repair_fee >= 0 and retrieval_price >= 0, "anchor payment terms")
     tx = {"t": "storage_anchor", "domain": DOMAIN, "owner": owner,
           "roots": [r.hex() for r in prep["roots"]], "blob_len": prep["blob_len"],
           "frag_len": prep["frag_len"], "leaf": LEAF, "k": prep.get("k", K), "n": prep.get("n", N),
-          "duration": duration_epochs, "fee": fee, "burn_permille": burn_permille}
+          "duration": duration_epochs, "fee": fee}
     if repair_permille or repair_fee or retrieval_price:
         tx.update({"repair_permille": repair_permille, "repair_fee": repair_fee, "retrieval_price": retrieval_price})
     tx["id"] = hashlib.sha3_256(encode(tx)).hexdigest()
@@ -285,11 +286,12 @@ def repair_reserve(tx: dict) -> int:
 
 
 def epoch_payout(tx: dict) -> tuple[int, int]:
-    """(payout per passed fragment check, burned per epoch). Integer units, remainder burned."""
+    """(payout per passed fragment check, rest per epoch that stays in escrow).
+
+    Integer units. Nothing is burned: the rest stays with the owner's escrow."""
     per_epoch = (tx["fee"] - repair_reserve(tx)) // tx["duration"]
-    burned = per_epoch * tx["burn_permille"] // 1000
     n = tx["n"]
-    return (per_epoch - burned) // n, per_epoch - (per_epoch - burned) // n * n
+    return per_epoch // n, per_epoch - per_epoch // n * n
 
 
 # ---------------------------------------------------------------- attack: answer checks without storage

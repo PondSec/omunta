@@ -13,22 +13,9 @@
  "runtime_s": 0.0,
  "result": [
   {
-   "burn_permille": 0,
-   "net_cost_per_100_fee": 0.0,
+   "net_cost_per_100_fee": 0,
    "storage_actually_needed": "a few KiB (see generation_attack)",
-   "note": "fee returns to the payer except the burned part"
-  },
-  {
-   "burn_permille": 200,
-   "net_cost_per_100_fee": 20.0,
-   "storage_actually_needed": "a few KiB (see generation_attack)",
-   "note": "fee returns to the payer except the burned part"
-  },
-  {
-   "burn_permille": 500,
-   "net_cost_per_100_fee": 50.0,
-   "storage_actually_needed": "a few KiB (see generation_attack)",
-   "note": "fee returns to the payer except the burned part"
+   "note": "no burning: the fee returns to the self-dealer; harmless because storage gives no votes"
   }
  ]
 }

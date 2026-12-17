@@ -44,7 +44,7 @@ def storage_pipeline():
         t1 = time.perf_counter(); prep = S.prepare(blob)
         t2 = time.perf_counter(); assert S.decrypt(blob, seed) == pt
         t3 = time.perf_counter()
-        tx = S.anchor(prep, owner=pq.key_id(pq.keypair()[0]), duration_epochs=365, fee=36_500_000, burn_permille=200)
+        tx = S.anchor(prep, owner=pq.key_id(pq.keypair()[0]), duration_epochs=365, fee=36_500_000)
         combos = list(itertools.combinations(range(S.N), S.K))
         rebuild = []
         for c in (combos if size <= 8 * MiB else combos[:3]):
@@ -75,7 +75,7 @@ def generation_attack():
     for size, h in ((64 * MiB, 4), (64 * MiB, 6), (64 * MiB, 8)):
         A = S.GenerationAttacker(pub, size, keep_height=h)
         prep = S.prepare(A.blob())
-        tx = S.anchor(prep, owner="selfdealer", duration_epochs=365, fee=36_500_000, burn_permille=0)
+        tx = S.anchor(prep, owner="selfdealer", duration_epochs=365, fee=36_500_000)
         t0 = time.perf_counter(); kept = A.precompute_upper(); setup = time.perf_counter() - t0
         times, n_leaves = [], prep["frag_len"] // S.LEAF
         for e in range(20):
@@ -94,10 +94,8 @@ def generation_attack():
 def self_dealing_economics():
     # Pure arithmetic. A self-dealer pays fee F to its own nodes.
     rows = []
-    for burn in (0, 200, 500):
-        rows.append({"burn_permille": burn, "net_cost_per_100_fee": burn / 10,
-                     "storage_actually_needed": "a few KiB (see generation_attack)",
-                     "note": "fee returns to the payer except the burned part"})
+    rows.append({"net_cost_per_100_fee": 0, "storage_actually_needed": "a few KiB (see generation_attack)",
+                 "note": "no burning: the fee returns to the self-dealer; harmless because storage gives no votes"})
     return rows
 
 

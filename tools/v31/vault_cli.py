@@ -94,7 +94,7 @@ def main(argv=None):
             net = V.load_network(a.state)
             for aid, h in net.holders.items():
                 print(aid[:16], " ".join(f"{x}{'' if net.nodes[x].online else '(off)'}" for x in h))
-            print("repairs:", len(net.log), "burned:", net.burned)
+            print("repairs:", len(net.log), "paid:", sum(net.paid.values()))
     except Reject as e:
         print("Fehler:", e, file=sys.stderr)
         return 2

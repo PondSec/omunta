@@ -108,29 +108,34 @@ def test_other_owner_sees_nothing_and_cannot_read(keys):
         net.retrieve(other, aid)
 
 
-def test_unearned_payment_is_burned_not_redistributed(keys):
+def test_unearned_payment_goes_to_repair_reserve_not_burned(keys):
     net = network()
     aid = net.store(keys, "d", os.urandom(5000), duration=10, fee=140_000, repair_permille=0)
+    pay, _ = __import__("omunta.research.storage_market", fromlist=["x"]).epoch_payout(net.ledger[aid])
     net.nodes[net.holders[aid][0]].online = False
     net.run_epoch()
-    assert sum(net.paid.values()) + net.burned == 140_000 // 10
+    assert sum(net.paid.values()) == 13 * pay
+    assert net.reserve[aid] == pay                      # the missed share waits for the repairer
+    assert sum(net.paid.values()) + net.reserve[aid] + net.escrow[aid] == 140_000
+    assert not hasattr(net, "burned")
 
 
-def test_money_is_conserved_through_repair_and_expiry(keys):
+@pytest.mark.parametrize("offline", [0, 2, 6])
+def test_no_coin_is_ever_burned(keys, offline):
     net = network()
     fee = 1_400_003
     aid = net.store(keys, "e", os.urandom(20_000), duration=6, fee=fee, repair_permille=100)
     tx = net.ledger[aid]
     assert net.reserve[aid] == fee // 10 and tx["repair_fee"] == fee // 10 // 6
-    for h in net.holders[aid][:2]:
+    for h in net.holders[aid][:offline]:
         net.nodes[h].online = False
     for _ in range(8):
         net.run_epoch()
-    rewards = [e["reward"] for e in net.log]
-    assert len(rewards) == 2 and all(r == tx["repair_fee"] for r in rewards)
+        live = net.reserve.get(aid, 0) + net.escrow.get(aid, 0)
+        assert sum(net.paid.values()) + live + net.refunded.get(keys.owner, 0) == fee
+    assert len(net.log) == offline
     assert aid in net.settled and net.reserve[aid] == net.escrow[aid] == 0
-    assert sum(net.paid.values()) + net.burned + net.refunded[keys.owner] == fee
-    assert net.refunded[keys.owner] >= fee // 10 - 2 * tx["repair_fee"]
+    assert sum(net.paid.values()) + net.refunded[keys.owner] == fee
 
 
 def test_retrieval_is_paid_per_verified_fragment(keys):

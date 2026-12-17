@@ -23,7 +23,7 @@ def stored(owner):
     pt = os.urandom(300_000)
     blob = S.encrypt(pt, owner[0])
     prep = S.prepare(blob)
-    tx = S.anchor(prep, owner="o", duration_epochs=12, fee=84_000, burn_permille=200)
+    tx = S.anchor(prep, owner="o", duration_epochs=12, fee=84_000)
     return pt, blob, prep, tx
 
 
@@ -83,9 +83,9 @@ def test_checks_pass_and_forged_leaf_fails(stored):
 
 def test_payout_conserves_fee(stored):
     _, _, _, tx = stored
-    pay, burned = S.epoch_payout(tx)
-    assert pay * S.N + burned == tx["fee"] // tx["duration"]
-    assert burned >= (tx["fee"] // tx["duration"]) * tx["burn_permille"] // 1000
+    pay, rest = S.epoch_payout(tx)
+    assert pay * S.N + rest == tx["fee"] // tx["duration"] and 0 <= rest < S.N
+    assert "burn_permille" not in tx
 
 
 def test_assignment_needs_distinct_regions_and_ignores_client():
@@ -100,7 +100,7 @@ def test_assignment_needs_distinct_regions_and_ignores_client():
 def test_self_dealer_passes_checks_without_storing(owner):
     A = S.GenerationAttacker(owner[0], 2_000_000, keep_height=4)
     prep = S.prepare(A.blob())
-    tx = S.anchor(prep, owner="self", duration_epochs=4, fee=400, burn_permille=0)
+    tx = S.anchor(prep, owner="self", duration_epochs=4, fee=400)
     kept = A.precompute_upper()
     assert kept * 200 < S.N * prep["frag_len"]
     n = prep["frag_len"] // S.LEAF

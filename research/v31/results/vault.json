@@ -10,7 +10,7 @@
   "python": "3.13.18",
   "cpus": 4
  },
- "runtime_s": 2.4,
+ "runtime_s": 2.5,
  "result": {
   "paper_code_chars": 56,
   "share_chars": 64,
@@ -78,7 +78,7 @@
    {
     "code": "5 of 7",
     "overhead": 1.4,
-    "store_8MiB_s": 0.15,
+    "store_8MiB_s": 0.16,
     "holders_lost_then_repaired": 2,
     "repair_3_epochs_s": 0.27,
     "retrieve_after_second_loss_s": 0.09,
@@ -87,9 +87,9 @@
    {
     "code": "8 of 14",
     "overhead": 1.75,
-    "store_8MiB_s": 0.22,
+    "store_8MiB_s": 0.21,
     "holders_lost_then_repaired": 6,
-    "repair_3_epochs_s": 1.42,
+    "repair_3_epochs_s": 1.45,
     "retrieve_after_second_loss_s": 0.15,
     "restored_from_3_of_5_shares": true
    }

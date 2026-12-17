@@ -15,6 +15,9 @@ roots in the anchor) and adds what a user needs before storing real files:
   only records who holds which fragment.
 * Retrieval. Any k verified fragments rebuild the file; serving a fragment
   is counted for payment.
+* No burning. Every coin of a fee ends with a node that earned it or back with
+  the owner: unearned check payments fund repairs, the unused reserve and all
+  rounding rests are refunded at expiry.
 
 Everything runs in memory. Nodes, ledger and beacon are simulated.
 """
@@ -75,11 +78,11 @@ def fragment_matches(tx: dict, idx: int, frag: bytes) -> bool:
 
 
 class Network:
-    def __init__(self, nodes: list, *, strikes: int = 3, q: int = 4, burn_permille: int = 200):
+    def __init__(self, nodes: list, *, strikes: int = 3, q: int = 4):
         self.nodes = {n.id: n for n in nodes}
         self.ledger, self.holders, self.misses, self.log = {}, {}, {}, []
-        self.strikes, self.q, self.burn = strikes, q, burn_permille
-        self.epoch, self.paid, self.burned = 0, {}, 0
+        self.strikes, self.q = strikes, q
+        self.epoch, self.paid = 0, {}
         self.reserve, self.escrow, self.refunded, self.balances, self.settled = {}, {}, {}, {}, set()
 
     def deposit(self, owner: str, amount: int):
@@ -98,7 +101,7 @@ class Network:
         prep = S.prepare(blob, k, n)
         if repair_fee is None:                         # default: reserve covers about one full replacement of n-k fragments
             repair_fee = max(1, fee * repair_permille // 1000 // max(1, n - k))
-        tx = S.anchor(prep, owner=keys.owner, duration_epochs=duration, fee=fee, burn_permille=self.burn,
+        tx = S.anchor(prep, owner=keys.owner, duration_epochs=duration, fee=fee,
                       repair_permille=repair_permille, repair_fee=repair_fee, retrieval_price=retrieval_price)
         tx["owner_pub"] = keys.dsa_pub
         tx["sig"] = pq.sign(keys.dsa_seed, [DOMAIN, "anchor", tx["id"]])
@@ -141,9 +144,7 @@ class Network:
             if self.epoch > tx["duration"]:
                 self.settle(aid)
                 continue
-            pay, burned = S.epoch_payout(tx)
-            self.escrow[aid] -= pay * tx["n"] + burned
-            self.burned += burned
+            pay, _rest = S.epoch_payout(tx)            # the rest stays in escrow for the owner
             n_leaves = tx["frag_len"] // S.LEAF
             for i, nid in enumerate(self.holders[aid]):
                 idx = S.challenge(beacon, aid, self.epoch, i, n_leaves, self.q)
@@ -153,8 +154,12 @@ class Network:
                     stats["passed"] += 1
                     self.misses[aid][i] = 0
                     self.paid[nid] = self.paid.get(nid, 0) + pay
+                    self.escrow[aid] -= pay
                 else:
-                    self.burned += pay                  # unearned share is burned, never redistributed
+                    # Not burned: the unearned share moves to this file's repair reserve,
+                    # which pays whoever rebuilds the fragment; leftovers go back to the owner.
+                    self.escrow[aid] -= pay
+                    self.reserve[aid] += pay
                     self.misses[aid][i] += 1
             for i in range(tx["n"]):
                 if self.misses[aid][i] >= self.strikes:
@@ -210,9 +215,9 @@ class Network:
 def save_network(net: Network, path: str):
     import json
     os.makedirs(path, exist_ok=True)
-    state = {"epoch": net.epoch, "strikes": net.strikes, "q": net.q, "burn": net.burn,
+    state = {"epoch": net.epoch, "strikes": net.strikes, "q": net.q,
              "ledger": net.ledger, "holders": net.holders, "misses": net.misses, "log": net.log,
-             "paid": net.paid, "burned": net.burned, "reserve": net.reserve, "escrow": net.escrow,
+             "paid": net.paid, "reserve": net.reserve, "escrow": net.escrow,
              "refunded": net.refunded, "balances": net.balances, "settled": sorted(net.settled),
              "nodes": {n.id: {"region": n.region, "online": n.online, "served": n.served,
                               "frags": sorted(f"{a}:{i}" for a, i in n.store)} for n in net.nodes.values()}}
@@ -241,9 +246,9 @@ def load_network(path: str) -> Network:
             with open(os.path.join(path, "nodes", nid, f"{a}.{i}"), "rb") as fh:
                 n.put(a, int(i), fh.read())
         nodes.append(n)
-    net = Network(nodes, strikes=st["strikes"], q=st["q"], burn_permille=st["burn"])
+    net = Network(nodes, strikes=st["strikes"], q=st["q"])
     net.epoch, net.ledger, net.holders, net.misses, net.log = st["epoch"], st["ledger"], st["holders"], st["misses"], st["log"]
-    net.paid, net.burned, net.reserve, net.escrow = st["paid"], st["burned"], st["reserve"], st["escrow"]
+    net.paid, net.reserve, net.escrow = st["paid"], st["reserve"], st["escrow"]
     net.refunded, net.balances, net.settled = st["refunded"], st["balances"], set(st["settled"])
     return net
 
