@@ -411,7 +411,7 @@ const DEC = {
     nav: "Decentralization", title: "Decentralization",
     intro: "Seat, credential and admission-cohort figures of the connected network, each with its provenance. Different keys or credentials never prove different operators, so no figure here is a guarantee of decentralization and no overall security percentage is shown.",
     legend: "Status of a figure", seats: "Guardian seats", total: "Seats (geometry)", active: "Active guardians", vacant: "Vacant seats", oneSeat: "At most one seat per credential",
-    rotation: "Rotation and mandates", pool: "Candidate pool", qualified: "Qualified candidates", slots: "Mandates per election", generation: "Mandate generation (handovers)", version: "Configuration version", election: "Last election", next: "Next rotation (round)", snapshot: "Next snapshot (round)", pending: "Plan pending handover", transitional: "Transitional mandates", waitMean: "Average current wait (rounds)", waitMax: "Longest current wait (rounds)", halt: "Halt reason",
+    rotation: "Rotation and mandates", pool: "Candidate pool", qualified: "Qualified candidates", slots: "Mandates per election", generation: "Mandate generation (handovers)", version: "Configuration version", election: "Last election", next: "Next rotation (round)", snapshot: "Next snapshot (round)", pending: "Plan pending handover", transitional: "Transitional mandates", waitMean: "Average current wait (rounds)", waitMax: "Longest current wait (rounds)", halt: "Halt reason", overdueN: "overdue mandates", electionN: "election",
     mandates: "Distribution of past mandates", dist: "Credentials by number of mandates", gini: "Gini (mandates)", hhi: "HHI (mandates, credentials)", never: "Qualified, never elected",
     cohorts: "Concentration by admission cohort", enforced: "Cohort cap enforced", crounds: "Cohort length (rounds)", cap: "Seat cap per cohort", rec: "Recommended cap", byCohort: "Seats by cohort", maxCohort: "Max. seats of one cohort", distinct: "Distinct cohorts", genesis: "Seats of the genesis cohort", bound: "Bound for a coherent group", toBlock: "cohorts needed to block", toConflict: "cohorts needed for conflicting certificates", spanBlock: "min. admission span to block (rounds)",
     conc: "Concentration by kind", keys: "Keys", creds: "Credentials", seatC: "Seats", org: "Declared organisations", ops: "Actual operators",
@@ -423,7 +423,7 @@ const DEC = {
     nav: "Dezentralisierung", title: "Dezentralisierung",
     intro: "Sitz-, Credential- und Eintrittskohorten-Kennzahlen des verbundenen Netzes, jeweils mit Herkunft. Verschiedene Schlüssel oder Credentials belegen nie verschiedene Betreiber; keine Zahl hier ist eine Garantie für Dezentralisierung, und es gibt keine Gesamt-Sicherheitsprozentzahl.",
     legend: "Status einer Kennzahl", seats: "Guardian-Sitze", total: "Sitze (Geometrie)", active: "Aktive Guardians", vacant: "Freie Sitze", oneSeat: "Höchstens ein Sitz je Credential",
-    rotation: "Rotation und Mandate", pool: "Kandidatenpool", qualified: "Qualifizierte Kandidaten", slots: "Mandate je Wahl", generation: "Mandatsgeneration (Übergaben)", version: "Konfigurationsversion", election: "Letzte Wahl", next: "Nächste Rotation (Runde)", snapshot: "Nächster Stichtag (Runde)", pending: "Plan wartet auf Übergabe", transitional: "Übergangsmandate", waitMean: "Durchschnittliche aktuelle Wartezeit (Runden)", waitMax: "Längste aktuelle Wartezeit (Runden)", halt: "Haltgrund",
+    rotation: "Rotation und Mandate", pool: "Kandidatenpool", qualified: "Qualifizierte Kandidaten", slots: "Mandate je Wahl", generation: "Mandatsgeneration (Übergaben)", version: "Konfigurationsversion", election: "Letzte Wahl", next: "Nächste Rotation (Runde)", snapshot: "Nächster Stichtag (Runde)", pending: "Plan wartet auf Übergabe", transitional: "Übergangsmandate", waitMean: "Durchschnittliche aktuelle Wartezeit (Runden)", waitMax: "Längste aktuelle Wartezeit (Runden)", halt: "Haltgrund", overdueN: "überfällige Mandate", electionN: "Wahl",
     mandates: "Verteilung bisheriger Mandate", dist: "Credentials nach Anzahl Mandate", gini: "Gini (Mandate)", hhi: "HHI (Mandate, Credentials)", never: "Qualifiziert, nie gewählt",
     cohorts: "Konzentration nach Eintrittskohorte", enforced: "Kohortenobergrenze aktiv", crounds: "Kohortenlänge (Runden)", cap: "Sitzobergrenze je Kohorte", rec: "Empfohlene Obergrenze", byCohort: "Sitze nach Kohorte", maxCohort: "Max. Sitze einer Kohorte", distinct: "Verschiedene Kohorten", genesis: "Sitze der Genesis-Kohorte", bound: "Schranke für eine zusammenhängende Gruppe", toBlock: "Kohorten nötig für eine Blockade", toConflict: "Kohorten nötig für widersprüchliche Zertifikate", spanBlock: "min. Eintrittszeitraum für eine Blockade (Runden)",
     conc: "Konzentration nach Art", keys: "Schlüssel", creds: "Credentials", seatC: "Sitze", org: "Deklarierte Organisationen", ops: "Tatsächliche Betreiber",
@@ -446,7 +446,13 @@ const PROV_BADGE = { VERIFIED: "info", MEASURED: "neutral", SIMULATED: "neutral"
 const pbadge = (st) => { const b = badge(PROV[LANG][st] || st, "prov " + (PROV_BADGE[st] || "warn")); b.title = PROV_TIP[LANG][st] || ""; b.dataset.status = st; return b; };
 const show = (v) => (v === null || v === undefined ? "–" : typeof v === "boolean" ? (v ? "✓" : "✗") : typeof v === "object" ? JSON.stringify(v) : String(v));
 function frow(label, f) { return f ? [label, show(f.value), pbadge(f.status), f.source] : [label, "–", pbadge("UNKNOWN"), ""]; }
-function ftable(rows) { return table([DT("value"), "", DT("status"), DT("source")], rows.map((r) => [r[0], r[1], r[2], el("span", { class: "hint" }, r[3])])); }
+function ftable(rows) { return el("div", { class: "dec-table" }, table([DT("value"), "", DT("status"), DT("source")], rows.map((r) => [r[0], r[1], r[2], el("span", { class: "hint" }, r[3])]))); }
+// halt objects carry full credential ids; show the reason and how many mandates are overdue
+function haltRow(label, f) {
+  if (!f || !f.value || typeof f.value !== "object") return frow(label, f);
+  const v = f.value, n = (v.overdue || []).length;
+  return [label, (v.reason || "–") + (n ? " · " + n + " " + DT("overdueN") : "") + " · " + DT("electionN") + " " + v.election, pbadge(f.status), f.source];
+}
 
 views.decentralization = async function () {
   const d = await get("decentralization");
@@ -461,7 +467,7 @@ views.decentralization = async function () {
     frow(DT("slots"), R.mandates_per_election), frow(DT("generation"), R.generation), frow(DT("version"), R.config_version),
     frow(DT("election"), R.election), frow(DT("next"), R.next_election_round), frow(DT("snapshot"), R.next_snapshot_round),
     frow(DT("pending"), R.plan_pending), frow(DT("transitional"), R.transitional_mandates),
-    frow(DT("waitMean"), R.current_wait_mean_rounds), frow(DT("waitMax"), R.current_wait_max_rounds), frow(DT("halt"), R.halt)])));
+    frow(DT("waitMean"), R.current_wait_mean_rounds), frow(DT("waitMax"), R.current_wait_max_rounds), haltRow(DT("halt"), R.halt)])));
   if (M) sections.push(card(DT("mandates"), ftable([frow(DT("dist"), M.distribution), frow(DT("gini"), M.gini), frow(DT("hhi"), M.hhi), frow(DT("never"), M.never_elected_qualified)])));
   if (C) {
     const rows = [frow(DT("enforced"), C.enforced), frow(DT("crounds"), C.cohort_rounds), frow(DT("cap"), C.seat_cap), frow(DT("rec"), C.recommended_cap),

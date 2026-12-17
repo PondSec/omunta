@@ -32,8 +32,13 @@ const fs = require("fs");
       theme_attr: await pg.evaluate(() => document.documentElement.dataset.theme),
       lang_attr: await pg.evaluate(() => document.documentElement.lang),
       page_errors: errors,
+      _shot: await pg.screenshot({ path: path.join(shots, `decentralization-${lang}-${theme}-${vn}.png`), fullPage: true }).then(() => true),
+      widest_element_px: await pg.evaluate(() => Math.max(...[...document.querySelectorAll("main *")].map((e) => e.getBoundingClientRect().right))),
     };
-    await pg.screenshot({ path: path.join(shots, `decentralization-${lang}-${theme}-${vn}.png`), fullPage: true });
+    // reference: the existing dashboard at the same viewport
+    await pg.goto(url + "/#/");
+    await pg.waitForTimeout(1500);
+    out[`${lang}-${theme}-${vn}`].dashboard_horizontal_overflow = await pg.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
     await pg.close();
   }
   await b.close();

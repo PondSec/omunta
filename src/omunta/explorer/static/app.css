@@ -156,3 +156,15 @@ pre.json { background: var(--bg); border: 1px solid var(--line); border-radius: 
 .badge.prov { font-weight: 600; letter-spacing: .02em; }
 .card h3 { font-size: .95rem; margin: 1rem 0 .4rem; }
 @media (max-width: 640px) { .prov-legend { grid-template-columns: 1fr; } }
+.dec-table { overflow-x: auto; max-width: 100%; }
+.dec-table td { overflow-wrap: anywhere; vertical-align: top; }
+.dec-table td:nth-child(4) { min-width: 8rem; }
+.dec-table td:nth-child(2) { max-width: 22rem; }
+@media (max-width: 640px) {
+  .dec-table table, .dec-table tbody, .dec-table tr, .dec-table td { display: block; width: auto; max-width: none; }
+  .dec-table thead { display: none; }
+  .dec-table tr { padding: .5rem 0; border-bottom: 1px solid var(--grid, rgba(127,127,127,.25)); }
+  .dec-table td { border: 0; padding: .1rem 0; text-align: left !important; }
+  .dec-table td:first-child { font-weight: 600; }
+  .dec-table td:nth-child(4) { min-width: 0; }
+}
