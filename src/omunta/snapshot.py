@@ -129,7 +129,12 @@ def expand_configs(data):
     result = []
     total = 0
     for row in rows:
-        require(fields(row, "version geometry keys eligible") and type(row["keys"]) is list, "config row")
+        # Same row shapes as config_from_wire: Dual rows have four fields, Q7 rows add "quorum" (v0.28).
+        if type(row) is dict and "quorum" in row:
+            require(fields(row, "version geometry keys eligible quorum") and row["quorum"] != DUAL
+                    and type(row["keys"]) is list, "config row")
+        else:
+            require(fields(row, "version geometry keys eligible") and type(row["keys"]) is list, "config row")
         keys = []
         total += len(row["keys"])
         require(total <= 16384, "key table limit")

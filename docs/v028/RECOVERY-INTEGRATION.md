@@ -93,6 +93,19 @@ Ergebnis: 1 ok, 3 Lücken.
 
 Keiner dieser Punkte ist in dev-q7 als bestanden gezählt.
 
+**Stand nach der Zusammenführung auf dev (2026-12-17):** Die drei Lücken sind
+geschlossen. `snapshot.expand_configs` akzeptiert dieselben Zeilenformen wie
+`config_from_wire`. `heal.geometry.plan` nutzt für Q7 die Vollaufzählung über
+`accepts_counts` (`plan_counts`), der Dual-Pfad bleibt unverändert.
+`ReturnQueue.poll` priorisiert unter Q7 nach Zuwachs von `q7_score`, unter Dual
+wie bisher. Tests in `tests/v28/test_q7_heal_integration.py`: R1, R2, R3 und R6
+bestanden, außerdem der Dual-Vergleich `plan == plan_counts`. R4 (Wiederherstellung
+über einen Q7-Wechsel mit Manifesten je Version), R5 für den heal-Pfad und R7
+(Prozesslauf) sind weiter ausstehend. Neuer Befund aus R2: Unter Q7 reichen
+2 Kopien je Region nicht mehr für 5 lesbare Fragmenttypen im schlechtesten
+Fall, 3 Kopien schon (2+2+2-Ausfälle sind unter Q7 zulässig).
+`tools/heal/placement.py` ist weiterhin eine Dual-Studie.
+
 ## 6. Integrationsplan für dev-quorum (nicht ausgeführt)
 
 1. dev-q7 auf das dann aktuelle dev bringen (Basis prüfen; dev-q7 hängt an

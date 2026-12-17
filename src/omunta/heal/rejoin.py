@@ -6,6 +6,7 @@ from contextlib import closing
 import sqlite3
 from ..core.codec import require
 from ..core import pq
+from ..core.quorum import DUAL, Q7, q7_score
 from ..node.logic import NodeLogic
 
 
@@ -137,12 +138,25 @@ class ReturnQueue:
         if not ready:
             return None
 
-        # Finish local majorities first. Ties are deterministic.
-        def score(seat):
-            for i, (_, group) in enumerate(self.cfg.geometry.regions):
-                if seat in group:
-                    gap = self.cfg.geometry.local[i] - len(active.intersection(group))
-                    return (gap <= 0, gap, seat)
+        geo = self.cfg.geometry
+        if getattr(geo, "rule", DUAL) == Q7:
+            # Q7 has no local thresholds: prefer the returner that raises the Q7
+            # score most, then the weaker region. Ties are deterministic.
+            base = geo.counts(active)
+
+            def score(seat):
+                for i, (_, group) in enumerate(geo.regions):
+                    if seat in group:
+                        after = list(base)
+                        after[i] += 1
+                        return (-(q7_score(after) - q7_score(base)), base[i], seat)
+        else:
+            # Finish local majorities first. Ties are deterministic.
+            def score(seat):
+                for i, (_, group) in enumerate(geo.regions):
+                    if seat in group:
+                        gap = geo.local[i] - len(active.intersection(group))
+                        return (gap <= 0, gap, seat)
 
         seat = min(ready, key=score)
         digest, _ = self.waiting[seat]
