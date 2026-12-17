@@ -1,0 +1,5 @@
+37 failed, 1399 passed, 264 errors in 1231.57s (0:20:31)
+8757:____________________ test_checks_pass_and_forged_leaf_fails ____________________
+8761:    def test_checks_pass_and_forged_leaf_fails(stored):
+8846:FAILED tests/v31/test_storage_market.py::test_checks_pass_and_forged_leaf_fails
+Re-run of tests/v31/test_storage_market.py::test_checks_pass_and_forged_leaf_fails: 6/6 passed. Clean baseline (worktree at f33c73a, OpenSSL 3.5 via LD_LIBRARY_PATH): 1700 passed, 0 failed, 1461.91 s. Likely flaky cause: the forged all-zero leaf can coincide with a zero-padding leaf of the challenged fragment (random fixture data), so the 'forgery' equals the original.

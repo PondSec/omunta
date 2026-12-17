@@ -256,7 +256,19 @@ def main():
             observe(net, 2 * a.round_seconds, "settle h+1", log)
             r2 = observe(net, a.observe, f"{sum(beyond)} down {beyond}", log)
             net.start(extra)
-            observe(net, 3 * a.round_seconds, "settle restart", log)
+            # resume is measured, not assumed: poll until every live node advances or the
+            # peer-backoff cap (bootstrap.BACKOFF_MAX = 300 s) plus two rounds has passed
+            t_restart = time.monotonic()
+            base_steps = net.steps()
+            resume_s = None
+            while time.monotonic() - t_restart < 300 + 4 * a.round_seconds:
+                time.sleep(5)
+                cur = net.steps()
+                if all(cur.get(k) is not None and base_steps.get(k) is not None and cur[k][0] > base_steps[k][0]
+                       for k in cur if cur.get(k) is not None):
+                    resume_s = round(time.monotonic() - t_restart, 1)
+                    break
+            log.append({"phase": "restart: wait for resume", "seconds_to_resume": resume_s})
             r3 = observe(net, a.observe, "one seat back", log)
             final = net.steps()
             upto = min(v[0] for v in final.values() if v is not None)
@@ -265,7 +277,7 @@ def main():
                    "phases": log, "agree_on_all_steps": agree(net, upto), "checked_steps": upto,
                    "progress_all_up": r0["advanced_min"] > 0, "progress_at_tolerance": r1["advanced_min"] > 0,
                    "halt_beyond_tolerance": r2["advanced_max"] == 0 and r2["min_step"] == r2["max_step"],
-                   "resumed": r3["advanced_min"] > 0, "wall_seconds": round(time.time() - t0, 1),
+                   "resumed": r3["advanced_min"] > 0, "seconds_to_resume": resume_s, "wall_seconds": round(time.time() - t0, 1),
                    "cpus": os.cpu_count()}
         finally:
             net.stop(*list(net.procs))
