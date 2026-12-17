@@ -6,7 +6,8 @@ from contextlib import closing
 import sqlite3
 from ..core.codec import require
 from ..core import pq
-from ..core.quorum import DUAL, Q7, q7_score
+from ..core import aq7 as _aq7
+from ..core.quorum import AQ7, DUAL, Q7, q7_score
 from ..node.logic import NodeLogic
 
 
@@ -150,6 +151,19 @@ class ReturnQueue:
                         after = list(base)
                         after[i] += 1
                         return (-(q7_score(after) - q7_score(base)), base[i], seat)
+        elif getattr(geo, "rule", DUAL) == AQ7:
+            # AQ7 (v0.32): prefer the returner that lowers the worst five-region
+            # deficit load most, then the weaker region. Ties are deterministic.
+            base = geo.counts(active)
+            n = geo.per_region
+
+            def score(seat):
+                for i, (_, group) in enumerate(geo.regions):
+                    if seat in group:
+                        after = list(base)
+                        after[i] += 1
+                        gain = _aq7.worst_group_load(base, n) - _aq7.worst_group_load(after, n)
+                        return (-gain, base[i], seat)
         else:
             # Finish local majorities first. Ties are deterministic.
             def score(seat):

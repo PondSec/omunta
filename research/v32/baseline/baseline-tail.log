@@ -1,0 +1,40 @@
+........................................................................ [ 76%]
+........................................................................ [ 80%]
+........................................................................ [ 84%]
+........................................................................ [ 88%]
+........................................................................ [ 93%]
+........................................................................ [ 97%]
+............................................                             [100%]
+============================= slowest 30 durations =============================
+449.07s call     tests/v28/test_q7_network.py::test_q7_change_with_222_failures_from_genesis
+382.96s call     tests/v28/test_q7_network.py::test_q7_waits_safely_with_332_failures
+77.18s call     tests/test_v12_admission.py::test_signed_288_round_history_rotation_and_rewards
+24.71s call     tests/test_v12_admission.py::test_ordinary_rpc_can_sync_large_history_in_pages
+22.93s call     tests/v26/test_rotation_registry.py::test_block_group_capped_in_v26_but_takes_every_seat_in_v25
+21.53s call     tests/test_v11.py::test_real_pq_mint_quorum[61]
+21.07s call     tests/test_v12_admission.py::test_1500_real_pq_candidate_keys_cannot_amplify_two_sponsors
+13.64s call     tests/v26/test_rotation_registry.py::test_cap_invariant_holds_after_every_handover
+9.89s call     tests/test_rioc.py::test_1500_real_pq_aliases_do_not_multiply_three_routes
+8.49s call     tests/v26/test_rotation_registry.py::test_three_generations_all_founders_out_and_reserve_book_consistent
+8.06s call     tests/v23/test_ocgp_handover_sim.py::test_all_founder_mandates_rotate_in_same_simulated_chain
+7.64s call     tests/v28/test_q7_handover_signed.py::test_second_regular_change_after_q7_change
+6.53s call     tests/v26/test_rotation_registry.py::test_genesis_cohort_shrinks_to_cap_after_first_term
+6.29s call     tests/v28/test_q7_handover_signed.py::test_guardian_change_with_open_payment[v28-q7-2220000-True-6]
+6.06s call     tests/v28/test_q7_handover_signed.py::test_guardian_change_with_open_payment[v26-decentralized-4400000-True-4]
+5.79s call     tests/v25/test_reserve.py::test_random_histories_conserve_money_and_match_the_auditor
+5.62s call     tests/field/test_admission.py::test_one_record_one_pending_application
+5.30s call     tests/v28/test_q7_handover_signed.py::test_guardian_change_with_open_payment[v28-q7-2221000-True-6]
+5.29s call     tests/v28/test_q7_handover_signed.py::test_guardian_change_with_open_payment[v28-q7-4410000-True-5]
+5.22s call     tests/v26/test_research.py::test_geometries_beyond_max_seats
+5.20s call     tests/v28/test_q7_handover_signed.py::test_guardian_change_with_open_payment[v28-q7-4400000-True-4]
+5.15s call     tests/field/test_sites.py::test_ceremony
+5.01s call     tests/v23/test_ocgp_rotation.py::test_sweep_reproduces_10062_configurations_and_460635_periods
+4.70s call     tests/v23/test_ocgp_handover_sim.py::test_open_payment_survives_certified_handover
+4.22s call     tests/v28/test_q7_math.py::test_q7_covers_are_subset_of_old_covers_up_to_eleven
+4.14s call     tests/test_v11.py::test_real_pq_mint_quorum[31]
+4.12s call     tests/v26/test_rotation_registry.py::test_reserve_size_never_changes_the_v26_plan
+4.05s call     tests/v26/test_rotation_registry.py::test_key_rotation_of_a_sitting_guardian_is_refused_and_term_ends
+4.02s call     tests/v24/test_dissemination.py::test_lossy_network_v24_safety_and_progress
+3.94s call     tests/test_security.py::test_coin_and_mint_handoff
+1700 passed in 1461.91s (0:24:21)
+EXIT 0

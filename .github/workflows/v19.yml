@@ -22,6 +22,8 @@ jobs:
           OMUNTA_PQ_BACKEND=pyca python tools/v19/pq_interop.py emit | OMUNTA_PQ_BACKEND=libcrypto python tools/v19/pq_interop.py check
       - run: python -m pytest -q tests/v19
       - run: python -m pytest -q tests/v20 tests/v21
+      # BASE-001b: later suites (fast job); long process tests run in "full"
+      - run: python -m pytest -q tests/v22 tests/v23 tests/v24 tests/v25 tests/v26 tests/v28 tests/v31 tests/heal tests/field
       - run: python tools/v19/e2e_acceptance.py --report e2e-acceptance.md
       - uses: actions/upload-artifact@v4
         if: always()
@@ -32,6 +34,22 @@ jobs:
           mkdir source-release
           git archive HEAD | tar -xf - -C source-release
           python tools/v20/manifest.py verify source-release
+  full:
+    # BASE-001b: historical research suites and long process tests
+    runs-on: ubuntu-latest
+    container: python:3.13-slim-trixie
+    timeout-minutes: 120
+    steps:
+      - run: apt-get update && apt-get install -y --no-install-recommends git libsodium-dev
+      - uses: actions/checkout@v4
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - run: pip install -e '.[test,research]' pytest-xdist
+      - run: python -m pytest -q -n auto tests --ignore=tests/v19 --ignore=tests/v20 --ignore=tests/v21 --junitxml=pytest-full.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pytest-full
+          path: pytest-full.xml
   tla:
     runs-on: ubuntu-latest
     steps:

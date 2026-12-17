@@ -47,6 +47,7 @@ where = ["src"]
 "omunta.wallet" = ["static/*", "static/vendor/*"]
 "omunta.explorer" = ["static/*"]
 "omunta.econ" = ["data/*"]
+"omunta.v32" = ["data/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

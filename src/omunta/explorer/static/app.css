@@ -168,3 +168,4 @@ pre.json { background: var(--bg); border: 1px solid var(--line); border-radius: 
   .dec-table td:first-child { font-weight: 600; }
   .dec-table td:nth-child(4) { min-width: 0; }
 }
+.warn-text { color: var(--warn); font-weight: 600; }

@@ -1,0 +1,14 @@
+#!/bin/sh
+# Optional, versioned pre-commit check for TODO.md (see CONTRIBUTING.md).
+# Checks the STAGED state: unstaged TODO.md edits do not count.
+# Install without touching private hooks: make todo-hook
+root=$(git rev-parse --show-toplevel) || exit 2
+py=${PYTHON:-python3}
+if git rev-parse --verify -q HEAD >/dev/null 2>&1; then
+    exec "$py" "$root/tools/todo/todo_check.py" --root "$root" diff --base HEAD --staged
+fi
+# first commit of a repository: no base, content check of the index only
+tmp=$(mktemp -d) || exit 2
+trap 'rm -rf "$tmp"' EXIT
+git show :TODO.md > "$tmp/TODO.md" 2>/dev/null || { echo "TODO.md ist nicht vorgemerkt"; exit 1; }
+"$py" "$root/tools/todo/todo_check.py" --root "$tmp" check

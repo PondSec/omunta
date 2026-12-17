@@ -1,0 +1,28 @@
+# TODO-001b: TODO.md content and change check (tools/todo/todo_check.py).
+# Required status check to enable in branch protection: "todo-check" (TODO-001e).
+name: todo
+on:
+  pull_request:
+  push:
+    branches: [dev, main, 'dev-*']
+permissions:
+  contents: read
+jobs:
+  todo-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # merge base / before-SHA must be available
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - name: change check against merge base (PR) or before-SHA (push)
+        env:
+          TODO_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          TODO_BEFORE_SHA: ${{ github.event.before }}
+        run: python tools/todo/todo_check.py ci
+      - name: checker self-tests
+        run: |
+          python -m pip install -q 'pytest>=8,<10'
+          git config --global user.name ci && git config --global user.email ci@example.invalid
+          python -m pytest -q --noconftest tests/todo   # tests/conftest.py needs the full package; the checker is stdlib only

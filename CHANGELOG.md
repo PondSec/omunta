@@ -1,3 +1,17 @@
+# v0.32 Adaptive Q7 and PoCC research profiles on dev-adaptive-q7
+
+- Added the genesis-bound research profile `v32-adaptive-q7` with the rule `aq7` for 7 regions × n seats (n = 4 … 804, multiple of 4): T = ⌊2N/3⌋+1, F = ⌊0.3N⌋, d = ⌊2F/5⌋+1 (3 for n = 4), h = ⌊(5d−1)/2⌋; accept iff sum ≥ T and the five largest capped deficits min(n−s, d) sum to ≤ h. Identical to Q7 at n = 4; own geometry digest domain `OMUNTA/v0.32/geometry`; seat limit lifted only for aq7. All other profiles unchanged (Q7-001).
+- Independent 21-group reference, exhaustive checks, proofs and maximality result; risk-based sizing over 30 years replaces factor 20 (Q7-002).
+- Lab epoch/reconfiguration engine (`omunta.v32.epochs`, `controller`) with COMMIT/READY certificates, lineage, sign-once journals, SafetyHalt, carried transactions and reserve without burn; not yet in omuntad (Q7-003).
+- Lab-only PoCC model (`omunta.v32.pocc`), heal planner `plan_monotone`, AQ7 returner priority, certified coded checkpoints, `GET /v1/consensus` and the "Consensus & Decentralization" UI (POCC-001). Docs: docs/v32/aq7.
+
+# v0.32 work list and scaling groundwork on dev-todo (not merged)
+
+- Added TODO.md as the single authoritative task list with a standard-library checker (`tools/todo/todo_check.py`), Makefile targets `todo-check`, `todo-update`, `todo-diff`, `todo-hook`, `todo-test`, an optional staged-index pre-commit check, the CI workflow `todo` (job `todo-check`) and rules in CLAUDE.md, AGENTS.md and CONTRIBUTING.md (TODO-001).
+- CI: the fast job also runs tests/v22–v31, heal and field; new job `full` runs the historical suites (BASE-001b).
+- `heal.geometry.plan_counts` no longer enumerates all per-region online vectors: an exact two-option reduction for monotone rules gives the same minimum and witness (reference kept as `plan_counts_reference`); 7 × 44 takes milliseconds instead of 45^7 steps (SCALE-001c). No consensus, money or wire change.
+- Added size-limit measurements with real ML-DSA-65 messages (`tools/v32/scale_limits.py`), the qualification reachability model (`tools/v32/pay_qualification.py`), tests/v32 and docs/v32 (SCALE-001, PAY-001).
+
 # v0.28 Q7 blocking resistance on dev-q7 (not merged)
 
 - Added the isolated profile `v28-q7` (= `v26-decentralized` parameters) with the Q7 certificate rule for exactly 7 regions × 4 seats: `sum(s) >= 19 and sum(max(0, x - 1) for x in sorted(s)[:5]) >= 8`. Any 7 missing signatures still leave a quorum (dual floor: 6 can block); two Q7 quorums share ≥ 10 seats and ≥ 2 seats in ≥ 3 regions. The rule is bound to the genesis profile, the geometry digest and the configuration digest; all other profiles keep the dual floor and replay byte-identically.
