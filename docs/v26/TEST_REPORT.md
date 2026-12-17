@@ -6,19 +6,24 @@
 |---|---|---|
 | Baseline `cb94dba` (v0.25, sauberer Worktree) | **1116 passed** in 517 s | `research/v26/regression-baseline-cb94dba.txt` |
 | v0.26 `1aff61b` (Code-Stand v0.26.0) | **1290 passed** in 728 s (1116 bestehende + 174 neue) | `research/v26/regression-v26-1aff61b.txt` |
+| v0.26 `ca2184a` (finaler Stand) | **1294 passed** in 670 s (1116 bestehende + 178 neue) | `research/v26/regression-v26-final-ca2184a.txt` |
 
 Befehl: `PYTHONPATH=src LD_LIBRARY_PATH=/opt/openssl35/lib python3 -m pytest -q -p no:cacheprovider tests`.
 Kein bestehender Test wurde gelöscht, übersprungen oder abgeschwächt
 (`git diff --stat cb94dba -- tests` zeigt nur Dateien unter
-`tests/v26/`, 11 Dateien, nur Ergänzungen). Spätere Commits nach `1aff61b` ändern nur Dokumentation,
-Forschungsdaten und die Datei `econ/data/decentralization-research.json`
-(siehe §4).
+`tests/v26/`, 11 Dateien, nur Ergänzungen). Nach `1aff61b` wurden der Forschungssimulator
+(`research/rotation26.py`: Queue-Kompaktierung, lazy Heap, Modell D),
+die Werkzeuge unter `tools/v26`, die Explorer-Beschriftungen (`app.js`),
+Dokumentation, Forschungsdaten und `econ/data/decentralization-research.json`
+geändert; dazu kamen 4 Tests. Die Gesamtregression wurde deshalb auf dem
+finalen Stand `ca2184a` wiederholt (1294 passed). Die Konsensregeln des
+Registers sind seit `1aff61b` unverändert.
 
 Umgebung: `omunta_legacy` braucht OpenSSL 3.5.x; das System-OpenSSL 3.0
 lässt einen Legacy-Test scheitern. OpenSSL 3.5.4 wurde für die Läufe aus
 dem Quellcode gebaut.
 
-## 2. Neue Tests (tests/v26, 174)
+## 2. Neue Tests (tests/v26, 178)
 
 | Datei | Art | Inhalt |
 |---|---|---|

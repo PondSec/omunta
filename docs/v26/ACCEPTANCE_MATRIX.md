@@ -4,7 +4,7 @@ Zustände: **IMPLEMENTED** · **TESTED** · **MEASURED** · **SIMULATED** ·
 **PROVEN_UNDER_EXPLICIT_ASSUMPTIONS** · **PARTIALLY_SOLVED** · **OPEN** ·
 **DISPROVEN** · **BLOCKED**. Mehrere Zustände bedeuten: alle zutreffend.
 Ausgangsstand `cb94dba` (v0.25, 1116 Tests). Code-Stand v0.26.0: `1aff61b`,
-1290 Tests grün.
+1290 Tests grün; finaler Stand `ca2184a`: 1294 Tests grün.
 
 | # | Anforderung (Abschnitt) | Zustand | Evidenz | Offen / Grenze |
 |---|---|---|---|---|
