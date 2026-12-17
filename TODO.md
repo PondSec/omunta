@@ -18,13 +18,13 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| P0 | 11 | 11 | 9 | 0 | 0 | 8 | 0 | 0 | 39 |
-| P1 | 16 | 1 | 1 | 0 | 7 | 1 | 0 | 0 | 26 |
+| P0 | 9 | 12 | 9 | 0 | 0 | 9 | 0 | 0 | 39 |
+| P1 | 14 | 2 | 1 | 0 | 7 | 2 | 0 | 0 | 26 |
 | P2 | 4 | 0 | 1 | 0 | 1 | 0 | 0 | 0 | 6 |
-| P3 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 2 |
-| **Summe** | **31** | **12** | **12** | **0** | **8** | **9** | **1** | **0** | **73** |
+| P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
+| **Summe** | **28** | **14** | **12** | **0** | **8** | **11** | **1** | **0** | **74** |
 
-Offene P0-Einträge (31): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [TODO-001b](#todo-001b--ci-job-für-pull-requests-und-pushes), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001b](#base-001b--ci-deckt-alle-aktuellen-suiten-ab), [BASE-001c](#base-001c--fehlschläge-der-gesamtsuite-klären), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [PAY-001g](#pay-001g--wartezeit-neuer-bei-vollem-service-pool-begrenzen), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [ROT-001a](#rot-001a--diversitätshorizont-nachrechnen-307-wochen-bei-308-sitzen), [ROT-001b](#rot-001b--regelvergleich-mit-identischen-kriterien), [ROT-001c](#rot-001c--mandatsarten-und-sonderfälle-getrennt-testen), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001a](#heal-001a--bestandsaufnahme-der-heal-tests-und-offenen-punkte), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit), [ECON-001b](#econ-001b--atomgenaue-geldmengenerhaltung-über-zustandswechsel)
+Offene P0-Einträge (30): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [TODO-001b](#todo-001b--ci-job-für-pull-requests-und-pushes), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001b](#base-001b--ci-deckt-alle-aktuellen-suiten-ab), [BASE-001c](#base-001c--fehlschläge-der-gesamtsuite-klären), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [PAY-001g](#pay-001g--wartezeit-neuer-bei-vollem-service-pool-begrenzen), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [ROT-001a](#rot-001a--diversitätshorizont-nachrechnen-307-wochen-bei-308-sitzen), [ROT-001b](#rot-001b--regelvergleich-mit-identischen-kriterien), [ROT-001c](#rot-001c--mandatsarten-und-sonderfälle-getrennt-testen), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit), [ECON-001b](#econ-001b--atomgenaue-geldmengenerhaltung-über-zustandswechsel)
 
 Offene externe Abnahmen (8): [TODO-001e](#todo-001e--branchschutz-mit-verpflichtendem-statuscheck-aktivieren), [BASE-001e](#base-001e--gitlab-ci-und-arm64-images), [PERF-001b](#perf-001b--hardwaremessungen-pi-zero-2-w-pi-5-dell-i5-9500-proxmox), [PERF-001c](#perf-001c--privater-lauf-mit-zwei-dann-vier-unabhängigen-teilnehmern), [PERF-001d](#perf-001d--dauerläufe-7-und-30-tage), [RELEASE-001d](#release-001d--unabhängige-externe-sicherheitsprüfung), [RELEASE-001e](#release-001e--rechtliche-beurteilung-deutschlandeu-und-datenschutz), [RELEASE-001f](#release-001f--lizenzentscheidung)
 
@@ -560,28 +560,29 @@ Blockiert (0): keine
 - Aktualisiert: 2026-12-17
 
 ### HEAL-001 – Gemeinsame Wiederherstellung
-- Status: OFFEN
+- Status: IN_ARBEIT
 - Priorität: P0
 - Bereich: Heal, Snapshots
 - Abhängigkeiten: keine
 - Abnahme: Vorhandene Tests und R-Punkte einzeln bewertet; Manifestbindung, Konfigurationen, Quorum, Zeitstand, Wiederanlauf, fehlende Fragmente, alte Sicherung, Mehrfachinstanz, Rücksetzschutz und Rückkehr getestet; Snapshots > 64 MiB begrenzt und verifizierbar übertragbar mit atomarer Übernahme; 21-Paar-Matrix auf dem Endstand.
-- Stand: Q7×Heal-Integration vorhanden ([tests/v28/test_q7_heal_integration.py](tests/v28/test_q7_heal_integration.py)); bekannte Grenzen in [docs/heal/STATUS.md](docs/heal/STATUS.md) §5.
-- Beleg: ausstehend
+- Stand: Bestandsaufnahme abgeschlossen: 12 Prüfpunkte mit Tests grün, Lücken: alte Sicherung lokal nicht erkennbar, Zweitinstanz nicht ausschließbar, > 64 MiB nicht unterstützt, 21-Paar-Matrix nicht wiederholt.
+- Beleg: [docs/v32/HEAL_UND_TRESOR_BESTAND.md](docs/v32/HEAL_UND_TRESOR_BESTAND.md)
 - Restarbeit: Unterpunkte a–c.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
 ### HEAL-001a – Bestandsaufnahme der Heal-Tests und offenen Punkte
-- Status: OFFEN
+- Status: ERLEDIGT
 - Priorität: P0
 - Bereich: Heal
 - Abhängigkeiten: BASE-001a
 - Abnahme: Tabelle: Prüfpunkt → Test → Ergebnis auf dem aktuellen Stand → verbleibende Lücke.
-- Stand: nicht begonnen
-- Beleg: ausstehend
-- Restarbeit: Analyse.
+- Stand: Tabelle Prüfpunkt → Test → Ergebnis → Lücke für alle im Auftrag genannten Punkte.
+- Beleg: [docs/v32/HEAL_UND_TRESOR_BESTAND.md](docs/v32/HEAL_UND_TRESOR_BESTAND.md), [research/v32/BASELINE.md](research/v32/BASELINE.md)
+- Restarbeit: keine (Lücken in HEAL-001b, HEAL-001c, ECON-001b)
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
+- Abnahmenachweis: Zuordnung zu 49 Heal-Tests; alle grün im Baseline-Lauf vom 2026-12-17.
 
 ### HEAL-001b – Snapshots über 64 MiB
 - Status: OFFEN
@@ -669,28 +670,29 @@ Blockiert (0): keine
 - Aktualisiert: 2026-12-17
 
 ### VAULT-001 – Vom lokalen Modell zum privaten Mehrprozess-Testnetz
-- Status: OFFEN
+- Status: IN_ARBEIT
 - Priorität: P1
 - Bereich: Tresor
 - Abhängigkeiten: keine
 - Abnahme: Vorhandene Funktionen mit Tests bestätigt; Node-Dienst mit Upload, verschlüsselter Speicherung in getrennten Prozessen, Auflistung, Abruf, Integritätsprüfung, Fehleranzeige und Wiederaufnahme; Wallet-Integration; Fragmentvarianten verglichen; Vergütung ohne Burn mit Testledger.
-- Stand: v0.31-Labor, Wallet-Seite für Papiercode und Shamir-Zettel ([docs/v31/SYBIL_UND_SPEICHER.md](docs/v31/SYBIL_UND_SPEICHER.md)).
-- Beleg: ausstehend
+- Stand: Vorhandene Funktionen mit Tests bestätigt; Node-Dienst, Wallet-Speichern/Abrufen und Vergleich der Fragmentvarianten fehlen.
+- Beleg: [docs/v32/HEAL_UND_TRESOR_BESTAND.md](docs/v32/HEAL_UND_TRESOR_BESTAND.md)
 - Restarbeit: Unterpunkte a–d.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
 ### VAULT-001a – Vorhandene Tresorfunktionen verifizieren
-- Status: OFFEN
+- Status: ERLEDIGT
 - Priorität: P1
 - Bereich: Tresor
 - Abhängigkeiten: BASE-001a
 - Abnahme: Schlüsselverwaltung, Papiercode, Shamir, verschlüsselte Fragmente, Reparatur und burnfreie Abrechnung je mit grünem Test belegt.
-- Stand: nicht begonnen
-- Beleg: ausstehend
-- Restarbeit: Testzuordnung.
+- Stand: Schlüsselverwaltung, Papiercode, Shamir, verschlüsselte Fragmente, Reparatur, burnfreie Abrechnung, Wallet-Seite und CLI je einem grünen Test zugeordnet; Heal-Checkpoint-Speicher und Dokumententresor sind getrennte Module.
+- Beleg: [docs/v32/HEAL_UND_TRESOR_BESTAND.md](docs/v32/HEAL_UND_TRESOR_BESTAND.md), [tests/v31/test_vault.py](tests/v31/test_vault.py), [tests/v31/test_wallet_vault.py](tests/v31/test_wallet_vault.py)
+- Restarbeit: keine
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
+- Abnahmenachweis: Nachlauf 2026-12-17 mit OpenSSL 3.5.4 und numpy: tests/v31/test_vault.py 16/16 und test_wallet_vault.py 2/2 grün.
 
 ### VAULT-001b – Tresordienst im Node (Mehrprozess)
 - Status: OFFEN
@@ -725,6 +727,18 @@ Blockiert (0): keine
 - Stand: Abrechnungsmodell ohne Burn im Labor (`8893af4`).
 - Beleg: ausstehend
 - Restarbeit: Integration.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### VAULT-001e – Namenskollision `Vault` auflösen
+- Status: OFFEN
+- Priorität: P3
+- Bereich: Tresor, Heal
+- Abhängigkeiten: keine
+- Abnahme: Checkpoint-Ablage (`heal/service.py::Vault`) und Dokumententresor tragen unterscheidbare Namen; Tests und Doku angepasst; keine Verhaltensänderung.
+- Stand: beide heißen `Vault`, Module getrennt
+- Beleg: [docs/v32/HEAL_UND_TRESOR_BESTAND.md](docs/v32/HEAL_UND_TRESOR_BESTAND.md)
+- Restarbeit: Umbenennung nach Abstimmung mit dem parallelen Thread (Heal-Code).
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
@@ -992,3 +1006,4 @@ Blockiert (0): keine
 | 2026-12-17 | ROT-001a | → IN_PRUEFUNG | 307 Wochen bestätigt, Alternativen mit K1-Schranke tabelliert | Simulation ROT-001b |
 | 2026-12-17 | RELEASE-001a, RELEASE-001c, FUTURE-001a | → IN_PRUEFUNG | Freigabekriterien, Fragenkataloge, Statusentwurf, eCash-Schnittstellen | Eigentümer-Review |
 | 2026-12-17 | PAY-001d, PAY-001f | → IN_PRUEFUNG | Rotationsprototyp mit beschränkter Wartezeit und atomgenauer Aufteilung; Skalierung: Planung billig, Arbeitsvolumen ist die Grenze | Konsensintegration PAY-001g, UI PAY-001e |
+| 2026-12-17 | HEAL-001a, VAULT-001a, VAULT-001e | → ERLEDIGT / neu | Heal- und Tresorfunktionen je Prüfpunkt Tests zugeordnet, alle grün; Lücken benannt; Namenskollision Vault erfasst | HEAL-001b/c, VAULT-001b–d |
