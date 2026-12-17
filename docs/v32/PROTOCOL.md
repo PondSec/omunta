@@ -1,0 +1,29 @@
+# PAY-001g · v32-service-rotation
+
+Isoliertes, ausdrücklich über die Genesis gewähltes Forschungsprofil auf
+Basis von v26-decentralized mit Dual-Quorum. Die Genesis darf den aktiven
+Pool nicht überfüllen. Keine Änderung der Geldmenge oder Aufgabenbudgets.
+
+Nach der Abrechnung und Entfernung inaktiver Mitglieder wird in jeder durch
+das Aufnahmeintervall I teilbaren zertifizierten Runde bei nicht leerer FIFO
+genau ein Mitglied aufgenommen. Bei vollem Pool wechselt das Mitglied mit
+kleinstem Paar (letzte Aufnahme, Betreiber-ID) ans Ende der FIFO. Sein
+neuer Ablauf ist die Runde des spätesten Wiedereintritts. Die Warteschlange
+wächst durch diesen Tausch nicht. Konten und Fehlserien bleiben erhalten.
+
+Für eine akzeptierte Registrierung nach Runde r mit q Einträgen davor ist
+die späteste Aufnahme I · (⌊r/I⌋ + q + 1). Eine frühere Ablaufzeit wird
+abgelehnt. An jedem Aufnahmetermin bis dahin sinkt die Zahl der Vorgänger um
+mindestens eins oder der Betreiber wird aufgenommen. Spätere Registrierungen
+und Rückkehrer stehen dahinter. Voraussetzung sind fortlaufende zertifizierte
+Runden und kein freiwilliger Austritt. Bei voller Warteschlange oder zu
+kurzer maximaler Gültigkeit kann die Registrierung selbst scheitern.
+Es folgt keine Garantie einer Zahlung, einer ersten Aufgabe oder einer
+Aufnahme in realer Zeit. Die Rotation nach Runden weicht bewusst von der
+aufgabenbasierten Simulation ab, damit die Aufnahmefrist überprüfbar bleibt.
+
+Reproduktion mit `python -m pytest -q tests/v32/test_pool_rotation.py`.
+Die unabhängige Abrechnung prüft Konten, Mitgliedschaft, FIFO und Fehlserien.
+Der Referenzdigest umfasst die Standardparameter der sieben bisherigen
+kooperativen Profile bei 15 Sekunden. Weitere historische Konfigurationen
+sind durch diesen Vergleich allein nicht abgedeckt.

@@ -131,6 +131,8 @@ def validate(g: object) -> dict:
     require([d["seat"] for d in ops] == sorted(geo.seats), "declarations sorted by seat, all seats")
     roster = g.get("full_rewards", [])
     require(type(roster) is list and len(roster) <= MAX_ROSTER, "full reward roster bound")
+    if params.profile == "v32-service-rotation":
+        require(len(roster) <= params.service_pool_max, "rotation genesis capacity")
     services = []
     for member in roster:
         require(fields(member, "service_key payout_key"), "full operator fields")

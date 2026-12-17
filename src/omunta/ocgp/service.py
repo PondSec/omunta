@@ -105,6 +105,11 @@ class ServicePool:
         require(pq.verify(pk, msg, ch["sigs"]["payout"]), "proof of possession of the payout key")
         sp = s["service_pool"]
         require(len(sp["queue"]) < self.p.service_queue_max, "service queue full (resource bound)")
+        if self.p.profile == "v32-service-rotation":
+            # Registration takes effect after the current round's admission.
+            interval = self.p.service_admit_interval
+            due = (s["rounds"] // interval + len(sp["queue"]) + 1) * interval
+            require(b["expires"] >= due, "expires before guaranteed admission")
         op = pq.key_id(sk)
         require(op not in s["ops"], "service account exists")
         d = {"seat": None, "region": None, "label": b["label"] or "Full Node", "tags": (), "guardian_key": sk,
@@ -163,12 +168,22 @@ class ServicePool:
             else:
                 keep.append([op, since, expires])
         sp["queue"] = keep
-        if r % self.p.service_admit_interval == 0 and sp["queue"] and len(sp["active"]) < self.p.service_pool_max:
+        interval = self.p.service_admit_interval
+        if r % interval == 0 and sp["queue"]:
+            if len(sp["active"]) >= self.p.service_pool_max:
+                if self.p.profile != "v32-service-rotation":
+                    return events
+                # Rotate after settlement. Preserve balances and consecutive misses.
+                old = min(sp["active"], key=lambda op: (s["ops"][op]["admitted_round"], op))
+                sp["active"].remove(old)
+                s["ops"][old]["status"] = PENDING
+                sp["queue"].append([old, r, r + interval * len(sp["queue"])])
+                events["rotated"] = [old]
             op = sp["queue"].pop(0)[0]
             s["ops"][op]["status"] = SERVING
             s["ops"][op]["admitted_round"] = r
             sp["active"] = sorted(sp["active"] + [op])
-            sp["misses"][op] = 0
+            sp["misses"].setdefault(op, 0)
             sp["counters"]["admitted"] += 1
             events["admitted"].append(op)
         return events

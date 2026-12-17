@@ -1,3 +1,7 @@
+# v0.32 service rotation research
+
+- PAY-001g adds the opt-in genesis profile `v32-service-rotation` with FIFO admission at capacity and independent accounting replay. See [protocol](docs/v32/PROTOCOL.md).
+
 # v0.32 Adaptive Q7 and PoCC research profiles on dev-adaptive-q7
 
 - Added the genesis-bound research profile `v32-adaptive-q7` with the rule `aq7` for 7 regions × n seats (n = 4 … 804, multiple of 4): T = ⌊2N/3⌋+1, F = ⌊0.3N⌋, d = ⌊2F/5⌋+1 (3 for n = 4), h = ⌊(5d−1)/2⌋; accept iff sum ≥ T and the five largest capped deficits min(n−s, d) sum to ≤ h. Identical to Q7 at n = 4; own geometry digest domain `OMUNTA/v0.32/geometry`; seat limit lifted only for aq7. All other profiles unchanged (Q7-001).
