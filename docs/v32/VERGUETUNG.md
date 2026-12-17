@@ -77,3 +77,35 @@ Fluktuation“ ist jetzt hier analytisch dokumentiert.
    atomgenaue Verteilung mit dem vorhandenen `shares`/`remainder_offset`-Mechanismus.
 
 Diese Punkte sind Entwurf, nicht implementiert. Status in TODO.md: PAY-001d OFFEN.
+
+## 5. Prototyp einer rotierenden Dienstplanung (PAY-001d) und Skalierung (PAY-001f)
+
+Modul [src/omunta/research/service_rotation.py](../../src/omunta/research/service_rotation.py) (Forschung,
+**nicht** im Konsens, kein Profil), Tests [tests/v32/test_service_rotation.py](../../tests/v32/test_service_rotation.py).
+Es bildet den v0.24-Pool nach (begrenzte aktive Menge, FIFO-Schlange, Round-Robin, Inaktivität nur für
+zugewiesene Fehlrunden, festes Budget je Runde, atomgenaue Aufteilung mit `shares`) und ergänzt eine Regel:
+Wer in seiner Amtszeit `term_tasks` Aufgaben geliefert hat, stellt sich hinten an, sobald jemand wartet.
+
+Belegt durch Tests: ohne Rotation bleibt ein Neuankömmling bei vollem Pool für immer ohne Aufgabe;
+mit Rotation kommt jedes Mitglied zum Zug, die gemessene größte Wartezeit liegt unter
+`q·term/W + term·⌈A/W⌉ + 1` Runden, die gelieferte Arbeit unterscheidet sich zwischen Mitgliedern um
+höchstens eine Amtszeit plus eine Aufgabe; `bezahlt + nicht emittiert = Budget` in jeder Runde, auch
+ohne Nachfrage, bei Austritt und Wiedereintritt; die Anzeige liefert „unbekannt“, solange der nächste
+Einsatz nicht berechenbar ist.
+
+Skalierung ([tools/v32/pay_rotation_scale.py](../../tools/v32/pay_rotation_scale.py),
+[research/v32/pay_rotation_scale.json](../../research/v32/pay_rotation_scale.json); A = 1.024, W = 4, term = 100):
+
+| Teilnehmer | gemessen: ms je Runde (Prototyp, 2.000 Runden) | Modell: Tage zwischen zwei Aufgaben im Mittel | Modell: Tage, bis der Letzte der Schlange arbeitet |
+|---:|---:|---:|---:|
+| 100 | 0,003 | 0,09 | 0 |
+| 1.000 | 0,004 | 0,87 | 0 |
+| 10.000 | 0,004 | 8,7 | 779 |
+| 100.000 | 0,006 | 86,8 | 8.592 |
+| 1.000.000 | 0,004 | 868 | 86.717 |
+
+Die Rechenzeit der Planung ist kein Engpass (gemessen). Der Engpass ist das **Arbeitsvolumen**: Bei vier
+echten Aufgaben je 300-s-Runde erhält jedes von N Mitgliedern im Mittel `4/N` Aufgaben pro Runde, egal wie
+geplant wird. Ab etwa 10.000 dauerhaft aktiven Einheiten kommt eine Einheit unter diesen Annahmen nicht mehr
+regelmäßig (innerhalb von Wochen) an die Reihe. Abhilfe nur durch mehr echte Arbeit (z. B. Tresor-,
+Abruf- und Reparaturaufgaben) oder durch größere, gebündelte Aufgaben; nicht durch zusätzliche Emission.

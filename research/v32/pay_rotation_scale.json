@@ -1,0 +1,97 @@
+{
+ "tool": "tools/v32/pay_rotation_scale.py",
+ "width": 4,
+ "term_tasks": 100,
+ "active_max": 1024,
+ "environment": {
+  "python": "3.13.18",
+  "platform": "Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39"
+ },
+ "rows": [
+  {
+   "participants": 100,
+   "measured": {
+    "registration_seconds": 0.0,
+    "rounds_measured": 2000,
+    "ms_per_round": 0.0034
+   },
+   "analytic": {
+    "active": 100,
+    "avg_tasks_per_member_per_round": 0.04,
+    "avg_days_between_tasks": 0.087,
+    "rounds_between_terms": 0.0,
+    "days_between_terms": 0.0,
+    "days_until_last_newcomer_works": 0.0,
+    "term_duration_days": 8.7
+   }
+  },
+  {
+   "participants": 1000,
+   "measured": {
+    "registration_seconds": 0.001,
+    "rounds_measured": 2000,
+    "ms_per_round": 0.0037
+   },
+   "analytic": {
+    "active": 1000,
+    "avg_tasks_per_member_per_round": 0.004,
+    "avg_days_between_tasks": 0.868,
+    "rounds_between_terms": 0.0,
+    "days_between_terms": 0.0,
+    "days_until_last_newcomer_works": 0.0,
+    "term_duration_days": 86.8
+   }
+  },
+  {
+   "participants": 10000,
+   "measured": {
+    "registration_seconds": 0.009,
+    "rounds_measured": 2000,
+    "ms_per_round": 0.0037
+   },
+   "analytic": {
+    "active": 1024,
+    "avg_tasks_per_member_per_round": 0.0004,
+    "avg_days_between_tasks": 8.681,
+    "rounds_between_terms": 224400.0,
+    "days_between_terms": 779.2,
+    "days_until_last_newcomer_works": 779.2,
+    "term_duration_days": 88.9
+   }
+  },
+  {
+   "participants": 100000,
+   "measured": {
+    "registration_seconds": 0.06,
+    "rounds_measured": 2000,
+    "ms_per_round": 0.0061
+   },
+   "analytic": {
+    "active": 1024,
+    "avg_tasks_per_member_per_round": 4e-05,
+    "avg_days_between_tasks": 86.806,
+    "rounds_between_terms": 2474400.0,
+    "days_between_terms": 8591.7,
+    "days_until_last_newcomer_works": 8591.7,
+    "term_duration_days": 88.9
+   }
+  },
+  {
+   "participants": 1000000,
+   "measured": {
+    "registration_seconds": 0.696,
+    "rounds_measured": 2000,
+    "ms_per_round": 0.004
+   },
+   "analytic": {
+    "active": 1024,
+    "avg_tasks_per_member_per_round": 4e-06,
+    "avg_days_between_tasks": 868.056,
+    "rounds_between_terms": 24974400.0,
+    "days_between_terms": 86716.7,
+    "days_until_last_newcomer_works": 86716.7,
+    "term_duration_days": 88.9
+   }
+  }
+ ]
+}

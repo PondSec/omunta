@@ -18,11 +18,11 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| P0 | 13 | 11 | 7 | 0 | 0 | 8 | 0 | 0 | 39 |
+| P0 | 11 | 11 | 9 | 0 | 0 | 8 | 0 | 0 | 39 |
 | P1 | 16 | 1 | 1 | 0 | 7 | 1 | 0 | 0 | 26 |
 | P2 | 4 | 0 | 1 | 0 | 1 | 0 | 0 | 0 | 6 |
 | P3 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 2 |
-| **Summe** | **33** | **12** | **10** | **0** | **8** | **9** | **1** | **0** | **73** |
+| **Summe** | **31** | **12** | **12** | **0** | **8** | **9** | **1** | **0** | **73** |
 
 Offene P0-Einträge (31): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [TODO-001b](#todo-001b--ci-job-für-pull-requests-und-pushes), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001b](#base-001b--ci-deckt-alle-aktuellen-suiten-ab), [BASE-001c](#base-001c--fehlschläge-der-gesamtsuite-klären), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [PAY-001g](#pay-001g--wartezeit-neuer-bei-vollem-service-pool-begrenzen), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [ROT-001a](#rot-001a--diversitätshorizont-nachrechnen-307-wochen-bei-308-sitzen), [ROT-001b](#rot-001b--regelvergleich-mit-identischen-kriterien), [ROT-001c](#rot-001c--mandatsarten-und-sonderfälle-getrennt-testen), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001a](#heal-001a--bestandsaufnahme-der-heal-tests-und-offenen-punkte), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit), [ECON-001b](#econ-001b--atomgenaue-geldmengenerhaltung-über-zustandswechsel)
 
@@ -404,14 +404,14 @@ Blockiert (0): keine
 - Abnahmenachweis: Geschlossene Formel gleich `assignment_ids` für 8 Poolgrößen, Schranken umschließen den simulierten schlechtesten Fall; 13 Tests grün (2026-12-17).
 
 ### PAY-001d – Skalierbare faire Dienstplanung
-- Status: OFFEN
+- Status: IN_PRUEFUNG
 - Priorität: P0
 - Bereich: Full-Node-Vergütung
 - Abhängigkeiten: PAY-001c
 - Abnahme: Prototyp mit fairer Warteschlange, beweisbarer Maximalwartezeit unter Annahmen, atomgenauer Verteilung, Rundungsresten, begrenztem Nachrichtenaufwand; Tests zu fehlender Nachfrage, Verspätung, Austritt, Wiederaufnahme, Neustart; keine Emission für Online-Sein.
-- Stand: nicht begonnen
-- Beleg: ausstehend
-- Restarbeit: Design und Prototyp.
+- Stand: Forschungsprototyp mit Rotation nach `term_tasks`, FIFO, Round-Robin, Inaktivität nur für zugewiesene Fehlrunden und atomgenauer Aufteilung; 7 Tests: ohne Rotation Aushungern reproduziert, mit Rotation beschränkte Wartezeit und Fairness, Erhaltung bei fehlender Nachfrage, Austritt und Wiedereintritt. Nicht im Konsens.
+- Beleg: [src/omunta/research/service_rotation.py](src/omunta/research/service_rotation.py), [tests/v32/test_service_rotation.py](tests/v32/test_service_rotation.py), [docs/v32/VERGUETUNG.md](docs/v32/VERGUETUNG.md)
+- Restarbeit: Wartezeitschranke formal beweisen; Neustart/verspätete Bestätigung im Prototyp; Integration als Profil über PAY-001g.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
@@ -421,21 +421,21 @@ Blockiert (0): keine
 - Bereich: Operator-UI, Wallet
 - Abhängigkeiten: PAY-001d
 - Abnahme: UI zeigt letzte Aufgabe, nächsten erwartbaren Einsatz (falls berechenbar, sonst „unbekannt“), Status, bestätigte Arbeit, abrufbaren Betrag, gesperrte Reserve, Ablehnungsgrund; Browsertest.
-- Stand: nicht begonnen
+- Stand: Prototyp liefert die Anzeigefelder (`RotatingPool.view`, „unknown“ statt erfundener Werte); UI noch nicht umgesetzt.
 - Beleg: ausstehend
 - Restarbeit: UI.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
 ### PAY-001f – Skalentests 100 bis 1.000.000 Teilnehmer
-- Status: OFFEN
+- Status: IN_PRUEFUNG
 - Priorität: P0
 - Bereich: Full-Node-Vergütung
 - Abhängigkeiten: PAY-001d
 - Abnahme: Echte Laufzeitgrenzen getrennt von synthetischen Modellen; Nachweis bzw. dokumentierte Grenze, ob jede aktive Einheit regelmäßig an die Reihe kommt.
-- Stand: nicht begonnen
-- Beleg: ausstehend
-- Restarbeit: Messung.
+- Stand: Prototyp gemessen bei 100 … 1.000.000 Teilnehmern (≤ 0,006 ms je Runde, Registrierung 1 Mio. in 0,7 s); Modell: ab etwa 10.000 aktiven Einheiten kein regelmäßiger Einsatz, weil das Arbeitsvolumen (4 Aufgaben je Runde) nicht reicht. Messung und Modell getrennt ausgewiesen.
+- Beleg: [tools/v32/pay_rotation_scale.py](tools/v32/pay_rotation_scale.py), [research/v32/pay_rotation_scale.json](research/v32/pay_rotation_scale.json)
+- Restarbeit: Messung im echten Registry-Pfad (nicht nur Prototyp) und mit zusätzlichen Arbeitsarten nach VAULT-001.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
@@ -991,3 +991,4 @@ Blockiert (0): keine
 | 2026-12-17 | ECON-001a, ECON-001b | → ERLEDIGT / IN_ARBEIT | Standardwerte belegt; Erhaltung über Halving und Replay-Neustart getestet | Guardian-Wechsel, Checkpoint-Wiederherstellung |
 | 2026-12-17 | ROT-001a | → IN_PRUEFUNG | 307 Wochen bestätigt, Alternativen mit K1-Schranke tabelliert | Simulation ROT-001b |
 | 2026-12-17 | RELEASE-001a, RELEASE-001c, FUTURE-001a | → IN_PRUEFUNG | Freigabekriterien, Fragenkataloge, Statusentwurf, eCash-Schnittstellen | Eigentümer-Review |
+| 2026-12-17 | PAY-001d, PAY-001f | → IN_PRUEFUNG | Rotationsprototyp mit beschränkter Wartezeit und atomgenauer Aufteilung; Skalierung: Planung billig, Arbeitsvolumen ist die Grenze | Konsensintegration PAY-001g, UI PAY-001e |
