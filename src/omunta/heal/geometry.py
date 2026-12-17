@@ -1,7 +1,5 @@
 """Static check over local failure states. No key transfer, no authority on votes."""
-from itertools import product
-
-from itertools import combinations
+from itertools import combinations, product
 
 from ..core.quorum import AQ7, DUAL
 
@@ -18,10 +16,11 @@ def _check_inputs(geo, copies, max_withheld):
             raise ValueError("holder count")
 
 
-def plan_counts(geo, copies, k, max_withheld):
-    """Rule-neutral variant: every per-region online vector the geometry accepts
+def plan_counts_reference(geo, copies, k, max_withheld):
+    """Reference: every per-region online vector the geometry accepts
     (geo.accepts_counts), worst readable count first, ties by smallest vector.
-    Exhaustive, so only for small geometries (7 x 4 = 78,125 vectors)."""
+    Exhaustive, prod(n_r + 1) vectors (7 x 4 = 78,125; 7 x 44 = 45^7 ~ 3.7e11),
+    so only for small geometries and as oracle for ``plan_counts``."""
     _check_inputs(geo, copies, max_withheld)
     best = None
     for online in product(*(range(n + 1) for n in geo.sizes)):
@@ -56,6 +55,70 @@ def plan_monotone(geo, copies, k, max_withheld):
             have = _readable(worst, geo.sizes, copies, max_withheld)
             return dict(pass_check=have >= k, min_available=have, witness_online=worst)
     return dict(pass_check=False, min_available=0, witness_online=None)
+
+
+def _options(sizes, copies, max_withheld):
+    """Per region the only two online counts that matter (SCALE-001c).
+
+    Region r is readable iff online + c - n > b, i.e. iff online > u with
+    u = n - c + b. The readable bit is a non-decreasing step function of the
+    online count. For a *monotone* rule (more signers never turn acceptance
+    into rejection) the largest online count with a given readable bit
+    dominates every smaller count with the same bit: same contribution to
+    the objective, and acceptance can only improve. So per region it
+    suffices to consider (0, min(n, u)) and, if u < n, (1, n)."""
+    opts = []
+    for n, c, b in zip(sizes, copies, max_withheld):
+        u = n - c + b
+        o = [(0, min(n, u))]
+        if u < n:
+            o.append((1, n))
+        opts.append(o)
+    return opts
+
+
+def _feasible(geo, prefix, prefix_read, opts, budget):
+    """Is there an accepted completion of ``prefix`` whose readable count is at
+    most ``budget``? Exact for monotone rules (see ``_options``)."""
+    rest = opts[len(prefix):]
+    for choice in product(*rest):
+        read = prefix_read + sum(r for r, _ in choice)
+        if read <= budget and geo.accepts_counts(tuple(prefix) + tuple(o for _, o in choice)):
+            return True
+    return False
+
+
+def plan_counts(geo, copies, k, max_withheld):
+    """Rule-neutral worst case over all accepted per-region online vectors.
+
+    Same result as ``plan_counts_reference`` (same minimum, same witness:
+    lexicographically smallest accepted vector with that minimum) but with at
+    most 2^m acceptance checks for the minimum and sum_r (n_r + 1) * 2^(m-r-1)
+    for the witness instead of prod(n_r + 1). Requires a monotone rule; the
+    dual and q7 rules are monotone (tests/v32/test_heal_planner_scale.py checks
+    this exhaustively for the shipped geometries)."""
+    _check_inputs(geo, copies, max_withheld)
+    sizes = geo.sizes
+    opts = _options(sizes, copies, max_withheld)
+    best = None
+    for choice in product(*opts):
+        read = sum(r for r, _ in choice)
+        if (best is None or read < best) and geo.accepts_counts(tuple(o for _, o in choice)):
+            best = read
+    if best is None:
+        raise ValueError("geometry accepts no online vector")
+    prefix, prefix_read = [], 0
+    for i, n in enumerate(sizes):
+        u = n - copies[i] + max_withheld[i]
+        for v in range(n + 1):
+            r = int(v > u)
+            if prefix_read + r <= best and _feasible(geo, prefix + [v], prefix_read + r, opts, best):
+                prefix.append(v)
+                prefix_read += r
+                break
+    witness = tuple(prefix)
+    have = _readable(witness, sizes, copies, max_withheld)
+    return dict(pass_check=have >= k, min_available=have, witness_online=witness)
 
 
 def plan(geo, copies, k, max_withheld):

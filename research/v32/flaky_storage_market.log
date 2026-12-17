@@ -1,0 +1,26 @@
+____________________ test_checks_pass_and_forged_leaf_fails ____________________
+[gw1] linux -- Python 3.13.18 /tmp/ov/bin/python
+
+stored = (b'\xce\xa3\xe2\x1eL\xc7\xd4<\xb5\xb8\x1e\xa1\xd0\xbe\xaa\x1eq\xc1G\r\xe3\xbf4[q\xfc\x8fb\xa9\xe1J\xe4]?\xf3\xe5=#\x83...0fda1c9bcff830867c36630053271aab8dc0e', 'a6f0e8d8f4be93b7f2ca4c8d5f04231216c800effc8d74c7294ec2d9f32949eb', ..
+
+    def test_checks_pass_and_forged_leaf_fails(stored):
+        _, _, prep, tx = stored
+        n = prep["frag_len"] // S.LEAF
+        for f in range(S.N):
+            idx = S.challenge("b", tx["id"], 3, f, n, 6)
+            good = S.respond(prep["fragments"][f], prep["levels"][f], idx)
+            assert S.verify_response(tx, f, idx, good)
+            other = S.respond(prep["fragments"][(f + 1) % S.N], prep["levels"][(f + 1) % S.N], idx)
+            assert not S.verify_response(tx, f, idx, other)
+            bad = list(good)
+            bad[-1] = (bytes(S.LEAF), bad[-1][1])
+>           assert not S.verify_response(tx, f, idx, bad)
+E           AssertionError: assert not True
+E            +  where True = <function verify_response at 0x7f0df41b2a20>({'t': 'storage_anchor', 'domain': 'OMUNTA/v0.31/storage', 'owner': 'o', 'roots': ['c9393821d06c8c2c7727dce5038e433f27d...20fda1c9bcff830867c36630053271aab8dc0e', 'a6f
+E            +    where <function verify_response at 0x7f0df41b2a20> = S.verify_response
+
+tests/v31/test_storage_market.py:81: AssertionError
+=========================== short test summary info ============================
+SKIPPED [1] tests/v31/test_space_tickets.py:13: could not import 'chiapos': No module named 'chiapos'
+1 failed, 700 passed, 1 skipped in 128.96s (0:02:08)
+exit 1

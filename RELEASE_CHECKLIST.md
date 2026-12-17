@@ -1,4 +1,6 @@
 # Release checklist
+
+> Release status per stage (lab, private testnet, public testnet, mainnet) is maintained in **[TODO.md](TODO.md)** (section „Freigaben je Stufe“, task RELEASE-001). Step 0 of every release: `make todo-check` passes and no P0 entry is open for the target stage.
 The checklist below describes the historical v0.19 lab. The cooperative
 research branch uses the separate [v0.23 release gates](docs/v23/KNOWN_LIMITATIONS.md)
 and [test report](docs/v23/TEST_REPORT.md).

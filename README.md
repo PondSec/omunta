@@ -7,6 +7,8 @@
 
 # Omunta research private testnet
 
+> **Arbeitsstand und offene Aufgaben: [TODO.md](TODO.md)** – die einzige maßgebliche Aufgabenliste (Regeln in [CONTRIBUTING.md](CONTRIBUTING.md)).
+
 Omunta is the new name of the project formerly called C³T Cash. From v0.22
 on, the unit is **OMT**, the commands are `omunta`, `omuntad`, `omunta-wallet`
 and `omunta-explorer`, the Python package is `omunta` and the protocol

@@ -1,5 +1,7 @@
 # Roadmap – gates before any wider testnet
 
+> Current status of every gate and task: **[TODO.md](TODO.md)** (authoritative). The table below is the historical v0.19 gate list; each gate is tracked there (G1 → PERF-001c, G2 → RELEASE-001d, G3/G4 → SYBIL-001/ROT-001, G5 → ROT-001d, G6 → PERF-001, G7 → HEAL-001b, G8 → RELEASE-001b, G9 → BASE-001b/BASE-001e, G10 → RELEASE-001f).
+
 v0.19 is a private research testnet. Each gate below must be met, with
 evidence in the repository, before inviting outside operators.
 

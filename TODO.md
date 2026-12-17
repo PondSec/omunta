@@ -1,0 +1,1077 @@
+# Omunta – TODO (maßgebliche Gesamtübersicht)
+
+Diese Datei ist die **einzige** maßgebliche Aufgabenliste des Repositorys.
+Versionsordner (`docs/v*/NEXT_STEPS.md`, `KNOWN_LIMITATIONS.md`, Abschlussberichte)
+sind historische Berichte; ihr offener Inhalt ist hier übernommen und wird nur
+hier fortgeschrieben. Regeln: [CONTRIBUTING.md](CONTRIBUTING.md#todomd-pflicht-für-jede-änderung),
+Prüfer: [tools/todo/todo_check.py](tools/todo/todo_check.py) (`make todo-check`,
+`make todo-update`, `make todo-diff BASE=dev`).
+
+## Gesamtstand
+
+Omunta ist ein **privates Forschungstestnetz** (Python, ML-DSA-65/ML-KEM-768).
+Es gibt keine produktive Freigabe, keine öffentlichen Nodes und keine echten
+Guthaben. Eine prozentuale Produktreife wird bewusst nicht angegeben.
+Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
+
+<!-- BEGIN GENERATED: todo-summary (make todo-update) -->
+
+| Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| P0 | 11 | 12 | 9 | 0 | 0 | 11 | 0 | 0 | 43 |
+| P1 | 15 | 2 | 1 | 0 | 7 | 2 | 0 | 0 | 27 |
+| P2 | 2 | 2 | 1 | 0 | 1 | 0 | 0 | 0 | 6 |
+| P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
+| **Summe** | **29** | **16** | **12** | **0** | **8** | **13** | **1** | **0** | **79** |
+
+Offene P0-Einträge (32): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [TODO-001b](#todo-001b--ci-job-für-pull-requests-und-pushes), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001b](#base-001b--ci-deckt-alle-aktuellen-suiten-ab), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [PAY-001g](#pay-001g--wartezeit-neuer-bei-vollem-service-pool-begrenzen), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [Q7-003b](#q7-003b--wiederaufnahme-nach-halt-im-28er-netz), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [ROT-001a](#rot-001a--diversitätshorizont-nachrechnen-307-wochen-bei-308-sitzen), [ROT-001b](#rot-001b--regelvergleich-mit-identischen-kriterien), [ROT-001c](#rot-001c--mandatsarten-und-sonderfälle-getrennt-testen), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit), [ECON-001b](#econ-001b--atomgenaue-geldmengenerhaltung-über-zustandswechsel)
+
+Offene externe Abnahmen (8): [TODO-001e](#todo-001e--branchschutz-mit-verpflichtendem-statuscheck-aktivieren), [BASE-001e](#base-001e--gitlab-ci-und-arm64-images), [PERF-001b](#perf-001b--hardwaremessungen-pi-zero-2-w-pi-5-dell-i5-9500-proxmox), [PERF-001c](#perf-001c--privater-lauf-mit-zwei-dann-vier-unabhängigen-teilnehmern), [PERF-001d](#perf-001d--dauerläufe-7-und-30-tage), [RELEASE-001d](#release-001d--unabhängige-externe-sicherheitsprüfung), [RELEASE-001e](#release-001e--rechtliche-beurteilung-deutschlandeu-und-datenschutz), [RELEASE-001f](#release-001f--lizenzentscheidung)
+
+Blockiert (0): keine
+
+<!-- END GENERATED: todo-summary -->
+
+### P0-Blocker in Worten
+
+- **SCALE-001:** Jede Geometrie über 64 Sitze scheitert an `MAX_SEATS`; ab 196 Sitzen passt keine Lieferbestätigung in die Rundengrenze (Standard: vier), ab ≈ 316 Sitzen kein vollständiges Zertifikat in einen 2-MiB-Rahmen (SCALE-001h). Formatentwurf liegt vor, Implementierung offen (SCALE-001f).
+- **HEAL-001d:** Jeder ausgegebene Coin steht mit eigenem Zertifikat im Snapshot; nach höchstens 532 (28 Sitze) bzw. 49 (308 Sitze) Coin-Entscheidungen verweigert der Proposer Checkpoints. Heal ist zudem fest auf 7 × 4 (HEAL-001e).
+- **PAY-001:** Qualifikation nur bis 2.073 (W = 4) bzw. 4.147 (W = 8) aktive Mitglieder erreichbar; bei vollem Pool unbeschränkte Wartezeit für Neue (PAY-001g). Rotationsprototyp belegt die Lösung im Modell; die Grenze bleibt das Arbeitsvolumen.
+- **Q7-001 … Q7-003, POCC-001:** im Thread „Build v0.32 Adaptive Q7 und PoCC“ (Branch `dev-adaptive-q7`, auf GitHub). Q7-002 in Prüfung; neu offen: Q7-001a (formales Modell), Q7-003a (Live-Rekonfiguration), Q7-003b (keine Wiederaufnahme nach Halt im 28er-Netz).
+- **ECON-001, ROT-001:** Teilbelege vorhanden, Abnahmen offen.
+
+### Nächste fünf konkret ausführbaren Aufgaben
+
+1. **SCALE-001f** – getrennt übertragene, verifizierbare Lieferbelege mit einer Bestätigung je Runde als genesis-gebundenes Forschungsprofil (Entwurf: [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md) §5).
+2. **HEAL-001d** – Snapshotformat ohne ein Zertifikat je Coin entwerfen und messen (gemeinsam mit SCALE-001e Variante B).
+3. **PAY-001g** – Rotation aus [src/omunta/research/service_rotation.py](src/omunta/research/service_rotation.py) als Profil in `ocgp/service.py`, mit Test „Pool voll, keine Fluktuation“.
+4. **HEAL-001b** – streamende Kodierung mit Staging und atomarer Übernahme für Snapshots > 64 MiB.
+5. **ECON-001b** – Erhaltungstest um Guardian-Wechsel und Wiederherstellung aus Checkpoint erweitern.
+
+### Freigaben je Stufe
+
+| Stufe | Status | Begründung / fehlende Belege |
+|---|---|---|
+| Lokales Labor | **freigegeben für Forschung** | Tests und Labore laufen lokal mit Wegwerfschlüsseln; siehe BASE-001 für offene Fehler |
+| Privates Testnetz (eigene Rechner) | **nicht freigegeben** | RELEASE-001a, PERF-001c/d, BASE-001 grün in CI auf dem Endstand |
+| Öffentliches Testnetz | **nicht freigegeben** | SCALE-001, PAY-001, SYBIL-001, RELEASE-001d/e/f (externe Prüfung, Recht, Lizenz) |
+| Mainnet | **nicht freigegeben** | alle P0, externe Prüfung, Rechtsklärung, unabhängige Betreiber (RELEASE-001), ECON-001 |
+
+## Wiederaufnahme
+
+- **Stand 2026-12-17:** Branch `dev-todo` (Basis `dev` = `c8bac69`), nur lokal, kein Push (Vorgabe Masterprompt). Sicherung als Git-Bundle in den Projektdateien (`omunta/v32-todo/dev-todo.bundle`). Abschlussbericht: [docs/v32/ABSCHLUSSBERICHT.md](docs/v32/ABSCHLUSSBERICHT.md).
+- **Parallel:** Thread „Build v0.32 Adaptive Q7 und PoCC“ auf `dev-adaptive-q7` (Q7-001, Q7-002, Q7-003, POCC-001). Nicht anfassen; beim Zusammenführen dessen Ergebnisse in diese Einträge übernehmen. Konfliktgefahr: `core/params.py` (Profile), `core/quorum.py`, `heal/manifest.py` (HEAL-001e), Monotonietest der neuen Regel in `tests/v32/test_heal_planner_scale.py` ergänzen (SCALE-001c).
+- **Umgebung:** `python3 -m venv /tmp/ov && /tmp/ov/bin/pip install -e '.[test,research]' pytest-xdist`. Für das Legacy-Paket OpenSSL ≥ 3.5 als System-libcrypto: OpenSSL 3.5.4 aus https://github.com/openssl/openssl/releases (SHA-256 `967311f84955316969bdb1d8d4b983718ef42338639c621ec4c34fddef355e99`) nach `/tmp/openssl35` bauen und `LD_LIBRARY_PATH=/tmp/openssl35/lib` setzen.
+- **Letztes belegtes Ergebnis:** Abschlussregression siehe [research/v32/TEST_REPORT_V32.md](research/v32/TEST_REPORT_V32.md).
+- **Nächster Befehl:** `make todo-check && LD_LIBRARY_PATH=/tmp/openssl35/lib /tmp/ov/bin/python -m pytest -q -n 4 tests`, danach Punkt 1 der nächsten fünf Aufgaben.
+
+## Aufgaben
+
+### TODO-001 – Verbindliche Gesamtübersicht und ihre Durchsetzung
+- Status: IN_ARBEIT
+- Priorität: P0
+- Bereich: Projektprozess
+- Abhängigkeiten: keine
+- Abnahme: TODO.md existiert als einzige Liste; Prüfer, Makefile-Ziele, CI-Job, Pre-Commit-Check und Regeln in CLAUDE.md, AGENTS.md, CONTRIBUTING.md sind vorhanden und mit Positiv- und Negativtests belegt; Branchschutz als externe Aufgabe geführt.
+- Stand: Übersicht, Prüfer, Hook, CI-Workflow und Regeln vorhanden; 30 Tests grün. Die Prüfung greift derzeit **nur lokal** (Make-Ziele, optionaler Hook). Der CI-Job läuft erst nach einem Push und ist ohne Branchschutz nicht verpflichtend.
+- Beleg: [tools/todo/todo_check.py](tools/todo/todo_check.py)
+- Restarbeit: TODO-001b auf GitHub verifizieren, TODO-001e durch Eigentümer.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### TODO-001a – Prüfer und Makefile-Ziele
+- Status: ERLEDIGT
+- Priorität: P0
+- Bereich: Projektprozess
+- Abhängigkeiten: keine
+- Abnahme: `make todo-check`, `make todo-update` (idempotent, Handeinträge unverändert) und `make todo-diff` prüfen IDs, Pflichtfelder, Status, Abhängigkeiten, Zyklen, Belegpfade, Unterpunkte, Zähler und ERLEDIGT-Nachweise; Änderungsvergleich verlangt substanzielle Eintrags- und Protokollpflege, meldet verlorene IDs.
+- Stand: Prüfer mit Unterbefehlen check, generate, diff, ci; Makefile-Ziele todo-check, todo-update, todo-diff, todo-hook, todo-test.
+- Beleg: [tests/todo/test_todo_check.py](tests/todo/test_todo_check.py), [tools/todo/todo_check.py](tools/todo/todo_check.py)
+- Restarbeit: keine
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+- Abnahmenachweis: `python -m pytest -q tests/todo`: 30 bestanden (2026-12-17), darunter Codeänderung ohne TODO scheitert, dokumentierte Änderung besteht, unbelegtes ERLEDIGT scheitert, Wiedereröffnung nach Regression besteht, verlorene ID scheitert, Datum/Leerzeichen allein scheitern, Umbenennung, Einführung, flacher Klon, neuer Branch, fehlende Basis.
+
+### TODO-001b – CI-Job für Pull Requests und Pushes
+- Status: IN_PRUEFUNG
+- Priorität: P0
+- Bereich: CI
+- Abhängigkeiten: TODO-001a
+- Abnahme: Eigener Workflow-Job vergleicht bei PRs gegen die Merge-Base, bei Pushes gegen den Vorher-Stand, bei neuen Branches gegen die Merge-Base mit `origin/dev`; ohne Basis sichtbare Warnung statt Vollprüfung. Lauf auf GitHub belegt.
+- Stand: Workflow `todo` mit Job `todo-check` geschrieben (fetch-depth 0, Merge-Base bei PR, before-SHA bei Push, Merge-Base mit origin/dev bei neuem Branch, sichtbare Warnung ohne Basis). Die Basiserkennung ist lokal mit simulierten Ereignisvariablen getestet; ein Lauf auf GitHub fehlt, weil dieser Auftrag nicht pushen darf.
+- Beleg: [.github/workflows/todo.yml](.github/workflows/todo.yml), [tests/todo/test_todo_check.py](tests/todo/test_todo_check.py)
+- Restarbeit: Nach dem ersten Push den Lauf auf GitHub prüfen und Ergebnis hier eintragen.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### TODO-001c – Optionaler Pre-Commit-Check auf dem Index
+- Status: ERLEDIGT
+- Priorität: P1
+- Bereich: Projektprozess
+- Abhängigkeiten: TODO-001a
+- Abnahme: Versionierter Hook prüft den vorgemerkten Stand, ungestagte TODO-Änderungen genügen nicht; Installation überschreibt keine privaten Hooks.
+- Stand: Hook `tools/todo/pre-commit` prüft den Index (`git show :TODO.md`, `git diff --cached`); `make todo-hook` installiert nur, wenn kein Hook existiert, sonst Hinweis.
+- Beleg: [tools/todo/pre-commit](tools/todo/pre-commit), [tools/todo/install_hook.sh](tools/todo/install_hook.sh), [tests/todo/test_todo_check.py](tests/todo/test_todo_check.py)
+- Restarbeit: keine
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+- Abnahmenachweis: Tests `test_staged_mode_ignores_unstaged_todo` und `test_pre_commit_hook_blocks_undocumented_commit` grün (2026-12-17).
+
+### TODO-001d – Regeln in CLAUDE.md, AGENTS.md, CONTRIBUTING.md und Verlinkung
+- Status: ERLEDIGT
+- Priorität: P0
+- Bereich: Dokumentation
+- Abhängigkeiten: keine
+- Abnahme: Regeln sinngleich in allen drei Dateien; TODO.md verlinkt in README, ROADMAP, RELEASE_CHECKLIST und PR-Vorlage.
+- Stand: Regeln sinngleich in CLAUDE.md, AGENTS.md (neu) und CONTRIBUTING.md (ergänzt, nicht überschrieben); TODO.md verlinkt in README, ROADMAP, RELEASE_CHECKLIST und neuer PR-Vorlage.
+- Beleg: [CLAUDE.md](CLAUDE.md), [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), [.github/pull_request_template.md](.github/pull_request_template.md)
+- Restarbeit: keine
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+- Abnahmenachweis: Dateien im Stand vorhanden; Links von `make todo-check` als existierend geprüft.
+
+### TODO-001e – Branchschutz mit verpflichtendem Statuscheck aktivieren
+- Status: EXTERN
+- Priorität: P1
+- Bereich: Repository-Administration
+- Abhängigkeiten: TODO-001b
+- Abnahme: In GitHub ist für `dev` und `main` der Statuscheck `todo / todo-check` als „required“ eingetragen; Screenshot oder API-Ausgabe der Branch-Protection liegt vor.
+- Stand: Nicht aktiviert. Bis dahin greift die Prüfung nur lokal und in CI, nicht verpflichtend.
+- Beleg: ausstehend
+- Restarbeit: Administrationsschritt durch Eigentümer.
+- Verantwortlich: Eigentümer (Repository-Admin)
+- Aktualisiert: 2026-12-17
+- Rolle: Repository-Administrator von `pondsec/omunta`
+- Verfahren: Settings → Branches → Branch protection rule für `dev` und `main` → „Require status checks to pass“ → `todo-check` auswählen (erscheint nach dem ersten Lauf des Workflows `todo`).
+- Erwarteter Beleg: `gh api repos/pondsec/omunta/branches/dev/protection` zeigt `todo-check` unter `required_status_checks.contexts`.
+
+### BASE-001 – Regression und CI-Abdeckung
+- Status: IN_ARBEIT
+- Priorität: P0
+- Bereich: Tests und CI
+- Abhängigkeiten: keine
+- Abnahme: Alle aktuellen Suiten (v19 … v31, heal, field, Legacy, todo) laufen; Ergebnisse getrennt nach bestanden, fehlgeschlagen, übersprungen, abgebrochen, nicht gestartet; CI deckt alle Suiten in schnellen und ausführlichen Jobs ab; TLA+-Gegenbeispiele und PQ-Interop in beiden Richtungen bleiben.
+- Stand: Abschlussregression auf `32e839b`: 1.775 bestanden, 0 fehlgeschlagen, 1 übersprungen; e2e 30/30. CI-Erweiterung geschrieben, Lauf auf GitHub fehlt.
+- Beleg: [research/v32/TEST_REPORT_V32.md](research/v32/TEST_REPORT_V32.md)
+- Restarbeit: BASE-001b (GitHub-Lauf), BASE-001e (extern), BASE-001f.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### BASE-001a – Baseline auf dem Ausgangsstand
+- Status: ERLEDIGT
+- Priorität: P0
+- Bereich: Tests
+- Abhängigkeiten: keine
+- Abnahme: Testlauf aller Suiten auf `c8bac69` mit Plattform, Python, OpenSSL und Backend dokumentiert.
+- Stand: 1.237 bestanden, 165 fehlgeschlagen, 266 Fehler, 1 übersprungen, 2 Module nicht gesammelt; 15 min auf 4 CPU.
+- Beleg: [research/v32/BASELINE.md](research/v32/BASELINE.md)
+- Restarbeit: keine
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+- Abnahmenachweis: Lauf auf `c8bac69` mit Umgebungsangaben dokumentiert; Ursachen je Fehlerklasse aus JUnit-XML ausgezählt.
+
+### BASE-001b – CI deckt alle aktuellen Suiten ab
+- Status: IN_PRUEFUNG
+- Priorität: P0
+- Bereich: CI
+- Abhängigkeiten: BASE-001a
+- Abnahme: `.github/workflows/v19.yml` bzw. ein neuer Workflow führt v22–v31, heal, field und todo aus; Lauf auf GitHub grün oder Fehler als Einträge geführt.
+- Stand: `.github/workflows/v19.yml`: schneller Job führt zusätzlich v22–v31, heal und field aus; neuer Job `full` führt alle historischen Suiten mit libsodium und Forschungsabhängigkeiten parallel aus; TLA- und Interop-Schritte unverändert. Auf GitHub noch nicht gelaufen (kein Push erlaubt).
+- Beleg: [.github/workflows/v19.yml](.github/workflows/v19.yml)
+- Restarbeit: Lauf auf GitHub nach Push prüfen; ggf. Laufzeit des schnellen Jobs anpassen.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### BASE-001c – Fehlschläge der Gesamtsuite klären
+- Status: ERLEDIGT
+- Priorität: P0
+- Bereich: Tests
+- Abhängigkeiten: BASE-001a
+- Abnahme: Jeder Fehlschlag ist als Umgebungsproblem (mit Nachweis) oder Code-Regression (eigene ID) eingeordnet.
+- Stand: Nachlauf der 11 betroffenen Suiten mit OpenSSL 3.5.4 (libcrypto-Backend) und numpy/scipy/networkx: 700 bestanden, 1 fehlgeschlagen, 1 übersprungen (chiapos). Alle 431 Baseline-Ausfälle waren Umgebung. Der eine Fehlschlag `tests/v31/test_storage_market.py::test_checks_pass_and_forged_leaf_fails` ist nicht reproduzierbar (3 Wiederholungen und 280 Versuche mit eigenem Skript grün) und als BASE-001f geführt.
+- Beleg: [research/v32/BASELINE.md](research/v32/BASELINE.md), [research/v32/TEST_REPORT_V32.md](research/v32/TEST_REPORT_V32.md), [research/v32/flaky_storage_market.log](research/v32/flaky_storage_market.log)
+- Restarbeit: keine
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+- Abnahmenachweis: Abschlussregression mit OpenSSL 3.5.4 und Forschungsabhängigkeiten ohne Fehlschlag; damit sind alle 431 Baseline-Ausfälle als Umgebung belegt. Der Einzelfall ist als BASE-001f getrennt geführt.
+
+### BASE-001d – Abschlussregression auf dem Endstand
+- Status: ERLEDIGT
+- Priorität: P0
+- Bereich: Tests
+- Abhängigkeiten: BASE-001a
+- Abnahme: Vollständige Regression, `make v19-e2e`, Manifestprüfung, TODO-Prüfung und `git diff --check` auf dem letzten Commit; Testzahlen beziehen sich genau auf diesen Stand.
+- Stand: Gesamtsuite, e2e, Quellmanifest, Heal-Prüfsummen, diff --check und TODO-Prüfung auf `32e839b`. Nicht gelaufen: TLA+ (kein Java), Docker-Interop und Images, GitHub-Actions.
+- Beleg: [research/v32/TEST_REPORT_V32.md](research/v32/TEST_REPORT_V32.md), [research/v32/e2e-acceptance.md](research/v32/e2e-acceptance.md)
+- Restarbeit: bei jedem neuen Endstand wiederholen; TLA+ und Interop in CI (BASE-001b).
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+- Abnahmenachweis: 1.775 bestanden, 0 fehlgeschlagen, 1 übersprungen (chiapos); e2e 30/30; Manifest 1.735 Dateien OK (2026-12-17).
+
+### BASE-001e – GitLab-CI und arm64-Images
+- Status: EXTERN
+- Priorität: P2
+- Bereich: CI
+- Abhängigkeiten: keine
+- Abnahme: `.gitlab-ci.yml` lief einmal grün auf einer GitLab-Instanz; arm64-Image wurde auf arm64-Hardware gestartet und hat die Selbsttests bestanden.
+- Stand: Beides nie ausgeführt (KNOWN_LIMITATIONS Nr. 15 und 17).
+- Beleg: ausstehend
+- Restarbeit: Instanz bzw. Hardware bereitstellen.
+- Verantwortlich: Eigentümer
+- Aktualisiert: 2026-12-17
+- Rolle: Eigentümer mit GitLab-Zugang bzw. Pi-5-Hardware
+- Verfahren: Repository nach GitLab spiegeln und Pipeline starten; auf einem Pi 5 `docker run --rm --entrypoint python omunta:0.19 -c "from omunta.core import pq; print(pq.info())"`.
+- Erwarteter Beleg: Pipeline-Link bzw. Konsolenausgabe mit Architektur `aarch64`.
+
+### BASE-001f – Sporadischer Fehlschlag im Speichermarkt-Test
+- Status: OFFEN
+- Priorität: P2
+- Bereich: Tests
+- Abhängigkeiten: keine
+- Abnahme: Ursache des einmaligen Fehlschlags von `test_checks_pass_and_forged_leaf_fails` (Antwort eines anderen Fragments wurde akzeptiert) gefunden; Test deterministisch (fester Seed) oder Fehler im Modell behoben.
+- Stand: Einmal im parallelen Lauf aufgetreten, danach nicht reproduzierbar. Vermutung: zufällige Testdaten mit identischen Blättern in Füllbereichen; nicht belegt.
+- Beleg: [research/v32/flaky_storage_market.log](research/v32/flaky_storage_market.log)
+- Restarbeit: Seed protokollieren, Füllbereich der Fragmente prüfen.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### SCALE-001 – Größenlimits vor jeder Skalierung auflösen
+- Status: IN_ARBEIT
+- Priorität: P0
+- Bereich: Serialisierung, Vergütung, Heal
+- Abhängigkeiten: BASE-001a
+- Abnahme: Alle festen Grenzen inventarisiert und mit echten Nachrichten vermessen; begrenztes, prüfbares Belegformat implementiert und getestet; Heal-Planer für große Geometrien effizient und gegen die Referenz geprüft; neue Geometrien erst freigegeben, wenn ihre ganze Verarbeitung funktioniert.
+- Stand: a–c belegt, d und e als Bericht, f–h offen. Neuer Befund: ab ≈ 316 Sitzen passt kein vollständiges Zertifikat in einen Rahmen (SCALE-001h).
+- Beleg: [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md)
+- Restarbeit: Unterpunkte a–h.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### SCALE-001a – Geometriegrenzen MAX_SEATS und Q7-Form prüfen
+- Status: ERLEDIGT
+- Priorität: P0
+- Bereich: Konsens
+- Abhängigkeiten: keine
+- Abnahme: Grenzen im aktuellen Checkout mit Test belegt.
+- Stand: MAX_SEATS = 64, MAX_REGIONS = 16, Q7 nur 7 × 4, MAX_WIRE = 2 MiB im aktuellen Checkout bestätigt.
+- Beleg: [tests/v32/test_scale_limits.py](tests/v32/test_scale_limits.py)
+- Restarbeit: keine (Aufhebung ist SCALE-001f/g bzw. Q7-003)
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+- Abnahmenachweis: `test_max_seats_is_64`, `test_frame_limit_is_2_mib` grün (2026-12-17).
+
+### SCALE-001b – Lieferbestätigungen: Rechnung und echte Nachrichten
+- Status: ERLEDIGT
+- Priorität: P0
+- Bereich: Full-Node-Vergütung
+- Abhängigkeiten: keine
+- Abnahme: Zulässige Aufgabenanzahl für 28, 56, 84, 140, 196, 308 Sitze rechnerisch reproduziert und mit echten serialisierten, signierten Nachrichten gemessen.
+- Stand: 5, 2, 1, 1, 0, 0 zulässige Aufgaben rechnerisch und mit echten signierten Quittungen bestätigt; analytische Schranke liegt stets über dem Messwert. Standard 4 nur bis 28 Sitze zulässig.
+- Beleg: [tools/v32/scale_limits.py](tools/v32/scale_limits.py), [research/v32/scale_limits.json](research/v32/scale_limits.json), [tests/v32/test_scale_limits.py](tests/v32/test_scale_limits.py)
+- Restarbeit: keine
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+- Abnahmenachweis: Messung mit ML-DSA-65 (pyca/OpenSSL 4.0.3) für alle sechs Größen; Test `test_real_signed_receipts_respect_the_analytic_bound` grün.
+
+### SCALE-001c – Effizienter Heal-Planer für große Geometrien
+- Status: ERLEDIGT
+- Priorität: P0
+- Bereich: Heal
+- Abhängigkeiten: keine
+- Abnahme: Vollständige Aufzählung durch exakt begründeten Algorithmus ersetzt; für kleine Fälle identisch zur Referenz; große Geometrien in Sekunden.
+- Stand: `plan_counts` nutzt die Zwei-Werte-Reduktion (Beweis in SKALIERUNG.md §4); Referenz als `plan_counts_reference` erhalten. 7 × 44 in 2 ms, 7 × 120 in 9 ms.
+- Beleg: [tests/v32/test_heal_planner_scale.py](tests/v32/test_heal_planner_scale.py), [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md)
+- Restarbeit: keine für `aq7` (Monotonie 7 × 4 erschöpfend und Gleichheit von `plan_monotone` und `plan_counts` für 7 × 4, 8, 12, 44 in tests/v32/test_heal_planner_scale.py ergänzt); weitere neue Regeln ebenso.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+- Abnahmenachweis: Monotonie von dual und q7 erschöpfend geprüft; Ergebnis und Zeuge identisch zur Referenz für 7 × 4 (q7, dual) und drei weitere Geometrien; bestehende Heal- und Q7×Heal-Tests (288) grün.
+
+### SCALE-001d – Weitere feste Grenzen inventarisieren
+- Status: IN_PRUEFUNG
+- Priorität: P0
+- Bereich: Serialisierung, Registry, Snapshots, APIs, UI
+- Abhängigkeiten: keine
+- Abnahme: Tabelle aller Konstanten mit Fundstelle, Wirkung und Konflikt mit Zielgeometrien.
+- Stand: Inventar von 14 Grenzen mit Fundstelle und Konflikt (SKALIERUNG.md §3), per Codesuche erstellt.
+- Beleg: [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md)
+- Restarbeit: Wallet-, Explorer- und Operator-UI-Listen auf große Größen testen; Wirkung von MAX_BUFFER_PER_INSTANCE messen (SCALE-001i).
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### SCALE-001e – Begrenztes Format für umfangreiche signierte Belege entwerfen
+- Status: IN_PRUEFUNG
+- Priorität: P0
+- Bereich: Protokoll
+- Abhängigkeiten: SCALE-001b
+- Abnahme: Varianten (gemeinsame Stapel, getrennte Belege, kompakte Sitzreferenzen, Teilnachrichten) mit Größen verglichen; Entscheidung mit Begründung.
+- Stand: Varianten A–E mit gemessenen Größen verglichen; Empfehlung D + B + E (getrennte Belege, eine Bestätigung je Runde, Teilnachrichten für Zertifikate) mit Regeln für das Profil.
+- Beleg: [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md)
+- Restarbeit: Entwurf durch Implementierung (SCALE-001f) und Review bestätigen.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### SCALE-001f – Belegformat als Forschungsprofil implementieren
+- Status: OFFEN
+- Priorität: P0
+- Bereich: Protokoll
+- Abhängigkeiten: SCALE-001e
+- Abnahme: Opt-in-Profil, genesis-gebunden; Tests zu Vollständigkeit, deterministischer Rekonstruktion, Duplikaten, Reihenfolge, Wiederanlauf und Speichergrenzen; Vergütungssemantik unverändert.
+- Stand: nicht begonnen
+- Beleg: ausstehend
+- Restarbeit: Implementierung.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### SCALE-001g – Freigabe neuer Geometrien
+- Status: OFFEN
+- Priorität: P0
+- Bereich: Konsens
+- Abhängigkeiten: SCALE-001f, Q7-003
+- Abnahme: Für jede neue Geometrie laufen Genesis, Zertifikate, Vergütung, Snapshot, Heal, API und UI Ende-zu-Ende.
+- Stand: nicht begonnen
+- Beleg: ausstehend
+- Restarbeit: nach SCALE-001f und Q7-003.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### SCALE-001h – Zertifikatstransport ab etwa 316 Sitzen
+- Status: OFFEN
+- Priorität: P0
+- Bereich: Protokoll, Transport
+- Abhängigkeiten: SCALE-001e
+- Abnahme: Zertifikate mit mehr Signaturen als ein Rahmen fasst werden in begrenzten Teilnachrichten übertragen, vollständig rekonstruiert und geprüft; Tests zu Duplikaten, fremden Teilen, Reihenfolge, Abbruch und Speichergrenze.
+- Stand: Gemessen: Signaturliste mit 308 Einträgen 2.042.965 Byte (97,4 % von 2 MiB); ab ≈ 316 passt sie nicht.
+- Beleg: [research/v32/scale_limits.json](research/v32/scale_limits.json)
+- Restarbeit: Implementierung im Forschungsprofil.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### SCALE-001i – Nachrichtenpuffer der Konsensmaschine bei mehr als 64 Sitzen
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Konsens
+- Abhängigkeiten: SCALE-001a
+- Abnahme: Messung, ob `MAX_BUFFER_PER_INSTANCE = 64` bei mehr Sitzen früh eintreffende Stimmen verwirft und den Fortschritt verzögert; ggf. Grenze an die Geometrie binden.
+- Stand: im Inventar gefunden, nicht gemessen
+- Beleg: ausstehend
+- Restarbeit: Simulation mit > 64 Sitzen nach Q7-003.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### PAY-001 – Faire, tatsächlich abrufbare Full-Node-Vergütung
+- Status: IN_ARBEIT
+- Priorität: P0
+- Bereich: Full-Node-Vergütung
+- Abhängigkeiten: SCALE-001b
+- Abnahme: Rollen und Anspruchsgründe exakt beschrieben; Pfad Registrierung → Aufgabe → Lieferung → Quorum → Wallet → Reservefreigabe gemessen; skalierbare faire Dienstplanung getestet für 100 … 1.000.000 Teilnehmer; UI zeigt die geforderten Felder.
+- Stand: Rollen und Qualifikationsgrenze analysiert; Befund: bei vollem Pool unbeschränkte Wartezeit für Neue (PAY-001g).
+- Beleg: [docs/v32/VERGUETUNG.md](docs/v32/VERGUETUNG.md)
+- Restarbeit: Unterpunkte a–f.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### PAY-001a – Rollen und Anspruchsgründe
+- Status: IN_PRUEFUNG
+- Priorität: P0
+- Bereich: Full-Node-Vergütung
+- Abhängigkeiten: keine
+- Abnahme: Dokument trennt Full Node, registrierten Dienstanbieter, Bewerber, aktiven Dienstanbieter und Guardian, mit Codeverweisen; Doppelrollen und Doppelzahlung geprüft.
+- Stand: Fünf Rollen mit Anspruchsgrund und Codeverweisen beschrieben; doppelte Bezahlung derselben Lieferung ist durch eindeutige sortierte Empfänger je Runde ausgeschlossen; Doppelrollen mit getrennten Schlüsseln sind möglich und nicht verhinderbar.
+- Beleg: [docs/v32/VERGUETUNG.md](docs/v32/VERGUETUNG.md)
+- Restarbeit: Doppelrollen-Fall (Guardian und Dienstkonto derselben Person) als Test festhalten.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### PAY-001b – Pfad bis zur Wallet-Gutschrift messen
+- Status: OFFEN
+- Priorität: P0
+- Bereich: Full-Node-Vergütung
+- Abhängigkeiten: PAY-001a
+- Abnahme: Ein Test oder Labor zeigt jede Station mit Runde und Betrag bis zur Gutschrift und Reservefreigabe.
+- Stand: nicht begonnen
+- Beleg: ausstehend
+- Restarbeit: Messung.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### PAY-001c – Erreichbarkeit der Qualifikation
+- Status: ERLEDIGT
+- Priorität: P0
+- Bereich: Full-Node-Vergütung
+- Abhängigkeiten: keine
+- Abnahme: Für Poolgrößen bis 65.536 berechnet, ob 100 Aufgaben bei 95 % in 51.840 Runden mit vier bzw. acht Aufgaben pro Runde erreichbar sind; fehlende Zuweisung von Verweigerung getrennt.
+- Stand: Exaktes Round-Robin-Modell: Qualifikation in 51.840 Runden nur bis 2.073 (W = 4) bzw. 4.147 (W = 8) aktive Mitglieder erreichbar; Standard 1.024: 88,9 Tage; 65.536: 15,6 Jahre (W = 4). Fehlende Zuweisung zählt nicht als Verweigerung (misses nur für zugewiesene Runden).
+- Beleg: [tools/v32/pay_qualification.py](tools/v32/pay_qualification.py), [research/v32/pay_qualification.json](research/v32/pay_qualification.json), [tests/v32/test_pay_qualification.py](tests/v32/test_pay_qualification.py), [docs/v32/VERGUETUNG.md](docs/v32/VERGUETUNG.md)
+- Restarbeit: keine (Konsequenz in PAY-001d)
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+- Abnahmenachweis: Geschlossene Formel gleich `assignment_ids` für 8 Poolgrößen, Schranken umschließen den simulierten schlechtesten Fall; 13 Tests grün (2026-12-17).
+
+### PAY-001d – Skalierbare faire Dienstplanung
+- Status: IN_PRUEFUNG
+- Priorität: P0
+- Bereich: Full-Node-Vergütung
+- Abhängigkeiten: PAY-001c
+- Abnahme: Prototyp mit fairer Warteschlange, beweisbarer Maximalwartezeit unter Annahmen, atomgenauer Verteilung, Rundungsresten, begrenztem Nachrichtenaufwand; Tests zu fehlender Nachfrage, Verspätung, Austritt, Wiederaufnahme, Neustart; keine Emission für Online-Sein.
+- Stand: Forschungsprototyp mit Rotation nach `term_tasks`, FIFO, Round-Robin, Inaktivität nur für zugewiesene Fehlrunden und atomgenauer Aufteilung; 7 Tests: ohne Rotation Aushungern reproduziert, mit Rotation beschränkte Wartezeit und Fairness, Erhaltung bei fehlender Nachfrage, Austritt und Wiedereintritt. Nicht im Konsens.
+- Beleg: [src/omunta/research/service_rotation.py](src/omunta/research/service_rotation.py), [tests/v32/test_service_rotation.py](tests/v32/test_service_rotation.py), [docs/v32/VERGUETUNG.md](docs/v32/VERGUETUNG.md)
+- Restarbeit: Wartezeitschranke formal beweisen; Neustart/verspätete Bestätigung im Prototyp; Integration als Profil über PAY-001g.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### PAY-001e – Vergütungsanzeige im UI
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Operator-UI, Wallet
+- Abhängigkeiten: PAY-001d
+- Abnahme: UI zeigt letzte Aufgabe, nächsten erwartbaren Einsatz (falls berechenbar, sonst „unbekannt“), Status, bestätigte Arbeit, abrufbaren Betrag, gesperrte Reserve, Ablehnungsgrund; Browsertest.
+- Stand: Prototyp liefert die Anzeigefelder (`RotatingPool.view`, „unknown“ statt erfundener Werte); UI noch nicht umgesetzt.
+- Beleg: ausstehend
+- Restarbeit: UI.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### PAY-001f – Skalentests 100 bis 1.000.000 Teilnehmer
+- Status: IN_PRUEFUNG
+- Priorität: P0
+- Bereich: Full-Node-Vergütung
+- Abhängigkeiten: PAY-001d
+- Abnahme: Echte Laufzeitgrenzen getrennt von synthetischen Modellen; Nachweis bzw. dokumentierte Grenze, ob jede aktive Einheit regelmäßig an die Reihe kommt.
+- Stand: Prototyp gemessen bei 100 … 1.000.000 Teilnehmern (≤ 0,006 ms je Runde, Registrierung 1 Mio. in 0,7 s); Modell: ab etwa 10.000 aktiven Einheiten kein regelmäßiger Einsatz, weil das Arbeitsvolumen (4 Aufgaben je Runde) nicht reicht. Messung und Modell getrennt ausgewiesen.
+- Beleg: [tools/v32/pay_rotation_scale.py](tools/v32/pay_rotation_scale.py), [research/v32/pay_rotation_scale.json](research/v32/pay_rotation_scale.json)
+- Restarbeit: Messung im echten Registry-Pfad (nicht nur Prototyp) und mit zusätzlichen Arbeitsarten nach VAULT-001.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### PAY-001g – Wartezeit Neuer bei vollem Service-Pool begrenzen
+- Status: OFFEN
+- Priorität: P0
+- Bereich: Full-Node-Vergütung
+- Abhängigkeiten: PAY-001c
+- Abnahme: Neues, genesis-gebundenes Profil mit Rotation im Service-Pool; Test zeigt beschränkte Wartezeit eines Neuankömmlings bei vollem Pool ohne Fluktuation; Altprofile byte-identisch.
+- Stand: Befund: aktive Mitglieder verlassen den Pool nur durch Austritt oder 8 verpasste zugewiesene Aufgaben; Wartende verfallen nach ≤ 200 Runden; Wartezeit bei vollem Pool unbeschränkt.
+- Beleg: [docs/v32/VERGUETUNG.md](docs/v32/VERGUETUNG.md)
+- Restarbeit: Regel entwerfen, Test, PROTOCOL.md, CHANGELOG.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### Q7-001 – Adaptive Q7 mathematisch unabhängig prüfen
+- Status: IN_ARBEIT
+- Priorität: P0
+- Bereich: Konsens
+- Abhängigkeiten: keine
+- Abnahme: Wie im Gesamtauftrag §4 Q7-001 (Referenz- und effiziente Variante, Monotonie, Symmetrie, Quorumsgröße, Schnittgarantien, n = 4 gegen bestehende Konsensfunktion, Maximalität, formales Modell).
+- Stand: Regel `aq7` (7 × n, n Vielfaches von 4, 4 … 804) in [src/omunta/core/aq7.py](src/omunta/core/aq7.py) und unabhängige 21-Gruppen-Referenz mit Bruchrechnung in [tests/v32/aq7_reference.py](tests/v32/aq7_reference.py). Erschöpfend geprüft für n = 4 … 20 (alle Zählvektoren) und geordnet für n = 4 und 8 (4.782.969 Vektoren): 0 Abweichungen, 0 Monotonie- und 0 Permutationsverletzungen; n = 4 identisch zur v0.28-Q7-Regel (78.125 Vektoren). Bewiesen und geprüft: Toleranz = h ≥ F für n ≥ 8 (bei n = 4 nur 7 < F = 8), globale Überlappung genau 2T − N, regionale Überlappung ≥ r = n − d + 1 in mindestens 3 Regionen (scharf), zwei ganze Regionen toleriert. Maximalität: AQ7 ist genau dann eindeutig maximal, wenn d ungerade ist; bei geradem d (z. B. n = 16, 28, 80, 804) gibt es größere kompatible Familien (n = 16: 1.537 Profile). Q7-Maximalität per Brute Force bestätigt.
+- Beleg: [tests/v32/test_aq7_math.py](tests/v32/test_aq7_math.py), [tools/v32/aq7_math.py](tools/v32/aq7_math.py), [research/v32/math/aq7_math.json](research/v32/math/aq7_math.json), [research/v32/TABLES.md](research/v32/TABLES.md)
+- Restarbeit: Beweise schriftlich in docs/v32 (MATHEMATICAL_PROOFS.md, MAXIMALITY.md); formales Modell als Q7-001a.
+- Verantwortlich: Thread „Build v0.32 Adaptive Q7 und PoCC“
+- Aktualisiert: 2026-12-17
+
+### Q7-001a – Formales Modell der AQ7-Regel
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Konsens, formale Verifikation
+- Abhängigkeiten: Q7-001
+- Abnahme: Maschinengeprüfter Beweis (z. B. Lean oder TLA+/Apalache) für Monotonie, globale Überlappung 2T − N und regionale Überlappung in ≥ 3 Regionen für allgemeines n.
+- Stand: nicht begonnen; bisher erschöpfende Prüfung bis n = 20 und Papierbeweise.
+- Beleg: ausstehend
+- Restarbeit: Werkzeug wählen, Modell schreiben.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### Q7-002 – Risikomodell und Dimensionierung
+- Status: IN_PRUEFUNG
+- Priorität: P0
+- Bereich: Konsens, Risiko
+- Abhängigkeiten: Q7-001
+- Abnahme: Wie im Gesamtauftrag §4 Q7-002 (30 Jahre, Zielwerte, p-Reihe, Kandidaten, Schranke, exakte und stabile Numerik, Sensitivität).
+- Stand: Faktor 20 verworfen. 157.788 Wahlen, Union-Bound je Wahl (gilt bei beliebiger Abhängigkeit zwischen Wahlen), Schranken 1 % … 0,001 %, f = 1 … 33 %. Binomial, hypergeometrisch, Beta-Binomial, Betreiberblöcke, gewichtete Auswahl (Monte Carlo), Regionsausfall, Sensitivität. Hypothesentabelle bei ε = 1 %: 10 % → 84, 15 % → 140, 20 % → 308 exakt minimal; 25 % → 812 minimal (840 reicht), 30 % → 5.404 (5.628 reicht). 30 % bei ε = 0,1 % braucht ≈ 6.216 Sitze; 33 % ist praktisch unerreichbar. Korrelation ρ = 0,01 bei 25 % ist mit keiner Größe erreichbar. Numerik: exakt, scipy, Log-Raum und mpmath stimmen auf 6e−13 (log10) überein.
+- Beleg: [tools/v32/sizing.py](tools/v32/sizing.py), [research/v32/sizing/sizing.json](research/v32/sizing/sizing.json), [research/v32/TABLES.md](research/v32/TABLES.md)
+- Restarbeit: Dokumentation THIRTY_YEAR_MODEL.md und Prüfung durch eine zweite Person.
+- Verantwortlich: Thread „Build v0.32 Adaptive Q7 und PoCC“
+- Aktualisiert: 2026-12-17
+
+### Q7-003 – Aktivierung, Rekonfiguration und Mandate
+- Status: IN_ARBEIT
+- Priorität: P0
+- Bereich: Konsens
+- Abhängigkeiten: Q7-001
+- Abnahme: Wie im Gesamtauftrag §4 Q7-003 (Profil `v32-adaptive-q7`, Genesis-Bindung, Übergänge 28 → … → 840, kontrolliertes Warten, Alt-Commit-Befund).
+- Stand: Profil `v32-adaptive-q7` mit eigener Geometrie-Domäne `OMUNTA/v0.32/geometry` (bindet Regel und Sitze je Region); alte Profile unverändert. Laborengine [src/omunta/v32/epochs.py](src/omunta/v32/epochs.py): COMMIT durch altes Quorum, READY durch neues, Übergangszertifikate als Linie, Sign-once-Journal, SafetyHalt mit Doppelsignatur-Beleg, offene Transaktionen werden übertragen, Reserve 54/46 ohne Burn. Deterministischer Regler [src/omunta/v32/controller.py](src/omunta/v32/controller.py) mit Hysterese und Warten mit Begründung. Echtes Mehrprozess-Netz 28 Sitze (omuntad): Fortschritt bei h = 7 Ausfällen, Halt bei 8, aber **keine Wiederaufnahme** nach Neustart eines Sitzes binnen 360 s (Q7-003b). omuntad selbst kann die Größe noch nicht live ändern (Q7-003a).
+- Beleg: [tests/v32/test_reconfig.py](tests/v32/test_reconfig.py), [tests/v32/test_aq7_profile.py](tests/v32/test_aq7_profile.py), [tools/v32/process_aq7.py](tools/v32/process_aq7.py), [research/v32/scaling/process-aq7-28.json](research/v32/scaling/process-aq7-28.json)
+- Restarbeit: Q7-003a, Q7-003b; Mehrprozess-Netz 56 Sitze; Alt-Commit-Befund aus docs/v028 §8 Nr. 1 gegen die neue Engine prüfen.
+- Verantwortlich: Thread „Build v0.32 Adaptive Q7 und PoCC“
+- Aktualisiert: 2026-12-17
+
+### Q7-003a – Live-Rekonfiguration in omuntad
+- Status: OFFEN
+- Priorität: P0
+- Bereich: Konsens, Node
+- Abhängigkeiten: Q7-003, SCALE-001f
+- Abnahme: omuntad führt den in der Laborengine geprüften Übergang (COMMIT/READY, Linie, Journal) Ende-zu-Ende im Mehrprozess-Netz aus, inklusive Absturz während des Übergangs.
+- Stand: nur in der Laborengine umgesetzt; der Node lehnt Größenänderungen ab.
+- Beleg: ausstehend
+- Restarbeit: Integration in node/logic.py und Genesis-Konfiguration.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### Q7-003b – Wiederaufnahme nach Halt im 28er-Netz
+- Status: OFFEN
+- Priorität: P0
+- Bereich: Konsens, Lebendigkeit
+- Abhängigkeiten: keine
+- Abnahme: Nach Halt durch h + 1 Ausfälle und Neustart eines Sitzes läuft das Netz in reproduzierbar begrenzter Zeit weiter; Ursache dokumentiert und getestet.
+- Stand: Gemessen mit `v32-adaptive-q7`, 7 × 4: nach Neustart 7 fehlende Sitze (akzeptiertes Muster), trotzdem kein Fortschritt in 360 s + 90 s. Verdacht: Peer-Backoff (bootstrap.BACKOFF_MAX = 300 s) oder View-Timeouts; nicht belegt.
+- Beleg: [research/v32/scaling/process-aq7-28.json](research/v32/scaling/process-aq7-28.json)
+- Restarbeit: Knotenlogs auswerten, gleiche Messung mit Profil `v28-q7` als Vergleich.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### POCC-001 – Proof of Continuous Capacity (Ressourcenmodell)
+- Status: IN_ARBEIT
+- Priorität: P0
+- Bereich: Zulassung, Ressourcen
+- Abhängigkeiten: keine
+- Abnahme: Wie im Gesamtauftrag §5 POCC-001 (Forschungsprofil, Mindestgrößen, k=32-Widerspruch, Superadditivität von C, Prototypen für Speicher- und Bandbreitenbelege, 1,75-MiB-Probe, Auswahl ohne Identitätsannahme).
+- Stand: Isoliertes Laborprofil `v32-pocc-lab` (kein Genesis-Profil) in [src/omunta/v32/pocc.py](src/omunta/v32/pocc.py): C(S,B) = min(⌊S/S0⌋, ⌊B/B0⌋), Superadditivität (Aufteilen bringt nie mehr Einheiten) per Hypothesis geprüft; chiapos-Plots an v0.31-Ticketschlüssel gebunden, exklusive Plotbindung, gleichzeitige Bandbreitenproben je Gruppe, Probezeit 180 Epochen, 98 % Verfügbarkeit, Ablauf, kein OMT-Pfand; Tresorspeicher zählt nicht. Befund: k=32-Plot ≈ 97,5 GiB > S0 = 64 GiB, also ist 64 GiB mit echtem Proof-of-Space k ≥ 32 nicht vereinbar. Auswahlvergleich A–F simuliert.
+- Beleg: [tests/v32/test_pocc.py](tests/v32/test_pocc.py), [tools/v32/selection.py](tools/v32/selection.py), [research/v32/selection/selection.json](research/v32/selection/selection.json), [research/v32/economics/economics.json](research/v32/economics/economics.json)
+- Restarbeit: 1,75-MiB-Probe gesondert messen; Bandbreitenbeweis ohne vertrauenswürdige Prüfer bleibt offenes Forschungsproblem; Dokumentation POCC.md.
+- Verantwortlich: Thread „Build v0.32 Adaptive Q7 und PoCC“
+- Aktualisiert: 2026-12-17
+
+### ROT-001 – Faire Zulassung und Ablösung der Gründer
+- Status: IN_ARBEIT
+- Priorität: P0
+- Bereich: Rotation
+- Abhängigkeiten: keine
+- Abnahme: FIFO, Kohorten-Cap, Auslosung, Kapazitätsgewichtung und Kombinationen mit identischen Kriterien verglichen (Gini, Amtszeiten, längste Wartezeit, ersetzte Gründersitze, Folgegenerationen); Mandatsarten getrennt getestet; frischer Node verifiziert Stand unabhängig.
+- Stand: v0.26 liefert FIFO + Kohorten-Cap mit Satz K1 ([docs/v26/DECENTRALIZATION.md](docs/v26/DECENTRALIZATION.md)); Vergleich mit Auslosung und Kapazität fehlt.
+- Beleg: [docs/v26/ROTATION_DECISION.md](docs/v26/ROTATION_DECISION.md)
+- Restarbeit: Unterpunkte a–d.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### ROT-001a – Diversitätshorizont nachrechnen (307 Wochen bei 308 Sitzen)
+- Status: IN_PRUEFUNG
+- Priorität: P0
+- Bereich: Rotation
+- Abhängigkeiten: keine
+- Abnahme: Rechnung 2.016 Runden × 300 s × 307 Kohorten reproduziert, Alternativen (Cap > 1, kürzere Kohorten) mit Wirkung auf Wartezeit und Konzentration tabelliert.
+- Stand: 307 Wochen bei 308 Sitzen (cap 1, 7-Tage-Kohorte) bestätigt, 63 Wochen bei 64; Alternativen mit Cap 1–8 und Kohorten 1–7 Tage samt K1-Schranke tabelliert.
+- Beleg: [docs/v32/ROTATION_HORIZONT.md](docs/v32/ROTATION_HORIZONT.md), [tools/v32/rot_horizon.py](tools/v32/rot_horizon.py), [research/v32/rot_horizon.json](research/v32/rot_horizon.json)
+- Restarbeit: Wartezeiten mit Simulator (ROT-001b) statt Untergrenze messen; Blockadegrenzen aus Q7-001 einsetzen.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### ROT-001b – Regelvergleich mit identischen Kriterien
+- Status: OFFEN
+- Priorität: P0
+- Bereich: Rotation
+- Abhängigkeiten: ROT-001a
+- Abnahme: Simulator vergleicht alle Regeln mit gleicher Ankunftsfolge und Seeds; keine neue aktive Regel ohne Vergleich.
+- Stand: nicht begonnen
+- Beleg: ausstehend
+- Restarbeit: Simulator erweitern (`research/rotation26.py`).
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### ROT-001c – Mandatsarten und Sonderfälle getrennt testen
+- Status: OFFEN
+- Priorität: P0
+- Bereich: Rotation
+- Abhängigkeiten: keine
+- Abnahme: Tests für Gründungsrechte, Übergangsmandate, reguläre Amtszeiten, Sperrfristen, leere Warteschlange, verspätete Bewerbung und fehlenden Nachfolger; keine dauerhafte Privilegierung.
+- Stand: Teilweise in tests/v26 abgedeckt, nicht einzeln zugeordnet.
+- Beleg: ausstehend
+- Restarbeit: Zuordnung und Lückentests.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### ROT-001d – Langfristige Vertrauensanker und vorwärtssichere Signaturen
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Kryptografie-Integration (Forschung)
+- Abhängigkeiten: keine
+- Abnahme: Bewertung XMSS/LMS-basierter Konstruktionen für ausgeschiedene Guardian-Schlüssel über Bibliotheken (keine eigenen Primitive), Long-Range-Schutz für frisch startende Nodes beschrieben.
+- Stand: offen seit v0.19 (ROADMAP G5, v26 KNOWN_LIMITATIONS Nr. 11).
+- Beleg: ausstehend
+- Restarbeit: Forschung.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### HEAL-001 – Gemeinsame Wiederherstellung
+- Status: IN_ARBEIT
+- Priorität: P0
+- Bereich: Heal, Snapshots
+- Abhängigkeiten: keine
+- Abnahme: Vorhandene Tests und R-Punkte einzeln bewertet; Manifestbindung, Konfigurationen, Quorum, Zeitstand, Wiederanlauf, fehlende Fragmente, alte Sicherung, Mehrfachinstanz, Rücksetzschutz und Rückkehr getestet; Snapshots > 64 MiB begrenzt und verifizierbar übertragbar mit atomarer Übernahme; 21-Paar-Matrix auf dem Endstand.
+- Stand: Bestandsaufnahme abgeschlossen: 12 Prüfpunkte mit Tests grün, Lücken: alte Sicherung lokal nicht erkennbar, Zweitinstanz nicht ausschließbar, > 64 MiB nicht unterstützt, 21-Paar-Matrix nicht wiederholt.
+- Beleg: [docs/v32/HEAL_UND_TRESOR_BESTAND.md](docs/v32/HEAL_UND_TRESOR_BESTAND.md)
+- Restarbeit: Unterpunkte a–c.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### HEAL-001a – Bestandsaufnahme der Heal-Tests und offenen Punkte
+- Status: ERLEDIGT
+- Priorität: P0
+- Bereich: Heal
+- Abhängigkeiten: BASE-001a
+- Abnahme: Tabelle: Prüfpunkt → Test → Ergebnis auf dem aktuellen Stand → verbleibende Lücke.
+- Stand: Tabelle Prüfpunkt → Test → Ergebnis → Lücke für alle im Auftrag genannten Punkte.
+- Beleg: [docs/v32/HEAL_UND_TRESOR_BESTAND.md](docs/v32/HEAL_UND_TRESOR_BESTAND.md), [research/v32/BASELINE.md](research/v32/BASELINE.md)
+- Restarbeit: keine (Lücken in HEAL-001b, HEAL-001c, ECON-001b)
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+- Abnahmenachweis: Zuordnung zu 49 Heal-Tests; alle grün im Baseline-Lauf vom 2026-12-17.
+
+### HEAL-001b – Snapshots über 64 MiB
+- Status: IN_ARBEIT
+- Priorität: P0
+- Bereich: Snapshots
+- Abhängigkeiten: HEAL-001a
+- Abnahme: Begrenzte, verifizierbare Stückelung mit atomarer Übernahme; Tests zu Abbruch, Wiederaufnahme, falschen Stücken und Rückwärtskompatibilität.
+- Stand: Analyse: Die Übertragung ist bereits gestückelt (256-KiB-Stücke mit Digest je Fragment im Layout); die Grenze ist die Gesamtgröße im Speicher (`snapshot_bytes`, MSR-Kodierung im RAM). Das Layout wächst linear (≈ 380 KB bei 1 GiB) und passt bis etwa 5 GiB in einen Rahmen. Hauptursache des Wachstums ist HEAL-001d.
+- Beleg: [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md)
+- Restarbeit: Streamende Kodierung mit Stück-Merkle-Wurzel, Staging-Verzeichnis und atomarer Übernahme per Umbenennung; Tests zu Abbruch, Wiederaufnahme, falschen Stücken, Rückwärtskompatibilität (Format-Kennung).
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### HEAL-001c – 21-Paar-Prozessmatrix auf dem Endstand wiederholen
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Heal
+- Abhängigkeiten: HEAL-001b
+- Abnahme: `python tools/heal/process_probe.py --all-pairs --cases 1,2,3,4,5,6,7 --first-only 3,4,6` auf dem finalen Code, alle Paare PASS oder Fehler als Einträge.
+- Stand: Lauf A lief vor `82ce450`, nur drei Paare danach wiederholt.
+- Beleg: ausstehend
+- Restarbeit: etwa 100 Minuten Laufzeit.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### HEAL-001d – Snapshot-Wachstum durch ein Zertifikat je ausgegebenem Coin
+- Status: OFFEN
+- Priorität: P0
+- Bereich: Snapshots, Skalierung
+- Abhängigkeiten: SCALE-001e
+- Abnahme: Snapshotgröße wächst nicht mehr um ein vollständiges Commit-Zertifikat je Coin-Entscheidung (z. B. Zertifikate über Stapel von Entscheidungen oder Verweis auf zertifizierte Registry-Schritte); weiterhin jede Entscheidung beim Import prüfbar; Größenmessung vorher/nachher.
+- Stand: Gemessen über die Signaturliste: höchstens 532 (28 Sitze) bzw. 49 (308 Sitze) Coin-Entscheidungen passen in 64 MiB; danach verweigert der Proposer Checkpoints.
+- Beleg: [research/v32/scale_limits.json](research/v32/scale_limits.json), [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md)
+- Restarbeit: Format entwerfen (gemeinsam mit SCALE-001e Variante B), Forschungsprofil, Tests.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### HEAL-001e – Heal-Manifeste für andere Geometrien als 7 × 4
+- Status: OFFEN
+- Priorität: P0
+- Bereich: Heal
+- Abhängigkeiten: Q7-003
+- Abnahme: `require_geometry` und `GEOMETRY` sind an die zertifizierte Geometrie gebunden statt fest 7 × 4 (19/5/3); Tests für mindestens zwei weitere zulässige Geometrien.
+- Stand: Heal lehnt jede Geometrie außer 7 × 4 ab (`heal/manifest.py`).
+- Beleg: [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md)
+- Restarbeit: nach Q7-003 (paralleler Thread) umsetzen.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### ECON-001 – Vergütung, Geldmenge und wirtschaftliche Tragfähigkeit
+- Status: IN_ARBEIT
+- Priorität: P0
+- Bereich: Geldmodell
+- Abhängigkeiten: keine
+- Abnahme: Standardwerte am Code geprüft; atomgenaue Geldmengenerhaltung über Wechsel, Halvings, Neustarts und Wiederherstellung; Szenarien 100 … 1.000.000 Teilnehmer über 30 Jahre mit getrennten Kostenarten; ESI_GUARANTEED konservativ.
+- Stand: Standardwerte per Test bestätigt; Erhaltung über Halving und Replay-Neustart getestet.
+- Beleg: ausstehend
+- Restarbeit: Unterpunkte a–c.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### ECON-001a – Standardwerte am Code prüfen
+- Status: ERLEDIGT
+- Priorität: P0
+- Bereich: Geldmodell
+- Abhängigkeiten: keine
+- Abnahme: 20 OMT, 300 s, Halving 420.420, 60/40, 54/46, 51.840 Runden Bindung per Test gegen die Profile belegt.
+- Stand: 20 OMT, 300 s, Halving 420.420 (Grenze exakt), Obergrenze 1.681.679.994.534.540 Atome, 46 % Reserve (54/46), 51.840 Runden = 180 Tage, 60/40 in v24-Profilen, Pool 1.024/256/8, Qualifikation 100/95 %/51.840, 4 Aufgaben je Runde.
+- Beleg: [tests/v32/test_econ_defaults.py](tests/v32/test_econ_defaults.py)
+- Restarbeit: keine
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+- Abnahmenachweis: 5 Tests grün (2026-12-17) gegen `core/params.py` und das Profil `v24-open`.
+
+### ECON-001b – Atomgenaue Geldmengenerhaltung über Zustandswechsel
+- Status: IN_ARBEIT
+- Priorität: P0
+- Bereich: Geldmodell
+- Abhängigkeiten: ECON-001a
+- Abnahme: Test summiert verfügbare, gesperrte, abrufbare, ausgezahlte, nicht emittierte und recycelte Beträge über Wechsel, Halving, Neustart und Wiederherstellung; kein Burn, kein zusätzlicher Mint.
+- Stand: Test über die erste Halving-Grenze mit verpassten Diensten: scheduled = Summe der Belohnungen zertifizierter Runden, issued + unissued = scheduled, Geldidentität der Registry, vollständige Invarianten, Neustart per Replay ergibt identischen Zustand. Nicht verdiente Anteile bleiben unissued (kein Burn).
+- Beleg: [tests/v32/test_econ_conservation.py](tests/v32/test_econ_conservation.py)
+- Restarbeit: Guardian-Wechsel und Wiederherstellung aus Checkpoint in denselben Test aufnehmen.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### ECON-001c – Szenarien und Kostenmodell über 30 Jahre
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Geldmodell
+- Abhängigkeiten: ECON-001a
+- Abnahme: Tabellen für 100 … 1.000.000 Teilnehmer; Kostenarten getrennt; kein erfundener OMT-Kurs; nominelle Reserve vs. durchsetzbarer Verlust.
+- Stand: nicht begonnen
+- Beleg: ausstehend
+- Restarbeit: Modell.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### SYBIL-001 – Wirtschaftlich belastbare Sybil-Resistenz
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Zulassung (Forschung)
+- Abhängigkeiten: POCC-001
+- Abnahme: Kosten pro Identität ohne Kapital belegt oder Grenze dokumentiert; Schlüssel, Regionen, IPs oder Tickets nie als unabhängige Menschen gezählt.
+- Stand: OPEN seit v0.26 (Ziel 1); v0.31 empfiehlt Plots, nicht Tresor-Prüfungen ([docs/v31/SYBIL_UND_SPEICHER.md](docs/v31/SYBIL_UND_SPEICHER.md)).
+- Beleg: ausstehend
+- Restarbeit: nach POCC-001.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### VAULT-001 – Vom lokalen Modell zum privaten Mehrprozess-Testnetz
+- Status: IN_ARBEIT
+- Priorität: P1
+- Bereich: Tresor
+- Abhängigkeiten: keine
+- Abnahme: Vorhandene Funktionen mit Tests bestätigt; Node-Dienst mit Upload, verschlüsselter Speicherung in getrennten Prozessen, Auflistung, Abruf, Integritätsprüfung, Fehleranzeige und Wiederaufnahme; Wallet-Integration; Fragmentvarianten verglichen; Vergütung ohne Burn mit Testledger.
+- Stand: Vorhandene Funktionen mit Tests bestätigt; Node-Dienst, Wallet-Speichern/Abrufen und Vergleich der Fragmentvarianten fehlen.
+- Beleg: [docs/v32/HEAL_UND_TRESOR_BESTAND.md](docs/v32/HEAL_UND_TRESOR_BESTAND.md)
+- Restarbeit: Unterpunkte a–d.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### VAULT-001a – Vorhandene Tresorfunktionen verifizieren
+- Status: ERLEDIGT
+- Priorität: P1
+- Bereich: Tresor
+- Abhängigkeiten: BASE-001a
+- Abnahme: Schlüsselverwaltung, Papiercode, Shamir, verschlüsselte Fragmente, Reparatur und burnfreie Abrechnung je mit grünem Test belegt.
+- Stand: Schlüsselverwaltung, Papiercode, Shamir, verschlüsselte Fragmente, Reparatur, burnfreie Abrechnung, Wallet-Seite und CLI je einem grünen Test zugeordnet; Heal-Checkpoint-Speicher und Dokumententresor sind getrennte Module.
+- Beleg: [docs/v32/HEAL_UND_TRESOR_BESTAND.md](docs/v32/HEAL_UND_TRESOR_BESTAND.md), [tests/v31/test_vault.py](tests/v31/test_vault.py), [tests/v31/test_wallet_vault.py](tests/v31/test_wallet_vault.py)
+- Restarbeit: keine
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+- Abnahmenachweis: Nachlauf 2026-12-17 mit OpenSSL 3.5.4 und numpy: tests/v31/test_vault.py 16/16 und test_wallet_vault.py 2/2 grün.
+
+### VAULT-001b – Tresordienst im Node (Mehrprozess)
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Tresor
+- Abhängigkeiten: VAULT-001a
+- Abnahme: Upload, Speicherung auf getrennten Prozessen, Liste, Abruf, Integrität, Wiederaufnahme; kein Klartext oder Schlüssel in Logs.
+- Stand: nicht begonnen
+- Beleg: ausstehend
+- Restarbeit: Implementierung.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### VAULT-001c – Fragmentvarianten 5/7, 8/14, 20/50, 34/85
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Tresor
+- Abhängigkeiten: keine
+- Abnahme: Speicherfaktor, Nichterreichbarkeit, Datenverlust, Reparaturdauer und -bandbreite, Regionszuordnung bei mehr Fragmenten als Regionen mit gemeinsamem Ausfallrisiko.
+- Stand: nicht begonnen
+- Beleg: ausstehend
+- Restarbeit: Modell.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### VAULT-001d – Tresorvergütung mit privatem Testledger
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Tresor, Geldmodell
+- Abhängigkeiten: VAULT-001b
+- Abnahme: Finanzierung, Laufzeit, Verlängerung, Erstattung, Rundung, unverdiente Anteile, einmalige Auszahlung, Ablauf, Geldmengenerhaltung; kein Burn; keine Probeabrechnung als echte Zahlung bezeichnet.
+- Stand: Abrechnungsmodell ohne Burn im Labor (`8893af4`).
+- Beleg: ausstehend
+- Restarbeit: Integration.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### VAULT-001e – Namenskollision `Vault` auflösen
+- Status: OFFEN
+- Priorität: P3
+- Bereich: Tresor, Heal
+- Abhängigkeiten: keine
+- Abnahme: Checkpoint-Ablage (`heal/service.py::Vault`) und Dokumententresor tragen unterscheidbare Namen; Tests und Doku angepasst; keine Verhaltensänderung.
+- Stand: beide heißen `Vault`, Module getrennt
+- Beleg: [docs/v32/HEAL_UND_TRESOR_BESTAND.md](docs/v32/HEAL_UND_TRESOR_BESTAND.md)
+- Restarbeit: Umbenennung nach Abstimmung mit dem parallelen Thread (Heal-Code).
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### VAULT-002 – Löschen und Wiederherstellung
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Tresor
+- Abhängigkeiten: VAULT-001a
+- Abnahme: Semantik für Vertragsende, signierte Löschung, Reparaturende, Rückkehr alter Replikate; Prüfung mit synthetischen Dateien; Unterscheidung Verweisentfernung / Löschbestätigung / kryptografische Löschung; sichere kryptografische Löschung bleibt offen, solange Rekonstruktion möglich ist.
+- Stand: nicht begonnen
+- Beleg: ausstehend
+- Restarbeit: Semantik und Tests.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### UX-001 – Wallet, Explorer und Operator
+- Status: OFFEN
+- Priorität: P1
+- Bereich: UI
+- Abhängigkeiten: keine
+- Abnahme: Grafische Abläufe für Ersteinrichtung, Testnet-Beitritt, Wallet-Verknüpfung, Service-Pool, Bewerbung, Auszahlung, Backup, Wiederherstellung und Tresor; DE/EN, Dark/Light, mobil, Tastatur; Netztrennung; Anzeige von Geometrie, Mindeststimmen, Wartegründen, Beträgen; unbekannte Zahlen als unbekannt; automatisierte Browsertests.
+- Stand: Teile vorhanden (Explorer, Operator-UI, Wallet-Tresorseite).
+- Beleg: ausstehend
+- Restarbeit: Lückenanalyse und Umsetzung.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### PERF-001 – Skalierung, Hardware und Dauerbetrieb
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Leistung
+- Abhängigkeiten: SCALE-001
+- Abnahme: Messreihe 4 … 5.628 Guardians nur in zulässigen Profilen, größte stabile Konfiguration und erste Grenze protokolliert; Messgrößen p50/p95/p99, CPU, RSS, Netz, Zertifikatsgrößen; Hardwarebefehle vorbereitet; Messung, Simulation und Projektion getrennt.
+- Stand: 28 Guardian-Daemons auf einem Rechner (v0.28) gemessen.
+- Beleg: [docs/v028/ABSCHLUSSBERICHT.md](docs/v028/ABSCHLUSSBERICHT.md)
+- Restarbeit: Unterpunkte a–c.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### PERF-001a – Lokale Messreihe mit echter Kryptografie
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Leistung
+- Abhängigkeiten: SCALE-001a
+- Abnahme: Reproduzierbarer Workload, Messung vor und nach Änderungen, begrenzte Ressourcen.
+- Stand: nicht begonnen
+- Beleg: ausstehend
+- Restarbeit: Messskript.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### PERF-001b – Hardwaremessungen (Pi Zero 2 W, Pi 5, Dell i5-9500, Proxmox)
+- Status: EXTERN
+- Priorität: P1
+- Bereich: Leistung
+- Abhängigkeiten: PERF-001a
+- Abnahme: Messprotokolle mit Strombedarf, RAM, Last und k=32-Plot-Erstellung je Gerät.
+- Stand: keine Hardware in dieser Umgebung
+- Beleg: ausstehend
+- Restarbeit: Messung auf Geräten des Eigentümers.
+- Verantwortlich: Eigentümer
+- Aktualisiert: 2026-12-17
+- Rolle: Eigentümer mit Zugriff auf die Geräte
+- Verfahren: Befehle aus PERF-001a auf jedem Gerät ausführen, Ergebnis-JSON unter `research/v32/hardware/` ablegen.
+- Erwarteter Beleg: je Gerät eine JSON-Datei mit Umgebungsdaten und Messwerten.
+
+### PERF-001c – Privater Lauf mit zwei, dann vier unabhängigen Teilnehmern
+- Status: EXTERN
+- Priorität: P1
+- Bereich: Betrieb
+- Abhängigkeiten: PERF-001a, RELEASE-001a
+- Abnahme: Getrennte Netze, Zahlungen, Rotation, Neustart und Betrieb nach Ausscheiden der Gründer protokolliert.
+- Stand: nicht begonnen
+- Beleg: ausstehend
+- Restarbeit: Teilnehmer und Rechner durch den Eigentümer; keine Kontaktaufnahme durch Entwicklung.
+- Verantwortlich: Eigentümer
+- Aktualisiert: 2026-12-17
+- Rolle: Eigentümer und von ihm eingeladene Teilnehmer
+- Verfahren: TESTNET_GUIDE.md, danach Auswertungsskript.
+- Erwarteter Beleg: Laufprotokoll und Auswertung unter `research/v32/field/`.
+
+### PERF-001d – Dauerläufe 7 und 30 Tage
+- Status: EXTERN
+- Priorität: P1
+- Bereich: Betrieb
+- Abhängigkeiten: PERF-001c
+- Abnahme: Echte Laufzeit (keine beschleunigte Zeit) mit Checkpoints und Auswertung.
+- Stand: nicht begonnen
+- Beleg: ausstehend
+- Restarbeit: reale Zeit.
+- Verantwortlich: Eigentümer
+- Aktualisiert: 2026-12-17
+- Rolle: Eigentümer
+- Verfahren: Startbefehl aus PERF-001a mit Dauer, tägliche Checkpoints.
+- Erwarteter Beleg: Auswertung mit Start- und Endzeit.
+
+### DOC-001 – Reproduzierbarkeit und Forschungsdokumentation
+- Status: IN_ARBEIT
+- Priorität: P2
+- Bereich: Dokumentation
+- Abhängigkeiten: keine
+- Abnahme: Berichte unter `docs/v32/`, Einstiegspunkte unter `tools/v32/`, Messdaten unter `research/v32/`; jede Zahl mit Herleitung oder Messbeleg; englischer LaTeX-Entwurf mit verifizierten Quellen.
+- Stand: docs/v32 mit Berichten zu Skalierung, Vergütung, Rotation, Heal/Tresor, Freigabe, eCash, Statusentwurf und Abschluss; tools/v32 und research/v32 mit Einstiegspunkten und kompakten Ergebnissen.
+- Beleg: [docs/v32/ABSCHLUSSBERICHT.md](docs/v32/ABSCHLUSSBERICHT.md)
+- Restarbeit: Unterpunkte a–b.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### DOC-001a – Berichte unter docs/v32
+- Status: IN_ARBEIT
+- Priorität: P2
+- Bereich: Dokumentation
+- Abhängigkeiten: keine
+- Abnahme: Berichte zu Skalierung, Vergütung, Geldmodell, Heal, Vault, Grenzen, Testbericht, Abnahmematrix und Abschluss (Q7, PoCC, Rotation-Mathematik liefert der parallele Thread).
+- Stand: Vorhanden: SKALIERUNG, VERGUETUNG, ROTATION_HORIZONT, HEAL_UND_TRESOR_BESTAND, FREIGABE, ECASH_SCHNITTSTELLEN, OMUNTA_ORG_STATUS_ENTWURF, ABSCHLUSSBERICHT; Testbericht unter research/v32. Fehlen: Geldmodell-Langfristbericht (ECON-001c), Abnahmematrix, Q7/PoCC-Berichte (paralleler Thread).
+- Beleg: [docs/v32/ABSCHLUSSBERICHT.md](docs/v32/ABSCHLUSSBERICHT.md), [research/v32/TEST_REPORT_V32.md](research/v32/TEST_REPORT_V32.md)
+- Restarbeit: Abnahmematrix und Geldmodellbericht ergänzen; nach Zusammenführung Q7/PoCC verlinken.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### DOC-001b – Englischer LaTeX-Forschungsentwurf
+- Status: OFFEN
+- Priorität: P2
+- Bereich: Forschung
+- Abhängigkeiten: Q7-001, Q7-002
+- Abnahme: Entwurf mit Joshua Dean Pond (ORCID 0009-0006-3743-8622) als vorgesehenem Autor; überprüfte Resultate, Vorschläge, Annahmen, offene Fragen getrennt; nur verifizierte Primärquellen; PDF kompiliert; keine Einreichung.
+- Stand: nicht begonnen
+- Beleg: ausstehend
+- Restarbeit: nach Q7-Ergebnissen.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### RELEASE-001 – Freigabe und unabhängiger Betrieb
+- Status: IN_ARBEIT
+- Priorität: P1
+- Bereich: Freigabe
+- Abhängigkeiten: keine
+- Abnahme: Prüfbare Freigabekriterien je Stufe; reproduzierbare Builds, SBOM, Prüfsummen, Testsignaturen, Versionsbindung, Netztrennung, Genesis-Zeremonie, Betreiberwechsel; Statusentwurf für Omunta.org ohne Veröffentlichung; externe Punkte getrennt.
+- Stand: Kriterien je Stufe, Abgleich mit alter Checkliste, Fragenkataloge und Statusentwurf vorhanden.
+- Beleg: [docs/v32/FREIGABE.md](docs/v32/FREIGABE.md)
+- Restarbeit: Unterpunkte a–f.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### RELEASE-001a – Freigabekriterien je Stufe
+- Status: IN_PRUEFUNG
+- Priorität: P1
+- Bereich: Freigabe
+- Abhängigkeiten: keine
+- Abnahme: Dokument mit prüfbaren Kriterien für Labor, privates Testnetz, öffentliches Testnetz und Mainnet; Abgleich mit der historischen Checkliste.
+- Stand: Prüfbare Kriterien L1–L4, P1–P6, Ö1–Ö8, M1–M5 mit TODO-IDs; Abgleich der elf alten Schritte.
+- Beleg: [docs/v32/FREIGABE.md](docs/v32/FREIGABE.md)
+- Restarbeit: Freigabe der Kriterien durch den Eigentümer.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### RELEASE-001b – Reproduzierbare Builds und gehashte Abhängigkeiten
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Freigabe
+- Abhängigkeiten: keine
+- Abnahme: Zwei unabhängige Builds ergeben identische Artefakte; Abhängigkeiten mit Hashes gepinnt (ROADMAP G8, KNOWN_LIMITATIONS Nr. 14).
+- Stand: nur SBOM und Prüfsummen
+- Beleg: ausstehend
+- Restarbeit: Build-Vergleich.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### RELEASE-001c – Statusentwurf für Omunta.org
+- Status: IN_PRUEFUNG
+- Priorität: P2
+- Bereich: Kommunikation
+- Abhängigkeiten: RELEASE-001a
+- Abnahme: Sachlicher Entwurf im Repository, nicht veröffentlicht.
+- Stand: Sachlicher Entwurf ohne Versprechen, nicht veröffentlicht.
+- Beleg: [docs/v32/OMUNTA_ORG_STATUS_ENTWURF.md](docs/v32/OMUNTA_ORG_STATUS_ENTWURF.md)
+- Restarbeit: Eigentümer prüft; Veröffentlichung erst nach RELEASE-001e.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### RELEASE-001d – Unabhängige externe Sicherheitsprüfung
+- Status: EXTERN
+- Priorität: P1
+- Bereich: Freigabe
+- Abhängigkeiten: RELEASE-001a
+- Abnahme: Schriftlicher Prüfbericht einer unabhängigen Stelle zu Konsens, Registry, Kryptointegration und Geldmodell (ROADMAP G2).
+- Stand: Fragenkatalog und Unterlagenliste vorbereitet (FREIGABE.md §6); keine Kontaktaufnahme durch Entwicklung.
+- Beleg: ausstehend
+- Restarbeit: Fragenkatalog und Faktenblatt vorbereiten.
+- Verantwortlich: Eigentümer
+- Aktualisiert: 2026-12-17
+- Rolle: Eigentümer beauftragt externe Prüfer
+- Verfahren: Fragenkatalog und Faktenblatt (siehe RELEASE-001a) übergeben.
+- Erwarteter Beleg: Prüfbericht mit Befunden und Antworten.
+
+### RELEASE-001e – Rechtliche Beurteilung Deutschland/EU und Datenschutz
+- Status: EXTERN
+- Priorität: P1
+- Bereich: Recht
+- Abhängigkeiten: RELEASE-001a
+- Abnahme: Schriftliche Beurteilung zu Zahlungsmittel-/Kryptoregulierung, Datenschutz, Verantwortlichkeit für fremde Inhalte im Tresor und Impressum.
+- Stand: Faktenblatt und fünf Fragen vorbereitet (FREIGABE.md §7); keine rechtlichen Entscheidungen durch Entwicklung.
+- Beleg: ausstehend
+- Restarbeit: Fragen und Unterlagen vorbereiten.
+- Verantwortlich: Eigentümer
+- Aktualisiert: 2026-12-17
+- Rolle: Eigentümer mit Rechtsberatung
+- Verfahren: Fragenkatalog übergeben.
+- Erwarteter Beleg: Gutachten bzw. schriftliche Stellungnahme.
+
+### RELEASE-001f – Lizenzentscheidung
+- Status: EXTERN
+- Priorität: P1
+- Bereich: Recht
+- Abhängigkeiten: keine
+- Abnahme: Lizenz gewählt und in LICENSE eingetragen (ROADMAP G10, [LICENSE-DECISION.md](LICENSE-DECISION.md)).
+- Stand: offen
+- Beleg: ausstehend
+- Restarbeit: Eigentümerentscheidung.
+- Verantwortlich: Eigentümer
+- Aktualisiert: 2026-12-17
+- Rolle: Eigentümer
+- Verfahren: Optionen in LICENSE-DECISION.md abwägen, Entscheidung festhalten.
+- Erwarteter Beleg: LICENSE-Datei im Repository.
+
+### FUTURE-001 – Omunta eCash
+- Status: VERSCHOBEN
+- Priorität: P3
+- Bereich: Zahlungen (spätere Phase)
+- Abhängigkeiten: keine
+- Abnahme: Separat priorisierte Phase: private Zahlungen, Betragsvertraulichkeit, Nichtverknüpfbarkeit, Doppelausgabeschutz, PQ-Anforderungen, eindeutige OMT-Bilanz, unabhängige Prüfung.
+- Stand: Laut Gesamtauftrag spätere eigenständige Phase; keine Änderung am laufenden Zahlungsprotokoll.
+- Beleg: ausstehend
+- Restarbeit: Schnittstellen dokumentieren (FUTURE-001a).
+- Verantwortlich: Eigentümer (Priorisierung)
+- Aktualisiert: 2026-12-17
+- Begründung: Vom Eigentümer im Gesamtauftrag ausdrücklich als spätere Phase festgelegt.
+
+### FUTURE-001a – Offenzuhaltende Kernschnittstellen für eCash
+- Status: IN_PRUEFUNG
+- Priorität: P3
+- Bereich: Zahlungen (spätere Phase)
+- Abhängigkeiten: keine
+- Abnahme: Dokument der Schnittstellen, die der Kern offenhalten sollte, ohne Protokolländerung.
+- Stand: Anforderungen und sechs offenzuhaltende Schnittstellen dokumentiert, keine Protokolländerung.
+- Beleg: [docs/v32/ECASH_SCHNITTSTELLEN.md](docs/v32/ECASH_SCHNITTSTELLEN.md)
+- Restarbeit: Review durch Eigentümer.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+## Änderungsprotokoll
+
+| Datum | ID | Status | Ergebnis | Offener Rest |
+|---|---|---|---|---|
+| 2026-12-17 | TODO-001 | neu: IN_ARBEIT | TODO.md als einzige Liste angelegt; offene Punkte aus ROADMAP, KNOWN_LIMITATIONS, docs/v26/NEXT_STEPS, docs/v028 §8, docs/heal/STATUS §5 und docs/v31 übernommen | CI, Regeln, Verlinkung |
+| 2026-12-17 | Q7-001, Q7-002, Q7-003, POCC-001 | neu: IN_ARBEIT | dem parallelen Thread „Build v0.32 Adaptive Q7 und PoCC“ (`dev-adaptive-q7`) zugeordnet | Ergebnisse beim Zusammenführen eintragen |
+| 2026-12-17 | TODO-001a, TODO-001c, TODO-001d | → ERLEDIGT | Prüfer, Hook und Regeln mit 30 Tests belegt | – |
+| 2026-12-17 | TODO-001b, BASE-001b | → IN_PRUEFUNG | CI-Workflow `todo` und Vollsuite-Job geschrieben | Lauf auf GitHub nach Push |
+| 2026-12-17 | BASE-001a | → ERLEDIGT | Baseline: 1.237 bestanden, 165 fehlgeschlagen, 266 Fehler, 1 übersprungen; alle Ausfälle Umgebung | – |
+| 2026-12-17 | SCALE-001a, SCALE-001b, SCALE-001c | → ERLEDIGT | Grenzen bestätigt, 5/2/1/1/0/0 mit echten Nachrichten, Heal-Planer exakt und effizient | – |
+| 2026-12-17 | SCALE-001d, SCALE-001e, SCALE-001h, SCALE-001i | → IN_PRUEFUNG / neu | Inventar, Formatentwurf; neu: Zertifikat ab ≈ 316 Sitzen zu groß, Puffergrenze 64 | Implementierung |
+| 2026-12-17 | PAY-001a, PAY-001c, PAY-001g | → IN_PRUEFUNG / ERLEDIGT / neu | Rollen dokumentiert; Qualifikation nur bis 2.073 bzw. 4.147 Mitglieder erreichbar; neue Lücke: unbeschränkte Wartezeit bei vollem Pool | Planung PAY-001d, Regel PAY-001g |
+| 2026-12-17 | BASE-001c, BASE-001f | → IN_PRUEFUNG / neu | Nachlauf mit OpenSSL 3.5.4: 700/702 grün; ein nicht reproduzierbarer Fehlschlag im Speichermarkt-Test | Abschlussregression |
+| 2026-12-17 | ECON-001a, ECON-001b | → ERLEDIGT / IN_ARBEIT | Standardwerte belegt; Erhaltung über Halving und Replay-Neustart getestet | Guardian-Wechsel, Checkpoint-Wiederherstellung |
+| 2026-12-17 | ROT-001a | → IN_PRUEFUNG | 307 Wochen bestätigt, Alternativen mit K1-Schranke tabelliert | Simulation ROT-001b |
+| 2026-12-17 | RELEASE-001a, RELEASE-001c, FUTURE-001a | → IN_PRUEFUNG | Freigabekriterien, Fragenkataloge, Statusentwurf, eCash-Schnittstellen | Eigentümer-Review |
+| 2026-12-17 | PAY-001d, PAY-001f | → IN_PRUEFUNG | Rotationsprototyp mit beschränkter Wartezeit und atomgenauer Aufteilung; Skalierung: Planung billig, Arbeitsvolumen ist die Grenze | Konsensintegration PAY-001g, UI PAY-001e |
+| 2026-12-17 | HEAL-001a, VAULT-001a, VAULT-001e | → ERLEDIGT / neu | Heal- und Tresorfunktionen je Prüfpunkt Tests zugeordnet, alle grün; Lücken benannt; Namenskollision Vault erfasst | HEAL-001b/c, VAULT-001b–d |
+| 2026-12-17 | HEAL-001b, HEAL-001d, HEAL-001e | → IN_ARBEIT / neu | Übertragung ist schon gestückelt; Engpass ist ein Zertifikat je Coin: max. 532 (28 Sitze) bzw. 49 (308 Sitze) Entscheidungen in 64 MiB; Heal nur für 7 × 4 | Format, Streaming, Geometriebindung |
+| 2026-12-17 | BASE-001c, BASE-001d | → ERLEDIGT | Abschlussregression auf 32e839b: 1.775 bestanden, 0 fehlgeschlagen, 1 übersprungen; e2e 30/30; Manifest, Heal-Prüfsummen, diff --check, TODO-Prüfung OK | TLA+, Docker-Interop, GitHub-Lauf nicht ausgeführt |
+| 2026-12-17 | DOC-001, DOC-001a | OFFEN → IN_ARBEIT | Abschlussbericht und Wiederaufnahme aktualisiert; nächste fünf Aufgaben neu gesetzt | Abnahmematrix, Geldmodellbericht, LaTeX-Entwurf |
+| 2026-12-17 | Q7-001, Q7-002, Q7-003, POCC-001 | Q7-002 → IN_PRUEFUNG, Rest IN_ARBEIT; neu: Q7-001a, Q7-003a, Q7-003b (OFFEN) | Ergebnisse aus `dev-adaptive-q7` eingetragen (AQ7-Regel, Referenz, Dimensionierung, Laborengine, PoCC-Labor, 28er-Mehrprozess-Netz) | Doku docs/v32, Live-Rekonfiguration, Wiederaufnahme nach Halt |

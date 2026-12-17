@@ -1,7 +1,26 @@
 PYTHON ?= python3
 export PYTHONPATH := $(CURDIR)/src
 .PHONY: check research smoke doctor dsce pq admission rioc resource arq resilience poea poea-v18 \
-        v19 v19-test v19-e2e v19-tla v19-interop v19-image v19-devnet v19-compose v19-release v20-test
+        v19 v19-test v19-e2e v19-tla v19-interop v19-image v19-devnet v19-compose v19-release v20-test \
+        todo-check todo-update todo-diff todo-hook todo-test
+
+# ---------------------------------------------------------------- TODO.md (TODO-001)
+# Single authoritative task list; rules in CONTRIBUTING.md. BASE defaults to dev.
+BASE ?= dev
+todo-check:
+	$(PYTHON) tools/todo/todo_check.py check
+
+todo-update:
+	$(PYTHON) tools/todo/todo_check.py generate
+
+todo-diff:
+	$(PYTHON) tools/todo/todo_check.py diff --base $(BASE)
+
+todo-hook:
+	sh tools/todo/install_hook.sh
+
+todo-test:
+	$(PYTHON) -m pytest -q tests/todo
 
 # ---------------------------------------------------------------- v0.19
 v19: v19-test v19-e2e
