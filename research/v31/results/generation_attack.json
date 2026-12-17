@@ -1,0 +1,52 @@
+{
+ "meta": {
+  "pq": {
+   "backend": "pyca",
+   "openssl": "OpenSSL 4.0.2 25 Aug 2026",
+   "signature": "ML-DSA-65",
+   "kem": "ML-KEM-768",
+   "classical_fallback": false
+  },
+  "python": "3.13.18",
+  "cpus": 4
+ },
+ "runtime_s": 43.8,
+ "result": [
+  {
+   "file_mib": 64,
+   "keep_height": 4,
+   "checks_passed": 140,
+   "checks_total": 140,
+   "attacker_kept_bytes": 93696,
+   "honest_bytes": 93986816,
+   "kept_fraction": "9.97e-04",
+   "one_time_setup_s": 2.53,
+   "response_ms_median": 13.19,
+   "response_ms_max": 20.81
+  },
+  {
+   "file_mib": 64,
+   "keep_height": 6,
+   "checks_passed": 140,
+   "checks_total": 140,
+   "attacker_kept_bytes": 24704,
+   "honest_bytes": 93986816,
+   "kept_fraction": "2.63e-04",
+   "one_time_setup_s": 2.36,
+   "response_ms_median": 40.54,
+   "response_ms_max": 84.32
+  },
+  {
+   "file_mib": 64,
+   "keep_height": 8,
+   "checks_passed": 140,
+   "checks_total": 140,
+   "attacker_kept_bytes": 7232,
+   "honest_bytes": 93986816,
+   "kept_fraction": "7.69e-05",
+   "one_time_setup_s": 2.19,
+   "response_ms_median": 154.99,
+   "response_ms_max": 319.22
+  }
+ ]
+}

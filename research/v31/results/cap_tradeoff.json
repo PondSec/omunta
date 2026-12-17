@@ -1,0 +1,71 @@
+{
+ "meta": {
+  "pq": {
+   "backend": "pyca",
+   "openssl": "OpenSSL 4.0.2 25 Aug 2026",
+   "signature": "ML-DSA-65",
+   "kem": "ML-KEM-768",
+   "classical_fallback": false
+  },
+  "python": "3.13.18",
+  "cpus": 4
+ },
+ "runtime_s": 0.0,
+ "result": {
+  "households": 1000,
+  "floor_GiB": 100,
+  "tickets_per_gbit": 340,
+  "rows": [
+   {
+    "cap_GiB": 100,
+    "honest_weight_TiB": 97.7,
+    "10TiB_1Gbit": 0.093,
+    "10TiB_10Gbit": 0.093,
+    "100TiB_1Gbit": 0.254,
+    "100TiB_10Gbit": 0.506,
+    "1024TiB_1Gbit": 0.254,
+    "1024TiB_10Gbit": 0.773
+   },
+   {
+    "cap_GiB": 256,
+    "honest_weight_TiB": 203.7,
+    "10TiB_1Gbit": 0.047,
+    "10TiB_10Gbit": 0.047,
+    "100TiB_1Gbit": 0.294,
+    "100TiB_10Gbit": 0.329,
+    "1024TiB_1Gbit": 0.294,
+    "1024TiB_10Gbit": 0.807
+   },
+   {
+    "cap_GiB": 1024,
+    "honest_weight_TiB": 408.5,
+    "10TiB_1Gbit": 0.024,
+    "10TiB_10Gbit": 0.024,
+    "100TiB_1Gbit": 0.197,
+    "100TiB_10Gbit": 0.197,
+    "1024TiB_1Gbit": 0.454,
+    "1024TiB_10Gbit": 0.715
+   },
+   {
+    "cap_GiB": 4096,
+    "honest_weight_TiB": 588.5,
+    "10TiB_1Gbit": 0.017,
+    "10TiB_10Gbit": 0.017,
+    "100TiB_1Gbit": 0.145,
+    "100TiB_10Gbit": 0.145,
+    "1024TiB_1Gbit": 0.635,
+    "1024TiB_10Gbit": 0.635
+   },
+   {
+    "cap_GiB": "none",
+    "honest_weight_TiB": 588.5,
+    "10TiB_1Gbit": 0.017,
+    "10TiB_10Gbit": 0.017,
+    "100TiB_1Gbit": 0.145,
+    "100TiB_10Gbit": 0.145,
+    "1024TiB_1Gbit": 0.635,
+    "1024TiB_10Gbit": 0.635
+   }
+  ]
+ }
+}

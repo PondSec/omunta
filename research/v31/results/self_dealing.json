@@ -1,0 +1,34 @@
+{
+ "meta": {
+  "pq": {
+   "backend": "pyca",
+   "openssl": "OpenSSL 4.0.2 25 Aug 2026",
+   "signature": "ML-DSA-65",
+   "kem": "ML-KEM-768",
+   "classical_fallback": false
+  },
+  "python": "3.13.18",
+  "cpus": 4
+ },
+ "runtime_s": 0.0,
+ "result": [
+  {
+   "burn_permille": 0,
+   "net_cost_per_100_fee": 0.0,
+   "storage_actually_needed": "a few KiB (see generation_attack)",
+   "note": "fee returns to the payer except the burned part"
+  },
+  {
+   "burn_permille": 200,
+   "net_cost_per_100_fee": 20.0,
+   "storage_actually_needed": "a few KiB (see generation_attack)",
+   "note": "fee returns to the payer except the burned part"
+  },
+  {
+   "burn_permille": 500,
+   "net_cost_per_100_fee": 50.0,
+   "storage_actually_needed": "a few KiB (see generation_attack)",
+   "note": "fee returns to the payer except the burned part"
+  }
+ ]
+}

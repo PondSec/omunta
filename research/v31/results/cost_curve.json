@@ -1,0 +1,61 @@
+{
+ "meta": {
+  "pq": {
+   "backend": "pyca",
+   "openssl": "OpenSSL 4.0.2 25 Aug 2026",
+   "signature": "ML-DSA-65",
+   "kem": "ML-KEM-768",
+   "classical_fallback": false
+  },
+  "python": "3.13.18",
+  "cpus": 4
+ },
+ "runtime_s": 0.0,
+ "result": [
+  {
+   "honest_capped_TiB": 250,
+   "target_share": 0.1,
+   "attacker_TiB": 27.8
+  },
+  {
+   "honest_capped_TiB": 250,
+   "target_share": 0.3333,
+   "attacker_TiB": 125.0
+  },
+  {
+   "honest_capped_TiB": 250,
+   "target_share": 0.5,
+   "attacker_TiB": 250.0
+  },
+  {
+   "honest_capped_TiB": 1000,
+   "target_share": 0.1,
+   "attacker_TiB": 111.1
+  },
+  {
+   "honest_capped_TiB": 1000,
+   "target_share": 0.3333,
+   "attacker_TiB": 500.0
+  },
+  {
+   "honest_capped_TiB": 1000,
+   "target_share": 0.5,
+   "attacker_TiB": 1000.0
+  },
+  {
+   "honest_capped_TiB": 10000,
+   "target_share": 0.1,
+   "attacker_TiB": 1111.1
+  },
+  {
+   "honest_capped_TiB": 10000,
+   "target_share": 0.3333,
+   "attacker_TiB": 5000.0
+  },
+  {
+   "honest_capped_TiB": 10000,
+   "target_share": 0.5,
+   "attacker_TiB": 10000.0
+  }
+ ]
+}
