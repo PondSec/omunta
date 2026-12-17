@@ -1,0 +1,123 @@
+# Größenlimits vor jeder Skalierung (SCALE-001)
+
+Stand: 2026-12-17, Branch `dev-todo`. Laufender Arbeitsstand: [TODO.md](../../TODO.md), IDs SCALE-001a–g.
+Alle Zahlen sind mit echtem ML-DSA-65 gemessen oder aus dem Code hergeleitet; Reproduktion am Ende.
+
+## 1. Ergebnis in Kürze
+
+1. **Geometrie:** `core/quorum.py` lässt höchstens 64 Sitze (`MAX_SEATS`) und 16 Regionen zu; Q7 nur exakt 7 × 4.
+   Jede der Zielgeometrien ab 84 Sitzen scheitert schon beim Anlegen. Test: `tests/v32/test_scale_limits.py`.
+2. **Lieferbestätigungen:** Die bisherige Rechnung (5, 2, 1, 1, 0, 0 Aufgaben bei 28, 56, 84, 140, 196, 308 Sitzen)
+   ist bestätigt, und zwar auch mit echten, kanonisch kodierten und signierten Nachrichten. Der Standard
+   `full_task_limit = 4` ist nur bis 28 Sitze zulässig; die Genesis lehnt ihn ab 56 Sitzen ab.
+3. **Schwerer als erwartet:** Schon **eine einzige Signaturliste** über alle Sitze belegt bei 308 Sitzen
+   2.042.965 Byte, also 97,4 % des gesamten 2-MiB-Rahmens. Ab etwa 316 Sitzen passt ein vollständiges
+   Zertifikat nicht mehr in eine Nachricht. Eine Lieferquittung mit nur der Mindestanzahl T = 206
+   Bestätigungen braucht 1.373.201 Byte und damit mehr als den halben Rahmen, den die Genesis für Quittungen reserviert.
+   Größere Geometrien brauchen daher ein Transportformat für **Zertifikate**, nicht nur für Quittungen.
+4. **Heal-Planer:** Die vollständige Aufzählung ist durch ein exaktes Verfahren ersetzt (Abschnitt 4).
+   7 × 44 dauert Millisekunden statt 45^7 = 373.669.453.125 Schritte.
+
+## 2. Messung mit echten Nachrichten (SCALE-001b)
+
+Werkzeug: [tools/v32/scale_limits.py](../../tools/v32/scale_limits.py), Ergebnis:
+[research/v32/scale_limits.json](../../research/v32/scale_limits.json). Je Größe frische Wegwerfschlüssel;
+die Quittung hat genau die Felder, die `core.rewards.delivery` prüft (`op`, `content`, `signature`,
+`acknowledgments = [[seat, sig], …]`). T = N − ⌊(N−1)/3⌋.
+
+| Sitze N | T | Quittung mit T Bestätigungen (Byte) | Quittung mit N Bestätigungen (Byte) | Quittungen je halbem Rahmen (T / N) | `delivery_task_bound` | Signaturliste mit N Einträgen (Byte) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 28 | 19 | 132.830 | 192.527 | 7 / 5 | 5 | 185.725 |
+| 56 | 38 | 258.857 | 378.251 | 4 / 2 | 2 | 371.449 |
+| 84 | 57 | 384.884 | 563.975 | 2 / 1 | 1 | 557.173 |
+| 140 | 94 | 630.305 | 935.423 | 1 / 1 | 1 | 928.621 |
+| 196 | 131 | 875.726 | 1.306.871 | 1 / 0 | 0 | 1.300.069 |
+| 308 | 206 | 1.373.201 | 2.049.767 | 0 / 0 | 0 | 2.042.965 |
+
+Die analytische Schranke `(N+1)·(2·3309+144)+256` liegt in allen Fällen über dem Messwert
+(`analytic_is_upper_bound_of_measurement = true`), ist also sicher. Ein Eintrag `[seat, sig]` kostet
+rund 6.633 Byte, davon 6.618 Byte Hex-Signatur. Kompakte Sitzreferenzen (Bitmap statt Sitzname) sparen
+deshalb höchstens etwa 0,2 % und lösen das Problem nicht.
+
+## 3. Weitere feste Grenzen (SCALE-001d)
+
+| Konstante | Fundstelle | Wert | Konflikt mit großen Geometrien |
+|---|---|---:|---|
+| `MAX_SEATS`, `MAX_REGIONS` | `core/quorum.py` | 64, 16 | blockiert alles über 64 Sitze |
+| `Q7_SHAPE` | `core/quorum.py` | 7 × 4 | adaptive Q7 ist Aufgabe Q7-003 (paralleler Thread) |
+| `MAX_WIRE`, `MAX_FRAME`, `MAX_BODY` | `core/codec.py`, `node/transport.py`, `http.py` | 2 MiB | vollständiges Zertifikat ab ≈ 316 Sitzen zu groß |
+| `MAX_ITEMS` | `core/codec.py` | 16.384 | unkritisch für Signaturlisten, aber Grenze für Registry-Listen |
+| `MAX_TASKS`, `MAX_ROSTER` | `core/rewards.py` | 8, 64 | Rosterliste der Genesis höchstens 64 |
+| `delivery_task_bound` | `core/rewards.py`, Prüfung in `core/genesis.py` | s. Tabelle | Standard 4 ab 56 Sitzen unzulässig |
+| `MAX_SNAPSHOT` / `LIMIT` | `heal/manifest.py`, `heal/service.py` | 64 MiB | HEAL-001b |
+| Schlüsseltabelle Snapshot | `snapshot.py` | 16.384 Schlüssel, 256 Zeilen je Konfiguration | bei vielen Konfigurationen prüfen |
+| `MAX_BUFFER_PER_INSTANCE`, `MAX_BUFFER` | `consensus/engine.py` | 64, 8.192 | Puffer für Nachrichten künftiger Instanzen: ab 65 Sitzen können früh eintreffende Stimmen verworfen werden (Wirkung auf Fortschritt noch zu messen) |
+| `service_pool_max` | `core/params.py` | 1.024 (max. 65.536) | PAY-001c: Qualifikation nur bis 2.073 Mitglieder erreichbar |
+| `VERIFY_CACHE_MAX` | `core/pq.py` | 65.536 | ausreichend |
+| `MAX_PENDING_COIN_BYTES` | `node/logic.py` | 4 MiB | prüfen, sobald Zertifikate größer werden |
+| `SEEN_MAX`, `BOOK_MAX` | `node/p2p.py` | 100.000, 2.000 | Adressbuch für > 2.000 Peers zu klein |
+
+Wallet, Explorer und Operator-UI haben keine harte Sitzgrenze, zeigen aber Listen ohne Paginierung an
+(UX-001).
+
+## 4. Effizienter Heal-Planer (SCALE-001c)
+
+`heal/geometry.py::plan_counts` bestimmt für eine Belegung (Kopien `c_r`, höchstens zurückgehaltene
+`b_r` je Region) die schlechteste Zahl lesbarer Regionen über alle Online-Vektoren, die die Regel
+akzeptiert. Bisher wurden alle `∏(n_r+1)` Vektoren aufgezählt.
+
+**Satz.** Ist die Regel monoton (zusätzliche Unterzeichner machen aus Annahme nie Ablehnung), so genügt
+es, je Region die zwei Werte `o_r ∈ {min(n_r, u_r), n_r}` mit `u_r = n_r − c_r + b_r` zu betrachten.
+
+*Beweis.* Region r ist genau dann lesbar, wenn `o_r > u_r`. Das Lesbarkeitsbit ist eine monoton
+steigende Stufenfunktion von `o_r`. Ersetzt man in einem akzeptierten Vektor `o_r` durch den größten
+Wert mit demselben Bit, bleibt der Zielwert gleich, und die Annahme bleibt wegen der Monotonie erhalten.
+Also wird das Minimum auf dem Gitter der zwei Werte angenommen. Für den Zeugen (lexikografisch kleinster
+akzeptierter Vektor mit diesem Minimum) wird Stelle für Stelle der kleinste Wert gewählt, für den eine
+akzeptierte Fortsetzung mit höchstens dem Minimum existiert; diese Existenz prüft dasselbe Argument auf
+den restlichen Regionen exakt. □
+
+Aufwand: höchstens `2^m` Annahmeprüfungen für das Minimum und `Σ(n_r+1)·2^(m−r−1)` für den Zeugen
+(7 × 44: etwa 5.700). Monotonie der ausgelieferten Regeln `dual` und `q7` ist in
+`tests/v32/test_heal_planner_scale.py` erschöpfend geprüft; Ergebnis und Zeuge sind für 7 × 4 (q7, dual)
+und weitere Dual-Geometrien identisch zur Referenz `plan_counts_reference`. Für 7 × 44 und 7 × 120 mit
+einem testinternen Modell der adaptiven Regel (nicht die Konsensregel; die gehört zu Q7-003) dauert ein
+Plan 2 bzw. 9 ms. Eine künftige Regel muss monoton sein, sonst ist das Verfahren nicht anwendbar; der
+Test `test_shipped_rules_are_monotone` ist dafür zu erweitern.
+
+## 5. Entwurf: begrenztes Format für umfangreiche Belege (SCALE-001e)
+
+Randbedingungen: keine Prüfung entfernen, keine pauschal höheren Limits, alle für die Entscheidung
+nötigen Signaturen müssen vorliegen und geprüft sein, Vergütungssemantik bleibt („bezahlt wird nur eine
+von einem Doppelquorum bestätigte Lieferung, höchstens einmal je Runde und Mitglied“). ML-DSA-65 hat
+keine standardisierte Signaturaggregation; eigene Aggregation wäre ein eigenes Primitiv und ist ausgeschlossen.
+
+| Variante | Größe je Runde bei 308 Sitzen, 4 Aufgaben | Bewertung |
+|---|---:|---|
+| A Status quo: jede Quittung trägt ihr eigenes Bestätigungsquorum | ≥ 4 × 1,37 MB | passt nicht |
+| B Gemeinsamer signierter Stapel: Guardians bestätigen einmal die Merkle-Wurzel aller Lieferungen der Runde | 4 × 6,8 KB + 1,37 MB | spart Faktor 4, passt aber nicht in den halben Rahmen |
+| C Kompakte Sitzreferenzen (Bitmap) | −0,2 % | wirkungslos |
+| D Getrennt übertragene, verifizierbare Belege: Runde trägt nur Digest der Bestätigungsmenge; Belege werden als eigene, begrenzte Objekte verteilt und vor der Abstimmung vollständig geprüft | Runde: 4 × 6,8 KB + 32 B; Belege getrennt | passt; braucht Verfügbarkeitsregel |
+| E Begrenzte Teilnachrichten für Zertifikate (Stückelung mit Index und Gesamtdigest) | je Teil ≤ 1 MiB | nötig für jedes Zertifikat ab ≈ 316 Sitzen |
+
+**Empfehlung:** D für Lieferbestätigungen kombiniert mit B (eine Bestätigung pro Runde statt pro
+Quittung) und E als allgemeiner Transport für Zertifikate. Regeln für das Forschungsprofil (SCALE-001f):
+
+1. Ein Guardian stimmt für eine Runde nur, wenn er die Bestätigungsmenge zum Digest vollständig besitzt
+   und jede Signatur geprüft hat (keine Entscheidung auf unvollständigen Belegen).
+2. Teile tragen `(digest_gesamt, index, anzahl)`; `anzahl` ist durch die Geometrie nach oben begrenzt,
+   Duplikate und fremde Indizes werden verworfen, die Reihenfolge der Rekonstruktion ist durch die
+   Sitzreihenfolge festgelegt (deterministisch).
+3. Speichergrenze: höchstens eine offene Rekonstruktion je Runde und Quelle; nach Ablauf der Runde wird
+   verworfen; Wiederanlauf über erneute Anforderung per Digest.
+4. Bindung an Genesis-Profil und Konfigurationsdigest wie bei Q7; alte Profile behalten ihre Bytes.
+
+Offene Fragen, die die Implementierung beantworten muss: Verfügbarkeit, wenn eine Minderheit Belege
+zurückhält (Liveness, nicht Safety), und Messung der zusätzlichen Runden-Latenz.
+
+## 6. Reproduktion
+
+```sh
+PYTHONPATH=src python tools/v32/scale_limits.py --out research/v32/scale_limits.json
+python -m pytest -q tests/v32/test_scale_limits.py tests/v32/test_heal_planner_scale.py
+```

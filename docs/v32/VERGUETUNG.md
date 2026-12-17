@@ -1,0 +1,79 @@
+# Full-Node-Vergütung: Rollen, Qualifikation, Grenzen (PAY-001)
+
+Stand: 2026-12-17, Branch `dev-todo`, Code-Stand `c8bac69`. Arbeitsstand: [TODO.md](../../TODO.md), PAY-001a–f.
+
+## 1. Rollen und was einen Anspruch begründet (PAY-001a)
+
+| Rolle | Zustand im Code | Anspruch entsteht durch | Quelle |
+|---|---|---|---|
+| Gewöhnlicher Full Node | kein Konto im Ledger oder nicht registriert | **keinen**; Synchronisieren und Weiterleiten wird nicht bezahlt | – |
+| Registrierter Dienstanbieter, wartend | `service-pending`, in `service_pool.queue` | keinen; Eintrag verfällt nach höchstens `10·election_interval` = 200 Runden | `ocgp/service.py` `_register`, `on_round` |
+| Aktiver Dienstanbieter | `full-reward`, in `service_pool.active` | zugewiesene Custody-Aufgabe geliefert **und** von einem Doppelquorum der Guardians bestätigt; Anteil am festen Full-Node-Budget der Runde | `core/registry.py` `_round` (d), `core/rewards.py` `delivery` |
+| Guardian | Konto mit Sitz (`seat`) und Status `member`/aktiv | Teilnahme an der Runde (`participants`); Sitzanteil am Guardian-Budget, bei Übergangsmandat gekürzt; Gebühren und Recycling nur für aktive Inhaber | `core/registry.py` `_round` (d), (e) |
+| Bewerber für einen Guardian-Sitz | Anwendung mit `service`-Verweis | keinen; nur Zulassung, wenn das verknüpfte Dienstkonto qualifiziert ist | `ocgp/state.py` `service_record_ok` |
+
+**Doppelrollen:** Ein Dienstkonto muss sitzlos sein (`seat is None`), und ein Dienstkonto kann nur eine
+Bewerbung stützen. Dieselbe Person kann aber mit verschiedenen Schlüsseln beide Rollen betreiben; das ist
+nicht verhinderbar und keine Sybil-Resistenz (SYBIL-001). **Doppelte Bezahlung derselben Arbeit** ist im
+Code ausgeschlossen: Lieferungen einer Runde müssen eindeutig und sortiert sein (`earned == sorted(set(earned))`),
+jedes zugewiesene Konto erhält höchstens einen Anteil, nicht verdiente Anteile bleiben `unissued`
+(weder gebrannt noch an Guardians umverteilt).
+
+**Fehlende Zuweisung ≠ Verweigerung:** `misses` zählt nur Runden, in denen das Konto zugewiesen war und
+nicht geliefert hat (`on_round`: Schleife über `assigned`). Ein nie zugewiesenes Konto hat
+`assigned = delivered = 0`; die 95-%-Quote ist erfüllt, das Minimum von 100 Lieferungen nicht.
+
+## 2. Ist die Qualifikation erreichbar? (PAY-001c)
+
+Werkzeug [tools/v32/pay_qualification.py](../../tools/v32/pay_qualification.py), Ergebnis
+[research/v32/pay_qualification.json](../../research/v32/pay_qualification.json), Abgleich mit der echten
+Zuweisungsfunktion in `tests/v32/test_pay_qualification.py`.
+
+Die Zuweisung ist exaktes Round-Robin: je Runde ein Fenster von `W = min(full_task_limit, P)`
+aufeinanderfolgenden Mitgliedern des sortierten Pools. Jedes Mitglied wird in jeder Periode von
+`P/g` Runden genau `W/g`-mal zugewiesen (`g = ggT(P, W)`). Damit braucht das am ungünstigsten liegende
+Mitglied für 100 Lieferungen zwischen `(k−1)·P/g + 1` und `k·P/g` Runden mit `k = ⌈100·g/W⌉`.
+
+| Pool P | W = 4: Tage bis 100 Lieferungen (obere Schranke) | in 180 Tagen? | W = 8: Tage | in 180 Tagen? | längste Lücke zwischen zwei Aufgaben (W = 4) |
+|---:|---:|---|---:|---|---:|
+| 100 | 8,7 | ja | 4,3 | ja | 2,1 h |
+| 1.000 | 86,8 | ja | 43,4 | ja | 20,8 h |
+| 1.024 (Standard-Maximum) | 88,9 | ja | 44,4 | ja | 21,3 h |
+| 2.073 | 179,9 | ja | 93,6 | ja | 43,3 h |
+| 4.096 | 355,6 | nein | 177,8 | ja | 85,3 h |
+| 10.000 | 868,1 | nein | 434,0 | nein | 8,7 Tage |
+| 65.536 (konfigurierbares Maximum) | 5.688,9 | nein | 2.844,4 | nein | 56,9 Tage |
+| 100.000 | 8.680,6 | nein | 4.340,3 | nein | 86,8 Tage |
+| 1.000.000 | 86.805,6 | nein | 43.402,8 | nein | 2,4 Jahre |
+
+In 51.840 Runden gibt es insgesamt nur 207.360 (W = 4) bzw. 414.720 (W = 8) Zuweisungen. Die
+Qualifikation ist deshalb **nur bis 2.073 (W = 4) bzw. 4.147 (W = 8) aktive Mitglieder** innerhalb von
+180 Tagen erreichbar. Das konfigurierbare Maximum von 65.536 ist mit den Qualifikationswerten unvereinbar.
+
+## 3. Befund: Neue Teilnehmer kommen bei vollem Pool nie an die Reihe
+
+Aktive Mitglieder verlassen den Pool nur durch Austritt oder 8 aufeinanderfolgende verpasste
+*zugewiesene* Aufgaben. Ist der Pool mit 1.024 zuverlässigen Mitgliedern voll, wird niemand aus der
+Warteschlange aufgenommen; jeder Eintrag verfällt nach höchstens 200 Runden (≈ 16,7 h), und die
+Schlange fasst nur 256 Einträge. Die Wartezeit eines Neuankömmlings ist dann **unbeschränkt**. Das ist
+eine Fairnesslücke gegenüber späteren Teilnehmern, kein Fehler der Implementierung gegenüber ihrer
+Spezifikation. Getestet ist der Mechanismus in `tests/v24/test_service_pool.py`; der Fall „Pool voll, keine
+Fluktuation“ ist jetzt hier analytisch dokumentiert.
+
+## 4. Anforderungen an die neue Dienstplanung (Eingabe für PAY-001d)
+
+1. **Keine zusätzliche Emission und keine erfundenen Aufgaben:** Das Full-Node-Budget je Runde bleibt fest;
+   mehr Teilnehmer teilen dieselbe Menge echter Arbeit. Daraus folgt zwingend: Bei P aktiven Mitgliedern
+   und W Aufgaben je Runde erhält ein Mitglied im Mittel `W/P` Aufgaben pro Runde. Regelmäßige
+   Einsätze für alle sind bei großem P nur durch **mehr echte Arbeit** (zusätzliche Custody-, Abruf- oder
+   Tresoraufgaben) oder durch **Bündelung** möglich, nicht durch Umverteilung.
+2. **Faire Rotation statt fester Besetzung:** Pool begrenzt lassen, aber Mitglieder nach einer festen Zahl
+   erfüllter Aufgaben in die Warteschlange zurückstellen (Rotation), damit die Wartezeit eines
+   Neuankömmlings durch `⌈(Queue + P)/Aufnahmerate⌉` beschränkt ist.
+3. **Qualifikation an die Poolgröße koppeln oder auf Zuweisungen statt Runden beziehen:** z. B. 100
+   Lieferungen bei ≥ 95 % ohne Zeitbezug, oder die Rundenzahl aus `100·P/W` herleiten. Das ist eine
+   Konsensänderung und nur in einem neuen, an die Genesis gebundenen Profil zulässig.
+4. **Sammelabrechnung:** Bestätigung mehrerer Lieferungen in einem Beleg (SCALE-001e, Variante B/D),
+   atomgenaue Verteilung mit dem vorhandenen `shares`/`remainder_offset`-Mechanismus.
+
+Diese Punkte sind Entwurf, nicht implementiert. Status in TODO.md: PAY-001d OFFEN.
