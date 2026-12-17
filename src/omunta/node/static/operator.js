@@ -23,6 +23,31 @@ const omt=a=>a==null?null:(a/1e8).toFixed(8);
 function button(text,handler){const b=document.createElement("button");b.type="button";b.textContent=text;b.onclick=handler;return b}
 function field(name,label,value=""){const l=document.createElement("label"),i=document.createElement("input");
   i.name=name;i.value=value;l.append(label,i);return l}
+const LBL={OBSERVED:["beobachtet","observed"],COMPUTED:["berechnet","computed"],SIMULATED:["simuliert","simulated"],
+  MODELLED:["modelliert","modelled"],ASSUMED:["angenommen","assumed"],UNKNOWN:["unbekannt","unknown"]};
+function lval(x,f){if(!x)return "–";const v=x.value;const shown=v==null?"–":f?f(v):typeof v==="boolean"?tr(v?"ja":"nein",v?"yes":"no"):typeof v==="object"?JSON.stringify(v):String(v);
+  const l=LBL[x.label]||[x.label,x.label];return shown+" · "+tr(l[0],l[1])}
+function consensusView(c){
+  const box=$("cons");box.hidden=!c||c.error;if(!c||c.error)return;
+  const m="consMetrics";$(m).replaceChildren();
+  $("consTitle").textContent=tr("Konsens & Dezentralisierung","Consensus & Decentralization");
+  $("consLab").textContent=tr("Laborprofil, nicht hauptnetzfähig. Jeder Wert nennt seine Herkunft.","Lab profile, not fit for a main network. Every value names its provenance.");
+  metric(tr("Quorumsregel","Quorum rule"),lval(c.quorum_rule),m);
+  metric(tr("Guardians","Guardians"),lval(c.guardians),m);
+  metric(tr("Geometrie","Geometry"),lval(c.geometry,g=>g.join(" · ")),m);
+  metric(tr("Mindestquorum","Minimum quorum"),lval(c.min_quorum),m);
+  metric(tr("Garantierte statische Ausfalltoleranz","Guaranteed static fault tolerance"),lval(c.static_tolerance),m);
+  metric(tr("Globale Schnittgarantie","Global intersection"),lval(c.global_overlap),m);
+  metric(tr("Regionale Schnittgarantie","Regional intersection"),lval(c.regional_overlap,r=>r?("≥ "+r.seats+tr(" Sitze in ≥ "," seats in ≥ ")+r.regions+tr(" Regionen"," regions")):"–"),m);
+  metric(tr("Qualifizierte Kapazität","Qualified capacity"),lval(c.qualified_capacity),m);
+  metric(tr("Nächste Rekonfiguration","Next reconfiguration"),lval(c.reconfiguration.next,x=>x.guardians+" Guardians"),m);
+  metric(tr("Blockiert, weil","Blocked because"),lval(c.reconfiguration.blocked_reason),m);
+  metric(tr("Modellierter Angreiferanteil (1 %, 30 J.)","Modelled adversary share (1 %, 30 y)"),lval(c.modelled_adversary_fraction,f=>f||"–"),m);
+  $("consAssumTitle").textContent=tr("Sicherheitsannahmen","Security assumptions");
+  $("consOpenTitle").textContent=tr("Offene Forschungsprobleme","Open research problems");
+  for(const [id,list] of [["consAssum",c.assumptions],["consOpen",c.open_problems]]){
+    $(id).replaceChildren();for(const t of (list[$("lang").value]||list.en)){const li=document.createElement("li");li.textContent=t;$(id).append(li)}}
+}
 function openView(o){
   const box=$("open");box.hidden=!o;if(!o)return;
   const m="openMetrics";$(m).replaceChildren();$("openActions").replaceChildren();$("apps").replaceChildren();
@@ -187,6 +212,7 @@ async function refresh(reset=false){
     const row=document.createElement("li");row.textContent="#"+h.nonce+" · "+tr(({pending:"offen",confirmed:"bestätigt",superseded:"ersetzt"})[h.status],h.status)+" · "+(h.registry_step??"–");$("history").append(row);
   }
   openView(s.open);
+  consensusView(s.consensus);
   if(reset)form(s.settings);
 }
 async function submit(path,body,review){
@@ -214,4 +240,8 @@ $("policy").onchange=async e=>{
 };
 $("claim").onclick=()=>submit("claim",current.settings.payout_address,tr("Gesamtes verfügbares Guthaben an ","All available credit to ")+current.settings.payout_address+"?");
 $("lang").onchange=()=>refresh(true).catch(error);
+{const t=localStorage.getItem("omunta-operator-theme");if(t)document.documentElement.dataset.theme=t;
+ $("theme").onclick=()=>{const dark=matchMedia("(prefers-color-scheme: dark)").matches;
+   const cur=document.documentElement.dataset.theme||(dark?"dark":"light");const next=cur==="dark"?"light":"dark";
+   localStorage.setItem("omunta-operator-theme",next);document.documentElement.dataset.theme=next};}
 refresh(true).catch(error);setInterval(()=>refresh().catch(error),10000);

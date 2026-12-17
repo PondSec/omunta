@@ -491,11 +491,74 @@ views.decentralization = async function () {
   page(DT("title"), [["#/", "Dashboard"]], ...sections);
 };
 
+
+// ---------------------------------------------------------------- v0.32 consensus & decentralization (DE/EN)
+const CI18N = {
+  en: { nav: "Consensus & Decentralization", title: "Consensus & Decentralization",
+    lab: "Research lab profile. Not fit for a main network. Every value carries its provenance.",
+    labels: { OBSERVED: "observed", COMPUTED: "computed", SIMULATED: "simulated", MODELLED: "modelled", ASSUMED: "assumed", UNKNOWN: "unknown" },
+    now: "Current configuration", rule: "Quorum rule", guardians: "Guardians", geom: "Geometry (seats per region)", regions: "Per region",
+    region: "Region", seats: "Seats", eligible: "Eligible", version: "Configuration version",
+    guar: "Exact guarantees of the rule", minq: "Minimum quorum", tol: "Guaranteed static fault tolerance (seats)",
+    block: "Minimum blocking seats", nonq: "Largest non-quorum", glob: "Global intersection (seats)", reg: "Regional intersection",
+    regf: (r) => `≥ ${r.seats} common seats in ≥ ${r.regions} regions`, params: "Parameters (T, F, d, h, r)", fmet: "Target F = ⌊0.3·N⌋ met",
+    cap: "Capacity", capnow: "Eligible seats can certify", qual: "Qualified PoCC capacity",
+    recon: "Reconfiguration", ladder: "Ladder (guardians)", next: "Next planned step", blocked: "Why it waits", policy: "Policy (lab defaults)",
+    nextf: (x) => `${x.guardians} guardians after ${x.confirmed_periods} confirmed periods with ≥ ${x.needs_qualified_per_region} qualified per region`,
+    model: "Modelled security (not a guarantee)", frac: "Largest studied adversary share meeting the 1 % / 30-year risk bound",
+    assum: "Security assumptions", open: "Open research problems", meas: "Measurements", yes: "yes", no: "no", none: "none" },
+  de: { nav: "Konsens & Dezentralisierung", title: "Konsens & Dezentralisierung",
+    lab: "Forschungs-Laborprofil. Nicht für ein Hauptnetz geeignet. Jeder Wert nennt seine Herkunft.",
+    labels: { OBSERVED: "beobachtet", COMPUTED: "berechnet", SIMULATED: "simuliert", MODELLED: "modelliert", ASSUMED: "angenommen", UNKNOWN: "unbekannt" },
+    now: "Aktuelle Konfiguration", rule: "Quorumsregel", guardians: "Guardians", geom: "Geometrie (Sitze je Region)", regions: "Je Region",
+    region: "Region", seats: "Sitze", eligible: "Berechtigt", version: "Konfigurationsversion",
+    guar: "Exakte Garantien der Regel", minq: "Mindestquorum", tol: "Garantierte statische Ausfalltoleranz (Sitze)",
+    block: "Minimal blockierende Sitze", nonq: "Größte Menge ohne Quorum", glob: "Globale Schnittgarantie (Sitze)", reg: "Regionale Schnittgarantie",
+    regf: (r) => `≥ ${r.seats} gemeinsame Sitze in ≥ ${r.regions} Regionen`, params: "Parameter (T, F, d, h, r)", fmet: "Ziel F = ⌊0,3·N⌋ erreicht",
+    cap: "Kapazität", capnow: "Berechtigte Sitze können zertifizieren", qual: "Qualifizierte PoCC-Kapazität",
+    recon: "Rekonfiguration", ladder: "Stufen (Guardians)", next: "Nächste geplante Stufe", blocked: "Warum gewartet wird", policy: "Regeln (Laborvorgaben)",
+    nextf: (x) => `${x.guardians} Guardians nach ${x.confirmed_periods} bestätigten Perioden mit ≥ ${x.needs_qualified_per_region} Qualifizierten je Region`,
+    model: "Modellierte Sicherheit (keine Garantie)", frac: "Größter untersuchter Angreiferanteil, der die 1-%-/30-Jahre-Risikoschranke einhält",
+    assum: "Sicherheitsannahmen", open: "Offene Forschungsprobleme", meas: "Messwerte", yes: "ja", no: "nein", none: "keiner" },
+};
+const CT = (k) => CI18N[LANG][k] ?? CI18N.en[k] ?? k;
+function lv(x, fmtf) {
+  const v = x == null ? null : x.value;
+  const shown = v === null || v === undefined ? "–" : fmtf ? fmtf(v) : typeof v === "boolean" ? (v ? CT("yes") : CT("no")) : typeof v === "object" ? JSON.stringify(v) : String(v);
+  const lab = x && x.label ? x.label : "UNKNOWN";
+  const span = el("span", {}, shown, " ", badge(CT("labels")[lab] || lab, { OBSERVED: "ok", COMPUTED: "info", SIMULATED: "warn", MODELLED: "warn", ASSUMED: "warn", UNKNOWN: "bad" }[lab] || "info"));
+  if (x && x.note) span.append(el("div", { class: "hint" }, x.note));
+  return span;
+}
+views.consensus = async function () {
+  const d = await get("consensus");
+  const r = d.reconfiguration;
+  const sections = [
+    card(null, el("p", { class: "warn-text" }, CT("lab")), el("p", {}, d.profile)),
+    card(CT("now"), kv([[CT("rule"), lv(d.quorum_rule)], [CT("guardians"), lv(d.guardians)], [CT("geom"), lv(d.geometry, (g) => g.join(" · "))],
+      [CT("version"), lv(d.config_version)]]),
+      el("h3", {}, CT("regions")), table([CT("region"), CT("seats"), CT("eligible")], d.per_region.value.map((x) => [x.region, x.seats, x.eligible]), [1, 2])),
+    card(CT("guar"), kv([[CT("minq"), lv(d.min_quorum)], [CT("tol"), lv(d.static_tolerance)], [CT("block"), lv(d.min_blocking)],
+      [CT("nonq"), lv(d.max_non_quorum)], [CT("glob"), lv(d.global_overlap)], [CT("reg"), lv(d.regional_overlap, (v) => CT("regf")(v))],
+      ...(d.parameters ? [[CT("params"), lv(d.parameters, (p) => `T=${p.T}, F=${p.F}, d=${p.d}, h=${p.h}, r=${p.r}`)], [CT("fmet"), lv(d.target_F_met)]] : [])])),
+    card(CT("cap"), kv([[CT("capnow"), lv(d.capacity_now)], [CT("qual"), lv(d.qualified_capacity)]])),
+    card(CT("recon"), kv([[CT("ladder"), lv(r.ladder, (l) => l.join(" → "))], [CT("next"), lv(r.next, (x) => CT("nextf")(x))],
+      [CT("blocked"), lv(r.blocked_reason)], [CT("policy"), lv(r.policy)]])),
+    card(CT("model"), kv([[CT("frac"), lv(d.modelled_adversary_fraction, (f) => f || CT("none"))]])),
+    card(CT("meas"), kv([[CT("meas"), lv(d.measured, (m) => m.source)]])),
+    card(CT("assum"), el("ul", {}, (d.assumptions[LANG] || d.assumptions.en).map((t) => el("li", {}, t)))),
+    card(CT("open"), el("ul", {}, (d.open_problems[LANG] || d.open_problems.en).map((t) => el("li", {}, t)))),
+    json(d),
+  ];
+  page(CT("title"), [["#/", "Dashboard"]], ...sections);
+};
+
 function applyLang() {
   document.documentElement.lang = LANG;
   $("#lang").textContent = LANG === "de" ? "EN" : "DE";
   $("#nav-econ").textContent = T("nav");
   $("#nav-dec").textContent = DT("nav");
+  $("#nav-cons").textContent = CT("nav");
 }
 $("#lang").addEventListener("click", () => { LANG = LANG === "de" ? "en" : "de"; localStorage.setItem("omunta-lang", LANG); applyLang(); route(); });
 applyLang();

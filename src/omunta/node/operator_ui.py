@@ -101,7 +101,16 @@ class Operator:
         return dict(node=self.daemon.status(), duty=duty, resources=self.resources(), settings=self.settings, payout=self.pay.status(),
                     operator=op, balance=balance, qualification=q, sanctions=len(reg.s['convictions']),
                     pending_proofs=len(led.mem_evidence), pending_receipts=len(led.full_receipts), governance=governance,
-                    open=self.open_view())
+                    open=self.open_view(), consensus=self.consensus_view())
+
+    def consensus_view(self):
+        """v0.32 Consensus & Decentralization (labels per value, no security percentage)."""
+        from ..v32 import consensus_view as CV
+        led = self.daemon.node.ledger
+        try:
+            return CV.view(led.reg, led.config())
+        except Exception as e:          # diagnostics must never break the operator page
+            return {"error": str(e)}
 
     # ------------------------------------------------------------ v0.24
     def open_view(self):

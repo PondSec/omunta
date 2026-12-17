@@ -72,6 +72,14 @@ def parallel_verify(items, procs: int) -> tuple:
     return ok, time.perf_counter() - t
 
 
+def wire_len(obj) -> int:
+    """Canonical wire length; above MAX_WIRE encode() refuses, so measure the same JSON form."""
+    try:
+        return len(encode(obj))
+    except Exception:
+        return len(json.dumps(obj, sort_keys=True, separators=(",", ":")).encode())
+
+
 def real_certificate(N: int) -> dict:
     """T real signatures over one finality message, encoded as on the wire."""
     n = N // 7
@@ -85,14 +93,14 @@ def real_certificate(N: int) -> dict:
     sign_s = time.perf_counter() - t
     sigs.sort()
     cert = {"sigs": sigs, "bitmap": format((1 << p.T) - 1, "x")}
-    wire = len(encode(cert))
+    wire = wire_len(cert)
     m = encode(msg)
     t = time.perf_counter()
     ok = sum(pq._backend_verify(k, m, s) for k, (_, s) in zip(keys, sorted(sigs, key=lambda x: int(x[0].split("-s")[1]) * 7 + int(x[0][1]))))
     seq_s = time.perf_counter() - t
     items = [(k, m.hex(), s) for k, (_, s) in zip(keys, sorted(sigs, key=lambda x: int(x[0].split("-s")[1]) * 7 + int(x[0][1])))]
     pok, par_s = parallel_verify(items, min(4, os.cpu_count() or 1))
-    config_wire = len(encode({"keys": [[f"s{i}", pq.public_key(seed(0))] for i in range(N)]}))
+    config_wire = wire_len({"keys": [[f"s{i}", pq.public_key(seed(0))] for i in range(N)]})
     return {"N": N, "n": n, "T": p.T, "cert_wire_bytes": wire, "cert_fits_frame": wire <= MAX_WIRE,
             "config_keys_wire_bytes": config_wire, "config_fits_frame": config_wire <= MAX_WIRE,
             "sign_all_T_s": round(sign_s, 3), "verify_seq_s": round(seq_s, 3), "verify_par4_s": round(par_s, 3),

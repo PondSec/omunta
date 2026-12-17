@@ -296,6 +296,15 @@ def build(node, p2p_peers=lambda: [], submit=None) -> Router:
             body = {"chain": led.chain, "step": led.reg.step, **DV.view(led.reg)}
         return jsonr(body)
 
+    @r.get("/v1/consensus")
+    async def consensus(req):
+        """v0.32 "Consensus & Decentralization": rule, geometry, exact guarantees,
+        modelled values with provenance labels; no single security percentage."""
+        from ..v32 import consensus_view as CV
+        with led.mu:
+            body = {"chain": led.chain, "step": led.reg.step, **CV.view(led.reg, led.config())}
+        return jsonr(body)
+
     @r.get("/v1/evidence")
     async def evidence(req):
         conv = [{"evidence": eid, "op": op, "seat": led.reg.s["ops"][op]["seat"],

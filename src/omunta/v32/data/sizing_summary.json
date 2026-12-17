@@ -1,0 +1,179 @@
+{
+ "caveat": "Not valid under correlated adversaries (beta-binomial, operator blocks); see docs/v32/THIRTY_YEAR_MODEL.md",
+ "elections": 157788,
+ "label": "MODELLED",
+ "model": "binomial seat sampling, union bound over elections (no independence across elections assumed)",
+ "required_n": {
+  "1/100": {
+   "1/10": {
+    "beyond_studied_N": null,
+    "blocking_n": 12,
+    "intersection_n": 12
+   },
+   "1/100": {
+    "beyond_studied_N": null,
+    "blocking_n": 4,
+    "intersection_n": 4
+   },
+   "1/20": {
+    "beyond_studied_N": null,
+    "blocking_n": 8,
+    "intersection_n": 8
+   },
+   "1/4": {
+    "beyond_studied_N": null,
+    "blocking_n": 116,
+    "intersection_n": 116
+   },
+   "1/5": {
+    "beyond_studied_N": null,
+    "blocking_n": 44,
+    "intersection_n": 44
+   },
+   "3/10": {
+    "beyond_studied_N": null,
+    "blocking_n": 772,
+    "intersection_n": 764
+   },
+   "3/20": {
+    "beyond_studied_N": null,
+    "blocking_n": 20,
+    "intersection_n": 20
+   },
+   "33/100": {
+    "beyond_studied_N": 556052,
+    "blocking_n": null,
+    "intersection_n": null
+   }
+  },
+  "1/1000": {
+   "1/10": {
+    "beyond_studied_N": null,
+    "blocking_n": 12,
+    "intersection_n": 12
+   },
+   "1/100": {
+    "beyond_studied_N": null,
+    "blocking_n": 4,
+    "intersection_n": 4
+   },
+   "1/20": {
+    "beyond_studied_N": null,
+    "blocking_n": 8,
+    "intersection_n": 8
+   },
+   "1/4": {
+    "beyond_studied_N": null,
+    "blocking_n": 136,
+    "intersection_n": 132
+   },
+   "1/5": {
+    "beyond_studied_N": null,
+    "blocking_n": 52,
+    "intersection_n": 48
+   },
+   "3/10": {
+    "beyond_studied_N": 6216,
+    "blocking_n": null,
+    "intersection_n": null
+   },
+   "3/20": {
+    "beyond_studied_N": null,
+    "blocking_n": 24,
+    "intersection_n": 24
+   },
+   "33/100": {
+    "beyond_studied_N": 644532,
+    "blocking_n": null,
+    "intersection_n": null
+   }
+  },
+  "1/10000": {
+   "1/10": {
+    "beyond_studied_N": null,
+    "blocking_n": 16,
+    "intersection_n": 12
+   },
+   "1/100": {
+    "beyond_studied_N": null,
+    "blocking_n": 4,
+    "intersection_n": 4
+   },
+   "1/20": {
+    "beyond_studied_N": null,
+    "blocking_n": 8,
+    "intersection_n": 8
+   },
+   "1/4": {
+    "beyond_studied_N": null,
+    "blocking_n": 152,
+    "intersection_n": 152
+   },
+   "1/5": {
+    "beyond_studied_N": null,
+    "blocking_n": 56,
+    "intersection_n": 56
+   },
+   "3/10": {
+    "beyond_studied_N": 7056,
+    "blocking_n": null,
+    "intersection_n": null
+   },
+   "3/20": {
+    "beyond_studied_N": null,
+    "blocking_n": 28,
+    "intersection_n": 24
+   },
+   "33/100": {
+    "beyond_studied_N": 734300,
+    "blocking_n": null,
+    "intersection_n": null
+   }
+  },
+  "1/100000": {
+   "1/10": {
+    "beyond_studied_N": null,
+    "blocking_n": 16,
+    "intersection_n": 16
+   },
+   "1/100": {
+    "beyond_studied_N": null,
+    "blocking_n": 8,
+    "intersection_n": 4
+   },
+   "1/20": {
+    "beyond_studied_N": null,
+    "blocking_n": 8,
+    "intersection_n": 8
+   },
+   "1/4": {
+    "beyond_studied_N": null,
+    "blocking_n": 172,
+    "intersection_n": 168
+   },
+   "1/5": {
+    "beyond_studied_N": null,
+    "blocking_n": 64,
+    "intersection_n": 60
+   },
+   "3/10": {
+    "beyond_studied_N": 7896,
+    "blocking_n": null,
+    "intersection_n": null
+   },
+   "3/20": {
+    "beyond_studied_N": null,
+    "blocking_n": 28,
+    "intersection_n": 28
+   },
+   "33/100": {
+    "beyond_studied_N": 824012,
+    "blocking_n": null,
+    "intersection_n": null
+   }
+  }
+ },
+ "source": "research/v32/sizing/sizing.json",
+ "source_sha256": "c6d135bbb23ca5ca58103f7317f3f5a50e3b6d01358bf23417eafd2c43a00bd6",
+ "years": 30
+}
