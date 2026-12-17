@@ -1,0 +1,62 @@
+{
+ "meta": {
+  "pq": {
+   "backend": "pyca",
+   "openssl": "OpenSSL 4.0.2 25 Aug 2026",
+   "signature": "ML-DSA-65",
+   "kem": "ML-KEM-768",
+   "classical_fallback": false
+  },
+  "python": "3.13.18",
+  "cpus": 4
+ },
+ "runtime_s": 9.9,
+ "result": {
+  "plots": [
+   {
+    "k": 18,
+    "plot_bytes": 3581049,
+    "formula_bytes": 3595567,
+    "plot_s": 0.92,
+    "proofs_per_challenge_mean": 0.837,
+    "prove_ms_median": 3.79,
+    "verify_ms_median": 0.09,
+    "wrong_ticket_rejected": true
+   },
+   {
+    "k": 19,
+    "plot_bytes": 7990722,
+    "formula_bytes": 7590641,
+    "plot_s": 1.53,
+    "proofs_per_challenge_mean": 0.953,
+    "prove_ms_median": 3.73,
+    "verify_ms_median": 0.08,
+    "wrong_ticket_rejected": true
+   },
+   {
+    "k": 20,
+    "plot_bytes": 17689742,
+    "formula_bytes": 15980298,
+    "plot_s": 3.16,
+    "proofs_per_challenge_mean": 1.173,
+    "prove_ms_median": 4.79,
+    "verify_ms_median": 0.1,
+    "wrong_ticket_rejected": true
+   }
+  ],
+  "epoch": {
+   "plots": 3,
+   "challenges_per_plot": 16,
+   "valid_proofs": 42,
+   "replayed_next_epoch_valid": 0,
+   "claimed_by_other_ticket_valid": 0,
+   "honest_fail_prob_1plot_r16_min8": "1.00e-02",
+   "honest_fail_prob_1plot_r32_min16": "6.60e-04"
+  },
+  "k32": {
+   "k": 32,
+   "formula_GiB": 97.5,
+   "note": "extrapolated from the formula fitted on chiapos sizes; not plotted here"
+  }
+ }
+}
