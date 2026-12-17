@@ -7,7 +7,7 @@ Run with the *baseline* source tree on PYTHONPATH (dev @ cb94dba):
         --tests /tmp/base/tests --out tests/v26/fixtures/v25-secure-history.json
 
 The history has admissions, three certified handovers (rotation), a
-conviction with confiscation and further rounds. tests/v26/test_compat.py
+conviction with confiscation and further rounds. tests/v26/test_v26_compat.py
 replays it with the v0.26 code and requires identical state roots.
 """
 import argparse
