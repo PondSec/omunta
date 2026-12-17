@@ -343,22 +343,31 @@ def main(argv=None):
             out["block"] = run_jobs(pool, run_block, jobs, a.out, "block")
             print("block done", len(jobs), round(time.time() - t), flush=True)
         if "thirty" in only:
+            # Grid (documented in docs/v26/THIRTY_YEAR_MODEL.md): A and F for every
+            # size and population up to 10,000 over 30 years; D (adaptive cap) for
+            # sizes <= 64 and populations <= 1,000; B and C over 5 years for sizes
+            # <= 64 and populations <= 1,000; 100,000 for 16/64/202 seats and
+            # 1,000,000 for 64/202 seats (A and F) plus 16 seats (A).
             jobs = []
             sizes = (4, 16) if a.quick else STUDY_SIZES
             for n in sizes:
                 for P in (28, 56, 100, 500, 1000, 10_000):
                     if P < n // 2:
                         continue
-                    for model in "ADF":
+                    for model in "AF":
                         jobs.append((n, P, model, 1 if a.quick else 30, 1))
                     if P <= 1000 and n <= 64:
+                        jobs.append((n, P, "D", 1 if a.quick else 30, 1))
                         for model in "BC":
                             jobs.append((n, P, model, 1 if a.quick else 5, 1))
             if not a.quick:
                 for n in (16, 64, 202):
-                    for P in (100_000, 1_000_000):
-                        for model in "AF":
-                            jobs.append((n, P, model, 30, 1))
+                    for model in "AF":
+                        jobs.append((n, 100_000, model, 30, 1))
+                for n in (64, 202):
+                    for model in "AF":
+                        jobs.append((n, 1_000_000, model, 30, 1))
+                jobs.append((16, 1_000_000, "A", 30, 1))
             jobs.sort(key=lambda j: -(j[1] * (j[3]) + j[0] * 1000))
             out["thirty"] = run_jobs(pool, run_thirty, jobs, a.out, "thirty")
             print("thirty done", len(jobs), round(time.time() - t), flush=True)
