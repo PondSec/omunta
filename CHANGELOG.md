@@ -1,3 +1,10 @@
+# v0.26.0 decentralization and guardian rotation research on dev
+
+- Added the isolated profile `v26-decentralized`: successor selection is FIFO under a global admission-cohort seat cap (`cohort_rounds`, `cohort_seat_cap`, both pinned in the genesis fingerprint; the cap must stay below the minimum blocking seat count). Credentials admitted within D rounds hold at most cap·(⌈D/W⌉+1) seats; unfillable slots keep their incumbent and are reported as "cohort cap: no admissible successor". Older profiles replay byte-identically.
+- For the new profile the conservative ESI uses the loss share V = 1 − max_non_quorum/n that follows from A1 alone (v0.25 used a bound that assumed no further seat gain during recycling). Reconciled the v0.25 long-term figures and documented the dilution of the coalition reserve by the rotating pool.
+- Added GET /v1/decentralization and an explorer section "Decentralization / Dezentralisierung" in German and English, light and dark, desktop and mobile; every figure carries VERIFIED, MEASURED, SIMULATED, CONDITIONAL, UNKNOWN or INSUFFICIENT_DATA and operators stay UNKNOWN.
+- Added research models (unbounded quorum geometry, exact committee probabilities, bounded trust capacity, rotation simulator for models A–F), studies up to 30 years and 1,000,000 synthetic credentials, process and browser checks and docs/v26.
+
 # v0.25.0 economic security research on dev
 
 - Added the isolated profile `v25-secure` with exclusive reserve obligations per signing epoch (`obligation_rounds`, `evidence_window`). Matured reserve is released only up to the unbound part; a conviction closes open obligations once. Older profiles replay byte-identically.

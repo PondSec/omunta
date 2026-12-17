@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "omunta"
-version = "0.25.0"
+version = "0.26.0"
 description = "Omunta (formerly C³T Cash) research private testnet with v0.19 compatibility and isolated v0.20 and v0.21 profiles"
 readme = "README.md"
 requires-python = ">=3.11"
