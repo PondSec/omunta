@@ -144,10 +144,10 @@ def test_controller_measurement_from_pocc_registry():
 chiapos = pytest.importorskip("chiapos")
 
 
-def test_real_plots_bound_to_ticket_feed_pocc(tmp_path):
+def test_real_plots_bound_to_ticket_feed_pocc(tmp_path, create_ticket_plot):
     d = str(tmp_path)
     pub, _ = pq.keypair()
-    chiapos.DiskPlotter().create_plot_disk(d, d, d, "a.plot", 18, bytes(48), T.plot_id(pub, 0), 200, 32, 2000, 2, False)
+    create_ticket_plot(d, T.plot_id(pub, 0))
     prover = chiapos.DiskProver(os.path.join(d, "a.plot"))
     proofs = T.Ticket(pub, {0: prover}).prove_epoch("beacon-1", 1, 32)
     ok = T.verify_epoch("beacon-1", 1, pub, {0: 18}, proofs, 32, min_k=18)

@@ -201,7 +201,7 @@ Blockiert (0): keine
 - Bereich: Tests
 - Abhängigkeiten: BASE-001a
 - Abnahme: Vollständige Regression, `make v19-e2e`, Manifestprüfung, TODO-Prüfung und `git diff --check` auf dem letzten Commit; Testzahlen beziehen sich genau auf diesen Stand.
-- Stand: dev f0db8da, Linux x86_64, Python 3.12.14, OpenSSL 3.5.7, vier Worker, 959,69 s. 1.864 bestanden, ein Fehler (v28 setzt Q7 als letztes Profil voraus), ein Skip (Root für tmpfs). E2E 30/30, PQ-Interop beidseitig, Quellmanifest 1.795 Dateien OK. Sieben veraltete Heal-Hashes nach AQ7-Merge korrigiert.
+- Stand: Nachlauf mit chiapos senkte das harte Dateilimit zweier Worker von 16.384 auf 600. Plot-Erstellung isoliert, 16 Tests in tests/v31/test_space_tickets.py und tests/v32/test_pocc.py grün. dev f0db8da, Linux x86_64, Python 3.12.14, OpenSSL 3.5.7, vier Worker, 959,69 s. 1.864 bestanden, ein Fehler (v28 setzt Q7 als letztes Profil voraus), ein Skip (Root für tmpfs). E2E 30/30, PQ-Interop beidseitig, Quellmanifest 1.795 Dateien OK. Sieben veraltete Heal-Hashes nach AQ7-Merge korrigiert.
 - Beleg: `OPENBLAS_NUM_THREADS=1 python -m pytest -n 4 -q tests`, [Manifesttest](tests/v32/test_heal_manifest.py), `python tools/v19/e2e_acceptance.py --report /tmp/base-e2e.md`
 - Restarbeit: Abschlussregression wiederholen. Profiltest korrigiert, 32 Tests in tests/v28/test_q7_profile.py und tests/v32/test_aq7_profile.py bestanden.
 - Verantwortlich: Entwicklung
@@ -1097,3 +1097,4 @@ Blockiert (0): keine
 | 2026-12-17 | HEAL-001d | IN_ARBEIT | Signierter Entscheidungsstapel mit Manipulations- und Größenprüfung | Manifestbindung, Transaktionsprüfung, Refund und Node-Import. |
 | 2026-12-17 | SCALE-001h | IN_ARBEIT | Begrenzte Zertifikatsteile mit AQ7-Prüfung | Digest-Ankündigung und Lebenszyklus pro Quelle und Runde in omuntad integrieren. |
 | 2026-12-17 | SCALE-001f | IN_ARBEIT | Getrennte Custody-Belege mit gemeinsamer Bestätigung | Eigenes Genesis-Profil, Belegverfügbarkeit, Neustart und Zahlungsäquivalenz. |
+| 2026-12-17 | BASE-001d | IN_ARBEIT | Worker-Ausfall bei 600 offenen Dateien reproduziert, Plotter in Kindprozess isoliert, Dateilimit geprüft | Erneuter Gesamtlauf |
