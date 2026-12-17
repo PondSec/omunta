@@ -30,7 +30,7 @@ from . import custody, coins, evidence as ev, genesis as G, messages as M, pq, r
 from .certs import ConfigView, check_ready, check_sigs
 from .codec import H, encode, fields, hexstr, integer, require
 from .params import (MATURITY_PERCENT, SERVICE_PERCENT, Params, reserve_part, reward, shares)
-from .quorum import Geometry
+from .quorum import DUAL, Geometry
 
 OCGP_KINDS = ("apply", "admit", "decline", "member", "revoke", "freeze", "seal", "handover")
 SERVICE_KINDS = ("service_register", "service_exit")
@@ -489,8 +489,12 @@ class Registry:
 
     # ---------------------------------------------------------- membership
     def _tag_limit(self) -> int:
-        mc = self.geometry.min_conflict_keys() or 1
-        return max(1, min(mc - 1, self.geometry.min_blocking_keys() - 1))
+        # v0.28: admission conditions must not change with the certificate
+        # rule. A q7 network uses the bound of the same seat layout under the
+        # dual floor (q7 would allow 7 instead of 5 seats per declared tag).
+        geo = self.geometry if self.geometry.rule == DUAL else Geometry(self.geometry.regions)
+        mc = geo.min_conflict_keys() or 1
+        return max(1, min(mc - 1, geo.min_blocking_keys() - 1))
 
     def _change(self, s: dict, ch: dict) -> dict:
         p = self.params

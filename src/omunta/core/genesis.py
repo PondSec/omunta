@@ -83,7 +83,7 @@ def assemble(network: str, params: Params, start_unix: int, declarations: list, 
         regions.setdefault(d["region"], []).append(d["seat"])
     order = sorted(regions) if regions_order is None else list(regions_order)
     require(sorted(order) == sorted(regions), "region order")
-    geo = geometry({r: regions[r] for r in order})
+    geo = geometry({r: regions[r] for r in order}, params.quorum_rule)
     g = {"protocol": PROTOCOL, "network": network, "notice": NOTICE, "params": params.wire(),
          "start_unix": start_unix, "nonce": nonce, "geometry": geo.wire(), "operators": decls,
          "premine": 0, "founder_allocation": 0}
@@ -112,7 +112,10 @@ def validate(g: object) -> dict:
     require("main" not in g["network"], "test genesis cannot use a mainnet name")
     require(g["premine"] == 0 and g["founder_allocation"] == 0, "no premine, no founder allocation")
     require(integer(g["start_unix"], 1) and hexstr(g["nonce"], 32), "start/nonce")
-    geo = geometry(g["geometry"])
+    # v0.28: the certificate rule is selected only by the fingerprinted
+    # genesis profile (``Params.quorum_rule``); q7 refuses any layout other
+    # than 7 regions x 4 seats, unknown profiles were refused by parse_params.
+    geo = geometry(g["geometry"], params.quorum_rule)
     if params.weighted_rewards:
         require(params.full_task_limit <= delivery_task_bound(geo.n), "too many delivery receipts for a bounded round")
     ops = g["operators"]

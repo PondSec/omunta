@@ -35,7 +35,7 @@ from __future__ import annotations
 from .core import coins as C, messages as M, pq
 from .core.certs import ConfigView, check_qc, check_sigs
 from .core.codec import H, Reject, encode, fields, integer, require
-from .core.quorum import geometry
+from .core.quorum import DUAL, geometry
 from .core.registry import REGISTRY, next_head, step_value
 
 FORMAT = "omunta-snapshot-v1"
@@ -72,8 +72,16 @@ def attestation_message(chain: str, step: int, head: str, root: str, coins: str,
 
 
 def config_from_wire(w: dict) -> ConfigView:
-    require(fields(w, "version geometry keys eligible"), "config wire")
-    return ConfigView(w["version"], geometry(w["geometry"]), tuple((s, k) for s, k in w["keys"]),
+    """Parse a configuration wire. The rule it names is only a claim: callers
+    compare the result with the genesis configuration or a trusted digest,
+    and the digest binds the rule (v0.28)."""
+    if type(w) is dict and "quorum" in w:
+        require(fields(w, "version geometry keys eligible quorum") and w["quorum"] != DUAL, "config wire")
+        rule = w["quorum"]
+    else:
+        require(fields(w, "version geometry keys eligible"), "config wire")
+        rule = DUAL
+    return ConfigView(w["version"], geometry(w["geometry"], rule), tuple((s, k) for s, k in w["keys"]),
                       frozenset(w["eligible"]))
 
 
@@ -123,6 +131,9 @@ def verify(snap: dict, genesis_chain: str, genesis_config: ConfigView, trusted: 
     configs = [config_from_wire(w) for w in r["configs"]]
     require([c.version for c in configs] == list(range(len(configs))), "configuration versions")
     require(configs[0].wire() == genesis_config.wire(), "first configuration differs from genesis")
+    # v0.28: the seat layout and the quorum rule never change after genesis;
+    # every carried configuration is checked under the genesis rule.
+    require(all(c.geometry == genesis_config.geometry for c in configs), "configuration geometry or quorum rule differs from genesis")
     trust = {genesis_config.digest} | set(trusted)
     anchor = snap["anchor"]
     require(fields(anchor, "body ready qc") and type(anchor["body"]) is dict, "anchor record")
