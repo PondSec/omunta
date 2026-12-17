@@ -150,3 +150,9 @@ pre.json { background: var(--bg); border: 1px solid var(--line); border-radius: 
 .legend { display: flex; gap: 1rem; flex-wrap: wrap; font-size: .85rem; color: var(--text); margin-bottom: .4rem; }
 .legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: .35rem; }
 .assumptions { margin: .3rem 0 0; padding-left: 1.2rem; font-size: .85rem; color: var(--muted); }
+
+/* v0.26 decentralization: provenance badges and legend (no green on this page) */
+.prov-legend { display: grid; gap: .4rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); font-size: .85rem; }
+.badge.prov { font-weight: 600; letter-spacing: .02em; }
+.card h3 { font-size: .95rem; margin: 1rem 0 .4rem; }
+@media (max-width: 640px) { .prov-legend { grid-template-columns: 1fr; } }

@@ -100,6 +100,12 @@ def security_view(reg, *, report=None, gain=None, cost=0, target=E.DEFAULT_TARGE
     R = co["R"]
     rb = Q.recapture_bound(g)
     v_geom = rb["v_lower"]
+    if reg.params.cohort_cap and rb["attack_possible"]:
+        # v0.26 (docs/v26/ESI_RECONCILIATION.md): under rotation the attacker can
+        # rotate further credentials in during the recycling horizon; A1 alone
+        # bounds its later seats by max_non_quorum, not by max_non_quorum - min_conflict.
+        v_geom = Fraction(g.n - rb["max_non_quorum"], g.n)
+        rb = dict(rb, v_lower=v_geom, v_static=rb["v_lower"], bound="dynamic (A1 only)")
     model = (report or {}).get("model") or {}
     P_m, V_m = _frac(model.get("P")), _frac(model.get("V"))
     P_o = P_c = V_o = V_c = None

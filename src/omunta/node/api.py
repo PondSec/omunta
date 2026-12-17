@@ -287,6 +287,15 @@ def build(node, p2p_peers=lambda: [], submit=None) -> Router:
                                     if led.reg.reserve is not None else [])}
         return jsonr(body)
 
+    @r.get("/v1/decentralization")
+    async def decentralization(req):
+        """v0.26 decentralization view: seats, rotation, cohorts, quorum,
+        provenance status per figure. Never reports operator independence."""
+        from ..econ import decentralization as DV
+        with led.mu:
+            body = {"chain": led.chain, "step": led.reg.step, **DV.view(led.reg)}
+        return jsonr(body)
+
     @r.get("/v1/evidence")
     async def evidence(req):
         conv = [{"evidence": eid, "op": op, "seat": led.reg.s["ops"][op]["seat"],

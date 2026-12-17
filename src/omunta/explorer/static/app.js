@@ -405,10 +405,89 @@ views.economics = async function (q) {
         badge(o.status, o.status === "open" ? "info" : o.status === "confiscated" ? "bad" : "neutral")]), [2, 3]) : el("p", { class: "empty" }, "–")));
 };
 
+// ---------------------------------------------------------------- v0.26 decentralization (DE/EN)
+const DEC = {
+  en: {
+    nav: "Decentralization", title: "Decentralization",
+    intro: "Seat, credential and admission-cohort figures of the connected network, each with its provenance. Different keys or credentials never prove different operators, so no figure here is a guarantee of decentralization and no overall security percentage is shown.",
+    legend: "Status of a figure", seats: "Guardian seats", total: "Seats (geometry)", active: "Active guardians", vacant: "Vacant seats", oneSeat: "At most one seat per credential",
+    rotation: "Rotation and mandates", pool: "Candidate pool", qualified: "Qualified candidates", slots: "Mandates per election", generation: "Mandate generation (handovers)", version: "Configuration version", election: "Last election", next: "Next rotation (round)", snapshot: "Next snapshot (round)", pending: "Plan pending handover", transitional: "Transitional mandates", waitMean: "Average current wait (rounds)", waitMax: "Longest current wait (rounds)", halt: "Halt reason",
+    mandates: "Distribution of past mandates", dist: "Credentials by number of mandates", gini: "Gini (mandates)", hhi: "HHI (mandates, credentials)", never: "Qualified, never elected",
+    cohorts: "Concentration by admission cohort", enforced: "Cohort cap enforced", crounds: "Cohort length (rounds)", cap: "Seat cap per cohort", rec: "Recommended cap", byCohort: "Seats by cohort", maxCohort: "Max. seats of one cohort", distinct: "Distinct cohorts", genesis: "Seats of the genesis cohort", bound: "Bound for a coherent group", toBlock: "cohorts needed to block", toConflict: "cohorts needed for conflicting certificates", spanBlock: "min. admission span to block (rounds)",
+    conc: "Concentration by kind", keys: "Keys", creds: "Credentials", seatC: "Seats", org: "Declared organisations", ops: "Actual operators",
+    quorum: "Quorum overlap and availability", overlap: "Min. overlap of two certificates (seats)", blocking: "Min. blocking seats", required: "Required available seats", reserve: "Availability reserve (seats)", margin: "Liveness margin", regions: "Regional distribution", region: "Region", rseats: "Seats", ractive: "Active",
+    esi: "Effect on economic security", vs: "Loss share V, v0.25 bound (static attacker)", vd: "Loss share V, v0.26 bound (A1 only)", used: "Used for CONSERVATIVE",
+    sim: "Research simulation (not this network)", none: "–", value: "Value", status: "Status", source: "Source",
+  },
+  de: {
+    nav: "Dezentralisierung", title: "Dezentralisierung",
+    intro: "Sitz-, Credential- und Eintrittskohorten-Kennzahlen des verbundenen Netzes, jeweils mit Herkunft. Verschiedene Schlüssel oder Credentials belegen nie verschiedene Betreiber; keine Zahl hier ist eine Garantie für Dezentralisierung, und es gibt keine Gesamt-Sicherheitsprozentzahl.",
+    legend: "Status einer Kennzahl", seats: "Guardian-Sitze", total: "Sitze (Geometrie)", active: "Aktive Guardians", vacant: "Freie Sitze", oneSeat: "Höchstens ein Sitz je Credential",
+    rotation: "Rotation und Mandate", pool: "Kandidatenpool", qualified: "Qualifizierte Kandidaten", slots: "Mandate je Wahl", generation: "Mandatsgeneration (Übergaben)", version: "Konfigurationsversion", election: "Letzte Wahl", next: "Nächste Rotation (Runde)", snapshot: "Nächster Stichtag (Runde)", pending: "Plan wartet auf Übergabe", transitional: "Übergangsmandate", waitMean: "Durchschnittliche aktuelle Wartezeit (Runden)", waitMax: "Längste aktuelle Wartezeit (Runden)", halt: "Haltgrund",
+    mandates: "Verteilung bisheriger Mandate", dist: "Credentials nach Anzahl Mandate", gini: "Gini (Mandate)", hhi: "HHI (Mandate, Credentials)", never: "Qualifiziert, nie gewählt",
+    cohorts: "Konzentration nach Eintrittskohorte", enforced: "Kohortenobergrenze aktiv", crounds: "Kohortenlänge (Runden)", cap: "Sitzobergrenze je Kohorte", rec: "Empfohlene Obergrenze", byCohort: "Sitze nach Kohorte", maxCohort: "Max. Sitze einer Kohorte", distinct: "Verschiedene Kohorten", genesis: "Sitze der Genesis-Kohorte", bound: "Schranke für eine zusammenhängende Gruppe", toBlock: "Kohorten nötig für eine Blockade", toConflict: "Kohorten nötig für widersprüchliche Zertifikate", spanBlock: "min. Eintrittszeitraum für eine Blockade (Runden)",
+    conc: "Konzentration nach Art", keys: "Schlüssel", creds: "Credentials", seatC: "Sitze", org: "Deklarierte Organisationen", ops: "Tatsächliche Betreiber",
+    quorum: "Quorumsüberschneidung und Verfügbarkeit", overlap: "Min. Überschneidung zweier Zertifikate (Sitze)", blocking: "Min. blockierende Sitze", required: "Erforderliche verfügbare Sitze", reserve: "Verfügbarkeitsreserve (Sitze)", margin: "Liveness-Marge", regions: "Regionale Verteilung", region: "Region", rseats: "Sitze", ractive: "Aktiv",
+    esi: "Auswirkung auf die wirtschaftliche Sicherheit", vs: "Verlustanteil V, Schranke v0.25 (statischer Angreifer)", vd: "Verlustanteil V, Schranke v0.26 (nur A1)", used: "Verwendet für CONSERVATIVE",
+    sim: "Forschungssimulation (nicht dieses Netz)", none: "–", value: "Wert", status: "Status", source: "Herkunft",
+  },
+};
+const DT = (k) => DEC[LANG][k] ?? DEC.en[k] ?? k;
+const PROV = {
+  en: { VERIFIED: "VERIFIED", MEASURED: "MEASURED", SIMULATED: "SIMULATED", CONDITIONAL: "CONDITIONAL", UNKNOWN: "UNKNOWN", INSUFFICIENT_DATA: "INSUFFICIENT DATA" },
+  de: { VERIFIED: "VERIFIZIERT", MEASURED: "GEMESSEN", SIMULATED: "SIMULIERT", CONDITIONAL: "BEDINGT", UNKNOWN: "UNBEKANNT", INSUFFICIENT_DATA: "UNZUREICHENDE DATEN" },
+};
+const PROV_TIP = {
+  en: { VERIFIED: "follows from certified registry state and a protocol rule", MEASURED: "observed in this node's state", SIMULATED: "research simulation, not this network", CONDITIONAL: "bound under stated assumptions", UNKNOWN: "the protocol cannot know this", INSUFFICIENT_DATA: "too little history" },
+  de: { VERIFIED: "folgt aus zertifiziertem Registry-Zustand und einer Protokollregel", MEASURED: "im Zustand dieses Knotens beobachtet", SIMULATED: "Forschungssimulation, nicht dieses Netz", CONDITIONAL: "Schranke unter genannten Annahmen", UNKNOWN: "das Protokoll kann dies nicht wissen", INSUFFICIENT_DATA: "zu wenig Historie" },
+};
+// No green on this page: VERIFIED states a registry fact, not decentralization.
+const PROV_BADGE = { VERIFIED: "info", MEASURED: "neutral", SIMULATED: "neutral", CONDITIONAL: "warn", UNKNOWN: "warn", INSUFFICIENT_DATA: "warn" };
+const pbadge = (st) => { const b = badge(PROV[LANG][st] || st, "prov " + (PROV_BADGE[st] || "warn")); b.title = PROV_TIP[LANG][st] || ""; b.dataset.status = st; return b; };
+const show = (v) => (v === null || v === undefined ? "–" : typeof v === "boolean" ? (v ? "✓" : "✗") : typeof v === "object" ? JSON.stringify(v) : String(v));
+function frow(label, f) { return f ? [label, show(f.value), pbadge(f.status), f.source] : [label, "–", pbadge("UNKNOWN"), ""]; }
+function ftable(rows) { return table([DT("value"), "", DT("status"), DT("source")], rows.map((r) => [r[0], r[1], r[2], el("span", { class: "hint" }, r[3])])); }
+
+views.decentralization = async function () {
+  const d = await get("decentralization");
+  const S = d.seats, Qr = d.quorum, R = d.rotation, M = d.mandates, C = d.cohorts, K = d.concentration, E = d.esi_impact;
+  const legend = el("div", { class: "prov-legend" }, d.statuses.map((st) => el("span", {}, pbadge(st), " ", PROV_TIP[LANG][st])));
+  const sections = [
+    el("p", { class: "note" }, DT("intro")),
+    card(DT("legend"), legend),
+    card(DT("seats"), ftable([frow(DT("total"), S.total), frow(DT("active"), S.active), frow(DT("vacant"), S.vacant), frow(DT("oneSeat"), S.one_seat_per_credential)])),
+  ];
+  if (R) sections.push(card(DT("rotation"), ftable([frow(DT("pool"), R.candidate_pool), frow(DT("qualified"), R.qualified_candidates),
+    frow(DT("slots"), R.mandates_per_election), frow(DT("generation"), R.generation), frow(DT("version"), R.config_version),
+    frow(DT("election"), R.election), frow(DT("next"), R.next_election_round), frow(DT("snapshot"), R.next_snapshot_round),
+    frow(DT("pending"), R.plan_pending), frow(DT("transitional"), R.transitional_mandates),
+    frow(DT("waitMean"), R.current_wait_mean_rounds), frow(DT("waitMax"), R.current_wait_max_rounds), frow(DT("halt"), R.halt)])));
+  if (M) sections.push(card(DT("mandates"), ftable([frow(DT("dist"), M.distribution), frow(DT("gini"), M.gini), frow(DT("hhi"), M.hhi), frow(DT("never"), M.never_elected_qualified)])));
+  if (C) {
+    const rows = [frow(DT("enforced"), C.enforced), frow(DT("crounds"), C.cohort_rounds), frow(DT("cap"), C.seat_cap), frow(DT("rec"), C.recommended_cap),
+      frow(DT("byCohort"), C.seats_by_cohort), frow(DT("maxCohort"), C.max_seats_one_cohort), frow(DT("distinct"), C.distinct_cohorts), frow(DT("genesis"), C.genesis_cohort_seats)];
+    if (C.group_bound) {
+      const b = C.group_bound.value;
+      rows.push([DT("bound"), b.formula + " · " + b.cohorts_needed_to_block + " " + DT("toBlock") + " · " + (b.cohorts_needed_for_conflict ?? "–") + " " + DT("toConflict") + " · " + DT("spanBlock") + ": " + b.min_admission_span_to_block_rounds, pbadge(C.group_bound.status), C.group_bound.source]);
+    }
+    sections.push(card(DT("cohorts"), ftable(rows)));
+  }
+  sections.push(card(DT("conc"), ftable([frow(DT("keys"), K.keys), frow(DT("creds"), K.credentials), frow(DT("seatC"), K.seats), frow(DT("org"), K.organisations_declared), frow(DT("ops"), K.operators)])));
+  sections.push(card(DT("quorum"), ftable([frow(DT("overlap"), Qr.min_overlap), frow(DT("blocking"), Qr.min_blocking), frow(DT("required"), Qr.required_available),
+    frow(DT("reserve"), Qr.availability_reserve), frow(DT("margin"), Qr.live_margin)]),
+    el("h3", {}, DT("regions")), table([DT("region"), DT("rseats"), DT("ractive")], Qr.regions.map((r) => [r.region, r.seats, r.active]), [1, 2])));
+  sections.push(card(DT("esi"), ftable([frow(DT("vs"), E.v_static), frow(DT("vd"), E.v_dynamic)]), el("p", { class: "hint" }, DT("used") + ": " + E.used_for_conservative)));
+  if (d.simulated) sections.push(card(DT("sim"), el("p", {}, pbadge(d.simulated.status), " ", d.simulated.source),
+    d.simulated.value ? table(["model", "population", "max. group seats", "mean wait", "never elected"], d.simulated.value.map((r) => [r.model, r.population, r.max_group_seats ?? "–", r.mean_wait ?? "–", r.never_share ?? "–"]), [1, 2, 3, 4]) : ""));
+  sections.push(el("p", { class: "hint" }, d.note), json(d));
+  page(DT("title"), [["#/", "Dashboard"]], ...sections);
+};
+
 function applyLang() {
   document.documentElement.lang = LANG;
   $("#lang").textContent = LANG === "de" ? "EN" : "DE";
   $("#nav-econ").textContent = T("nav");
+  $("#nav-dec").textContent = DT("nav");
 }
 $("#lang").addEventListener("click", () => { LANG = LANG === "de" ? "en" : "de"; localStorage.setItem("omunta-lang", LANG); applyLang(); route(); });
 applyLang();
