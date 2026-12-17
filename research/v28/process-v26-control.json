@@ -1,0 +1,95 @@
+{
+ "agree_on_all_steps": true,
+ "checked_steps": 8,
+ "halt_22211": true,
+ "phases": [
+  {
+   "advanced_max": 5,
+   "advanced_min": 5,
+   "live": 29,
+   "max_step": 8,
+   "min_step": 8,
+   "phase": "all up",
+   "seconds": 75.1
+  },
+  {
+   "advanced_max": 0,
+   "advanced_min": 0,
+   "live": 23,
+   "max_step": 8,
+   "min_step": 8,
+   "phase": "settle 2+2+2",
+   "seconds": 20.1
+  },
+  {
+   "advanced_max": 0,
+   "advanced_min": 0,
+   "live": 23,
+   "max_step": 8,
+   "min_step": 8,
+   "phase": "2+2+2 down",
+   "seconds": 75.1
+  },
+  {
+   "advanced_max": 0,
+   "advanced_min": 0,
+   "live": 22,
+   "max_step": 8,
+   "min_step": 8,
+   "phase": "settle 2+2+2+1",
+   "seconds": 20.1
+  },
+  {
+   "advanced_max": 0,
+   "advanced_min": 0,
+   "live": 22,
+   "max_step": 8,
+   "min_step": 8,
+   "phase": "2+2+2+1 down",
+   "seconds": 75.1
+  },
+  {
+   "advanced_max": 0,
+   "advanced_min": 0,
+   "live": 21,
+   "max_step": 8,
+   "min_step": 8,
+   "phase": "settle 2+2+2+1+1",
+   "seconds": 30.1
+  },
+  {
+   "advanced_max": 0,
+   "advanced_min": 0,
+   "live": 21,
+   "max_step": 8,
+   "min_step": 8,
+   "phase": "2+2+2+1+1 down (score 7)",
+   "seconds": 75.2
+  },
+  {
+   "advanced_max": 0,
+   "advanced_min": 0,
+   "live": 22,
+   "max_step": 8,
+   "min_step": 8,
+   "phase": "settle r4-g0 back",
+   "seconds": 30.1
+  },
+  {
+   "advanced_max": 0,
+   "advanced_min": 0,
+   "live": 22,
+   "max_step": 8,
+   "min_step": 8,
+   "phase": "r4-g0 back (2+2+2+1)",
+   "seconds": 75.1
+  }
+ ],
+ "processes": 29,
+ "profile": "v26-decentralized",
+ "progress_222": false,
+ "progress_2221": false,
+ "resumed": false,
+ "round_seconds": 15,
+ "wall_seconds": 532.5
+}
