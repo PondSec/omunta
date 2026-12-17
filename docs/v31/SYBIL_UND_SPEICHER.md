@@ -1,0 +1,147 @@
+# Omunta v0.31 · Speichertresor und Proof-of-Space-Tickets
+
+Forschungsentwurf vom 17. Dezember 2026 · baut auf v0.30 (Proof of Continuous Service und regionale Verlosung) auf · Labor, keine Laufzeitfunktion
+
+## Entscheidung
+
+**Der verschlüsselte Speichertresor lohnt sich, aber als Markt und nicht als Sybil-Schutz.** Er schafft Nachfrage nach OMT und ein Gebührenbudget für Nodes nach den Halvings. Speicherverdienst darf aber kein Stimmgewicht erzeugen. Im Labor hat ein Uploader, der seine eigenen Nodes bezahlt, 140 von 140 Prüfungen für eine 64-MiB-Datei bestanden und dabei nur 7.232 Byte statt 94 MB gespeichert.
+
+**Als Sybil-Schutz ohne PoW und PoS empfehlen wir Proof-of-Space-Tickets.** Sie bilden die Eintrittskarte in die regionale Guardian-Verlosung aus v0.30. Ein Ticket braucht vorab erzeugte Chia-Plots (chiapos), die fest an den Ticketschlüssel gebunden sind. Dazu kommt die Bandbreitenprobe aus v0.30 im gemeinsamen Prüffenster. Plots kann man weder selbst „kaufen“ noch aus einem Seed nachrechnen. Das ist der Unterschied zu Nutzerdaten.
+
+**Was das nicht leistet:** Es erkennt keinen gemeinsamen Eigentümer. Wer zehnmal so viel Platte und Leitung hat, bekommt ungefähr zehnmal so viele Lose. Der Vorteil wächst also proportional, aber nicht überproportional. Das ist laut v0.30 §1.1 die bestmögliche Grenze für anonyme Teilnahme. Sicherheit entsteht erst durch viele ehrliche Haushalte.
+
+**Ein Deckel pro Ticket hilft weniger als erhofft.** Ein Großbetreiber verteilt seinen Speicher einfach auf mehrere Tickets. Ein knapper Deckel (100 GiB) kappt dagegen auch ehrliche Haushalte und senkt so die Angriffskosten. Empfohlen wird ein großzügiger Deckel in Haushaltsgröße (1 bis 4 TiB, mit Felddaten zu kalibrieren). Er nimmt einem einzelnen Riesenspeicher die Übermacht, ohne normale Teilnehmer zu beschneiden.
+
+Gemessen wurden Verschlüsselung, Aufteilung, Prüfungen, der Angriff, Versiegelung und chiapos-Plots bis k = 20 auf einem Rechner mit 4 Kernen. Haushaltsverteilung, Großbetreiber und Netzgrößen sind Annahmen. Es gibt keine Feldmessung und keinen Geldwert.
+
+## 1. Der Tresor-Ablauf und was wir daran geändert haben
+
+| Schritt | Vorschlag | Umsetzung im Labor |
+|---|---|---|
+| Verschlüsselung | ML-KEM-768 und symmetrische Nutzlast | ML-KEM-768 kapselt zum eigenen Schlüssel des Nutzers. HKDF-SHA3-256 erzeugt einen einmaligen Dateischlüssel, AES-256-GCM verschlüsselt Blöcke von 64 KiB mit Index und Kopf als Zusatzdaten. |
+| 5+2-Aufteilung | Reed-Solomon in 7 Fragmente, SHA3-256 je Fragment | Systematisches Reed-Solomon über GF(256) mit Cauchy-Matrix. Alle 21 Kombinationen aus 5 von 7 Fragmenten rekonstruieren die Datei. |
+| Anker | 7 Hashes, Dauer und Gebühr | **Geändert:** 7 SHA3-256-**Merkle-Wurzeln** statt einfacher Hashes. Mit einem einfachen Hash müsste ein Node für jede Prüfung das ganze Fragment senden. Die Transaktion umfasst rund 790 Byte, davon etwa 150 Byte für Besitzer und Kennung. |
+| Auslieferung | 7 Nodes aus 7 Regionen | **Geändert:** Ein öffentlicher Beacon wählt die Nodes aus, nicht der Client. Selbst gewählte Regionen sind nicht beweisbar und gelten nur als Bezeichnung. |
+| Dienstnachweise | Zufalls-Challenge schaltet Gebühr frei | Beacon wählt Blätter zu 4 KiB, der Node liefert Blätter und Merkle-Pfade. **Neu:** Ein fester Teil jeder Gebühr wird verbrannt (Labor: 20 %). |
+
+Gemessen (research/v31/results/storage_pipeline.json):
+
+| Datei | Verschlüsseln | Aufteilen und Merkle | Speicherbedarf | Wiederherstellung aus 5 Fragmenten | Prüfung mit 8 Blättern |
+|---:|---:|---:|---:|---:|---:|
+| 8 MiB | 17 ms | 100 ms | 1,40-fach | 40 ms | 0,12 ms Prüfzeit, 35 KB Antwort |
+| 64 MiB | 118 ms | 809 ms | 1,40-fach | 363 ms | 0,15 ms Prüfzeit, 36 KB Antwort |
+
+Weitere Punkte zum Ablauf:
+
+* **Rechtsschutz durch Verschlüsselung** ist eine Rechtsfrage, die hier nicht geprüft wurde. Verschlüsselung verhindert Einsicht. Ob sie Betreiber rechtlich schützt, hängt vom Recht des jeweiligen Landes ab. Der Satz „schützt rechtlich“ sollte nicht ohne juristische Prüfung in Unterlagen stehen.
+* **Quantensicherheit:** ML-KEM-768 und AES-256 gelten nach heutigem Stand als geeignet. Geht der ML-KEM-Schlüssel verloren, sind die Daten verloren. Der Tresor braucht deshalb ein Konzept zur Schlüsselsicherung.
+* **5+2 verkraftet zwei Ausfälle.** Für ein Jahr Laufzeit braucht es eine Reparatur: Fällt ein Node weg, rekonstruieren andere das Fragment und ein neuer Node wird per Beacon ausgewählt. Das ist noch nicht modelliert.
+
+## 2. Selbsthandel: Prüfungen bestehen ohne Speicher
+
+Der Angreifer erzeugt seinen Klartext aus einem Seed und kennt den Dateischlüssel. Er lädt die Datei regulär hoch und behält danach nur Kopf, Schlüssel, Seed und die oberen Merkle-Ebenen. Bei einer Prüfung berechnet er nur den betroffenen Teilbaum neu (research/v31/results/generation_attack.json).
+
+| Behaltene Ebene | Gespeichert | Ehrlich nötig | Anteil | Antwortzeit Median / Maximum | Bestanden |
+|---:|---:|---:|---:|---:|---:|
+| ab Höhe 4 | 93.696 B | 93,99 MB | 1,0 · 10⁻³ | 13 / 21 ms | 140 / 140 |
+| ab Höhe 6 | 24.704 B | 93,99 MB | 2,6 · 10⁻⁴ | 41 / 84 ms | 140 / 140 |
+| ab Höhe 8 | 7.232 B | 93,99 MB | 7,7 · 10⁻⁵ | 155 / 319 ms | 140 / 140 |
+
+Die Frist aus v0.30 beträgt 5 Sekunden, die Antwort dauert hier höchstens 0,3 Sekunden. Gleichzeitig fließt die Gebühr zum Angreifer selbst zurück. Netto kostet ihn nur der verbrannte Anteil etwas. **Folge:** Dienstnachweise im Tresor sind eine Abrechnung für Kunden, deren Daten man nicht kennt. Als Nachweis knapper Ressourcen taugen sie nicht. Wahlberechtigung, Guardian-Lose oder Emissionsanteile dürfen deshalb nicht daran hängen. Fremde Kunden bleiben durch die Beacon-Zuteilung geschützt: Ihre Fragmente landen bei zufälligen Nodes, die den Schlüssel nicht kennen.
+
+## 3. Tresor-Speicher als Sybil-Gewicht mit Versiegelung?
+
+Die Idee: Jeder Node speichert eine nur für ihn versiegelte Kopie (Proof of Replication). Dann hilft die Kenntnis des Klartexts allein nicht. Wir haben die einfachste Form gemessen, eine sequentielle Kette pro Node, bei der jedes Blatt vom vorherigen versiegelten Blatt abhängt (research/v31/results/toy_sealing.json).
+
+| Aufwand pro Blatt | Ehrliches Versiegeln pro GiB | Prüffrist | Zusätzlich gespeichert vom Betrüger pro GiB |
+|---:|---:|---:|---:|
+| 0,03 ms | 7,5 s | 1 s | 239 B |
+| 0,53 ms | 138 s | 1 s | 4,4 KB |
+| 10 ms | 44 min | 1 s | 85 KB |
+| 10 ms | 44 min | 5 s | 17 KB |
+
+Selbst bei 44 Minuten Versiegelung pro GiB genügen dem Betrüger 85 KB je GiB an Zwischenständen. Eine Kette ist nicht tiefenrobust. Echte PoRep-Verfahren wie Filecoins SDR nutzen deshalb gestapelte tiefenrobuste Graphen. Das kostet pro Sektor sehr viel Rechenzeit und Arbeitsspeicher und ist für Heimrechner ungeeignet. **Vergleich:** Reine Plots erzeugt man einmal mit gewöhnlicher Hardware. Sie haben einen geprüften Sicherheitsbeweis und sind nicht durch Selbsthandel angreifbar. Wir empfehlen die Plots für den Sybil-Schutz und den Tresor als nützlichen Markt daneben. Nutzerdaten als Sybil-Gewicht bleiben eine offene Forschungsfrage („useful Proof of Space“).
+
+## 4. Proof-of-Space-Tickets
+
+Ablauf (src/omunta/research/space_tickets.py):
+
+1. **Ticket und Plots.** Ein Ticket ist ein ML-DSA-Schlüssel. Jede Plot-ID ist SHA-256(Domäne, Ticketschlüssel, Plotnummer). Ein Plot zählt daher nur für genau ein Ticket. Ein für einen anderen Schlüssel erzeugter Plot wird abgewiesen. Produktiv gilt k ≥ 32, das sind rund 100 GiB pro Plot.
+2. **Registrierung vor dem Zufall.** Ticket und Plots werden vor Beginn des 90-Tage-Fensters aus v0.30 eingetragen. Ein späteres Auswechseln erzeugt keinen neuen Nachweis. So kann niemand nach Kenntnis des Beacons Plots oder Schlüssel nachjustieren (Grinding).
+3. **Epochen-Nachweis.** Pro Epoche leitet der Beacon R Challenges je Plot ab. Ein Plot liefert im Mittel etwa einen Beweis pro Challenge. Das Ticket besteht die Epoche mit mindestens der Hälfte der erwarteten Beweise. Bei R = 32 und mindestens 16 Beweisen fällt ein ehrlicher Ein-Plot-Teilnehmer mit 0,066 % Wahrscheinlichkeit durch Pech durch.
+4. **Bandbreitenprobe aus v0.30** im gemeinsamen Prüffenster. Pro Ticket fallen 1,75 MiB in 5 Sekunden an. Damit kann ein Anschluss mit 1 Gbit/s höchstens 340 Tickets tragen, egal wie viel Platte dahinter steckt.
+5. **Gewicht** = registrierter Platz, mindestens 100 GiB und höchstens der Deckel. **Verlosung** gewichtet ohne Zurücklegen, reproduzierbar aus dem Beacon, regional wie in v0.30. Jeder Sitz hat dieselbe Stimme.
+
+Gemessen mit chiapos 2.0.12 (research/v31/results/pospace.json):
+
+| k | Plotgröße | Plotten | Beweise je Challenge | Beweisen | Prüfen |
+|---:|---:|---:|---:|---:|---:|
+| 18 | 3,6 MB | 0,9 s | 0,84 | 3,8 ms | 0,09 ms |
+| 19 | 8,0 MB | 1,5 s | 0,95 | 3,7 ms | 0,08 ms |
+| 20 | 17,7 MB | 3,2 s | 1,17 | 4,8 ms | 0,10 ms |
+
+Für einen Plot mit k = 32 ergeben sich nach der Größenformel rund 97,5 GiB. Dieser Wert ist hochgerechnet, nicht geplottet. Beweise für einen fremden Ticketschlüssel, für eine andere Epoche und doppelt eingereichte Beweise wurden alle abgewiesen.
+
+**Bekannte Risiken:**
+
+* **Rechenzeit gegen Speicher.** Bei einer einzelnen Tabelle lässt sich Speicher durch Rechenzeit ersetzen (Hellman). Deshalb wird die mehrstufige Chia-Konstruktion verwendet und keine eigene.
+* **Plot-Kompression.** Im Chia-Umfeld gibt es komprimierte Plots, die Speicher gegen Rechenleistung tauschen. Kurze Fristen dämpfen das. Der verbleibende Vorteil muss vor einem Einsatz gemessen werden.
+* **Zufallsquelle.** Commit-Reveal und Withholding aus v0.30 gelten unverändert.
+* **Speicher ist wiederverwendbar.** Wer ohnehin leere Platten hat, zahlt wenig, Rechenzentren ebenfalls. Darin liegt die Chance für Haushalte und zugleich die Grenze des Schutzes.
+
+## 5. Fairness: Wie viel Vorteil hat viel Speicher?
+
+Annahme: 1.000 Haushalte mit freiem Speicher von 100 GiB (30 %), 250 GiB (30 %), 500 GiB (20 %), 1 TiB (15 %) und 4 TiB (5 %). Der Angreifer verteilt optimal auf so viele Tickets, wie sein Upload trägt, und füllt jedes bis zum Deckel. Die Tabelle zeigt seinen Gewichtsanteil (research/v31/results/cap_tradeoff.json).
+
+| Deckel pro Ticket | 10 TiB, 1 Gbit/s | 100 TiB, 1 Gbit/s | 100 TiB, 10 Gbit/s | 1 PiB, 1 Gbit/s | 1 PiB, 10 Gbit/s |
+|---:|---:|---:|---:|---:|---:|
+| 100 GiB (alle gleich) | 9,3 % | 25,4 % | 50,6 % | 25,4 % | 77,3 % |
+| 256 GiB | 4,7 % | 29,4 % | 32,9 % | 29,4 % | 80,7 % |
+| 1 TiB | 2,4 % | 19,7 % | 19,7 % | 45,4 % | 71,5 % |
+| kein Deckel | 1,7 % | 14,5 % | 14,5 % | 63,5 % | 63,5 % |
+
+Die Wahrscheinlichkeit, mindestens 10 von 28 Guardian-Sitzen zu erhalten, wurde mit 1.000 simulierten Wahlen je Zeile ermittelt (fairness.json). Laut v0.30 §5 blockieren 10 Sitze jedes Q7-Muster, 8 oder 9 Sitze einige davon. Die Werte unterschätzen das Risiko also.
+
+| Großbetreiber | Deckel | Tickets | Mindestens 10 von 28 Sitzen |
+|---|---:|---:|---:|
+| 100 TiB, 1 Gbit/s | kein | 340 | 0,2 % |
+| 100 TiB, 1 Gbit/s | 1 TiB | 100 | 2,6 % |
+| 100 TiB, 1 Gbit/s | 100 GiB | 340 | 16,4 % |
+| 1 PiB, 1 Gbit/s | kein | 340 | 99,9 % |
+| 1 PiB, 1 Gbit/s | 1 TiB | 340 | 89,5 % |
+| 1 PiB, 1 Gbit/s | 100 GiB | 340 | 14,1 % |
+
+**Was man daraus lernt:**
+
+* Ein Deckel hilft nur gegen jemanden, der viel Platte, aber wenig Upload hat. Gegen alle anderen kappt er vor allem die ehrlichen Haushalte mit großen Platten.
+* „Alle Tickets gleich“ ist am fairsten für kleine Teilnehmer, aber am billigsten anzugreifen. 34 TiB und 1 Gbit/s ergeben bereits 25 % des Gewichts.
+* **Empfehlung:** Ein Deckel in Haushaltsgröße (1 bis 4 TiB) zusammen mit der Bandbreitenprobe pro Ticket. Damit zählt fast jeder normale Haushalt voll, und ein Einzelner mit sehr großem Speicher muss zusätzlich Leitung und Tickets kaufen.
+* In jeder Variante sind 1.000 Haushalte zu wenige. Nach v0.30 §5 braucht es bei 340 Angreifer-Tickets mindestens rund 2.450 übrige gleichgewichtete Tickets für höchstens 1 % Blockaderisiko je Wahl. Für 0,1 % sind es rund 3.700.
+
+## 6. Wie „richtig gut“ realistisch aussieht
+
+Ohne Personenidentität ist die stärkste erreichbare Form eine Kombination mehrerer unabhängiger, pro Ticket nachgewiesener Ressourcen bei proportionalem Gewicht:
+
+1. **Platz** über chiapos-Plots, gebunden an das Ticket.
+2. **Leitung** über die gemeinsame Bandbreitenprobe aus v0.30.
+3. **Zeit** über 90 Tage durchgehende Qualifikation vor der ersten Wahl. Ein Angreifer muss Platz und Leitung so lange vorhalten.
+4. **Zufall** über Registrierung vor dem Beacon, regionale Verlosung und gleiche Stimmen pro Sitz.
+5. **Trennung:** Tresorgebühren finanzieren Nodes, Plots wählen Guardians. Keine Umrechnung zwischen beiden.
+
+Damit verdienen Fake-Nodes ohne Platte und Leitung nichts. Ein einzelner Riesenspeicher hat keinen Hebel ohne Leitung und Tickets. Der Vorteil großer Betreiber bleibt proportional zu den Ressourcen, die sie tatsächlich laufend bereitstellen. Haushalte stellen bereits vorhandene freie Platte und Leitung bereit, ihre Grenzkosten sind daher gering. Die verbleibende Schwelle hängt nur noch an der Zahl der ehrlichen Teilnehmer.
+
+## 7. Nächste Schritte
+
+* Plot mit k = 32 auf einem Heimrechner und auf einem Pi messen: Dauer, RAM, Strom.
+* Komprimierte Plots gegen die Frist messen.
+* Deckel und Untergrenze mit echten Felddaten zum freien Speicher kalibrieren.
+* Reparatur und Neuzuteilung im Tresor modellieren, außerdem Gebührenkurve und Burn-Anteil.
+* Kombinierte Risikoauswertung mit den exakten Q7- und AGR-Musterzählungen aus v0.30 statt der Näherung „10 von 28“.
+
+## Reproduktion
+
+```
+pip install -e '.[v31-lab]'
+python3 -m pytest -q tests/v31
+python3 research/v31/lab.py            # alle Teile, etwa 4 Minuten auf 4 Kernen
+```
