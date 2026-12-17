@@ -356,7 +356,7 @@ class Cooperative:
             seats.append(seat)
             reasons[reason] = reasons.get(reason, 0) + 1
         require(seats == sorted(set(seats)), "one endorsement per seat (sorted, deduplicated)")
-        require(cfg.geometry.satisfied(seats), "endorsements do not satisfy the dual floor of the current configuration")
+        require(cfg.geometry.satisfied(seats), "endorsements do not satisfy the quorum rule (dual floor or q7) of the current configuration")
         return seats, reasons
 
     def objective_next(self, s: dict, region: str):
@@ -542,7 +542,7 @@ class Cooperative:
                     best[key] = (rank, value, c)
             seats.append(seat)
         require(seats == sorted(set(seats)), "one report per seat")
-        require(cfg.geometry.satisfied(seats), "freeze reports do not satisfy the dual floor")
+        require(cfg.geometry.satisfied(seats), "freeze reports do not satisfy the quorum rule (dual floor or q7) of the frozen configuration")
         require(type(ch["proofs"]) is list and len(ch["proofs"]) == len(best), "one proof per claimed instance")
         carry = dict(o["carry"])
         decided = []

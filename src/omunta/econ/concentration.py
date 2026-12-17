@@ -19,11 +19,7 @@ def max_non_quorum(g: Geometry) -> int:
     ``regional`` regions reach their local threshold. The largest failing
     set of the second kind fills the ``regional - 1`` largest regions
     completely and every other region up to ``local - 1`` seats."""
-    by_size = sorted(zip(g.sizes, g.local), reverse=True)
-    full = by_size[: g.regional - 1]
-    rest = by_size[g.regional - 1:]
-    regional_fail = sum(n for n, _ in full) + sum(q - 1 for _, q in rest)
-    return max(g.flat - 1, regional_fail)
+    return g.max_non_quorum()  # same formula, moved to Geometry (exact q7 census since v0.28)
 
 
 def quorum_profile(g: Geometry) -> dict:
@@ -36,7 +32,9 @@ def quorum_profile(g: Geometry) -> dict:
         region_loss.append({"region": name, "seats": len(seats), "live_without_region": g.satisfied(rest)})
     return {
         "seats": g.n, "regions": g.m, "region_sizes": list(g.sizes),
-        "flat_threshold": g.flat, "regional_threshold": g.regional, "local_thresholds": list(g.local),
+        "flat_threshold": g.flat,
+        "regional_threshold": g.regional if g.rule == "dual" else None,
+        "local_thresholds": list(g.local) if g.rule == "dual" else None,
         # two certificates always share at least ``mc`` seats (exact DP)
         "min_quorum_overlap": mc,
         "max_byzantine_for_safety": None if mc is None else mc - 1,
@@ -46,6 +44,8 @@ def quorum_profile(g: Geometry) -> dict:
         "max_non_quorum": mnq,
         "region_loss": region_loss,
         "note": "seats, not independent operators",
+        **({} if g.rule == "dual" else {"quorum_rule": g.rule,
+                                         "unsupported": ["regional_threshold", "local_thresholds"]}),
     }
 
 

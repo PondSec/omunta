@@ -84,7 +84,9 @@ def view(reg, research=None) -> dict:
     if reg.ocgp is not None:
         live = reg.ocgp.live_margin(set(seat for seat in g.seats if s["seats"][seat]["occupant"] in set(active)))
     out["quorum"] = {
-        "min_overlap": _f("VERIFIED", mc, "exact DP over the dual-floor geometry (Geometry.min_conflict_keys)"),
+        "min_overlap": _f("VERIFIED", mc, "exact DP over the dual-floor geometry (Geometry.min_conflict_keys)"
+                          if g.rule == "dual" else
+                          "exact search over all minimal q7 quorums (Geometry.min_conflict_keys)"),
         "min_blocking": _f("VERIFIED", mb, "exact (Geometry.min_blocking_keys)"),
         "required_available": _f("VERIFIED", g.n - mb + 1, "n - min_blocking + 1"),
         "availability_reserve": _f("VERIFIED", len(active) - (g.n - mb + 1),

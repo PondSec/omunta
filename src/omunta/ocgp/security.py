@@ -22,9 +22,9 @@ def reference(n: int) -> dict:
 
 
 def min_quorum_size(g: Geometry) -> int:
-    """Smallest signer set that satisfies both floors."""
-    regional = sum(sorted(g.local)[: g.regional])
-    return max(g.flat, regional)
+    """Smallest signer set that satisfies the geometry's rule (both floors,
+    or q7 since v0.28)."""
+    return g.min_quorum_size()
 
 
 def bounds(g: Geometry) -> dict:
