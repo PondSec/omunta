@@ -3,7 +3,7 @@
 PoCC asks whether *simultaneously* bound storage and upload capacity, proven
 continuously over a probation period, can serve as a resource-based admission
 basis for guardian candidacy without a coin deposit. It is a research draft;
-docs/v32/POCC.md separates what is proven, measured, modelled and assumed.
+docs/v32/aq7/POCC.md separates what is proven, measured, modelled and assumed.
 
 Capacity of a participant (integer units):
 
@@ -29,7 +29,7 @@ Capacity of a participant (integer units):
   nothing silently: the record is visible and qualification resumes only when
   the window condition holds again.
 
-Non-amplification (Satz P1, docs/v32/MATHEMATICAL_PROOFS.md):
+Non-amplification (Satz P1, docs/v32/aq7/MATHEMATICAL_PROOFS.md):
 ``sum_i C(S_i, B_i) <= C(sum S_i, sum B_i)``. Splitting resources over keys
 never yields more units. This says nothing about whether two identities are
 two people (they need not be); it only bounds what a fixed physical resource

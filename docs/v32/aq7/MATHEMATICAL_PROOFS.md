@@ -103,3 +103,13 @@ nicht. Eine Prüfung, die Konfigurationen mit Vakanzen ausdrücklich ablehnt, fe
 * Satz 6 sagt nichts über die *Identität* der überlappenden Sitze. Die Garantie hilft nur,
   wenn die Regionen tatsächlich unabhängig sind (Annahme, siehe TRUST_ASSUMPTIONS.md).
 * „Geprüft“ ist kein Beweis für n außerhalb des geprüften Bereichs.
+
+## Satz P1 – Nicht-Verstärkung der PoCC-Kapazität (bewiesen)
+
+Für C(S, B) = min(⌊S/S0⌋, ⌊B/B0⌋) und beliebige Aufteilungen S = Σ S_i, B = Σ B_i gilt
+Σ C(S_i, B_i) ≤ C(S, B).
+Beweis: Σ min(a_i, b_i) ≤ min(Σ a_i, Σ b_i), und Σ ⌊S_i/S0⌋ ≤ ⌊Σ S_i/S0⌋ (ebenso für B).
+Das Aufteilen derselben Ressource auf mehrere Schlüssel bringt also nie mehr Einheiten.
+Zusätzlich mit Hypothesis geprüft (`test_non_amplification_by_splitting`).
+Die Aussage sagt **nichts** darüber, ob zwei Schlüssel zwei Menschen gehören. Sie begrenzt
+nur, wie viele Einheiten eine feste physische Ressource beanspruchen kann.

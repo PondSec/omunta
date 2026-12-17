@@ -16,7 +16,7 @@ from omunta.core.registry import REGISTRY, Registry
 def aq7_world(n=4, **kw):
     kw.setdefault("cohort_rounds", 40)
     # delivery receipts carry up to N+1 ML-DSA signatures; the 2 MiB frame allows
-    # delivery_task_bound(56) = 2 tasks per round (scaling finding, docs/v32/SCALING.md)
+    # delivery_task_bound(56) = 2 tasks per round (scaling finding, docs/v32/aq7/SCALING.md)
     if n >= 8:
         kw.setdefault("tasks", 1)
     return World((n,) * 7, full=0, profile="v32-adaptive-q7", **kw)

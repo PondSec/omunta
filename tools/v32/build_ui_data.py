@@ -22,7 +22,7 @@ out = {"label": "MODELLED", "source": "research/v32/sizing/sizing.json",
        "source_sha256": hashlib.sha256(raw).hexdigest(), "elections": s["elections"], "years": s["years"],
        "model": "binomial seat sampling, union bound over elections (no independence across elections assumed)",
        "required_n": req,
-       "caveat": "Not valid under correlated adversaries (beta-binomial, operator blocks); see docs/v32/THIRTY_YEAR_MODEL.md"}
+       "caveat": "Not valid under correlated adversaries (beta-binomial, operator blocks); see docs/v32/aq7/THIRTY_YEAR_MODEL.md"}
 with open(dst, "w") as f:
     json.dump(out, f, indent=1, sort_keys=True)
 print(dst)

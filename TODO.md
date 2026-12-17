@@ -534,8 +534,8 @@ Blockiert (0): keine
 - Abhängigkeiten: keine
 - Abnahme: Wie im Gesamtauftrag §5 POCC-001 (Forschungsprofil, Mindestgrößen, k=32-Widerspruch, Superadditivität von C, Prototypen für Speicher- und Bandbreitenbelege, 1,75-MiB-Probe, Auswahl ohne Identitätsannahme).
 - Stand: Isoliertes Laborprofil `v32-pocc-lab` (kein Genesis-Profil) in [src/omunta/v32/pocc.py](src/omunta/v32/pocc.py): C(S,B) = min(⌊S/S0⌋, ⌊B/B0⌋), Superadditivität (Aufteilen bringt nie mehr Einheiten) per Hypothesis geprüft; chiapos-Plots an v0.31-Ticketschlüssel gebunden, exklusive Plotbindung, gleichzeitige Bandbreitenproben je Gruppe, Probezeit 180 Epochen, 98 % Verfügbarkeit, Ablauf, kein OMT-Pfand; Tresorspeicher zählt nicht. Befund: k=32-Plot ≈ 97,5 GiB > S0 = 64 GiB, also ist 64 GiB mit echtem Proof-of-Space k ≥ 32 nicht vereinbar. Auswahlvergleich A–F simuliert.
-- Beleg: [tests/v32/test_pocc.py](tests/v32/test_pocc.py), [tools/v32/selection.py](tools/v32/selection.py), [research/v32/selection/selection.json](research/v32/selection/selection.json), [research/v32/economics/economics.json](research/v32/economics/economics.json)
-- Restarbeit: 1,75-MiB-Probe gesondert messen; Bandbreitenbeweis ohne vertrauenswürdige Prüfer bleibt offenes Forschungsproblem; Dokumentation POCC.md.
+- Beleg: [docs/v32/aq7/POCC.md](docs/v32/aq7/POCC.md), [docs/v32/aq7/ECONOMIC_SECURITY.md](docs/v32/aq7/ECONOMIC_SECURITY.md), [tests/v32/test_pocc.py](tests/v32/test_pocc.py), [tools/v32/selection.py](tools/v32/selection.py), [research/v32/selection/selection.json](research/v32/selection/selection.json), [research/v32/economics/economics.json](research/v32/economics/economics.json)
+- Restarbeit: 1,75-MiB-Probe gesondert messen; Bandbreitenbeweis ohne vertrauenswürdige Prüfer bleibt offenes Forschungsproblem; Entscheidung S0 ≥ 97,5 GiB oder kleinere k (Eigentümer).
 - Verantwortlich: Thread „Build v0.32 Adaptive Q7 und PoCC“
 - Aktualisiert: 2026-12-17
 
@@ -1077,3 +1077,4 @@ Blockiert (0): keine
 | 2026-12-17 | Q7-001, Q7-002, Q7-003, POCC-001 | Q7-002 → IN_PRUEFUNG, Rest IN_ARBEIT; neu: Q7-001a, Q7-003a, Q7-003b (OFFEN) | Ergebnisse aus `dev-adaptive-q7` eingetragen (AQ7-Regel, Referenz, Dimensionierung, Laborengine, PoCC-Labor, 28er-Mehrprozess-Netz) | Doku docs/v32, Live-Rekonfiguration, Wiederaufnahme nach Halt |
 | 2026-12-17 | Q7-001 | IN_ARBEIT | Beweise und Maximalität schriftlich: docs/v32/aq7/MATHEMATICAL_PROOFS.md, MAXIMALITY.md; Process-Tool mit Log-Sicherung | formales Modell (Q7-001a), offene Maximalitätsfrage bei geradem d |
 | 2026-12-17 | Q7-002, Q7-003 | unverändert | Dokumentation THIRTY_YEAR_MODEL.md, RECONFIGURATION.md, ROTATION.md unter docs/v32/aq7 | Zweitprüfung Q7-002; Q7-003a/b |
+| 2026-12-17 | POCC-001 | IN_ARBEIT | Doku POCC.md, RESOURCE_MODEL.md, ECONOMIC_SECURITY.md; Satz P1 (Nicht-Verstärkung) schriftlich; Doku-Pfade im Code auf docs/v32/aq7 korrigiert | 1,75-MiB-Probe, vertrauensloser Bandbreitenbeweis, Entscheidung S0 vs. k=32 |

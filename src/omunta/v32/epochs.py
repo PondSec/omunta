@@ -9,7 +9,7 @@ fee split without burning, PoCC-derived measurements and snapshot restore.
 It does not replace the v0.19 three-phase engine in ``omuntad``: a block is
 final with one AQ7 finality certificate of its epoch configuration and every
 guardian keeps a sign-once journal per (epoch, height) and per epoch for
-reconfiguration. The scope is stated in docs/v32/RECONFIGURATION.md.
+reconfiguration. The scope is stated in docs/v32/aq7/RECONFIGURATION.md.
 
 Transition (epoch e -> e+1) at a period boundary height H:
 

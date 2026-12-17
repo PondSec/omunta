@@ -1,5 +1,5 @@
 {
- "caveat": "Not valid under correlated adversaries (beta-binomial, operator blocks); see docs/v32/THIRTY_YEAR_MODEL.md",
+ "caveat": "Not valid under correlated adversaries (beta-binomial, operator blocks); see docs/v32/aq7/THIRTY_YEAR_MODEL.md",
  "elections": 157788,
  "label": "MODELLED",
  "model": "binomial seat sampling, union bound over elections (no independence across elections assumed)",
