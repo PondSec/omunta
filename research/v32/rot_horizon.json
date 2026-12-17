@@ -1,0 +1,846 @@
+{
+ "tool": "tools/v32/rot_horizon.py",
+ "round_seconds": 300,
+ "rows": [
+  {
+   "seats": 28,
+   "cap": 1,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 27,
+   "full_diversity_weeks": 27.0,
+   "founders_out_cohorts": 28,
+   "founders_out_weeks": 28.0,
+   "k1_seats_of_group_admitted_within_one_week": 2
+  },
+  {
+   "seats": 28,
+   "cap": 1,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 27,
+   "full_diversity_weeks": 13.5,
+   "founders_out_cohorts": 28,
+   "founders_out_weeks": 14.0,
+   "k1_seats_of_group_admitted_within_one_week": 3
+  },
+  {
+   "seats": 28,
+   "cap": 1,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 27,
+   "full_diversity_weeks": 3.86,
+   "founders_out_cohorts": 28,
+   "founders_out_weeks": 4.0,
+   "k1_seats_of_group_admitted_within_one_week": 8
+  },
+  {
+   "seats": 28,
+   "cap": 2,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 13,
+   "full_diversity_weeks": 13.0,
+   "founders_out_cohorts": 14,
+   "founders_out_weeks": 14.0,
+   "k1_seats_of_group_admitted_within_one_week": 4
+  },
+  {
+   "seats": 28,
+   "cap": 2,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 13,
+   "full_diversity_weeks": 6.5,
+   "founders_out_cohorts": 14,
+   "founders_out_weeks": 7.0,
+   "k1_seats_of_group_admitted_within_one_week": 6
+  },
+  {
+   "seats": 28,
+   "cap": 2,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 13,
+   "full_diversity_weeks": 1.86,
+   "founders_out_cohorts": 14,
+   "founders_out_weeks": 2.0,
+   "k1_seats_of_group_admitted_within_one_week": 16
+  },
+  {
+   "seats": 28,
+   "cap": 4,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 6,
+   "full_diversity_weeks": 6.0,
+   "founders_out_cohorts": 7,
+   "founders_out_weeks": 7.0,
+   "k1_seats_of_group_admitted_within_one_week": 8
+  },
+  {
+   "seats": 28,
+   "cap": 4,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 6,
+   "full_diversity_weeks": 3.0,
+   "founders_out_cohorts": 7,
+   "founders_out_weeks": 3.5,
+   "k1_seats_of_group_admitted_within_one_week": 12
+  },
+  {
+   "seats": 28,
+   "cap": 4,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 6,
+   "full_diversity_weeks": 0.86,
+   "founders_out_cohorts": 7,
+   "founders_out_weeks": 1.0,
+   "k1_seats_of_group_admitted_within_one_week": 32
+  },
+  {
+   "seats": 28,
+   "cap": 8,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 3,
+   "full_diversity_weeks": 3.0,
+   "founders_out_cohorts": 4,
+   "founders_out_weeks": 4.0,
+   "k1_seats_of_group_admitted_within_one_week": 16
+  },
+  {
+   "seats": 28,
+   "cap": 8,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 3,
+   "full_diversity_weeks": 1.5,
+   "founders_out_cohorts": 4,
+   "founders_out_weeks": 2.0,
+   "k1_seats_of_group_admitted_within_one_week": 24
+  },
+  {
+   "seats": 28,
+   "cap": 8,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 3,
+   "full_diversity_weeks": 0.43,
+   "founders_out_cohorts": 4,
+   "founders_out_weeks": 0.57,
+   "k1_seats_of_group_admitted_within_one_week": 64
+  },
+  {
+   "seats": 56,
+   "cap": 1,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 55,
+   "full_diversity_weeks": 55.0,
+   "founders_out_cohorts": 56,
+   "founders_out_weeks": 56.0,
+   "k1_seats_of_group_admitted_within_one_week": 2
+  },
+  {
+   "seats": 56,
+   "cap": 1,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 55,
+   "full_diversity_weeks": 27.5,
+   "founders_out_cohorts": 56,
+   "founders_out_weeks": 28.0,
+   "k1_seats_of_group_admitted_within_one_week": 3
+  },
+  {
+   "seats": 56,
+   "cap": 1,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 55,
+   "full_diversity_weeks": 7.86,
+   "founders_out_cohorts": 56,
+   "founders_out_weeks": 8.0,
+   "k1_seats_of_group_admitted_within_one_week": 8
+  },
+  {
+   "seats": 56,
+   "cap": 2,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 27,
+   "full_diversity_weeks": 27.0,
+   "founders_out_cohorts": 28,
+   "founders_out_weeks": 28.0,
+   "k1_seats_of_group_admitted_within_one_week": 4
+  },
+  {
+   "seats": 56,
+   "cap": 2,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 27,
+   "full_diversity_weeks": 13.5,
+   "founders_out_cohorts": 28,
+   "founders_out_weeks": 14.0,
+   "k1_seats_of_group_admitted_within_one_week": 6
+  },
+  {
+   "seats": 56,
+   "cap": 2,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 27,
+   "full_diversity_weeks": 3.86,
+   "founders_out_cohorts": 28,
+   "founders_out_weeks": 4.0,
+   "k1_seats_of_group_admitted_within_one_week": 16
+  },
+  {
+   "seats": 56,
+   "cap": 4,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 13,
+   "full_diversity_weeks": 13.0,
+   "founders_out_cohorts": 14,
+   "founders_out_weeks": 14.0,
+   "k1_seats_of_group_admitted_within_one_week": 8
+  },
+  {
+   "seats": 56,
+   "cap": 4,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 13,
+   "full_diversity_weeks": 6.5,
+   "founders_out_cohorts": 14,
+   "founders_out_weeks": 7.0,
+   "k1_seats_of_group_admitted_within_one_week": 12
+  },
+  {
+   "seats": 56,
+   "cap": 4,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 13,
+   "full_diversity_weeks": 1.86,
+   "founders_out_cohorts": 14,
+   "founders_out_weeks": 2.0,
+   "k1_seats_of_group_admitted_within_one_week": 32
+  },
+  {
+   "seats": 56,
+   "cap": 8,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 6,
+   "full_diversity_weeks": 6.0,
+   "founders_out_cohorts": 7,
+   "founders_out_weeks": 7.0,
+   "k1_seats_of_group_admitted_within_one_week": 16
+  },
+  {
+   "seats": 56,
+   "cap": 8,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 6,
+   "full_diversity_weeks": 3.0,
+   "founders_out_cohorts": 7,
+   "founders_out_weeks": 3.5,
+   "k1_seats_of_group_admitted_within_one_week": 24
+  },
+  {
+   "seats": 56,
+   "cap": 8,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 6,
+   "full_diversity_weeks": 0.86,
+   "founders_out_cohorts": 7,
+   "founders_out_weeks": 1.0,
+   "k1_seats_of_group_admitted_within_one_week": 64
+  },
+  {
+   "seats": 64,
+   "cap": 1,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 63,
+   "full_diversity_weeks": 63.0,
+   "founders_out_cohorts": 64,
+   "founders_out_weeks": 64.0,
+   "k1_seats_of_group_admitted_within_one_week": 2
+  },
+  {
+   "seats": 64,
+   "cap": 1,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 63,
+   "full_diversity_weeks": 31.5,
+   "founders_out_cohorts": 64,
+   "founders_out_weeks": 32.0,
+   "k1_seats_of_group_admitted_within_one_week": 3
+  },
+  {
+   "seats": 64,
+   "cap": 1,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 63,
+   "full_diversity_weeks": 9.0,
+   "founders_out_cohorts": 64,
+   "founders_out_weeks": 9.14,
+   "k1_seats_of_group_admitted_within_one_week": 8
+  },
+  {
+   "seats": 64,
+   "cap": 2,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 31,
+   "full_diversity_weeks": 31.0,
+   "founders_out_cohorts": 32,
+   "founders_out_weeks": 32.0,
+   "k1_seats_of_group_admitted_within_one_week": 4
+  },
+  {
+   "seats": 64,
+   "cap": 2,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 31,
+   "full_diversity_weeks": 15.5,
+   "founders_out_cohorts": 32,
+   "founders_out_weeks": 16.0,
+   "k1_seats_of_group_admitted_within_one_week": 6
+  },
+  {
+   "seats": 64,
+   "cap": 2,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 31,
+   "full_diversity_weeks": 4.43,
+   "founders_out_cohorts": 32,
+   "founders_out_weeks": 4.57,
+   "k1_seats_of_group_admitted_within_one_week": 16
+  },
+  {
+   "seats": 64,
+   "cap": 4,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 15,
+   "full_diversity_weeks": 15.0,
+   "founders_out_cohorts": 16,
+   "founders_out_weeks": 16.0,
+   "k1_seats_of_group_admitted_within_one_week": 8
+  },
+  {
+   "seats": 64,
+   "cap": 4,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 15,
+   "full_diversity_weeks": 7.5,
+   "founders_out_cohorts": 16,
+   "founders_out_weeks": 8.0,
+   "k1_seats_of_group_admitted_within_one_week": 12
+  },
+  {
+   "seats": 64,
+   "cap": 4,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 15,
+   "full_diversity_weeks": 2.14,
+   "founders_out_cohorts": 16,
+   "founders_out_weeks": 2.29,
+   "k1_seats_of_group_admitted_within_one_week": 32
+  },
+  {
+   "seats": 64,
+   "cap": 8,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 7,
+   "full_diversity_weeks": 7.0,
+   "founders_out_cohorts": 8,
+   "founders_out_weeks": 8.0,
+   "k1_seats_of_group_admitted_within_one_week": 16
+  },
+  {
+   "seats": 64,
+   "cap": 8,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 7,
+   "full_diversity_weeks": 3.5,
+   "founders_out_cohorts": 8,
+   "founders_out_weeks": 4.0,
+   "k1_seats_of_group_admitted_within_one_week": 24
+  },
+  {
+   "seats": 64,
+   "cap": 8,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 7,
+   "full_diversity_weeks": 1.0,
+   "founders_out_cohorts": 8,
+   "founders_out_weeks": 1.14,
+   "k1_seats_of_group_admitted_within_one_week": 64
+  },
+  {
+   "seats": 84,
+   "cap": 1,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 83,
+   "full_diversity_weeks": 83.0,
+   "founders_out_cohorts": 84,
+   "founders_out_weeks": 84.0,
+   "k1_seats_of_group_admitted_within_one_week": 2
+  },
+  {
+   "seats": 84,
+   "cap": 1,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 83,
+   "full_diversity_weeks": 41.5,
+   "founders_out_cohorts": 84,
+   "founders_out_weeks": 42.0,
+   "k1_seats_of_group_admitted_within_one_week": 3
+  },
+  {
+   "seats": 84,
+   "cap": 1,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 83,
+   "full_diversity_weeks": 11.86,
+   "founders_out_cohorts": 84,
+   "founders_out_weeks": 12.0,
+   "k1_seats_of_group_admitted_within_one_week": 8
+  },
+  {
+   "seats": 84,
+   "cap": 2,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 41,
+   "full_diversity_weeks": 41.0,
+   "founders_out_cohorts": 42,
+   "founders_out_weeks": 42.0,
+   "k1_seats_of_group_admitted_within_one_week": 4
+  },
+  {
+   "seats": 84,
+   "cap": 2,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 41,
+   "full_diversity_weeks": 20.5,
+   "founders_out_cohorts": 42,
+   "founders_out_weeks": 21.0,
+   "k1_seats_of_group_admitted_within_one_week": 6
+  },
+  {
+   "seats": 84,
+   "cap": 2,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 41,
+   "full_diversity_weeks": 5.86,
+   "founders_out_cohorts": 42,
+   "founders_out_weeks": 6.0,
+   "k1_seats_of_group_admitted_within_one_week": 16
+  },
+  {
+   "seats": 84,
+   "cap": 4,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 20,
+   "full_diversity_weeks": 20.0,
+   "founders_out_cohorts": 21,
+   "founders_out_weeks": 21.0,
+   "k1_seats_of_group_admitted_within_one_week": 8
+  },
+  {
+   "seats": 84,
+   "cap": 4,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 20,
+   "full_diversity_weeks": 10.0,
+   "founders_out_cohorts": 21,
+   "founders_out_weeks": 10.5,
+   "k1_seats_of_group_admitted_within_one_week": 12
+  },
+  {
+   "seats": 84,
+   "cap": 4,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 20,
+   "full_diversity_weeks": 2.86,
+   "founders_out_cohorts": 21,
+   "founders_out_weeks": 3.0,
+   "k1_seats_of_group_admitted_within_one_week": 32
+  },
+  {
+   "seats": 84,
+   "cap": 8,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 10,
+   "full_diversity_weeks": 10.0,
+   "founders_out_cohorts": 11,
+   "founders_out_weeks": 11.0,
+   "k1_seats_of_group_admitted_within_one_week": 16
+  },
+  {
+   "seats": 84,
+   "cap": 8,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 10,
+   "full_diversity_weeks": 5.0,
+   "founders_out_cohorts": 11,
+   "founders_out_weeks": 5.5,
+   "k1_seats_of_group_admitted_within_one_week": 24
+  },
+  {
+   "seats": 84,
+   "cap": 8,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 10,
+   "full_diversity_weeks": 1.43,
+   "founders_out_cohorts": 11,
+   "founders_out_weeks": 1.57,
+   "k1_seats_of_group_admitted_within_one_week": 64
+  },
+  {
+   "seats": 140,
+   "cap": 1,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 139,
+   "full_diversity_weeks": 139.0,
+   "founders_out_cohorts": 140,
+   "founders_out_weeks": 140.0,
+   "k1_seats_of_group_admitted_within_one_week": 2
+  },
+  {
+   "seats": 140,
+   "cap": 1,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 139,
+   "full_diversity_weeks": 69.5,
+   "founders_out_cohorts": 140,
+   "founders_out_weeks": 70.0,
+   "k1_seats_of_group_admitted_within_one_week": 3
+  },
+  {
+   "seats": 140,
+   "cap": 1,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 139,
+   "full_diversity_weeks": 19.86,
+   "founders_out_cohorts": 140,
+   "founders_out_weeks": 20.0,
+   "k1_seats_of_group_admitted_within_one_week": 8
+  },
+  {
+   "seats": 140,
+   "cap": 2,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 69,
+   "full_diversity_weeks": 69.0,
+   "founders_out_cohorts": 70,
+   "founders_out_weeks": 70.0,
+   "k1_seats_of_group_admitted_within_one_week": 4
+  },
+  {
+   "seats": 140,
+   "cap": 2,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 69,
+   "full_diversity_weeks": 34.5,
+   "founders_out_cohorts": 70,
+   "founders_out_weeks": 35.0,
+   "k1_seats_of_group_admitted_within_one_week": 6
+  },
+  {
+   "seats": 140,
+   "cap": 2,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 69,
+   "full_diversity_weeks": 9.86,
+   "founders_out_cohorts": 70,
+   "founders_out_weeks": 10.0,
+   "k1_seats_of_group_admitted_within_one_week": 16
+  },
+  {
+   "seats": 140,
+   "cap": 4,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 34,
+   "full_diversity_weeks": 34.0,
+   "founders_out_cohorts": 35,
+   "founders_out_weeks": 35.0,
+   "k1_seats_of_group_admitted_within_one_week": 8
+  },
+  {
+   "seats": 140,
+   "cap": 4,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 34,
+   "full_diversity_weeks": 17.0,
+   "founders_out_cohorts": 35,
+   "founders_out_weeks": 17.5,
+   "k1_seats_of_group_admitted_within_one_week": 12
+  },
+  {
+   "seats": 140,
+   "cap": 4,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 34,
+   "full_diversity_weeks": 4.86,
+   "founders_out_cohorts": 35,
+   "founders_out_weeks": 5.0,
+   "k1_seats_of_group_admitted_within_one_week": 32
+  },
+  {
+   "seats": 140,
+   "cap": 8,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 17,
+   "full_diversity_weeks": 17.0,
+   "founders_out_cohorts": 18,
+   "founders_out_weeks": 18.0,
+   "k1_seats_of_group_admitted_within_one_week": 16
+  },
+  {
+   "seats": 140,
+   "cap": 8,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 17,
+   "full_diversity_weeks": 8.5,
+   "founders_out_cohorts": 18,
+   "founders_out_weeks": 9.0,
+   "k1_seats_of_group_admitted_within_one_week": 24
+  },
+  {
+   "seats": 140,
+   "cap": 8,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 17,
+   "full_diversity_weeks": 2.43,
+   "founders_out_cohorts": 18,
+   "founders_out_weeks": 2.57,
+   "k1_seats_of_group_admitted_within_one_week": 64
+  },
+  {
+   "seats": 196,
+   "cap": 1,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 195,
+   "full_diversity_weeks": 195.0,
+   "founders_out_cohorts": 196,
+   "founders_out_weeks": 196.0,
+   "k1_seats_of_group_admitted_within_one_week": 2
+  },
+  {
+   "seats": 196,
+   "cap": 1,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 195,
+   "full_diversity_weeks": 97.5,
+   "founders_out_cohorts": 196,
+   "founders_out_weeks": 98.0,
+   "k1_seats_of_group_admitted_within_one_week": 3
+  },
+  {
+   "seats": 196,
+   "cap": 1,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 195,
+   "full_diversity_weeks": 27.86,
+   "founders_out_cohorts": 196,
+   "founders_out_weeks": 28.0,
+   "k1_seats_of_group_admitted_within_one_week": 8
+  },
+  {
+   "seats": 196,
+   "cap": 2,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 97,
+   "full_diversity_weeks": 97.0,
+   "founders_out_cohorts": 98,
+   "founders_out_weeks": 98.0,
+   "k1_seats_of_group_admitted_within_one_week": 4
+  },
+  {
+   "seats": 196,
+   "cap": 2,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 97,
+   "full_diversity_weeks": 48.5,
+   "founders_out_cohorts": 98,
+   "founders_out_weeks": 49.0,
+   "k1_seats_of_group_admitted_within_one_week": 6
+  },
+  {
+   "seats": 196,
+   "cap": 2,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 97,
+   "full_diversity_weeks": 13.86,
+   "founders_out_cohorts": 98,
+   "founders_out_weeks": 14.0,
+   "k1_seats_of_group_admitted_within_one_week": 16
+  },
+  {
+   "seats": 196,
+   "cap": 4,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 48,
+   "full_diversity_weeks": 48.0,
+   "founders_out_cohorts": 49,
+   "founders_out_weeks": 49.0,
+   "k1_seats_of_group_admitted_within_one_week": 8
+  },
+  {
+   "seats": 196,
+   "cap": 4,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 48,
+   "full_diversity_weeks": 24.0,
+   "founders_out_cohorts": 49,
+   "founders_out_weeks": 24.5,
+   "k1_seats_of_group_admitted_within_one_week": 12
+  },
+  {
+   "seats": 196,
+   "cap": 4,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 48,
+   "full_diversity_weeks": 6.86,
+   "founders_out_cohorts": 49,
+   "founders_out_weeks": 7.0,
+   "k1_seats_of_group_admitted_within_one_week": 32
+  },
+  {
+   "seats": 196,
+   "cap": 8,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 24,
+   "full_diversity_weeks": 24.0,
+   "founders_out_cohorts": 25,
+   "founders_out_weeks": 25.0,
+   "k1_seats_of_group_admitted_within_one_week": 16
+  },
+  {
+   "seats": 196,
+   "cap": 8,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 24,
+   "full_diversity_weeks": 12.0,
+   "founders_out_cohorts": 25,
+   "founders_out_weeks": 12.5,
+   "k1_seats_of_group_admitted_within_one_week": 24
+  },
+  {
+   "seats": 196,
+   "cap": 8,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 24,
+   "full_diversity_weeks": 3.43,
+   "founders_out_cohorts": 25,
+   "founders_out_weeks": 3.57,
+   "k1_seats_of_group_admitted_within_one_week": 64
+  },
+  {
+   "seats": 308,
+   "cap": 1,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 307,
+   "full_diversity_weeks": 307.0,
+   "founders_out_cohorts": 308,
+   "founders_out_weeks": 308.0,
+   "k1_seats_of_group_admitted_within_one_week": 2
+  },
+  {
+   "seats": 308,
+   "cap": 1,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 307,
+   "full_diversity_weeks": 153.5,
+   "founders_out_cohorts": 308,
+   "founders_out_weeks": 154.0,
+   "k1_seats_of_group_admitted_within_one_week": 3
+  },
+  {
+   "seats": 308,
+   "cap": 1,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 307,
+   "full_diversity_weeks": 43.86,
+   "founders_out_cohorts": 308,
+   "founders_out_weeks": 44.0,
+   "k1_seats_of_group_admitted_within_one_week": 8
+  },
+  {
+   "seats": 308,
+   "cap": 2,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 153,
+   "full_diversity_weeks": 153.0,
+   "founders_out_cohorts": 154,
+   "founders_out_weeks": 154.0,
+   "k1_seats_of_group_admitted_within_one_week": 4
+  },
+  {
+   "seats": 308,
+   "cap": 2,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 153,
+   "full_diversity_weeks": 76.5,
+   "founders_out_cohorts": 154,
+   "founders_out_weeks": 77.0,
+   "k1_seats_of_group_admitted_within_one_week": 6
+  },
+  {
+   "seats": 308,
+   "cap": 2,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 153,
+   "full_diversity_weeks": 21.86,
+   "founders_out_cohorts": 154,
+   "founders_out_weeks": 22.0,
+   "k1_seats_of_group_admitted_within_one_week": 16
+  },
+  {
+   "seats": 308,
+   "cap": 4,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 76,
+   "full_diversity_weeks": 76.0,
+   "founders_out_cohorts": 77,
+   "founders_out_weeks": 77.0,
+   "k1_seats_of_group_admitted_within_one_week": 8
+  },
+  {
+   "seats": 308,
+   "cap": 4,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 76,
+   "full_diversity_weeks": 38.0,
+   "founders_out_cohorts": 77,
+   "founders_out_weeks": 38.5,
+   "k1_seats_of_group_admitted_within_one_week": 12
+  },
+  {
+   "seats": 308,
+   "cap": 4,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 76,
+   "full_diversity_weeks": 10.86,
+   "founders_out_cohorts": 77,
+   "founders_out_weeks": 11.0,
+   "k1_seats_of_group_admitted_within_one_week": 32
+  },
+  {
+   "seats": 308,
+   "cap": 8,
+   "cohort_rounds": 2016,
+   "full_diversity_cohorts": 38,
+   "full_diversity_weeks": 38.0,
+   "founders_out_cohorts": 39,
+   "founders_out_weeks": 39.0,
+   "k1_seats_of_group_admitted_within_one_week": 16
+  },
+  {
+   "seats": 308,
+   "cap": 8,
+   "cohort_rounds": 1008,
+   "full_diversity_cohorts": 38,
+   "full_diversity_weeks": 19.0,
+   "founders_out_cohorts": 39,
+   "founders_out_weeks": 19.5,
+   "k1_seats_of_group_admitted_within_one_week": 24
+  },
+  {
+   "seats": 308,
+   "cap": 8,
+   "cohort_rounds": 288,
+   "full_diversity_cohorts": 38,
+   "full_diversity_weeks": 5.43,
+   "founders_out_cohorts": 39,
+   "founders_out_weeks": 5.57,
+   "k1_seats_of_group_admitted_within_one_week": 64
+  }
+ ]
+}

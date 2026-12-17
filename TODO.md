@@ -18,13 +18,13 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| P0 | 18 | 9 | 5 | 0 | 0 | 7 | 0 | 0 | 39 |
-| P1 | 18 | 0 | 0 | 0 | 7 | 1 | 0 | 0 | 26 |
-| P2 | 4 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 5 |
-| P3 | 1 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 2 |
-| **Summe** | **41** | **9** | **5** | **0** | **8** | **8** | **1** | **0** | **72** |
+| P0 | 13 | 11 | 7 | 0 | 0 | 8 | 0 | 0 | 39 |
+| P1 | 16 | 1 | 1 | 0 | 7 | 1 | 0 | 0 | 26 |
+| P2 | 4 | 0 | 1 | 0 | 1 | 0 | 0 | 0 | 6 |
+| P3 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 2 |
+| **Summe** | **33** | **12** | **10** | **0** | **8** | **9** | **1** | **0** | **73** |
 
-Offene P0-Einträge (32): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [TODO-001b](#todo-001b--ci-job-für-pull-requests-und-pushes), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001b](#base-001b--ci-deckt-alle-aktuellen-suiten-ab), [BASE-001c](#base-001c--fehlschläge-der-gesamtsuite-klären), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [PAY-001g](#pay-001g--wartezeit-neuer-bei-vollem-service-pool-begrenzen), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [ROT-001a](#rot-001a--diversitätshorizont-nachrechnen-307-wochen-bei-308-sitzen), [ROT-001b](#rot-001b--regelvergleich-mit-identischen-kriterien), [ROT-001c](#rot-001c--mandatsarten-und-sonderfälle-getrennt-testen), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001a](#heal-001a--bestandsaufnahme-der-heal-tests-und-offenen-punkte), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit), [ECON-001a](#econ-001a--standardwerte-am-code-prüfen), [ECON-001b](#econ-001b--atomgenaue-geldmengenerhaltung-über-zustandswechsel)
+Offene P0-Einträge (31): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [TODO-001b](#todo-001b--ci-job-für-pull-requests-und-pushes), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001b](#base-001b--ci-deckt-alle-aktuellen-suiten-ab), [BASE-001c](#base-001c--fehlschläge-der-gesamtsuite-klären), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [PAY-001g](#pay-001g--wartezeit-neuer-bei-vollem-service-pool-begrenzen), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [ROT-001a](#rot-001a--diversitätshorizont-nachrechnen-307-wochen-bei-308-sitzen), [ROT-001b](#rot-001b--regelvergleich-mit-identischen-kriterien), [ROT-001c](#rot-001c--mandatsarten-und-sonderfälle-getrennt-testen), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001a](#heal-001a--bestandsaufnahme-der-heal-tests-und-offenen-punkte), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit), [ECON-001b](#econ-001b--atomgenaue-geldmengenerhaltung-über-zustandswechsel)
 
 Offene externe Abnahmen (8): [TODO-001e](#todo-001e--branchschutz-mit-verpflichtendem-statuscheck-aktivieren), [BASE-001e](#base-001e--gitlab-ci-und-arm64-images), [PERF-001b](#perf-001b--hardwaremessungen-pi-zero-2-w-pi-5-dell-i5-9500-proxmox), [PERF-001c](#perf-001c--privater-lauf-mit-zwei-dann-vier-unabhängigen-teilnehmern), [PERF-001d](#perf-001d--dauerläufe-7-und-30-tage), [RELEASE-001d](#release-001d--unabhängige-externe-sicherheitsprüfung), [RELEASE-001e](#release-001e--rechtliche-beurteilung-deutschlandeu-und-datenschutz), [RELEASE-001f](#release-001f--lizenzentscheidung)
 
@@ -181,14 +181,14 @@ Blockiert (0): keine
 - Aktualisiert: 2026-12-17
 
 ### BASE-001c – Fehlschläge der Gesamtsuite klären
-- Status: IN_ARBEIT
+- Status: IN_PRUEFUNG
 - Priorität: P0
 - Bereich: Tests
 - Abhängigkeiten: BASE-001a
 - Abnahme: Jeder Fehlschlag ist als Umgebungsproblem (mit Nachweis) oder Code-Regression (eigene ID) eingeordnet.
-- Stand: Ursachen klassifiziert (BASELINE.md). OpenSSL 3.5.4 aus geprüfter Quelle (SHA-256 967311f8…) nach /tmp/openssl35 gebaut, numpy/scipy/networkx installiert; Nachlauf der betroffenen Suiten läuft.
-- Beleg: ausstehend
-- Restarbeit: Nachlauf auswerten.
+- Stand: Nachlauf der 11 betroffenen Suiten mit OpenSSL 3.5.4 (libcrypto-Backend) und numpy/scipy/networkx: 700 bestanden, 1 fehlgeschlagen, 1 übersprungen (chiapos). Alle 431 Baseline-Ausfälle waren Umgebung. Der eine Fehlschlag `tests/v31/test_storage_market.py::test_checks_pass_and_forged_leaf_fails` ist nicht reproduzierbar (3 Wiederholungen und 280 Versuche mit eigenem Skript grün) und als BASE-001f geführt.
+- Beleg: [research/v32/BASELINE.md](research/v32/BASELINE.md), [research/v32/flaky_storage_market.log](research/v32/flaky_storage_market.log)
+- Restarbeit: Bestätigung durch die Abschlussregression (BASE-001d) und CI-Job `full`.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
@@ -218,6 +218,18 @@ Blockiert (0): keine
 - Rolle: Eigentümer mit GitLab-Zugang bzw. Pi-5-Hardware
 - Verfahren: Repository nach GitLab spiegeln und Pipeline starten; auf einem Pi 5 `docker run --rm --entrypoint python omunta:0.19 -c "from omunta.core import pq; print(pq.info())"`.
 - Erwarteter Beleg: Pipeline-Link bzw. Konsolenausgabe mit Architektur `aarch64`.
+
+### BASE-001f – Sporadischer Fehlschlag im Speichermarkt-Test
+- Status: OFFEN
+- Priorität: P2
+- Bereich: Tests
+- Abhängigkeiten: keine
+- Abnahme: Ursache des einmaligen Fehlschlags von `test_checks_pass_and_forged_leaf_fails` (Antwort eines anderen Fragments wurde akzeptiert) gefunden; Test deterministisch (fester Seed) oder Fehler im Modell behoben.
+- Stand: Einmal im parallelen Lauf aufgetreten, danach nicht reproduzierbar. Vermutung: zufällige Testdaten mit identischen Blättern in Füllbereichen; nicht belegt.
+- Beleg: [research/v32/flaky_storage_market.log](research/v32/flaky_storage_market.log)
+- Restarbeit: Seed protokollieren, Füllbereich der Fragmente prüfen.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
 
 ### SCALE-001 – Größenlimits vor jeder Skalierung auflösen
 - Status: IN_ARBEIT
@@ -488,7 +500,7 @@ Blockiert (0): keine
 - Aktualisiert: 2026-12-17
 
 ### ROT-001 – Faire Zulassung und Ablösung der Gründer
-- Status: OFFEN
+- Status: IN_ARBEIT
 - Priorität: P0
 - Bereich: Rotation
 - Abhängigkeiten: keine
@@ -500,14 +512,14 @@ Blockiert (0): keine
 - Aktualisiert: 2026-12-17
 
 ### ROT-001a – Diversitätshorizont nachrechnen (307 Wochen bei 308 Sitzen)
-- Status: OFFEN
+- Status: IN_PRUEFUNG
 - Priorität: P0
 - Bereich: Rotation
 - Abhängigkeiten: keine
 - Abnahme: Rechnung 2.016 Runden × 300 s × 307 Kohorten reproduziert, Alternativen (Cap > 1, kürzere Kohorten) mit Wirkung auf Wartezeit und Konzentration tabelliert.
-- Stand: nicht begonnen
-- Beleg: ausstehend
-- Restarbeit: Rechnung.
+- Stand: 307 Wochen bei 308 Sitzen (cap 1, 7-Tage-Kohorte) bestätigt, 63 Wochen bei 64; Alternativen mit Cap 1–8 und Kohorten 1–7 Tage samt K1-Schranke tabelliert.
+- Beleg: [docs/v32/ROTATION_HORIZONT.md](docs/v32/ROTATION_HORIZONT.md), [tools/v32/rot_horizon.py](tools/v32/rot_horizon.py), [research/v32/rot_horizon.json](research/v32/rot_horizon.json)
+- Restarbeit: Wartezeiten mit Simulator (ROT-001b) statt Untergrenze messen; Blockadegrenzen aus Q7-001 einsetzen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
@@ -596,38 +608,39 @@ Blockiert (0): keine
 - Aktualisiert: 2026-12-17
 
 ### ECON-001 – Vergütung, Geldmenge und wirtschaftliche Tragfähigkeit
-- Status: OFFEN
+- Status: IN_ARBEIT
 - Priorität: P0
 - Bereich: Geldmodell
 - Abhängigkeiten: keine
 - Abnahme: Standardwerte am Code geprüft; atomgenaue Geldmengenerhaltung über Wechsel, Halvings, Neustarts und Wiederherstellung; Szenarien 100 … 1.000.000 Teilnehmer über 30 Jahre mit getrennten Kostenarten; ESI_GUARANTEED konservativ.
-- Stand: v0.25/v0.26 Berichte vorhanden ([docs/v25/ECONOMIC_SECURITY.md](docs/v25/ECONOMIC_SECURITY.md)).
+- Stand: Standardwerte per Test bestätigt; Erhaltung über Halving und Replay-Neustart getestet.
 - Beleg: ausstehend
 - Restarbeit: Unterpunkte a–c.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
 ### ECON-001a – Standardwerte am Code prüfen
-- Status: OFFEN
+- Status: ERLEDIGT
 - Priorität: P0
 - Bereich: Geldmodell
 - Abhängigkeiten: keine
 - Abnahme: 20 OMT, 300 s, Halving 420.420, 60/40, 54/46, 51.840 Runden Bindung per Test gegen die Profile belegt.
-- Stand: nicht begonnen
-- Beleg: ausstehend
-- Restarbeit: Test.
+- Stand: 20 OMT, 300 s, Halving 420.420 (Grenze exakt), Obergrenze 1.681.679.994.534.540 Atome, 46 % Reserve (54/46), 51.840 Runden = 180 Tage, 60/40 in v24-Profilen, Pool 1.024/256/8, Qualifikation 100/95 %/51.840, 4 Aufgaben je Runde.
+- Beleg: [tests/v32/test_econ_defaults.py](tests/v32/test_econ_defaults.py)
+- Restarbeit: keine
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
+- Abnahmenachweis: 5 Tests grün (2026-12-17) gegen `core/params.py` und das Profil `v24-open`.
 
 ### ECON-001b – Atomgenaue Geldmengenerhaltung über Zustandswechsel
-- Status: OFFEN
+- Status: IN_ARBEIT
 - Priorität: P0
 - Bereich: Geldmodell
 - Abhängigkeiten: ECON-001a
 - Abnahme: Test summiert verfügbare, gesperrte, abrufbare, ausgezahlte, nicht emittierte und recycelte Beträge über Wechsel, Halving, Neustart und Wiederherstellung; kein Burn, kein zusätzlicher Mint.
-- Stand: nicht begonnen
-- Beleg: ausstehend
-- Restarbeit: Test.
+- Stand: Test über die erste Halving-Grenze mit verpassten Diensten: scheduled = Summe der Belohnungen zertifizierter Runden, issued + unissued = scheduled, Geldidentität der Registry, vollständige Invarianten, Neustart per Replay ergibt identischen Zustand. Nicht verdiente Anteile bleiben unissued (kein Burn).
+- Beleg: [tests/v32/test_econ_conservation.py](tests/v32/test_econ_conservation.py)
+- Restarbeit: Guardian-Wechsel und Wiederherstellung aus Checkpoint in denselben Test aufnehmen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
@@ -845,26 +858,26 @@ Blockiert (0): keine
 - Aktualisiert: 2026-12-17
 
 ### RELEASE-001 – Freigabe und unabhängiger Betrieb
-- Status: OFFEN
+- Status: IN_ARBEIT
 - Priorität: P1
 - Bereich: Freigabe
 - Abhängigkeiten: keine
 - Abnahme: Prüfbare Freigabekriterien je Stufe; reproduzierbare Builds, SBOM, Prüfsummen, Testsignaturen, Versionsbindung, Netztrennung, Genesis-Zeremonie, Betreiberwechsel; Statusentwurf für Omunta.org ohne Veröffentlichung; externe Punkte getrennt.
-- Stand: historische Checkliste v0.19 ([RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md)), Gates G1–G10 ([ROADMAP.md](ROADMAP.md)).
-- Beleg: ausstehend
+- Stand: Kriterien je Stufe, Abgleich mit alter Checkliste, Fragenkataloge und Statusentwurf vorhanden.
+- Beleg: [docs/v32/FREIGABE.md](docs/v32/FREIGABE.md)
 - Restarbeit: Unterpunkte a–f.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
 ### RELEASE-001a – Freigabekriterien je Stufe
-- Status: OFFEN
+- Status: IN_PRUEFUNG
 - Priorität: P1
 - Bereich: Freigabe
 - Abhängigkeiten: keine
 - Abnahme: Dokument mit prüfbaren Kriterien für Labor, privates Testnetz, öffentliches Testnetz und Mainnet; Abgleich mit der historischen Checkliste.
-- Stand: nicht begonnen
-- Beleg: ausstehend
-- Restarbeit: Dokument.
+- Stand: Prüfbare Kriterien L1–L4, P1–P6, Ö1–Ö8, M1–M5 mit TODO-IDs; Abgleich der elf alten Schritte.
+- Beleg: [docs/v32/FREIGABE.md](docs/v32/FREIGABE.md)
+- Restarbeit: Freigabe der Kriterien durch den Eigentümer.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
@@ -881,14 +894,14 @@ Blockiert (0): keine
 - Aktualisiert: 2026-12-17
 
 ### RELEASE-001c – Statusentwurf für Omunta.org
-- Status: OFFEN
+- Status: IN_PRUEFUNG
 - Priorität: P2
 - Bereich: Kommunikation
 - Abhängigkeiten: RELEASE-001a
 - Abnahme: Sachlicher Entwurf im Repository, nicht veröffentlicht.
-- Stand: nicht begonnen
-- Beleg: ausstehend
-- Restarbeit: Entwurf.
+- Stand: Sachlicher Entwurf ohne Versprechen, nicht veröffentlicht.
+- Beleg: [docs/v32/OMUNTA_ORG_STATUS_ENTWURF.md](docs/v32/OMUNTA_ORG_STATUS_ENTWURF.md)
+- Restarbeit: Eigentümer prüft; Veröffentlichung erst nach RELEASE-001e.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
@@ -898,7 +911,7 @@ Blockiert (0): keine
 - Bereich: Freigabe
 - Abhängigkeiten: RELEASE-001a
 - Abnahme: Schriftlicher Prüfbericht einer unabhängigen Stelle zu Konsens, Registry, Kryptointegration und Geldmodell (ROADMAP G2).
-- Stand: nicht begonnen; keine Kontaktaufnahme durch Entwicklung
+- Stand: Fragenkatalog und Unterlagenliste vorbereitet (FREIGABE.md §6); keine Kontaktaufnahme durch Entwicklung.
 - Beleg: ausstehend
 - Restarbeit: Fragenkatalog und Faktenblatt vorbereiten.
 - Verantwortlich: Eigentümer
@@ -913,7 +926,7 @@ Blockiert (0): keine
 - Bereich: Recht
 - Abhängigkeiten: RELEASE-001a
 - Abnahme: Schriftliche Beurteilung zu Zahlungsmittel-/Kryptoregulierung, Datenschutz, Verantwortlichkeit für fremde Inhalte im Tresor und Impressum.
-- Stand: nicht begonnen; keine rechtlichen Entscheidungen durch Entwicklung
+- Stand: Faktenblatt und fünf Fragen vorbereitet (FREIGABE.md §7); keine rechtlichen Entscheidungen durch Entwicklung.
 - Beleg: ausstehend
 - Restarbeit: Fragen und Unterlagen vorbereiten.
 - Verantwortlich: Eigentümer
@@ -951,14 +964,14 @@ Blockiert (0): keine
 - Begründung: Vom Eigentümer im Gesamtauftrag ausdrücklich als spätere Phase festgelegt.
 
 ### FUTURE-001a – Offenzuhaltende Kernschnittstellen für eCash
-- Status: OFFEN
+- Status: IN_PRUEFUNG
 - Priorität: P3
 - Bereich: Zahlungen (spätere Phase)
 - Abhängigkeiten: keine
 - Abnahme: Dokument der Schnittstellen, die der Kern offenhalten sollte, ohne Protokolländerung.
-- Stand: nicht begonnen
-- Beleg: ausstehend
-- Restarbeit: Dokument.
+- Stand: Anforderungen und sechs offenzuhaltende Schnittstellen dokumentiert, keine Protokolländerung.
+- Beleg: [docs/v32/ECASH_SCHNITTSTELLEN.md](docs/v32/ECASH_SCHNITTSTELLEN.md)
+- Restarbeit: Review durch Eigentümer.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
@@ -974,3 +987,7 @@ Blockiert (0): keine
 | 2026-12-17 | SCALE-001a, SCALE-001b, SCALE-001c | → ERLEDIGT | Grenzen bestätigt, 5/2/1/1/0/0 mit echten Nachrichten, Heal-Planer exakt und effizient | – |
 | 2026-12-17 | SCALE-001d, SCALE-001e, SCALE-001h, SCALE-001i | → IN_PRUEFUNG / neu | Inventar, Formatentwurf; neu: Zertifikat ab ≈ 316 Sitzen zu groß, Puffergrenze 64 | Implementierung |
 | 2026-12-17 | PAY-001a, PAY-001c, PAY-001g | → IN_PRUEFUNG / ERLEDIGT / neu | Rollen dokumentiert; Qualifikation nur bis 2.073 bzw. 4.147 Mitglieder erreichbar; neue Lücke: unbeschränkte Wartezeit bei vollem Pool | Planung PAY-001d, Regel PAY-001g |
+| 2026-12-17 | BASE-001c, BASE-001f | → IN_PRUEFUNG / neu | Nachlauf mit OpenSSL 3.5.4: 700/702 grün; ein nicht reproduzierbarer Fehlschlag im Speichermarkt-Test | Abschlussregression |
+| 2026-12-17 | ECON-001a, ECON-001b | → ERLEDIGT / IN_ARBEIT | Standardwerte belegt; Erhaltung über Halving und Replay-Neustart getestet | Guardian-Wechsel, Checkpoint-Wiederherstellung |
+| 2026-12-17 | ROT-001a | → IN_PRUEFUNG | 307 Wochen bestätigt, Alternativen mit K1-Schranke tabelliert | Simulation ROT-001b |
+| 2026-12-17 | RELEASE-001a, RELEASE-001c, FUTURE-001a | → IN_PRUEFUNG | Freigabekriterien, Fragenkataloge, Statusentwurf, eCash-Schnittstellen | Eigentümer-Review |
