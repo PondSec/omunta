@@ -267,7 +267,18 @@ def vault():
         for r in (1, 3):
             durability.append({"depart_per_day": d, "mean_repair_days": r,
                                **{f"{k}of{n}": f"{V.loss_probability(k, n, d, r):.1e}" for k, n in ((5, 7), (5, 9), (8, 14), (10, 16))}})
+    correlated = []
+    for share in (0.05, 0.10, 0.20, 0.30, 0.40):
+        correlated.append({"operator_share": share,
+                           **{f"{k}of{n}": f"{V.correlated_risk(k, n, operator_share=share)['lost_if_operator_vanishes']:.1e}"
+                              for k, n in ((5, 7), (5, 9), (8, 14), (10, 16))}})
+    regions = []
+    for p in (0.01, 0.05, 0.10):
+        regions.append({"region_down": p,
+                        **{f"{k}of{n}": f"{V.correlated_risk(k, n, region_down=p)['unreachable_during_region_outages']:.1e}"
+                           for k, n in ((5, 7), (5, 9), (8, 14), (10, 16))}})
     return {"paper_code_chars": len(code.replace("-", "")), "share_chars": len(shares[0].replace("-", "")),
+            "operator_vanishes_loss": correlated, "region_outage_unreachable": regions,
             "end_to_end": rows, "loss_per_year_model": durability,
             "assumption": "departures independent, permanent, constant rate; repair geometric; no correlated outages"}
 

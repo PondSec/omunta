@@ -228,13 +228,21 @@ def prepare(blob: bytes, k: int = K, n: int = N) -> dict:
             "roots": [lv[-1][0] for lv in levels]}
 
 
-def anchor(prep: dict, *, owner: str, duration_epochs: int, fee: int, burn_permille: int) -> dict:
-    """The ledger transaction: 7 roots, sizes, duration, fee. No ciphertext, no key material."""
+def anchor(prep: dict, *, owner: str, duration_epochs: int, fee: int, burn_permille: int,
+           repair_permille: int = 0, repair_fee: int = 0, retrieval_price: int = 0) -> dict:
+    """The ledger transaction: n roots, sizes, duration, fee terms. No ciphertext, no key material.
+
+    Optional terms (only written when used, so default anchors keep their bytes):
+    repair_permille of the fee is held as a repair reserve, each repair pays
+    repair_fee from it, retrieval_price is paid per verified fragment served."""
     require(0 < duration_epochs and 0 < fee and 0 <= burn_permille <= 1000, "anchor parameters")
+    require(0 <= repair_permille < 1000 and repair_fee >= 0 and retrieval_price >= 0, "anchor payment terms")
     tx = {"t": "storage_anchor", "domain": DOMAIN, "owner": owner,
           "roots": [r.hex() for r in prep["roots"]], "blob_len": prep["blob_len"],
           "frag_len": prep["frag_len"], "leaf": LEAF, "k": prep.get("k", K), "n": prep.get("n", N),
           "duration": duration_epochs, "fee": fee, "burn_permille": burn_permille}
+    if repair_permille or repair_fee or retrieval_price:
+        tx.update({"repair_permille": repair_permille, "repair_fee": repair_fee, "retrieval_price": retrieval_price})
     tx["id"] = hashlib.sha3_256(encode(tx)).hexdigest()
     return tx
 
@@ -272,9 +280,13 @@ def verify_response(tx: dict, frag: int, idx: list, response: list) -> bool:
         for i, (leaf, path) in zip(idx, response))
 
 
+def repair_reserve(tx: dict) -> int:
+    return tx["fee"] * tx.get("repair_permille", 0) // 1000
+
+
 def epoch_payout(tx: dict) -> tuple[int, int]:
     """(payout per passed fragment check, burned per epoch). Integer units, remainder burned."""
-    per_epoch = tx["fee"] // tx["duration"]
+    per_epoch = (tx["fee"] - repair_reserve(tx)) // tx["duration"]
     burned = per_epoch * tx["burn_permille"] // 1000
     n = tx["n"]
     return (per_epoch - burned) // n, per_epoch - (per_epoch - burned) // n * n

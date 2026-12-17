@@ -58,7 +58,7 @@ def _b32(data: bytes) -> str:
 
 
 def _unb32(text: str, nbytes: int) -> bytes:
-    t = text.upper().replace("-", "").replace(" ", "").replace("O", "0").replace("I", "1").replace("L", "1")
+    t = "".join(text.split()).upper().replace("-", "").replace("O", "0").replace("I", "1").replace("L", "1")
     require(all(c in _B32 for c in t) and len(t) == -(-nbytes * 8 // 5), "paper code has wrong characters or length")
     n = 0
     for c in t:
@@ -181,17 +181,26 @@ class Network:
         self.ledger, self.holders, self.misses, self.log = {}, {}, {}, []
         self.strikes, self.q, self.burn = strikes, q, burn_permille
         self.epoch, self.paid, self.burned = 0, {}, 0
+        self.reserve, self.escrow, self.refunded, self.balances, self.settled = {}, {}, {}, {}, set()
+
+    def deposit(self, owner: str, amount: int):
+        require(amount > 0, "deposit must be positive")
+        self.balances[owner] = self.balances.get(owner, 0) + amount
 
     def beacon(self) -> str:
         return hashlib.sha3_256(encode([DOMAIN, "beacon", self.epoch])).hexdigest()
 
     # --- client side
     def store(self, keys: Keys, name: str, data: bytes, *, duration: int, fee: int,
-              k: int = 8, n: int = 14) -> str:
+              k: int = 8, n: int = 14, repair_permille: int = 100, repair_fee: int | None = None,
+              retrieval_price: int = 0) -> str:
         """Default for documents is 8 of 14 (1.75x), see loss_probability; 5+2 is too fragile."""
         blob = S.encrypt(seal_document(name, data), keys.kem_pub)
         prep = S.prepare(blob, k, n)
-        tx = S.anchor(prep, owner=keys.owner, duration_epochs=duration, fee=fee, burn_permille=self.burn)
+        if repair_fee is None:                         # default: reserve covers about one full replacement of n-k fragments
+            repair_fee = max(1, fee * repair_permille // 1000 // max(1, n - k))
+        tx = S.anchor(prep, owner=keys.owner, duration_epochs=duration, fee=fee, burn_permille=self.burn,
+                      repair_permille=repair_permille, repair_fee=repair_fee, retrieval_price=retrieval_price)
         tx["owner_pub"] = keys.dsa_pub
         tx["sig"] = pq.sign(keys.dsa_seed, [DOMAIN, "anchor", tx["id"]])
         aid = tx["id"]
@@ -200,6 +209,8 @@ class Network:
         for i, nid in enumerate(holders):
             self.nodes[nid].put(aid, i, prep["fragments"][i])
         self.ledger[aid], self.holders[aid], self.misses[aid] = tx, holders, [0] * n
+        self.reserve[aid] = S.repair_reserve(tx)
+        self.escrow[aid] = fee - self.reserve[aid]
         return aid
 
     def my_anchors(self, keys: Keys) -> list:
@@ -208,10 +219,15 @@ class Network:
 
     def retrieve(self, keys: Keys, aid: str) -> tuple[str, bytes]:
         tx, got = self.ledger[aid], {}
+        price = tx.get("retrieval_price", 0)
+        require(self.balances.get(keys.owner, 0) >= price * tx["k"], "balance too low for retrieval")
         for i, nid in enumerate(self.holders[aid]):
             frag = self.nodes[nid].serve(aid, i)
-            if fragment_matches(tx, i, frag):       # a wrong or corrupted fragment is ignored
+            if fragment_matches(tx, i, frag):       # a wrong or corrupted fragment is ignored and not paid
                 got[i] = frag
+                if price:
+                    self.balances[keys.owner] -= price
+                    self.paid[nid] = self.paid.get(nid, 0) + price
             if len(got) == tx["k"]:
                 break
         require(len(got) == tx["k"], "fewer than k verified fragments reachable")
@@ -224,8 +240,10 @@ class Network:
         beacon, stats = self.beacon(), {"checks": 0, "passed": 0, "repairs": 0, "lost": []}
         for aid, tx in self.ledger.items():
             if self.epoch > tx["duration"]:
+                self.settle(aid)
                 continue
             pay, burned = S.epoch_payout(tx)
+            self.escrow[aid] -= pay * tx["n"] + burned
             self.burned += burned
             n_leaves = tx["frag_len"] // S.LEAF
             for i, nid in enumerate(self.holders[aid]):
@@ -246,6 +264,15 @@ class Network:
                     else:
                         stats["lost"].append(aid)
         return stats
+
+    def settle(self, aid: str):
+        """After expiry: the unused repair reserve and the rounding rest go back to the owner."""
+        if aid in self.settled:
+            return
+        owner = self.ledger[aid]["owner"]
+        self.refunded[owner] = self.refunded.get(owner, 0) + self.reserve[aid] + self.escrow[aid]
+        self.reserve[aid] = self.escrow[aid] = 0
+        self.settled.add(aid)
 
     def repair(self, aid: str, idx: int) -> bool:
         tx, holders = self.ledger[aid], self.holders[aid]
@@ -270,10 +297,56 @@ class Network:
         rebuilt = S.rs_encode(S.rs_decode(got, tx["k"], tx["n"]), tx["k"], tx["n"])[idx]
         require(fragment_matches(tx, idx, rebuilt), "repair does not match the anchored root")
         self.nodes[new].put(aid, idx, rebuilt)
-        self.log.append({"epoch": self.epoch, "anchor": aid, "fragment": idx, "old": holders[idx], "new": new})
+        reward = min(tx.get("repair_fee", 0), self.reserve[aid])
+        self.reserve[aid] -= reward
+        self.paid[new] = self.paid.get(new, 0) + reward
+        self.log.append({"epoch": self.epoch, "anchor": aid, "fragment": idx, "old": holders[idx], "new": new,
+                         "reward": reward})
         holders[idx] = new
         self.misses[aid][idx] = 0
         return True
+
+
+# ---------------------------------------------------------------- local persistence for the lab CLI
+def save_network(net: Network, path: str):
+    import json
+    os.makedirs(path, exist_ok=True)
+    state = {"epoch": net.epoch, "strikes": net.strikes, "q": net.q, "burn": net.burn,
+             "ledger": net.ledger, "holders": net.holders, "misses": net.misses, "log": net.log,
+             "paid": net.paid, "burned": net.burned, "reserve": net.reserve, "escrow": net.escrow,
+             "refunded": net.refunded, "balances": net.balances, "settled": sorted(net.settled),
+             "nodes": {n.id: {"region": n.region, "online": n.online, "served": n.served,
+                              "frags": sorted(f"{a}:{i}" for a, i in n.store)} for n in net.nodes.values()}}
+    for n in net.nodes.values():
+        d = os.path.join(path, "nodes", n.id)
+        os.makedirs(d, exist_ok=True)
+        for (a, i), (frag, _) in n.store.items():
+            with open(os.path.join(d, f"{a}.{i}"), "wb") as fh:
+                fh.write(frag)
+    tmp = os.path.join(path, "state.json.tmp")
+    with open(tmp, "w") as fh:
+        json.dump(state, fh)
+    os.replace(tmp, os.path.join(path, "state.json"))
+
+
+def load_network(path: str) -> Network:
+    import json
+    with open(os.path.join(path, "state.json")) as fh:
+        st = json.load(fh)
+    nodes = []
+    for nid, info in st["nodes"].items():
+        n = Node(nid, info["region"])
+        n.online, n.served = info["online"], info["served"]
+        for key in info["frags"]:
+            a, i = key.split(":")
+            with open(os.path.join(path, "nodes", nid, f"{a}.{i}"), "rb") as fh:
+                n.put(a, int(i), fh.read())
+        nodes.append(n)
+    net = Network(nodes, strikes=st["strikes"], q=st["q"], burn_permille=st["burn"])
+    net.epoch, net.ledger, net.holders, net.misses, net.log = st["epoch"], st["ledger"], st["holders"], st["misses"], st["log"]
+    net.paid, net.burned, net.reserve, net.escrow = st["paid"], st["burned"], st["reserve"], st["escrow"]
+    net.refunded, net.balances, net.settled = st["refunded"], st["balances"], set(st["settled"])
+    return net
 
 
 # ---------------------------------------------------------------- durability model
@@ -307,5 +380,23 @@ def loss_probability(k: int, n: int, depart_per_day: float, repair_days: float, 
     return lost
 
 
-__all__ = ["Keys", "paper_code", "from_paper_code", "split_master", "join_master", "Network", "Node",
+def binom_tail(n: int, p: float, at_least: int) -> float:
+    from math import comb
+    return sum(comb(n, j) * p ** j * (1 - p) ** (n - j) for j in range(at_least, n + 1))
+
+
+def correlated_risk(k: int, n: int, *, operator_share: float = 0.0, region_down: float = 0.0) -> dict:
+    """Correlated failures the independent model ignores.
+
+    * One operator runs a share s of all nodes and disappears at once. Holders
+      are drawn per file, so its holder count is about Binomial(n, s); the file
+      is lost if it held more than n-k fragments (before any repair).
+    * Whole regions go dark at the same time (transient). Holders sit in
+      distinct regions, so one region costs at most one fragment; the file is
+      unreachable while more than n-k regions are down."""
+    return {"lost_if_operator_vanishes": binom_tail(n, operator_share, n - k + 1),
+            "unreachable_during_region_outages": binom_tail(n, region_down, n - k + 1)}
+
+
+__all__ = ["correlated_risk", "Keys", "paper_code", "from_paper_code", "split_master", "join_master", "Network", "Node",
            "loss_probability", "Reject"]

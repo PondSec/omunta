@@ -165,7 +165,30 @@ Umgesetzt in src/omunta/research/vault.py, gemessen in research/v31/results/vaul
 
 **Empfehlung:** Für Dokumente 8 von 14 als Standard. Der Speicherfaktor ist 1,75 statt 1,4, das Verlustrisiko liegt in allen Zeilen um Größenordnungen unter 5+2. Bei 0,5 % Abgang pro Tag und 3 Tagen Reparatur verliert 5+2 rund 2,7 % der Dateien pro Jahr, 8 von 14 rund 0,00002 %. 5+2 bleibt als günstige Option für unwichtige Daten. Die Aufteilung steht im Anker, beide laufen im selben Netz. 8 von 14 braucht mindestens 14 Regionen mit Nodes.
 
-**Noch offen:** Ein Zeitlimit für die Reparatur, das Fremdregionen nicht benachteiligt. Bezahlung des Reparateurs und des Abrufs aus der Gebühr. Korrelierte Ausfälle. Eine Wallet-Oberfläche für Papiercode und Zettel. Die Metadaten Besitzer, Größe und Zeitpunkt bleiben sichtbar. Eine Variante mit wechselnder Besitzerkennung pro Datei ist möglich, erschwert aber das Wiederfinden.
+**Bezahlung für Reparatur und Abruf.** Der Anker enthält drei zusätzliche Bedingungen. Standardmäßig fließen 10 % der Gebühr in eine Reparaturreserve. Jede gelungene Reparatur zahlt dem Ersatz-Node einen festen Betrag aus dieser Reserve. Für den Abruf gilt ein Preis pro *geprüftem* Fragment: Ein Node mit beschädigtem Fragment bekommt nichts. Nach Ablauf bekommt der Besitzer die ungenutzte Reserve und den Rundungsrest zurück. Ein Test prüft, dass Auszahlungen, Verbranntes und Rückzahlung zusammen genau die Gebühr ergeben.
+
+**Korrelierte Ausfälle (Modell).** Weil die Halter einer Datei in verschiedenen Regionen liegen, kostet ein Regionsausfall höchstens ein Fragment. Wenn ein Anteil p aller Regionen gleichzeitig dunkel ist, ist die Datei in dieser Zeit mit folgender Wahrscheinlichkeit nicht abrufbar (Daten gehen dabei nicht verloren):
+
+| Regionen gleichzeitig aus | 5 von 7 | 5 von 9 | 8 von 14 | 10 von 16 |
+|---:|---:|---:|---:|---:|
+| 1 % | 3,4 · 10⁻⁵ | 1,2 · 10⁻⁸ | 3,2 · 10⁻¹¹ | 1,1 · 10⁻¹⁰ |
+| 5 % | 3,8 · 10⁻³ | 3,3 · 10⁻⁵ | 2,0 · 10⁻⁶ | 6,0 · 10⁻⁶ |
+| 10 % | 2,6 · 10⁻² | 8,9 · 10⁻⁴ | 1,8 · 10⁻⁴ | 5,0 · 10⁻⁴ |
+
+**Der gefährlichere Fall ist ein Betreiber mit vielen Nodes, der auf einmal verschwindet.** Das ist das Sybil-Problem im Speicherteil. Regionen sind selbst angegeben, ein Betreiber kann also in allen „Regionen“ Nodes haben. Wahrscheinlichkeit, dass eine Datei dabei sofort verloren geht, also bevor eine Reparatur greifen kann:
+
+| Anteil des Betreibers an allen Nodes | 5 von 7 | 5 von 9 | 8 von 14 | 10 von 16 |
+|---:|---:|---:|---:|---:|
+| 5 % | 3,8 · 10⁻³ | 3,3 · 10⁻⁵ | 2,0 · 10⁻⁶ | 6,0 · 10⁻⁶ |
+| 10 % | 2,6 · 10⁻² | 8,9 · 10⁻⁴ | 1,8 · 10⁻⁴ | 5,0 · 10⁻⁴ |
+| 20 % | 1,5 · 10⁻¹ | 2,0 · 10⁻² | 1,2 · 10⁻² | 2,7 · 10⁻² |
+| 30 % | 3,5 · 10⁻¹ | 9,9 · 10⁻² | 9,3 · 10⁻² | 1,8 · 10⁻¹ |
+
+Ab etwa 20 % Anteil eines einzigen Betreibers ist der Tresor für wichtige Dokumente nicht mehr verlässlich, egal welche Aufteilung gewählt wird. Gegenmittel, die ohne Identitäten funktionieren: Halter zusätzlich über die Proof-of-Space-Tickets aus Abschnitt 4 auswählen, sodass Nodes ohne eigene Plots keine Fragmente bekommen. Bei wichtigen Dateien zwei unabhängige Anker mit getrennter Zuteilung anlegen. Netzwerkdiagnose als Warnsignal, ohne automatische Strafe.
+
+**Kommandozeile für das Labor** (`tools/v31/vault_cli.py`): `new` erzeugt einen Papiercode. `split` und `join` erzeugen die 3-von-5-Zettel und setzen sie wieder zusammen. `net-init`, `store`, `list`, `get`, `fail`, `epoch` und `status` betreiben ein simuliertes Netz in einem lokalen Ordner. Der Papiercode wird verdeckt eingegeben oder über `OMUNTA_VAULT_CODE` übergeben und nie auf die Platte geschrieben. Getestet wurde der Ablauf Code → Zettel → zurück → speichern → 6 Halter ausfallen lassen → 3 Epochen → Abruf bitgenau. Ein fremder Code sieht keine Dokumente, ein Tippfehler wird abgelehnt.
+
+**Noch offen:** Eine echte Wallet-Oberfläche im Browser. Ein Zeitlimit für Reparaturen. Die Metadaten Besitzer, Größe und Zeitpunkt bleiben sichtbar. Eine Variante mit wechselnder Besitzerkennung pro Datei ist möglich, erschwert aber das Wiederfinden. Die Halterauswahl über Proof-of-Space-Tickets ist noch nicht gebaut.
 
 ## 8. Nächste Schritte
 

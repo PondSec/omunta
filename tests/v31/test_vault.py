@@ -110,10 +110,50 @@ def test_other_owner_sees_nothing_and_cannot_read(keys):
 
 def test_unearned_payment_is_burned_not_redistributed(keys):
     net = network()
-    aid = net.store(keys, "d", os.urandom(5000), duration=10, fee=140_000)
+    aid = net.store(keys, "d", os.urandom(5000), duration=10, fee=140_000, repair_permille=0)
     net.nodes[net.holders[aid][0]].online = False
     net.run_epoch()
     assert sum(net.paid.values()) + net.burned == 140_000 // 10
+
+
+def test_money_is_conserved_through_repair_and_expiry(keys):
+    net = network()
+    fee = 1_400_003
+    aid = net.store(keys, "e", os.urandom(20_000), duration=6, fee=fee, repair_permille=100)
+    tx = net.ledger[aid]
+    assert net.reserve[aid] == fee // 10 and tx["repair_fee"] == fee // 10 // 6
+    for h in net.holders[aid][:2]:
+        net.nodes[h].online = False
+    for _ in range(8):
+        net.run_epoch()
+    rewards = [e["reward"] for e in net.log]
+    assert len(rewards) == 2 and all(r == tx["repair_fee"] for r in rewards)
+    assert aid in net.settled and net.reserve[aid] == net.escrow[aid] == 0
+    assert sum(net.paid.values()) + net.burned + net.refunded[keys.owner] == fee
+    assert net.refunded[keys.owner] >= fee // 10 - 2 * tx["repair_fee"]
+
+
+def test_retrieval_is_paid_per_verified_fragment(keys):
+    net = network()
+    doc = os.urandom(30_000)
+    aid = net.store(keys, "f", doc, duration=5, fee=70_000, retrieval_price=50)
+    with pytest.raises(Reject):
+        net.retrieve(keys, aid)                       # no balance
+    net.deposit(keys.owner, 1000)
+    bad = net.nodes[net.holders[aid][0]]
+    frag, levels = bad.store[(aid, 0)]
+    bad.store[(aid, 0)] = (bytes(len(frag)), levels)
+    before = dict(net.paid)
+    assert net.retrieve(keys, aid) == ("f", doc)
+    assert net.balances[keys.owner] == 1000 - 8 * 50
+    assert net.paid.get(bad.id, 0) == before.get(bad.id, 0)    # corrupted holder earns nothing
+
+
+def test_correlated_risk_shape():
+    a = V.correlated_risk(8, 14, operator_share=0.2, region_down=0.05)
+    b = V.correlated_risk(5, 7, operator_share=0.2, region_down=0.05)
+    assert 0 < a["lost_if_operator_vanishes"] < b["lost_if_operator_vanishes"] < 1
+    assert a["unreachable_during_region_outages"] < b["unreachable_during_region_outages"]
 
 
 def test_loss_model_orders_codes():
@@ -121,3 +161,30 @@ def test_loss_model_orders_codes():
     p814 = V.loss_probability(8, 14, 0.005, 3)
     assert 0 < p814 < p52 < 1
     assert V.loss_probability(5, 7, 0.005, 1) < p52
+
+
+def test_save_and_load_network_roundtrip(keys, tmp_path):
+    net = network()
+    doc = os.urandom(40_000)
+    aid = net.store(keys, "g", doc, duration=5, fee=70_000)
+    net.run_epoch()
+    V.save_network(net, str(tmp_path))
+    back = V.load_network(str(tmp_path))
+    assert back.holders == net.holders and back.ledger == net.ledger and back.epoch == 1
+    assert back.retrieve(keys, aid) == ("g", doc)
+
+
+def test_cli_split_join_store_get(tmp_path):
+    import subprocess
+    cli = os.path.join(os.path.dirname(__file__), "..", "..", "tools", "v31", "vault_cli.py")
+    run = lambda *a, inp=None, env=None: subprocess.run([sys.executable, cli, *a], input=inp, capture_output=True,
+                                                        text=True, env={**os.environ, **(env or {})}, check=True).stdout
+    code = run("new").strip()
+    shares = run("split", inp=code + "\n").split()
+    assert run("join", inp="\n".join(shares[1:4]) + "\n").strip() == code
+    state, src, out = tmp_path / "net", tmp_path / "doc.bin", tmp_path / "out.bin"
+    src.write_bytes(os.urandom(50_000))
+    run("net-init", str(state))
+    aid = run("store", str(state), str(src), env={"OMUNTA_VAULT_CODE": code}).strip()
+    run("get", str(state), aid, str(out), env={"OMUNTA_VAULT_CODE": code})
+    assert out.read_bytes() == src.read_bytes()
