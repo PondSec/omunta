@@ -1,0 +1,39 @@
+{
+ "profile": "v25-secure",
+ "round_seconds": 2,
+ "seconds": 120,
+ "fingerprint": "cb302ca2221169729d8d28ac69f4500c719f0519b0314392603d661c539f590a",
+ "genesis_cohort_params": {
+  "cohort_rounds": null,
+  "cohort_seat_cap": null
+ },
+ "processes": {
+  "r0-g0": {
+   "cpu_seconds": 4.8,
+   "peak_rss_kib": 65528,
+   "data_bytes": 13573569
+  },
+  "r0-g1": {
+   "cpu_seconds": 4.76,
+   "peak_rss_kib": 65576,
+   "data_bytes": 13487493
+  },
+  "r0-g2": {
+   "cpu_seconds": 4.81,
+   "peak_rss_kib": 65344,
+   "data_bytes": 13564489
+  },
+  "r0-g3": {
+   "cpu_seconds": 4.81,
+   "peak_rss_kib": 65712,
+   "data_bytes": 13516405
+  },
+  "full0": {
+   "cpu_seconds": 4.05,
+   "peak_rss_kib": 62288,
+   "data_bytes": 3840631
+  }
+ },
+ "final_step": 58,
+ "supply_conserved": true
+}
