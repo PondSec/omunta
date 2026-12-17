@@ -1,3 +1,10 @@
+# v0.28 Q7 blocking resistance on dev-q7 (not merged)
+
+- Added the isolated profile `v28-q7` (= `v26-decentralized` parameters) with the Q7 certificate rule for exactly 7 regions × 4 seats: `sum(s) >= 19 and sum(max(0, x - 1) for x in sorted(s)[:5]) >= 8`. Any 7 missing signatures still leave a quorum (dual floor: 6 can block); two Q7 quorums share ≥ 10 seats and ≥ 2 seats in ≥ 3 regions. The rule is bound to the genesis profile, the geometry digest and the configuration digest; all other profiles keep the dual floor and replay byte-identically.
+- One shared decision (`Geometry.satisfied`) for certificates, new-view, registry, freeze, seal reports, READY, handover, endorsements, attestations, checkpoints, deliveries and audits. Rule-aware exact analysis; dual-only thresholds report "nicht unterstützt" under Q7. The admission tag limit keeps its dual value.
+- Added read-only transition diagnostics (`ocgp/transition.py`) that separate missing quorum capacity from other obstacles, shown in the operator handover view and the explorer.
+- Added tests/v28 (math against an independent reference, profile binding, signed guardian changes with open payments and restarts, network runs from genesis), tools/v28 (network matrix, 28-process probe, recovery integration probe, B+ research check) and docs/v028.
+
 # v0.26.0 decentralization and guardian rotation research on dev
 
 - Added the isolated profile `v26-decentralized`: successor selection is FIFO under a global admission-cohort seat cap (`cohort_rounds`, `cohort_seat_cap`, both pinned in the genesis fingerprint; the cap must stay below the minimum blocking seat count). Credentials admitted within D rounds hold at most cap·(⌈D/W⌉+1) seats; unfillable slots keep their incumbent and are reported as "cohort cap: no admissible successor". Older profiles replay byte-identically.
