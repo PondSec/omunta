@@ -1,0 +1,198 @@
+{
+ "assumptions": {
+  "cohort_cap": 1,
+  "cohort_len_elections": 10,
+  "n0": 4,
+  "policy": {
+   "floor_n": 4,
+   "k_down": 6,
+   "k_up": 3,
+   "ladder": [
+    4,
+    8,
+    12,
+    20,
+    28,
+    44,
+    60,
+    80,
+    120
+   ],
+   "max_n": 44,
+   "min_periods": 6,
+   "pool_factor": 2
+  },
+  "probation_elections": 30,
+  "redraw_term_elections": 28,
+  "regions": 7,
+  "rotation_per_region_per_election": 1
+ },
+ "elections": 1500,
+ "platform": "Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39",
+ "python": "3.13.18",
+ "results": {
+  "households_only": [
+   {
+    "elections_with_entity_at_blocking_size": 0,
+    "final_guardians": 28,
+    "founders_fully_replaced_at": 105,
+    "gini_seat_time_entities": 0.538,
+    "max_single_entity_seat_share": 0.0357,
+    "method": "A",
+    "never_seated_eligible": 581,
+    "tenure_max": 11,
+    "tenure_mean": 4.0,
+    "wait_max": 368,
+    "wait_mean": 167.88
+   },
+   {
+    "elections_with_entity_at_blocking_size": 0,
+    "final_guardians": 28,
+    "founders_fully_replaced_at": 51,
+    "gini_seat_time_entities": 0.5401,
+    "max_single_entity_seat_share": 0.0357,
+    "method": "B",
+    "never_seated_eligible": 585,
+    "tenure_max": 50,
+    "tenure_mean": 4.11,
+    "wait_max": 375,
+    "wait_mean": 170.64
+   },
+   {
+    "elections_with_entity_at_blocking_size": 0,
+    "final_guardians": 28,
+    "founders_fully_replaced_at": 364,
+    "gini_seat_time_entities": 0.7398,
+    "max_single_entity_seat_share": 0.0357,
+    "method": "C",
+    "never_seated_eligible": 1932,
+    "tenure_max": 28,
+    "tenure_mean": 28.0,
+    "wait_max": 1317,
+    "wait_mean": 308.6
+   },
+   {
+    "elections_with_entity_at_blocking_size": 0,
+    "final_guardians": 28,
+    "founders_fully_replaced_at": 196,
+    "gini_seat_time_entities": 0.7581,
+    "max_single_entity_seat_share": 0.0357,
+    "method": "D",
+    "never_seated_eligible": 1968,
+    "tenure_max": 28,
+    "tenure_mean": 28.0,
+    "wait_max": 1383,
+    "wait_mean": 289.54
+   },
+   {
+    "elections_with_entity_at_blocking_size": 0,
+    "final_guardians": 28,
+    "founders_fully_replaced_at": 100,
+    "gini_seat_time_entities": 0.6037,
+    "max_single_entity_seat_share": 0.0357,
+    "method": "E",
+    "never_seated_eligible": 709,
+    "tenure_max": 80,
+    "tenure_mean": 4.19,
+    "wait_max": 1285,
+    "wait_mean": 145.19
+   },
+   {
+    "elections_with_entity_at_blocking_size": 0,
+    "final_guardians": 308,
+    "founders_fully_replaced_at": 100,
+    "gini_seat_time_entities": 0.5654,
+    "max_single_entity_seat_share": 0.0357,
+    "method": "F",
+    "never_seated_eligible": 660,
+    "tenure_max": 251,
+    "tenure_mean": 42.96,
+    "wait_max": 1407,
+    "wait_mean": 149.48
+   }
+  ],
+  "with_professionals": [
+   {
+    "elections_with_entity_at_blocking_size": 0,
+    "final_guardians": 28,
+    "founders_fully_replaced_at": 101,
+    "gini_seat_time_entities": 0.6541,
+    "max_single_entity_seat_share": 0.1429,
+    "method": "A",
+    "never_seated_eligible": 1221,
+    "tenure_max": 11,
+    "tenure_mean": 4.0,
+    "wait_max": 473,
+    "wait_mean": 216.4
+   },
+   {
+    "elections_with_entity_at_blocking_size": 0,
+    "final_guardians": 28,
+    "founders_fully_replaced_at": 51,
+    "gini_seat_time_entities": 0.6535,
+    "max_single_entity_seat_share": 0.0357,
+    "method": "B",
+    "never_seated_eligible": 1229,
+    "tenure_max": 50,
+    "tenure_mean": 4.11,
+    "wait_max": 488,
+    "wait_mean": 223.83
+   },
+   {
+    "elections_with_entity_at_blocking_size": 0,
+    "final_guardians": 28,
+    "founders_fully_replaced_at": 224,
+    "gini_seat_time_entities": 0.8035,
+    "max_single_entity_seat_share": 0.1071,
+    "method": "C",
+    "never_seated_eligible": 3142,
+    "tenure_max": 28,
+    "tenure_mean": 28.0,
+    "wait_max": 1328,
+    "wait_mean": 321.32
+   },
+   {
+    "elections_with_entity_at_blocking_size": 0,
+    "final_guardians": 28,
+    "founders_fully_replaced_at": 112,
+    "gini_seat_time_entities": 0.8951,
+    "max_single_entity_seat_share": 0.1429,
+    "method": "D",
+    "never_seated_eligible": 3245,
+    "tenure_max": 28,
+    "tenure_mean": 28.0,
+    "wait_max": 1366,
+    "wait_mean": 287.23
+   },
+   {
+    "elections_with_entity_at_blocking_size": 0,
+    "final_guardians": 28,
+    "founders_fully_replaced_at": 95,
+    "gini_seat_time_entities": 0.7788,
+    "max_single_entity_seat_share": 0.0357,
+    "method": "E",
+    "never_seated_eligible": 1484,
+    "tenure_max": 80,
+    "tenure_mean": 4.19,
+    "wait_max": 1186,
+    "wait_mean": 163.98
+   },
+   {
+    "elections_with_entity_at_blocking_size": 0,
+    "final_guardians": 308,
+    "founders_fully_replaced_at": 95,
+    "gini_seat_time_entities": 0.6265,
+    "max_single_entity_seat_share": 0.0536,
+    "method": "F",
+    "never_seated_eligible": 1414,
+    "tenure_max": 201,
+    "tenure_mean": 42.99,
+    "wait_max": 1391,
+    "wait_mean": 179.54
+   }
+  ]
+ },
+ "seconds": 19.3,
+ "seed": 3207,
+ "tool": "tools/v32/selection.py"
+}

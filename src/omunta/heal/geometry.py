@@ -1,7 +1,9 @@
 """Static check over local failure states. No key transfer, no authority on votes."""
 from itertools import product
 
-from ..core.quorum import DUAL
+from itertools import combinations
+
+from ..core.quorum import AQ7, DUAL
 
 
 def _readable(online, sizes, copies, max_withheld):
@@ -31,7 +33,34 @@ def plan_counts(geo, copies, k, max_withheld):
     return dict(pass_check=have >= k, min_available=have, witness_online=worst)
 
 
+def plan_monotone(geo, copies, k, max_withheld):
+    """Exact for any monotone rule, in 2^m evaluations (v0.32, used for aq7 where
+    plan_counts would enumerate (n+1)^7 vectors).
+
+    Region i is readable iff online_i > t_i = n_i - c_i + b_i. For a fixed set R of
+    readable regions the adversary's best accepted vector is online_i = n_i in R and
+    online_i = min(n_i, t_i) outside R (monotonicity: more online seats never turn an
+    accepted vector into a rejected one). So the minimum number of readable regions
+    is the smallest |R| whose vector is accepted. Ties: smallest witness vector."""
+    _check_inputs(geo, copies, max_withheld)
+    m = geo.m
+    t = [min(n, max(0, n - c + b)) for n, c, b in zip(geo.sizes, copies, max_withheld)]
+    for size in range(m + 1):
+        found = []
+        for R in combinations(range(m), size):
+            online = tuple(geo.sizes[i] if i in R else t[i] for i in range(m))
+            if geo.accepts_counts(online):
+                found.append(online)
+        if found:
+            worst = min(found)
+            have = _readable(worst, geo.sizes, copies, max_withheld)
+            return dict(pass_check=have >= k, min_available=have, witness_online=worst)
+    return dict(pass_check=False, min_available=0, witness_online=None)
+
+
 def plan(geo, copies, k, max_withheld):
+    if getattr(geo, "rule", DUAL) == AQ7:
+        return plan_monotone(geo, copies, k, max_withheld)
     if getattr(geo, "rule", DUAL) != DUAL:
         # Q7 and any later rule: geo.local / geo.regional are not defined (v0.28 integration).
         return plan_counts(geo, copies, k, max_withheld)

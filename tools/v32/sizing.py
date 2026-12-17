@@ -118,13 +118,8 @@ def log_conv(x: np.ndarray, y: np.ndarray) -> np.ndarray:
     c = np.convolve(np.exp(x - mx), np.exp(y - my))
     with np.errstate(divide="ignore"):
         lc = np.log(np.maximum(c, 0)) + mx + my
-    # recover tiny tails lost to underflow with an exact log-sum for entries that became 0
-    bad = ~np.isfinite(lc) | (c < 1e-280)
-    if bad.any():
-        for s in np.nonzero(bad)[0]:
-            lo, hi = max(0, s - (len(y) - 1)), min(s, len(x) - 1)
-            idx = np.arange(lo, hi + 1)
-            lc[s] = logsumexp(x[idx] + y[s - idx])
+    # entries more than ~1e-300 below the larger factor's peak underflow to -inf; the
+    # events of interest are >= 1e-15, so they are unaffected (checked in numerics_check)
     return lc
 
 
@@ -136,17 +131,23 @@ def log_tail(lp: np.ndarray, t: int) -> float:
 
 
 # ----------------------------------------------------------- event probs
-def events(n: int, region_lpmf: np.ndarray, region_mode: str = "iid") -> dict:
+def events(n: int, region_lpmf: np.ndarray, region_mode: str = "iid", f_binomial: float | None = None) -> dict:
     """Per-election probabilities (natural log) of E_int, E_ctl, E_blk for iid regions.
     E_int and E_blk are returned as upper bounds (and E_blk also a lower bound)."""
     p = aq7.params(n)
     N, T, d, h = p.N, p.T, p.d, p.h
-    total = region_lpmf
-    for _ in range(6):
-        total = log_conv(total, region_lpmf)
-    l_int = log_tail(total, 2 * T - N)                         # conservative proxy
-    l_ctl_upper = log_tail(total, T)                           # X >= T is necessary for control
-    l_total_blk = log_tail(total, N - T + 1)
+    if f_binomial is not None:
+        # sum of 7 iid Bin(n, f) is exactly Bin(N, f): use the regularised incomplete beta
+        l_int = float(stats.binom.logsf(2 * T - N - 1, N, f_binomial))
+        l_ctl_upper = float(stats.binom.logsf(T - 1, N, f_binomial))
+        l_total_blk = float(stats.binom.logsf(N - T, N, f_binomial))
+    else:
+        total = region_lpmf
+        for _ in range(6):
+            total = log_conv(total, region_lpmf)
+        l_int = log_tail(total, 2 * T - N)                     # conservative proxy
+        l_ctl_upper = log_tail(total, T)                       # X >= T is necessary for control
+        l_total_blk = log_tail(total, N - T + 1)
     # capped per-region pmf for the five-group route: c = min(X_i, d)
     capped = region_lpmf[: d + 1].copy()
     if len(region_lpmf) > d + 1:
@@ -169,8 +170,10 @@ def per_election_budget(eps: Fraction, elections: int) -> float:
 def scan(f: float, model: str, max_n: int, **kw) -> list:
     rows = []
     for n in range(4, max_n + 1, 4):
+        fb = None
         if model == "binomial":
             lp = log_binom_pmf(n, f)
+            fb = f
         elif model == "hypergeometric":
             Mr = kw["pool"] // 7
             Kr = int(round(f * Mr))
@@ -181,7 +184,7 @@ def scan(f: float, model: str, max_n: int, **kw) -> list:
             lp = log_betabinom_pmf(n, f, kw["rho"])
         else:
             raise ValueError(model)
-        e = events(n, lp)
+        e = events(n, lp, f_binomial=fb)
         rows.append({"n": n, "N": 7 * n, **e})
     return rows
 
@@ -332,8 +335,8 @@ def main():
     hyp = {}
     for fs, (N, n) in HYPOTHESIS.items():
         f = float(fs)
-        e = events(n, log_binom_pmf(n, f))
-        prev = events(n - 4, log_binom_pmf(n - 4, f)) if n > 4 else None
+        e = events(n, log_binom_pmf(n, f), f_binomial=f)
+        prev = events(n - 4, log_binom_pmf(n - 4, f), f_binomial=f) if n > 4 else None
         hyp[fs] = {"hyp_N": N, "hyp_n": n, "log10_int_at_hyp": e["ln_int_upper"] / math.log(10),
                    "meets_1pct": e["ln_int_upper"] <= b1,
                    "log10_int_at_n_minus_4": None if prev is None else prev["ln_int_upper"] / math.log(10),
