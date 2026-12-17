@@ -131,10 +131,10 @@ def verify(snap: dict, genesis_chain: str, genesis_config: ConfigView, trusted: 
     configs = [config_from_wire(w) for w in r["configs"]]
     require([c.version for c in configs] == list(range(len(configs))), "configuration versions")
     require(configs[0].wire() == genesis_config.wire(), "first configuration differs from genesis")
+    trust = {genesis_config.digest} | set(trusted)
     # v0.28: the seat layout and the quorum rule never change after genesis;
     # every carried configuration is checked under the genesis rule.
     require(all(c.geometry == genesis_config.geometry for c in configs), "configuration geometry or quorum rule differs from genesis")
-    trust = {genesis_config.digest} | set(trusted)
     anchor = snap["anchor"]
     require(fields(anchor, "body ready qc") and type(anchor["body"]) is dict, "anchor record")
     body = anchor["body"]
