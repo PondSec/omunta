@@ -136,8 +136,8 @@ class NodeLogic:
     def _duties(self, now) -> list:
         out = []
         led = self.ledger
-        if self.signer is None:
-            return out
+        if self.signer is None or self.signer.locked is not None:
+            return out      # heal C: a locked signer has no duties until the start-up gate opens
         cfg0 = led.config(0)
         seat0 = cfg0.seat_of_key.get(self.signer.public)
         if not self.sent_accept and seat0 is not None and led.reg.step == 0:

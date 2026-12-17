@@ -302,11 +302,12 @@ def ledger_view(ledger) -> dict:
                 "supply": ledger.supply(), "halted": dict(ledger.halted)}
 
 
-def stage_restore(genesis: dict, cfg, body: dict, data: bytes, path: Path) -> dict:
+def stage_restore(genesis: dict, cfg, body: dict, data: bytes, path: Path, attestations: list) -> dict:
     """Worker thread: decode, verify, build in an isolated new path, close,
     reopen (full replay and re-verification) and compare."""
     from ..ledger import Ledger
     snap = json.loads(data)
+    snap["attestations"] = attestations     # quorum state attestations travel in the bundle
     HM.body_matches_snapshot(body, snap, cfg)
     require(not path.exists(), "restore only into a fresh path")
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -344,11 +345,14 @@ class HealService:
         self.partial: dict[tuple, dict] = {}    # (pin, lid, r) -> holder assembly
         self.waiters: dict[tuple, asyncio.Future] = {}
         self.latest_replies: dict[str, dict] = {}
+        self.early: dict[str, tuple] = {}
+        self.pulling: dict[str, float] = {}
         self.rtt: dict[str, float] = {}
         self.tasks: set = set()
         self.stats = {"proposed": 0, "released": 0, "stored": 0, "served_bytes": 0, "fetched_bytes": 0,
                       "repairs": 0, "audits": 0, "audit_failures": 0, "wan_bytes_out": 0, "wan_bytes_in": 0,
-                      "restore": None, "last_release_step": None, "redundant_at": None}
+                      "restore": None, "last_release_step": None, "redundant_at": None,
+                      "own_fragment_step": None}
         self.verified_manifests: set[str] = set()
         self.next_audit = 0.0
         self.restoring = False
@@ -388,7 +392,7 @@ class HealService:
             self.enabled = False
             return
         job = self.store.job()
-        if self.d.lost_ledger and (job is None or job.get("state") in ("failed", "done")):
+        if self.d.lost_ledger and (job is None or job.get("state") not in ("staged", "swapped")):
             self.restoring = True
             self.node.sync_paused = True
             self._spawn(self.restore())
@@ -471,6 +475,11 @@ class HealService:
         self.facts[step] = facts
         if not self.can_sign():
             return
+        for p, (b, conn) in list(self.early.items()):
+            if b["step"] <= step:
+                del self.early[p]
+                if b == facts and not conn.closed:
+                    self._spawn(self._m_propose({"body": b}, conn))
         cfg = self.ledger.config()
         rank = proposer_rank(self.ledger.chain, step, cfg.eligible)
         me = self.own_seat()
@@ -479,6 +488,9 @@ class HealService:
             snap = SN.export(self.ledger, compact=False)     # memory copy in this tick, no I/O
             delay = 0.0 if rank[0] == me else 3 * self.ledger.params.round_seconds
             self._spawn(self.propose(facts, snap, delay))
+
+    def _local(self, step):
+        return self.facts.get(step) or {}
 
     # ------------------------------------------------------------ proposer
     async def propose(self, body, snap, delay):
@@ -494,7 +506,7 @@ class HealService:
         self.pending[p] = st
         self.stats["proposed"] += 1
         try:
-            msig, asig = self.node.signer.sign_checkpoint(body, self.facts.get(body["step"], {}))
+            msig, asig = self.node.signer.sign_checkpoint(body, body)   # body is this node's own facts
             me = self.own_seat()
             st["sigs"][me], st["atts"][me] = msig, asig
             for c in self.seat_conns().values():
@@ -515,7 +527,10 @@ class HealService:
                         jobs.append(self._self_store(body, layout, parts[r], r, nonce, expires, st))
                     elif seat in conns:
                         jobs.append(self._push(conns[seat], seat, body, sigs, layout, parts[r], r, nonce, expires, st))
-            await asyncio.gather(*jobs, return_exceptions=True)
+            results = await asyncio.gather(*jobs, return_exceptions=True)
+            for res in results:
+                if isinstance(res, BaseException):
+                    log.info("heal push failed: %r", res)
             receipts = [st["receipts"][s] for s in sorted(st["receipts"])]
             counts = HM.check_receipts(cfg, self.ledger.chain, body, layout, receipts, int(time.time()))
             rule = HM.coverage(cfg, counts, body["budget"])
@@ -529,7 +544,7 @@ class HealService:
             self.stats["released"] += 1
             self.stats["last_release_step"] = body["step"]
             for c in self.cap_conns():
-                self.send(c, {"t": "heal_release", "bundle": bundle})
+                self.send(c, {"t": "heal_release", "pin": p, "step": body["step"]})
             await asyncio.to_thread(self.store.gc, int(self.cfg.get("retain", 2)))
             log.info("checkpoint %d released, pin %s, receipts %s", body["step"], p[:16], counts)
         finally:
@@ -546,6 +561,18 @@ class HealService:
     async def _push(self, conn, seat, body, sigs, layout, data, r, nonce, expires, st):
         lid = HM.layout_id(layout)
         n = len(layout["chunks"][r])
+        skey = ("stored", layout["pin"], lid, seat)
+        stored = asyncio.get_running_loop().create_future()
+        self.waiters[skey] = stored      # registered first: the receipt can overtake the last ack
+        try:
+            await self._push_chunks(conn, seat, body, sigs, layout, data, r, nonce, expires, lid, n)
+            st["receipts"][seat] = await asyncio.wait_for(stored, self.timeout * 2)
+        except asyncio.TimeoutError:
+            log.info("heal push to %s: no receipt", seat)
+        finally:
+            self.waiters.pop(skey, None)
+
+    async def _push_chunks(self, conn, seat, body, sigs, layout, data, r, nonce, expires, lid, n):
         for i in range(n):
             chunk = data[i * HM.CHUNK:(i + 1) * HM.CHUNK]
             key = ("ack", layout["pin"], lid, r, i, seat)
@@ -560,22 +587,11 @@ class HealService:
                         break
                     await asyncio.sleep(0.2)      # backpressure: queue full, consensus first
                 else:
-                    return
-                await asyncio.wait_for(fut, self.timeout * 2)
-            except asyncio.TimeoutError:
-                return
+                    raise asyncio.TimeoutError("send queue stayed full")
+                if i < n - 1:
+                    await asyncio.wait_for(fut, self.timeout * 2)
             finally:
                 self.waiters.pop(key, None)
-        key = ("stored", layout["pin"], lid, seat)
-        fut = asyncio.get_running_loop().create_future()
-        self.waiters[key] = fut
-        try:
-            rec = await asyncio.wait_for(fut, self.timeout * 2)
-            st["receipts"][seat] = rec
-        except asyncio.TimeoutError:
-            pass
-        finally:
-            self.waiters.pop(key, None)
 
     # ------------------------------------------------------------ messages
     async def on_message(self, msg, conn):
@@ -593,6 +609,9 @@ class HealService:
         if not self.can_sign():
             return
         local = self.facts.get(body["step"])
+        if local is None and body["step"] > self.ledger.reg.step and len(self.early) < 8:
+            self.early[HM.pin(body)] = (body, conn)    # answered once this node certified the step itself
+            return
         if local is None or local != body:
             return          # never sign a state this node did not certify locally
         m, a = self.node.signer.sign_checkpoint(body, local)
@@ -657,8 +676,18 @@ class HealService:
             fut.set_result(msg["receipt"])
 
     async def _m_release(self, msg, conn):
+        """Announcement of a released pin; the full bundle is pulled once."""
+        if "bundle" not in msg:
+            p = msg["pin"]
+            require(hexstr(p, 32) and integer(msg["step"]), "release announcement")
+            if self.store.bundle(p) is not None or time.time() - self.pulling.get(p, 0) < 20:
+                return
+            self.pulling[p] = time.time()
+            self.send(conn, {"t": "heal_get_latest", "nonce": "00" * 32, "want": p, "pull": True})
+            return
         bundle = msg["bundle"]
         p = HM.pin(bundle["body"])
+        self.pulling.pop(p, None)
         if self.store.bundle(p) is not None:
             return
         self.check(bundle)
@@ -666,15 +695,29 @@ class HealService:
         await asyncio.to_thread(self.store.gc, int(self.cfg.get("retain", 2)))
 
     async def _m_get_latest(self, msg, conn):
+        """Small summary by default; the full bundle (about 0.7 MB of
+        signatures) only when the asker names the pin it wants."""
+        want = msg.get("want")
+        if msg.get("pull") and want is not None and hexstr(want, 32):
+            full = self.store.bundle(want)
+            if full is not None:
+                self.send(conn, {"t": "heal_release", "bundle": full})
+            return
         b = self.store.latest(self.check)
+        full = None
+        if want is not None:
+            full = self.store.bundle(want) if hexstr(want, 32) else None
         self.send(conn, {"t": "heal_latest", "nonce": msg["nonce"], "step": self.ledger.reg.step,
-                         "bundle": b, "held": self.store.held()[:64] if b else []})
+                         "pin": HM.pin(b["body"]) if b else None, "bundle_step": b["body"]["step"] if b else 0,
+                         "bundle": full, "held": self.store.held()[:64] if b else []})
 
     async def _m_latest(self, msg, conn):
         seat = self.d._seat_of_conn(conn)
         if seat is not None and msg.get("nonce") == getattr(self, "latest_nonce", None):
-            self.latest_replies[seat] = {"step": msg["step"], "bundle": msg["bundle"], "held": msg["held"],
-                                         "conn": conn}
+            require(msg["pin"] is None or hexstr(msg["pin"], 32), "latest pin")
+            require(integer(msg["bundle_step"]), "latest step")
+            self.latest_replies[seat] = {"step": msg["step"], "pin": msg["pin"], "bundle_step": msg["bundle_step"],
+                                         "bundle": msg.get("bundle"), "held": msg["held"], "conn": conn}
 
     async def _m_get(self, msg, conn):
         p, lid, r, i = msg["pin"], msg["lid"], msg["r"], msg["i"]
@@ -769,34 +812,46 @@ class HealService:
         return out
 
     # ------------------------------------------------------------- restore
-    def choose(self, replies: dict) -> dict:
-        """Freshness rule: replies from a double quorum of *other* seats over
-        authenticated sessions; the chosen bundle must be valid and at least
-        as new as the 10th-highest bundle step reported (one honest reporter
-        at or above it). An isolated valid old pin proves nothing."""
+    def freshness_floor(self, replies: dict) -> tuple[int, list]:
+        """Freshness rule: summaries from a double quorum of *other* seats over
+        authenticated sessions. Returns the 10th-highest reported release step
+        (with at most 9 faulty seats one honest reporter is at or above it)
+        and the reported pins, newest first. An isolated valid old pin
+        proves nothing."""
         cfg = self.ledger.config()
         own = self.own_seat()
         seats = {s for s in replies if s != own and s in cfg.eligible}
         require(cfg.geometry.satisfied(seats), "no fresh authenticated quorum: observer only")
-        steps = sorted((replies[s]["bundle"] or {}).get("body", {}).get("step", 0) for s in seats)[::-1]
-        floor = steps[cfg.geometry.n - cfg.geometry.flat]   # 10th highest of the reports
-        best = None
-        for s in seats:
-            b = replies[s]["bundle"]
-            if not b:
+        steps = sorted((replies[s]["bundle_step"] for s in seats), reverse=True)
+        floor = steps[cfg.geometry.n - cfg.geometry.flat]
+        pins = sorted({(replies[s]["bundle_step"], replies[s]["pin"]) for s in seats if replies[s]["pin"]},
+                      reverse=True)
+        return floor, pins
+
+    def choose(self, replies: dict, bundles: dict) -> dict:
+        floor, pins = self.freshness_floor(replies)
+        for step, p in pins:
+            b = bundles.get(p)
+            if not b or HM.pin(b["body"]) != p:
                 continue
             try:
                 self.check(b)
             except (Reject, KeyError, TypeError, ValueError):
                 continue
-            if best is None or b["body"]["step"] > best["body"]["step"]:
-                best = b
-        require(best is not None and best["body"]["step"] >= floor, "newest valid checkpoint older than fresh quorum")
-        return best
+            require(b["body"]["step"] >= floor, "newest valid checkpoint older than fresh quorum")
+            return b
+        raise Reject("no valid checkpoint at or above the fresh quorum floor")
 
     async def restore(self):
+        """Retry with backoff; a failed attempt leaves its staging path isolated."""
+        for attempt in range(1, 1000):
+            if await self.restore_once(attempt):
+                return
+            await asyncio.sleep(min(60, 5 * attempt))
+
+    async def restore_once(self, attempt=1) -> bool:
         t0 = time.time()
-        job = {"state": "fetching", "started": t0}
+        job = {"state": "fetching", "started": t0, "attempt": attempt}
         self.store.set_job(job)
         self.stats["restore"] = job
         try:
@@ -809,11 +864,31 @@ class HealService:
                 await asyncio.sleep(2.0)
                 replies = dict(self.latest_replies)
                 try:
-                    bundle = self.choose(replies)
+                    floor, pins = self.freshness_floor(replies)
+                    bundles = {}
+                    for step, p in pins[:3]:
+                        if step < floor:
+                            break
+                        # fetch the full bundle of this pin from up to two reporters
+                        for seat in [s for s, r in replies.items() if r["pin"] == p][:2]:
+                            self.latest_nonce = secrets.token_hex(32)
+                            self.latest_replies = {}
+                            self.send(replies[seat]["conn"], {"t": "heal_get_latest", "nonce": self.latest_nonce,
+                                                              "want": p})
+                            for _ in range(int(self.timeout * 10)):
+                                await asyncio.sleep(0.1)
+                                if seat in self.latest_replies:
+                                    break
+                            b = (self.latest_replies.get(seat) or {}).get("bundle")
+                            if b:
+                                bundles[p] = b
+                                break
+                    bundle = self.choose(replies, bundles)
                     break
                 except Reject as e:
                     job["waiting"] = str(e)
                     self.store.set_job(job)
+                    await asyncio.sleep(2.0)
             body, layout = bundle["body"], bundle["layout"]
             job.update(state="fetching", pin=HM.pin(body), step=body["step"], waiting=None)
             self.store.set_job(job)
@@ -822,7 +897,8 @@ class HealService:
             good = await self.fetch_five(layout, self.holders_for(layout, replies))
             data = await asyncio.to_thread(ec.restore, layout["code"], good)
             path = self.store.root / "staging" / HM.pin(body) / f"ledger-{secrets.token_hex(4)}.sqlite3"
-            facts = await asyncio.to_thread(stage_restore, self.ledger.genesis, self.ledger.config(), body, data, path)
+            facts = await asyncio.to_thread(stage_restore, self.ledger.genesis, self.ledger.config(), body, data, path,
+                                            bundle["attestations"])
             job.update(state="staged", path=str(path), regions=sorted(good), fetch_s=round(time.time() - t_fetch, 3),
                        fetched_bytes=sum(len(v) for v in good.values()), staged=facts,
                        staged_s=round(time.time() - t0, 3))
@@ -830,12 +906,14 @@ class HealService:
             log.warning("restore staged at step %d from regions %s; restarting to swap", body["step"], sorted(good))
             self.d.restart_requested = True
             self.d.stop_event.set()
+            return True
         except asyncio.CancelledError:
             raise
         except Exception as e:
             job.update(state="failed", error=str(e)[:300])
             self.store.set_job(job)
-            log.error("restore failed: %s", e)
+            log.error("restore attempt %d failed: %s", attempt, e)
+            return False
 
     # --------------------------------------------------------------- audit
     async def audit(self):
@@ -851,6 +929,7 @@ class HealService:
         self.stats["audits"] += 1
         try:
             await asyncio.to_thread(self.store.read_fragment, layout, r)
+            self.stats["own_fragment_step"] = b["body"]["step"]
             if self.stats["redundant_at"] is None and self.stats.get("restore"):
                 self.stats["redundant_at"] = time.time()
             return
@@ -870,6 +949,7 @@ class HealService:
             data = (await asyncio.to_thread(ec.rebuild, layout["code"], good)).get(r) or good.get(r)
         await asyncio.to_thread(self.store.store_fragment, layout, r, data)
         self.stats["repairs"] += 1
+        self.stats["own_fragment_step"] = b["body"]["step"]
         self.stats["redundant_at"] = time.time()
         log.info("repaired own fragment %d of checkpoint %d", r, b["body"]["step"])
 

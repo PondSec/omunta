@@ -108,8 +108,12 @@ class Daemon:
         signer_path = os.path.join(self.dir, "signer.sqlite3")
         # crash-safe, idempotent swap of a staged restore before the ledger opens
         self.restore_job = self.heal_store.apply_staged(ledger_path) if self.heal_store else None
+        # A ledger loss stays a ledger loss across crashes: an unfinished restore
+        # job (fetching, failed, staged, swapped) keeps the fence, floor and
+        # quarantine rules in force even though a fresh ledger file exists.
         self.lost_ledger = bool(self.guardian_seed) and os.path.exists(signer_path) and (
-            not os.path.exists(ledger_path) or (self.restore_job or {}).get("state") == "swapped")
+            not os.path.exists(ledger_path)
+            or (self.restore_job or {}).get("state") in ("fetching", "failed", "staged", "swapped"))
         marker = os.path.join(os.path.dirname(os.path.abspath(gk)), RS.INIT_MARKER)
         self.signer_init = None
 
@@ -325,6 +329,10 @@ class Daemon:
         state = self.gate.poll(now)
         if state != before:
             log.warning("signer start-up gate: %s %s", state, self.gate.status())
+            job = self.heal_store.job() if self.heal_store else None
+            if state == "open" and job and job.get("state") == "swapped":
+                job.update(state="done", gate_open_at=now, gate=self.gate.status())
+                self.heal_store.set_job(job)
 
     async def ticker(self):
         self.loop_lag = {"max": 0.0, "ewma": 0.0, "ticks": 0, "tick_max": 0.0}
@@ -447,6 +455,17 @@ class Daemon:
             return jsonr(dict(self.p2p.overview(), bootstrap=getattr(self, "bootstrap_status", None),
                               storage=self.guard.last, signer_paused=None if self.node.signer is None
                               else self.node.signer.paused))
+        @router.get("/v1/heal")
+        async def heal_status(req):
+            from ..http import jsonr
+            signer = self.node.signer
+            return jsonr({"heal": self.heal.status(), "signer_init": self.signer_init,
+                          "signer_blocked": self.node.signer_blocked,
+                          "signer_locked": None if signer is None else signer.locked,
+                          "signer_floor": None if signer is None else signer.floor,
+                          "gate": None if self.gate is None else self.gate.status(),
+                          "step": self.node.ledger.reg.step, "history_from": self.node.ledger.history_from,
+                          "seat": self.node.seat()})
         self.http = await serve(router, a["listen_host"], a["listen_port"])
         sock_path = "disabled"
         self.admin_server = None
@@ -467,17 +486,26 @@ class Daemon:
         await self.stop_event.wait()
         tick.cancel()
         await asyncio.gather(tick, return_exceptions=True)
-        await self.heal.stop()
-        await self.p2p.stop()
+
+        async def bounded(what, aw, limit=5.0):
+            # Python 3.12+ Server.wait_closed waits for every open session;
+            # a TLS peer that never answers close_notify must not hold the
+            # shutdown (and a heal restart) for minutes.
+            try:
+                await asyncio.wait_for(aw, limit)
+            except (asyncio.TimeoutError, Exception) as e:
+                log.warning("shutdown: %s did not finish cleanly (%s)", what, type(e).__name__)
+        await bounded("heal", self.heal.stop())
+        await bounded("p2p", self.p2p.stop())
         if ui:
             ui.close()
-            await ui.wait_closed()
+            await bounded("operator ui", ui.wait_closed())
         self.http.close()
         if self.admin_server is not None:
             self.admin_server.close()
-        await self.http.wait_closed()
+        await bounded("http", self.http.wait_closed())
         if self.admin_server is not None:
-            await self.admin_server.wait_closed()
+            await bounded("admin", self.admin_server.wait_closed())
         self.node.ledger.close()
         if self.node.signer:
             self.node.signer.close()
