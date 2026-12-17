@@ -1,0 +1,24 @@
+2026-12-17 13:18:00,611 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 13:18:01,457 INFO omuntad: node r2-g0 role=guardian chain=5f1c07f04c7f1e0d step=0
+2026-12-17 13:18:01,500 INFO omuntad: p2p 127.0.0.1:21008  api 127.0.0.1:21058  admin disabled
+2026-12-17 13:19:00,174 WARNING omunta.heal: checkpoint 12 withheld: coverage [0, 0, 4, 4, 4, 4, 4]
+2026-12-17 13:21:08,237 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 13:21:09,927 ERROR omuntad: guardian signer locked: signer journal missing and no explicit initialisation marker: observer
+2026-12-17 13:21:09,934 INFO omuntad: node r2-g0 role=full-node chain=5f1c07f04c7f1e0d step=32
+2026-12-17 13:21:09,956 INFO omuntad: p2p 127.0.0.1:21008  api 127.0.0.1:21058  admin disabled
+2026-12-17 13:21:40,668 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 13:21:42,327 ERROR omuntad: guardian signer locked: signer journal missing and no explicit initialisation marker: observer
+2026-12-17 13:21:42,328 INFO omuntad: node r2-g0 role=full-node chain=5f1c07f04c7f1e0d step=36
+2026-12-17 13:21:42,334 INFO omuntad: p2p 127.0.0.1:21008  api 127.0.0.1:21058  admin disabled
+2026-12-17 13:21:43,808 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 13:21:45,445 ERROR omuntad: guardian signer locked: signer journal missing and no explicit initialisation marker: observer
+2026-12-17 13:21:45,445 INFO omuntad: node r2-g0 role=full-node chain=5f1c07f04c7f1e0d step=36
+2026-12-17 13:21:45,457 INFO omuntad: p2p 127.0.0.1:21008  api 127.0.0.1:21058  admin disabled
+2026-12-17 13:23:21,288 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 13:23:27,199 ERROR omuntad: guardian signer locked: signer journal missing and no explicit initialisation marker: observer
+2026-12-17 13:23:27,200 INFO omuntad: node r2-g0 role=full-node chain=5f1c07f04c7f1e0d step=46
+2026-12-17 13:23:27,223 INFO omuntad: p2p 127.0.0.1:21008  api 127.0.0.1:21058  admin disabled
+2026-12-17 13:24:36,636 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 13:24:38,752 ERROR omuntad: guardian signer locked: signer journal missing and no explicit initialisation marker: observer
+2026-12-17 13:24:38,753 INFO omuntad: node r2-g0 role=full-node chain=5f1c07f04c7f1e0d step=51
+2026-12-17 13:24:38,760 INFO omuntad: p2p 127.0.0.1:21008  api 127.0.0.1:21058  admin disabled

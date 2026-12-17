@@ -83,7 +83,7 @@ def assemble(public, out, start):
     return G.fingerprint(g)
 
 
-def install(root, r, genesis, pin):
+def install(root, r, genesis, pin, heal=False):
     raw = genesis.read_bytes()
     g = decode(raw)
     G.validate(g)
@@ -123,6 +123,15 @@ connect_guardians = true
 listen_host = "127.0.0.1"
 listen_port = {8645+i}
 """
+        if heal:
+            # distributed checkpoints (heal/2): off unless the site operator opts in;
+            # every site of the network must use the same interval and budget
+            cfg += """
+[heal]
+enabled = true
+interval = 4
+budget = 0
+"""
         files.extend(
             [(folder / "node.toml", cfg.encode()), (folder / "genesis.json", raw)]
         )
@@ -146,6 +155,7 @@ if __name__ == "__main__":
             p.add_argument("genesis", type=Path)
         if cmd == "install":
             p.add_argument("pin")
+            p.add_argument("--heal", action="store_true", help="enable distributed checkpoints (heal/2)")
         if cmd == "assemble":
             p.add_argument("start_unix", type=int)
     a = parser.parse_args()
@@ -154,4 +164,4 @@ if __name__ == "__main__":
     if a.cmd == "assemble":
         print(assemble(a.folder, a.genesis, a.start_unix))
     if a.cmd == "install":
-        install(a.folder, a.region, a.genesis, a.pin)
+        install(a.folder, a.region, a.genesis, a.pin, heal=a.heal)

@@ -1,0 +1,15 @@
+{"step": 2, "phase": "compact", "registry_bytes": 679813}
+{"step": 2, "phase": "paid", "votes": 20}
+{"step": 15, "phase": "vacant", "active": 20}
+{"step": 23, "phase": "new key", "seat": "r0-g0", "active": 21}
+{"step": 31, "phase": "new key", "seat": "r0-g1", "active": 22}
+{"step": 39, "phase": "new key", "seat": "r0-g2", "active": 23}
+{"step": 47, "phase": "new key", "seat": "r0-g3", "active": 24}
+{"step": 47, "phase": "paid", "votes": 24}
+{"step": 55, "phase": "new key", "seat": "r1-g0", "active": 25}
+{"step": 63, "phase": "new key", "seat": "r1-g1", "active": 26}
+{"step": 71, "phase": "new key", "seat": "r1-g2", "active": 27}
+{"step": 79, "phase": "new key", "seat": "r1-g3", "active": 28}
+{"step": 80, "phase": "paid", "votes": 28}
+{"step": 80, "phase": "compact", "registry_bytes": 903463}
+{"step": 80, "phase": "done", "payments": 3, "new_keys": 8, "replayed": true, "new_snapshot": true}

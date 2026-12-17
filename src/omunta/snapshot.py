@@ -93,7 +93,13 @@ def coins_digest(registry_coins) -> str:
 
 
 def configs_digest(rows) -> str:
-    return H([M.PROTOCOL, "snapshot-configs", rows])
+    """Digest of the configuration content. Content whose plain encoding
+    exceeds MAX_WIRE (only reachable through the compact key table) is
+    hashed row by row; below the limit the original digest is unchanged."""
+    try:
+        return H([M.PROTOCOL, "snapshot-configs", rows])
+    except Reject:
+        return H([M.PROTOCOL, "snapshot-configs-rows", [H(row) for row in rows]])
 
 
 COMPACT = "omunta-snapshot-keytable-v1"

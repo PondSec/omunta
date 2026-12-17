@@ -152,6 +152,8 @@ class Probe:
                 rec["error"] = str(e)[:200]
                 time.sleep(1)
             rec["latency"] = round(rec["final"] - t, 3) if "final" in rec else None
+            if "final" not in rec and "error" not in rec and self.stop_pay.is_set():
+                rec["cancelled"] = True    # probe stopped polling; not a payment failure
             self.payments.append(rec)
 
     def start_payments(self):
@@ -177,7 +179,9 @@ class Probe:
         rows = [p for p in self.payments if case is None or p["case"] == case]
         out = {}
         for ph in sorted({p["phase"] for p in rows}):
-            r = [p for p in rows if p["phase"] == ph]
+            r = [p for p in rows if p["phase"] == ph and not p.get("cancelled")]
+            if not r:
+                continue
             lat = [p["latency"] for p in r if p["latency"] is not None]
             finals = sorted(p["final"] for p in r if "final" in p)
             gaps = [b - a for a, b in zip(finals, finals[1:])]
@@ -462,6 +466,51 @@ class Probe:
         emit(case=6, result="caught-up", step=self.net.step())
         return blocked
 
+    def case7(self, pair):
+        """Fragment loss while nodes stay up: the whole region pair[0] loses
+        its fragment of the latest release (no same-region source), and one
+        guardian of pair[1] loses its own (same-region copy possible). The
+        audit must repair both; records method and fetched bytes."""
+        whole = self.region(pair[0])
+        single = f"r{pair[1]}-g0"
+        targets = whole + [single]
+        self.set_phase(7, "fragment-loss")
+        before = {n: self.heal(n)["heal"].get("repairs", 0) for n in targets}
+        step = self.wait_bundle(after=self.heal("full0")["heal"].get("latest_step") or 0)
+        holds = [self.dir(n) / "heal" / "hold-checkpoints" for n in self.net.names
+                 if (self.dir(n) / "heal").is_dir()]
+        for h in holds:                    # no newer release may supersede the damaged one
+            h.write_text("probe case 7\n")
+        time.sleep(12)
+        step = self.heal("full0")["heal"].get("latest_step")
+        damaged = {}
+        for n in targets:
+            fr = self.dir(n) / "heal" / "fragments"
+            hit = 0
+            for f in fr.glob("*/*.part"):
+                f.write_bytes(b"")
+                hit += 1
+            damaged[n] = hit
+        t0 = time.time()
+
+        def repaired():
+            return all(self.heal(n)["heal"].get("repairs", 0) > before[n] for n in targets)
+        try:
+            self.net.wait(repaired, 90, every=1, what="audit repair")
+            outcome = "repaired"
+        except Exception:
+            outcome = "not-repaired"
+        for h in holds:
+            h.unlink(missing_ok=True)
+        out = {}
+        for n in targets:
+            h = self.heal(n)["heal"]
+            out[n] = {"repairs": h.get("repairs", 0) - before[n], "last_repair": h.get("last_repair"),
+                      "probe_ok": h.get("probe_ok"), "probe_fail": h.get("probe_fail")}
+        emit(case=7, pair=pair, result=outcome, seconds=round(time.time() - t0, 2), release_step=step,
+             damaged_files=damaged, repairs=out)
+        self.set_phase(7, "done")
+
 
 def meta(args):
     try:
@@ -509,6 +558,8 @@ def run_pair(pair, cases, keep):
                 pr.case5(pair)
             elif c == 6:
                 pr.case6()
+            elif c == 7:
+                pr.case7(pair)
             time.sleep(8)
             h2 = pr.heal_bytes()
             emit(case=c, pair=pair, seconds=round(time.time() - t, 2), wan_bytes=pr.wan_bytes() - w,

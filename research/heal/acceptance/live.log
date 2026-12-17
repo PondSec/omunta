@@ -1,0 +1,13 @@
+{"elapsed": 0.65, "started": 29, "regions": 7}
+{"elapsed": 7.16, "step": 0, "peers": 15}
+{"elapsed": 11.16, "step": 0, "peers": 23}
+{"elapsed": 15.17, "step": 1, "peers": 28}
+{"elapsed": 19.17, "step": 1, "peers": 28}
+{"elapsed": 23.17, "step": 2, "peers": 28}
+{"elapsed": 23.34, "phase": "ready", "live": 29, "common_step": 2, "min_peers": 28, "conserved": true, "common_value": "57989b25e5a2134fa3dbc377e8b2644090a1c8dc4c362c868af9b7adf88ffc9c"}
+{"elapsed": 24.52, "stopped": ["r0-g0", "r0-g1", "r0-g2", "r0-g3", "r1-g0", "r1-g1", "r1-g2", "r1-g3"]}
+{"elapsed": 26.01, "finalized": "4e2f212af3df607145f3ea0a4abc75dbfed45de7349354fe3ce239795fa523ea", "live": 21}
+{"elapsed": 32.26, "phase": "outage", "live": 21, "common_step": 4, "min_peers": 20, "conserved": true, "common_value": "6495431e20c369da664b5b5581758630daf927d18efd095f90e9138c5732c121"}
+{"elapsed": 34.8, "finalized": "1150bc5de75ed01c01f3e478126468dc11cb85c0c7f72104101bd0f293a005d1", "live": 29}
+{"elapsed": 40.28, "phase": "returned", "live": 29, "common_step": 5, "min_peers": 24, "conserved": true, "common_value": "f84af437bc2a08956ef1e1083b02b61563553960407818fa8681ab9b529a3f67"}
+{"elapsed": 40.28, "result": "PASS"}

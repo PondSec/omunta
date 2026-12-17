@@ -17,6 +17,8 @@ if not __debug__:
 def experiment(root):
     d = Driver((4,) * 7, params.accelerated(inactivity_rounds=4))
     l = Ledger(d.g)
+    from omunta.heal.manifest import replacement_path
+    replacement_path(l.params, lab_driver=True)   # refuses any profile other than accelerated-test
     d.reg = l.reg
     alive = dict(d.by_seat)
 

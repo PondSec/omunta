@@ -61,6 +61,9 @@ def atomic_write(path: Path, data: bytes) -> None:
 
 
 # ===================================================================== store
+HOLD_FILE = "hold-checkpoints"   # operator maintenance hold (also used by the process probe)
+
+
 class Store:
     """Fragments, replicated bundles and the restore job of one node.
 
@@ -186,6 +189,16 @@ class Store:
         with self.frag_path(p, lid, r).open("rb") as f:
             f.seek(i * HM.CHUNK)
             return f.read(HM.CHUNK)
+
+    def read_half_chunk(self, p, lid, r, target, i) -> bytes:
+        """Chunk i of the MSR helper half (rows with bit ``target`` = 0)."""
+        path = self.frag_path(p, lid, r)
+        size = path.stat().st_size
+        require(size % 128 == 0, "fragment size")
+        w = size // 128
+        with path.open("rb") as f:
+            blob = f.read(size)
+        return ec.half(blob, target, w)[i * HM.CHUNK:(i + 1) * HM.CHUNK]
 
     def gc(self, retain: int, protect: set = frozenset()) -> list[str]:
         """Keep the newest ``retain`` released bundles (never fewer than two:
@@ -473,8 +486,8 @@ class HealService:
             log.debug("no checkpoint facts at %d: %s", step, e)
             return
         self.facts[step] = facts
-        if not self.can_sign():
-            return
+        if not self.can_sign() or (self.store.root / HOLD_FILE).exists():
+            return                     # maintenance hold: facts kept, nothing proposed or co-signed
         for p, (b, conn) in list(self.early.items()):
             if b["step"] <= step:
                 del self.early[p]
@@ -721,20 +734,28 @@ class HealService:
 
     async def _m_get(self, msg, conn):
         p, lid, r, i = msg["pin"], msg["lid"], msg["r"], msg["i"]
-        require(integer(i, 0, 4096), "chunk index")
+        half = msg.get("half")
+        require(integer(i, 0, 4096) and (half is None or (integer(half, 0, 6) and half != r)), "chunk index")
+        reply = {"t": "heal_part", "pin": p, "lid": lid, "r": r, "i": i, "data": None}
+        if half is not None:
+            reply["half"] = half
         if not self.store.has(p, lid, r):
-            self.send(conn, {"t": "heal_part", "pin": p, "lid": lid, "r": r, "i": i, "data": None})
+            self.send(conn, reply)
             return
-        data = await asyncio.to_thread(self.store.read_chunk, p, lid, r, i)
+        if half is None:
+            data = await asyncio.to_thread(self.store.read_chunk, p, lid, r, i)
+        else:
+            data = await asyncio.to_thread(self.store.read_half_chunk, p, lid, r, half, i)
         await self.rate.take(len(data))
         self.stats["served_bytes"] += len(data)
         delay = float(os.environ.get("OMUNTA_HEAL_SLOW", "0") or 0)   # test-only slow source
         if delay:
             await asyncio.sleep(delay)
-        self.send(conn, {"t": "heal_part", "pin": p, "lid": lid, "r": r, "i": i, "data": data.hex()})
+        reply["data"] = data.hex()
+        self.send(conn, reply)
 
     async def _m_part(self, msg, conn):
-        fut = self.waiters.get(("part", conn.peer_key, msg["pin"], msg["lid"], msg["r"], msg["i"]))
+        fut = self.waiters.get(("part", conn.peer_key, msg["pin"], msg["lid"], msg["r"], msg["i"], msg.get("half")))
         if fut is not None and not fut.done():
             fut.set_result(msg["data"])
 
@@ -747,7 +768,7 @@ class HealService:
         p, lid = layout["pin"], HM.layout_id(layout)
         out = []
         for i in range(len(layout["chunks"][r])):
-            key = ("part", conn.peer_key, p, lid, r, i)
+            key = ("part", conn.peer_key, p, lid, r, i, None)
             fut = asyncio.get_running_loop().create_future()
             self.waiters[key] = fut
             t0 = time.monotonic()
@@ -766,6 +787,42 @@ class HealService:
         frag = b"".join(out)
         ec.verify(layout["code"], r, frag)
         return frag
+
+    async def fetch_half(self, conn, layout, r, target) -> bytes:
+        """Helper half of fragment r for repairing fragment ``target`` (MSR):
+        64w bytes, checked against the manifest's half digest."""
+        p, lid = layout["pin"], HM.layout_id(layout)
+        size = 64 * layout["code"]["w"]
+        out = []
+        for i in range((size + HM.CHUNK - 1) // HM.CHUNK):
+            key = ("part", conn.peer_key, p, lid, r, i, target)
+            fut = asyncio.get_running_loop().create_future()
+            self.waiters[key] = fut
+            try:
+                require(self.send(conn, {"t": "heal_get", "pin": p, "lid": lid, "r": r, "i": i, "half": target}),
+                        "send queue full")
+                hexdata = await asyncio.wait_for(fut, self.timeout)
+            finally:
+                self.waiters.pop(key, None)
+            require(type(hexdata) is str and len(hexdata) <= 2 * HM.CHUNK, "holder has no data")
+            out.append(bytes.fromhex(hexdata))
+        data = b"".join(out)
+        require(len(data) == size and ec.digest(data) == layout["code"]["halves"][str(target)][str(r)], "helper half")
+        self.stats["fetched_bytes"] += len(data)
+        return data
+
+    async def repair_msr(self, layout, holders, target) -> bytes:
+        """Single-fragment repair from six helper halves of the other regions in parallel."""
+        async def one(r):
+            for c in sorted(holders.get(r, []), key=lambda c: self.rtt.get(c.peer_key, 1.0)):
+                try:
+                    return r, await self.fetch_half(c, layout, r, target)
+                except (Reject, ValueError, asyncio.TimeoutError, OSError):
+                    continue
+            return r, None
+        got = dict(await asyncio.gather(*(one(r) for r in range(7) if r != target)))
+        require(all(v is not None for v in got.values()), "six helper halves required")
+        return await asyncio.to_thread(ec.fast, layout["code"], target, got)
 
     async def fetch_five(self, layout, holders: dict, exclude: set = frozenset()) -> dict:
         """One task per region in parallel, sorted by locally measured RTT;
@@ -927,6 +984,7 @@ class HealService:
         layout = b["layout"]
         r = self.region_of(me)
         self.stats["audits"] += 1
+        await self.remote_probe(layout, r, me)
         try:
             await asyncio.to_thread(self.store.read_fragment, layout, r)
             self.stats["own_fragment_step"] = b["body"]["step"]
@@ -936,22 +994,55 @@ class HealService:
         except (OSError, ValueError):
             self.stats["audit_failures"] += 1
         holders = self.holders_for(layout)
-        data = None
+        data, method = None, None
+        before = self.stats["fetched_bytes"]
         same = [c for c in holders.get(r, []) if self.d._seat_of_conn(c) != me]
         for c in sorted(same, key=lambda c: self.rtt.get(c.peer_key, 1.0)):
             try:
-                data = await self.fetch_fragment(c, layout, r)
+                data, method = await self.fetch_fragment(c, layout, r), "region-copy"
                 break
             except (Reject, ValueError, asyncio.TimeoutError, OSError):
                 continue
         if data is None:
+            try:
+                data, method = await self.repair_msr(layout, holders, r), "msr-halves"
+            except (Reject, ValueError, asyncio.TimeoutError, OSError):
+                data = None
+        if data is None:
             good = await self.fetch_five(layout, holders, exclude={r})
             data = (await asyncio.to_thread(ec.rebuild, layout["code"], good)).get(r) or good.get(r)
+            method = "rs-five"
         await asyncio.to_thread(self.store.store_fragment, layout, r, data)
+        self.stats["last_repair"] = {"method": method, "bytes": self.stats["fetched_bytes"] - before,
+                                     "step": b["body"]["step"], "region": r, "at": time.time()}
         self.stats["repairs"] += 1
         self.stats["own_fragment_step"] = b["body"]["step"]
         self.stats["redundant_at"] = time.time()
         log.info("repaired own fragment %d of checkpoint %d", r, b["body"]["step"])
+
+    async def remote_probe(self, layout, r, me):
+        """Read sample: one random chunk from one other holder of the region,
+        checked against the layout's chunk digest (a real integrity probe,
+        not a self-declared receipt)."""
+        peers = [c for c in self.holders_for(layout).get(r, []) if self.d._seat_of_conn(c) != me]
+        if not peers:
+            return
+        c = peers[secrets.randbelow(len(peers))]
+        i = secrets.randbelow(len(layout["chunks"][r]))
+        p, lid = layout["pin"], HM.layout_id(layout)
+        key = ("part", c.peer_key, p, lid, r, i, None)
+        fut = asyncio.get_running_loop().create_future()
+        self.waiters[key] = fut
+        try:
+            require(self.send(c, {"t": "heal_get", "pin": p, "lid": lid, "r": r, "i": i}), "send queue full")
+            hexdata = await asyncio.wait_for(fut, self.timeout)
+            require(type(hexdata) is str, "no data")
+            HM.check_chunk(layout, r, i, bytes.fromhex(hexdata))
+            self.stats["probe_ok"] = self.stats.get("probe_ok", 0) + 1
+        except (Reject, ValueError, asyncio.TimeoutError, OSError):
+            self.stats["probe_fail"] = self.stats.get("probe_fail", 0) + 1
+        finally:
+            self.waiters.pop(key, None)
 
     def status(self) -> dict:
         if not self.enabled:

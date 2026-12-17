@@ -243,3 +243,28 @@ def lineage_ok(bundles: dict, tip: str) -> bool:
             return False
         cur = prev
     return True
+
+
+# ------------------------------------------------------------ replacement
+REPLACEMENT_PATHS = {
+    "accelerated-test": "lab-driver: certified nomination, probation, reserves, activation and successor READY "
+                        "(tools/heal/replace_lab.py, keys held by one test driver)",
+    "v23-cooperative": "ocgp: endorsed application, election plan from the pool snapshot, freeze, seal and "
+                       "handover certificates",
+    "v24-open": "ocgp-open: service qualification, certified application with service proof, election, "
+                "handover and READY certificates of the successor configuration",
+    "v24-objective": "ocgp-objective: admission by certified service record, election, handover and READY "
+                     "certificates; only fraud proofs remove credentials",
+}
+
+
+def replacement_path(params, *, lab_driver: bool = False) -> str:
+    """Permanent seat loss follows the path of the profile actually in use.
+    Fragments never carry keys or votes; a replacement is always a new key
+    admitted by that profile's own certified rules. The lab driver exists
+    only for accelerated-test."""
+    profile = params.profile
+    require(profile in REPLACEMENT_PATHS, "no replacement path defined for profile " + profile)
+    require(not lab_driver or profile == "accelerated-test",
+            "the replacement lab driver is only valid for accelerated-test, not for " + profile)
+    return REPLACEMENT_PATHS[profile]
