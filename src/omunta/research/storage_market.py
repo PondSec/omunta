@@ -74,7 +74,12 @@ def _cauchy(rows: int, cols: int) -> np.ndarray:
     return np.array([[gf_inv((cols + i) ^ j) for j in range(cols)] for i in range(rows)], dtype=np.uint8)
 
 
-ENCODE = np.vstack([np.eye(K, dtype=np.uint8), _cauchy(N - K, K)])     # 7 x 5
+def encode_matrix(k: int = K, n: int = N) -> np.ndarray:
+    require(1 <= k < n <= 255 - k, "erasure code parameters")
+    return np.vstack([np.eye(k, dtype=np.uint8), _cauchy(n - k, k)])
+
+
+ENCODE = encode_matrix()     # 7 x 5 default
 
 
 def _matmul(m: np.ndarray, rows: list) -> list:
@@ -103,20 +108,20 @@ def _invert(m: np.ndarray) -> np.ndarray:
     return np.array([row[n:] for row in a], dtype=np.uint8)
 
 
-def rs_encode(data: bytes) -> list:
-    """Split ``data`` (length multiple of K) into 7 equal fragments."""
-    require(len(data) % K == 0, "data length must be a multiple of 5")
-    size = len(data) // K
-    rows = [np.frombuffer(data, dtype=np.uint8, count=size, offset=i * size) for i in range(K)]
-    return [r.tobytes() for r in _matmul(ENCODE, rows)]
+def rs_encode(data: bytes, k: int = K, n: int = N) -> list:
+    """Split ``data`` (length multiple of k) into n equal fragments (default 5+2)."""
+    require(len(data) % k == 0, "data length must be a multiple of k")
+    size = len(data) // k
+    rows = [np.frombuffer(data, dtype=np.uint8, count=size, offset=i * size) for i in range(k)]
+    return [r.tobytes() for r in _matmul(encode_matrix(k, n), rows)]
 
 
-def rs_decode(fragments: dict) -> bytes:
-    """Rebuild the data from any 5 fragments {index: bytes}."""
-    idx = sorted(fragments)[:K]
-    require(len(idx) == K, "need 5 of 7 fragments")
+def rs_decode(fragments: dict, k: int = K, n: int = N) -> bytes:
+    """Rebuild the data from any k fragments {index: bytes}."""
+    idx = sorted(fragments)[:k]
+    require(len(idx) == k and all(0 <= i < n for i in idx), "need k of n fragments")
     rows = [np.frombuffer(fragments[i], dtype=np.uint8) for i in idx]
-    return b"".join(r.tobytes() for r in _matmul(_invert(ENCODE[idx]), rows))
+    return b"".join(r.tobytes() for r in _matmul(_invert(encode_matrix(k, n)[idx]), rows))
 
 
 # ---------------------------------------------------------------- encryption
@@ -210,16 +215,16 @@ def leaves(fragment: bytes) -> list:
 
 
 # ---------------------------------------------------------------- client prepare + anchor
-def pad_for_split(blob: bytes) -> bytes:
-    unit = K * LEAF
+def pad_for_split(blob: bytes, k: int = K) -> bytes:
+    unit = k * LEAF
     return blob + bytes(-len(blob) % unit)
 
 
-def prepare(blob: bytes) -> dict:
-    padded = pad_for_split(blob)
-    frags = rs_encode(padded)
+def prepare(blob: bytes, k: int = K, n: int = N) -> dict:
+    padded = pad_for_split(blob, k)
+    frags = rs_encode(padded, k, n)
     levels = [merkle_levels([_leaf_hash(x) for x in leaves(f)]) for f in frags]
-    return {"blob_len": len(blob), "frag_len": len(frags[0]), "fragments": frags, "levels": levels,
+    return {"blob_len": len(blob), "frag_len": len(frags[0]), "fragments": frags, "levels": levels, "k": k, "n": n,
             "roots": [lv[-1][0] for lv in levels]}
 
 
@@ -228,27 +233,27 @@ def anchor(prep: dict, *, owner: str, duration_epochs: int, fee: int, burn_permi
     require(0 < duration_epochs and 0 < fee and 0 <= burn_permille <= 1000, "anchor parameters")
     tx = {"t": "storage_anchor", "domain": DOMAIN, "owner": owner,
           "roots": [r.hex() for r in prep["roots"]], "blob_len": prep["blob_len"],
-          "frag_len": prep["frag_len"], "leaf": LEAF, "k": K, "n": N,
+          "frag_len": prep["frag_len"], "leaf": LEAF, "k": prep.get("k", K), "n": prep.get("n", N),
           "duration": duration_epochs, "fee": fee, "burn_permille": burn_permille}
     tx["id"] = hashlib.sha3_256(encode(tx)).hexdigest()
     return tx
 
 
 # ---------------------------------------------------------------- assignment, challenges, payment
-def assign(beacon: str, anchor_id: str, candidates: dict) -> list:
+def assign(beacon: str, anchor_id: str, candidates: dict, n: int = N) -> list:
     """candidates: {node_id: region}. One node per region, ranked by public beacon.
 
     The client cannot pick its own nodes. Regions are self-declared labels and
     are NOT verified here (no protocol rule can prove geography)."""
-    ranked = sorted(candidates, key=lambda n: hashlib.sha3_256(encode([DOMAIN, "assign", beacon, anchor_id, n])).digest())
+    ranked = sorted(candidates, key=lambda c: hashlib.sha3_256(encode([DOMAIN, "assign", beacon, anchor_id, c])).digest())
     chosen, regions = [], set()
-    for n in ranked:
-        if candidates[n] not in regions:
-            chosen.append(n)
-            regions.add(candidates[n])
-        if len(chosen) == N:
+    for c in ranked:
+        if candidates[c] not in regions:
+            chosen.append(c)
+            regions.add(candidates[c])
+        if len(chosen) == n:
             return chosen
-    raise ValueError("fewer than 7 distinct regions")
+    raise ValueError(f"fewer than {n} distinct regions")
 
 
 def challenge(beacon: str, anchor_id: str, epoch: int, frag: int, n_leaves: int, q: int) -> list:
@@ -271,7 +276,8 @@ def epoch_payout(tx: dict) -> tuple[int, int]:
     """(payout per passed fragment check, burned per epoch). Integer units, remainder burned."""
     per_epoch = tx["fee"] // tx["duration"]
     burned = per_epoch * tx["burn_permille"] // 1000
-    return (per_epoch - burned) // N, per_epoch - (per_epoch - burned) // N * N
+    n = tx["n"]
+    return (per_epoch - burned) // n, per_epoch - (per_epoch - burned) // n * n
 
 
 # ---------------------------------------------------------------- attack: answer checks without storage

@@ -25,6 +25,7 @@ from omunta.core.codec import encode                         # noqa: E402
 from omunta.research import porep_toy as T                   # noqa: E402
 from omunta.research import space_tickets as P               # noqa: E402
 from omunta.research import storage_market as S              # noqa: E402
+from omunta.research import vault as V                       # noqa: E402
 
 OUT = os.path.join(HERE, "results")
 MiB, GiB, TiB = 1 << 20, 1 << 30, 1 << 40
@@ -239,6 +240,38 @@ def cap_tradeoff():
     return {"households": 1000, "floor_GiB": 100, "tickets_per_gbit": m, "rows": rows}
 
 
+def vault():
+    keys = V.Keys.new()
+    code = V.paper_code(keys.master)
+    shares = V.split_master(keys.master, 3, 5)
+    rows = []
+    for k, n in ((5, 7), (8, 14)):
+        net = V.Network([V.Node(f"n{i}", f"r{i % 24}") for i in range(60)])
+        doc = os.urandom(8 * MiB)
+        a = time.perf_counter(); aid = net.store(keys, "doc.pdf", doc, duration=365, fee=365 * 1400, k=k, n=n)
+        t_store = time.perf_counter() - a
+        restored = V.Keys(V.join_master(shares[2:]))
+        lost = net.holders[aid][: n - k]
+        for h in lost:
+            net.nodes[h].online = False
+        a = time.perf_counter(); rep = sum(net.run_epoch()["repairs"] for _ in range(3)); t_rep = time.perf_counter() - a
+        for h in net.holders[aid][: n - k]:
+            net.nodes[h].online = False
+        a = time.perf_counter(); name, back = net.retrieve(restored, aid); t_get = time.perf_counter() - a
+        assert back == doc and net.my_anchors(restored) == [aid]
+        rows.append({"code": f"{k} of {n}", "overhead": round(n / k, 2), "store_8MiB_s": round(t_store, 2),
+                     "holders_lost_then_repaired": rep, "repair_3_epochs_s": round(t_rep, 2),
+                     "retrieve_after_second_loss_s": round(t_get, 2), "restored_from_3_of_5_shares": True})
+    durability = []
+    for d in (0.001, 0.005, 0.02):
+        for r in (1, 3):
+            durability.append({"depart_per_day": d, "mean_repair_days": r,
+                               **{f"{k}of{n}": f"{V.loss_probability(k, n, d, r):.1e}" for k, n in ((5, 7), (5, 9), (8, 14), (10, 16))}})
+    return {"paper_code_chars": len(code.replace("-", "")), "share_chars": len(shares[0].replace("-", "")),
+            "end_to_end": rows, "loss_per_year_model": durability,
+            "assumption": "departures independent, permanent, constant rate; repair geometric; no correlated outages"}
+
+
 def cost_curve():
     rows = []
     for honest_tib in (250, 1000, 10000):
@@ -252,7 +285,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     parts = {"storage_pipeline": storage_pipeline, "generation_attack": generation_attack,
              "self_dealing": self_dealing_economics, "toy_sealing": toy_sealing,
-             "pospace": pospace, "fairness": fairness, "cap_tradeoff": cap_tradeoff, "cost_curve": cost_curve}
+             "pospace": pospace, "fairness": fairness, "cap_tradeoff": cap_tradeoff, "vault": vault, "cost_curve": cost_curve}
     only = sys.argv[1:] or list(parts)
     meta = {"pq": pq.info(), "python": sys.version.split()[0], "cpus": os.cpu_count()}
     for name in only:

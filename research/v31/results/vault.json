@@ -1,0 +1,89 @@
+{
+ "meta": {
+  "pq": {
+   "backend": "pyca",
+   "openssl": "OpenSSL 4.0.2 25 Aug 2026",
+   "signature": "ML-DSA-65",
+   "kem": "ML-KEM-768",
+   "classical_fallback": false
+  },
+  "python": "3.13.18",
+  "cpus": 4
+ },
+ "runtime_s": 2.5,
+ "result": {
+  "paper_code_chars": 56,
+  "share_chars": 64,
+  "end_to_end": [
+   {
+    "code": "5 of 7",
+    "overhead": 1.4,
+    "store_8MiB_s": 0.15,
+    "holders_lost_then_repaired": 2,
+    "repair_3_epochs_s": 0.28,
+    "retrieve_after_second_loss_s": 0.08,
+    "restored_from_3_of_5_shares": true
+   },
+   {
+    "code": "8 of 14",
+    "overhead": 1.75,
+    "store_8MiB_s": 0.23,
+    "holders_lost_then_repaired": 6,
+    "repair_3_epochs_s": 1.44,
+    "retrieve_after_second_loss_s": 0.16,
+    "restored_from_3_of_5_shares": true
+   }
+  ],
+  "loss_per_year_model": [
+   {
+    "depart_per_day": 0.001,
+    "mean_repair_days": 1,
+    "5of7": "1.3e-05",
+    "5of9": "4.6e-11",
+    "8of14": "1.2e-15",
+    "10of16": "4.1e-15"
+   },
+   {
+    "depart_per_day": 0.001,
+    "mean_repair_days": 3,
+    "5of7": "2.4e-04",
+    "5of9": "9.4e-09",
+    "8of14": "2.5e-12",
+    "10of16": "8.1e-12"
+   },
+   {
+    "depart_per_day": 0.005,
+    "mean_repair_days": 1,
+    "5of7": "1.6e-03",
+    "5of9": "1.4e-07",
+    "8of14": "9.5e-11",
+    "10of16": "3.1e-10"
+   },
+   {
+    "depart_per_day": 0.005,
+    "mean_repair_days": 3,
+    "5of7": "2.7e-02",
+    "5of9": "2.7e-05",
+    "8of14": "1.7e-07",
+    "10of16": "5.4e-07"
+   },
+   {
+    "depart_per_day": 0.02,
+    "mean_repair_days": 1,
+    "5of7": "9.2e-02",
+    "5of9": "1.4e-04",
+    "8of14": "1.4e-06",
+    "10of16": "4.6e-06"
+   },
+   {
+    "depart_per_day": 0.02,
+    "mean_repair_days": 3,
+    "5of7": "7.1e-01",
+    "5of9": "1.9e-02",
+    "8of14": "1.6e-03",
+    "10of16": "4.8e-03"
+   }
+  ],
+  "assumption": "departures independent, permanent, constant rate; repair geometric; no correlated outages"
+ }
+}

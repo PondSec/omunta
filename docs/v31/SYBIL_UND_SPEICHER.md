@@ -35,7 +35,7 @@ Weitere Punkte zum Ablauf:
 
 * **Rechtsschutz durch Verschlüsselung** ist eine Rechtsfrage, die hier nicht geprüft wurde. Verschlüsselung verhindert Einsicht. Ob sie Betreiber rechtlich schützt, hängt vom Recht des jeweiligen Landes ab. Der Satz „schützt rechtlich“ sollte nicht ohne juristische Prüfung in Unterlagen stehen.
 * **Quantensicherheit:** ML-KEM-768 und AES-256 gelten nach heutigem Stand als geeignet. Geht der ML-KEM-Schlüssel verloren, sind die Daten verloren. Der Tresor braucht deshalb ein Konzept zur Schlüsselsicherung.
-* **5+2 verkraftet zwei Ausfälle.** Für ein Jahr Laufzeit braucht es eine Reparatur: Fällt ein Node weg, rekonstruieren andere das Fragment und ein neuer Node wird per Beacon ausgewählt. Das ist noch nicht modelliert.
+* **5+2 verkraftet zwei Ausfälle** und ist für wichtige Dokumente zu knapp. Reparatur und die Wahl der Aufteilung stehen in Abschnitt 8.
 
 ## 2. Selbsthandel: Prüfungen bestehen ohne Speicher
 
@@ -129,6 +129,43 @@ Ohne Personenidentität ist die stärkste erreichbare Form eine Kombination mehr
 5. **Trennung:** Tresorgebühren finanzieren Nodes, Plots wählen Guardians. Keine Umrechnung zwischen beiden.
 
 Damit verdienen Fake-Nodes ohne Platte und Leitung nichts. Ein einzelner Riesenspeicher hat keinen Hebel ohne Leitung und Tickets. Der Vorteil großer Betreiber bleibt proportional zu den Ressourcen, die sie tatsächlich laufend bereitstellen. Haushalte stellen bereits vorhandene freie Platte und Leitung bereit, ihre Grenzkosten sind daher gering. Die verbleibende Schwelle hängt nur noch an der Zahl der ehrlichen Teilnehmer.
+
+## 8. Tresor Ende-zu-Ende: Schlüsselsicherung, Reparatur, Abruf
+
+Umgesetzt in src/omunta/research/vault.py, gemessen in research/v31/results/vault.json.
+
+**Ein Geheimnis für alles.** Aus einem 32-Byte-Hauptgeheimnis werden per SHAKE-256 der ML-KEM-768-Schlüssel (Dokumente öffnen) und der ML-DSA-65-Schlüssel (Anker signieren und eigene Anker im Ledger wiederfinden) abgeleitet. Wer das Hauptgeheimnis hat, bekommt alles zurück. Wer es verliert, verliert alles.
+
+**Zwei Sicherungswege:**
+
+* **Papiercode:** 56 Zeichen Crockford-Base32 in Fünfergruppen, also ohne die leicht verwechselbaren Zeichen I, L, O und U. Eine 24-Bit-Prüfsumme erkennt Tippfehler. Groß- und Kleinschreibung sowie Leerzeichen sind egal.
+* **3-von-5-Teilung (Shamir über GF(256)):** fünf Zettel mit je 64 Zeichen, zum Beispiel für Familie, Notar und Bankschließfach. Drei beliebige Zettel ergeben das Geheimnis, zwei verraten nichts darüber. Jede Teilung trägt eine zufällige Kennung, damit Zettel aus zwei verschiedenen Teilungen nicht unbemerkt vermischt werden.
+
+**Reparatur.** Besteht ein Halter drei Prüfungen hintereinander nicht, wählt der Beacon einen Ersatz-Node in einer noch nicht genutzten Region. Der Ersatz holt sich k geprüfte Fragmente, baut das fehlende neu und muss dabei exakt die verankerte Merkle-Wurzel treffen. Reed-Solomon ist deterministisch, deshalb ändert sich der Anker nie. Im Ledger wird nur der Halterwechsel festgehalten. Nicht verdiente Anteile werden verbrannt und nicht an andere verteilt.
+
+**Abruf.** Beliebige k Fragmente, die zur Wurzel passen, genügen. Ein manipuliertes Fragment wird erkannt und übersprungen. Ausgelieferte Fragmente werden pro Node gezählt, als Grundlage für eine spätere Abrufvergütung.
+
+**Gemessener Ablauf** (8 MiB, 60 simulierte Nodes in 24 Regionen): Datei speichern, Gerät „verloren“, mit 3 von 5 Zetteln wiederhergestellt. Dann fallen n−k Halter aus und werden repariert, danach fallen nochmals n−k aus. Die Datei kam trotzdem bitgenau zurück.
+
+| Aufteilung | Speicherfaktor | Speichern | Reparatur von n−k Haltern | Abruf danach |
+|---|---:|---:|---:|---:|
+| 5 von 7 | 1,40 | 0,15 s | 2 Fragmente, 0,28 s | 0,08 s |
+| 8 von 14 | 1,75 | 0,23 s | 6 Fragmente, 1,44 s | 0,16 s |
+
+**Verlustwahrscheinlichkeit pro Jahr (Modell, exakte Markow-Kette).** Annahmen: Halter verlassen das Netz unabhängig und dauerhaft mit Rate d pro Tag. Jedes fehlende Fragment wird pro Tag mit Wahrscheinlichkeit 1/R repariert. Korrelierte Ausfälle wie Stromausfall oder ein Anbieter mit vielen Nodes sind nicht enthalten.
+
+| Abgang pro Tag | Reparatur im Mittel | 5 von 7 | 5 von 9 | 8 von 14 | 10 von 16 |
+|---:|---:|---:|---:|---:|---:|
+| 0,1 % | 1 Tag | 1,3 · 10⁻⁵ | 4,6 · 10⁻¹¹ | 1,2 · 10⁻¹⁵ | 4,1 · 10⁻¹⁵ |
+| 0,1 % | 3 Tage | 2,4 · 10⁻⁴ | 9,4 · 10⁻⁹ | 2,5 · 10⁻¹² | 8,1 · 10⁻¹² |
+| 0,5 % | 1 Tag | 1,6 · 10⁻³ | 1,4 · 10⁻⁷ | 9,5 · 10⁻¹¹ | 3,1 · 10⁻¹⁰ |
+| 0,5 % | 3 Tage | 2,7 · 10⁻² | 2,7 · 10⁻⁵ | 1,7 · 10⁻⁷ | 5,4 · 10⁻⁷ |
+| 2 % | 1 Tag | 9,2 · 10⁻² | 1,4 · 10⁻⁴ | 1,4 · 10⁻⁶ | 4,6 · 10⁻⁶ |
+| 2 % | 3 Tage | 7,1 · 10⁻¹ | 1,9 · 10⁻² | 1,6 · 10⁻³ | 4,8 · 10⁻³ |
+
+**Empfehlung:** Für Dokumente 8 von 14 als Standard. Der Speicherfaktor ist 1,75 statt 1,4, das Verlustrisiko liegt in allen Zeilen um Größenordnungen unter 5+2. Bei 0,5 % Abgang pro Tag und 3 Tagen Reparatur verliert 5+2 rund 2,7 % der Dateien pro Jahr, 8 von 14 rund 0,00002 %. 5+2 bleibt als günstige Option für unwichtige Daten. Die Aufteilung steht im Anker, beide laufen im selben Netz. 8 von 14 braucht mindestens 14 Regionen mit Nodes.
+
+**Noch offen:** Ein Zeitlimit für die Reparatur, das Fremdregionen nicht benachteiligt. Bezahlung des Reparateurs und des Abrufs aus der Gebühr. Korrelierte Ausfälle. Eine Wallet-Oberfläche für Papiercode und Zettel. Die Metadaten Besitzer, Größe und Zeitpunkt bleiben sichtbar. Eine Variante mit wechselnder Besitzerkennung pro Datei ist möglich, erschwert aber das Wiederfinden.
 
 ## 7. Nächste Schritte
 
