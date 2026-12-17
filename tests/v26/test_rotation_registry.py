@@ -123,6 +123,7 @@ def test_three_generations_all_founders_out_and_reserve_book_consistent():
 
 def test_unfilled_slot_keeps_incumbent_and_reports_cohort_cap():
     w = world()
+    w.rounds(45)                            # leave the genesis cohort (rounds 0..39)
     # four credentials in ONE cohort (same round): only one may enter
     for _ in range(4):
         admit_at(w)
@@ -130,6 +131,9 @@ def test_unfilled_slot_keeps_incumbent_and_reports_cohort_cap():
     o = w.reg.s["ocgp"]
     founders = set(op.op_id for op in w.ops)
     assert all(len([x for x in seats if x not in founders]) <= 1 for seats in hist)
+    assert len([x for x in hist[-1] if x not in founders]) == 1
+    assert o["halt"] is not None and o["halt"]["reason"] == "cohort cap: no admissible successor"
+    assert o["halt"]["overdue"]                             # visible transitional mandates
     assert all(x is not None for x in hist[-1])            # no seat left empty
     assert w.reg.geometry.flat == 3                         # thresholds unchanged
     assert o["halt"] is None or o["halt"]["reason"] in ("cohort cap: no admissible successor",
@@ -224,3 +228,46 @@ def test_v25_profile_plans_are_unchanged_by_v26_code():
     w.until_round((w.reg.s["ocgp"]["election"] + 1) * 20)
     plan = w.reg.s["ocgp"]["plan"]
     assert plan is None or "cohort_blocked" not in plan
+
+
+def test_key_rotation_of_a_sitting_guardian_is_refused_and_term_ends():
+    """F7/F8: a sitting guardian cannot swap its key (only through a
+    handover), so a key change can neither reset its term nor its
+    liability; the term ends on schedule."""
+    w = world()
+    w.rounds(45)
+    for _ in range(6):
+        admit_at(w)
+        w.rounds(40)
+    elections(w, 3)
+    founders = set(op.op_id for op in w.ops)
+    g = next(x for x in seated(w) if x not in founders)
+    m = w.reg.s["ocgp"]["members"][g]
+    before = (m["mandate_since"], m["admitted"], m["queue_since"])
+    s = w.reg.s
+    new = pq.new_seed()
+    nk = pq.public_key(new)
+    pop = pq.sign(new, OM.member_request(w.chain, g, "pop", {"new_key": nk, "step": s["step"]}))
+    body = {"version": s["version"], "step": s["step"], "new_key": nk, "pop": pop}
+    sig = pq.sign(w.seed[g], OM.member_request(w.chain, g, "rotate-key", body))
+    with pytest.raises(Reject, match="only through a handover"):
+        w.step({"kind": "member", "cred": g, "action": "rotate-key", "body": body, "sig": sig})
+    m = w.reg.s["ocgp"]["members"][g]
+    assert (m["mandate_since"], m["admitted"], m["queue_since"]) == before
+    hist = elections(w, 5)                  # one term = 4 elections
+    assert any(g not in seats for seats in hist)
+
+
+def test_insufficient_participants_are_reported_without_lowering_thresholds():
+    """F10: no candidates at all -> visible halt, overdue incumbents,
+    unchanged quorum thresholds and seat count."""
+    w = world()
+    geo = w.reg.geometry
+    before = (geo.n, geo.flat, geo.regional, tuple(geo.local), geo.min_blocking_keys())
+    elections(w, 6)
+    o = w.reg.s["ocgp"]
+    assert o["halt"] is not None and o["halt"]["reason"] == "no qualified successor"
+    assert o["halt"]["overdue"]
+    geo = w.reg.geometry
+    assert (geo.n, geo.flat, geo.regional, tuple(geo.local), geo.min_blocking_keys()) == before
+    assert all(x is not None for x in seated(w))
