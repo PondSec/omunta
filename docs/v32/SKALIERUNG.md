@@ -49,7 +49,8 @@ deshalb höchstens etwa 0,2 % und lösen das Problem nicht.
 | `MAX_ITEMS` | `core/codec.py` | 16.384 | unkritisch für Signaturlisten, aber Grenze für Registry-Listen |
 | `MAX_TASKS`, `MAX_ROSTER` | `core/rewards.py` | 8, 64 | Rosterliste der Genesis höchstens 64 |
 | `delivery_task_bound` | `core/rewards.py`, Prüfung in `core/genesis.py` | s. Tabelle | Standard 4 ab 56 Sitzen unzulässig |
-| `MAX_SNAPSHOT` / `LIMIT` | `heal/manifest.py`, `heal/service.py` | 64 MiB | HEAL-001b |
+| `MAX_SNAPSHOT` / `LIMIT` | `heal/manifest.py`, `heal/service.py` | 64 MiB | Jeder ausgegebene Coin steht mit eigenem Commit-Zertifikat im Snapshot (`ledger.coin_record`). Allein die Signaturliste mit T Einträgen misst 126.028 Byte bei 28 Sitzen und 1.366.399 Byte bei 308 Sitzen; damit passen höchstens 532 bzw. 49 Coin-Entscheidungen in 64 MiB, bevor Checkpoints verweigert werden (HEAL-001b, HEAL-001d) |
+| `GEOMETRY`, `require_geometry` | `heal/manifest.py` | fest 7 × 4 (19/5/3) | Heal-Manifeste nur für 28 Sitze (HEAL-001e) |
 | Schlüsseltabelle Snapshot | `snapshot.py` | 16.384 Schlüssel, 256 Zeilen je Konfiguration | bei vielen Konfigurationen prüfen |
 | `MAX_BUFFER_PER_INSTANCE`, `MAX_BUFFER` | `consensus/engine.py` | 64, 8.192 | Puffer für Nachrichten künftiger Instanzen: ab 65 Sitzen können früh eintreffende Stimmen verworfen werden (Wirkung auf Fortschritt noch zu messen) |
 | `service_pool_max` | `core/params.py` | 1.024 (max. 65.536) | PAY-001c: Qualifikation nur bis 2.073 Mitglieder erreichbar |

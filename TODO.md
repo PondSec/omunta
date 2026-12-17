@@ -18,13 +18,13 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| P0 | 9 | 12 | 9 | 0 | 0 | 9 | 0 | 0 | 39 |
+| P0 | 10 | 13 | 9 | 0 | 0 | 9 | 0 | 0 | 41 |
 | P1 | 14 | 2 | 1 | 0 | 7 | 2 | 0 | 0 | 26 |
 | P2 | 4 | 0 | 1 | 0 | 1 | 0 | 0 | 0 | 6 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **28** | **14** | **12** | **0** | **8** | **11** | **1** | **0** | **74** |
+| **Summe** | **29** | **15** | **12** | **0** | **8** | **11** | **1** | **0** | **76** |
 
-Offene P0-Einträge (30): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [TODO-001b](#todo-001b--ci-job-für-pull-requests-und-pushes), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001b](#base-001b--ci-deckt-alle-aktuellen-suiten-ab), [BASE-001c](#base-001c--fehlschläge-der-gesamtsuite-klären), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [PAY-001g](#pay-001g--wartezeit-neuer-bei-vollem-service-pool-begrenzen), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [ROT-001a](#rot-001a--diversitätshorizont-nachrechnen-307-wochen-bei-308-sitzen), [ROT-001b](#rot-001b--regelvergleich-mit-identischen-kriterien), [ROT-001c](#rot-001c--mandatsarten-und-sonderfälle-getrennt-testen), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit), [ECON-001b](#econ-001b--atomgenaue-geldmengenerhaltung-über-zustandswechsel)
+Offene P0-Einträge (32): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [TODO-001b](#todo-001b--ci-job-für-pull-requests-und-pushes), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001b](#base-001b--ci-deckt-alle-aktuellen-suiten-ab), [BASE-001c](#base-001c--fehlschläge-der-gesamtsuite-klären), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [PAY-001g](#pay-001g--wartezeit-neuer-bei-vollem-service-pool-begrenzen), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [ROT-001a](#rot-001a--diversitätshorizont-nachrechnen-307-wochen-bei-308-sitzen), [ROT-001b](#rot-001b--regelvergleich-mit-identischen-kriterien), [ROT-001c](#rot-001c--mandatsarten-und-sonderfälle-getrennt-testen), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit), [ECON-001b](#econ-001b--atomgenaue-geldmengenerhaltung-über-zustandswechsel)
 
 Offene externe Abnahmen (8): [TODO-001e](#todo-001e--branchschutz-mit-verpflichtendem-statuscheck-aktivieren), [BASE-001e](#base-001e--gitlab-ci-und-arm64-images), [PERF-001b](#perf-001b--hardwaremessungen-pi-zero-2-w-pi-5-dell-i5-9500-proxmox), [PERF-001c](#perf-001c--privater-lauf-mit-zwei-dann-vier-unabhängigen-teilnehmern), [PERF-001d](#perf-001d--dauerläufe-7-und-30-tage), [RELEASE-001d](#release-001d--unabhängige-externe-sicherheitsprüfung), [RELEASE-001e](#release-001e--rechtliche-beurteilung-deutschlandeu-und-datenschutz), [RELEASE-001f](#release-001f--lizenzentscheidung)
 
@@ -585,14 +585,14 @@ Blockiert (0): keine
 - Abnahmenachweis: Zuordnung zu 49 Heal-Tests; alle grün im Baseline-Lauf vom 2026-12-17.
 
 ### HEAL-001b – Snapshots über 64 MiB
-- Status: OFFEN
+- Status: IN_ARBEIT
 - Priorität: P0
 - Bereich: Snapshots
 - Abhängigkeiten: HEAL-001a
 - Abnahme: Begrenzte, verifizierbare Stückelung mit atomarer Übernahme; Tests zu Abbruch, Wiederaufnahme, falschen Stücken und Rückwärtskompatibilität.
-- Stand: `MAX_SNAPSHOT` = 64 MiB; darüber verweigert der Proposer den Checkpoint.
-- Beleg: ausstehend
-- Restarbeit: Entwurf und Implementierung.
+- Stand: Analyse: Die Übertragung ist bereits gestückelt (256-KiB-Stücke mit Digest je Fragment im Layout); die Grenze ist die Gesamtgröße im Speicher (`snapshot_bytes`, MSR-Kodierung im RAM). Das Layout wächst linear (≈ 380 KB bei 1 GiB) und passt bis etwa 5 GiB in einen Rahmen. Hauptursache des Wachstums ist HEAL-001d.
+- Beleg: [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md)
+- Restarbeit: Streamende Kodierung mit Stück-Merkle-Wurzel, Staging-Verzeichnis und atomarer Übernahme per Umbenennung; Tests zu Abbruch, Wiederaufnahme, falschen Stücken, Rückwärtskompatibilität (Format-Kennung).
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
@@ -605,6 +605,30 @@ Blockiert (0): keine
 - Stand: Lauf A lief vor `82ce450`, nur drei Paare danach wiederholt.
 - Beleg: ausstehend
 - Restarbeit: etwa 100 Minuten Laufzeit.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### HEAL-001d – Snapshot-Wachstum durch ein Zertifikat je ausgegebenem Coin
+- Status: OFFEN
+- Priorität: P0
+- Bereich: Snapshots, Skalierung
+- Abhängigkeiten: SCALE-001e
+- Abnahme: Snapshotgröße wächst nicht mehr um ein vollständiges Commit-Zertifikat je Coin-Entscheidung (z. B. Zertifikate über Stapel von Entscheidungen oder Verweis auf zertifizierte Registry-Schritte); weiterhin jede Entscheidung beim Import prüfbar; Größenmessung vorher/nachher.
+- Stand: Gemessen über die Signaturliste: höchstens 532 (28 Sitze) bzw. 49 (308 Sitze) Coin-Entscheidungen passen in 64 MiB; danach verweigert der Proposer Checkpoints.
+- Beleg: [research/v32/scale_limits.json](research/v32/scale_limits.json), [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md)
+- Restarbeit: Format entwerfen (gemeinsam mit SCALE-001e Variante B), Forschungsprofil, Tests.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-17
+
+### HEAL-001e – Heal-Manifeste für andere Geometrien als 7 × 4
+- Status: OFFEN
+- Priorität: P0
+- Bereich: Heal
+- Abhängigkeiten: Q7-003
+- Abnahme: `require_geometry` und `GEOMETRY` sind an die zertifizierte Geometrie gebunden statt fest 7 × 4 (19/5/3); Tests für mindestens zwei weitere zulässige Geometrien.
+- Stand: Heal lehnt jede Geometrie außer 7 × 4 ab (`heal/manifest.py`).
+- Beleg: [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md)
+- Restarbeit: nach Q7-003 (paralleler Thread) umsetzen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
@@ -1007,3 +1031,4 @@ Blockiert (0): keine
 | 2026-12-17 | RELEASE-001a, RELEASE-001c, FUTURE-001a | → IN_PRUEFUNG | Freigabekriterien, Fragenkataloge, Statusentwurf, eCash-Schnittstellen | Eigentümer-Review |
 | 2026-12-17 | PAY-001d, PAY-001f | → IN_PRUEFUNG | Rotationsprototyp mit beschränkter Wartezeit und atomgenauer Aufteilung; Skalierung: Planung billig, Arbeitsvolumen ist die Grenze | Konsensintegration PAY-001g, UI PAY-001e |
 | 2026-12-17 | HEAL-001a, VAULT-001a, VAULT-001e | → ERLEDIGT / neu | Heal- und Tresorfunktionen je Prüfpunkt Tests zugeordnet, alle grün; Lücken benannt; Namenskollision Vault erfasst | HEAL-001b/c, VAULT-001b–d |
+| 2026-12-17 | HEAL-001b, HEAL-001d, HEAL-001e | → IN_ARBEIT / neu | Übertragung ist schon gestückelt; Engpass ist ein Zertifikat je Coin: max. 532 (28 Sitze) bzw. 49 (308 Sitze) Entscheidungen in 64 MiB; Heal nur für 7 × 4 | Format, Streaming, Geometriebindung |
