@@ -25,3 +25,18 @@ Vollständigkeit gegenüber dem Ledger noch Gültigkeit der Transaktionskörper.
 Vor Node-Integration sind eine atomare Bindung aller Stapel an das Manifest,
 Prüfung der Eingaben und Abhängigkeiten sowie der Umgang mit Einzel-QCs bei
 Refund und Weiterleitung erforderlich. Keine Änderung an Ledger oder Altprofilen.
+
+## SCALE-001h · Transportversuch
+
+`python -m pytest -q tests/v32/test_cert_parts.py` prüft 336 echte Signaturen.
+Ein Rahmen mit allen Signaturen scheitert am unveränderten 2-MiB-Limit.
+Elf Teile mit je bis zu 32 Einträgen passen einzeln in 256 KiB. Der Empfänger
+hält höchstens ceil(Sitze / 32) solcher Bytefolgen zuzüglich Verwaltungsdaten
+und temporär dekodierter Signaturen. Der erwartete Digest bindet Konfiguration,
+Aussage, Anzahl und alle Teile in Indexreihenfolge. Fremde Teile fallen bei
+Abschluss auf. Selbst bei passendem Digest bleibt jede Signatur prüfpflichtig.
+
+Die aufrufende Schicht muss die vertrauenswürdige Aussage und den Digest
+festlegen, je Quelle und Runde nur eine Rekonstruktion zulassen, beim Timeout
+abort() aufrufen und nach Neustart alle Teile erneut anfordern. Diese
+Netzwerksteuerung ist noch nicht in omuntad eingebaut.
