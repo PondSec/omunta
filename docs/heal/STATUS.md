@@ -234,4 +234,4 @@ Literatur, getrennt nach Fehlermodell (keine Geschwindigkeits- oder Neuheitsauss
 | `82ce450` | `gc` behält frische Fragmente bei Freigaben in anderer Reihenfolge; Probe wartet auf stabile Freigabe |
 | letzter Commit | Dokumentation, Messdaten, Prüfsummen |
 
-`SHA256SUMS` ist mit `python tools/v20/manifest.py write` neu geschrieben. `HEAL-SHA256SUMS` listet die vom Patch berührten und die neuen Heal-Dateien mit ihren aktuellen Prüfsummen. Gegenüber `PATCHED-SHA256SUMS` weichen erwartungsgemäß die im Daemon geänderten Dateien ab (u. a. `snapshot.py`, `daemon.py`, `heal/manifest.py`, `replace_lab.py`).
+`SHA256SUMS` ist mit `python tools/v20/manifest.py write` neu geschrieben. `HEAL-SHA256SUMS` listet die vom Patch berührten und die neuen Heal-Dateien mit ihren aktuellen Prüfsummen. Gegenüber `PATCHED-SHA256SUMS` (20 Dateien) weichen genau vier bewusst geänderte Dateien ab: `src/omunta/snapshot.py`, `src/omunta/node/daemon.py`, `tools/field/sites.py` und `tools/heal/replace_lab.py`. Die übrigen 16 sind unverändert. Prüfen: `sha256sum -c HEAL-SHA256SUMS` und `python tools/v20/manifest.py verify` (letzteres in einem sauberen Export ohne `.git`).
