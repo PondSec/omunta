@@ -487,7 +487,7 @@ Blockiert (0): keine
 - Abnahme: Wie im Gesamtauftrag §4 Q7-002 (30 Jahre, Zielwerte, p-Reihe, Kandidaten, Schranke, exakte und stabile Numerik, Sensitivität).
 - Stand: Faktor 20 verworfen. 157.788 Wahlen, Union-Bound je Wahl (gilt bei beliebiger Abhängigkeit zwischen Wahlen), Schranken 1 % … 0,001 %, f = 1 … 33 %. Binomial, hypergeometrisch, Beta-Binomial, Betreiberblöcke, gewichtete Auswahl (Monte Carlo), Regionsausfall, Sensitivität. Hypothesentabelle bei ε = 1 %: 10 % → 84, 15 % → 140, 20 % → 308 exakt minimal; 25 % → 812 minimal (840 reicht), 30 % → 5.404 (5.628 reicht). 30 % bei ε = 0,1 % braucht ≈ 6.216 Sitze; 33 % ist praktisch unerreichbar. Korrelation ρ = 0,01 bei 25 % ist mit keiner Größe erreichbar. Numerik: exakt, scipy, Log-Raum und mpmath stimmen auf 6e−13 (log10) überein.
 - Beleg: [tools/v32/sizing.py](tools/v32/sizing.py), [research/v32/sizing/sizing.json](research/v32/sizing/sizing.json), [research/v32/TABLES.md](research/v32/TABLES.md)
-- Restarbeit: Dokumentation THIRTY_YEAR_MODEL.md und Prüfung durch eine zweite Person.
+- Restarbeit: Prüfung durch eine zweite Person (Dokumentation: docs/v32/aq7/THIRTY_YEAR_MODEL.md).
 - Verantwortlich: Thread „Build v0.32 Adaptive Q7 und PoCC“
 - Aktualisiert: 2026-12-17
 
@@ -498,7 +498,7 @@ Blockiert (0): keine
 - Abhängigkeiten: Q7-001
 - Abnahme: Wie im Gesamtauftrag §4 Q7-003 (Profil `v32-adaptive-q7`, Genesis-Bindung, Übergänge 28 → … → 840, kontrolliertes Warten, Alt-Commit-Befund).
 - Stand: Profil `v32-adaptive-q7` mit eigener Geometrie-Domäne `OMUNTA/v0.32/geometry` (bindet Regel und Sitze je Region); alte Profile unverändert. Laborengine [src/omunta/v32/epochs.py](src/omunta/v32/epochs.py): COMMIT durch altes Quorum, READY durch neues, Übergangszertifikate als Linie, Sign-once-Journal, SafetyHalt mit Doppelsignatur-Beleg, offene Transaktionen werden übertragen, Reserve 54/46 ohne Burn. Deterministischer Regler [src/omunta/v32/controller.py](src/omunta/v32/controller.py) mit Hysterese und Warten mit Begründung. Echtes Mehrprozess-Netz 28 Sitze (omuntad): Fortschritt bei h = 7 Ausfällen, Halt bei 8, aber **keine Wiederaufnahme** nach Neustart eines Sitzes binnen 360 s (Q7-003b). omuntad selbst kann die Größe noch nicht live ändern (Q7-003a).
-- Beleg: [tests/v32/test_reconfig.py](tests/v32/test_reconfig.py), [tests/v32/test_aq7_profile.py](tests/v32/test_aq7_profile.py), [tools/v32/process_aq7.py](tools/v32/process_aq7.py), [research/v32/scaling/process-aq7-28.json](research/v32/scaling/process-aq7-28.json)
+- Beleg: [docs/v32/aq7/RECONFIGURATION.md](docs/v32/aq7/RECONFIGURATION.md), [tests/v32/test_reconfig.py](tests/v32/test_reconfig.py), [tests/v32/test_aq7_profile.py](tests/v32/test_aq7_profile.py), [tools/v32/process_aq7.py](tools/v32/process_aq7.py), [research/v32/scaling/process-aq7-28.json](research/v32/scaling/process-aq7-28.json)
 - Restarbeit: Q7-003a, Q7-003b; Mehrprozess-Netz 56 Sitze; Alt-Commit-Befund aus docs/v028 §8 Nr. 1 gegen die neue Engine prüfen.
 - Verantwortlich: Thread „Build v0.32 Adaptive Q7 und PoCC“
 - Aktualisiert: 2026-12-17
@@ -1076,3 +1076,4 @@ Blockiert (0): keine
 | 2026-12-17 | DOC-001, DOC-001a | OFFEN → IN_ARBEIT | Abschlussbericht und Wiederaufnahme aktualisiert; nächste fünf Aufgaben neu gesetzt | Abnahmematrix, Geldmodellbericht, LaTeX-Entwurf |
 | 2026-12-17 | Q7-001, Q7-002, Q7-003, POCC-001 | Q7-002 → IN_PRUEFUNG, Rest IN_ARBEIT; neu: Q7-001a, Q7-003a, Q7-003b (OFFEN) | Ergebnisse aus `dev-adaptive-q7` eingetragen (AQ7-Regel, Referenz, Dimensionierung, Laborengine, PoCC-Labor, 28er-Mehrprozess-Netz) | Doku docs/v32, Live-Rekonfiguration, Wiederaufnahme nach Halt |
 | 2026-12-17 | Q7-001 | IN_ARBEIT | Beweise und Maximalität schriftlich: docs/v32/aq7/MATHEMATICAL_PROOFS.md, MAXIMALITY.md; Process-Tool mit Log-Sicherung | formales Modell (Q7-001a), offene Maximalitätsfrage bei geradem d |
+| 2026-12-17 | Q7-002, Q7-003 | unverändert | Dokumentation THIRTY_YEAR_MODEL.md, RECONFIGURATION.md, ROTATION.md unter docs/v32/aq7 | Zweitprüfung Q7-002; Q7-003a/b |
