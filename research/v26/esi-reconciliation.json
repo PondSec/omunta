@@ -1,0 +1,809 @@
+{
+ "version": "0.26",
+ "kind": "ANALYSIS (exact) + REGISTRY CHECK (real consensus code, accelerated)",
+ "git_revision": "cb94dba",
+ "headline": {
+  "guardian_budget_per_day": 3456.0,
+  "locked_inflow_per_day": 1589.76,
+  "lock_days": 180,
+  "X_locked_total": 286156.8,
+  "current_epoch_bound": 95385.6,
+  "min_conflict_16": 6,
+  "coalition_reserve_16": 35769.6,
+  "covered_gain_V58": 2014.1065,
+  "v25_reported": {
+   "X": 286156.8,
+   "epoch": 95385.6,
+   "coalition": 35769.6,
+   "covered": 2014.1
+  },
+  "arithmetic_consistent": true
+ },
+ "timeline": {
+  "nominal_lock_rounds": 51840,
+  "nominal_lock_days": 180.0,
+  "obligation_epoch_rounds": 288,
+  "evidence_window_rounds": 288,
+  "obligation_lifetime_rounds": "epoch remainder + W, i.e. at most L + W = 576 (2 days)",
+  "deadline_rule": "deadline = (e+1)L + W, released at the first step with rounds > deadline (inclusive)",
+  "open_obligations_at_epoch_start": 3,
+  "extra_hold_beyond_lock_rounds": "at most L + W = 576 (released only after both lock and deadline)",
+  "lock_vs_inflow": "locked stock = 180 days of 46 % inflow; obligations re-bind the same stock daily"
+ },
+ "recursion": {
+  "rows": [
+   {
+    "day": 0,
+    "X": 1589.76,
+    "b_current": 1589.76,
+    "ratio": 1.0
+   },
+   {
+    "day": 1,
+    "X": 3179.52,
+    "b_current": 1589.76,
+    "ratio": 0.5
+   },
+   {
+    "day": 2,
+    "X": 4769.28,
+    "b_current": 1589.76,
+    "ratio": 0.333333
+   },
+   {
+    "day": 3,
+    "X": 6359.04,
+    "b_current": 3179.52,
+    "ratio": 0.5
+   },
+   {
+    "day": 4,
+    "X": 7948.8,
+    "b_current": 3179.52,
+    "ratio": 0.4
+   },
+   {
+    "day": 5,
+    "X": 9538.56,
+    "b_current": 3179.52,
+    "ratio": 0.333333
+   },
+   {
+    "day": 6,
+    "X": 11128.32,
+    "b_current": 4769.28,
+    "ratio": 0.428571
+   },
+   {
+    "day": 178,
+    "X": 284567.04,
+    "b_current": 95385.6,
+    "ratio": 0.335196
+   },
+   {
+    "day": 179,
+    "X": 286156.8,
+    "b_current": 95385.6,
+    "ratio": 0.333333
+   },
+   {
+    "day": 180,
+    "X": 286156.8,
+    "b_current": 95385.6,
+    "ratio": 0.333333
+   },
+   {
+    "day": 181,
+    "X": 286156.8,
+    "b_current": 95385.6,
+    "ratio": 0.333333
+   },
+   {
+    "day": 182,
+    "X": 286156.8,
+    "b_current": 95385.6,
+    "ratio": 0.333333
+   },
+   {
+    "day": 183,
+    "X": 286156.8,
+    "b_current": 95385.6,
+    "ratio": 0.333333
+   },
+   {
+    "day": 364,
+    "X": 286156.8,
+    "b_current": 95385.6,
+    "ratio": 0.333333
+   },
+   {
+    "day": 365,
+    "X": 286156.8,
+    "b_current": 95385.6,
+    "ratio": 0.333333
+   },
+   {
+    "day": 366,
+    "X": 286156.8,
+    "b_current": 95385.6,
+    "ratio": 0.333333
+   },
+   {
+    "day": 399,
+    "X": 286156.8,
+    "b_current": 95385.6,
+    "ratio": 0.333333
+   }
+  ],
+  "period3_tail": [
+   95385.6,
+   95385.6,
+   95385.6
+  ],
+  "sum_tail_equals_X": true
+ },
+ "rotation_dilution": [
+  {
+   "seats": 16,
+   "pool_M": 16,
+   "min_conflict": 6,
+   "locked_per_credential": 17884.8,
+   "coalition_epoch_exclusive": 35769.6,
+   "coalition_whole_locked": 107308.8,
+   "factor_vs_static": "1",
+   "covered_gain_V_static": 2014.1065,
+   "covered_gain_V_dynamic": 805.6426
+  },
+  {
+   "seats": 16,
+   "pool_M": 28,
+   "min_conflict": 6,
+   "locked_per_credential": 10219.8857,
+   "coalition_epoch_exclusive": 20439.7714,
+   "coalition_whole_locked": 61319.3143,
+   "factor_vs_static": "4/7",
+   "covered_gain_V_static": 1150.918,
+   "covered_gain_V_dynamic": 460.3672
+  },
+  {
+   "seats": 16,
+   "pool_M": 100,
+   "min_conflict": 6,
+   "locked_per_credential": 2861.568,
+   "coalition_epoch_exclusive": 5723.136,
+   "coalition_whole_locked": 17169.408,
+   "factor_vs_static": "4/25",
+   "covered_gain_V_static": 322.257,
+   "covered_gain_V_dynamic": 128.9028
+  },
+  {
+   "seats": 16,
+   "pool_M": 1000,
+   "min_conflict": 6,
+   "locked_per_credential": 286.1568,
+   "coalition_epoch_exclusive": 572.3136,
+   "coalition_whole_locked": 1716.9408,
+   "factor_vs_static": "2/125",
+   "covered_gain_V_static": 32.2257,
+   "covered_gain_V_dynamic": 12.8903
+  },
+  {
+   "seats": 16,
+   "pool_M": 10000,
+   "min_conflict": 6,
+   "locked_per_credential": 28.6157,
+   "coalition_epoch_exclusive": 57.2314,
+   "coalition_whole_locked": 171.6941,
+   "factor_vs_static": "1/625",
+   "covered_gain_V_static": 3.2226,
+   "covered_gain_V_dynamic": 1.289
+  },
+  {
+   "seats": 64,
+   "pool_M": 100,
+   "min_conflict": 22,
+   "locked_per_credential": 2861.568,
+   "coalition_epoch_exclusive": 20984.832,
+   "coalition_whole_locked": 62954.496,
+   "factor_vs_static": "16/25",
+   "covered_gain_V_static": 1004.3678,
+   "covered_gain_V_dynamic": 354.4827
+  },
+  {
+   "seats": 64,
+   "pool_M": 1000,
+   "min_conflict": 22,
+   "locked_per_credential": 286.1568,
+   "coalition_epoch_exclusive": 2098.4832,
+   "coalition_whole_locked": 6295.4496,
+   "factor_vs_static": "8/125",
+   "covered_gain_V_static": 100.4368,
+   "covered_gain_V_dynamic": 35.4483
+  },
+  {
+   "seats": 64,
+   "pool_M": 10000,
+   "min_conflict": 22,
+   "locked_per_credential": 28.6157,
+   "coalition_epoch_exclusive": 209.8483,
+   "coalition_whole_locked": 629.545,
+   "factor_vs_static": "4/625",
+   "covered_gain_V_static": 10.0437,
+   "covered_gain_V_dynamic": 3.5448
+  },
+  {
+   "seats": 202,
+   "pool_M": 1000,
+   "min_conflict": 68,
+   "locked_per_credential": 286.1568,
+   "coalition_epoch_exclusive": 6486.2208,
+   "coalition_whole_locked": 19458.6624,
+   "factor_vs_static": "101/500",
+   "covered_gain_V_static": 295.0726,
+   "covered_gain_V_dynamic": 98.3575
+  },
+  {
+   "seats": 202,
+   "pool_M": 10000,
+   "min_conflict": 68,
+   "locked_per_credential": 28.6157,
+   "coalition_epoch_exclusive": 648.6221,
+   "coalition_whole_locked": 1945.8662,
+   "factor_vs_static": "101/5000",
+   "covered_gain_V_static": 29.5073,
+   "covered_gain_V_dynamic": 9.8358
+  }
+ ],
+ "registry_check": {
+  "profile": "v25-secure",
+  "sizes": [
+   4
+  ],
+  "pool_M": 16,
+  "obligation_rounds": 20,
+  "evidence_window": 20,
+  "lock_rounds": 400,
+  "rounds": 1300,
+  "samples": [
+   {
+    "rounds": 40,
+    "locked_all": 22080000000,
+    "locked_active": 22080000000,
+    "current_bound_active": 11040000000,
+    "credentials_with_reserve": 4,
+    "open": 8
+   },
+   {
+    "rounds": 60,
+    "locked_all": 32982000000,
+    "locked_active": 27048000000,
+    "current_bound_active": 10488000000,
+    "credentials_with_reserve": 5,
+    "open": 13
+   },
+   {
+    "rounds": 80,
+    "locked_all": 43884000000,
+    "locked_active": 29256000000,
+    "current_bound_active": 16008000000,
+    "credentials_with_reserve": 6,
+    "open": 14
+   },
+   {
+    "rounds": 100,
+    "locked_all": 54786000000,
+    "locked_active": 28704000000,
+    "current_bound_active": 13248000000,
+    "credentials_with_reserve": 7,
+    "open": 14
+   },
+   {
+    "rounds": 120,
+    "locked_all": 65688000000,
+    "locked_active": 25392000000,
+    "current_bound_active": 12696000000,
+    "credentials_with_reserve": 8,
+    "open": 14
+   },
+   {
+    "rounds": 140,
+    "locked_all": 76590000000,
+    "locked_active": 25392000000,
+    "current_bound_active": 12696000000,
+    "credentials_with_reserve": 9,
+    "open": 14
+   },
+   {
+    "rounds": 160,
+    "locked_all": 87492000000,
+    "locked_active": 25392000000,
+    "current_bound_active": 12696000000,
+    "credentials_with_reserve": 10,
+    "open": 14
+   },
+   {
+    "rounds": 180,
+    "locked_all": 98394000000,
+    "locked_active": 25392000000,
+    "current_bound_active": 12696000000,
+    "credentials_with_reserve": 11,
+    "open": 14
+   },
+   {
+    "rounds": 200,
+    "locked_all": 109296000000,
+    "locked_active": 25392000000,
+    "current_bound_active": 12696000000,
+    "credentials_with_reserve": 12,
+    "open": 14
+   },
+   {
+    "rounds": 220,
+    "locked_all": 120198000000,
+    "locked_active": 25392000000,
+    "current_bound_active": 12696000000,
+    "credentials_with_reserve": 13,
+    "open": 14
+   },
+   {
+    "rounds": 240,
+    "locked_all": 131100000000,
+    "locked_active": 25392000000,
+    "current_bound_active": 12696000000,
+    "credentials_with_reserve": 14,
+    "open": 14
+   },
+   {
+    "rounds": 260,
+    "locked_all": 142002000000,
+    "locked_active": 25392000000,
+    "current_bound_active": 12696000000,
+    "credentials_with_reserve": 15,
+    "open": 14
+   },
+   {
+    "rounds": 280,
+    "locked_all": 152904000000,
+    "locked_active": 25392000000,
+    "current_bound_active": 12696000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 300,
+    "locked_all": 163806000000,
+    "locked_active": 31326000000,
+    "current_bound_active": 12696000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 320,
+    "locked_all": 174708000000,
+    "locked_active": 40020000000,
+    "current_bound_active": 12696000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 340,
+    "locked_all": 185610000000,
+    "locked_active": 51474000000,
+    "current_bound_active": 18630000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 360,
+    "locked_all": 196512000000,
+    "locked_active": 65688000000,
+    "current_bound_active": 21390000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 380,
+    "locked_all": 207414000000,
+    "locked_active": 70656000000,
+    "current_bound_active": 24150000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 400,
+    "locked_all": 218316000000,
+    "locked_active": 72864000000,
+    "current_bound_active": 26910000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 420,
+    "locked_all": 218730000000,
+    "locked_active": 69690000000,
+    "current_bound_active": 20976000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 440,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 460,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 480,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 500,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 520,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 540,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 560,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 580,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 600,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 620,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 640,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 660,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 680,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 700,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 720,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 740,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 760,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 780,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 800,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 820,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 840,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 860,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 880,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 900,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 920,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 940,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 960,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 980,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 1000,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 1020,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 1040,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 1060,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 1080,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 1100,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 1120,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 1140,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 1160,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 1180,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 1200,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 1220,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 1240,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 1260,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 1280,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   },
+   {
+    "rounds": 1300,
+    "locked_all": 218592000000,
+    "locked_active": 69000000000,
+    "current_bound_active": 23598000000,
+    "credentials_with_reserve": 16,
+    "open": 14
+   }
+  ],
+  "active_share_of_locked_after_600": 0.3157,
+  "predicted_n_over_M": 0.25,
+  "current_bound_share_of_active_locked": 0.342,
+  "predicted_third": 0.3333
+ },
+ "esi_corrections": {
+  "lab_4_guardians": {
+   "R": 16.56010868,
+   "G": 0.1,
+   "MODEL": 119.23,
+   "OBSERVED": 165.6,
+   "CONSERVATIVE_v25 (V=min(1, V_static=1))": 149.19,
+   "CONSERVATIVE_v26 (V=min(1, V_dynamic=1/2))": 74.6,
+   "GUARANTEED": 0
+  },
+  "year1_16_guardians": {
+   "R_v25_static_set": 35769.6,
+   "ESI_CONS_G100_v25": 201.41,
+   "ESI_CONS_G100_V_dynamic": 80.56,
+   "ESI_CONS_G100_M100_V_dynamic": 12.89,
+   "ESI_CONS_G100_M1000_V_dynamic": 1.289
+  },
+  "interpretation": {
+   "ESI >= 10": "target margin reached (within the stated assumptions)",
+   "1 < ESI < 10": "expected net return of the violation negative in the model, below target margin",
+   "ESI < 1": "positive expected net incentive under the chosen assumptions"
+  }
+ }
+}

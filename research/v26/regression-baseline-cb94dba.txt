@@ -1,0 +1,10 @@
+# v0.25 baseline regression on clean worktree cb94dba (git worktree), 2026-12-17T08:09:47Z
+# command: PYTHONPATH=src LD_LIBRARY_PATH=/opt/openssl35/lib python3 -m pytest -q -p no:cacheprovider tests
+# OpenSSL 3.5.4 built from source for omunta_legacy (ctypes libcrypto), cryptography 50.0.1 (bundled OpenSSL 4.0.2) for omunta
+........................................................................ [ 96%]
+....................................                                     [100%]
+1116 passed in 517.10s (0:08:37)
+
+real	8m38.242s
+user	8m3.565s
+sys	0m9.159s
