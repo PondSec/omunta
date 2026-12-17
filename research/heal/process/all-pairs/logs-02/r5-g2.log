@@ -1,0 +1,4 @@
+2026-12-17 14:11:35,329 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:11:36,281 INFO omuntad: node r5-g2 role=guardian chain=533a63398cb0fdb4 step=0
+2026-12-17 14:11:36,299 INFO omuntad: p2p 127.0.0.1:21122  api 127.0.0.1:21172  admin disabled
+2026-12-17 14:15:31,568 INFO omunta.heal: checkpoint 36 released, pin e9f820d12a46dace, receipts [4, 4, 4, 4, 4, 4, 4]

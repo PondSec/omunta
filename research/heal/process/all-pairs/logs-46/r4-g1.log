@@ -1,0 +1,18 @@
+2026-12-17 15:30:16,754 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:30:17,715 INFO omuntad: node r4-g1 role=guardian chain=53ee5c8b1112cc1b step=0
+2026-12-17 15:30:17,747 INFO omuntad: p2p 127.0.0.1:21117  api 127.0.0.1:21167  admin disabled
+2026-12-17 15:31:05,704 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:31:07,833 INFO omuntad: node r4-g1 role=guardian chain=53ee5c8b1112cc1b step=10
+2026-12-17 15:31:07,861 INFO omuntad: p2p 127.0.0.1:21117  api 127.0.0.1:21167  admin disabled
+2026-12-17 15:31:15,642 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 14, 'fresh_reports': 25, 'problems': [], 'lost_ledger': False, 'fenced': False, 'opened_after_s': 7.526}
+2026-12-17 15:31:54,760 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:31:55,772 INFO omuntad: node r4-g1 role=guardian chain=53ee5c8b1112cc1b step=0
+2026-12-17 15:31:55,815 INFO omuntad: p2p 127.0.0.1:21117  api 127.0.0.1:21167  admin disabled
+2026-12-17 15:32:02,224 WARNING omuntad: signer start-up gate: catching-up {'state': 'catching-up', 'target': 33, 'fresh_reports': 27, 'problems': [], 'lost_ledger': True, 'fenced': True, 'opened_after_s': None}
+2026-12-17 15:32:07,471 WARNING omunta.heal: restore staged at step 24 from regions [0, 1, 2, 3, 5]; restarting to swap
+2026-12-17 15:32:07,723 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:32:08,067 INFO omuntad: node r4-g1 role=guardian chain=53ee5c8b1112cc1b step=24
+2026-12-17 15:32:08,079 INFO omuntad: p2p 127.0.0.1:21117  api 127.0.0.1:21167  admin disabled
+2026-12-17 15:32:12,491 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 33, 'fresh_reports': 21, 'problems': [], 'lost_ledger': True, 'fenced': True, 'opened_after_s': 4.419}
+2026-12-17 15:32:15,191 INFO omunta.heal: repaired own fragment 4 of checkpoint 24
+2026-12-17 15:33:46,875 INFO omunta.heal: repaired own fragment 4 of checkpoint 56

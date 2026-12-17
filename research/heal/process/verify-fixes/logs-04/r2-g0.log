@@ -1,0 +1,8 @@
+2026-12-17 15:58:32,758 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:58:33,732 INFO omuntad: node r2-g0 role=guardian chain=a4f79f8f7a689814 step=0
+2026-12-17 15:58:33,760 INFO omuntad: p2p 127.0.0.1:21008  api 127.0.0.1:21058  admin disabled
+2026-12-17 16:00:18,379 WARNING omunta.heal: checkpoint 16 withheld: coverage [0, 4, 4, 4, 0, 4, 4]
+2026-12-17 16:02:31,843 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 16:02:33,892 INFO omuntad: node r2-g0 role=guardian chain=a4f79f8f7a689814 step=34
+2026-12-17 16:02:33,905 INFO omuntad: p2p 127.0.0.1:21008  api 127.0.0.1:21058  admin disabled
+2026-12-17 16:02:40,891 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 36, 'fresh_reports': 27, 'problems': [], 'lost_ledger': False, 'fenced': False, 'opened_after_s': 6.743}

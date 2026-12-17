@@ -31,18 +31,18 @@ Integration und Annahmen: [INTEGRATION.md](INTEGRATION.md). Bedienung: [BETRIEB.
 
 ## 2 · Abnahmebefehle (§4)
 
-Alle auf Commit `4b1797c` (Code), Python 3.13, 4 CPUs. ML-DSA braucht OpenSSL ≥ 3.5; die System-OpenSSL des Containers ist 3.0.13, deshalb lief alles mit `LD_LIBRARY_PATH` auf eine OpenSSL 3.5.9 (conda-forge). Protokolle unter `research/heal/acceptance/`.
+Alle auf dem Endstand `82ce450` (Code), Python 3.13, 4 CPUs. ML-DSA braucht OpenSSL ≥ 3.5; die System-OpenSSL des Containers ist 3.0.13, deshalb lief alles mit `LD_LIBRARY_PATH` auf eine OpenSSL 3.5.9 (conda-forge). Protokolle unter `research/heal/acceptance/`.
 
 | Befehl | Ergebnis | Protokoll |
 |---|---|---|
-| `pytest -q tests/field tests/heal` | 295 passed | `pytest-field-heal.log` |
+| `pytest -q tests/field tests/heal` | 297 passed | `pytest-field-heal.log` |
 | `pytest -n 3 -q -rs tests --ignore=tests/field --ignore=tests/heal` | 1038 passed, 0 skipped | `pytest-main.log` |
-| `pytest -n 3 -q tests` (alles zusammen) | 1333 passed | – |
-| `python tools/field/live.py` | PASS (29 Prozesse, gemeinsamer Wert, Geldmenge erhalten) | `live.log` |
+| `pytest -n 3 -q tests` (alles zusammen) | 1335 passed | – |
+| `python tools/field/live.py` | Auf dem Endstand 3 von 4 Läufen PASS. Lauf 1 brach direkt nach der Rückkehr der Knoten an der Sofortprüfung `conserved` ab (ein Knoten war noch beim Nachholen); die drei Wiederholungen bestanden. Das Heal-Profil ist in diesem Werkzeug aus. Vorher auf `4b1797c`: PASS | `live-run1-fail.log`, `live-run2..4.log` |
 | `PYTHONPATH=src:tests/v19 python tools/heal/return_lab.py` | rc 0, `all_eight_signed: true` | `return_lab.log` |
 | `PYTHONPATH=src:tests/v19 python tools/heal/replace_lab.py` | rc 0, 8 neue Schlüssel, Wiedereinspielung ok | `replace_lab.log` |
 
-Vor allen Änderungen (Patch-Stand `b2a6618`): 266 bzw. 1038 passed, live/return/replace bestanden. Eine Regression, die erst `replace_lab` zeigte (Konfigurationsdigest über `MAX_WIRE`), ist behoben und hat einen eigenen Test.
+Vor allen Änderungen (Patch-Stand `b2a6618`): 266 bzw. 1038 passed, live/return/replace bestanden. `live.py` wurde nicht verändert; ob seine Sofortprüfung schon vor dem Patch gelegentlich fehlschlägt, ist nicht untersucht. Eine Regression, die erst `replace_lab` zeigte (Konfigurationsdigest über `MAX_WIRE`), ist behoben und hat einen eigenen Test.
 
 ## 3 · Reale Mehrprozesstests
 
@@ -60,7 +60,129 @@ Fälle:
 
 Ablauf: erst ein Regionspaar mit allen Fällen, dann alle 21 Paare. Fälle 3, 4 und 6 hängen nicht vom Paar ab und laufen nur beim ersten Paar.
 
-<!-- RUNS -->
+### 3.1 Lauf A: alle 21 Paare (`research/heal/process/all-pairs/`)
+
+Commit `eaef3a40545a576b9b945f1172a3e076ac4ad467` · Version 0.24.0 · Profil accelerated-test (devnet init)  
+Topologie: 7 regions x 4 guardians + 1 full node, local processes on 127.0.0.1, TLS 1.3 + ML-DSA-65  
+Art: local-processes (not distributed hosts, not simulation)  
+Hardware: 4 CPUs, x86_64, Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39, Python 3.13.18  
+Ergebnis: **20 von 21 Paaren PASS**
+
+| Paar | Ergebnis | F1 Neustart→Gate offen s | F2 Holen s (max) | F2 Staging s (max) | F2 Neustart→Gate s | F2 →volle Redundanz s | F2 →Ledgerübereinstimmung s | F2 geholt MB je Knoten | F5 Signaturen | F7 Reparaturen | WAN gesamt GB |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0-1 | PASS | 11.49 | 6.99 | 17.24 | 29.69 | 36.57 | 44.00 | 7.50 | 19 | msr-halves ×1, region-copy ×4 | 38.19 |
+| 0-2 | PASS | 9.77 | 2.92 | 24.84 | 31.31 | 33.50 | 45.11 | 6.21 | 19 | msr-halves ×2, region-copy ×3 | 24.56 |
+| 0-3 | PASS | 10.21 | 2.31 | 12.64 | 19.42 | 21.45 | 34.64 | 1.96 | 19 | msr-halves ×4, region-copy ×1 | 17.24 |
+| 0-4 | PASS | 8.59 | 5.29 | 14.06 | 25.86 | 30.04 | 75.30 | 5.40 | 19 | msr-halves ×1, region-copy ×4 (not-repaired) | 37.79 |
+| 0-5 | FAIL {'common_step': 37, 'values': 1, 'supply_views': 2, 'conserved': True, 'nodes':  | 9.62 | 3.58 | 18.85 | 26.18 | 29.34 | 41.80 | 5.65 | 19 | msr-halves ×4, region-copy ×1 | – |
+| 0-6 | PASS | 11.02 | 7.34 | 17.88 | 28.87 | 43.71 | 52.18 | 6.21 | 19 | msr-halves ×2, region-copy ×3 | 29.43 |
+| 1-2 | PASS | 13.93 | 7.66 | 14.99 | 28.24 | 33.33 | 41.19 | 4.35 | 19 | msr-halves ×1, region-copy ×4 | 22.56 |
+| 1-3 | PASS | 8.97 | 2.10 | 12.74 | 23.65 | 27.70 | 35.09 | 2.94 | 19 | msr-halves ×2, region-copy ×3 | 21.02 |
+| 1-4 | PASS | 12.42 | 3.76 | 14.21 | 26.80 | 31.31 | 45.28 | 4.46 | 19 | msr-halves ×4, region-copy ×1 | 25.83 |
+| 1-5 | PASS | 9.31 | 5.54 | 13.61 | 32.37 | 32.85 | 52.46 | 3.70 | 19 | msr-halves ×3, region-copy ×2 | 24.76 |
+| 1-6 | PASS | 11.97 | 7.21 | 14.78 | 24.44 | 31.60 | 42.26 | 6.03 | 19 | msr-halves ×3, region-copy ×2 | 27.90 |
+| 2-3 | PASS | 10.30 | 2.46 | 13.13 | 23.49 | 28.06 | 42.18 | 4.38 | 19 | msr-halves ×1, region-copy ×4 | 21.64 |
+| 2-4 | PASS | 14.30 | 4.29 | 14.94 | 28.41 | 31.39 | 70.28 | 4.83 | 19 | msr-halves ×1, region-copy ×2, rs-five ×2 (not-repaired) | 45.11 |
+| 2-5 | PASS | 13.55 | 6.15 | 17.05 | 28.45 | 33.52 | 57.61 | 5.92 | 19 | msr-halves ×3, region-copy ×2 | 30.79 |
+| 2-6 | PASS | 9.84 | 3.84 | 19.37 | 28.25 | 38.20 | 44.11 | 3.81 | 19 | msr-halves ×2, region-copy ×3 | 20.65 |
+| 3-4 | PASS | 10.32 | 2.46 | 13.12 | 26.17 | 30.23 | 51.38 | 5.14 | 19 | msr-halves ×2, region-copy ×2, rs-five ×1 (not-repaired) | 35.15 |
+| 3-5 | PASS | 11.42 | 1.91 | 11.36 | 24.96 | 29.88 | 40.88 | 4.57 | 19 | msr-halves ×1, region-copy ×4 | 25.16 |
+| 3-6 | PASS | 11.13 | 1.50 | 12.38 | 20.61 | 24.66 | 47.45 | 3.51 | 19 | region-copy ×3, rs-five ×2 | 15.79 |
+| 4-5 | PASS | 11.70 | 2.90 | 9.13 | 23.02 | 33.92 | 68.87 | 4.68 | 19 | region-copy ×4, rs-five ×1 (not-repaired) | 37.36 |
+| 4-6 | PASS | 12.71 | 1.53 | 11.75 | 22.16 | 22.30 | 39.36 | 4.24 | 19 | msr-halves ×2, region-copy ×3 | 22.50 |
+| 5-6 | PASS | 11.87 | 5.20 | 15.20 | 26.05 | 28.09 | 55.05 | 4.88 | 19 | msr-halves ×2, region-copy ×3 (not-repaired) | 38.56 |
+
+| Fall | Phase | Zahlungen | ok | Fehlerquote | p50 s | p95 s | p99 s | max. Lücke s |
+|---|---|---|---|---|---|---|---|---|
+| 0 | before | 158 | 158 | 0.00 | 3.45 | 9.55 | 15.73 | 16.01 |
+| None | setup | 42 | 42 | 0.00 | 2.04 | 3.11 | 3.13 | 1.54 |
+| 1 | outage | 114 | 112 | 0.02 | 2.96 | 18.96 | 34.62 | 33.47 |
+| 1 | restart | 288 | 287 | 0.00 | 3.75 | 10.14 | 16.08 | 12.32 |
+| 1 | returned | 111 | 111 | 0.00 | 4.07 | 8.95 | 10.55 | 8.12 |
+| 2 | outage | 108 | 105 | 0.03 | 4.48 | 16.41 | 31.60 | 32.32 |
+| 2 | restoring | 303 | 281 | 0.07 | 5.11 | 14.93 | 39.07 | 45.08 |
+| 2 | returned | 92 | 80 | 0.13 | 4.38 | 15.97 | 36.88 | 29.50 |
+| 3 | journal-loss | 24 | 16 | 0.33 | 4.35 | 66.39 | 66.39 | 47.87 |
+| 4 | disturbed-restore | 7 | 7 | 0.00 | 7.62 | 12.41 | 12.41 | 12.41 |
+| 4 | returned | 4 | 4 | 0.00 | 5.68 | 13.02 | 13.02 | 10.75 |
+| 5 | nine-stopped | 31 | 24 | 0.23 | 8.28 | 16.04 | 22.13 | 8.28 |
+| 5 | recover | 134 | 120 | 0.10 | 5.63 | 13.62 | 24.43 | 64.38 |
+| 6 | lifted | 3 | 3 | 0.00 | 3.44 | 5.20 | 5.20 | 5.20 |
+| 7 | done | 36 | 36 | 0.00 | 4.37 | 7.16 | 12.37 | 3.74 |
+| 7 | fragment-loss | 361 | 355 | 0.02 | 5.30 | 9.78 | 15.40 | 11.00 |
+
+Fehlerursachen (Zählung über alle Paare):
+
+- Fall 1, outage: 2× `s failed: error: insufficient verified funds in at most 8 coins (atomic multi-input limit)`
+- Fall 1, restart: 1× `not finalised within 120 s`
+- Fall 2, outage: 3× `s failed: error: insufficient verified funds in at most 8 coins (atomic multi-input limit)`
+- Fall 2, restoring: 22× `s failed: error: insufficient verified funds in at most 8 coins (atomic multi-input limit)`
+- Fall 2, returned: 12× `s failed: error: insufficient verified funds in at most 8 coins (atomic multi-input limit)`
+- Fall 3, journal-loss: 8× `s failed: error: insufficient verified funds in at most 8 coins (atomic multi-input limit)`
+- Fall 5, nine-stopped: 7× `s failed: error: insufficient verified funds in at most 8 coins (atomic multi-input limit)`
+- Fall 5, recover: 14× `s failed: error: insufficient verified funds in at most 8 coins (atomic multi-input limit)`
+- Fall 7, fragment-loss: 6× `s failed: error: insufficient verified funds in at most 8 coins (atomic multi-input limit)`
+
+Ledgerübereinstimmung am Ende: 21 von 21 Paaren mit genau einem Zustandswert über alle 29 Knoten und erhaltener Geldmenge.
+
+
+**Paar 0-5** scheiterte nur an der Schlussprüfung der Probe: Registerwert und Geldmenge stimmten auf allen 29 Knoten überein, aber die 29 nacheinander gelesenen `issued`-Werte überspannten einen Registerschritt (die Emission erhöht `issued` jeden Schritt). Die Probe liest den Wert jetzt erneut (Commit `9485599`). Wiederholung von 0-5 mit derselben Codebasis: **PASS** (`research/heal/process/pair-05-rerun/`):
+
+| Paar | Ergebnis | F1 Neustart→Gate offen s | F2 Holen s (max) | F2 Staging s (max) | F2 Neustart→Gate s | F2 →volle Redundanz s | F2 →Ledgerübereinstimmung s | F2 geholt MB je Knoten | F5 Signaturen | F7 Reparaturen | WAN gesamt GB |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0-5 | PASS | 14.75 | 6.58 | 17.80 | 29.82 | 33.92 | 62.24 | 5.94 | 19 | msr-halves ×1, region-copy ×4 | 32.94 |
+
+**Fall 7 in Lauf A:** In 16 von 21 Paaren reparierten alle fünf beschädigten Knoten. In fünf Paaren (0-4, 2-4, 3-4, 4-5, 5-6) nicht alle innerhalb von 90 s. Die Protokolle zeigten zwei Ursachen. (1) Vorschläge, die schon signiert waren, wurden trotz Wartungspause noch freigegeben und überholten den beschädigten Checkpoint (Messproblem der Probe). (2) **Echter Fehler:** Kamen Freigaben in anderer Reihenfolge an (z. B. 80, dann 76), löschte `Store.gc` frisch gespeicherte Fragmente eines neueren Checkpoints, dessen Bündel noch unterwegs war, als „unreferenzierte Reste“. Danach scheiterten Audits mit „weniger als fünf Fragmenttypen“. Behoben in `82ce450`: unreferenzierte Verzeichnisse werden erst nach 15 Minuten entfernt (Regressionstest). Die Probe wartet nun, bis die neueste Freigabe 20 s stabil ist.
+
+### 3.2 Lauf B: Nachprüfung der Korrekturen auf `82ce450` (`research/heal/process/verify-fixes/`)
+
+Die drei auffälligen Paare mit den Fällen 1, 2, 5 und 7:
+
+Commit `82ce4509fcdc917e55f873da269f93c93f05d594` · Version 0.24.0 · Profil accelerated-test (devnet init)  
+Topologie: 7 regions x 4 guardians + 1 full node, local processes on 127.0.0.1, TLS 1.3 + ML-DSA-65  
+Art: local-processes (not distributed hosts, not simulation)  
+Hardware: 4 CPUs, x86_64, Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39, Python 3.13.18  
+Ergebnis: **3 von 3 Paaren PASS**
+
+| Paar | Ergebnis | F1 Neustart→Gate offen s | F2 Holen s (max) | F2 Staging s (max) | F2 Neustart→Gate s | F2 →volle Redundanz s | F2 →Ledgerübereinstimmung s | F2 geholt MB je Knoten | F5 Signaturen | F7 Reparaturen | WAN gesamt GB |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 0-4 | PASS | 10.55 | 1.65 | 11.81 | 23.85 | 28.70 | 40.60 | 4.75 | 19 | msr-halves ×4, region-copy ×1 | 22.26 |
+| 2-4 | PASS | 12.65 | 6.15 | 16.50 | 27.36 | 33.52 | 47.68 | 5.48 | 19 | msr-halves ×1, region-copy ×4 | 26.46 |
+| 5-6 | PASS | 11.66 | 4.63 | 15.03 | 28.07 | 35.55 | 54.05 | 3.96 | 19 | msr-halves ×4, region-copy ×1 | 27.50 |
+
+| Fall | Phase | Zahlungen | ok | Fehlerquote | p50 s | p95 s | p99 s | max. Lücke s |
+|---|---|---|---|---|---|---|---|---|
+| 0 | before | 25 | 25 | 0.00 | 3.48 | 4.27 | 4.44 | 3.56 |
+| None | setup | 6 | 6 | 0.00 | 2.03 | 2.52 | 2.52 | 0.05 |
+| 1 | outage | 54 | 20 | 0.63 | 2.95 | 63.25 | 63.25 | 49.42 |
+| 1 | restart | 34 | 33 | 0.03 | 3.08 | 9.22 | 30.20 | 22.87 |
+| 1 | returned | 13 | 13 | 0.00 | 3.30 | 16.34 | 16.34 | 16.34 |
+| 2 | outage | 4 | 4 | 0.00 | 5.73 | 17.06 | 17.06 | 17.06 |
+| 2 | restoring | 41 | 41 | 0.00 | 4.53 | 17.20 | 63.47 | 63.47 |
+| 2 | returned | 9 | 9 | 0.00 | 5.34 | 8.52 | 8.52 | 7.17 |
+| 5 | nine-stopped | 5 | 5 | 0.00 | 7.78 | 13.06 | 13.06 | 4.53 |
+| 5 | recover | 21 | 21 | 0.00 | 4.66 | 9.96 | 11.36 | 8.16 |
+| 7 | done | 8 | 8 | 0.00 | 4.03 | 5.86 | 5.86 | 2.96 |
+| 7 | fragment-loss | 57 | 57 | 0.00 | 4.13 | 6.24 | 11.39 | 4.73 |
+
+Fehlerursachen (Zählung über alle Paare):
+
+- Fall 1, outage: 34× `s failed: error: insufficient verified funds in at most 8 coins (atomic multi-input limit)`
+- Fall 1, restart: 1× `not finalised within 120 s`
+
+Ledgerübereinstimmung am Ende: 3 von 3 Paaren mit genau einem Zustandswert über alle 29 Knoten und erhaltener Geldmenge.
+
+
+### 3.3 Vorlauf: erster 21-Paar-Versuch (`research/heal/process/all-pairs-attempt1-failed/`)
+
+Auf `4b1797c` blieb Paar 0-1 nach Fall 6 stehen („timeout waiting for released checkpoint“): Neu gestartete Guardians leiteten den Vorgänger aus leeren Speicherfakten ab, die Manifest-Linien spalteten sich dauerhaft, kein Manifestquorum mehr (23× „manifest quorum not reached“). Behoben in `eaef3a4` (Vorgänger nur aus freigegebenen Bündeln, Regressionstest). Lauf A lief auf diesem Stand.
+
+### 3.4 Lesart der Zahlungswerte
+
+Fehler sind fast ausschließlich `insufficient verified funds in at most 8 coins`: Jede Test-Wallet hat eine Münzkette, und solange die vorige Zahlung noch nicht final ist, hat sie kein prüfbares Guthaben. Das ist eine Abweisung im Client, keine verlorene oder doppelte Zahlung. Echte Ausfälle („not finalised within 120 s“) gab es einmal (Fall 1). „Max. Lücke“ ist der größte Abstand zwischen zwei Finalisierungen derselben Wallet innerhalb einer Phase. Fall 6 (Blockade) zeigt erwartungsgemäß kaum Zahlungen.
+
+Einordnung: Alle Zeiten stammen aus 29 Prozessen auf 4 CPUs über Loopback, mit beschleunigtem Profil. Sie sind keine Vorhersage für sieben echte Standorte.
+
 
 ## 4 · Vergleich der Verfahren
 
@@ -75,7 +197,15 @@ Gleiches Fehlerbudget: jedes erreichbare Doppelquorum muss lesen können, deshal
 
 Hinzu kommt in allen Verfahren die Kopie aus der eigenen Region, wenn dort noch ein intakter Halter ist: bei 5+2 und MSR ein Fragment (`128w ≈ L/5`), bei Vollreplikation `L`.
 
-<!-- MEASURED -->
+Gemessen in Fall 7 (echte Prozesse, Bytes, die der reparierende Knoten geholt hat; je Checkpoint ist `L` = 5 Fragmente):
+
+| Lauf | `region-copy` (1 Fragment, ≈ 0,2 L) | `msr-halves` (6 Hälften, ≈ 0,6 L) | `rs-five` (5 Fragmente, ≈ 1,0 L) |
+|---|---|---|---|
+| A, 21 Paare | 39 Reparaturen, 1,06–2,92 MB | 31 Reparaturen, 4,11–8,76 MB | 2 Reparaturen, 7,98 MB |
+| B, 3 Paare | 6 Reparaturen, 1,65–1,96 MB | 9 Reparaturen, 4,95–5,87 MB | – |
+| 0-5 Wiederholung | 4 Reparaturen, 2,37 MB | 1 Reparatur, 7,12 MB | – |
+
+Für denselben Checkpoint ist das Verhältnis MSR zu Regionskopie genau 3 (z. B. 7 123 200 zu 2 374 400 Byte), wie berechnet. Die Snapshotgröße unterscheidet sich je Paar und Zeitpunkt, deshalb die Spannen. Die erste Reparatur einer komplett beschädigten Region nutzt MSR, die übrigen Knoten der Region kopieren danach vom reparierten Nachbarn.
 
 Literatur, getrennt nach Fehlermodell (keine Geschwindigkeits- oder Neuheitsaussage): GeoBFT (byzantinisch innerhalb verfügbarer Cluster), ORION (Ausfall ganzer Cluster, anderes Protokoll), DispersedLedger (asynchrones BFT mit kodierter Blockverteilung, keine Checkpoint-Belegungsregel). Einzelheiten in INTEGRATION.md §9.
 
@@ -87,6 +217,7 @@ Literatur, getrennt nach Fehlermodell (keine Geschwindigkeits- oder Neuheitsauss
 - Ein Journal aus einer alten Sicherung ist lokal nicht erkennbar; Untergrenze und Quarantäne begrenzen nur das Fenster.
 - Eine zweite Instanz desselben Schlüssels auf einem anderen Rechner ist technisch nicht ausschließbar; das deckt nur die Fence-Erklärung.
 - Linkmeldungen mit Dijkstra nur im Labor; der Daemon nutzt direkte parallele Abrufe.
+- Lauf A (21 Paare) lief vor der `gc`-Korrektur `82ce450`. Auf dem Endstand wurden die drei betroffenen Paare wiederholt (alle PASS), nicht alle 21. Ein vollständiger Wiederholungslauf dauert etwa 100 Minuten: `python tools/heal/process_probe.py --all-pairs --cases 1,2,3,4,5,6,7 --first-only 3,4,6 --out …`.
 - Alle Prozessmessungen laufen auf einem Rechner über Loopback. Für WAN-Latenzen zwischen echten Standorten gibt es keine Messung.
 - Das System ist nicht Sybil-resistent.
 
@@ -98,5 +229,9 @@ Literatur, getrennt nach Fehlermodell (keine Geschwindigkeits- oder Neuheitsauss
 | `1e6d24b` | A/B/C: Signaturrollen, Fähigkeiten, Bündel, P2P-Holen, Start-Gate |
 | `be49916` | Prozessprobe und Korrekturen aus ihr |
 | `4b1797c` | Fall 7, Wartungspause, MSR im Audit, Sybil-Schranken, Digest-Korrektur |
+| `eaef3a4` | Vorgänger nur aus freigegebenen Bündeln (Fehler aus dem ersten 21-Paar-Versuch) |
+| `9485599` | Probe: Schlussprüfung der Geldmenge erneut lesen |
+| `82ce450` | `gc` behält frische Fragmente bei Freigaben in anderer Reihenfolge; Probe wartet auf stabile Freigabe |
+| letzter Commit | Dokumentation, Messdaten, Prüfsummen |
 
 `SHA256SUMS` ist mit `python tools/v20/manifest.py write` neu geschrieben. `HEAL-SHA256SUMS` listet die vom Patch berührten und die neuen Heal-Dateien mit ihren aktuellen Prüfsummen. Gegenüber `PATCHED-SHA256SUMS` weichen erwartungsgemäß die im Daemon geänderten Dateien ab (u. a. `snapshot.py`, `daemon.py`, `heal/manifest.py`, `replace_lab.py`).

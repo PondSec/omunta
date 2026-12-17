@@ -11,5 +11,6 @@
 {"step": 71, "phase": "new key", "seat": "r1-g2", "active": 27}
 {"step": 79, "phase": "new key", "seat": "r1-g3", "active": 28}
 {"step": 80, "phase": "paid", "votes": 28}
-{"step": 80, "phase": "compact", "registry_bytes": 903463}
+{"step": 80, "phase": "compact", "registry_bytes": 903533}
 {"step": 80, "phase": "done", "payments": 3, "new_keys": 8, "replayed": true, "new_snapshot": true}
+rc=0

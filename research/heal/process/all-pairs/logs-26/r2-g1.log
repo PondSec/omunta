@@ -1,0 +1,23 @@
+2026-12-17 15:08:13,138 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:08:14,111 INFO omuntad: node r2-g1 role=guardian chain=1df339ef14fc7e8f step=0
+2026-12-17 15:08:14,143 INFO omuntad: p2p 127.0.0.1:21009  api 127.0.0.1:21059  admin disabled
+2026-12-17 15:08:58,786 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:08:59,733 INFO omuntad: node r2-g1 role=guardian chain=1df339ef14fc7e8f step=11
+2026-12-17 15:08:59,740 INFO omuntad: p2p 127.0.0.1:21009  api 127.0.0.1:21059  admin disabled
+2026-12-17 15:09:05,066 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 14, 'fresh_reports': 21, 'problems': [], 'lost_ledger': False, 'fenced': False, 'opened_after_s': 4.9}
+2026-12-17 15:09:14,509 INFO omunta.heal: heal push to r2-g3: no receipt
+2026-12-17 15:09:14,733 INFO omunta.heal: heal push to r6-g1: no receipt
+2026-12-17 15:09:14,843 INFO omunta.heal: checkpoint 16 released, pin 8c1070b006a3f5c5, receipts [4, 4, 3, 4, 4, 4, 3]
+2026-12-17 15:09:16,592 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:09:22,064 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:09:39,487 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:09:40,394 INFO omuntad: node r2-g1 role=guardian chain=1df339ef14fc7e8f step=0
+2026-12-17 15:09:40,419 INFO omuntad: p2p 127.0.0.1:21009  api 127.0.0.1:21059  admin disabled
+2026-12-17 15:09:45,179 WARNING omuntad: signer start-up gate: catching-up {'state': 'catching-up', 'target': 32, 'fresh_reports': 19, 'problems': [], 'lost_ledger': True, 'fenced': True, 'opened_after_s': None}
+2026-12-17 15:09:49,716 WARNING omunta.heal: restore staged at step 24 from regions [0, 1, 3, 4, 5]; restarting to swap
+2026-12-17 15:09:50,215 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:09:51,264 INFO omuntad: node r2-g1 role=guardian chain=1df339ef14fc7e8f step=24
+2026-12-17 15:09:51,275 INFO omuntad: p2p 127.0.0.1:21009  api 127.0.0.1:21059  admin disabled
+2026-12-17 15:09:58,041 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 34, 'fresh_reports': 22, 'problems': [], 'lost_ledger': True, 'fenced': True, 'opened_after_s': 6.745}
+2026-12-17 15:10:01,486 INFO omunta.heal: repaired own fragment 2 of checkpoint 24
+2026-12-17 15:11:13,966 INFO omunta.heal: repaired own fragment 2 of checkpoint 52
