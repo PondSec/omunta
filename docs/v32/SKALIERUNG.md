@@ -122,3 +122,20 @@ zurückhält (Liveness, nicht Safety), und Messung der zusätzlichen Runden-Late
 PYTHONPATH=src python tools/v32/scale_limits.py --out research/v32/scale_limits.json
 python -m pytest -q tests/v32/test_scale_limits.py tests/v32/test_heal_planner_scale.py
 ```
+
+## 7. SCALE-001f · Getrennte Lieferbelege im AQ7-Labor
+
+`python -m pytest -q tests/v32/test_delivery_batch.py tests/v32/test_cert_parts.py`
+
+Die lokale Zuteilung aus zertifiziertem Zustand und die Betreiberliste sind
+vertrauenswürdige Eingaben. Jeder Betreiber signiert weiterhin die ursprüngliche
+Custody-Nachricht. Die Guardians prüfen alle Belege und bestätigen gemeinsam
+die sortierte Liste einschließlich Signaturen, Chain, Epochensicht und Zuteilung.
+Die Anzahl ist durch MAX_TASKS begrenzt. Das Labor prüft das vollständige
+Zertifikat mit dem Transport aus SCALE-001h. Nur bestätigte Betreiber werden
+zurückgegeben. Das Entfernen eines Eintrags erfordert eine neue Bestätigung.
+
+Die Liste allein garantiert keine Aufnahme aller rechtzeitig gelieferten
+Belege. Offen bleiben die Auswahl bei konkurrierenden Teilmengen, Datenabruf
+bei Ausfall, Registrierung eines eigenen Genesis-Profils und der Vergleich
+realer Zahlungszustände. Bisher keine Aktivierung in der Registry.

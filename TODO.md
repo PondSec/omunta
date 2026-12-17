@@ -18,11 +18,11 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| P0 | 9 | 15 | 9 | 0 | 0 | 10 | 0 | 0 | 43 |
+| P0 | 8 | 16 | 9 | 0 | 0 | 10 | 0 | 0 | 43 |
 | P1 | 15 | 2 | 1 | 0 | 7 | 2 | 0 | 0 | 27 |
 | P2 | 3 | 2 | 1 | 0 | 1 | 0 | 0 | 0 | 7 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **28** | **19** | **12** | **0** | **8** | **12** | **1** | **0** | **80** |
+| **Summe** | **27** | **20** | **12** | **0** | **8** | **12** | **1** | **0** | **80** |
 
 Offene P0-Einträge (33): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [TODO-001b](#todo-001b--ci-job-für-pull-requests-und-pushes), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001b](#base-001b--ci-deckt-alle-aktuellen-suiten-ab), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [PAY-001g](#pay-001g--wartezeit-neuer-bei-vollem-service-pool-begrenzen), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [Q7-003b](#q7-003b--wiederaufnahme-nach-halt-im-28er-netz), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [ROT-001a](#rot-001a--diversitätshorizont-nachrechnen-307-wochen-bei-308-sitzen), [ROT-001b](#rot-001b--regelvergleich-mit-identischen-kriterien), [ROT-001c](#rot-001c--mandatsarten-und-sonderfälle-getrennt-testen), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit), [ECON-001b](#econ-001b--atomgenaue-geldmengenerhaltung-über-zustandswechsel)
 
@@ -310,14 +310,14 @@ Blockiert (0): keine
 - Aktualisiert: 2026-12-17
 
 ### SCALE-001f – Belegformat als Forschungsprofil implementieren
-- Status: OFFEN
+- Status: IN_ARBEIT
 - Priorität: P0
 - Bereich: Protokoll
 - Abhängigkeiten: SCALE-001e
 - Abnahme: Opt-in-Profil, genesis-gebunden; Tests zu Vollständigkeit, deterministischer Rekonstruktion, Duplikaten, Reihenfolge, Wiederanlauf und Speichergrenzen; Vergütungssemantik unverändert.
-- Stand: nicht begonnen
-- Beleg: ausstehend
-- Restarbeit: Implementierung.
+- Stand: Separater AQ7-Laborstapel, ursprüngliche Custody-Signaturen, einmalige Bestätigung je Stapel. Test für Teilmengen, Kontext, Duplikate, Reihenfolge und fehlendes Quorum bestanden.
+- Beleg: [Versuch](docs/v32/SKALIERUNG.md), [Test](tests/v32/test_delivery_batch.py)
+- Restarbeit: Eigenes Genesis-Profil, Belegverfügbarkeit, Neustart und Zahlungsäquivalenz.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
@@ -1096,3 +1096,4 @@ Blockiert (0): keine
 | 2026-12-17 | BASE-001d | IN_ARBEIT | Alle kooperativen Profile nach Name statt Listenposition geprüft, 32 Profiltests grün | Endlauf |
 | 2026-12-17 | HEAL-001d | IN_ARBEIT | Signierter Entscheidungsstapel mit Manipulations- und Größenprüfung | Manifestbindung, Transaktionsprüfung, Refund und Node-Import. |
 | 2026-12-17 | SCALE-001h | IN_ARBEIT | Begrenzte Zertifikatsteile mit AQ7-Prüfung | Digest-Ankündigung und Lebenszyklus pro Quelle und Runde in omuntad integrieren. |
+| 2026-12-17 | SCALE-001f | IN_ARBEIT | Getrennte Custody-Belege mit gemeinsamer Bestätigung | Eigenes Genesis-Profil, Belegverfügbarkeit, Neustart und Zahlungsäquivalenz. |
