@@ -568,7 +568,15 @@ def run_pair(pair, cases, keep):
         for th in pr.pay_threads:
             th.join(130)
         pr.converged(list(net.procs))
-        ag = pr.agreement()
+        # Registry emission raises `issued` every step, so 29 sequential reads
+        # can straddle a step. The registry value is compared at a common step;
+        # the supply view is re-sampled until one read sees a single view.
+        for attempt in range(1, 11):
+            ag = pr.agreement()
+            if ag["supply_views"] == 1:
+                break
+            time.sleep(0.5)
+        ag["supply_samples"] = attempt
         assert ag["values"] == 1 and ag["supply_views"] == 1 and ag["conserved"], ag
         emit(pair=pair, payments=pr.payment_stats(), total_wan_bytes=pr.wan_bytes() - wan0,
              agreement=ag, result="PASS")
