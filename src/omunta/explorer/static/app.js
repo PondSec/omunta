@@ -216,8 +216,10 @@ const views = {
     page("Quorum geometry", [["#/", "Dashboard"]],
       el("p", { class: "note" }, d.interpretation),
       card("Thresholds of the current configuration", kv([["Config version", d.version], ["Seats", d.seats], ["Regions", d.regions + " (" + d.region_sizes.join(", ") + ")"],
-        ["Flat threshold", d.flat_threshold + " of " + d.seats], ["Regional threshold", d.regional_threshold + " of " + d.regions + " regions"],
-        ["Local thresholds", d.local_thresholds.join(", ")],
+        ...(d.quorum_rule === "q7" ? [["Quorum rule", "Q7 (v28-q7): " + d.rule], ["Minimum signers", d.flat_threshold + " of " + d.seats],
+          ["Regional / local thresholds", "not applicable to Q7 · nicht unterstützt"]] :
+        [["Flat threshold", d.flat_threshold + " of " + d.seats], ["Regional threshold", d.regional_threshold + " of " + d.regions + " regions"],
+        ["Local thresholds", d.local_thresholds.join(", ")]]),
         ["Keys needed for two conflicting certificates", d.combined_min_conflict_keys + " (exact minimum)"],
         ["Keys that can block progress", d.min_blocking_keys], ["Eligible seats", d.eligible_seats.join(", ")]])),
       card("Declared dependency exposure", kv([["Basis", d.dependency_exposure.declared_only ? "self-declared tags only (not verified)" : "measured"],
