@@ -532,3 +532,19 @@ def test_predecessor_comes_from_released_bundles_and_restart_does_not_split(tmp_
     assert svc._agreed(dict(mine, previous="ab" * 32), mine) is None   # unknown predecessor
     assert svc._agreed(dict(theirs, root="00" * 32), mine) is None      # state must match exactly
     assert svc._agreed(dict(mine, previous=None), theirs) is None       # cannot strip lineage
+
+
+def test_gc_keeps_fresh_unreferenced_fragments(tmp_path):
+    """Regression from the 21-pair run: releases can arrive out of order, so a
+    fragment stored for a checkpoint whose bundle is not here yet must survive
+    gc; only old leftovers of aborted attempts go."""
+    store = HN.Store(str(tmp_path / "heal"))
+    fresh = tmp_path / "heal" / "fragments" / ("aa" * 32)
+    old = tmp_path / "heal" / "fragments" / ("bb" * 32)
+    for d in (fresh, old):
+        d.mkdir(parents=True)
+        (d / "x.0.part").write_bytes(b"1")
+    t = time.time() - HN.LEFTOVER_GRACE - 5
+    os.utime(old, (t, t))
+    store.gc(2)
+    assert fresh.exists() and not old.exists()

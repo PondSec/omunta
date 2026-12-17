@@ -61,6 +61,7 @@ def atomic_write(path: Path, data: bytes) -> None:
 
 
 # ===================================================================== store
+LEFTOVER_GRACE = 900               # seconds before an unreferenced fragment directory is removed
 HOLD_FILE = "hold-checkpoints"   # operator maintenance hold (also used by the process probe)
 
 
@@ -208,8 +209,6 @@ class Store:
         pins = self.pins()
         keep = {p for _, p in pins[:retain]} | set(protect)
         removed = []
-        if len(pins) <= retain:
-            return removed
         for _, p in pins[retain:]:
             if p in keep:
                 continue
@@ -222,8 +221,15 @@ class Store:
         if removed:
             with closing(sqlite3.connect(self.index)) as db, db:
                 db.executemany("DELETE FROM bundles WHERE pin=?", [(p,) for p in removed])
+        now = time.time()
         for d in (self.root / "fragments").iterdir():
-            if d.name not in keep and not (self.root / "bundles" / f"{d.name}.json").exists():
+            if d.name in keep or (self.root / "bundles" / f"{d.name}.json").exists():
+                continue
+            try:
+                young = now - d.stat().st_mtime < LEFTOVER_GRACE
+            except FileNotFoundError:
+                continue
+            if not young:   # a fresh directory may be a push whose release is still on its way
                 shutil.rmtree(d, ignore_errors=True)   # unreferenced leftovers of aborted attempts
         return removed
 

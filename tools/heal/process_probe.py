@@ -481,8 +481,16 @@ class Probe:
                  if (self.dir(n) / "heal").is_dir()]
         for h in holds:                    # no newer release may supersede the damaged one
             h.write_text("probe case 7\n")
-        time.sleep(12)
-        step = self.heal("full0")["heal"].get("latest_step")
+        # proposals already past signing still get released: wait until the
+        # newest release has been stable for 20 s (at most 90 s)
+        step, since, end = None, time.time(), time.time() + 90
+        while time.time() < end:
+            cur = self.heal("full0")["heal"].get("latest_step")
+            if cur != step:
+                step, since = cur, time.time()
+            elif time.time() - since >= 20:
+                break
+            time.sleep(1)
         damaged = {}
         for n in targets:
             fr = self.dir(n) / "heal" / "fragments"
