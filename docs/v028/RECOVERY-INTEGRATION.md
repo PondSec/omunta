@@ -44,7 +44,7 @@ Ergebnis: 1 ok, 3 Lücken.
 | `tools/heal/placement.py`, `tests/heal/test_heal.py` (`>= 19 … >= 3 … >= 5`) | Forschungs- und Testcode mit fest kodierter Altregel | für Q7 parametrisieren oder ausdrücklich als Dual-Studie kennzeichnen; nicht löschen |
 | `snapshot.verify` (Patch-Hunk) | ok: dev-q7 platziert seine Zusatzprüfung hinter `trust = …`, der Patch-Hunk passt unverändert | bei manueller Zusammenführung beide Prüfungen behalten |
 | `node/daemon.py` (`admin_socket`) | keine Überschneidung | – |
-| `SHA256SUMS` | beide Branches erzeugen sie neu | nach dem Merge einmal neu erzeugen (`tools/v20/checksums.py generate`) |
+| `SHA256SUMS` | beide Branches erzeugen sie neu | nach dem Merge einmal neu erzeugen (`python tools/v20/manifest.py write`) |
 
 ## 3. Pflichtregeln für die Zusammenführung
 
