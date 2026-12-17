@@ -226,6 +226,7 @@ def main():
     ap.add_argument("--base", type=int, default=32000)
     ap.add_argument("--observe", type=int, default=90)
     ap.add_argument("--out")
+    ap.add_argument("--keep-logs", help="copy node logs here before the temp dir is removed")
     a = ap.parse_args()
     t0 = time.time()
     log = []
@@ -281,6 +282,12 @@ def main():
                    "cpus": os.cpu_count()}
         finally:
             net.stop(*list(net.procs))
+            if a.keep_logs:
+                import shutil
+                os.makedirs(a.keep_logs, exist_ok=True)
+                for fn in os.listdir(root):
+                    if fn.endswith(".log"):
+                        shutil.copy(os.path.join(root, fn), a.keep_logs)
     print(json.dumps(res, indent=1))
     if a.out:
         os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)

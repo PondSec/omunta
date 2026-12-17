@@ -293,11 +293,11 @@ Prozesse 29, Rundenzeit 15 s, Start bis Schritt 3: 52.4 s, Fortschritt alle akti
 
 | Phase | Prozesse | min. Schritt | max. Schritt | Fortschritt min / s bis Resume | CPU-Anteil Ø | RSS KiB Ø |
 |---|---|---|---|---|---|---|
-| all up | 29 | 9 | 9 | 6 | 0.0365 | 103482 |
-| settle tolerance h=7 | 22 | 11 | 11 | 2 | 0.0412 | 104575 |
-| 7 down [3, 3, 1, 0, 0, 0, 0] | 22 | 16 | 16 | 5 | 0.0325 | 105074 |
-| settle h+1 | 21 | 16 | 16 | 0 | 0.0199 | 105199 |
-| 8 down [3, 3, 2, 0, 0, 0, 0] | 21 | 16 | 16 | 0 | 0.0147 | 105217 |
-| settle restart | 22 | 16 | 16 | 0 | 0.0137 | 103078 |
-| one seat back | 22 | 16 | 16 | 0 | 0.017 | 103450 |
+| all up | 29 | 9 | 9 | 6 | 0.0303 | 103627 |
+| settle tolerance h=7 | 22 | 11 | 11 | 2 | 0.0426 | 102990 |
+| 7 down [3, 3, 1, 0, 0, 0, 0] | 22 | 16 | 16 | 5 | 0.0315 | 103153 |
+| settle h+1 | 21 | 16 | 16 | 0 | 0.021 | 103446 |
+| 8 down [3, 3, 2, 0, 0, 0, 0] | 21 | 16 | 16 | 0 | 0.0137 | 103473 |
+| restart: wait for resume |  |  |  | None |  |  |
+| one seat back | 22 | 16 | 16 | 0 | 0.0152 | 102085 |
 

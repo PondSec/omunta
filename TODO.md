@@ -462,8 +462,8 @@ Blockiert (0): keine
 - Abhängigkeiten: keine
 - Abnahme: Wie im Gesamtauftrag §4 Q7-001 (Referenz- und effiziente Variante, Monotonie, Symmetrie, Quorumsgröße, Schnittgarantien, n = 4 gegen bestehende Konsensfunktion, Maximalität, formales Modell).
 - Stand: Regel `aq7` (7 × n, n Vielfaches von 4, 4 … 804) in [src/omunta/core/aq7.py](src/omunta/core/aq7.py) und unabhängige 21-Gruppen-Referenz mit Bruchrechnung in [tests/v32/aq7_reference.py](tests/v32/aq7_reference.py). Erschöpfend geprüft für n = 4 … 20 (alle Zählvektoren) und geordnet für n = 4 und 8 (4.782.969 Vektoren): 0 Abweichungen, 0 Monotonie- und 0 Permutationsverletzungen; n = 4 identisch zur v0.28-Q7-Regel (78.125 Vektoren). Bewiesen und geprüft: Toleranz = h ≥ F für n ≥ 8 (bei n = 4 nur 7 < F = 8), globale Überlappung genau 2T − N, regionale Überlappung ≥ r = n − d + 1 in mindestens 3 Regionen (scharf), zwei ganze Regionen toleriert. Maximalität: AQ7 ist genau dann eindeutig maximal, wenn d ungerade ist; bei geradem d (z. B. n = 16, 28, 80, 804) gibt es größere kompatible Familien (n = 16: 1.537 Profile). Q7-Maximalität per Brute Force bestätigt.
-- Beleg: [tests/v32/test_aq7_math.py](tests/v32/test_aq7_math.py), [tools/v32/aq7_math.py](tools/v32/aq7_math.py), [research/v32/math/aq7_math.json](research/v32/math/aq7_math.json), [research/v32/TABLES.md](research/v32/TABLES.md)
-- Restarbeit: Beweise schriftlich in docs/v32 (MATHEMATICAL_PROOFS.md, MAXIMALITY.md); formales Modell als Q7-001a.
+- Beleg: [docs/v32/aq7/MATHEMATICAL_PROOFS.md](docs/v32/aq7/MATHEMATICAL_PROOFS.md), [docs/v32/aq7/MAXIMALITY.md](docs/v32/aq7/MAXIMALITY.md), [tests/v32/test_aq7_math.py](tests/v32/test_aq7_math.py), [tools/v32/aq7_math.py](tools/v32/aq7_math.py), [research/v32/math/aq7_math.json](research/v32/math/aq7_math.json), [research/v32/TABLES.md](research/v32/TABLES.md)
+- Restarbeit: Prüfung der Beweise durch eine zweite Person; formales Modell als Q7-001a; offen, ob es bei geradem d eine größere nicht budgetförmige paarweise zulässige Familie gibt.
 - Verantwortlich: Thread „Build v0.32 Adaptive Q7 und PoCC“
 - Aktualisiert: 2026-12-17
 
@@ -1075,3 +1075,4 @@ Blockiert (0): keine
 | 2026-12-17 | BASE-001c, BASE-001d | → ERLEDIGT | Abschlussregression auf 32e839b: 1.775 bestanden, 0 fehlgeschlagen, 1 übersprungen; e2e 30/30; Manifest, Heal-Prüfsummen, diff --check, TODO-Prüfung OK | TLA+, Docker-Interop, GitHub-Lauf nicht ausgeführt |
 | 2026-12-17 | DOC-001, DOC-001a | OFFEN → IN_ARBEIT | Abschlussbericht und Wiederaufnahme aktualisiert; nächste fünf Aufgaben neu gesetzt | Abnahmematrix, Geldmodellbericht, LaTeX-Entwurf |
 | 2026-12-17 | Q7-001, Q7-002, Q7-003, POCC-001 | Q7-002 → IN_PRUEFUNG, Rest IN_ARBEIT; neu: Q7-001a, Q7-003a, Q7-003b (OFFEN) | Ergebnisse aus `dev-adaptive-q7` eingetragen (AQ7-Regel, Referenz, Dimensionierung, Laborengine, PoCC-Labor, 28er-Mehrprozess-Netz) | Doku docs/v32, Live-Rekonfiguration, Wiederaufnahme nach Halt |
+| 2026-12-17 | Q7-001 | IN_ARBEIT | Beweise und Maximalität schriftlich: docs/v32/aq7/MATHEMATICAL_PROOFS.md, MAXIMALITY.md; Process-Tool mit Log-Sicherung | formales Modell (Q7-001a), offene Maximalitätsfrage bei geradem d |
