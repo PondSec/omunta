@@ -26,6 +26,7 @@ from ..core import coins, pq
 from ..core.certs import check_qc
 from ..core.codec import H, fields, hexstr, integer, require
 from . import messages as OM
+from . import selection as SEL
 
 MEMBER, PAUSED, WITHDRAWN, REVOKED = "member", "paused", "withdrawn", "revoked"
 ACTIVE, RETIRED, EVICTED, BANNED = "active", "retired", "evicted", "banned"
@@ -175,6 +176,15 @@ class Cooperative:
         in_snapshot = {row[0] for row in snap["pool"]}
         changes, overdue = [], []
         term = {}
+        capped = self.p.cohort_cap
+        if capped:
+            # v0.26: one global cohort count over every active seat of the
+            # current configuration, updated region by region (selection.py)
+            cohort_of = self.cohort_of_fn(s)
+            counts = SEL.cohort_counts(
+                (st["occupant"] for st in s["seats"].values()
+                 if st["occupant"] is not None and s["ops"][st["occupant"]]["status"] == ACTIVE), cohort_of)
+            blocked = 0
         for region, seats in self.geometry.regions:
             k = min(self.p.rotation_k, len(seats))
             term[region] = max(1, len(seats) // k)
@@ -191,6 +201,14 @@ class Cooperative:
                                  and not self.cooling(o["members"][cid], e)),
                                 key=lambda c: (o["members"][c]["queue_since"], pos[c]))
             slots = [(seat, None) for seat in vacant] + forced + due[:k]
+            if capped:
+                picked, unfilled = SEL.select(slots, candidates, cohort_of, counts, self.p.cohort_seat_cap)
+                changes.extend(picked)
+                blocked += len(unfilled) if len(candidates) > len(picked) else 0
+                for seat, op in unfilled:
+                    if op is not None:
+                        overdue.append([seat, op])
+                continue
             for (seat, out), incoming in zip(slots, candidates):
                 changes.append([seat, out, incoming])
             for seat, op in slots[len(candidates):]:
@@ -206,13 +224,24 @@ class Cooperative:
                 "overdue": overdue, "terms": [[r, term[r]] for r, _ in self.geometry.regions]}
         if self.p.open_service:
             plan["vacate"] = vacate
+        if capped:
+            plan["cohort_blocked"] = blocked
         if not changes and not vacate:
-            o["halt"] = {"election": e, "reason": "no qualified successor", "overdue": overdue}
+            o["halt"] = {"election": e,
+                         "reason": "cohort cap: no admissible successor" if capped and blocked
+                         else "no qualified successor", "overdue": overdue}
             for _, op in overdue:
                 o["members"][op]["overdue"] += 1
             return None
         plan["hash"] = OM.plan_hash(self.chain, {k: v for k, v in plan.items() if k != "hash"})
         return plan
+
+    # ------------------------------------------------- cohort cap (v0.26)
+    def cohort_of_fn(self, s: dict):
+        """Admission cohort of a credential: certified first admission round
+        // ``cohort_rounds``. Bound to the credential id, not to any key."""
+        members, w = s["ocgp"]["members"], self.p.cohort_rounds
+        return lambda cid: SEL.cohort(members[cid]["admitted"], w)
 
     # --------------------------------------------------- binding terms (v0.24)
     def cooling(self, m: dict, e: int) -> bool:

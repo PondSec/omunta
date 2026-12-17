@@ -25,7 +25,7 @@ TAG = "OMUNTA/v0.25/reserve-obligation"
 class ReserveAccounts(CooperativeAccounts):
     def __init__(self, genesis):
         super().__init__(genesis)
-        require(self.p["profile"] == "v25-secure", "requires a v25-secure history")
+        require(self.p["profile"] in ("v25-secure", "v26-decentralized"), "requires a v25-secure or v26 history")
         self.chain = None
         self.L = self.p["obligation_rounds"]
         self.W = self.p["evidence_window"]

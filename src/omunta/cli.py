@@ -95,6 +95,11 @@ def _params(profile, round_seconds, args=None, seats=None):
                 value = getattr(args, name, None)
                 if value is not None:
                     extra[name] = value
+        if profile in P.V26_PROFILES:
+            for name in P.V26_FIELDS:
+                value = getattr(args, name, None)
+                if value is not None:
+                    extra[name] = value
         if profile in P.V24_PROFILES:
             for name in P.V24_FIELDS:
                 value = getattr(args, name, None)
@@ -140,6 +145,9 @@ def _reward_options(parser):
         parser.add_argument("--" + name.replace("_", "-"), dest=name, type=int,
                             help="v25-secure reserve obligation parameter (genesis-pinned; lock_rounds only "
                                  "shorter in an accelerated lab)")
+    for name in P.V26_FIELDS:
+        parser.add_argument("--" + name.replace("_", "-"), dest=name, type=int,
+                            help="v26-decentralized cohort parameter (genesis-pinned)")
     parser.add_argument("--full-reward-roster", help="JSON file of explicitly approved public service and payout keys")
 
 

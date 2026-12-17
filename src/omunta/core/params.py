@@ -48,14 +48,21 @@ MIN_RESERVE_ATOMS = ATOMS
 MATURITY_PERCENT = 80          # candidate must hold 80 % of the nominal reserve
 SERVICE_PERCENT = 90           # and have served 90 % of probation rounds
 PROFILES = ("testnet", "accelerated-test", "v20-conservative", "v20-experiment", "v20-weighted-experiment", "v21-custody",
-            "v23-cooperative", "v24-open", "v24-objective", "v25-secure")
+            "v23-cooperative", "v24-open", "v24-objective", "v25-secure", "v26-decentralized")
 # v0.24: cooperative profiles. "v24-open" adds the certified open service pool and
 # binding mandate terms; "v24-objective" (experimental) additionally replaces
 # discretionary endorsement by objective, capacity-limited admission.
-COOP_PROFILES = ("v23-cooperative", "v24-open", "v24-objective", "v25-secure")
-V24_PROFILES = ("v24-open", "v24-objective", "v25-secure")
+COOP_PROFILES = ("v23-cooperative", "v24-open", "v24-objective", "v25-secure", "v26-decentralized")
+V24_PROFILES = ("v24-open", "v24-objective", "v25-secure", "v26-decentralized")
 # v0.25: "v25-secure" = v24-open plus exclusive reserve obligations (core/reserve.py).
-V25_PROFILES = ("v25-secure",)
+V25_PROFILES = ("v25-secure", "v26-decentralized")
+# v0.26: "v26-decentralized" = v25-secure plus cohort-capped successor selection
+# (ocgp/selection.py). Both parameters are genesis-pinned like every other field.
+V26_PROFILES = ("v26-decentralized",)
+V26_FIELDS = ("cohort_rounds", "cohort_seat_cap")
+# One admission cohort = 7 days at 300 s rounds; at most one seat per cohort.
+V26_DEFAULTS = dict(cohort_rounds=2016, cohort_seat_cap=1)
+V26_MAX_COHORT_ROUNDS = 10 * 51_840
 V25_FIELDS = ("obligation_rounds", "evidence_window")
 # One signing epoch per day at 300 s rounds; proofs for it are accepted for one more day.
 V25_DEFAULTS = dict(obligation_rounds=288, evidence_window=288)
@@ -164,6 +171,8 @@ class Params:
     transitional_reward_percent: int | None = None
     obligation_rounds: int | None = None
     evidence_window: int | None = None
+    cohort_rounds: int | None = None
+    cohort_seat_cap: int | None = None
 
     def __post_init__(self):
         require(self.profile in PROFILES, "unknown parameter profile")
@@ -203,6 +212,11 @@ class Params:
             require(integer(self.evidence_window, 1, LOCK_ROUNDS), "evidence_window")
         else:
             require(all(getattr(self, field) is None for field in V25_FIELDS), "reserve obligations require v25-secure")
+        if self.cohort_cap:
+            require(integer(self.cohort_rounds, 1, V26_MAX_COHORT_ROUNDS), "cohort_rounds")
+            require(integer(self.cohort_seat_cap, 1, 64), "cohort_seat_cap")
+        else:
+            require(all(getattr(self, field) is None for field in V26_FIELDS), "cohort parameters require v26-decentralized")
         fixed = dict(initial_reward=INITIAL_REWARD, halving_interval=HALVING_INTERVAL,
                      reserve_percent=RESERVE_PERCENT, recycle_cap=RECYCLE_CAP_PER_ROUND,
                      max_rounds_per_slot=MAX_ROUNDS_PER_SLOT, max_supply=MAX_SUPPLY_ATOMS)
@@ -244,6 +258,8 @@ class Params:
             drop |= set(V24_FIELDS)
         if not self.reserve_obligations:
             drop |= set(V25_FIELDS)
+        if not self.cohort_cap:
+            drop |= set(V26_FIELDS)
         return {k: v for k, v in obj.items() if k not in drop}
 
     @property
@@ -282,6 +298,11 @@ class Params:
         return self.profile in V25_PROFILES
 
     @property
+    def cohort_cap(self) -> bool:
+        """v0.26: cohort-capped successor selection (ocgp/selection.py)."""
+        return self.profile in V26_PROFILES
+
+    @property
     def objective_admission(self) -> bool:
         """v0.24 experimental: admission by objective service record, no endorsement veto."""
         return self.profile == "v24-objective"
@@ -293,9 +314,11 @@ def parse(w: object) -> Params:
     coop = profile in COOP_PROFILES
     v24 = profile in V24_PROFILES
     v25 = profile in V25_PROFILES
+    v26 = profile in V26_PROFILES
     expected = (f for f in Params.__dataclass_fields__
                 if (weighted or f not in REWARD_FIELDS) and (coop or f not in OCGP_FIELDS)
-                and (v24 or f not in V24_FIELDS) and (v25 or f not in V25_FIELDS))
+                and (v24 or f not in V24_FIELDS) and (v25 or f not in V25_FIELDS)
+                and (v26 or f not in V26_FIELDS))
     require(fields(w, " ".join(expected)), "parameter fields")
     return Params(**w)
 
@@ -355,6 +378,8 @@ def cooperative(round_seconds: int = ROUND_SECONDS, *, weight=20, floor=40, task
         values.update(V24_DEFAULTS)
     if profile in V25_PROFILES:
         values.update(V25_DEFAULTS)
+    if profile in V26_PROFILES:
+        values.update(V26_DEFAULTS)
     values.update(ocgp)
     model = "weighted-cursor"
     if profile in V24_PROFILES:

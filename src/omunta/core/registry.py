@@ -104,6 +104,11 @@ class Registry:
             from ..ocgp.state import Cooperative, initial
             self.ocgp = Cooperative(self)
             self.s["ocgp"] = initial(self)
+            if self.params.cohort_cap:
+                # v0.26: one admission cohort must never be able to stop
+                # certificates on its own (docs/v26/ROTATION_DECISION.md)
+                require(self.params.cohort_seat_cap < self.geometry.min_blocking_keys(),
+                        "cohort_seat_cap must be below the minimum blocking seat count")
         self.service = None
         if self.params.open_service:
             from ..ocgp.service import ServicePool, initial as service_initial
