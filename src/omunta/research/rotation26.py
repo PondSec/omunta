@@ -9,7 +9,7 @@ Compares successor-selection rules on the same synthetic populations:
   beacon; optional last-revealer bias ``bias_bits`` (the adversary picks the
   best of ``2**bias_bits`` draws).
 * ``D`` – adaptive cohort cap ``ceil(n / K_e)`` with ``K_e`` = cohorts present
-  among active seats and admissible candidates, FIFO inside the cap.
+  among active seats and waiting candidates, FIFO inside the cap.
 * ``F`` – the v26 rule: FIFO under a fixed global cohort cap (identical
   semantics to ``omunta.ocgp.selection.select``; equivalence is tested).
 
@@ -80,7 +80,8 @@ def stride(L: int) -> int:
 
 class Simulator:
     def __init__(self, sizes, *, model="A", k=1, cohort_rounds=2016, cap=1, interval=20, admissions=1,
-                 qualification_rounds=0, seed=0, bias_bits=0, founders_operator=-1, leave_hazard=0.0, fast=True):
+                 qualification_rounds=0, seed=0, bias_bits=0, founders_operator=-1, leave_hazard=0.0, fast=True,
+                 compact_every=64):
         self.sizes = tuple(sizes)
         self.n = sum(self.sizes)
         self.model = model
@@ -94,6 +95,7 @@ class Simulator:
         self.bias_bits = bias_bits
         self.leave_hazard = leave_hazard
         self.fast = fast
+        self.compact_every = compact_every
         self.members: list[Member] = []
         self.queues = [deque() for _ in self.sizes]
         self.cq = [dict() for _ in self.sizes]          # region -> cohort -> deque[(seq, cid, qs)]
@@ -217,7 +219,24 @@ class Simulator:
                     q.popleft()
                 else:
                     break
+
+        if self.compact_every and self.e % self.compact_every == 0:
+            self.compact()
         return changes
+
+    def compact(self):
+        """Drop queue entries that can never become valid again (departed,
+        withdrawn, seated or superseded by a later ``queue_since``). Order of
+        the remaining entries is unchanged, so decisions are unchanged
+        (tested); without it the scans grow with all members ever admitted."""
+        for r in range(len(self.sizes)):
+            self.queues[r] = deque(x for x in self.queues[r] if self._valid(*x))
+            for c in list(self.cq[r]):
+                dq = deque(x for x in self.cq[r][c] if self._valid(x[1], x[2]))
+                if dq:
+                    self.cq[r][c] = dq
+                else:
+                    del self.cq[r][c]
 
     def tenure(self, cid) -> int:
         """Seat-elections served so far (closed mandates + the open one)."""
@@ -258,17 +277,20 @@ class Simulator:
         (tested). Cost per slot ~ number of saturated cohorts."""
         counts = self._work
         taken, out = set(), []
-        heads = []
-        for c in list(self.cq[region]):
-            h = self._cohort_head(region, c, rnd, taken)
-            if h is not None:
-                heads.append((h[0], h[1], c))
+        # lazy heap: an entry with cid -1 carries a lower bound (the raw deque
+        # head) and is validated only when it reaches the top
+        heads = [(dq[0][0], -1, c) for c, dq in self.cq[region].items() if dq]
         heapq.heapify(heads)
         for seat, o in slots:
             out_c = None if o is None else self.cohort(o)
             aside, pick = [], None
             while heads:
                 seq, cid, c = heapq.heappop(heads)
+                if cid == -1:
+                    h = self._cohort_head(region, c, rnd, taken)
+                    if h is not None:
+                        heapq.heappush(heads, (h[0], h[1], c))
+                    continue
                 if counts.get(c, 0) - (1 if c == out_c else 0) < cap:
                     pick = (cid, c)
                     break
@@ -371,14 +393,12 @@ class Simulator:
         return out
 
     def adaptive_cap(self, rnd):
+        """``ceil(n / K_e)``; K_e = cohorts among active seats and among
+        waiting candidates (per-cohort index, compacted). Cooling or not yet
+        qualified waiting members count as present."""
         cohorts = set(self.cohort_count)
         for r in range(len(self.sizes)):
-            seen = 0
-            for cid in self.candidates_iter(r, rnd):
-                cohorts.add(self.cohort(cid))
-                seen += 1
-                if seen > 4 * self.n:      # bounded scan of the queue head
-                    break
+            cohorts.update(c for c, dq in self.cq[r].items() if dq)
         return max(1, -(-self.n // max(1, len(cohorts))))
 
     # ----------------------------------------------------------- metrics

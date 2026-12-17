@@ -273,6 +273,32 @@ def run_dynamics(args):
     return {"seats": n, "kind": kind, "model": model, "trace": trace}
 
 
+def run_jobs(pool, fn, jobs, out_path, kind):
+    """Run jobs in parallel; every finished job is appended to
+    ``<out>.<kind>.jsonl`` at once, and jobs already there are not rerun
+    (the run can be resumed). Results come back in job order."""
+    part = f"{out_path}.{kind}.jsonl"
+    done = {}
+    if os.path.exists(part):
+        with open(part) as f:
+            for line in f:
+                rec = json.loads(line)
+                done[json.dumps(rec["job"])] = rec["result"]
+    todo = [j for j in jobs if json.dumps(list(j)) not in done]
+    with open(part, "a") as f:
+        for job, res in pool.imap_unordered(_call, [(fn, j) for j in todo], chunksize=1):
+            done[json.dumps(list(job))] = res
+            f.write(json.dumps({"job": list(job), "result": res}) + "\n")
+            f.flush()
+            print(kind, len(done), "/", len(jobs), job, flush=True)
+    return [done[json.dumps(list(j))] for j in jobs]
+
+
+def _call(arg):
+    fn, job = arg
+    return job, fn(job)
+
+
 def git_revision():
     try:
         return subprocess.check_output(["git", "-C", ROOT, "rev-parse", "--short", "HEAD"], text=True).strip()
@@ -314,7 +340,7 @@ def main(argv=None):
                             for sd in seeds:
                                 for adm in (1, 16):
                                     jobs.append((n, P, model, b_kind, sd, adm))
-            out["block"] = pool.map(run_block, jobs, chunksize=1)
+            out["block"] = run_jobs(pool, run_block, jobs, a.out, "block")
             print("block done", len(jobs), round(time.time() - t), flush=True)
         if "thirty" in only:
             jobs = []
@@ -334,11 +360,11 @@ def main(argv=None):
                         for model in "AF":
                             jobs.append((n, P, model, 30, 1))
             jobs.sort(key=lambda j: -(j[1] * (j[3]) + j[0] * 1000))
-            out["thirty"] = pool.map(run_thirty, jobs, chunksize=1)
+            out["thirty"] = run_jobs(pool, run_thirty, jobs, a.out, "thirty")
             print("thirty done", len(jobs), round(time.time() - t), flush=True)
         if "dynamics" in only:
             jobs = [(n, kind, model) for n in (16, 64, 202) for kind in ("growing", "shrinking") for model in "ADF"]
-            out["dynamics"] = pool.map(run_dynamics, jobs, chunksize=1)
+            out["dynamics"] = run_jobs(pool, run_dynamics, jobs, a.out, "dynamics")
     out["wall_seconds"] = round(time.time() - t, 1)
     with open(a.out, "w") as f:
         json.dump(out, f, indent=1)

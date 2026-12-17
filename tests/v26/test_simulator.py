@@ -159,3 +159,24 @@ def test_metrics():
     assert RS.hhi([1, 1, 1, 1]) == pytest.approx(0.25)
     assert RS.nakamoto({"a": 5, "b": 3, "c": 2}, 6) == 2
     assert RS.stride(10) % 10 and __import__("math").gcd(RS.stride(10), 10) == 1
+
+
+@pytest.mark.parametrize("model", ["A", "B", "D", "F"])
+def test_queue_compaction_does_not_change_decisions(model):
+    """Compaction only drops entries that can never be valid again."""
+    rng = random.Random(5)
+    arr = {}
+    for e in range(400):
+        for _ in range(rng.randrange(0, 3)):
+            arr.setdefault(e, []).append((rng.randrange(4), rng.choice((0, 1, 2)), rng.randrange(5, 60)))
+
+    def run(compact_every):
+        sim = RS.Simulator((4, 4, 4, 4), model=model, cap=1, cohort_rounds=60, admissions=2,
+                           compact_every=compact_every)
+        trace = []
+        for e in range(400):
+            for r, adv, stay in arr.get(e, ()):
+                sim.arrive(r, adv, stay=stay)
+            trace.append(tuple(sim.step()))
+        return trace, sim.seats
+    assert run(0) == run(7)
