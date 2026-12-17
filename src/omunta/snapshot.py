@@ -87,7 +87,40 @@ def _digests(snap: dict) -> tuple[str, str, str]:
     return root, coins, configs
 
 
-def export(ledger) -> dict:
+COMPACT = "omunta-snapshot-keytable-v1"
+
+
+def compact_configs(rows):
+    # Every old key appears exactly once, in lexical order. No changes to wire limits.
+    table = sorted({key for row in rows for _, key in row["keys"] if key is not None})
+    index = {k: i for i, k in enumerate(table)}
+    return {"table": table, "rows": [dict(row, keys=[[s, index[k] if k is not None else None]
+                                                     for s, k in row["keys"]]) for row in rows]}
+
+
+def expand_configs(data):
+    require(fields(data, "table rows"), "key table")
+    table, rows = data["table"], data["rows"]
+    require(type(table) is list and all(type(k) is str for k in table)
+            and table == sorted(set(table)) and type(rows) is list and 1 <= len(rows) <= 256, "key order")
+    result = []
+    total = 0
+    for row in rows:
+        require(fields(row, "version geometry keys eligible") and type(row["keys"]) is list, "config row")
+        keys = []
+        total += len(row["keys"])
+        require(total <= 16384, "key table limit")
+        for pair in row["keys"]:
+            require(type(pair) is list and len(pair) == 2 and type(pair[0]) is str, "key pair")
+            seat, i = pair
+            require(i is None or integer(i, 0, len(table)-1), "key reference")
+            keys.append([seat, None if i is None else table[i]])
+        result.append(dict(row, keys=keys))
+    require(compact_configs(result) == data, "noncanonical table")
+    return result
+
+
+def export(ledger, *, compact=False) -> dict:
     """Unsigned snapshot of a ledger at its current step (caller holds no lock)."""
     with ledger.mu:
         reg = ledger.reg
@@ -102,6 +135,9 @@ def export(ledger) -> dict:
                 "coin_records": [ledger.coin_record(i) for i in range(len(ledger.coin_history))],
                 "evidence": [p for _, p in sorted(ledger.mem_evidence.items())],
                 "attestations": []}
+        if compact:
+            snap["format"] = COMPACT
+            snap["registry"]["configs"] = compact_configs(snap["registry"]["configs"])
         encode(snap["registry"])   # canonical and bounded per part
         return snap
 
@@ -114,13 +150,15 @@ def attest(snap: dict, seat: str, seed: bytes) -> list:
 
 def verify(snap: dict, genesis_chain: str, genesis_config: ConfigView, trusted: set[str] = frozenset()) -> dict:
     """Check a snapshot against the explicit checkpoint rule. Returns parsed parts."""
-    require(fields(snap, FIELDS) and snap["format"] == FORMAT, "snapshot fields")
+    require(fields(snap, FIELDS) and snap["format"] in (FORMAT, COMPACT), "snapshot fields")
     require(snap["chain"] == genesis_chain, "snapshot for another chain")
     n = snap["step"]
     require(integer(n, 1), "snapshot step")
     r = snap["registry"]
-    require(fields(r, "s absorbed configs vote_contexts") and type(r["configs"]) is list and r["configs"], "registry part")
-    configs = [config_from_wire(w) for w in r["configs"]]
+    require(fields(r, "s absorbed configs vote_contexts"), "registry part")
+    rows = expand_configs(r["configs"]) if snap["format"] == COMPACT else r["configs"]
+    require(type(rows) is list and rows, "registry configs")
+    configs = [config_from_wire(w) for w in rows]
     require([c.version for c in configs] == list(range(len(configs))), "configuration versions")
     require(configs[0].wire() == genesis_config.wire(), "first configuration differs from genesis")
     trust = {genesis_config.digest} | set(trusted)

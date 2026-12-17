@@ -37,7 +37,7 @@ log = logging.getLogger("omuntad")
 
 DEFAULTS = {
     "node": {"data_dir": "/var/lib/omunta", "genesis": "genesis.json", "fingerprint": "", "name": "omunta-node",
-             "operator_port": 0, "guardian_key": "", "log_level": "INFO"},
+             "admin_socket": True, "operator_port": 0, "guardian_key": "", "log_level": "INFO"},
     "p2p": {"listen_host": "0.0.0.0", "listen_port": 9645, "bootstrap": [], "allow_private": False,
             "advertise_host": "", "advertise_port": 0, "max_inbound": 64, "max_per_ip": 8, "outbound_target": 8,
             "connect_guardians": True, "listen": True, "source_host": "", "allow_loopback": False,
@@ -367,12 +367,17 @@ class Daemon:
                               storage=self.guard.last, signer_paused=None if self.node.signer is None
                               else self.node.signer.paused))
         self.http = await serve(router, a["listen_host"], a["listen_port"])
-        sock_path = os.path.join(self.dir, "admin.sock")
-        if os.path.exists(sock_path):
-            os.unlink(sock_path)
-        old = os.umask(0o177)
-        self.admin_server = await asyncio.start_unix_server(self.admin, sock_path)
-        os.umask(old)
+        sock_path = "disabled"
+        self.admin_server = None
+        if self.cfg["node"].get("admin_socket", True) is not False:
+            sock_path = os.path.join(self.dir, "admin.sock")
+            if os.path.exists(sock_path):
+                os.unlink(sock_path)
+            old = os.umask(0o177)
+            try:
+                self.admin_server = await asyncio.start_unix_server(self.admin, sock_path)
+            finally:
+                os.umask(old)
         log.info("p2p %s:%d  api %s:%d  admin %s", self.cfg["p2p"]["listen_host"], self.cfg["p2p"]["listen_port"],
                  a["listen_host"], a["listen_port"], sock_path)
         port = self.cfg["node"]["operator_port"]
@@ -386,9 +391,11 @@ class Daemon:
             ui.close()
             await ui.wait_closed()
         self.http.close()
-        self.admin_server.close()
+        if self.admin_server is not None:
+            self.admin_server.close()
         await self.http.wait_closed()
-        await self.admin_server.wait_closed()
+        if self.admin_server is not None:
+            await self.admin_server.wait_closed()
         self.node.ledger.close()
         if self.node.signer:
             self.node.signer.close()
