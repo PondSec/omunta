@@ -105,6 +105,18 @@ two different values for two quorums to exist; `min_blocking_keys` is the
 smallest set whose absence prevents any quorum. Reference values: 16 seats
 in 4 regions → F=11, R=3, q_r=3, conflict 6, blocking 4.
 
+**v0.28, profile `v28-q7` only** (`docs/v028/Q7.md`): for exactly 7 regions
+of 4 seats the genesis profile selects the rule Q7 instead of the dual
+floor. With `s_i` the distinct eligible signing seats of region i, S is a
+quorum iff `Σ s_i ≥ 19` and `Σ_{i≤5} max(0, s_(i) − 1) ≥ 8` over the five
+smallest `s_(i)`. The rule is part of the geometry digest
+(`["OMUNTA/v0.28/geometry", "q7", wire]`) and of the configuration wire
+(`"quorum": "q7"`), hence of every config digest that votes, new-views,
+READY, freeze reports and attestations sign. Dual configurations keep
+their historical bytes. There is no "dual or q7" and no lowering after a
+timeout. Reference values for 7 × 4 seats: Q7 conflict 10, blocking 8;
+dual floor conflict 10, blocking 6.
+
 A certificate (`certs.py`) is a list of `[seat, key_index, signature]` over
 one message; it is valid iff the signers are distinct seats eligible in the
 named registry version, signatures verify under the seat keys of that

@@ -423,4 +423,40 @@ $("#form-backup").addEventListener("submit", async (ev) => {
   } catch (e) { $("#backup-msg").textContent = e.message; }
 });
 
+// ---------------------------------------------------------------- vault keys (v0.31 research)
+$("#vault-new").addEventListener("click", async () => {
+  try {
+    const r = await api("vault/new", {});
+    $("#vault-code").textContent = r.code;
+    $("#vault-owner").textContent = r.owner;
+    $("#vault-new-out").hidden = false;
+  } catch (e) { toast(e.message); }
+});
+$("#vault-print").addEventListener("click", () => window.print());
+$("#form-vault-split").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const list = $("#vault-shares");
+  list.replaceChildren();
+  $("#vault-split-msg").textContent = "";
+  const t = Number($("#vault-t").value), n = Number($("#vault-n").value);
+  if (t > n) { $("#vault-split-msg").textContent = labelFor("Needed slips cannot exceed the number of slips."); return; }
+  try {
+    const r = await api("vault/split", { code: $("#vault-split-code").value, t, n });
+    for (const s of r.shares) list.append(el("li", {}, s));
+    $("#vault-split-code").value = "";
+    $("#vault-split-msg").textContent = labelFor("Slips created. Each one alone is useless.");
+  } catch (e) { $("#vault-split-msg").textContent = e.message; }
+});
+$("#form-vault-join").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  $("#vault-join-code").textContent = "";
+  try {
+    const shares = $("#vault-join-in").value.split("\n").map((x) => x.trim()).filter(Boolean);
+    const r = await api("vault/join", { shares });
+    $("#vault-join-code").textContent = r.code;
+    $("#vault-join-in").value = "";
+    $("#vault-join-msg").textContent = labelFor("Owner id ") + r.owner;
+  } catch (e) { $("#vault-join-msg").textContent = e.message; }
+});
+
 boot();

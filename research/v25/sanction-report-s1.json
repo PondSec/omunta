@@ -1,0 +1,126 @@
+{
+ "alpha_total": "0.05",
+ "bounds": {
+  "A-normal": {
+   "lower": "0.900924",
+   "point": "1.000000",
+   "upper": "1.000000"
+  },
+  "B-restart": {
+   "lower": "0.900924",
+   "point": "1.000000",
+   "upper": "1.000000"
+  },
+  "C-handover": {
+   "lower": "0.532261",
+   "point": "0.714285",
+   "upper": "0.856894"
+  },
+  "D-delay": {
+   "lower": "0.900924",
+   "point": "1.000000",
+   "upper": "1.000000"
+  }
+ },
+ "chain": null,
+ "combined_lower": "0.532261",
+ "combined_lower_exact": [
+  133065499,
+  250000000
+ ],
+ "config": {
+  "admissions_per_election": 1,
+  "base_timeout": 1.0,
+  "evidence_window": 6,
+  "full_nodes": 1,
+  "latency": [
+   0.01,
+   0.05
+  ],
+  "lock_rounds": 18,
+  "min_effective_loss": "4/5",
+  "obligation_rounds": 6,
+  "rotation_k": 1,
+  "round_seconds": 1,
+  "sizes": [
+   4
+  ]
+ },
+ "data_quality": "isolated deterministic simulation (SimNet) with real node logic and signatures; one process, simulated latency/loss; not a field measurement",
+ "git_revision": [
+  "b2cebbc"
+ ],
+ "groups": {
+  "A-normal": {
+   "aborted": 0,
+   "criteria_failed": {},
+   "failures": 0,
+   "missing": 0,
+   "planned": 42,
+   "successes": 42,
+   "valid": 42
+  },
+  "B-restart": {
+   "aborted": 0,
+   "criteria_failed": {},
+   "failures": 0,
+   "missing": 0,
+   "planned": 42,
+   "successes": 42,
+   "valid": 42
+  },
+  "C-handover": {
+   "aborted": 0,
+   "criteria_failed": {
+    "effective_loss": 12,
+    "final_before_deadline": 12,
+    "no_uninvolved_sanction": 12,
+    "reserve_accounted": 12,
+    "validated_by_all": 12
+   },
+   "failures": 12,
+   "missing": 0,
+   "planned": 42,
+   "successes": 30,
+   "valid": 42
+  },
+  "D-delay": {
+   "aborted": 0,
+   "criteria_failed": {},
+   "failures": 0,
+   "missing": 0,
+   "planned": 42,
+   "successes": 42,
+   "valid": 42
+  }
+ },
+ "independence": {
+  "distinct_seeds": 168,
+  "duplicates": [],
+  "identical_traces": []
+ },
+ "model": {
+  "P": "9/10",
+  "V": "4/5",
+  "source": "research requirement planning values (assumption)"
+ },
+ "period": {
+  "trials": 168,
+  "wall_seconds_total": 397.7
+ },
+ "plan": "88bdfdc9a243d82a20cf96de76ed24f6b84d73b7c7172f0b6acc3f98a878f59f",
+ "planned_per_group": 42,
+ "scope": "lab-sim",
+ "v_observed": {
+  "mean": [
+   156,
+   156
+  ],
+  "min": [
+   1,
+   1
+  ],
+  "n": 156
+ },
+ "version": "0.25"
+}

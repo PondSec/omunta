@@ -1,0 +1,4 @@
+maps 197
+k=8 coalitions=3108105 block_all_first44=0 max_blocked_of_first44=43 block_all_197=0
+k=9 coalitions=6906900 block_all_first44=81823 max_blocked_of_first44=44 block_all_197=0
+k=10 coalitions=13123110 block_all_first44=13123110 max_blocked_of_first44=44 block_all_197=13123110

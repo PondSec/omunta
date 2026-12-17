@@ -1,0 +1,16 @@
+2026-12-17 15:08:13,149 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:08:14,126 INFO omuntad: node r3-g1 role=guardian chain=1df339ef14fc7e8f step=0
+2026-12-17 15:08:14,145 INFO omuntad: p2p 127.0.0.1:21013  api 127.0.0.1:21063  admin disabled
+2026-12-17 15:09:16,639 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:09:22,056 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:09:42,209 INFO omunta.heal: heal push to r2-g1: no receipt
+2026-12-17 15:09:42,210 INFO omunta.heal: heal push to r6-g2: no receipt
+2026-12-17 15:09:42,394 INFO omunta.heal: heal push to r6-g1: no receipt
+2026-12-17 15:09:42,474 INFO omunta.heal: heal push to r6-g0: no receipt
+2026-12-17 15:09:42,900 INFO omunta.heal: heal push to r2-g2: no receipt
+2026-12-17 15:09:44,007 INFO omunta.heal: heal push to r2-g3: no receipt
+2026-12-17 15:09:44,013 WARNING omunta.heal: checkpoint 28 withheld: coverage [4, 4, 1, 4, 4, 4, 1]
+2026-12-17 15:09:50,296 INFO omunta.heal: heal push to r6-g3: no receipt
+2026-12-17 15:09:50,296 INFO omunta.heal: heal push to r6-g0: no receipt
+2026-12-17 15:09:50,330 WARNING omunta.heal: checkpoint 32 withheld: coverage [4, 4, 0, 4, 4, 4, 0]
+2026-12-17 15:10:19,851 INFO omunta.heal: repaired own fragment 3 of checkpoint 36

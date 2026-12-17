@@ -1,0 +1,15 @@
+2026-12-17 15:50:05,348 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:50:06,195 INFO omuntad: node r3-g3 role=guardian chain=5de2bda02c2e4aec step=0
+2026-12-17 15:50:06,231 INFO omuntad: p2p 127.0.0.1:21015  api 127.0.0.1:21065  admin disabled
+2026-12-17 15:51:49,042 INFO omunta.heal: heal push to r4-g3: no receipt
+2026-12-17 15:51:50,049 INFO omunta.heal: heal push to r2-g3: no receipt
+2026-12-17 15:51:50,049 INFO omunta.heal: heal push to r4-g2: no receipt
+2026-12-17 15:51:50,326 INFO omunta.heal: heal push to r4-g0: no receipt
+2026-12-17 15:51:50,403 INFO omunta.heal: heal push to r2-g2: no receipt
+2026-12-17 15:51:50,595 INFO omunta.heal: heal push to r2-g1: no receipt
+2026-12-17 15:51:50,655 WARNING omunta.heal: checkpoint 32 withheld: coverage [4, 4, 1, 4, 1, 4, 4]
+2026-12-17 15:52:48,808 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:52:53,775 INFO omuntad: node r3-g3 role=guardian chain=5de2bda02c2e4aec step=58
+2026-12-17 15:52:53,792 INFO omuntad: p2p 127.0.0.1:21015  api 127.0.0.1:21065  admin disabled
+2026-12-17 15:52:58,379 WARNING omuntad: signer start-up gate: catching-up {'state': 'catching-up', 'target': 60, 'fresh_reports': 20, 'problems': [], 'lost_ledger': False, 'fenced': False, 'opened_after_s': None}
+2026-12-17 15:53:00,820 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 60, 'fresh_reports': 20, 'problems': [], 'lost_ledger': False, 'fenced': False, 'opened_after_s': 5.333}

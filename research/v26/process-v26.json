@@ -1,0 +1,345 @@
+{
+ "profile": "v26-decentralized",
+ "round_seconds": 2,
+ "seconds": 120,
+ "fingerprint": "36ccfd07165f660f64aab2e394bc89097e571d30aabecb5ed77931740b0ccd15",
+ "genesis_cohort_params": {
+  "cohort_rounds": 40,
+  "cohort_seat_cap": 1
+ },
+ "processes": {
+  "r0-g0": {
+   "cpu_seconds": 4.41,
+   "peak_rss_kib": 65692,
+   "data_bytes": 13744784
+  },
+  "r0-g1": {
+   "cpu_seconds": 4.36,
+   "peak_rss_kib": 66208,
+   "data_bytes": 13655545
+  },
+  "r0-g2": {
+   "cpu_seconds": 4.42,
+   "peak_rss_kib": 66212,
+   "data_bytes": 13712877
+  },
+  "r0-g3": {
+   "cpu_seconds": 4.38,
+   "peak_rss_kib": 66268,
+   "data_bytes": 13770589
+  },
+  "full0": {
+   "cpu_seconds": 3.77,
+   "peak_rss_kib": 62824,
+   "data_bytes": 4987701
+  }
+ },
+ "final_step": 58,
+ "decentralization_keys": [
+  "chain",
+  "cohorts",
+  "concentration",
+  "config_version",
+  "esi_impact",
+  "mandates",
+  "note",
+  "profile",
+  "quorum",
+  "rotation",
+  "rounds",
+  "seats",
+  "simulated",
+  "statuses",
+  "step"
+ ],
+ "cohorts": {
+  "cohort_rounds": {
+   "source": "genesis-pinned",
+   "status": "VERIFIED",
+   "value": 40
+  },
+  "distinct_cohorts": {
+   "source": "current configuration",
+   "status": "VERIFIED",
+   "value": 1
+  },
+  "enforced": {
+   "source": "profile rule (v26-decentralized)",
+   "status": "VERIFIED",
+   "value": true
+  },
+  "genesis_cohort_seats": {
+   "source": "credentials admitted at round 0 (no founder flag exists)",
+   "status": "VERIFIED",
+   "value": 4
+  },
+  "group_bound": {
+   "source": "Satz K1 (docs/v26/FAIRNESS_PROOFS.md); holds for credentials admitted within D rounds, after the genesis cohort's first term; says nothing about who operates them",
+   "status": "CONDITIONAL",
+   "value": {
+    "cohorts_needed_for_conflict": 2,
+    "cohorts_needed_to_block": 2,
+    "formula": "seats <= cap * (ceil(D / cohort_rounds) + 1)",
+    "min_admission_span_for_conflict_rounds": 1,
+    "min_admission_span_to_block_rounds": 1
+   }
+  },
+  "max_seats_one_cohort": {
+   "source": "current configuration",
+   "status": "VERIFIED",
+   "value": 4
+  },
+  "recommended_cap": {
+   "source": "research recommendation: ceil(min_blocking / cap) >= 4",
+   "status": "CONDITIONAL",
+   "value": 1
+  },
+  "seat_cap": {
+   "source": "genesis-pinned",
+   "status": "VERIFIED",
+   "value": 1
+  },
+  "seats_by_cohort": {
+   "source": "admission cohort of each active credential (credentials, not operators)",
+   "status": "VERIFIED",
+   "value": {
+    "0": 4
+   }
+  }
+ },
+ "concentration": {
+  "credentials": {
+   "source": "registry rule",
+   "status": "VERIFIED",
+   "value": {
+    "active_credentials": 4,
+    "max_seats_per_credential": 1
+   }
+  },
+  "keys": {
+   "source": "every seat is signed by one guardian key",
+   "status": "VERIFIED",
+   "value": {
+    "max_seats_per_key": 1
+   }
+  },
+  "operators": {
+   "source": "different keys or credentials do not prove different operators; the protocol has no operator identity",
+   "status": "UNKNOWN",
+   "value": null
+  },
+  "organisations_declared": {
+   "source": "self-declared dependency tags, not verified",
+   "status": "CONDITIONAL",
+   "value": {
+    "max_seats_one_tag": 0,
+    "tags": {}
+   }
+  },
+  "seats": {
+   "source": "equal weight per seat",
+   "status": "VERIFIED",
+   "value": {
+    "hhi_by_credential": "1/4"
+   }
+  }
+ },
+ "seats_agree": true,
+ "cohort_enforced_everywhere": true,
+ "operators_status": "UNKNOWN",
+ "supply_conserved": true,
+ "browser": {
+  "de-light-desktop": {
+   "title": "Dezentralisierung",
+   "nav": "Dezentralisierung",
+   "statuses": [
+    "VERIFIED",
+    "MEASURED",
+    "SIMULATED",
+    "CONDITIONAL",
+    "UNKNOWN",
+    "INSUFFICIENT_DATA"
+   ],
+   "prov_badges": 49,
+   "green_badges": 0,
+   "tables": 8,
+   "horizontal_overflow": false,
+   "mentions_guaranteed": false,
+   "percent_signs": 0,
+   "theme_attr": "light",
+   "lang_attr": "de",
+   "page_errors": [],
+   "_shot": true,
+   "widest_element_px": 1256,
+   "dashboard_horizontal_overflow": false
+  },
+  "de-light-mobile": {
+   "title": "Dezentralisierung",
+   "nav": "Dezentralisierung",
+   "statuses": [
+    "VERIFIED",
+    "MEASURED",
+    "SIMULATED",
+    "CONDITIONAL",
+    "UNKNOWN",
+    "INSUFFICIENT_DATA"
+   ],
+   "prov_badges": 49,
+   "green_badges": 0,
+   "tables": 8,
+   "horizontal_overflow": true,
+   "mentions_guaranteed": false,
+   "percent_signs": 0,
+   "theme_attr": "light",
+   "lang_attr": "de",
+   "page_errors": [],
+   "_shot": true,
+   "widest_element_px": 478.421875,
+   "dashboard_horizontal_overflow": true
+  },
+  "de-dark-desktop": {
+   "title": "Dezentralisierung",
+   "nav": "Dezentralisierung",
+   "statuses": [
+    "VERIFIED",
+    "MEASURED",
+    "SIMULATED",
+    "CONDITIONAL",
+    "UNKNOWN",
+    "INSUFFICIENT_DATA"
+   ],
+   "prov_badges": 49,
+   "green_badges": 0,
+   "tables": 8,
+   "horizontal_overflow": false,
+   "mentions_guaranteed": false,
+   "percent_signs": 0,
+   "theme_attr": "dark",
+   "lang_attr": "de",
+   "page_errors": [],
+   "_shot": true,
+   "widest_element_px": 1256,
+   "dashboard_horizontal_overflow": false
+  },
+  "de-dark-mobile": {
+   "title": "Dezentralisierung",
+   "nav": "Dezentralisierung",
+   "statuses": [
+    "VERIFIED",
+    "MEASURED",
+    "SIMULATED",
+    "CONDITIONAL",
+    "UNKNOWN",
+    "INSUFFICIENT_DATA"
+   ],
+   "prov_badges": 49,
+   "green_badges": 0,
+   "tables": 8,
+   "horizontal_overflow": true,
+   "mentions_guaranteed": false,
+   "percent_signs": 0,
+   "theme_attr": "dark",
+   "lang_attr": "de",
+   "page_errors": [],
+   "_shot": true,
+   "widest_element_px": 478.421875,
+   "dashboard_horizontal_overflow": true
+  },
+  "en-light-desktop": {
+   "title": "Decentralization",
+   "nav": "Decentralization",
+   "statuses": [
+    "VERIFIED",
+    "MEASURED",
+    "SIMULATED",
+    "CONDITIONAL",
+    "UNKNOWN",
+    "INSUFFICIENT_DATA"
+   ],
+   "prov_badges": 49,
+   "green_badges": 0,
+   "tables": 8,
+   "horizontal_overflow": false,
+   "mentions_guaranteed": false,
+   "percent_signs": 0,
+   "theme_attr": "light",
+   "lang_attr": "en",
+   "page_errors": [],
+   "_shot": true,
+   "widest_element_px": 1256,
+   "dashboard_horizontal_overflow": false
+  },
+  "en-light-mobile": {
+   "title": "Decentralization",
+   "nav": "Decentralization",
+   "statuses": [
+    "VERIFIED",
+    "MEASURED",
+    "SIMULATED",
+    "CONDITIONAL",
+    "UNKNOWN",
+    "INSUFFICIENT_DATA"
+   ],
+   "prov_badges": 49,
+   "green_badges": 0,
+   "tables": 8,
+   "horizontal_overflow": true,
+   "mentions_guaranteed": false,
+   "percent_signs": 0,
+   "theme_attr": "light",
+   "lang_attr": "en",
+   "page_errors": [],
+   "_shot": true,
+   "widest_element_px": 438.265625,
+   "dashboard_horizontal_overflow": true
+  },
+  "en-dark-desktop": {
+   "title": "Decentralization",
+   "nav": "Decentralization",
+   "statuses": [
+    "VERIFIED",
+    "MEASURED",
+    "SIMULATED",
+    "CONDITIONAL",
+    "UNKNOWN",
+    "INSUFFICIENT_DATA"
+   ],
+   "prov_badges": 49,
+   "green_badges": 0,
+   "tables": 8,
+   "horizontal_overflow": false,
+   "mentions_guaranteed": false,
+   "percent_signs": 0,
+   "theme_attr": "dark",
+   "lang_attr": "en",
+   "page_errors": [],
+   "_shot": true,
+   "widest_element_px": 1256,
+   "dashboard_horizontal_overflow": false
+  },
+  "en-dark-mobile": {
+   "title": "Decentralization",
+   "nav": "Decentralization",
+   "statuses": [
+    "VERIFIED",
+    "MEASURED",
+    "SIMULATED",
+    "CONDITIONAL",
+    "UNKNOWN",
+    "INSUFFICIENT_DATA"
+   ],
+   "prov_badges": 49,
+   "green_badges": 0,
+   "tables": 8,
+   "horizontal_overflow": true,
+   "mentions_guaranteed": false,
+   "percent_signs": 0,
+   "theme_attr": "dark",
+   "lang_attr": "en",
+   "page_errors": [],
+   "_shot": true,
+   "widest_element_px": 438.265625,
+   "dashboard_horizontal_overflow": true
+  }
+ }
+}

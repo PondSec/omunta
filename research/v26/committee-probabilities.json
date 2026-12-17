@@ -1,0 +1,4400 @@
+{
+ "version": "0.26",
+ "kind": "EXACT ANALYSIS (binomial/hypergeometric, Boole bounds)",
+ "elections_30y": 157788,
+ "historical": [
+  {
+   "share": 0.15,
+   "K": 150,
+   "per_period": 1.6076215075042472e-14,
+   "union_bound": 1.7616316479231542e-10,
+   "union_bound_percent": 1.761631647923154e-08
+  },
+  {
+   "share": 0.2,
+   "K": 200,
+   "per_period": 1.678848100013142e-07,
+   "union_bound": 0.001839681747994401,
+   "union_bound_percent": 0.1839681747994401
+  }
+ ],
+ "rows": [
+  {
+   "seats": 4,
+   "geometry": "regional",
+   "sizes": [
+    4
+   ],
+   "share": 0.05,
+   "min_blocking": 2,
+   "min_conflict": 2,
+   "per_committee": {
+    "block_flat": 0.014018750000000002,
+    "block": 0.014018750000000002,
+    "conflict_nc": 0.014018750000000002,
+    "control": 0.0004812500000000001
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 4,
+   "geometry": "regional",
+   "sizes": [
+    4
+   ],
+   "share": 0.1,
+   "min_blocking": 2,
+   "min_conflict": 2,
+   "per_committee": {
+    "block_flat": 0.05230000000000001,
+    "block": 0.05230000000000001,
+    "conflict_nc": 0.05230000000000001,
+    "control": 0.0037000000000000006
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 4,
+   "geometry": "regional",
+   "sizes": [
+    4
+   ],
+   "share": 0.15,
+   "min_blocking": 2,
+   "min_conflict": 2,
+   "per_committee": {
+    "block_flat": 0.10951875,
+    "block": 0.10951875,
+    "conflict_nc": 0.10951875,
+    "control": 0.011981249999999997
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 4,
+   "geometry": "regional",
+   "sizes": [
+    4
+   ],
+   "share": 0.2,
+   "min_blocking": 2,
+   "min_conflict": 2,
+   "per_committee": {
+    "block_flat": 0.18080000000000007,
+    "block": 0.18080000000000007,
+    "conflict_nc": 0.18080000000000007,
+    "control": 0.02720000000000001
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 4,
+   "geometry": "regional",
+   "sizes": [
+    4
+   ],
+   "share": 0.25,
+   "min_blocking": 2,
+   "min_conflict": 2,
+   "per_committee": {
+    "block_flat": 0.26171875,
+    "block": 0.26171875,
+    "conflict_nc": 0.26171875,
+    "control": 0.05078125
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 4,
+   "geometry": "regional",
+   "sizes": [
+    4
+   ],
+   "share": 0.3,
+   "min_blocking": 2,
+   "min_conflict": 2,
+   "per_committee": {
+    "block_flat": 0.3483,
+    "block": 0.3483,
+    "conflict_nc": 0.3483,
+    "control": 0.08369999999999998
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 7,
+   "geometry": "regional",
+   "sizes": [
+    7
+   ],
+   "share": 0.05,
+   "min_blocking": 3,
+   "min_conflict": 3,
+   "per_committee": {
+    "block_flat": 0.0037570429687500003,
+    "block": 0.0037570429687500003,
+    "conflict_nc": 0.0037570429687500003,
+    "control": 6.027343750000001e-06
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.0660476328125
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.9510425156250002
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 7,
+   "geometry": "regional",
+   "sizes": [
+    7
+   ],
+   "share": 0.1,
+   "min_blocking": 3,
+   "min_conflict": 3,
+   "per_committee": {
+    "block_flat": 0.02569150000000001,
+    "block": 0.02569150000000001,
+    "conflict_nc": 0.02569150000000001,
+    "control": 0.00017650000000000006
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 7,
+   "geometry": "regional",
+   "sizes": [
+    7
+   ],
+   "share": 0.15,
+   "min_blocking": 3,
+   "min_conflict": 3,
+   "per_committee": {
+    "block_flat": 0.07376516015624997,
+    "block": 0.07376516015624997,
+    "conflict_nc": 0.07376516015624997,
+    "control": 0.0012216445312499993
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 7,
+   "geometry": "regional",
+   "sizes": [
+    7
+   ],
+   "share": 0.2,
+   "min_blocking": 3,
+   "min_conflict": 3,
+   "per_committee": {
+    "block_flat": 0.14803200000000008,
+    "block": 0.14803200000000008,
+    "conflict_nc": 0.14803200000000008,
+    "control": 0.0046720000000000025
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 7,
+   "geometry": "regional",
+   "sizes": [
+    7
+   ],
+   "share": 0.25,
+   "min_blocking": 3,
+   "min_conflict": 3,
+   "per_committee": {
+    "block_flat": 0.24359130859375,
+    "block": 0.24359130859375,
+    "conflict_nc": 0.24359130859375,
+    "control": 0.01287841796875
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 7,
+   "geometry": "regional",
+   "sizes": [
+    7
+   ],
+   "share": 0.3,
+   "min_blocking": 3,
+   "min_conflict": 3,
+   "per_committee": {
+    "block_flat": 0.3529304999999999,
+    "block": 0.3529304999999999,
+    "conflict_nc": 0.3529304999999999,
+    "control": 0.028795499999999988
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 10,
+   "geometry": "regional",
+   "sizes": [
+    10
+   ],
+   "share": 0.05,
+   "min_blocking": 4,
+   "min_conflict": 4,
+   "per_committee": {
+    "block_flat": 0.0010284979378906252,
+    "block": 0.0010284979378906252,
+    "conflict_nc": 0.0010284979378906252,
+    "control": 8.198398437500001e-08
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.0008983805007812501
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.012936088926562502
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 10,
+   "geometry": "regional",
+   "sizes": [
+    10
+   ],
+   "share": 0.1,
+   "min_blocking": 4,
+   "min_conflict": 4,
+   "per_committee": {
+    "block_flat": 0.012795198400000004,
+    "block": 0.012795198400000004,
+    "conflict_nc": 0.012795198400000004,
+    "control": 9.121600000000003e-06
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.09995449280000003
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 10,
+   "geometry": "regional",
+   "sizes": [
+    10
+   ],
+   "share": 0.15,
+   "min_blocking": 4,
+   "min_conflict": 4,
+   "per_committee": {
+    "block_flat": 0.04996979887851561,
+    "block": 0.04996979887851561,
+    "conflict_nc": 0.04996979887851561,
+    "control": 0.00013457994960937495
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 10,
+   "geometry": "regional",
+   "sizes": [
+    10
+   ],
+   "share": 0.2,
+   "min_blocking": 4,
+   "min_conflict": 4,
+   "per_committee": {
+    "block_flat": 0.12087388160000005,
+    "block": 0.12087388160000005,
+    "conflict_nc": 0.12087388160000005,
+    "control": 0.0008643584000000004
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 10,
+   "geometry": "regional",
+   "sizes": [
+    10
+   ],
+   "share": 0.25,
+   "min_blocking": 4,
+   "min_conflict": 4,
+   "per_committee": {
+    "block_flat": 0.22412490844726562,
+    "block": 0.22412490844726562,
+    "conflict_nc": 0.22412490844726562,
+    "control": 0.003505706787109375
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 10,
+   "geometry": "regional",
+   "sizes": [
+    10
+   ],
+   "share": 0.3,
+   "min_blocking": 4,
+   "min_conflict": 4,
+   "per_committee": {
+    "block_flat": 0.3503892815999999,
+    "block": 0.3503892815999999,
+    "conflict_nc": 0.3503892815999999,
+    "control": 0.010592078399999993
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 16,
+   "geometry": "regional",
+   "sizes": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "share": 0.05,
+   "min_blocking": 4,
+   "min_conflict": 6,
+   "per_committee": {
+    "block_flat": 8.089953308743034e-05,
+    "block": 0.0011687297095661596,
+    "conflict_nc": 8.089953308743034e-05,
+    "control": 9.211279902648933e-12
+   },
+   "horizon_daily_10958": {
+    "block_flat": 0.8864970835720617,
+    "block": 1.0,
+    "conflict_nc": 0.8864970835720617,
+    "control": 1.0093720517322701e-07
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.4534294332791699e-06
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 16,
+   "geometry": "regional",
+   "sizes": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "share": 0.1,
+   "min_blocking": 4,
+   "min_conflict": 6,
+   "per_committee": {
+    "block_flat": 0.0032967514406683023,
+    "block": 0.01572365104583231,
+    "conflict_nc": 0.0032967514406683023,
+    "control": 1.4982519700000013e-08
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.00016417845087260015
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.002364061818423602
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 16,
+   "geometry": "regional",
+   "sizes": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "share": 0.15,
+   "min_blocking": 4,
+   "min_conflict": 6,
+   "per_committee": {
+    "block_flat": 0.023544381151316494,
+    "block": 0.06471709447059994,
+    "conflict_nc": 0.023544381151316494,
+    "control": 1.0182727414200385e-06
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.011158232700480782
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.16067121932318504
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 16,
+   "geometry": "regional",
+   "sizes": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "share": 0.2,
+   "min_blocking": 4,
+   "min_conflict": 6,
+   "per_committee": {
+    "block_flat": 0.08168788848148494,
+    "block": 0.160852725681357,
+    "conflict_nc": 0.08168788848148494,
+    "control": 1.8722960179200026e-05
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.2051661976436739
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 16,
+   "geometry": "regional",
+   "sizes": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "share": 0.25,
+   "min_blocking": 4,
+   "min_conflict": 6,
+   "per_committee": {
+    "block_flat": 0.1896545726340264,
+    "block": 0.29953191871754825,
+    "conflict_nc": 0.1896545726340264,
+    "control": 0.00016710464842617512
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 16,
+   "geometry": "regional",
+   "sizes": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "share": 0.3,
+   "min_blocking": 4,
+   "min_conflict": 6,
+   "per_committee": {
+    "block_flat": 0.34021767408889214,
+    "block": 0.46130125452324017,
+    "conflict_nc": 0.34021767408889214,
+    "control": 0.0009385331496236995
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 16,
+   "geometry": "flat",
+   "sizes": [
+    16
+   ],
+   "share": 0.05,
+   "min_blocking": 6,
+   "min_conflict": 6,
+   "per_committee": {
+    "block_flat": 8.089953308743037e-05,
+    "block": 8.089953308743037e-05,
+    "conflict_nc": 8.089953308743037e-05,
+    "control": 1.68711384841919e-11
+   },
+   "horizon_daily_10958": {
+    "block_flat": 0.886497083572062,
+    "block": 0.886497083572062,
+    "conflict_nc": 0.886497083572062,
+    "control": 1.8487393550977484e-07
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 2.6620631991436715e-06
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 16,
+   "geometry": "flat",
+   "sizes": [
+    16
+   ],
+   "share": 0.1,
+   "min_blocking": 6,
+   "min_conflict": 6,
+   "per_committee": {
+    "block_flat": 0.0032967514406683023,
+    "block": 0.0032967514406683023,
+    "conflict_nc": 0.0032967514406683023,
+    "control": 2.7028515700000016e-08
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.0002961784750406002
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.004264775435271603
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 16,
+   "geometry": "flat",
+   "sizes": [
+    16
+   ],
+   "share": 0.15,
+   "min_blocking": 6,
+   "min_conflict": 6,
+   "per_committee": {
+    "block_flat": 0.023544381151316494,
+    "block": 0.023544381151316494,
+    "conflict_nc": 0.023544381151316494,
+    "control": 1.8066313091965887e-06
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.01979706588617622
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.2850647410155113
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 16,
+   "geometry": "flat",
+   "sizes": [
+    16
+   ],
+   "share": 0.2,
+   "min_blocking": 6,
+   "min_conflict": 6,
+   "per_committee": {
+    "block_flat": 0.0816878884814849,
+    "block": 0.0816878884814849,
+    "conflict_nc": 0.0816878884814849,
+    "control": 3.261449502720003e-05
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.3573896365080579
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 16,
+   "geometry": "flat",
+   "sizes": [
+    16
+   ],
+   "share": 0.25,
+   "min_blocking": 6,
+   "min_conflict": 6,
+   "per_committee": {
+    "block_flat": 0.1896545726340264,
+    "block": 0.1896545726340264,
+    "conflict_nc": 0.1896545726340264,
+    "control": 0.0002852391917258501
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 16,
+   "geometry": "flat",
+   "sizes": [
+    16
+   ],
+   "share": 0.3,
+   "min_blocking": 6,
+   "min_conflict": 6,
+   "per_committee": {
+    "block_flat": 0.340217674088892,
+    "block": 0.340217674088892,
+    "conflict_nc": 0.340217674088892,
+    "control": 0.0015663201513956989
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 25,
+   "geometry": "regional",
+   "sizes": [
+    7,
+    6,
+    6,
+    6
+   ],
+   "share": 0.05,
+   "min_blocking": 4,
+   "min_conflict": 9,
+   "per_committee": {
+    "block_flat": 1.9153782369759066e-06,
+    "block": 0.0034975612790318655,
+    "conflict_nc": 1.9153782369759066e-06,
+    "control": 2.6978616540133405e-18
+   },
+   "horizon_daily_10958": {
+    "block_flat": 0.020988714720781985,
+    "block": 1.0,
+    "conflict_nc": 0.020988714720781985,
+    "control": 2.9563168004678185e-14
+   },
+   "horizon_elections_30y": {
+    "block_flat": 0.3022237012559544,
+    "block": 1.0,
+    "conflict_nc": 0.3022237012559544,
+    "control": 4.25690194663457e-13
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 25,
+   "geometry": "regional",
+   "sizes": [
+    7,
+    6,
+    6,
+    6
+   ],
+   "share": 0.1,
+   "min_blocking": 4,
+   "min_conflict": 9,
+   "per_committee": {
+    "block_flat": 0.00045754929309812874,
+    "block": 0.04309808432925794,
+    "conflict_nc": 0.00045754929309812874,
+    "control": 2.533652606431002e-13
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 2.776376526127092e-09
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 3.997799774635349e-08
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 25,
+   "geometry": "regional",
+   "sizes": [
+    7,
+    6,
+    6,
+    6
+   ],
+   "share": 0.15,
+   "min_blocking": 4,
+   "min_conflict": 9,
+   "per_committee": {
+    "block_flat": 0.007972859959480006,
+    "block": 0.15741611094793706,
+    "conflict_nc": 0.007972859959480006,
+    "control": 1.7681357512504467e-10
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.9375231562202394e-06
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 2.789906039183055e-05
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 25,
+   "geometry": "regional",
+   "sizes": [
+    7,
+    6,
+    6,
+    6
+   ],
+   "share": 0.2,
+   "min_blocking": 4,
+   "min_conflict": 9,
+   "per_committee": {
+    "block_flat": 0.0467742421777729,
+    "block": 0.3404458313704773,
+    "conflict_nc": 0.0467742421777729,
+    "control": 1.645509271795796e-08
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.00018031490600338334
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.0025964161697811508
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 25,
+   "geometry": "regional",
+   "sizes": [
+    7,
+    6,
+    6,
+    6
+   ],
+   "share": 0.25,
+   "min_blocking": 4,
+   "min_conflict": 9,
+   "per_committee": {
+    "block_flat": 0.14943767038437894,
+    "block": 0.5469437189928792,
+    "conflict_nc": 0.14943767038437894,
+    "control": 5.043558646278257e-07
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.005526731564591714
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.07958130316789536
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 25,
+   "geometry": "regional",
+   "sizes": [
+    7,
+    6,
+    6,
+    6
+   ],
+   "share": 0.3,
+   "min_blocking": 4,
+   "min_conflict": 9,
+   "per_committee": {
+    "block_flat": 0.32307187489713163,
+    "block": 0.7282694998349857,
+    "conflict_nc": 0.32307187489713163,
+    "control": 7.609481710714924e-06
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.08338470058601415
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 25,
+   "geometry": "flat",
+   "sizes": [
+    25
+   ],
+   "share": 0.05,
+   "min_blocking": 9,
+   "min_conflict": 9,
+   "per_committee": {
+    "block_flat": 1.9153782369759066e-06,
+    "block": 1.9153782369759066e-06,
+    "conflict_nc": 1.9153782369759066e-06,
+    "control": 5.604966397916372e-17
+   },
+   "horizon_daily_10958": {
+    "block_flat": 0.020988714720781985,
+    "block": 0.020988714720781985,
+    "conflict_nc": 0.020988714720781985,
+    "control": 6.14192217883676e-13
+   },
+   "horizon_elections_30y": {
+    "block_flat": 0.3022237012559544,
+    "block": 0.3022237012559544,
+    "conflict_nc": 0.3022237012559544,
+    "control": 8.843964379944285e-12
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 25,
+   "geometry": "flat",
+   "sizes": [
+    25
+   ],
+   "share": 0.1,
+   "min_blocking": 9,
+   "min_conflict": 9,
+   "per_committee": {
+    "block_flat": 0.00045754929309812863,
+    "block": 0.00045754929309812863,
+    "conflict_nc": 0.00045754929309812863,
+    "control": 4.895477063622106e-12
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 5.364463766317104e-08
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 7.724475349148049e-07
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 25,
+   "geometry": "flat",
+   "sizes": [
+    25
+   ],
+   "share": 0.15,
+   "min_blocking": 9,
+   "min_conflict": 9,
+   "per_committee": {
+    "block_flat": 0.007972859959480005,
+    "block": 0.007972859959480005,
+    "conflict_nc": 0.007972859959480005,
+    "control": 3.1471216165850808e-09
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 3.4486158674539316e-05
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.0004965780256377268
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 25,
+   "geometry": "flat",
+   "sizes": [
+    25
+   ],
+   "share": 0.2,
+   "min_blocking": 9,
+   "min_conflict": 9,
+   "per_committee": {
+    "block_flat": 0.046774242177772915,
+    "block": 0.046774242177772915,
+    "conflict_nc": 0.046774242177772915,
+    "control": 2.668955935254254e-07
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.002924641913851611
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.04211292191118982
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 25,
+   "geometry": "flat",
+   "sizes": [
+    25
+   ],
+   "share": 0.25,
+   "min_blocking": 9,
+   "min_conflict": 9,
+   "per_committee": {
+    "block_flat": 0.14943767038437894,
+    "block": 0.14943767038437894,
+    "conflict_nc": 0.14943767038437894,
+    "control": 7.363541324245659e-06
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.08068968583108393
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 25,
+   "geometry": "flat",
+   "sizes": [
+    25
+   ],
+   "share": 0.3,
+   "min_blocking": 9,
+   "min_conflict": 9,
+   "per_committee": {
+    "block_flat": 0.32307187489713174,
+    "block": 0.32307187489713174,
+    "conflict_nc": 0.32307187489713174,
+    "control": 9.862420747327112e-05
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 28,
+   "geometry": "regional",
+   "sizes": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "share": 0.05,
+   "min_blocking": 6,
+   "min_conflict": 10,
+   "per_committee": {
+    "block_flat": 5.563864454357747e-07,
+    "block": 8.435620749352012e-05,
+    "conflict_nc": 5.563864454357747e-07,
+    "control": 3.7486068021379473e-19
+   },
+   "horizon_daily_10958": {
+    "block_flat": 0.006096882669085219,
+    "block": 0.9243753217139935,
+    "conflict_nc": 0.006096882669085219,
+    "control": 4.107723333782763e-15
+   },
+   "horizon_elections_30y": {
+    "block_flat": 0.08779110445242001,
+    "block": 1.0,
+    "conflict_nc": 0.08779110445242001,
+    "control": 5.914851700957425e-14
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 28,
+   "geometry": "regional",
+   "sizes": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "share": 0.1,
+   "min_blocking": 6,
+   "min_conflict": 10,
+   "per_committee": {
+    "block_flat": 0.0002392940572566445,
+    "block": 0.003860842408679726,
+    "conflict_nc": 0.0002392940572566445,
+    "control": 1.2624921708598468e-13
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.38343892082822e-09
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.992061146556335e-08
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 28,
+   "geometry": "regional",
+   "sizes": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "share": 0.15,
+   "min_blocking": 6,
+   "min_conflict": 10,
+   "per_committee": {
+    "block_flat": 0.005603046413416576,
+    "block": 0.03026754986831487,
+    "conflict_nc": 0.005603046413416576,
+    "control": 1.7587375079814455e-10
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.9272245612460677e-06
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 2.7750767390937633e-05
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 28,
+   "geometry": "regional",
+   "sizes": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "share": 0.2,
+   "min_blocking": 6,
+   "min_conflict": 10,
+   "per_committee": {
+    "block_flat": 0.03907073197279622,
+    "block": 0.11155551570998323,
+    "conflict_nc": 0.03907073197279622,
+    "control": 2.5514370993783624e-08
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.00027958647734988094
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.004025861570367131
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 28,
+   "geometry": "regional",
+   "sizes": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "share": 0.25,
+   "min_blocking": 6,
+   "min_conflict": 10,
+   "per_committee": {
+    "block_flat": 0.13845353492881307,
+    "block": 0.26487022261187837,
+    "conflict_nc": 0.13845353492881307,
+    "control": 1.0574520940692667e-06
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.011587560046811024
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.16685325101900145
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 28,
+   "geometry": "regional",
+   "sizes": [
+    7,
+    7,
+    7,
+    7
+   ],
+   "share": 0.3,
+   "min_blocking": 6,
+   "min_conflict": 10,
+   "per_committee": {
+    "block_flat": 0.3175141956657038,
+    "block": 0.46829740454464686,
+    "conflict_nc": 0.3175141956657038,
+    "control": 1.9593133961134625e-05
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.21470156194611323
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 28,
+   "geometry": "flat",
+   "sizes": [
+    28
+   ],
+   "share": 0.05,
+   "min_blocking": 10,
+   "min_conflict": 10,
+   "per_committee": {
+    "block_flat": 5.563864454357742e-07,
+    "block": 5.563864454357742e-07,
+    "conflict_nc": 5.563864454357742e-07,
+    "control": 8.503476928905833e-19
+   },
+   "horizon_daily_10958": {
+    "block_flat": 0.006096882669085214,
+    "block": 0.006096882669085214,
+    "conflict_nc": 0.006096882669085214,
+    "control": 9.318110018695012e-15
+   },
+   "horizon_elections_30y": {
+    "block_flat": 0.08779110445241994,
+    "block": 0.08779110445241994,
+    "conflict_nc": 0.08779110445241994,
+    "control": 1.3417466176581936e-13
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 28,
+   "geometry": "flat",
+   "sizes": [
+    28
+   ],
+   "share": 0.1,
+   "min_blocking": 10,
+   "min_conflict": 10,
+   "per_committee": {
+    "block_flat": 0.00023929405725664444,
+    "block": 0.00023929405725664444,
+    "conflict_nc": 0.00023929405725664444,
+    "control": 2.8155376860361786e-13
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 3.0852661963584445e-09
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 4.442580604042765e-08
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 28,
+   "geometry": "flat",
+   "sizes": [
+    28
+   ],
+   "share": 0.15,
+   "min_blocking": 10,
+   "min_conflict": 10,
+   "per_committee": {
+    "block_flat": 0.005603046413416575,
+    "block": 0.005603046413416575,
+    "conflict_nc": 0.005603046413416575,
+    "control": 3.848069950874565e-10
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 4.216715052168348e-06
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 6.071792614085959e-05
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 28,
+   "geometry": "flat",
+   "sizes": [
+    28
+   ],
+   "share": 0.2,
+   "min_blocking": 10,
+   "min_conflict": 10,
+   "per_committee": {
+    "block_flat": 0.0390707319727962,
+    "block": 0.0390707319727962,
+    "conflict_nc": 0.0390707319727962,
+    "control": 5.4635841353500677e-08
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.0005986995495516604
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.008620880135486165
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 28,
+   "geometry": "flat",
+   "sizes": [
+    28
+   ],
+   "share": 0.25,
+   "min_blocking": 10,
+   "min_conflict": 10,
+   "per_committee": {
+    "block_flat": 0.13845353492881313,
+    "block": 0.13845353492881313,
+    "conflict_nc": 0.13845353492881313,
+    "control": 2.2097679380633783e-06
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.0242146370652985
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.34867486341114434
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 28,
+   "geometry": "flat",
+   "sizes": [
+    28
+   ],
+   "share": 0.3,
+   "min_blocking": 10,
+   "min_conflict": 10,
+   "per_committee": {
+    "block_flat": 0.31751419566570377,
+    "block": 0.31751419566570377,
+    "conflict_nc": 0.31751419566570377,
+    "control": 3.981796728308404e-05
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.43632528548803495
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 32,
+   "geometry": "regional",
+   "sizes": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "share": 0.05,
+   "min_blocking": 6,
+   "min_conflict": 12,
+   "per_committee": {
+    "block_flat": 2.3603830134802113e-07,
+    "block": 0.00019948514434336577,
+    "conflict_nc": 2.1483678595197054e-08,
+    "control": 1.7054407637795451e-22
+   },
+   "horizon_daily_10958": {
+    "block_flat": 0.0025865077061716156,
+    "block": 1.0,
+    "conflict_nc": 0.00023541815004616932,
+    "control": 1.8688219889496257e-18
+   },
+   "horizon_elections_30y": {
+    "block_flat": 0.03724401149310156,
+    "block": 1.0,
+    "conflict_nc": 0.0033898666781789527,
+    "control": 2.6909808723524688e-17
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 32,
+   "geometry": "regional",
+   "sizes": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "share": 0.1,
+   "min_blocking": 6,
+   "min_conflict": 12,
+   "per_committee": {
+    "block_flat": 0.00017413528853221064,
+    "block": 0.008278409607881058,
+    "conflict_nc": 3.295800678402009e-05,
+    "control": 4.4392667462830255e-16
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 0.3611538383392921,
+    "control": 4.864548500576939e-12
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 7.00463021362506e-11
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 32,
+   "geometry": "regional",
+   "sizes": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "share": 0.15,
+   "min_blocking": 6,
+   "min_conflict": 12,
+   "per_committee": {
+    "block_flat": 0.005213564923744446,
+    "block": 0.05769226202301942,
+    "conflict_nc": 0.0015367361384200763,
+    "control": 2.0147127420003233e-12
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 2.2077222226839544e-08
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 3.1789749413474703e-07
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 32,
+   "geometry": "regional",
+   "sizes": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "share": 0.2,
+   "min_blocking": 6,
+   "min_conflict": 12,
+   "per_committee": {
+    "block_flat": 0.041088321023540576,
+    "block": 0.187082869453867,
+    "conflict_nc": 0.01671628583067312,
+    "control": 6.681830803086591e-10
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 7.321950194022286e-06
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.00010543127187574269
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 32,
+   "geometry": "regional",
+   "sizes": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "share": 0.25,
+   "min_blocking": 6,
+   "min_conflict": 12,
+   "per_committee": {
+    "block_flat": 0.15359463323830208,
+    "block": 0.3910635620251277,
+    "conflict_nc": 0.0804304137294009,
+    "control": 5.2120369828042874e-08
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.0005711350125756938
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.008223968914427228
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 32,
+   "geometry": "regional",
+   "sizes": [
+    8,
+    8,
+    8,
+    8
+   ],
+   "share": 0.3,
+   "min_blocking": 6,
+   "min_conflict": 12,
+   "per_committee": {
+    "block_flat": 0.35598225134509726,
+    "block": 0.6147793437846205,
+    "conflict_nc": 0.22831933547827446,
+    "control": 1.6066484933193698e-06
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.017605654189793655
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.2535098524638767
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 32,
+   "geometry": "flat",
+   "sizes": [
+    32
+   ],
+   "share": 0.05,
+   "min_blocking": 11,
+   "min_conflict": 12,
+   "per_committee": {
+    "block_flat": 2.3603830134802116e-07,
+    "block": 2.3603830134802116e-07,
+    "conflict_nc": 2.1483678595197054e-08,
+    "control": 9.424088303168826e-22
+   },
+   "horizon_daily_10958": {
+    "block_flat": 0.002586507706171616,
+    "block": 0.002586507706171616,
+    "conflict_nc": 0.00023541815004616932,
+    "control": 1.03269159626124e-17
+   },
+   "horizon_elections_30y": {
+    "block_flat": 0.03724401149310156,
+    "block": 0.03724401149310156,
+    "conflict_nc": 0.0033898666781789527,
+    "control": 1.4870080451804029e-16
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 32,
+   "geometry": "flat",
+   "sizes": [
+    32
+   ],
+   "share": 0.1,
+   "min_blocking": 11,
+   "min_conflict": 12,
+   "per_committee": {
+    "block_flat": 0.0001741352885322106,
+    "block": 0.0001741352885322106,
+    "conflict_nc": 3.295800678402008e-05,
+    "control": 2.362763227460565e-15
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 0.36115383833929204,
+    "control": 2.5891159446512868e-11
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 3.728156841345476e-10
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 32,
+   "geometry": "flat",
+   "sizes": [
+    32
+   ],
+   "share": 0.15,
+   "min_blocking": 11,
+   "min_conflict": 12,
+   "per_committee": {
+    "block_flat": 0.005213564923744444,
+    "block": 0.005213564923744444,
+    "conflict_nc": 0.0015367361384200774,
+    "control": 1.0282728546716307e-11
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.1267813941491729e-07
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.6224911719292726e-06
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 32,
+   "geometry": "flat",
+   "sizes": [
+    32
+   ],
+   "share": 0.2,
+   "min_blocking": 11,
+   "min_conflict": 12,
+   "per_committee": {
+    "block_flat": 0.04108832102354055,
+    "block": 0.04108832102354055,
+    "conflict_nc": 0.016716285830673135,
+    "control": 3.253317991349641e-09
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 3.564985854920937e-05
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.0005133345392190772
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 32,
+   "geometry": "flat",
+   "sizes": [
+    32
+   ],
+   "share": 0.25,
+   "min_blocking": 11,
+   "min_conflict": 12,
+   "per_committee": {
+    "block_flat": 0.15359463323830216,
+    "block": 0.15359463323830216,
+    "conflict_nc": 0.08043041372940091,
+    "control": 2.4061439055984195e-07
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.002636652491754748
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.037966063457656345
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 32,
+   "geometry": "flat",
+   "sizes": [
+    32
+   ],
+   "share": 0.3,
+   "min_blocking": 11,
+   "min_conflict": 12,
+   "per_committee": {
+    "block_flat": 0.35598225134509687,
+    "block": 0.35598225134509687,
+    "conflict_nc": 0.22831933547827438,
+    "control": 6.981912921306599e-06
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.07650780179167771
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 52,
+   "geometry": "regional",
+   "sizes": [
+    13,
+    13,
+    13,
+    13
+   ],
+   "share": 0.05,
+   "min_blocking": 10,
+   "min_conflict": 18,
+   "per_committee": {
+    "block_flat": 3.139124304371605e-11,
+    "block": 4.925481192812112e-07,
+    "conflict_nc": 3.139124304371605e-11,
+    "control": 9.865746606824258e-34
+   },
+   "horizon_daily_10958": {
+    "block_flat": 3.439852412730405e-07,
+    "block": 0.005397342291083513,
+    "conflict_nc": 3.439852412730405e-07,
+    "control": 1.0810885131758022e-29
+   },
+   "horizon_elections_30y": {
+    "block_flat": 4.953161457381868e-06,
+    "block": 0.07771818264514375,
+    "conflict_nc": 4.953161457381868e-06,
+    "control": 1.556696425597586e-28
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 52,
+   "geometry": "regional",
+   "sizes": [
+    13,
+    13,
+    13,
+    13
+   ],
+   "share": 0.1,
+   "min_blocking": 10,
+   "min_conflict": 18,
+   "per_committee": {
+    "block_flat": 1.4747324292519644e-06,
+    "block": 0.00024847776005795157,
+    "conflict_nc": 1.4747324292519644e-06,
+    "control": 1.4142509459344023e-23
+   },
+   "horizon_daily_10958": {
+    "block_flat": 0.016160117959743026,
+    "block": 1.0,
+    "conflict_nc": 0.016160117959743026,
+    "control": 1.5497361865549181e-19
+   },
+   "horizon_elections_30y": {
+    "block_flat": 0.23269508054680896,
+    "block": 1.0,
+    "conflict_nc": 0.23269508054680896,
+    "control": 2.2315182825709748e-18
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 52,
+   "geometry": "regional",
+   "sizes": [
+    13,
+    13,
+    13,
+    13
+   ],
+   "share": 0.15,
+   "min_blocking": 10,
+   "min_conflict": 18,
+   "per_committee": {
+    "block_flat": 0.0003618373117586415,
+    "block": 0.006739226850873552,
+    "conflict_nc": 0.0003618373117586415,
+    "control": 8.205118154849248e-18
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 8.991168474083806e-14
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.294669183417353e-12
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 52,
+   "geometry": "regional",
+   "sizes": [
+    13,
+    13,
+    13,
+    13
+   ],
+   "share": 0.2,
+   "min_blocking": 10,
+   "min_conflict": 18,
+   "per_committee": {
+    "block_flat": 0.009860362987116428,
+    "block": 0.05267969951600136,
+    "conflict_nc": 0.009860362987116428,
+    "control": 7.331776796648205e-14
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 8.034161013767103e-10
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.156866397189527e-08
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 52,
+   "geometry": "regional",
+   "sizes": [
+    13,
+    13,
+    13,
+    13
+   ],
+   "share": 0.25,
+   "min_blocking": 10,
+   "min_conflict": 18,
+   "per_committee": {
+    "block_flat": 0.07806484144859671,
+    "block": 0.19827226680678728,
+    "conflict_nc": 0.07806484144859671,
+    "control": 6.468390183376821e-11
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 7.088061962944321e-07
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.020634350254662e-05
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 52,
+   "geometry": "regional",
+   "sizes": [
+    13,
+    13,
+    13,
+    13
+   ],
+   "share": 0.3,
+   "min_blocking": 10,
+   "min_conflict": 18,
+   "per_committee": {
+    "block_flat": 0.2782703205555389,
+    "block": 0.4519521557728742,
+    "conflict_nc": 0.2782703205555389,
+    "control": 1.2838917004754866e-08
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.0001406888525381038
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.0020258270363462606
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 52,
+   "geometry": "flat",
+   "sizes": [
+    52
+   ],
+   "share": 0.05,
+   "min_blocking": 18,
+   "min_conflict": 18,
+   "per_committee": {
+    "block_flat": 3.139124304371604e-11,
+    "block": 3.139124304371604e-11,
+    "conflict_nc": 3.139124304371604e-11,
+    "control": 2.7384530531214372e-33
+   },
+   "horizon_daily_10958": {
+    "block_flat": 3.439852412730403e-07,
+    "block": 3.439852412730403e-07,
+    "conflict_nc": 3.439852412730403e-07,
+    "control": 3.000796855610471e-29
+   },
+   "horizon_elections_30y": {
+    "block_flat": 4.953161457381866e-06,
+    "block": 4.953161457381866e-06,
+    "conflict_nc": 4.953161457381866e-06,
+    "control": 4.320950303459253e-28
+   },
+   "meets_block_target_30y": true,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 52,
+   "geometry": "flat",
+   "sizes": [
+    52
+   ],
+   "share": 0.1,
+   "min_blocking": 18,
+   "min_conflict": 18,
+   "per_committee": {
+    "block_flat": 1.4747324292519652e-06,
+    "block": 1.4747324292519652e-06,
+    "conflict_nc": 1.4747324292519652e-06,
+    "control": 3.861585925022796e-23
+   },
+   "horizon_daily_10958": {
+    "block_flat": 0.016160117959743037,
+    "block": 0.016160117959743037,
+    "conflict_nc": 0.016160117959743037,
+    "control": 4.23152585663998e-19
+   },
+   "horizon_elections_30y": {
+    "block_flat": 0.2326950805468091,
+    "block": 0.2326950805468091,
+    "conflict_nc": 0.2326950805468091,
+    "control": 6.093119199374969e-18
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 52,
+   "geometry": "flat",
+   "sizes": [
+    52
+   ],
+   "share": 0.15,
+   "min_blocking": 18,
+   "min_conflict": 18,
+   "per_committee": {
+    "block_flat": 0.00036183731175864185,
+    "block": 0.00036183731175864185,
+    "conflict_nc": 0.00036183731175864185,
+    "control": 2.1986465477819512e-17
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 2.409276887059462e-13
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 3.4692004148141852e-12
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 52,
+   "geometry": "flat",
+   "sizes": [
+    52
+   ],
+   "share": 0.2,
+   "min_blocking": 18,
+   "min_conflict": 18,
+   "per_committee": {
+    "block_flat": 0.009860362987116431,
+    "block": 0.009860362987116431,
+    "conflict_nc": 0.009860362987116431,
+    "control": 1.9224289063832274e-13
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 2.1065975956147407e-09
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 3.0333621228039666e-08
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 52,
+   "geometry": "flat",
+   "sizes": [
+    52
+   ],
+   "share": 0.25,
+   "min_blocking": 18,
+   "min_conflict": 18,
+   "per_committee": {
+    "block_flat": 0.07806484144859674,
+    "block": 0.07806484144859674,
+    "conflict_nc": 0.07806484144859674,
+    "control": 1.6536773041912377e-10
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.8120995899327583e-06
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 2.6093043447372703e-05
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 52,
+   "geometry": "flat",
+   "sizes": [
+    52
+   ],
+   "share": 0.3,
+   "min_blocking": 18,
+   "min_conflict": 18,
+   "per_committee": {
+    "block_flat": 0.27827032055553896,
+    "block": 0.27827032055553896,
+    "conflict_nc": 0.27827032055553896,
+    "control": 3.186039397415132e-08
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.0003491261971687502
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.005027187844393389
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 64,
+   "geometry": "regional",
+   "sizes": [
+    16,
+    16,
+    16,
+    16
+   ],
+   "share": 0.05,
+   "min_blocking": 12,
+   "min_conflict": 22,
+   "per_committee": {
+    "block_flat": 2.4562833695301963e-13,
+    "block": 3.926421232315646e-08,
+    "conflict_nc": 2.4562833695301963e-13,
+    "control": 5.542413434541745e-41
+   },
+   "horizon_daily_10958": {
+    "block_flat": 2.6915953163311892e-09,
+    "block": 0.0004302572386371485,
+    "conflict_nc": 2.6915953163311892e-09,
+    "control": 6.073376641570844e-37
+   },
+   "horizon_elections_30y": {
+    "block_flat": 3.8757204031143065e-08,
+    "block": 0.006195421534046211,
+    "conflict_nc": 3.8757204031143065e-08,
+    "control": 8.745263310094729e-36
+   },
+   "meets_block_target_30y": true,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 64,
+   "geometry": "regional",
+   "sizes": [
+    16,
+    16,
+    16,
+    16
+   ],
+   "share": 0.1,
+   "min_blocking": 12,
+   "min_conflict": 22,
+   "per_committee": {
+    "block_flat": 1.2020746138529455e-07,
+    "block": 6.494393493146609e-05,
+    "conflict_nc": 1.2020746138529455e-07,
+    "control": 1.637939194543989e-28
+   },
+   "horizon_daily_10958": {
+    "block_flat": 0.0013172333618600577,
+    "block": 0.7116556389790054,
+    "conflict_nc": 0.0013172333618600577,
+    "control": 1.7948537693813033e-24
+   },
+   "horizon_elections_30y": {
+    "block_flat": 0.018967294917062855,
+    "block": 1.0,
+    "conflict_nc": 0.018967294917062855,
+    "control": 2.5844714962870694e-23
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 64,
+   "geometry": "regional",
+   "sizes": [
+    16,
+    16,
+    16,
+    16
+   ],
+   "share": 0.15,
+   "min_blocking": 12,
+   "min_conflict": 22,
+   "per_committee": {
+    "block_flat": 9.50308114355618e-05,
+    "block": 0.0032361000926066003,
+    "conflict_nc": 9.50308114355618e-05,
+    "control": 1.937440911774127e-21
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 2.1230477511220886e-17
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 3.05704926587016e-16
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 64,
+   "geometry": "regional",
+   "sizes": [
+    16,
+    16,
+    16,
+    16
+   ],
+   "share": 0.2,
+   "min_blocking": 12,
+   "min_conflict": 22,
+   "per_committee": {
+    "block_flat": 0.00508556654823199,
+    "block": 0.03645046297007532,
+    "conflict_nc": 0.00508556654823199,
+    "control": 1.356952365683503e-16
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.4869484023159827e-12
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 2.141107998764686e-11
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 64,
+   "geometry": "regional",
+   "sizes": [
+    16,
+    16,
+    16,
+    16
+   ],
+   "share": 0.25,
+   "min_blocking": 12,
+   "min_conflict": 22,
+   "per_committee": {
+    "block_flat": 0.05962269403513702,
+    "block": 0.17140027670833063,
+    "conflict_nc": 0.05962269403513702,
+    "control": 5.513973235340622e-13
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 6.042211871286253e-09
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 8.700388088579261e-08
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 64,
+   "geometry": "regional",
+   "sizes": [
+    16,
+    16,
+    16,
+    16
+   ],
+   "share": 0.3,
+   "min_blocking": 12,
+   "min_conflict": 22,
+   "per_committee": {
+    "block_flat": 0.26172699471120553,
+    "block": 0.4408040580778068,
+    "conflict_nc": 0.26172699471120553,
+    "control": 3.5739732531867805e-10
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 3.916359890842074e-06
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 5.6393009167383575e-05
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 64,
+   "geometry": "flat",
+   "sizes": [
+    64
+   ],
+   "share": 0.05,
+   "min_blocking": 22,
+   "min_conflict": 22,
+   "per_committee": {
+    "block_flat": 2.456283369530196e-13,
+    "block": 2.456283369530196e-13,
+    "conflict_nc": 2.456283369530196e-13,
+    "control": 1.6325298863408927e-40
+   },
+   "horizon_daily_10958": {
+    "block_flat": 2.691595316331189e-09,
+    "block": 2.691595316331189e-09,
+    "conflict_nc": 2.691595316331189e-09,
+    "control": 1.7889262494523504e-36
+   },
+   "horizon_elections_30y": {
+    "block_flat": 3.875720403114305e-08,
+    "block": 3.875720403114305e-08,
+    "conflict_nc": 3.875720403114305e-08,
+    "control": 2.575936257059568e-35
+   },
+   "meets_block_target_30y": true,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 64,
+   "geometry": "flat",
+   "sizes": [
+    64
+   ],
+   "share": 0.1,
+   "min_blocking": 22,
+   "min_conflict": 22,
+   "per_committee": {
+    "block_flat": 1.2020746138529458e-07,
+    "block": 1.2020746138529458e-07,
+    "conflict_nc": 1.2020746138529458e-07,
+    "control": 4.748869325808443e-28
+   },
+   "horizon_daily_10958": {
+    "block_flat": 0.001317233361860058,
+    "block": 0.001317233361860058,
+    "conflict_nc": 0.001317233361860058,
+    "control": 5.203811007220892e-24
+   },
+   "horizon_elections_30y": {
+    "block_flat": 0.018967294917062862,
+    "block": 0.018967294917062862,
+    "conflict_nc": 0.018967294917062862,
+    "control": 7.493145931806627e-23
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 64,
+   "geometry": "flat",
+   "sizes": [
+    64
+   ],
+   "share": 0.15,
+   "min_blocking": 22,
+   "min_conflict": 22,
+   "per_committee": {
+    "block_flat": 9.503081143556184e-05,
+    "block": 9.503081143556184e-05,
+    "conflict_nc": 9.503081143556184e-05,
+    "control": 5.515826715128116e-21
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 6.04424291443739e-17
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 8.703312657266352e-16
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 64,
+   "geometry": "flat",
+   "sizes": [
+    64
+   ],
+   "share": 0.2,
+   "min_blocking": 22,
+   "min_conflict": 22,
+   "per_committee": {
+    "block_flat": 0.005085566548231989,
+    "block": 0.005085566548231989,
+    "conflict_nc": 0.005085566548231989,
+    "control": 3.7822722140661344e-16
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 4.14461389217367e-12
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 5.967971681130672e-11
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 64,
+   "geometry": "flat",
+   "sizes": [
+    64
+   ],
+   "share": 0.25,
+   "min_blocking": 22,
+   "min_conflict": 22,
+   "per_committee": {
+    "block_flat": 0.059622694035137036,
+    "block": 0.059622694035137036,
+    "conflict_nc": 0.059622694035137036,
+    "control": 1.4991836745218549e-12
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.6428054705410485e-08
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 2.3655319363545444e-07
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 64,
+   "geometry": "flat",
+   "sizes": [
+    64
+   ],
+   "share": 0.3,
+   "min_blocking": 22,
+   "min_conflict": 22,
+   "per_committee": {
+    "block_flat": 0.26172699471120564,
+    "block": 0.26172699471120564,
+    "conflict_nc": 0.26172699471120564,
+    "control": 9.434337244745218e-10
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.033814675279181e-05
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 0.00014886252051738585
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": false
+  },
+  {
+   "seats": 100,
+   "geometry": "regional",
+   "sizes": [
+    25,
+    25,
+    25,
+    25
+   ],
+   "share": 0.05,
+   "min_blocking": 18,
+   "min_conflict": 34,
+   "per_committee": {
+    "block_flat": 1.270214939060076e-19,
+    "block": 2.2011986550590867e-11,
+    "conflict_nc": 1.270214939060076e-19,
+    "control": 1.142191295345464e-62
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.3919015302220313e-15,
+    "block": 2.4120734862137473e-07,
+    "conflict_nc": 1.3919015302220313e-15,
+    "control": 1.2516132214395595e-58
+   },
+   "horizon_elections_30y": {
+    "block_flat": 2.0042467480441128e-14,
+    "block": 3.4732273338446316e-06,
+    "conflict_nc": 2.0042467480441128e-14,
+    "control": 1.802240801099701e-57
+   },
+   "meets_block_target_30y": true,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 100,
+   "geometry": "regional",
+   "sizes": [
+    25,
+    25,
+    25,
+    25
+   ],
+   "share": 0.1,
+   "min_blocking": 18,
+   "min_conflict": 34,
+   "per_committee": {
+    "block_flat": 6.995798893438949e-11,
+    "block": 1.2553531566261763e-06,
+    "conflict_nc": 6.995798893438949e-11,
+    "control": 2.9565831525133225e-43
+   },
+   "horizon_daily_10958": {
+    "block_flat": 7.6659964274304e-07,
+    "block": 0.01375615989030964,
+    "conflict_nc": 7.6659964274304e-07,
+    "control": 3.239823818524099e-39
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.1038531157979448e-05,
+    "block": 0.1980796638777311,
+    "conflict_nc": 1.1038531157979448e-05,
+    "control": 4.665133424687721e-38
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 100,
+   "geometry": "regional",
+   "sizes": [
+    25,
+    25,
+    25,
+    25
+   ],
+   "share": 0.15,
+   "min_blocking": 18,
+   "min_conflict": 34,
+   "per_committee": {
+    "block_flat": 1.837490385787087e-06,
+    "block": 0.00037762675803856903,
+    "conflict_nc": 1.837490385787087e-06,
+    "control": 2.961873390916054e-32
+   },
+   "horizon_daily_10958": {
+    "block_flat": 0.0201352196474549,
+    "block": 1.0,
+    "conflict_nc": 0.0201352196474549,
+    "control": 3.2456208617658118e-28
+   },
+   "horizon_elections_30y": {
+    "block_flat": 0.2899339329925729,
+    "block": 1.0,
+    "conflict_nc": 0.2899339329925729,
+    "control": 4.6734807860586234e-27
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 100,
+   "geometry": "regional",
+   "sizes": [
+    25,
+    25,
+    25,
+    25
+   ],
+   "share": 0.2,
+   "min_blocking": 18,
+   "min_conflict": 34,
+   "per_committee": {
+    "block_flat": 0.0007368836015456053,
+    "block": 0.012418571805163281,
+    "conflict_nc": 0.0007368836015456053,
+    "control": 9.979292662513152e-25
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.0935308899581911e-20
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.5746126306326253e-19
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 100,
+   "geometry": "regional",
+   "sizes": [
+    25,
+    25,
+    25,
+    25
+   ],
+   "share": 0.25,
+   "min_blocking": 18,
+   "min_conflict": 34,
+   "per_committee": {
+    "block_flat": 0.0275945641300946,
+    "block": 0.11177723610415977,
+    "conflict_nc": 0.0275945641300946,
+    "control": 3.9560395341451523e-19
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 4.335028121516258e-15
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 6.242155660136953e-14
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 100,
+   "geometry": "regional",
+   "sizes": [
+    25,
+    25,
+    25,
+    25
+   ],
+   "share": 0.3,
+   "min_blocking": 18,
+   "min_conflict": 34,
+   "per_committee": {
+    "block_flat": 0.22074223875773938,
+    "block": 0.4069577006374909,
+    "conflict_nc": 0.22074223875773938,
+    "control": 8.90805047760812e-15
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 9.761441713362977e-11
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.4055834687608299e-09
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 100,
+   "geometry": "flat",
+   "sizes": [
+    100
+   ],
+   "share": 0.05,
+   "min_blocking": 34,
+   "min_conflict": 34,
+   "per_committee": {
+    "block_flat": 1.2702149390600765e-19,
+    "block": 1.2702149390600765e-19,
+    "conflict_nc": 1.2702149390600765e-19,
+    "control": 3.771046002250973e-62
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.3919015302220317e-15,
+    "block": 1.3919015302220317e-15,
+    "conflict_nc": 1.3919015302220317e-15,
+    "control": 4.132312209266616e-58
+   },
+   "horizon_elections_30y": {
+    "block_flat": 2.0042467480441134e-14,
+    "block": 2.0042467480441134e-14,
+    "conflict_nc": 2.0042467480441134e-14,
+    "control": 5.950258066031765e-57
+   },
+   "meets_block_target_30y": true,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 100,
+   "geometry": "flat",
+   "sizes": [
+    100
+   ],
+   "share": 0.1,
+   "min_blocking": 34,
+   "min_conflict": 34,
+   "per_committee": {
+    "block_flat": 6.995798893438947e-11,
+    "block": 6.995798893438947e-11,
+    "conflict_nc": 6.995798893438947e-11,
+    "control": 9.624595800320989e-43
+   },
+   "horizon_daily_10958": {
+    "block_flat": 7.665996427430398e-07,
+    "block": 7.665996427430398e-07,
+    "conflict_nc": 7.665996427430398e-07,
+    "control": 1.054663207799174e-38
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.1038531157979447e-05,
+    "block": 1.1038531157979447e-05,
+    "conflict_nc": 1.1038531157979447e-05,
+    "control": 1.5186457221410482e-37
+   },
+   "meets_block_target_30y": true,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 100,
+   "geometry": "flat",
+   "sizes": [
+    100
+   ],
+   "share": 0.15,
+   "min_blocking": 34,
+   "min_conflict": 34,
+   "per_committee": {
+    "block_flat": 1.8374903857870869e-06,
+    "block": 1.8374903857870869e-06,
+    "conflict_nc": 1.8374903857870869e-06,
+    "control": 9.484702143938126e-32
+   },
+   "horizon_daily_10958": {
+    "block_flat": 0.020135219647454898,
+    "block": 0.020135219647454898,
+    "conflict_nc": 0.020135219647454898,
+    "control": 1.0393336609327398e-27
+   },
+   "horizon_elections_30y": {
+    "block_flat": 0.28993393299257286,
+    "block": 0.28993393299257286,
+    "conflict_nc": 0.28993393299257286,
+    "control": 1.496572181887709e-26
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 100,
+   "geometry": "flat",
+   "sizes": [
+    100
+   ],
+   "share": 0.2,
+   "min_blocking": 34,
+   "min_conflict": 34,
+   "per_committee": {
+    "block_flat": 0.0007368836015456057,
+    "block": 0.0007368836015456057,
+    "conflict_nc": 0.0007368836015456057,
+    "control": 3.1344291190279393e-24
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 3.434707428630816e-20
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 4.945753018331804e-19
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 100,
+   "geometry": "flat",
+   "sizes": [
+    100
+   ],
+   "share": 0.25,
+   "min_blocking": 34,
+   "min_conflict": 34,
+   "per_committee": {
+    "block_flat": 0.027594564130094614,
+    "block": 0.027594564130094614,
+    "conflict_nc": 0.027594564130094614,
+    "control": 1.2142442742219687e-18
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.3305688756924333e-14
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.91593175540936e-13
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 100,
+   "geometry": "flat",
+   "sizes": [
+    100
+   ],
+   "share": 0.3,
+   "min_blocking": 34,
+   "min_conflict": 34,
+   "per_committee": {
+    "block_flat": 0.2207422387577394,
+    "block": 0.2207422387577394,
+    "conflict_nc": 0.2207422387577394,
+    "control": 2.6589676580581064e-14
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 2.913696759700073e-10
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 4.195531888296725e-09
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 151,
+   "geometry": "regional",
+   "sizes": [
+    38,
+    38,
+    38,
+    37
+   ],
+   "share": 0.05,
+   "min_blocking": 26,
+   "min_conflict": 51,
+   "per_committee": {
+    "block_flat": 1.7427704945709232e-28,
+    "block": 2.0716356089495243e-15,
+    "conflict_nc": 1.7427704945709232e-28,
+    "control": 1.709239072320716e-93
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.9097279079508178e-24,
+    "block": 2.2700983002868887e-11,
+    "conflict_nc": 1.9097279079508178e-24,
+    "control": 1.8729841754490406e-89
+   },
+   "horizon_elections_30y": {
+    "block_flat": 2.749882707973568e-23,
+    "block": 3.2687923946492756e-10,
+    "conflict_nc": 2.749882707973568e-23,
+    "control": 2.696974147433411e-88
+   },
+   "meets_block_target_30y": true,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 151,
+   "geometry": "regional",
+   "sizes": [
+    38,
+    38,
+    38,
+    37
+   ],
+   "share": 0.1,
+   "min_blocking": 26,
+   "min_conflict": 51,
+   "per_committee": {
+    "block_flat": 2.0089893966630166e-15,
+    "block": 1.2022816997257604e-08,
+    "conflict_nc": 2.0089893966630166e-15,
+    "control": 3.039185781447819e-64
+   },
+   "horizon_daily_10958": {
+    "block_flat": 2.2014505808633336e-11,
+    "block": 0.00013174602865594884,
+    "conflict_nc": 2.2014505808633336e-11,
+    "control": 3.3303397793105205e-60
+   },
+   "horizon_elections_30y": {
+    "block_flat": 3.169944189206641e-10,
+    "block": 0.001897056248363283,
+    "conflict_nc": 3.169944189206641e-10,
+    "control": 4.795470460830885e-59
+   },
+   "meets_block_target_30y": true,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 151,
+   "geometry": "regional",
+   "sizes": [
+    38,
+    38,
+    38,
+    37
+   ],
+   "share": 0.15,
+   "min_blocking": 26,
+   "min_conflict": 51,
+   "per_committee": {
+    "block_flat": 7.494072077380317e-09,
+    "block": 3.553314392757484e-05,
+    "conflict_nc": 7.494072077380317e-09,
+    "control": 1.1219714049792342e-47
+   },
+   "horizon_daily_10958": {
+    "block_flat": 8.212004182393351e-05,
+    "block": 0.38937219115836513,
+    "conflict_nc": 8.212004182393351e-05,
+    "control": 1.229456265576245e-43
+   },
+   "horizon_elections_30y": {
+    "block_flat": 0.0011824746449456854,
+    "block": 1.0,
+    "conflict_nc": 0.0011824746449456854,
+    "control": 1.7703362404886342e-42
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 151,
+   "geometry": "regional",
+   "sizes": [
+    38,
+    38,
+    38,
+    37
+   ],
+   "share": 0.2,
+   "min_blocking": 26,
+   "min_conflict": 51,
+   "per_committee": {
+    "block_flat": 5.151992089487017e-05,
+    "block": 0.00432217148545427,
+    "conflict_nc": 5.151992089487017e-05,
+    "control": 2.3965070470428352e-36
+   },
+   "horizon_daily_10958": {
+    "block_flat": 0.5645552931659873,
+    "block": 1.0,
+    "conflict_nc": 0.5645552931659873,
+    "control": 2.626092422149539e-32
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 3.7814005393879486e-31
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 151,
+   "geometry": "regional",
+   "sizes": [
+    38,
+    38,
+    38,
+    37
+   ],
+   "share": 0.25,
+   "min_blocking": 26,
+   "min_conflict": 51,
+   "per_committee": {
+    "block_flat": 0.00979913299185231,
+    "block": 0.08117012338782188,
+    "conflict_nc": 0.00979913299185231,
+    "control": 6.28760761766856e-28
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 6.889960427441208e-24
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 9.921090307766867e-23
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 151,
+   "geometry": "regional",
+   "sizes": [
+    38,
+    38,
+    38,
+    37
+   ],
+   "share": 0.3,
+   "min_blocking": 26,
+   "min_conflict": 51,
+   "per_committee": {
+    "block_flat": 0.17741411343147065,
+    "block": 0.4126628169855608,
+    "conflict_nc": 0.17741411343147065,
+    "control": 2.172188116822835e-21
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 2.3802837384144625e-17
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 3.4274521857724145e-16
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 151,
+   "geometry": "flat",
+   "sizes": [
+    151
+   ],
+   "share": 0.05,
+   "min_blocking": 51,
+   "min_conflict": 51,
+   "per_committee": {
+    "block_flat": 1.7427704945709232e-28,
+    "block": 1.7427704945709232e-28,
+    "conflict_nc": 1.7427704945709232e-28,
+    "control": 9.374842308842122e-93
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.9097279079508178e-24,
+    "block": 1.9097279079508178e-24,
+    "conflict_nc": 1.9097279079508178e-24,
+    "control": 1.0272952202029197e-88
+   },
+   "horizon_elections_30y": {
+    "block_flat": 2.749882707973568e-23,
+    "block": 2.749882707973568e-23,
+    "conflict_nc": 2.749882707973568e-23,
+    "control": 1.4792376182275807e-87
+   },
+   "meets_block_target_30y": true,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 151,
+   "geometry": "flat",
+   "sizes": [
+    151
+   ],
+   "share": 0.1,
+   "min_blocking": 51,
+   "min_conflict": 51,
+   "per_committee": {
+    "block_flat": 2.0089893966630155e-15,
+    "block": 2.0089893966630155e-15,
+    "conflict_nc": 2.0089893966630155e-15,
+    "control": 1.64012350190705e-63
+   },
+   "horizon_daily_10958": {
+    "block_flat": 2.2014505808633323e-11,
+    "block": 2.2014505808633323e-11,
+    "conflict_nc": 2.2014505808633323e-11,
+    "control": 1.7972473333897456e-59
+   },
+   "horizon_elections_30y": {
+    "block_flat": 3.1699441892066387e-10,
+    "block": 3.1699441892066387e-10,
+    "conflict_nc": 3.1699441892066387e-10,
+    "control": 2.5879180711890962e-58
+   },
+   "meets_block_target_30y": true,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 151,
+   "geometry": "flat",
+   "sizes": [
+    151
+   ],
+   "share": 0.15,
+   "min_blocking": 51,
+   "min_conflict": 51,
+   "per_committee": {
+    "block_flat": 7.494072077380323e-09,
+    "block": 7.494072077380323e-09,
+    "conflict_nc": 7.494072077380323e-09,
+    "control": 5.940373973540144e-47
+   },
+   "horizon_daily_10958": {
+    "block_flat": 8.212004182393358e-05,
+    "block": 8.212004182393358e-05,
+    "conflict_nc": 8.212004182393358e-05,
+    "control": 6.50946180020529e-43
+   },
+   "horizon_elections_30y": {
+    "block_flat": 0.0011824746449456865,
+    "block": 0.0011824746449456865,
+    "conflict_nc": 0.0011824746449456865,
+    "control": 9.373197285369523e-42
+   },
+   "meets_block_target_30y": true,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 151,
+   "geometry": "flat",
+   "sizes": [
+    151
+   ],
+   "share": 0.2,
+   "min_blocking": 51,
+   "min_conflict": 51,
+   "per_committee": {
+    "block_flat": 5.1519920894870166e-05,
+    "block": 5.1519920894870166e-05,
+    "conflict_nc": 5.1519920894870166e-05,
+    "control": 1.2403078198773336e-35
+   },
+   "horizon_daily_10958": {
+    "block_flat": 0.5645552931659873,
+    "block": 0.5645552931659873,
+    "conflict_nc": 0.5645552931659873,
+    "control": 1.3591293090215822e-31
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.9570569028280473e-30
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 151,
+   "geometry": "flat",
+   "sizes": [
+    151
+   ],
+   "share": 0.25,
+   "min_blocking": 51,
+   "min_conflict": 51,
+   "per_committee": {
+    "block_flat": 0.009799132991852304,
+    "block": 0.009799132991852304,
+    "conflict_nc": 0.009799132991852304,
+    "control": 3.16574203134722e-27
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 3.4690201179502835e-23
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 4.995161036422152e-22
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 151,
+   "geometry": "flat",
+   "sizes": [
+    151
+   ],
+   "share": 0.3,
+   "min_blocking": 51,
+   "min_conflict": 51,
+   "per_committee": {
+    "block_flat": 0.17741411343147073,
+    "block": 0.17741411343147073,
+    "conflict_nc": 0.17741411343147073,
+    "control": 1.0571925167006981e-20
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.1584715598006252e-16
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.6681229282516975e-15
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 202,
+   "geometry": "regional",
+   "sizes": [
+    51,
+    51,
+    50,
+    50
+   ],
+   "share": 0.05,
+   "min_blocking": 34,
+   "min_conflict": 68,
+   "per_committee": {
+    "block_flat": 2.5299515186185806e-37,
+    "block": 2.0479850497339748e-19,
+    "conflict_nc": 2.5299515186185806e-37,
+    "control": 3.0085639391480255e-124
+   },
+   "horizon_daily_10958": {
+    "block_flat": 2.7723208741022405e-33,
+    "block": 2.2441820174984895e-15,
+    "conflict_nc": 2.7723208741022405e-33,
+    "control": 3.296784364518406e-120
+   },
+   "horizon_elections_30y": {
+    "block_flat": 3.991959902197886e-32,
+    "block": 3.2314746502742444e-14,
+    "conflict_nc": 3.991959902197886e-32,
+    "control": 4.7471528683028865e-119
+   },
+   "meets_block_target_30y": true,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 202,
+   "geometry": "regional",
+   "sizes": [
+    51,
+    51,
+    50,
+    50
+   ],
+   "share": 0.1,
+   "min_blocking": 34,
+   "min_conflict": 68,
+   "per_committee": {
+    "block_flat": 6.093218573167104e-20,
+    "block": 1.198849819284416e-10,
+    "conflict_nc": 6.093218573167104e-20,
+    "control": 3.664389852043086e-85
+   },
+   "horizon_daily_10958": {
+    "block_flat": 6.676948912476513e-16,
+    "block": 1.3136996319718632e-06,
+    "conflict_nc": 6.676948912476513e-16,
+    "control": 4.0154383998688135e-81
+   },
+   "horizon_elections_30y": {
+    "block_flat": 9.61436772222891e-15,
+    "block": 1.8916411528524945e-05,
+    "conflict_nc": 9.61436772222891e-15,
+    "control": 5.781967459741745e-80
+   },
+   "meets_block_target_30y": true,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 202,
+   "geometry": "regional",
+   "sizes": [
+    51,
+    51,
+    50,
+    50
+   ],
+   "share": 0.15,
+   "min_blocking": 34,
+   "min_conflict": 68,
+   "per_committee": {
+    "block_flat": 3.2183582736577587e-11,
+    "block": 3.4250066578543845e-06,
+    "conflict_nc": 3.2183582736577587e-11,
+    "control": 4.968900113581945e-63
+   },
+   "horizon_daily_10958": {
+    "block_flat": 3.5266769962741717e-07,
+    "block": 0.03753122295676835,
+    "conflict_nc": 3.5266769962741717e-07,
+    "control": 5.444920744463095e-59
+   },
+   "horizon_elections_30y": {
+    "block_flat": 5.0781831528391045e-06,
+    "block": 0.5404249505295277,
+    "conflict_nc": 5.0781831528391045e-06,
+    "control": 7.840328111218679e-58
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 202,
+   "geometry": "regional",
+   "sizes": [
+    51,
+    51,
+    50,
+    50
+   ],
+   "share": 0.2,
+   "min_blocking": 34,
+   "min_conflict": 68,
+   "per_committee": {
+    "block_flat": 3.7725625013981435e-06,
+    "block": 0.001513133681104834,
+    "conflict_nc": 3.7725625013981435e-06,
+    "control": 6.702820821402038e-48
+   },
+   "horizon_daily_10958": {
+    "block_flat": 0.04133973989032086,
+    "block": 1.0,
+    "conflict_nc": 0.04133973989032086,
+    "control": 7.344951056092354e-44
+   },
+   "horizon_elections_30y": {
+    "block_flat": 0.5952650919706103,
+    "block": 1.0,
+    "conflict_nc": 0.5952650919706103,
+    "control": 1.0576246917673849e-42
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 202,
+   "geometry": "regional",
+   "sizes": [
+    51,
+    51,
+    50,
+    50
+   ],
+   "share": 0.25,
+   "min_blocking": 34,
+   "min_conflict": 68,
+   "per_committee": {
+    "block_flat": 0.003607217889597919,
+    "block": 0.058767677684690225,
+    "conflict_nc": 0.003607217889597919,
+    "control": 1.1585920673336838e-36
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.2695851873842507e-32
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.828119251204473e-31
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 202,
+   "geometry": "regional",
+   "sizes": [
+    51,
+    51,
+    50,
+    50
+   ],
+   "share": 0.3,
+   "min_blocking": 34,
+   "min_conflict": 68,
+   "per_committee": {
+    "block_flat": 0.14493457732521514,
+    "block": 0.41214534683486154,
+    "conflict_nc": 0.14493457732521514,
+    "control": 6.107243964061239e-28
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 6.692317935818305e-24
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 9.636498106012948e-23
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 202,
+   "geometry": "flat",
+   "sizes": [
+    202
+   ],
+   "share": 0.05,
+   "min_blocking": 68,
+   "min_conflict": 68,
+   "per_committee": {
+    "block_flat": 2.529951518618578e-37,
+    "block": 2.529951518618578e-37,
+    "conflict_nc": 2.529951518618578e-37,
+    "control": 2.4745322744175007e-123
+   },
+   "horizon_daily_10958": {
+    "block_flat": 2.7723208741022378e-33,
+    "block": 2.7723208741022378e-33,
+    "conflict_nc": 2.7723208741022378e-33,
+    "control": 2.7115924663066975e-119
+   },
+   "horizon_elections_30y": {
+    "block_flat": 3.991959902197882e-32,
+    "block": 3.991959902197882e-32,
+    "conflict_nc": 3.991959902197882e-32,
+    "control": 3.904514985157886e-118
+   },
+   "meets_block_target_30y": true,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 202,
+   "geometry": "flat",
+   "sizes": [
+    202
+   ],
+   "share": 0.1,
+   "min_blocking": 68,
+   "min_conflict": 68,
+   "per_committee": {
+    "block_flat": 6.093218573167104e-20,
+    "block": 6.093218573167104e-20,
+    "conflict_nc": 6.093218573167104e-20,
+    "control": 2.96703439612218e-84
+   },
+   "horizon_daily_10958": {
+    "block_flat": 6.676948912476513e-16,
+    "block": 6.676948912476513e-16,
+    "conflict_nc": 6.676948912476513e-16,
+    "control": 3.2512762912706846e-80
+   },
+   "horizon_elections_30y": {
+    "block_flat": 9.61436772222891e-15,
+    "block": 9.61436772222891e-15,
+    "conflict_nc": 9.61436772222891e-15,
+    "control": 4.681624232953265e-79
+   },
+   "meets_block_target_30y": true,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 202,
+   "geometry": "flat",
+   "sizes": [
+    202
+   ],
+   "share": 0.15,
+   "min_blocking": 68,
+   "min_conflict": 68,
+   "per_committee": {
+    "block_flat": 3.2183582736577587e-11,
+    "block": 3.2183582736577587e-11,
+    "conflict_nc": 3.2183582736577587e-11,
+    "control": 3.948748932547304e-62
+   },
+   "horizon_daily_10958": {
+    "block_flat": 3.5266769962741717e-07,
+    "block": 3.5266769962741717e-07,
+    "conflict_nc": 3.5266769962741717e-07,
+    "control": 4.327039080285336e-58
+   },
+   "horizon_elections_30y": {
+    "block_flat": 5.0781831528391045e-06,
+    "block": 5.0781831528391045e-06,
+    "conflict_nc": 5.0781831528391045e-06,
+    "control": 6.23065196568774e-57
+   },
+   "meets_block_target_30y": true,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 202,
+   "geometry": "flat",
+   "sizes": [
+    202
+   ],
+   "share": 0.2,
+   "min_blocking": 68,
+   "min_conflict": 68,
+   "per_committee": {
+    "block_flat": 3.7725625013981435e-06,
+    "block": 3.7725625013981435e-06,
+    "conflict_nc": 3.7725625013981435e-06,
+    "control": 5.207506076184335e-47
+   },
+   "horizon_daily_10958": {
+    "block_flat": 0.04133973989032086,
+    "block": 0.04133973989032086,
+    "conflict_nc": 0.04133973989032086,
+    "control": 5.706385158282795e-43
+   },
+   "horizon_elections_30y": {
+    "block_flat": 0.5952650919706103,
+    "block": 0.5952650919706103,
+    "conflict_nc": 0.5952650919706103,
+    "control": 8.216819687489738e-42
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 202,
+   "geometry": "flat",
+   "sizes": [
+    202
+   ],
+   "share": 0.25,
+   "min_blocking": 68,
+   "min_conflict": 68,
+   "per_committee": {
+    "block_flat": 0.003607217889597917,
+    "block": 0.003607217889597917,
+    "conflict_nc": 0.003607217889597917,
+    "control": 8.75395330712533e-36
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 9.592582033947936e-32
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.3812687844246914e-30
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 202,
+   "geometry": "flat",
+   "sizes": [
+    202
+   ],
+   "share": 0.3,
+   "min_blocking": 68,
+   "min_conflict": 68,
+   "per_committee": {
+    "block_flat": 0.14493457732521514,
+    "block": 0.14493457732521514,
+    "conflict_nc": 0.14493457732521514,
+    "control": 4.455727055050597e-27
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 4.882585706924444e-23
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 7.030602605623236e-22
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 256,
+   "geometry": "regional",
+   "sizes": [
+    64,
+    64,
+    64,
+    64
+   ],
+   "share": 0.05,
+   "min_blocking": 44,
+   "min_conflict": 86,
+   "per_committee": {
+    "block_flat": 1.1475703352563142e-46,
+    "block": 3.6199967948571613e-25,
+    "conflict_nc": 1.1475703352563142e-46,
+    "control": 2.704132378881971e-156
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.257507573373869e-42,
+    "block": 3.9667924878044775e-21,
+    "conflict_nc": 1.257507573373869e-42,
+    "control": 2.9631882607788637e-152
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.810728280594233e-41,
+    "block": 5.711920542669217e-20,
+    "conflict_nc": 1.810728280594233e-41,
+    "control": 4.266796397990284e-151
+   },
+   "meets_block_target_30y": true,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 256,
+   "geometry": "regional",
+   "sizes": [
+    64,
+    64,
+    64,
+    64
+   ],
+   "share": 0.1,
+   "min_blocking": 44,
+   "min_conflict": 86,
+   "per_committee": {
+    "block_flat": 1.0358009467104677e-24,
+    "block": 8.669898874053225e-14,
+    "conflict_nc": 1.0358009467104677e-24,
+    "control": 8.505488375539282e-107
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.1350306774053306e-20,
+    "block": 9.500475186187525e-10,
+    "conflict_nc": 1.1350306774053306e-20,
+    "control": 9.320314161915946e-103
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.6343695977955129e-19,
+    "block": 1.3680060035391103e-08,
+    "conflict_nc": 1.6343695977955129e-19,
+    "control": 1.3420639997995921e-101
+   },
+   "meets_block_target_30y": true,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 256,
+   "geometry": "regional",
+   "sizes": [
+    64,
+    64,
+    64,
+    64
+   ],
+   "share": 0.15,
+   "min_blocking": 44,
+   "min_conflict": 86,
+   "per_committee": {
+    "block_flat": 1.0352258138521322e-13,
+    "block": 5.417828133329379e-08,
+    "conflict_nc": 1.0352258138521322e-13,
+    "control": 8.943848759866594e-79
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.1344004468191664e-09,
+    "block": 0.0005936856068502333,
+    "conflict_nc": 1.1344004468191664e-09,
+    "control": 9.800669471061813e-75
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.6334621071610024e-08,
+    "block": 0.00854868265501776,
+    "conflict_nc": 1.6334621071610024e-08,
+    "control": 1.4112320081218301e-73
+   },
+   "meets_block_target_30y": true,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 256,
+   "geometry": "regional",
+   "sizes": [
+    64,
+    64,
+    64,
+    64
+   ],
+   "share": 0.2,
+   "min_blocking": 44,
+   "min_conflict": 86,
+   "per_committee": {
+    "block_flat": 2.438307266325325e-07,
+    "block": 0.0001541617855032886,
+    "conflict_nc": 2.438307266325325e-07,
+    "control": 1.2642678800290264e-59
+   },
+   "horizon_daily_10958": {
+    "block_flat": 0.0026718971024392913,
+    "block": 1.0,
+    "conflict_nc": 0.0026718971024392913,
+    "control": 1.3853847429358071e-55
+   },
+   "horizon_elections_30y": {
+    "block_flat": 0.03847356269389404,
+    "block": 1.0,
+    "conflict_nc": 0.03847356269389404,
+    "control": 1.9948630025402002e-54
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 256,
+   "geometry": "regional",
+   "sizes": [
+    64,
+    64,
+    64,
+    64
+   ],
+   "share": 0.25,
+   "min_blocking": 44,
+   "min_conflict": 86,
+   "per_committee": {
+    "block_flat": 0.0012817824015468869,
+    "block": 0.019821927464384458,
+    "conflict_nc": 0.0012817824015468869,
+    "control": 2.085979676674963e-45
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 2.2858165297004244e-41
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 3.2914256122318906e-40
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 256,
+   "geometry": "regional",
+   "sizes": [
+    64,
+    64,
+    64,
+    64
+   ],
+   "share": 0.3,
+   "min_blocking": 44,
+   "min_conflict": 86,
+   "per_committee": {
+    "block_flat": 0.1183569067779596,
+    "block": 0.29151459757505044,
+    "conflict_nc": 0.1183569067779596,
+    "control": 2.222008898414764e-34
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 2.4348773508828987e-30
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 3.506063400630688e-29
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 256,
+   "geometry": "flat",
+   "sizes": [
+    256
+   ],
+   "share": 0.05,
+   "min_blocking": 86,
+   "min_conflict": 86,
+   "per_committee": {
+    "block_flat": 1.1475703352563134e-46,
+    "block": 1.1475703352563134e-46,
+    "conflict_nc": 1.1475703352563134e-46,
+    "control": 1.0755515549632923e-155
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.2575075733738682e-42,
+    "block": 1.2575075733738682e-42,
+    "conflict_nc": 1.2575075733738682e-42,
+    "control": 1.1785893939287758e-151
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.810728280594232e-41,
+    "block": 1.810728280594232e-41,
+    "conflict_nc": 1.810728280594232e-41,
+    "control": 1.6970912875454797e-150
+   },
+   "meets_block_target_30y": true,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 256,
+   "geometry": "flat",
+   "sizes": [
+    256
+   ],
+   "share": 0.1,
+   "min_blocking": 86,
+   "min_conflict": 86,
+   "per_committee": {
+    "block_flat": 1.0358009467104683e-24,
+    "block": 1.0358009467104683e-24,
+    "conflict_nc": 1.0358009467104683e-24,
+    "control": 3.3491023628103635e-106
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.1350306774053312e-20,
+    "block": 1.1350306774053312e-20,
+    "conflict_nc": 1.1350306774053312e-20,
+    "control": 3.669946369167597e-102
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.6343695977955136e-19,
+    "block": 1.6343695977955136e-19,
+    "conflict_nc": 1.6343695977955136e-19,
+    "control": 5.2844816362312164e-101
+   },
+   "meets_block_target_30y": true,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 256,
+   "geometry": "flat",
+   "sizes": [
+    256
+   ],
+   "share": 0.15,
+   "min_blocking": 86,
+   "min_conflict": 86,
+   "per_committee": {
+    "block_flat": 1.0352258138521319e-13,
+    "block": 1.0352258138521319e-13,
+    "conflict_nc": 1.0352258138521319e-13,
+    "control": 3.480069068231101e-78
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.1344004468191662e-09,
+    "block": 1.1344004468191662e-09,
+    "conflict_nc": 1.1344004468191662e-09,
+    "control": 3.8134596849676405e-74
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.633462107161002e-08,
+    "block": 1.633462107161002e-08,
+    "conflict_nc": 1.633462107161002e-08,
+    "control": 5.4911313813804895e-73
+   },
+   "meets_block_target_30y": true,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 256,
+   "geometry": "flat",
+   "sizes": [
+    256
+   ],
+   "share": 0.2,
+   "min_blocking": 86,
+   "min_conflict": 86,
+   "per_committee": {
+    "block_flat": 2.4383072663253257e-07,
+    "block": 2.4383072663253257e-07,
+    "conflict_nc": 2.4383072663253257e-07,
+    "control": 4.849685748910405e-59
+   },
+   "horizon_daily_10958": {
+    "block_flat": 0.0026718971024392918,
+    "block": 0.0026718971024392918,
+    "conflict_nc": 0.0026718971024392918,
+    "control": 5.314285643656021e-55
+   },
+   "horizon_elections_30y": {
+    "block_flat": 0.03847356269389405,
+    "block": 0.03847356269389405,
+    "conflict_nc": 0.03847356269389405,
+    "control": 7.65222214949075e-54
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 256,
+   "geometry": "flat",
+   "sizes": [
+    256
+   ],
+   "share": 0.25,
+   "min_blocking": 86,
+   "min_conflict": 86,
+   "per_committee": {
+    "block_flat": 0.0012817824015468884,
+    "block": 0.0012817824015468884,
+    "conflict_nc": 0.0012817824015468884,
+    "control": 7.863995601174835e-45
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 8.617366379767384e-41
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.2408441379181749e-39
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  },
+  {
+   "seats": 256,
+   "geometry": "flat",
+   "sizes": [
+    256
+   ],
+   "share": 0.3,
+   "min_blocking": 86,
+   "min_conflict": 86,
+   "per_committee": {
+    "block_flat": 0.11835690677795957,
+    "block": 0.11835690677795957,
+    "conflict_nc": 0.11835690677795957,
+    "control": 8.197898862682241e-34
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 8.9832575737272e-30
+   },
+   "horizon_elections_30y": {
+    "block_flat": 1.0,
+    "block": 1.0,
+    "conflict_nc": 1.0,
+    "control": 1.2935300657449054e-28
+   },
+   "meets_block_target_30y": false,
+   "meets_control_target_30y": true
+  }
+ ],
+ "finite_pool_202_of_1000": [
+  {
+   "seats": 202,
+   "candidates": 1000,
+   "share": 0.15,
+   "per_committee": {
+    "block_flat": 1.7893363041457538e-14,
+    "block": 9.523789126301717e-08,
+    "conflict_nc": 1.7893363041457538e-14,
+    "control": 1.47171880082717e-97
+   },
+   "horizon_daily_10958": {
+    "block_flat": 1.960754722082917e-10,
+    "block": 0.0010436168124601422,
+    "conflict_nc": 1.960754722082917e-10,
+    "control": 1.6127094619464127e-93
+   },
+   "horizon_elections_30y": {
+    "block_flat": 2.823357967585502e-09,
+    "block": 0.015027396386608953,
+    "conflict_nc": 2.823357967585502e-09,
+    "control": 2.322195661449175e-92
+   }
+  },
+  {
+   "seats": 202,
+   "candidates": 1000,
+   "share": 0.2,
+   "per_committee": {
+    "block_flat": 1.7544172229347938e-07,
+    "block": 0.00034067393245638706,
+    "conflict_nc": 1.7544172229347938e-07,
+    "control": 3.6688932846271293e-66
+   },
+   "horizon_daily_10958": {
+    "block_flat": 0.001922490392891947,
+    "block": 1.0,
+    "conflict_nc": 0.001922490392891947,
+    "control": 4.020373261294409e-62
+   },
+   "horizon_elections_30y": {
+    "block_flat": 0.027682598477243525,
+    "block": 1.0,
+    "conflict_nc": 0.027682598477243525,
+    "control": 5.789073335947455e-61
+   }
+  }
+ ],
+ "targets": {
+  "block_30y": 0.01,
+  "control_30y": 1e-08
+ },
+ "zero_failure_note": {
+  "trials": 168,
+  "upper_95": 0.01767369505084615,
+  "text": "0 events in N trials bounds the event rate only by about 3/N"
+ }
+}

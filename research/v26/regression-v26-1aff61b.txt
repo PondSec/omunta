@@ -1,0 +1,6 @@
+revision: 1aff61b (dev, v0.26.0 code; later commits change docs/data only unless noted in TEST_REPORT)
+command: PYTHONPATH=src LD_LIBRARY_PATH=/opt/openssl35/lib python3 -m pytest -q -p no:cacheprovider tests
+environment: container, 4 CPUs, Python 3.13.18, OpenSSL 3.5.4 for omunta_legacy; 3 CPU cores busy with rotation_study during the run
+..................................................................       [100%]
+1290 passed in 727.80s (0:12:07)
+exit 0

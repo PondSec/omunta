@@ -13,19 +13,101 @@ timeout never lowers a threshold and there is no weaker fallback mode.
 The safety threshold of the combined model is computed exactly with a dynamic
 programme (``min_conflict_keys``). It is never taken from the flat-only
 (``2F - n``) or regional-only model.
+
+v0.28 adds a second, separately selectable rule ``q7`` (profile ``v28-q7``,
+docs/v028/Q7.md). It exists only for exactly seven regions of four fixed
+seats. With ``s`` the per-region counts of distinct eligible signing seats::
+
+    sum(s) >= 19 and sum(max(0, x - 1) for x in sorted(s)[:5]) >= 8
+
+The rule is part of the geometry: it changes the geometry digest and the
+configuration digest that every vote, new-view, READY and attestation signs,
+so a signature set can never be re-read under the other rule. ``dual`` stays
+the default and keeps its historical bytes, digests and checks. There is no
+"dual OR q7", no lowering after a timeout and no extra vote.
 """
 from __future__ import annotations
 
 import re
 from dataclasses import dataclass
 from functools import cached_property
-from itertools import combinations
+from functools import lru_cache
+from itertools import combinations, product
 
-from .codec import H, fields, integer, require
+from .codec import H, Reject, fields, integer, require
 
 MAX_SEATS = 64
 MAX_REGIONS = 16
 NAME = re.compile(r"[a-z0-9][a-z0-9_-]{0,31}")
+
+DUAL = "dual"
+Q7 = "q7"
+RULES = (DUAL, Q7)
+Q7_SHAPE = (4,) * 7
+Q7_MIN_SIGNERS = 19
+Q7_MIN_SCORE = 8
+Q7_WEAK_REGIONS = 5
+
+
+def q7_score(counts) -> int:
+    """D(s): drop the two strongest regions, count every vote after the first
+    in each of the five others."""
+    return sum(max(0, x - 1) for x in sorted(counts)[:Q7_WEAK_REGIONS])
+
+
+def q7_accept(counts) -> bool:
+    """The only Q7 predicate. ``counts`` are distinct valid signing seats per
+    region (seven entries, each 0..4)."""
+    counts = tuple(counts)
+    require(len(counts) == len(Q7_SHAPE) and all(type(x) is int and 0 <= x <= 4 for x in counts),
+            "q7 counts need seven regions with 0..4 seats")
+    return sum(counts) >= Q7_MIN_SIGNERS and q7_score(counts) >= Q7_MIN_SCORE
+
+
+def _dual_accept_7x4(counts) -> bool:
+    return sum(counts) >= 19 and sum(x >= 3 for x in counts) >= 5
+
+
+@lru_cache(maxsize=None)
+def q7_census() -> dict:
+    """Exact facts of the q7 rule over all 5^7 ordered count vectors (cached).
+
+    Used only for analysis and diagnostics; certificate checks call
+    ``q7_accept`` directly."""
+    vectors = list(product(range(5), repeat=7))
+    accepted = {v for v in vectors if q7_accept(v)}
+    minimal = []
+    for v in accepted:
+        if all(not (v[i] and v[:i] + (v[i] - 1,) + v[i + 1:] in accepted) for i in range(7)):
+            minimal.append(v)
+    minimal.sort()
+    failing = [v for v in vectors if v not in accepted]
+    return {
+        "accepted": frozenset(accepted),
+        "minimal": tuple(minimal),
+        "min_quorum_size": min(sum(v) for v in accepted),
+        "max_non_quorum": max(sum(v) for v in failing),
+        "min_blocking_keys": min(28 - sum(v) for v in failing),
+    }
+
+
+@lru_cache(maxsize=4096)
+def q7_min_conflict(bad_limit: tuple | None) -> int | None:
+    """Exact minimum overlap of two q7 quorums of one configuration (the
+    number of seats that would have to sign both). Monotone rule, so minimal
+    quorums suffice. ``bad_limit`` caps the overlap per region."""
+    lim = (4,) * 7 if bad_limit is None else bad_limit
+    best = None
+    mins = q7_census()["minimal"]
+    for a in mins:
+        room = tuple(4 + lim[i] - a[i] for i in range(7))
+        for b in mins:
+            if any(b[i] > room[i] for i in range(7)):
+                continue
+            x = sum(max(0, a[i] + b[i] - 4) for i in range(7))
+            if best is None or x < best:
+                best = x
+    return best
 
 
 def bft_threshold(n: int) -> int:
@@ -38,6 +120,7 @@ class Geometry:
     """Ordered regions -> ordered seat ids. Immutable after genesis except by
     an explicitly certified reconfiguration."""
     regions: tuple  # tuple[(name, tuple[seat_id, ...]), ...]
+    rule: str = DUAL  # quorum rule, bound into digest and config digest (v0.28)
 
     def __post_init__(self):
         require(type(self.regions) is tuple and 1 <= len(self.regions) <= MAX_REGIONS, "region count")
@@ -54,6 +137,13 @@ class Geometry:
         require(len(set(names)) == len(names), "duplicate region")
         require(len(set(seats)) == len(seats) and len(seats) <= MAX_SEATS, "duplicate seat or too many seats")
         require(len(seats) >= 4, "at least 4 guardian seats")
+        require(type(self.rule) is str and self.rule in RULES, "unknown quorum rule")
+        if self.rule == Q7:
+            require(tuple(len(ss) for _, ss in self.regions) == Q7_SHAPE,
+                    "quorum rule q7 needs exactly 7 regions with 4 seats each")
+
+    def unsupported(self, what: str):
+        raise Reject(f"{what}: nicht unterstützt for quorum rule {self.rule} (not supported)")
 
     # ---------------------------------------------------------------- shape
     @cached_property
@@ -82,23 +172,50 @@ class Geometry:
 
     @property
     def regional(self) -> int:
+        if self.rule != DUAL:
+            self.unsupported("regional threshold")
         return bft_threshold(self.m)
 
     @property
     def local(self) -> tuple:
+        if self.rule != DUAL:
+            self.unsupported("local thresholds")
         return tuple(bft_threshold(k) for k in self.sizes)
 
     def wire(self) -> list:
+        """Region/seat layout only. The rule travels separately (genesis
+        profile, ``ConfigView.wire()['quorum']``) so dual bytes never change."""
         return [{"name": n, "seats": list(ss)} for n, ss in self.regions]
 
     @cached_property
     def digest(self) -> str:
-        return H(["OMUNTA/v0.19/geometry", self.wire()])
+        if self.rule == DUAL:
+            return H(["OMUNTA/v0.19/geometry", self.wire()])
+        return H(["OMUNTA/v0.28/geometry", self.rule, self.wire()])
+
+    def accepts_counts(self, counts) -> bool:
+        """Rule decision on per-region counts of distinct eligible signers (in
+        region order). For analysis code that enumerates count vectors (e.g.
+        recovery placement checks) instead of reading dual-only thresholds."""
+        counts = tuple(counts)
+        require(len(counts) == self.m and all(type(c) is int and 0 <= c <= k for c, k in zip(counts, self.sizes)),
+                "per-region counts")
+        if self.rule == Q7:
+            return q7_accept(counts)
+        return sum(counts) >= self.flat and sum(c >= q for c, q in zip(counts, self.local)) >= self.regional
+
+    def counts(self, signers) -> tuple:
+        signers = set(signers)
+        return tuple(sum(s in signers for s in ss) for _, ss in self.regions)
 
     # ----------------------------------------------------------- predicates
     def satisfied(self, signers) -> bool:
         signers = set(signers)
-        if not signers <= set(self.seats) or len(signers) < self.flat:
+        if not signers <= set(self.seats):
+            return False
+        if self.rule == Q7:
+            return q7_accept(self.counts(signers))
+        if len(signers) < self.flat:
             return False
         live = sum(sum(s in signers for s in ss) >= q for (_, ss), q in zip(self.regions, self.local))
         return live >= self.regional
@@ -115,6 +232,8 @@ class Geometry:
         ``bad_limit`` optionally restricts how many Byzantine seats each
         region may contain (tuple per region); returns None if impossible.
         """
+        if self.rule == Q7:
+            return q7_min_conflict(None if bad_limit is None else tuple(bad_limit))
         F, R = self.flat, self.regional
         states = {(0, 0, 0, 0): 0}  # (regions ok A, regions ok B, sum A, sum B) -> min overlap
         for idx, (n, q) in enumerate(zip(self.sizes, self.local)):
@@ -146,13 +265,48 @@ class Geometry:
 
     def min_blocking_keys(self) -> int:
         """Exact minimum number of unavailable seats that prevents any certificate."""
+        if self.rule == Q7:
+            return q7_census()["min_blocking_keys"]
         flat = self.n - self.flat + 1
         per_region = sorted(n - q + 1 for n, q in zip(self.sizes, self.local))
         regional = sum(per_region[: self.m - self.regional + 1])
         return min(flat, regional)
 
+    def min_quorum_size(self) -> int:
+        """Smallest signer set that satisfies the rule (exact)."""
+        if self.rule == Q7:
+            return q7_census()["min_quorum_size"]
+        return max(self.flat, sum(sorted(self.local)[: self.regional]))
+
+    def max_non_quorum(self) -> int:
+        """Largest seat set that does not satisfy the rule (exact)."""
+        if self.rule == Q7:
+            return q7_census()["max_non_quorum"]
+        by_size = sorted(zip(self.sizes, self.local), reverse=True)
+        full = by_size[: self.regional - 1]
+        rest = by_size[self.regional - 1:]
+        return max(self.flat - 1, sum(n for n, _ in full) + sum(q - 1 for _, q in rest))
+
     def analysis(self) -> dict:
         mc = self.min_conflict_keys()
+        if self.rule == Q7:
+            mb = self.min_blocking_keys()
+            return {
+                "seats": self.n, "regions": self.m, "region_sizes": list(self.sizes),
+                "quorum_rule": Q7,
+                "rule": "sum(s) >= 19 and sum(max(0, x - 1) for x in sorted(s)[:5]) >= 8",
+                "flat_threshold": Q7_MIN_SIGNERS, "min_score": Q7_MIN_SCORE,
+                "regional_threshold": None, "local_thresholds": None,
+                "unsupported": ["regional_threshold", "local_thresholds"],
+                "flat_only_overlap": 2 * self.flat - self.n,
+                "combined_min_conflict_keys": mc,
+                "tolerated_byzantine_seats_for_safety": None if mc is None else mc - 1,
+                "min_blocking_keys": mb,
+                "max_unavailable_for_liveness": mb - 1,
+                "interpretation": "Seat counts, not proven independent operators. Static quorum availability "
+                                  "only, not a liveness proof. Two q7 quorums share >= 10 seats and >= 2 seats "
+                                  "in >= 3 regions (docs/v028/Q7.md).",
+            }
         return {
             "seats": self.n, "regions": self.m, "region_sizes": list(self.sizes),
             "flat_threshold": self.flat, "regional_threshold": self.regional,
@@ -191,8 +345,10 @@ class Geometry:
         return result
 
 
-def geometry(regions: dict | list) -> Geometry:
-    """Build from {"name": [seats]} or wire list form."""
+def geometry(regions: dict | list, rule: str = DUAL) -> Geometry:
+    """Build from {"name": [seats]} or wire list form. ``rule`` must come from
+    a verified context (genesis profile or a trusted configuration), never
+    from a peer's claim alone."""
     if type(regions) is dict:
         items = [(k, tuple(v)) for k, v in regions.items()]
     else:
@@ -201,4 +357,4 @@ def geometry(regions: dict | list) -> Geometry:
         for r in regions:
             require(fields(r, "name seats") and type(r["seats"]) is list, "region wire")
             items.append((r["name"], tuple(r["seats"])))
-    return Geometry(tuple(items))
+    return Geometry(tuple(items), rule)

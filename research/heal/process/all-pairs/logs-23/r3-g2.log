@@ -1,0 +1,17 @@
+2026-12-17 14:53:33,849 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:53:34,829 INFO omuntad: node r3-g2 role=guardian chain=e864ab39ec5ffbd7 step=0
+2026-12-17 14:53:34,853 INFO omuntad: p2p 127.0.0.1:21114  api 127.0.0.1:21164  admin disabled
+2026-12-17 14:54:19,146 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:54:20,817 INFO omuntad: node r3-g2 role=guardian chain=e864ab39ec5ffbd7 step=13
+2026-12-17 14:54:20,831 INFO omuntad: p2p 127.0.0.1:21114  api 127.0.0.1:21164  admin disabled
+2026-12-17 14:54:27,776 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 16, 'fresh_reports': 23, 'problems': [], 'lost_ledger': False, 'fenced': False, 'opened_after_s': 6.494}
+2026-12-17 14:55:05,695 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:55:06,714 INFO omuntad: node r3-g2 role=guardian chain=e864ab39ec5ffbd7 step=0
+2026-12-17 14:55:06,763 INFO omuntad: p2p 127.0.0.1:21114  api 127.0.0.1:21164  admin disabled
+2026-12-17 14:55:13,254 WARNING omuntad: signer start-up gate: catching-up {'state': 'catching-up', 'target': 37, 'fresh_reports': 27, 'problems': [], 'lost_ledger': True, 'fenced': True, 'opened_after_s': None}
+2026-12-17 14:55:19,197 WARNING omunta.heal: restore staged at step 28 from regions [0, 1, 4, 5, 6]; restarting to swap
+2026-12-17 14:55:21,007 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:55:22,272 INFO omuntad: node r3-g2 role=guardian chain=e864ab39ec5ffbd7 step=28
+2026-12-17 14:55:22,288 INFO omuntad: p2p 127.0.0.1:21114  api 127.0.0.1:21164  admin disabled
+2026-12-17 14:55:26,885 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 37, 'fresh_reports': 21, 'problems': [], 'lost_ledger': True, 'fenced': True, 'opened_after_s': 4.608}
+2026-12-17 14:55:27,428 INFO omunta.heal: repaired own fragment 3 of checkpoint 28

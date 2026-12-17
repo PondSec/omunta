@@ -1,0 +1,66 @@
+{
+ "advanced": false,
+ "capacity_old": false,
+ "conserved": true,
+ "down": 6,
+ "error": null,
+ "log": [
+  {
+   "event": "candidate admitted",
+   "rounds": 1,
+   "step": 3,
+   "t": 1.5,
+   "version": 0,
+   "wall_s": 16.8
+  },
+  {
+   "event": "payment open",
+   "rounds": 19,
+   "step": 21,
+   "t": 286.0,
+   "version": 0,
+   "wall_s": 367.6
+  }
+ ],
+ "messages": 184278,
+ "paid": false,
+ "profile": "v26-decentralized",
+ "rounds": 19,
+ "scenario": "222",
+ "seed": 17,
+ "t_version1": null,
+ "unique": true,
+ "version": 0,
+ "wait": {
+  "capacity_old": {
+   "capacity": false,
+   "config": "12dca4235c748ca6dc8b9bf1af13b33d0ad6813cf1841d73a670074ab59cc37f",
+   "config_version": 0,
+   "counted": 22,
+   "ignored": 0,
+   "kind": "quorum-capacity-missing",
+   "missing": [
+    "1 more regions at their local threshold (have 4, need 5)"
+   ],
+   "note": "static availability of a quorum, not a liveness guarantee",
+   "per_region": [
+    2,
+    2,
+    2,
+    4,
+    4,
+    4,
+    4
+   ],
+   "rule": "dual",
+   "satisfied": false
+  },
+  "halt": null,
+  "phase": "no-plan",
+  "reason": "no certified plan is due (no local replacement election)",
+  "rule": "dual",
+  "version": 0
+ },
+ "wall_seconds": 436.0,
+ "wall_total_s": 436.3
+}

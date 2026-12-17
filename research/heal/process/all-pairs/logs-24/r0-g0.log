@@ -1,0 +1,20 @@
+2026-12-17 14:57:08,979 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:57:10,126 INFO omuntad: node r0-g0 role=guardian chain=41c2855d522ebb2b step=0
+2026-12-17 14:57:10,168 INFO omuntad: p2p 127.0.0.1:21000  api 127.0.0.1:21050  admin disabled
+2026-12-17 14:59:21,575 INFO omunta.heal: heal push to r2-g2: no receipt
+2026-12-17 14:59:21,626 INFO omunta.heal: heal push to r4-g0: no receipt
+2026-12-17 14:59:21,626 INFO omunta.heal: heal push to r4-g2: no receipt
+2026-12-17 14:59:21,646 INFO omunta.heal: heal push to r4-g3: no receipt
+2026-12-17 14:59:21,673 WARNING omunta.heal: checkpoint 36 withheld: coverage [4, 4, 0, 4, 0, 4, 4]
+2026-12-17 15:00:01,043 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:00:06,097 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:00:32,064 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:00:37,864 INFO omuntad: node r0-g0 role=guardian chain=41c2855d522ebb2b step=72
+2026-12-17 15:00:37,876 INFO omuntad: p2p 127.0.0.1:21000  api 127.0.0.1:21050  admin disabled
+2026-12-17 15:00:45,697 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 76, 'fresh_reports': 26, 'problems': [], 'lost_ledger': False, 'fenced': False, 'opened_after_s': 6.709}
+2026-12-17 15:01:46,688 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:01:52,344 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:01:56,983 INFO omunta.heal: repaired own fragment 0 of checkpoint 84
+2026-12-17 15:02:00,795 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:02:04,082 INFO omunta.heal: repaired own fragment 0 of checkpoint 84
+2026-12-17 15:02:18,161 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')

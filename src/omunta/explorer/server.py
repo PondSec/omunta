@@ -20,7 +20,7 @@ import urllib.request
 from ..http import HTTPError, Response, Router, serve, static_handler
 
 STATIC = os.path.join(os.path.dirname(__file__), "static")
-ALLOWED = re.compile(r"^/v1/(status|genesis|supply|quorum|guardians|evidence|events|peers|emissions|txs|rewards"
+ALLOWED = re.compile(r"^/v1/(status|genesis|supply|quorum|guardians|evidence|events|peers|emissions|txs|rewards|economics|decentralization"
                      r"|registry/steps|registry/step/\d{1,12}|guardian/[0-9a-f]{64}|coin/[0-9a-f]{64}"
                      r"|address/[0-9a-z]{64,80}|tx/[0-9a-f]{64})$")
 QUERY = re.compile(r"^[a-z_]+=[0-9a-z_]{1,64}(&[a-z_]+=[0-9a-z_]{1,64}){0,3}$")

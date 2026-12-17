@@ -1,0 +1,19 @@
+2026-12-17 14:19:50,219 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:19:51,118 INFO omuntad: node r1-g0 role=guardian chain=dd4c536fb17a8130 step=0
+2026-12-17 14:19:51,147 INFO omuntad: p2p 127.0.0.1:21104  api 127.0.0.1:21154  admin disabled
+2026-12-17 14:21:42,220 INFO omunta.heal: heal push to r4-g1: no receipt
+2026-12-17 14:21:42,458 INFO omunta.heal: heal push to r4-g0: no receipt
+2026-12-17 14:21:42,788 INFO omunta.heal: heal push to r4-g3: no receipt
+2026-12-17 14:21:43,208 INFO omunta.heal: heal push to r0-g1: no receipt
+2026-12-17 14:21:44,536 INFO omunta.heal: heal push to r0-g3: no receipt
+2026-12-17 14:21:44,536 INFO omunta.heal: heal push to r0-g2: no receipt
+2026-12-17 14:21:44,586 WARNING omunta.heal: checkpoint 28 withheld: coverage [1, 4, 4, 4, 1, 4, 4]
+2026-12-17 14:22:38,260 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 14:22:43,690 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 14:22:54,209 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 14:22:57,353 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 14:23:09,497 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:23:14,692 INFO omuntad: node r1-g0 role=guardian chain=dd4c536fb17a8130 step=69
+2026-12-17 14:23:14,715 INFO omuntad: p2p 127.0.0.1:21104  api 127.0.0.1:21154  admin disabled
+2026-12-17 14:23:19,002 WARNING omuntad: signer start-up gate: catching-up {'state': 'catching-up', 'target': 72, 'fresh_reports': 23, 'problems': [], 'lost_ledger': False, 'fenced': False, 'opened_after_s': None}
+2026-12-17 14:23:22,974 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 72, 'fresh_reports': 23, 'problems': [], 'lost_ledger': False, 'fenced': False, 'opened_after_s': 6.223}

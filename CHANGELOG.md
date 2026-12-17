@@ -1,3 +1,24 @@
+# v0.28 Q7 blocking resistance on dev-q7 (not merged)
+
+- Added the isolated profile `v28-q7` (= `v26-decentralized` parameters) with the Q7 certificate rule for exactly 7 regions × 4 seats: `sum(s) >= 19 and sum(max(0, x - 1) for x in sorted(s)[:5]) >= 8`. Any 7 missing signatures still leave a quorum (dual floor: 6 can block); two Q7 quorums share ≥ 10 seats and ≥ 2 seats in ≥ 3 regions. The rule is bound to the genesis profile, the geometry digest and the configuration digest; all other profiles keep the dual floor and replay byte-identically.
+- One shared decision (`Geometry.satisfied`) for certificates, new-view, registry, freeze, seal reports, READY, handover, endorsements, attestations, checkpoints, deliveries and audits. Rule-aware exact analysis; dual-only thresholds report "nicht unterstützt" under Q7. The admission tag limit keeps its dual value.
+- Added read-only transition diagnostics (`ocgp/transition.py`) that separate missing quorum capacity from other obstacles, shown in the operator handover view and the explorer.
+- Added tests/v28 (math against an independent reference, profile binding, signed guardian changes with open payments and restarts, network runs from genesis), tools/v28 (network matrix, 28-process probe, recovery integration probe, B+ research check) and docs/v028.
+
+# v0.26.0 decentralization and guardian rotation research on dev
+
+- Added the isolated profile `v26-decentralized`: successor selection is FIFO under a global admission-cohort seat cap (`cohort_rounds`, `cohort_seat_cap`, both pinned in the genesis fingerprint; the cap must stay below the minimum blocking seat count). Credentials admitted within D rounds hold at most cap·(⌈D/W⌉+1) seats; unfillable slots keep their incumbent and are reported as "cohort cap: no admissible successor". Older profiles replay byte-identically.
+- For the new profile the conservative ESI uses the loss share V = 1 − max_non_quorum/n that follows from A1 alone (v0.25 used a bound that assumed no further seat gain during recycling). Reconciled the v0.25 long-term figures and documented the dilution of the coalition reserve by the rotating pool.
+- Added GET /v1/decentralization and an explorer section "Decentralization / Dezentralisierung" in German and English, light and dark, desktop and mobile; every figure carries VERIFIED, MEASURED, SIMULATED, CONDITIONAL, UNKNOWN or INSUFFICIENT_DATA and operators stay UNKNOWN.
+- Added research models (unbounded quorum geometry, exact committee probabilities, bounded trust capacity, rotation simulator for models A–F), studies up to 30 years and 1,000,000 synthetic credentials, process and browser checks and docs/v26.
+
+# v0.25.0 economic security research on dev
+
+- Added the isolated profile `v25-secure` with exclusive reserve obligations per signing epoch (`obligation_rounds`, `evidence_window`). Matured reserve is released only up to the unbound part; a conviction closes open obligations once. Older profiles replay byte-identically.
+- Added the Economic Security Index with exact fractions and integer atoms, separate model, observed, conservative and guaranteed categories and an UNKNOWN status for missing inputs. Added exact one-sided Clopper-Pearson bounds with Bonferroni correction.
+- Added an independent obligation accountant, quorum and concentration analysis, GET /v1/economics and an "Economic Security" explorer page in German and English, light and dark.
+- Added pre-registered sanction trials (168 per series), a long-term reserve simulation to the last emission, a rotation concentration study, resource and process measurements and docs/v25.
+
 # v0.23 cooperative research on dev
 
 - Added quorum-reviewed admission, certified election cutoffs and staged guardian rotation in an isolated profile.

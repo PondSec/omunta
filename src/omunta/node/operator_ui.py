@@ -149,10 +149,26 @@ class Operator:
                 'reports': len(led.freeze_reports), 'eligible': len(cfg.eligible),
                 'reports_satisfy_quorum': bool(fz and cfg.geometry.satisfied(set(led.freeze_reports))),
                 'ready': ready, 'collecting': wanted is not None,
-                'blocker': led.ocgp_transport_blocker, 'halt': o['halt']},
+                'blocker': led.ocgp_transport_blocker, 'halt': o['halt'],
+                # v0.28: concrete wait reason (read-only, decides nothing)
+                'wait': self._transition_wait(led)},
             'applications': apps, 'can_endorse': seat in cfg.eligible and not p.objective_admission,
             'can_apply': node.guardian_seed is not None and member is None and self.pay.seed is not None,
         }
+
+    @staticmethod
+    def _transition_wait(led):
+        from ..core.registry import step_value
+        from ..ocgp.transition import transition_wait
+        fz = led.reg.s['ocgp']['freeze']
+        reports = [] if fz is None else [seat for seat, r in led.freeze_reports.items() if r['step'] == fz['step']]
+        ready = set()
+        for body, _ in led.pending_ready_bodies():
+            ready |= set(led.ready_sigs.get(step_value(body), {}))
+        try:
+            return transition_wait(led.reg, freeze_reports=reports, ready_signers=ready)
+        except Exception as e:  # noqa: BLE001 - never break the status page
+            return {'phase': 'unknown', 'reason': str(e)}
 
     def register_service(self, label):
         from ..cli import service_registration

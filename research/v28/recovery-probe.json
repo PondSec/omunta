@@ -1,0 +1,30 @@
+{
+ "checks": [
+  {
+   "check": "snapshot compact key table with q7 config rows",
+   "detail": "config row",
+   "status": "gap"
+  },
+  {
+   "check": "heal.geometry.plan on a q7 geometry",
+   "detail": "local thresholds: nicht unterst\u00fctzt for quorum rule q7 (not supported)",
+   "status": "gap"
+  },
+  {
+   "check": "heal.service manifest quorum is rule-aware",
+   "detail": "Vault.check uses Geometry.satisfied of the configuration it is bound to",
+   "status": "ok"
+  },
+  {
+   "check": "heal.rejoin.ReturnQueue.poll ordering on q7",
+   "detail": "local thresholds: nicht unterst\u00fctzt for quorum rule q7 (not supported)",
+   "status": "gap"
+  }
+ ],
+ "heal": "/tmp/q7integ/src/omunta/heal",
+ "profile": "v28-q7",
+ "summary": {
+  "gap": 3,
+  "ok": 1
+ }
+}

@@ -1,0 +1,34 @@
+2026-12-17 14:03:30,619 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:03:31,671 INFO omuntad: node r0-g1 role=guardian chain=949f652a926bd650 step=0
+2026-12-17 14:03:31,682 INFO omuntad: p2p 127.0.0.1:21001  api 127.0.0.1:21051  admin disabled
+2026-12-17 14:04:39,629 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:04:41,443 INFO omuntad: node r0-g1 role=guardian chain=949f652a926bd650 step=13
+2026-12-17 14:04:41,478 INFO omuntad: p2p 127.0.0.1:21001  api 127.0.0.1:21051  admin disabled
+2026-12-17 14:04:46,609 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 16, 'fresh_reports': 21, 'problems': [], 'lost_ledger': False, 'fenced': False, 'opened_after_s': 5.082}
+2026-12-17 14:06:06,533 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:06:07,555 INFO omuntad: node r0-g1 role=guardian chain=949f652a926bd650 step=0
+2026-12-17 14:06:07,561 INFO omuntad: p2p 127.0.0.1:21001  api 127.0.0.1:21051  admin disabled
+2026-12-17 14:06:13,987 WARNING omuntad: signer start-up gate: catching-up {'state': 'catching-up', 'target': 28, 'fresh_reports': 25, 'problems': [], 'lost_ledger': True, 'fenced': True, 'opened_after_s': None}
+2026-12-17 14:06:22,554 WARNING omunta.heal: restore staged at step 24 from regions [2, 3, 4, 5, 6]; restarting to swap
+2026-12-17 14:06:23,676 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:06:25,308 INFO omuntad: node r0-g1 role=guardian chain=949f652a926bd650 step=24
+2026-12-17 14:06:25,323 INFO omuntad: p2p 127.0.0.1:21001  api 127.0.0.1:21051  admin disabled
+2026-12-17 14:06:31,828 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 28, 'fresh_reports': 24, 'problems': [], 'lost_ledger': True, 'fenced': True, 'opened_after_s': 6.491}
+2026-12-17 14:06:40,604 INFO omunta.heal: repaired own fragment 0 of checkpoint 24
+2026-12-17 14:07:43,994 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:07:44,435 INFO omuntad: node r0-g1 role=guardian chain=949f652a926bd650 step=0
+2026-12-17 14:07:44,454 INFO omuntad: p2p 127.0.0.1:21001  api 127.0.0.1:21051  admin disabled
+2026-12-17 14:07:46,728 WARNING omuntad: signer start-up gate: catching-up {'state': 'catching-up', 'target': 37, 'fresh_reports': 19, 'problems': [], 'lost_ledger': True, 'fenced': True, 'opened_after_s': None}
+2026-12-17 14:08:24,600 WARNING omunta.heal: restore staged at step 32 from regions [2, 3, 4, 5, 6]; restarting to swap
+2026-12-17 14:08:25,302 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:08:27,876 INFO omuntad: node r0-g1 role=guardian chain=949f652a926bd650 step=32
+2026-12-17 14:08:27,883 INFO omuntad: p2p 127.0.0.1:21001  api 127.0.0.1:21051  admin disabled
+2026-12-17 14:08:32,639 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 42, 'fresh_reports': 22, 'problems': [], 'lost_ledger': True, 'fenced': True, 'opened_after_s': 4.72}
+2026-12-17 14:08:43,570 INFO omunta.heal: repaired own fragment 0 of checkpoint 32
+2026-12-17 14:08:43,945 INFO omunta.heal: repaired own fragment 0 of checkpoint 32
+2026-12-17 14:08:47,186 INFO omunta.heal: repaired own fragment 0 of checkpoint 32
+2026-12-17 14:10:18,857 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:10:21,069 INFO omuntad: node r0-g1 role=guardian chain=949f652a926bd650 step=50
+2026-12-17 14:10:21,078 INFO omuntad: p2p 127.0.0.1:21001  api 127.0.0.1:21051  admin disabled
+2026-12-17 14:10:25,415 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 50, 'fresh_reports': 21, 'problems': [], 'lost_ledger': False, 'fenced': True, 'opened_after_s': 4.286}
+2026-12-17 14:11:12,529 INFO omunta.heal: repaired own fragment 0 of checkpoint 56

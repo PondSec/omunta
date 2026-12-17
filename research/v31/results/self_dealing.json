@@ -1,0 +1,21 @@
+{
+ "meta": {
+  "pq": {
+   "backend": "pyca",
+   "openssl": "OpenSSL 4.0.2 25 Aug 2026",
+   "signature": "ML-DSA-65",
+   "kem": "ML-KEM-768",
+   "classical_fallback": false
+  },
+  "python": "3.13.18",
+  "cpus": 4
+ },
+ "runtime_s": 0.0,
+ "result": [
+  {
+   "net_cost_per_100_fee": 0,
+   "storage_actually_needed": "a few KiB (see generation_attack)",
+   "note": "no burning: the fee returns to the self-dealer; harmless because storage gives no votes"
+  }
+ ]
+}

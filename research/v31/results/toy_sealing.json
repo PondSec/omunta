@@ -1,0 +1,70 @@
+{
+ "meta": {
+  "pq": {
+   "backend": "pyca",
+   "openssl": "OpenSSL 4.0.2 25 Aug 2026",
+   "signature": "ML-DSA-65",
+   "kem": "ML-KEM-768",
+   "classical_fallback": false
+  },
+  "python": "3.13.18",
+  "cpus": 4
+ },
+ "runtime_s": 0.7,
+ "result": [
+  {
+   "rounds": 1,
+   "pad_ms": 0.0286,
+   "deadline_s": 1.0,
+   "checkpoint_every_leaves": 34994,
+   "extra_bytes_per_GiB": 239,
+   "sealed_fraction_stored": "2.23e-07",
+   "honest_sealing_s_per_GiB": 7.5
+  },
+  {
+   "rounds": 1,
+   "pad_ms": 0.0286,
+   "deadline_s": 5.0,
+   "checkpoint_every_leaves": 174970,
+   "extra_bytes_per_GiB": 47,
+   "sealed_fraction_stored": "4.47e-08",
+   "honest_sealing_s_per_GiB": 7.5
+  },
+  {
+   "rounds": 1000,
+   "pad_ms": 0.5254,
+   "deadline_s": 1.0,
+   "checkpoint_every_leaves": 1903,
+   "extra_bytes_per_GiB": 4408,
+   "sealed_fraction_stored": "4.11e-06",
+   "honest_sealing_s_per_GiB": 137.7
+  },
+  {
+   "rounds": 1000,
+   "pad_ms": 0.5254,
+   "deadline_s": 5.0,
+   "checkpoint_every_leaves": 9515,
+   "extra_bytes_per_GiB": 881,
+   "sealed_fraction_stored": "8.21e-07",
+   "honest_sealing_s_per_GiB": 137.7
+  },
+  {
+   "rounds": 20000,
+   "pad_ms": 10.0187,
+   "deadline_s": 1.0,
+   "checkpoint_every_leaves": 99,
+   "extra_bytes_per_GiB": 84733,
+   "sealed_fraction_stored": "7.89e-05",
+   "honest_sealing_s_per_GiB": 2626.3
+  },
+  {
+   "rounds": 20000,
+   "pad_ms": 10.0187,
+   "deadline_s": 5.0,
+   "checkpoint_every_leaves": 499,
+   "extra_bytes_per_GiB": 16810,
+   "sealed_fraction_stored": "1.57e-05",
+   "honest_sealing_s_per_GiB": 2626.3
+  }
+ ]
+}

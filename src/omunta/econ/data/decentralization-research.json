@@ -1,0 +1,1230 @@
+{
+"kind": "SIMULATION (research model tools/v26/rotation_study.py, not a network measurement)",
+"git_revision": "a987353",
+"rows": [
+{
+"seats": 4,
+"model": "A",
+"population": 10000,
+"years": 30,
+"max_group_seats": 4,
+"mean_wait": 8543.6,
+"never_share": 0.2758
+},
+{
+"seats": 4,
+"model": "F",
+"population": 10000,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 8551.2,
+"never_share": 0.276
+},
+{
+"seats": 4,
+"model": "A",
+"population": 1000,
+"years": 30,
+"max_group_seats": 3,
+"mean_wait": 983.3,
+"never_share": 0.035
+},
+{
+"seats": 4,
+"model": "F",
+"population": 1000,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 983.3,
+"never_share": 0.035
+},
+{
+"seats": 4,
+"model": "A",
+"population": 500,
+"years": 30,
+"max_group_seats": 3,
+"mean_wait": 501.6,
+"never_share": 0.0156
+},
+{
+"seats": 4,
+"model": "F",
+"population": 500,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 501.6,
+"never_share": 0.0156
+},
+{
+"seats": 4,
+"model": "A",
+"population": 100,
+"years": 30,
+"max_group_seats": 3,
+"mean_wait": 96.1,
+"never_share": 0.002
+},
+{
+"seats": 4,
+"model": "F",
+"population": 100,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 96.1,
+"never_share": 0.002
+},
+{
+"seats": 4,
+"model": "A",
+"population": 56,
+"years": 30,
+"max_group_seats": 3,
+"mean_wait": 54.1,
+"never_share": 0.0
+},
+{
+"seats": 4,
+"model": "F",
+"population": 56,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 54.1,
+"never_share": 0.0
+},
+{
+"seats": 4,
+"model": "A",
+"population": 28,
+"years": 30,
+"max_group_seats": 3,
+"mean_wait": 26.4,
+"never_share": 0.0
+},
+{
+"seats": 4,
+"model": "F",
+"population": 28,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 26.4,
+"never_share": 0.0
+},
+{
+"seats": 7,
+"model": "A",
+"population": 10000,
+"years": 30,
+"max_group_seats": 5,
+"mean_wait": 8481.4,
+"never_share": 0.2766
+},
+{
+"seats": 7,
+"model": "F",
+"population": 10000,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 8516.1,
+"never_share": 0.2777
+},
+{
+"seats": 7,
+"model": "A",
+"population": 1000,
+"years": 30,
+"max_group_seats": 4,
+"mean_wait": 991.4,
+"never_share": 0.0362
+},
+{
+"seats": 7,
+"model": "F",
+"population": 1000,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 991.4,
+"never_share": 0.0362
+},
+{
+"seats": 7,
+"model": "A",
+"population": 500,
+"years": 30,
+"max_group_seats": 5,
+"mean_wait": 510.7,
+"never_share": 0.0108
+},
+{
+"seats": 7,
+"model": "F",
+"population": 500,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 510.7,
+"never_share": 0.0108
+},
+{
+"seats": 7,
+"model": "A",
+"population": 100,
+"years": 30,
+"max_group_seats": 5,
+"mean_wait": 108.3,
+"never_share": 0.002
+},
+{
+"seats": 7,
+"model": "F",
+"population": 100,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 108.2,
+"never_share": 0.002
+},
+{
+"seats": 7,
+"model": "A",
+"population": 56,
+"years": 30,
+"max_group_seats": 5,
+"mean_wait": 61.9,
+"never_share": 0.0036
+},
+{
+"seats": 7,
+"model": "F",
+"population": 56,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 61.9,
+"never_share": 0.0036
+},
+{
+"seats": 7,
+"model": "A",
+"population": 28,
+"years": 30,
+"max_group_seats": 5,
+"mean_wait": 30.1,
+"never_share": 0.0
+},
+{
+"seats": 7,
+"model": "F",
+"population": 28,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 27.5,
+"never_share": 0.0
+},
+{
+"seats": 10,
+"model": "A",
+"population": 10000,
+"years": 30,
+"max_group_seats": 7,
+"mean_wait": 8465.5,
+"never_share": 0.276
+},
+{
+"seats": 10,
+"model": "F",
+"population": 10000,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 8531.7,
+"never_share": 0.2776
+},
+{
+"seats": 10,
+"model": "A",
+"population": 1000,
+"years": 30,
+"max_group_seats": 7,
+"mean_wait": 958.9,
+"never_share": 0.0406
+},
+{
+"seats": 10,
+"model": "F",
+"population": 1000,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 958.8,
+"never_share": 0.0406
+},
+{
+"seats": 10,
+"model": "A",
+"population": 500,
+"years": 30,
+"max_group_seats": 6,
+"mean_wait": 496.6,
+"never_share": 0.0184
+},
+{
+"seats": 10,
+"model": "F",
+"population": 500,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 496.6,
+"never_share": 0.0184
+},
+{
+"seats": 10,
+"model": "A",
+"population": 100,
+"years": 30,
+"max_group_seats": 6,
+"mean_wait": 100.5,
+"never_share": 0.002
+},
+{
+"seats": 10,
+"model": "F",
+"population": 100,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 100.5,
+"never_share": 0.002
+},
+{
+"seats": 10,
+"model": "A",
+"population": 56,
+"years": 30,
+"max_group_seats": 6,
+"mean_wait": 60.4,
+"never_share": 0.0
+},
+{
+"seats": 10,
+"model": "F",
+"population": 56,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 55.9,
+"never_share": 0.0
+},
+{
+"seats": 10,
+"model": "A",
+"population": 28,
+"years": 30,
+"max_group_seats": 7,
+"mean_wait": 30.2,
+"never_share": 0.0
+},
+{
+"seats": 10,
+"model": "F",
+"population": 28,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 20.7,
+"never_share": 0.0
+},
+{
+"seats": 16,
+"model": "A",
+"population": 10000,
+"years": 30,
+"max_group_seats": 6,
+"mean_wait": 2349.4,
+"never_share": 0.0841
+},
+{
+"seats": 16,
+"model": "F",
+"population": 10000,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 2362.1,
+"never_share": 0.0845
+},
+{
+"seats": 16,
+"model": "A",
+"population": 1000,
+"years": 30,
+"max_group_seats": 6,
+"mean_wait": 247.5,
+"never_share": 0.008
+},
+{
+"seats": 16,
+"model": "F",
+"population": 1000,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 248.2,
+"never_share": 0.008
+},
+{
+"seats": 16,
+"model": "A",
+"population": 500,
+"years": 30,
+"max_group_seats": 7,
+"mean_wait": 126.1,
+"never_share": 0.0044
+},
+{
+"seats": 16,
+"model": "F",
+"population": 500,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 126.9,
+"never_share": 0.0044
+},
+{
+"seats": 16,
+"model": "A",
+"population": 100,
+"years": 30,
+"max_group_seats": 9,
+"mean_wait": 26.7,
+"never_share": 0.0
+},
+{
+"seats": 16,
+"model": "F",
+"population": 100,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 25.8,
+"never_share": 0.0
+},
+{
+"seats": 16,
+"model": "A",
+"population": 56,
+"years": 30,
+"max_group_seats": 10,
+"mean_wait": 15.3,
+"never_share": 0.0
+},
+{
+"seats": 16,
+"model": "F",
+"population": 56,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 12.8,
+"never_share": 0.0
+},
+{
+"seats": 16,
+"model": "A",
+"population": 28,
+"years": 30,
+"max_group_seats": 10,
+"mean_wait": 8.3,
+"never_share": 0.0
+},
+{
+"seats": 16,
+"model": "F",
+"population": 28,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 3477.4,
+"never_share": 0.1286
+},
+{
+"seats": 25,
+"model": "A",
+"population": 10000,
+"years": 30,
+"max_group_seats": 8,
+"mean_wait": 2351.6,
+"never_share": 0.0833
+},
+{
+"seats": 25,
+"model": "F",
+"population": 10000,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 2387.0,
+"never_share": 0.0846
+},
+{
+"seats": 25,
+"model": "A",
+"population": 1000,
+"years": 30,
+"max_group_seats": 10,
+"mean_wait": 245.0,
+"never_share": 0.0078
+},
+{
+"seats": 25,
+"model": "F",
+"population": 1000,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 246.9,
+"never_share": 0.0078
+},
+{
+"seats": 25,
+"model": "A",
+"population": 500,
+"years": 30,
+"max_group_seats": 12,
+"mean_wait": 125.0,
+"never_share": 0.0028
+},
+{
+"seats": 25,
+"model": "F",
+"population": 500,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 126.2,
+"never_share": 0.0024
+},
+{
+"seats": 25,
+"model": "A",
+"population": 100,
+"years": 30,
+"max_group_seats": 14,
+"mean_wait": 26.0,
+"never_share": 0.0
+},
+{
+"seats": 25,
+"model": "F",
+"population": 100,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 101.5,
+"never_share": 0.0139
+},
+{
+"seats": 25,
+"model": "A",
+"population": 56,
+"years": 30,
+"max_group_seats": 15,
+"mean_wait": 14.7,
+"never_share": 0.0
+},
+{
+"seats": 25,
+"model": "F",
+"population": 56,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 797.6,
+"never_share": 0.0393
+},
+{
+"seats": 25,
+"model": "A",
+"population": 28,
+"years": 30,
+"max_group_seats": 15,
+"mean_wait": 8.2,
+"never_share": 0.0
+},
+{
+"seats": 25,
+"model": "F",
+"population": 28,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 8689.3,
+"never_share": 0.5571
+},
+{
+"seats": 28,
+"model": "A",
+"population": 10000,
+"years": 30,
+"max_group_seats": 8,
+"mean_wait": 2377.2,
+"never_share": 0.0863
+},
+{
+"seats": 28,
+"model": "F",
+"population": 10000,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 2421.1,
+"never_share": 0.0877
+},
+{
+"seats": 28,
+"model": "A",
+"population": 1000,
+"years": 30,
+"max_group_seats": 11,
+"mean_wait": 247.7,
+"never_share": 0.0112
+},
+{
+"seats": 28,
+"model": "F",
+"population": 1000,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 249.5,
+"never_share": 0.0114
+},
+{
+"seats": 28,
+"model": "A",
+"population": 500,
+"years": 30,
+"max_group_seats": 13,
+"mean_wait": 124.3,
+"never_share": 0.0056
+},
+{
+"seats": 28,
+"model": "F",
+"population": 500,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 123.3,
+"never_share": 0.0056
+},
+{
+"seats": 28,
+"model": "A",
+"population": 100,
+"years": 30,
+"max_group_seats": 16,
+"mean_wait": 27.0,
+"never_share": 0.0
+},
+{
+"seats": 28,
+"model": "F",
+"population": 100,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 190.3,
+"never_share": 0.0119
+},
+{
+"seats": 28,
+"model": "A",
+"population": 56,
+"years": 30,
+"max_group_seats": 16,
+"mean_wait": 16.2,
+"never_share": 0.0
+},
+{
+"seats": 28,
+"model": "F",
+"population": 56,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 1093.3,
+"never_share": 0.0357
+},
+{
+"seats": 28,
+"model": "A",
+"population": 28,
+"years": 30,
+"max_group_seats": 17,
+"mean_wait": 10.3,
+"never_share": 0.0
+},
+{
+"seats": 28,
+"model": "F",
+"population": 28,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 11958.6,
+"never_share": 0.4929
+},
+{
+"seats": 32,
+"model": "A",
+"population": 10000,
+"years": 30,
+"max_group_seats": 13,
+"mean_wait": 2362.0,
+"never_share": 0.0837
+},
+{
+"seats": 32,
+"model": "F",
+"population": 10000,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 2422.2,
+"never_share": 0.0855
+},
+{
+"seats": 32,
+"model": "A",
+"population": 1000,
+"years": 30,
+"max_group_seats": 13,
+"mean_wait": 248.8,
+"never_share": 0.0064
+},
+{
+"seats": 32,
+"model": "F",
+"population": 1000,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 251.2,
+"never_share": 0.0066
+},
+{
+"seats": 32,
+"model": "A",
+"population": 500,
+"years": 30,
+"max_group_seats": 16,
+"mean_wait": 125.9,
+"never_share": 0.0028
+},
+{
+"seats": 32,
+"model": "F",
+"population": 500,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 124.8,
+"never_share": 0.0028
+},
+{
+"seats": 32,
+"model": "A",
+"population": 100,
+"years": 30,
+"max_group_seats": 18,
+"mean_wait": 27.5,
+"never_share": 0.0
+},
+{
+"seats": 32,
+"model": "F",
+"population": 100,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 281.3,
+"never_share": 0.002
+},
+{
+"seats": 32,
+"model": "A",
+"population": 56,
+"years": 30,
+"max_group_seats": 19,
+"mean_wait": 15.5,
+"never_share": 0.0
+},
+{
+"seats": 32,
+"model": "F",
+"population": 56,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 7586.9,
+"never_share": 0.2643
+},
+{
+"seats": 32,
+"model": "A",
+"population": 28,
+"years": 30,
+"max_group_seats": 19,
+"mean_wait": 9.2,
+"never_share": 0.0
+},
+{
+"seats": 32,
+"model": "F",
+"population": 28,
+"years": 30,
+"max_group_seats": 1,
+"mean_wait": 10245.0,
+"never_share": 0.55
+},
+{
+"seats": 52,
+"model": "A",
+"population": 10000,
+"years": 30,
+"max_group_seats": 18,
+"mean_wait": 2353.2,
+"never_share": 0.084
+},
+{
+"seats": 52,
+"model": "F",
+"population": 10000,
+"years": 30,
+"max_group_seats": 4,
+"mean_wait": 2362.6,
+"never_share": 0.0843
+},
+{
+"seats": 52,
+"model": "A",
+"population": 1000,
+"years": 30,
+"max_group_seats": 24,
+"mean_wait": 246.4,
+"never_share": 0.009
+},
+{
+"seats": 52,
+"model": "F",
+"population": 1000,
+"years": 30,
+"max_group_seats": 6,
+"mean_wait": 246.1,
+"never_share": 0.0092
+},
+{
+"seats": 52,
+"model": "A",
+"population": 500,
+"years": 30,
+"max_group_seats": 27,
+"mean_wait": 127.8,
+"never_share": 0.002
+},
+{
+"seats": 52,
+"model": "F",
+"population": 500,
+"years": 30,
+"max_group_seats": 6,
+"mean_wait": 121.0,
+"never_share": 0.002
+},
+{
+"seats": 52,
+"model": "A",
+"population": 100,
+"years": 30,
+"max_group_seats": 29,
+"mean_wait": 27.8,
+"never_share": 0.0
+},
+{
+"seats": 52,
+"model": "F",
+"population": 100,
+"years": 30,
+"max_group_seats": 6,
+"mean_wait": 180.5,
+"never_share": 0.004
+},
+{
+"seats": 52,
+"model": "A",
+"population": 56,
+"years": 30,
+"max_group_seats": 29,
+"mean_wait": 17.2,
+"never_share": 0.0
+},
+{
+"seats": 52,
+"model": "F",
+"population": 56,
+"years": 30,
+"max_group_seats": 6,
+"mean_wait": 340.0,
+"never_share": 0.0
+},
+{
+"seats": 52,
+"model": "A",
+"population": 28,
+"years": 30,
+"max_group_seats": 29,
+"mean_wait": 12.2,
+"never_share": 0.0
+},
+{
+"seats": 52,
+"model": "F",
+"population": 28,
+"years": 30,
+"max_group_seats": 7,
+"mean_wait": 3296.0,
+"never_share": 0.15
+},
+{
+"seats": 64,
+"model": "A",
+"population": 10000,
+"years": 30,
+"max_group_seats": 27,
+"mean_wait": 2352.4,
+"never_share": 0.0865
+},
+{
+"seats": 64,
+"model": "F",
+"population": 10000,
+"years": 30,
+"max_group_seats": 5,
+"mean_wait": 2377.1,
+"never_share": 0.0876
+},
+{
+"seats": 64,
+"model": "A",
+"population": 1000,
+"years": 30,
+"max_group_seats": 30,
+"mean_wait": 251.5,
+"never_share": 0.0084
+},
+{
+"seats": 64,
+"model": "F",
+"population": 1000,
+"years": 30,
+"max_group_seats": 6,
+"mean_wait": 246.6,
+"never_share": 0.0084
+},
+{
+"seats": 64,
+"model": "A",
+"population": 500,
+"years": 30,
+"max_group_seats": 33,
+"mean_wait": 127.8,
+"never_share": 0.0024
+},
+{
+"seats": 64,
+"model": "F",
+"population": 500,
+"years": 30,
+"max_group_seats": 6,
+"mean_wait": 127.8,
+"never_share": 0.002
+},
+{
+"seats": 64,
+"model": "A",
+"population": 100,
+"years": 30,
+"max_group_seats": 35,
+"mean_wait": 30.7,
+"never_share": 0.0
+},
+{
+"seats": 64,
+"model": "F",
+"population": 100,
+"years": 30,
+"max_group_seats": 6,
+"mean_wait": 180.0,
+"never_share": 0.004
+},
+{
+"seats": 64,
+"model": "A",
+"population": 56,
+"years": 30,
+"max_group_seats": 35,
+"mean_wait": 19.9,
+"never_share": 0.0
+},
+{
+"seats": 64,
+"model": "F",
+"population": 56,
+"years": 30,
+"max_group_seats": 6,
+"mean_wait": 608.9,
+"never_share": 0.0393
+},
+{
+"seats": 100,
+"model": "A",
+"population": 10000,
+"years": 30,
+"max_group_seats": 44,
+"mean_wait": 2350.1,
+"never_share": 0.086
+},
+{
+"seats": 100,
+"model": "F",
+"population": 10000,
+"years": 30,
+"max_group_seats": 10,
+"mean_wait": 2369.2,
+"never_share": 0.0867
+},
+{
+"seats": 100,
+"model": "A",
+"population": 1000,
+"years": 30,
+"max_group_seats": 51,
+"mean_wait": 252.0,
+"never_share": 0.0122
+},
+{
+"seats": 100,
+"model": "F",
+"population": 1000,
+"years": 30,
+"max_group_seats": 10,
+"mean_wait": 236.7,
+"never_share": 0.0114
+},
+{
+"seats": 100,
+"model": "A",
+"population": 500,
+"years": 30,
+"max_group_seats": 52,
+"mean_wait": 129.3,
+"never_share": 0.0072
+},
+{
+"seats": 100,
+"model": "F",
+"population": 500,
+"years": 30,
+"max_group_seats": 10,
+"mean_wait": 125.5,
+"never_share": 0.0072
+},
+{
+"seats": 100,
+"model": "A",
+"population": 100,
+"years": 30,
+"max_group_seats": 54,
+"mean_wait": 32.1,
+"never_share": 0.002
+},
+{
+"seats": 100,
+"model": "F",
+"population": 100,
+"years": 30,
+"max_group_seats": 10,
+"mean_wait": 42.4,
+"never_share": 0.002
+},
+{
+"seats": 100,
+"model": "A",
+"population": 56,
+"years": 30,
+"max_group_seats": 54,
+"mean_wait": 21.5,
+"never_share": 0.0036
+},
+{
+"seats": 100,
+"model": "F",
+"population": 56,
+"years": 30,
+"max_group_seats": 16,
+"mean_wait": 0.0,
+"never_share": 0.0
+},
+{
+"seats": 151,
+"model": "A",
+"population": 10000,
+"years": 30,
+"max_group_seats": 71,
+"mean_wait": 2363.9,
+"never_share": 0.0863
+},
+{
+"seats": 151,
+"model": "F",
+"population": 10000,
+"years": 30,
+"max_group_seats": 16,
+"mean_wait": 2378.2,
+"never_share": 0.0868
+},
+{
+"seats": 151,
+"model": "A",
+"population": 1000,
+"years": 30,
+"max_group_seats": 77,
+"mean_wait": 263.7,
+"never_share": 0.0096
+},
+{
+"seats": 151,
+"model": "F",
+"population": 1000,
+"years": 30,
+"max_group_seats": 16,
+"mean_wait": 237.4,
+"never_share": 0.0094
+},
+{
+"seats": 151,
+"model": "A",
+"population": 500,
+"years": 30,
+"max_group_seats": 77,
+"mean_wait": 139.3,
+"never_share": 0.004
+},
+{
+"seats": 151,
+"model": "F",
+"population": 500,
+"years": 30,
+"max_group_seats": 16,
+"mean_wait": 110.7,
+"never_share": 0.0036
+},
+{
+"seats": 151,
+"model": "A",
+"population": 100,
+"years": 30,
+"max_group_seats": 79,
+"mean_wait": 38.5,
+"never_share": 0.0
+},
+{
+"seats": 151,
+"model": "F",
+"population": 100,
+"years": 30,
+"max_group_seats": 13,
+"mean_wait": 0.0,
+"never_share": 0.0
+},
+{
+"seats": 202,
+"model": "A",
+"population": 10000,
+"years": 30,
+"max_group_seats": 108,
+"mean_wait": 2365.6,
+"never_share": 0.0866
+},
+{
+"seats": 202,
+"model": "F",
+"population": 10000,
+"years": 30,
+"max_group_seats": 22,
+"mean_wait": 2380.7,
+"never_share": 0.087
+},
+{
+"seats": 202,
+"model": "A",
+"population": 1000,
+"years": 30,
+"max_group_seats": 104,
+"mean_wait": 266.1,
+"never_share": 0.0108
+},
+{
+"seats": 202,
+"model": "F",
+"population": 1000,
+"years": 30,
+"max_group_seats": 22,
+"mean_wait": 223.3,
+"never_share": 0.0096
+},
+{
+"seats": 202,
+"model": "A",
+"population": 500,
+"years": 30,
+"max_group_seats": 104,
+"mean_wait": 145.2,
+"never_share": 0.004
+},
+{
+"seats": 202,
+"model": "F",
+"population": 500,
+"years": 30,
+"max_group_seats": 22,
+"mean_wait": 96.8,
+"never_share": 0.0052
+},
+{
+"seats": 256,
+"model": "A",
+"population": 10000,
+"years": 30,
+"max_group_seats": 136,
+"mean_wait": 2380.0,
+"never_share": 0.0883
+},
+{
+"seats": 256,
+"model": "F",
+"population": 10000,
+"years": 30,
+"max_group_seats": 28,
+"mean_wait": 2385.6,
+"never_share": 0.0885
+},
+{
+"seats": 256,
+"model": "A",
+"population": 1000,
+"years": 30,
+"max_group_seats": 132,
+"mean_wait": 266.1,
+"never_share": 0.0102
+},
+{
+"seats": 256,
+"model": "F",
+"population": 1000,
+"years": 30,
+"max_group_seats": 28,
+"mean_wait": 212.7,
+"never_share": 0.0084
+},
+{
+"seats": 256,
+"model": "A",
+"population": 500,
+"years": 30,
+"max_group_seats": 130,
+"mean_wait": 145.6,
+"never_share": 0.0056
+},
+{
+"seats": 256,
+"model": "F",
+"population": 500,
+"years": 30,
+"max_group_seats": 28,
+"mean_wait": 78.1,
+"never_share": 0.0036
+}
+]
+}

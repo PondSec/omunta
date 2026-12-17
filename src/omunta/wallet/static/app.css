@@ -124,3 +124,10 @@ tr.clickable:hover td { background: var(--bg2); }
   :root:not([data-theme="dark"]) .logo-mark.on-light { display: inline; }
 }
 .brand-name { font-weight: 800; }
+
+.vault-code { font-size: 1.1rem; letter-spacing: .05em; word-break: break-all; }
+#vault-shares li { margin: .3rem 0; word-break: break-all; }
+#vault-join-msg, #vault-owner { word-break: break-all; overflow-wrap: anywhere; }
+@media print {
+  .side, header, #toast, form#form-vault-join, #vault-new, #vault-print { display: none !important; }
+}

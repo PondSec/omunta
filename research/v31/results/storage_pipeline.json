@@ -1,0 +1,44 @@
+{
+ "meta": {
+  "pq": {
+   "backend": "pyca",
+   "openssl": "OpenSSL 4.0.2 25 Aug 2026",
+   "signature": "ML-DSA-65",
+   "kem": "ML-KEM-768",
+   "classical_fallback": false
+  },
+  "python": "3.13.18",
+  "cpus": 4
+ },
+ "runtime_s": 3.4,
+ "result": [
+  {
+   "plaintext_mib": 8,
+   "encrypt_ms": 15.85,
+   "split_and_merkle_ms": 105.35,
+   "decrypt_ms": 9.53,
+   "stored_total_bytes": 11755520,
+   "overhead_factor": 1.4014,
+   "anchor_tx_bytes": 772,
+   "anchor_without_owner_and_id_bytes": 625,
+   "rebuild_sets_tested": 21,
+   "rebuild_ms_median": 43.23,
+   "check_q8_verify_ms_median": 0.14,
+   "check_q8_response_bytes": 35072
+  },
+  {
+   "plaintext_mib": 64,
+   "encrypt_ms": 129.58,
+   "split_and_merkle_ms": 863.07,
+   "decrypt_ms": 67.07,
+   "stored_total_bytes": 93986816,
+   "overhead_factor": 1.4005,
+   "anchor_tx_bytes": 774,
+   "anchor_without_owner_and_id_bytes": 627,
+   "rebuild_sets_tested": 3,
+   "rebuild_ms_median": 359.87,
+   "check_q8_verify_ms_median": 0.15,
+   "check_q8_response_bytes": 35840
+  }
+ ]
+}

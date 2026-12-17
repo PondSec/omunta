@@ -16,6 +16,19 @@ created with C³T Cash (up to v0.21) are **not compatible**; create a new
 genesis. Reports and raw data of v0.19 to v0.21 keep the old name as
 historical evidence.
 
+## v0.25.0 economic security research on dev
+
+The isolated `v25-secure` profile adds exclusive reserve obligations: the
+46 % guardian reserve is bound per signing epoch and is only released after
+the lock period *and* every proof deadline. A conviction confiscates it once.
+The reserve gives no vote, seat or selection weight. The explorer has an
+"Economic Security" page with the Economic Security Index in four separate
+categories (model, observed, conservative, guaranteed). The guaranteed value
+is 0; lab measurements never mark a network as measured. Start with
+[docs/v25/ECONOMIC_SECURITY.md](docs/v25/ECONOMIC_SECURITY.md) (German) and
+the [acceptance matrix](docs/v25/ACCEPTANCE_MATRIX.md). Not released for a
+public testnet or a mainnet.
+
 ## Cooperative admission research on dev
 
 The `v23-cooperative` profile is an isolated lab experiment. It supports

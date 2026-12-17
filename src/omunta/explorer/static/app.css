@@ -132,3 +132,39 @@ pre.json { background: var(--bg); border: 1px solid var(--line); border-radius: 
   :root:not([data-theme="dark"]) .logo-mark.on-light { display: inline; }
 }
 .brand-name { font-weight: 800; }
+
+/* v0.25 Economic Security */
+:root { --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --grid: #2a3340; }
+:root[data-theme="light"] { --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --grid: #e6eaef; }
+@media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --grid: #e6eaef; } }
+.esi-status { display: flex; gap: .75rem; align-items: flex-start; flex-wrap: wrap; }
+.esi-status ul { margin: .3rem 0 0; padding-left: 1.2rem; color: var(--muted); font-size: .9rem; }
+.badge.neutral { color: var(--muted); border-color: var(--line); }
+.gain-form { display: flex; gap: .5rem; align-items: end; flex-wrap: wrap; }
+.gain-form input { width: 14rem; }
+.chart { position: relative; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart .axis { fill: var(--muted); font-size: 11px; }
+.chart .gridline { stroke: var(--grid); stroke-width: 1; }
+.chart .tip { position: absolute; pointer-events: none; background: var(--bg2); border: 1px solid var(--line); border-radius: 8px; padding: .4rem .6rem; font-size: .8rem; box-shadow: var(--shadow); white-space: nowrap; }
+.legend { display: flex; gap: 1rem; flex-wrap: wrap; font-size: .85rem; color: var(--text); margin-bottom: .4rem; }
+.legend i { display: inline-block; width: 14px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: .35rem; }
+.assumptions { margin: .3rem 0 0; padding-left: 1.2rem; font-size: .85rem; color: var(--muted); }
+
+/* v0.26 decentralization: provenance badges and legend (no green on this page) */
+.prov-legend { display: grid; gap: .4rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); font-size: .85rem; }
+.badge.prov { font-weight: 600; letter-spacing: .02em; }
+.card h3 { font-size: .95rem; margin: 1rem 0 .4rem; }
+@media (max-width: 640px) { .prov-legend { grid-template-columns: 1fr; } }
+.dec-table { overflow-x: auto; max-width: 100%; }
+.dec-table td { overflow-wrap: anywhere; vertical-align: top; }
+.dec-table td:nth-child(4) { min-width: 8rem; }
+.dec-table td:nth-child(2) { max-width: 22rem; }
+@media (max-width: 640px) {
+  .dec-table table, .dec-table tbody, .dec-table tr, .dec-table td { display: block; width: auto; max-width: none; }
+  .dec-table thead { display: none; }
+  .dec-table tr { padding: .5rem 0; border-bottom: 1px solid var(--grid, rgba(127,127,127,.25)); }
+  .dec-table td { border: 0; padding: .1rem 0; text-align: left !important; }
+  .dec-table td:first-child { font-weight: 600; }
+  .dec-table td:nth-child(4) { min-width: 0; }
+}

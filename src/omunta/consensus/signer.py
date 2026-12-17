@@ -21,8 +21,10 @@ A3); rotate to a fresh key instead.
 from __future__ import annotations
 
 import os
+from contextlib import closing
 import sqlite3
 import threading
+import time
 
 from ..core import messages as M, pq
 from ..core.codec import Reject, decode, encode, require
@@ -48,11 +50,17 @@ CREATE TABLE IF NOT EXISTS commit_witnesses(obj TEXT, step INTEGER, qc BLOB, bod
 CREATE TABLE IF NOT EXISTS commits(obj TEXT, step INTEGER, value TEXT, PRIMARY KEY(obj, step));
 CREATE TABLE IF NOT EXISTS state(obj TEXT, step INTEGER, locked BLOB, high BLOB, high_body BLOB,
     view INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(obj, step));
+CREATE TABLE IF NOT EXISTS heal_manifests(config TEXT, step INTEGER, pin TEXT NOT NULL, PRIMARY KEY(config, step));
 """
 
 
 class SignOnceViolation(Exception):
     """Refused: signing would contradict an earlier persisted vote."""
+
+
+class SignerLocked(Exception):
+    """Refused at start-up: the journal is missing, empty, reset or
+    contradicts the certified history (heal C). Raised before any key use."""
 
 
 class SignerPaused(SignOnceViolation, Reject):
@@ -63,19 +71,38 @@ class SignerPaused(SignOnceViolation, Reject):
 
 
 class Signer:
-    def __init__(self, path: str, seed: bytes, chain: str):
+    def __init__(self, path: str, seed: bytes, chain: str, *, create: bool = True, locked: str | None = None):
+        """``create=False`` refuses to make a new journal (daemon resume path):
+        a missing, empty or identity-less file raises :class:`SignerLocked`
+        instead of silently starting a fresh, voting signer. ``locked`` keeps
+        every new signature refused until :meth:`unlock` (start-up checks)."""
         require(type(seed) is bytes and len(seed) == 32, "guardian seed")
         self.public = pq.public_key(seed)
         self._seed = seed
         self.chain = chain
         self.paused: str | None = None
+        self.locked: str | None = locked
+        self.floor: int = -1                 # no registry votes at or below this step
+        self.coin_quarantine_until: float = 0.0
         self._frozen: int | None = None
         self.mu = threading.RLock()
         if path != ":memory:":
             new = not os.path.exists(path)
+            if not create and (new or os.path.getsize(path) == 0):
+                raise SignerLocked("signer journal missing or empty: refusing to create a new voting signer")
             if new:
                 fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_EXCL, 0o600)
                 os.close(fd)
+            elif not create:
+                try:
+                    with closing(sqlite3.connect(f"file:{path}?mode=ro", uri=True)) as probe:
+                        ok = probe.execute("PRAGMA quick_check").fetchone() == ("ok",)
+                        has = probe.execute("SELECT name FROM sqlite_master WHERE name='meta'").fetchone()
+                        ident = probe.execute("SELECT v FROM meta WHERE k='identity'").fetchone() if has else None
+                except sqlite3.DatabaseError as e:
+                    raise SignerLocked(f"signer journal unreadable: {e}") from None
+                if not ok or ident is None:
+                    raise SignerLocked("signer journal reset or corrupt (no identity)")
         self.db = sqlite3.connect(path, isolation_level=None, check_same_thread=False)
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=FULL")
@@ -101,8 +128,34 @@ class Signer:
         self.paused = None
 
     def _check_paused(self) -> None:
+        if self.locked is not None:
+            raise SignerPaused("signer locked: " + self.locked)
         if self.paused is not None:
             raise SignerPaused("signer paused: " + self.paused)
+
+    def lock(self, reason: str) -> None:
+        self.locked = reason
+
+    def unlock(self, *, floor: int = -1, coin_quarantine_until: float = 0.0) -> None:
+        """Release the start-up lock. ``floor``: refuse registry votes for
+        steps <= floor (the old instance may have voted there without a
+        journal row surviving). Coin votes stay refused until the quarantine
+        deadline (wall clock)."""
+        with self.mu:
+            self.floor = max(self.floor, floor)
+            self.coin_quarantine_until = max(self.coin_quarantine_until, coin_quarantine_until)
+            self.locked = None
+
+    def journal_summary(self) -> dict:
+        """Read-only facts for the resume check (heal C)."""
+        with self.mu:
+            commits = self.db.execute("SELECT obj, step, value FROM commits").fetchall()
+            votes = self.db.execute("SELECT COUNT(*), COALESCE(MAX(step), -1) FROM votes WHERE obj=?",
+                                    (_registry_id(),)).fetchone()
+        reg = {step: value for obj, step, value in commits if obj == _registry_id()}
+        coins = {obj: value for obj, step, value in commits if obj != _registry_id()}
+        return {"registry_commits": reg, "coin_commits": coins, "registry_votes": votes[0],
+                "max_registry_vote_step": votes[1]}
 
     # ---------------------------------------------------------------- state
     def load_state(self, obj: str, step: int) -> dict:
@@ -155,6 +208,11 @@ class Signer:
                     self.db.execute("COMMIT")
                     return row[2]
                 self._check_paused()
+                if obj == _registry_id() and step <= self.floor:
+                    raise SignOnceViolation("resume floor: no registry vote at or below step %d" % self.floor)
+                if obj != _registry_id() and self.coin_quarantine_until:
+                    if time.time() < self.coin_quarantine_until:
+                        raise SignOnceViolation("resume quarantine: coin votes held")
                 if obj != _registry_id() and v["version"] <= self.coin_frozen():
                     raise SignOnceViolation("coin voting frozen for an OCGP handover (v0.23)")
                 if phase == "commit":
@@ -242,6 +300,68 @@ class Signer:
     def sign_probation(self, step: int, value: str) -> str:
         self._check_paused()
         return pq.sign(self._seed, M.probation(self.chain, step, value))
+
+    # -------------------------------------------- heal: typed statements
+    def sign_checkpoint(self, body: dict, local: dict) -> tuple[str, str]:
+        """Sign one checkpoint manifest plus the matching state attestation.
+
+        ``body`` must equal this node's own locally computed checkpoint facts
+        ``local`` field by field (chain, config, step, head, state digests,
+        predecessor pin, budget). At most one manifest pin per (config,
+        step), persisted before the signature is released. Different
+        signature sets or coin orders never change the body, so honest
+        guardians sign identical bodies for the same state."""
+        from ..heal import manifest as HM
+        from .. import snapshot as SN
+        HM.check_body(body)
+        require(body["chain"] == self.chain, "manifest chain")
+        for k in HM.BODY_FIELDS:
+            require(k in local and local[k] == body[k], "manifest differs from local state: " + k)
+        pin = HM.pin(body)
+        with self.mu:
+            self.db.execute("BEGIN IMMEDIATE")
+            try:
+                self._check_paused()
+                row = self.db.execute("SELECT pin FROM heal_manifests WHERE config=? AND step=?",
+                                      (body["config"], body["step"])).fetchone()
+                if row is not None and row[0] != pin:
+                    raise SignOnceViolation("already signed another manifest for this checkpoint step")
+                if row is None:
+                    self.db.execute("INSERT INTO heal_manifests VALUES(?,?,?)", (body["config"], body["step"], pin))
+                m = pq.sign(self._seed, HM.statement(body))
+                a = pq.sign(self._seed, SN.attestation_message(self.chain, body["step"], body["head"], body["root"],
+                                                               body["coins"], body["configs"]))
+                self.db.execute("COMMIT")
+                return m, a
+            except BaseException:
+                if self.db.in_transaction:
+                    self.db.execute("ROLLBACK")
+                raise
+
+    def sign_storage_receipt(self, pin: str, seat: str, region: int, layout: str, fragment: str, nonce: str,
+                             expires: int) -> str:
+        """Holder receipt after durable write and read-back of one fragment."""
+        from ..heal import manifest as HM
+        self._check_paused()
+        return pq.sign(self._seed, HM.receipt_message(self.chain, pin, seat, region, layout, fragment, nonce, expires))
+
+    def sign_links(self, seat: str, config: str, at: int, links: dict) -> tuple[int, str]:
+        """Link-hint advertisement with a persisted, strictly increasing sequence."""
+        from ..heal import manifest as HM
+        self._check_paused()
+        with self.mu:
+            self.db.execute("BEGIN IMMEDIATE")
+            try:
+                r = self.db.execute("SELECT v FROM meta WHERE k='heal_link_seq'").fetchone()
+                seq = 1 if r is None else int(r[0]) + 1
+                self.db.execute("INSERT OR REPLACE INTO meta VALUES('heal_link_seq', ?)", (str(seq),))
+                sig = pq.sign(self._seed, HM.links_message(self.chain, config, seat, seq, at, links))
+                self.db.execute("COMMIT")
+                return seq, sig
+            except BaseException:
+                if self.db.in_transaction:
+                    self.db.execute("ROLLBACK")
+                raise
 
     def prune_below(self, obj: str, step: int) -> None:
         """Drop per-view state of an ordered object's instances below a decided

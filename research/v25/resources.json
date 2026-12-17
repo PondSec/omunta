@@ -1,0 +1,93 @@
+{
+ "version": "0.25",
+ "git_revision": "6f5e246",
+ "kind": "MEASUREMENT (container, single process)",
+ "cpu": 4,
+ "process": [
+  {
+   "profile": "v24-open",
+   "sim_seconds": 120,
+   "rounds": 120,
+   "steps": 120,
+   "cpu_seconds": 7.709,
+   "cpu_ms_per_step_all_nodes": 64.241,
+   "observer_sqlite_bytes": 6573632,
+   "sim_message_bytes": 70840449,
+   "sim_messages": 5229,
+   "sign_calls": 1440,
+   "verify_calls": 24342,
+   "verify_backend": 1440,
+   "obligations_created": null,
+   "restart_replay_seconds": 0.1606,
+   "restart_same_root": true
+  },
+  {
+   "profile": "v25-secure",
+   "sim_seconds": 120,
+   "rounds": 120,
+   "steps": 120,
+   "cpu_seconds": 8.566,
+   "cpu_ms_per_step_all_nodes": 71.386,
+   "observer_sqlite_bytes": 6573632,
+   "sim_message_bytes": 70840449,
+   "sim_messages": 5229,
+   "sign_calls": 1440,
+   "verify_calls": 24342,
+   "verify_backend": 1440,
+   "obligations_created": 80,
+   "restart_replay_seconds": 0.2027,
+   "restart_same_root": true
+  }
+ ],
+ "registry": [
+  {
+   "profile": "v24-open",
+   "seats": 4,
+   "steps": 200,
+   "ms_per_step": 0.689,
+   "state_bytes": 104894,
+   "reserve_state_bytes": 2
+  },
+  {
+   "profile": "v25-secure",
+   "seats": 4,
+   "steps": 200,
+   "ms_per_step": 0.968,
+   "state_bytes": 141828,
+   "reserve_state_bytes": 35797
+  },
+  {
+   "profile": "v24-open",
+   "seats": 16,
+   "steps": 200,
+   "ms_per_step": 2.315,
+   "state_bytes": 353904,
+   "reserve_state_bytes": 2
+  },
+  {
+   "profile": "v25-secure",
+   "seats": 16,
+   "steps": 200,
+   "ms_per_step": 2.866,
+   "state_bytes": 407690,
+   "reserve_state_bytes": 49517
+  },
+  {
+   "profile": "v24-open",
+   "seats": 64,
+   "steps": 200,
+   "ms_per_step": 8.885,
+   "state_bytes": 1349079,
+   "reserve_state_bytes": 2
+  },
+  {
+   "profile": "v25-secure",
+   "seats": 64,
+   "steps": 200,
+   "ms_per_step": 10.591,
+   "state_bytes": 1469156,
+   "reserve_state_bytes": 104192
+  }
+ ],
+ "peak_rss_kib": 147736
+}

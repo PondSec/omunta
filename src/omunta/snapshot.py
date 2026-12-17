@@ -35,7 +35,7 @@ from __future__ import annotations
 from .core import coins as C, messages as M, pq
 from .core.certs import ConfigView, check_qc, check_sigs
 from .core.codec import H, Reject, encode, fields, integer, require
-from .core.quorum import geometry
+from .core.quorum import DUAL, geometry
 from .core.registry import REGISTRY, next_head, step_value
 
 FORMAT = "omunta-snapshot-v1"
@@ -72,8 +72,16 @@ def attestation_message(chain: str, step: int, head: str, root: str, coins: str,
 
 
 def config_from_wire(w: dict) -> ConfigView:
-    require(fields(w, "version geometry keys eligible"), "config wire")
-    return ConfigView(w["version"], geometry(w["geometry"]), tuple((s, k) for s, k in w["keys"]),
+    """Parse a configuration wire. The rule it names is only a claim: callers
+    compare the result with the genesis configuration or a trusted digest,
+    and the digest binds the rule (v0.28)."""
+    if type(w) is dict and "quorum" in w:
+        require(fields(w, "version geometry keys eligible quorum") and w["quorum"] != DUAL, "config wire")
+        rule = w["quorum"]
+    else:
+        require(fields(w, "version geometry keys eligible"), "config wire")
+        rule = DUAL
+    return ConfigView(w["version"], geometry(w["geometry"], rule), tuple((s, k) for s, k in w["keys"]),
                       frozenset(w["eligible"]))
 
 
@@ -82,12 +90,65 @@ def _digests(snap: dict) -> tuple[str, str, str]:
     reg = Registry.__new__(Registry)
     reg.s = state_unwire(snap["registry"]["s"])
     root = Registry.state_root(reg)
-    coins = H([M.PROTOCOL, "snapshot-registry-coins", snap["registry_coins"]])
-    configs = H([M.PROTOCOL, "snapshot-configs", snap["registry"]["configs"]])
-    return root, coins, configs
+    rows = snap["registry"]["configs"]
+    if snap.get("format") == COMPACT:
+        rows = expand_configs(rows)   # attest the configuration content, not its table encoding
+    return root, coins_digest(snap["registry_coins"]), configs_digest(rows)
 
 
-def export(ledger) -> dict:
+def coins_digest(registry_coins) -> str:
+    return H([M.PROTOCOL, "snapshot-registry-coins", registry_coins])
+
+
+def configs_digest(rows) -> str:
+    """Digest of the configuration content. Content whose plain encoding
+    exceeds MAX_WIRE (only reachable through the compact key table) is
+    hashed row by row; below the limit the original digest is unchanged."""
+    try:
+        return H([M.PROTOCOL, "snapshot-configs", rows])
+    except Reject:
+        return H([M.PROTOCOL, "snapshot-configs-rows", [H(row) for row in rows]])
+
+
+COMPACT = "omunta-snapshot-keytable-v1"
+
+
+def compact_configs(rows):
+    # Every old key appears exactly once, in lexical order. No changes to wire limits.
+    table = sorted({key for row in rows for _, key in row["keys"] if key is not None})
+    index = {k: i for i, k in enumerate(table)}
+    return {"table": table, "rows": [dict(row, keys=[[s, index[k] if k is not None else None]
+                                                     for s, k in row["keys"]]) for row in rows]}
+
+
+def expand_configs(data):
+    require(fields(data, "table rows"), "key table")
+    table, rows = data["table"], data["rows"]
+    require(type(table) is list and all(type(k) is str for k in table)
+            and table == sorted(set(table)) and type(rows) is list and 1 <= len(rows) <= 256, "key order")
+    result = []
+    total = 0
+    for row in rows:
+        # Same row shapes as config_from_wire: Dual rows have four fields, Q7 rows add "quorum" (v0.28).
+        if type(row) is dict and "quorum" in row:
+            require(fields(row, "version geometry keys eligible quorum") and row["quorum"] != DUAL
+                    and type(row["keys"]) is list, "config row")
+        else:
+            require(fields(row, "version geometry keys eligible") and type(row["keys"]) is list, "config row")
+        keys = []
+        total += len(row["keys"])
+        require(total <= 16384, "key table limit")
+        for pair in row["keys"]:
+            require(type(pair) is list and len(pair) == 2 and type(pair[0]) is str, "key pair")
+            seat, i = pair
+            require(i is None or integer(i, 0, len(table)-1), "key reference")
+            keys.append([seat, None if i is None else table[i]])
+        result.append(dict(row, keys=keys))
+    require(compact_configs(result) == data, "noncanonical table")
+    return result
+
+
+def export(ledger, *, compact=False) -> dict:
     """Unsigned snapshot of a ledger at its current step (caller holds no lock)."""
     with ledger.mu:
         reg = ledger.reg
@@ -102,6 +163,9 @@ def export(ledger) -> dict:
                 "coin_records": [ledger.coin_record(i) for i in range(len(ledger.coin_history))],
                 "evidence": [p for _, p in sorted(ledger.mem_evidence.items())],
                 "attestations": []}
+        if compact:
+            snap["format"] = COMPACT
+            snap["registry"]["configs"] = compact_configs(snap["registry"]["configs"])
         encode(snap["registry"])   # canonical and bounded per part
         return snap
 
@@ -114,16 +178,21 @@ def attest(snap: dict, seat: str, seed: bytes) -> list:
 
 def verify(snap: dict, genesis_chain: str, genesis_config: ConfigView, trusted: set[str] = frozenset()) -> dict:
     """Check a snapshot against the explicit checkpoint rule. Returns parsed parts."""
-    require(fields(snap, FIELDS) and snap["format"] == FORMAT, "snapshot fields")
+    require(fields(snap, FIELDS) and snap["format"] in (FORMAT, COMPACT), "snapshot fields")
     require(snap["chain"] == genesis_chain, "snapshot for another chain")
     n = snap["step"]
     require(integer(n, 1), "snapshot step")
     r = snap["registry"]
-    require(fields(r, "s absorbed configs vote_contexts") and type(r["configs"]) is list and r["configs"], "registry part")
-    configs = [config_from_wire(w) for w in r["configs"]]
+    require(fields(r, "s absorbed configs vote_contexts"), "registry part")
+    rows = expand_configs(r["configs"]) if snap["format"] == COMPACT else r["configs"]
+    require(type(rows) is list and rows, "registry configs")
+    configs = [config_from_wire(w) for w in rows]
     require([c.version for c in configs] == list(range(len(configs))), "configuration versions")
     require(configs[0].wire() == genesis_config.wire(), "first configuration differs from genesis")
     trust = {genesis_config.digest} | set(trusted)
+    # v0.28: the seat layout and the quorum rule never change after genesis;
+    # every carried configuration is checked under the genesis rule.
+    require(all(c.geometry == genesis_config.geometry for c in configs), "configuration geometry or quorum rule differs from genesis")
     anchor = snap["anchor"]
     require(fields(anchor, "body ready qc") and type(anchor["body"]) is dict, "anchor record")
     body = anchor["body"]

@@ -1,0 +1,212 @@
+{
+ "meta": {
+  "pq": {
+   "backend": "pyca",
+   "openssl": "OpenSSL 4.0.2 25 Aug 2026",
+   "signature": "ML-DSA-65",
+   "kem": "ML-KEM-768",
+   "classical_fallback": false
+  },
+  "python": "3.13.18",
+  "cpus": 4
+ },
+ "runtime_s": 144.6,
+ "result": {
+  "assumption_household_mix_GiB_share": [
+   [
+    100,
+    0.3
+   ],
+   [
+    250,
+    0.3
+   ],
+   [
+    500,
+    0.2
+   ],
+   [
+    1024,
+    0.15
+   ],
+   [
+    4096,
+    0.05
+   ]
+  ],
+  "households": 1000,
+  "honest_capped_TiB": {
+   "uncapped": 588.5,
+   "1 TiB": 408.5,
+   "equal tickets (cap = floor = 100 GiB)": 97.7
+  },
+  "floor_GiB": 100,
+  "tickets_per_gbit_shared_window_v030": 340,
+  "elections_per_row": 1000,
+  "proxy": ">=10 of 28 guardian seats blocks every Q7 pattern (v0.30 section 5); 8-9 block some, so this underestimates",
+  "rows": [
+   {
+    "whale_TiB": 100,
+    "cap": "uncapped",
+    "whale": "one ticket",
+    "whale_tickets": 1,
+    "whale_weight_share": 0.1452,
+    "p_whale_ge_10_of_28_guardians": 0.0,
+    "household_500GiB_vs_100GiB_weight": 5.0
+   },
+   {
+    "whale_TiB": 100,
+    "cap": "uncapped",
+    "whale": "split, 1 Gbit/s",
+    "whale_tickets": 340,
+    "whale_weight_share": 0.1452,
+    "p_whale_ge_10_of_28_guardians": 0.002,
+    "household_500GiB_vs_100GiB_weight": 5.0
+   },
+   {
+    "whale_TiB": 100,
+    "cap": "uncapped",
+    "whale": "split, 10 Gbit/s",
+    "whale_tickets": 1024,
+    "whale_weight_share": 0.1452,
+    "p_whale_ge_10_of_28_guardians": 0.007,
+    "household_500GiB_vs_100GiB_weight": 5.0
+   },
+   {
+    "whale_TiB": 100,
+    "cap": "1 TiB",
+    "whale": "one ticket",
+    "whale_tickets": 1,
+    "whale_weight_share": 0.0024,
+    "p_whale_ge_10_of_28_guardians": 0.0,
+    "household_500GiB_vs_100GiB_weight": 5.0
+   },
+   {
+    "whale_TiB": 100,
+    "cap": "1 TiB",
+    "whale": "split, 1 Gbit/s",
+    "whale_tickets": 100,
+    "whale_weight_share": 0.1967,
+    "p_whale_ge_10_of_28_guardians": 0.026,
+    "household_500GiB_vs_100GiB_weight": 5.0
+   },
+   {
+    "whale_TiB": 100,
+    "cap": "1 TiB",
+    "whale": "split, 10 Gbit/s",
+    "whale_tickets": 100,
+    "whale_weight_share": 0.1967,
+    "p_whale_ge_10_of_28_guardians": 0.029,
+    "household_500GiB_vs_100GiB_weight": 5.0
+   },
+   {
+    "whale_TiB": 100,
+    "cap": "equal tickets (cap = floor = 100 GiB)",
+    "whale": "one ticket",
+    "whale_tickets": 1,
+    "whale_weight_share": 0.001,
+    "p_whale_ge_10_of_28_guardians": 0.0,
+    "household_500GiB_vs_100GiB_weight": 1.0
+   },
+   {
+    "whale_TiB": 100,
+    "cap": "equal tickets (cap = floor = 100 GiB)",
+    "whale": "split, 1 Gbit/s",
+    "whale_tickets": 340,
+    "whale_weight_share": 0.2537,
+    "p_whale_ge_10_of_28_guardians": 0.164,
+    "household_500GiB_vs_100GiB_weight": 1.0
+   },
+   {
+    "whale_TiB": 100,
+    "cap": "equal tickets (cap = floor = 100 GiB)",
+    "whale": "split, 10 Gbit/s",
+    "whale_tickets": 1024,
+    "whale_weight_share": 0.5059,
+    "p_whale_ge_10_of_28_guardians": 0.964,
+    "household_500GiB_vs_100GiB_weight": 1.0
+   },
+   {
+    "whale_TiB": 1024,
+    "cap": "uncapped",
+    "whale": "one ticket",
+    "whale_tickets": 1,
+    "whale_weight_share": 0.635,
+    "p_whale_ge_10_of_28_guardians": 0.0,
+    "household_500GiB_vs_100GiB_weight": 5.0
+   },
+   {
+    "whale_TiB": 1024,
+    "cap": "uncapped",
+    "whale": "split, 1 Gbit/s",
+    "whale_tickets": 340,
+    "whale_weight_share": 0.635,
+    "p_whale_ge_10_of_28_guardians": 0.999,
+    "household_500GiB_vs_100GiB_weight": 5.0
+   },
+   {
+    "whale_TiB": 1024,
+    "cap": "uncapped",
+    "whale": "split, 10 Gbit/s",
+    "whale_tickets": 3400,
+    "whale_weight_share": 0.635,
+    "p_whale_ge_10_of_28_guardians": 1.0,
+    "household_500GiB_vs_100GiB_weight": 5.0
+   },
+   {
+    "whale_TiB": 1024,
+    "cap": "1 TiB",
+    "whale": "one ticket",
+    "whale_tickets": 1,
+    "whale_weight_share": 0.0024,
+    "p_whale_ge_10_of_28_guardians": 0.0,
+    "household_500GiB_vs_100GiB_weight": 5.0
+   },
+   {
+    "whale_TiB": 1024,
+    "cap": "1 TiB",
+    "whale": "split, 1 Gbit/s",
+    "whale_tickets": 340,
+    "whale_weight_share": 0.4543,
+    "p_whale_ge_10_of_28_guardians": 0.895,
+    "household_500GiB_vs_100GiB_weight": 5.0
+   },
+   {
+    "whale_TiB": 1024,
+    "cap": "1 TiB",
+    "whale": "split, 10 Gbit/s",
+    "whale_tickets": 1024,
+    "whale_weight_share": 0.7148,
+    "p_whale_ge_10_of_28_guardians": 1.0,
+    "household_500GiB_vs_100GiB_weight": 5.0
+   },
+   {
+    "whale_TiB": 1024,
+    "cap": "equal tickets (cap = floor = 100 GiB)",
+    "whale": "one ticket",
+    "whale_tickets": 1,
+    "whale_weight_share": 0.001,
+    "p_whale_ge_10_of_28_guardians": 0.0,
+    "household_500GiB_vs_100GiB_weight": 1.0
+   },
+   {
+    "whale_TiB": 1024,
+    "cap": "equal tickets (cap = floor = 100 GiB)",
+    "whale": "split, 1 Gbit/s",
+    "whale_tickets": 340,
+    "whale_weight_share": 0.2537,
+    "p_whale_ge_10_of_28_guardians": 0.141,
+    "household_500GiB_vs_100GiB_weight": 1.0
+   },
+   {
+    "whale_TiB": 1024,
+    "cap": "equal tickets (cap = floor = 100 GiB)",
+    "whale": "split, 10 Gbit/s",
+    "whale_tickets": 3400,
+    "whale_weight_share": 0.7727,
+    "p_whale_ge_10_of_28_guardians": 1.0,
+    "household_500GiB_vs_100GiB_weight": 1.0
+   }
+  ]
+ }
+}

@@ -40,7 +40,7 @@ SYNC_BUDGET = None    # tests may lower the page budget to force fragment transf
 class NodeLogic:
     def __init__(self, genesis: dict, *, db_path: str | None = None, guardian_seed: bytes | None = None,
                  signer_path: str = ":memory:", clock=time.time, base_timeout: float | None = None,
-                 name: str = "node", service_seed: bytes | None = None):
+                 name: str = "node", service_seed: bytes | None = None, signer_factory=None):
         self.name = name
         self.clock = clock
         key = pq.public_key(guardian_seed) if guardian_seed else None
@@ -48,7 +48,12 @@ class NodeLogic:
         self.worker = Worker(self.ledger, service_seed)
         self.chain = self.ledger.chain
         self.guardian_seed = guardian_seed
-        self.signer = Signer(signer_path, guardian_seed, self.chain) if guardian_seed else None
+        self.signer_blocked = None
+        if guardian_seed and signer_factory is not None:
+            # daemon start-up policy (heal C): may refuse to open or create a journal
+            self.signer, self.signer_blocked = signer_factory(self.ledger)
+        else:
+            self.signer = Signer(signer_path, guardian_seed, self.chain) if guardian_seed else None
         rs = self.ledger.params.round_seconds
         self.engine = Engine(self.ledger, self.signer, clock=clock,
                              base_timeout=base_timeout if base_timeout is not None else min(max(1.0, rs / 2), 8.0))
@@ -62,6 +67,7 @@ class NodeLogic:
         self.sent_freeze: set = set()  # v0.23: freeze steps this guardian reported
         self.last_sync_request = 0.0
         self.sync_hint = 0
+        self.sync_paused = False   # heal restore: no full replay while a checkpoint is fetched
         self.sync_interval = min(max(2.0, self.ledger.params.round_seconds * 2), 30.0)
         self.last_ocgp_pull = float("-inf")
         self.ocgp_pull_interval = min(max(1.0, self.ledger.params.round_seconds / 2), 10.0)
@@ -130,8 +136,8 @@ class NodeLogic:
     def _duties(self, now) -> list:
         out = []
         led = self.ledger
-        if self.signer is None:
-            return out
+        if self.signer is None or self.signer.locked is not None:
+            return out      # heal C: a locked signer has no duties until the start-up gate opens
         cfg0 = led.config(0)
         seat0 = cfg0.seat_of_key.get(self.signer.public)
         if not self.sent_accept and seat0 is not None and led.reg.step == 0:
@@ -264,7 +270,7 @@ class NodeLogic:
         return obj == REGISTRY and integer(step) and step > self.ledger.reg.step
 
     def _request_sync(self, now) -> list:
-        if now - self.last_sync_request < 0.5:
+        if self.sync_paused or now - self.last_sync_request < 0.5:
             return []
         self.last_sync_request = now
         cursor = self.coin_checkpoint or (len(self.ledger.coin_history), self.ledger.coin_prefixes[-1])
@@ -594,7 +600,8 @@ class NodeLogic:
 
     def status(self) -> dict:
         led = self.ledger
-        return {"name": self.name, "role": self.role(), "seat": self.seat(), "step": led.reg.step,
+        return {"name": self.name, "role": self.role(), "seat": self.seat(),
+                "signer_blocked": self.signer_blocked, "step": led.reg.step,
                 "head": led.reg.head, "version": led.reg.s["version"], "halted": dict(led.halted),
                 "supply": led.supply(), "registry": led.reg.summary(), "engine": dict(self.engine.stats),
                 "ocgp_transport_blocker": led.ocgp_transport_blocker,

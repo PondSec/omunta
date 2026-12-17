@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "omunta"
-version = "0.24.0"
+version = "0.26.0"
 description = "Omunta (formerly C³T Cash) research private testnet with v0.19 compatibility and isolated v0.20 and v0.21 profiles"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -15,6 +15,8 @@ dependencies = ["cryptography>=50,<51"]
 [project.optional-dependencies]
 test = ["pytest>=8,<10", "hypothesis>=6,<7"]
 research = ["networkx>=3,<4", "pytest>=8,<10", "scipy>=1.13,<2"]
+# v0.31 storage market and proof-of-space lab (research/v31/lab.py, tests/v31)
+v31-lab = ["numpy>=2,<3", "chiapos>=2,<3", "pytest>=8,<10"]
 
 [project.scripts]
 # v0.19 integrated testnet
@@ -44,6 +46,7 @@ where = ["src"]
 "omunta.node" = ["static/*"]
 "omunta.wallet" = ["static/*", "static/vendor/*"]
 "omunta.explorer" = ["static/*"]
+"omunta.econ" = ["data/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

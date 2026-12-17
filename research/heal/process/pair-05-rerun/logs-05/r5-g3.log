@@ -1,0 +1,17 @@
+2026-12-17 15:40:21,652 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:40:22,540 INFO omuntad: node r5-g3 role=guardian chain=a26eadd34915d4f4 step=0
+2026-12-17 15:40:22,554 INFO omuntad: p2p 127.0.0.1:21123  api 127.0.0.1:21173  admin disabled
+2026-12-17 15:41:35,276 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:41:37,615 INFO omuntad: node r5-g3 role=guardian chain=a26eadd34915d4f4 step=13
+2026-12-17 15:41:37,645 INFO omuntad: p2p 127.0.0.1:21123  api 127.0.0.1:21173  admin disabled
+2026-12-17 15:41:45,389 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 16, 'fresh_reports': 24, 'problems': [], 'lost_ledger': False, 'fenced': False, 'opened_after_s': 7.179}
+2026-12-17 15:42:54,217 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:42:54,529 INFO omuntad: node r5-g3 role=guardian chain=a26eadd34915d4f4 step=0
+2026-12-17 15:42:54,541 INFO omuntad: p2p 127.0.0.1:21123  api 127.0.0.1:21173  admin disabled
+2026-12-17 15:42:58,953 WARNING omuntad: signer start-up gate: catching-up {'state': 'catching-up', 'target': 46, 'fresh_reports': 19, 'problems': [], 'lost_ledger': True, 'fenced': True, 'opened_after_s': None}
+2026-12-17 15:43:01,869 WARNING omunta.heal: restore staged at step 36 from regions [1, 2, 3, 4, 6]; restarting to swap
+2026-12-17 15:43:02,492 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:43:03,169 INFO omuntad: node r5-g3 role=guardian chain=a26eadd34915d4f4 step=36
+2026-12-17 15:43:03,177 INFO omuntad: p2p 127.0.0.1:21123  api 127.0.0.1:21173  admin disabled
+2026-12-17 15:43:08,532 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 47, 'fresh_reports': 21, 'problems': [], 'lost_ledger': True, 'fenced': True, 'opened_after_s': 5.382}
+2026-12-17 15:43:16,973 INFO omunta.heal: repaired own fragment 5 of checkpoint 36

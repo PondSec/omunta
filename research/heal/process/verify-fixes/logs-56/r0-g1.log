@@ -1,0 +1,8 @@
+2026-12-17 15:54:08,155 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:54:09,136 INFO omuntad: node r0-g1 role=guardian chain=bcba4b74c0bfeb6b step=0
+2026-12-17 15:54:09,168 INFO omuntad: p2p 127.0.0.1:21101  api 127.0.0.1:21151  admin disabled
+2026-12-17 15:56:53,741 INFO omunta.heal: checkpoint 52 released, pin 8ba07ba9881c5cf4, receipts [4, 4, 4, 4, 4, 4, 4]
+2026-12-17 15:56:56,702 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:57:01,402 INFO omuntad: node r0-g1 role=guardian chain=bcba4b74c0bfeb6b step=58
+2026-12-17 15:57:01,414 INFO omuntad: p2p 127.0.0.1:21101  api 127.0.0.1:21151  admin disabled
+2026-12-17 15:57:10,136 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 60, 'fresh_reports': 23, 'problems': [], 'lost_ledger': False, 'fenced': False, 'opened_after_s': 6.685}

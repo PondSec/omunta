@@ -216,8 +216,10 @@ const views = {
     page("Quorum geometry", [["#/", "Dashboard"]],
       el("p", { class: "note" }, d.interpretation),
       card("Thresholds of the current configuration", kv([["Config version", d.version], ["Seats", d.seats], ["Regions", d.regions + " (" + d.region_sizes.join(", ") + ")"],
-        ["Flat threshold", d.flat_threshold + " of " + d.seats], ["Regional threshold", d.regional_threshold + " of " + d.regions + " regions"],
-        ["Local thresholds", d.local_thresholds.join(", ")],
+        ...(d.quorum_rule === "q7" ? [["Quorum rule", "Q7 (v28-q7): " + d.rule], ["Minimum signers", d.flat_threshold + " of " + d.seats],
+          ["Regional / local thresholds", "not applicable to Q7 · nicht unterstützt"]] :
+        [["Flat threshold", d.flat_threshold + " of " + d.seats], ["Regional threshold", d.regional_threshold + " of " + d.regions + " regions"],
+        ["Local thresholds", d.local_thresholds.join(", ")]]),
         ["Keys needed for two conflicting certificates", d.combined_min_conflict_keys + " (exact minimum)"],
         ["Keys that can block progress", d.min_blocking_keys], ["Eligible seats", d.eligible_seats.join(", ")]])),
       card("Declared dependency exposure", kv([["Basis", d.dependency_exposure.declared_only ? "self-declared tags only (not verified)" : "measured"],
@@ -239,6 +241,264 @@ const views = {
         ["Premine", fmt(g.genesis.premine)], ["Founder allocation", fmt(g.genesis.founder_allocation)]]), json(g.genesis)));
   },
 };
+
+
+// ---------------------------------------------------------------- v0.25 economic security (DE/EN)
+const I18N = {
+  en: {
+    title: "Economic Security", nav: "Economic Security",
+    intro: "Economic deterrence of the connected network, computed from the verified reserve book. ESI = (C + R·P·V) / G. The target ESI ≥ 10 is a research requirement, not an established standard. A high ESI never replaces a consensus guarantee, and the reserve is no evidence of independent operators.",
+    status: "Status", reasons: "Why", gain: "Reference gain G (OMT)", apply: "Compute", gainHint: "Maximum plausible gross gain of an attack. Without G the ESI stays UNKNOWN; the coverable gain is shown regardless.",
+    reserve: "Security reserve", total: "Total security reserve (locked)", free: "Free (unallocated)", bound: "Obligation-bound", pending: "Pending release", finalized: "Finalized release (matured)", confiscated: "Confiscated", pool: "Recycling pool", earned: "Total earned", available: "Available balance",
+    noBinding: "This profile has no exclusive reserve binding (v25-secure required): bound reserve and ESI inputs are UNKNOWN.",
+    esi: "ESI by category", cat: "Category", p: "P", v: "V", esiv: "ESI", cover: "Max. covered gain (target)",
+    MODEL: "Model value (assumption)", OBSERVED: "Observed point estimate", CONSERVATIVE: "Confidence lower bound", GUARANTEED: "Guaranteed value",
+    rInfo: "R = smallest exclusive current-epoch reserve of any conflicting coalition", coalition: "Coalition size (min. conflicting seats)",
+    cond: "Conditional bound (not a guarantee)", condText: "If every assumption below held, the coverable gain would be", unverified: "assumptions unverified — therefore not GUARANTEED",
+    meas: "Sanction measurements", trials: "Valid trials", period: "Measurement", quality: "Data quality", scope: "Scope", rev: "Code revision", group: "Group", succ: "Successes", lower: "Lower bound",
+    labScope: "isolated lab simulation (not this network)", noMeas: "No measurement report loaded.",
+    history: "Development over time", locked: "Locked reserve", boundS: "Bound reserve", poolS: "Recycling pool", round: "Round", noHistory: "No samples yet.", tableView: "Table view",
+    conc: "Guardian concentration (as far as provable)", overlap: "Min. quorum overlap (seats)", block: "Min. blocking seats", avail: "Required availability", nonq: "Largest non-quorum seat set", vlow: "Loss share bound V (recapture)", mand: "Credentials with a mandate", maxm: "Max. mandates of one credential", hhi: "HHI of mandates", concNote: "Seat and credential counts only; one person can hold several credentials.",
+    obligations: "Open reserve obligations", op: "Operator", epoch: "Epoch", amount: "Amount", deadline: "Proof deadline", st: "Status",
+    S: { UNKNOWN: "UNKNOWN", INSUFFICIENT_DATA: "INSUFFICIENT DATA", BELOW_TARGET: "BELOW TARGET", MODEL_TARGET_MET: "MODEL TARGET MET (model only)", OBSERVED_TARGET_MET: "OBSERVED TARGET MET", GUARANTEED: "GUARANTEED" },
+  },
+  de: {
+    title: "Wirtschaftliche Sicherheit", nav: "Wirtschaftliche Sicherheit",
+    intro: "Wirtschaftliche Abschreckung des verbundenen Netzes, berechnet aus dem verifizierten Reservebuch. ESI = (C + R·P·V) / G. Das Ziel ESI ≥ 10 ist eine Forschungsanforderung, kein etablierter Standard. Ein hoher ESI ersetzt keine Konsensgarantie, und die Reserve belegt keine unabhängigen Betreiber.",
+    status: "Status", reasons: "Begründung", gain: "Bezugsgewinn G (OMT)", apply: "Berechnen", gainHint: "Maximal plausibler Bruttovorteil eines Angriffs. Ohne G bleibt der ESI UNKNOWN; der absicherbare Vorteil wird trotzdem angezeigt.",
+    reserve: "Sicherheitsreserve", total: "Gesamte Sicherheitsreserve (gesperrt)", free: "Frei (nicht gebunden)", bound: "Verpflichtungsgebunden", pending: "Ausstehende Freigabe", finalized: "Abgeschlossene Freigabe (gereift)", confiscated: "Beschlagnahmt", pool: "Recycling-Pool", earned: "Insgesamt verdient", available: "Verfügbares Guthaben",
+    noBinding: "Dieses Profil hat keine exklusive Reservebindung (v25-secure nötig): gebundene Reserve und ESI-Eingaben sind UNKNOWN.",
+    esi: "ESI nach Kategorie", cat: "Kategorie", p: "P", v: "V", esiv: "ESI", cover: "Max. absicherbarer Vorteil (Ziel)",
+    MODEL: "Modellwert (Annahme)", OBSERVED: "Beobachteter Punktschätzer", CONSERVATIVE: "Konfidenzuntergrenze", GUARANTEED: "Garantiewert",
+    rInfo: "R = kleinste exklusive Reserve der laufenden Epoche einer beliebigen Konfliktkoalition", coalition: "Koalitionsgröße (min. Konfliktsitze)",
+    cond: "Bedingte Schranke (keine Garantie)", condText: "Gälten alle Annahmen unten, wäre der absicherbare Vorteil", unverified: "Annahmen nicht verifiziert — daher nicht GUARANTEED",
+    meas: "Sanktionierungsmessungen", trials: "Gültige Versuche", period: "Messung", quality: "Datenqualität", scope: "Geltungsbereich", rev: "Code-Revision", group: "Gruppe", succ: "Erfolge", lower: "Untergrenze",
+    labScope: "isolierte Laborsimulation (nicht dieses Netz)", noMeas: "Kein Messbericht geladen.",
+    history: "Entwicklung über die Zeit", locked: "Gesperrte Reserve", boundS: "Gebundene Reserve", poolS: "Recycling-Pool", round: "Runde", noHistory: "Noch keine Messpunkte.", tableView: "Tabellenansicht",
+    conc: "Guardian-Konzentration (soweit belegbar)", overlap: "Min. Quorumsüberschneidung (Sitze)", block: "Min. blockierende Sitze", avail: "Erforderliche Verfügbarkeit", nonq: "Größte Sitzmenge ohne Quorum", vlow: "Schranke Verlustanteil V (Rückfluss)", mand: "Credentials mit Mandat", maxm: "Max. Mandate eines Credentials", hhi: "HHI der Mandate", concNote: "Nur Sitz- und Credential-Zahlen; eine Person kann mehrere Credentials halten.",
+    obligations: "Offene Reserveverpflichtungen", op: "Betreiber", epoch: "Epoche", amount: "Betrag", deadline: "Beweisfrist", st: "Status",
+    S: { UNKNOWN: "UNBEKANNT", INSUFFICIENT_DATA: "UNZUREICHENDE DATEN", BELOW_TARGET: "UNTER ZIEL", MODEL_TARGET_MET: "MODELLZIEL ERREICHT (nur Modell)", OBSERVED_TARGET_MET: "BEOBACHTETES ZIEL ERREICHT", GUARANTEED: "GARANTIERT" },
+  },
+};
+let LANG = localStorage.getItem("omunta-lang") || ((navigator.language || "en").startsWith("de") ? "de" : "en");
+const T = (k) => I18N[LANG][k] ?? I18N.en[k] ?? k;
+// German renderings of fixed English sentences returned by /v1/economics; unknown text is shown unchanged.
+const API_DE = {
+  "measurement series incomplete": "Messreihe unvollständig",
+  "measured in an isolated lab simulation, not on this network": "in einer isolierten Laborsimulation gemessen, nicht in diesem Netz",
+  "no measurement series": "keine Messreihe",
+  "no complete measurement for this network": "keine vollständige Messung für dieses Netz",
+  "no sanction measurement report loaded": "kein Sanktionsmessbericht geladen",
+  "conservative bound below target": "konservative Schranke unter dem Ziel",
+  "no category has all inputs": "keine Kategorie hat alle Eingaben",
+  "guarantee assumptions verified": "Garantieannahmen verifiziert",
+  "guaranteed value needs verified assumptions": "Garantiewert braucht verifizierte Annahmen",
+  "complete series but conservative inputs unknown": "Messreihe vollständig, konservative Eingaben aber unbekannt",
+  "no reference gain G given": "kein Bezugsgewinn G angegeben",
+  "MODEL = declared planning values; OBSERVED = point estimates; CONSERVATIVE = Bonferroni Clopper-Pearson lower bound and worst observed loss share; GUARANTEED = no probabilistic assumption (P = 0 unless every assumption is verified)":
+    "MODEL = deklarierte Planungswerte; OBSERVED = Punktschätzer; CONSERVATIVE = Bonferroni-Clopper-Pearson-Untergrenze und schlechtester beobachteter Verlustanteil; GUARANTEED = keine Wahrscheinlichkeitsannahme (P = 0, solange nicht jede Annahme verifiziert ist)",
+  "Seat and credential counts only. The reserve is not evidence of independent operators.": "Nur Sitz- und Credential-Zahlen. Die Reserve belegt keine unabhängigen Betreiber.",
+  "isolated deterministic simulation (SimNet) with real node logic and signatures; one process, simulated latency/loss; not a field measurement":
+    "isolierte deterministische Simulation (SimNet) mit echter Knotenlogik und Signaturen; ein Prozess, simulierte Latenz/Verluste; keine Feldmessung",
+};
+const TA = (s) => (LANG === "de" && API_DE[s]) || s;
+// Only measured or proven attainment is green; unknown is never green.
+const ESI_BADGE = { GUARANTEED: "ok", OBSERVED_TARGET_MET: "ok", MODEL_TARGET_MET: "neutral", INSUFFICIENT_DATA: "warn", UNKNOWN: "warn", BELOW_TARGET: "bad" };
+const maybe = (a) => (a === null || a === undefined ? "UNKNOWN" : fmt(a));
+
+function parseOmt(text) {
+  const t = text.trim();
+  if (!/^\d{1,9}(\.\d{1,8})?$/.test(t)) return null;
+  const [w, f = ""] = t.split(".");
+  return (BigInt(w) * ATOMS + BigInt((f + "00000000").slice(0, 8))).toString();
+}
+
+function lineChart(rows, series) {
+  // one y-axis (OMT), shared x (round); crosshair tooltip; table view below
+  const W = 720, H = 220, L = 70, R = 12, Tp = 10, B = 26;
+  const xs = rows.map((r) => r.rounds);
+  const vals = rows.flatMap((r) => series.map((s) => Number(BigInt(r[s.key] ?? 0) / 1000000n) / 100));
+  const xmin = Math.min(...xs), xmax = Math.max(...xs, xmin + 1), ymax = Math.max(1e-8, ...vals) * 1.1;
+  const X = (x) => L + (x - xmin) / (xmax - xmin) * (W - L - R), Y = (y) => Tp + (1 - y / ymax) * (H - Tp - B);
+  const ns = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", series.map((s) => s.label).join(", "));
+  const add = (tag, attrs, text) => { const e = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; svg.append(e); return e; };
+  for (let i = 0; i <= 4; i++) {
+    const y = ymax * i / 4;
+    add("line", { x1: L, x2: W - R, y1: Y(y), y2: Y(y), class: "gridline" });
+    add("text", { x: L - 6, y: Y(y) + 4, "text-anchor": "end", class: "axis" }, y.toFixed(y < 10 ? 2 : 0));
+  }
+  add("text", { x: L, y: H - 6, class: "axis" }, xmin); add("text", { x: W - R, y: H - 6, "text-anchor": "end", class: "axis" }, xmax + " " + T("round"));
+  for (const s of series) {
+    const pts = rows.map((r) => `${X(r.rounds).toFixed(1)},${Y(Number(BigInt(r[s.key] ?? 0) / 1000000n) / 100).toFixed(1)}`).join(" ");
+    add("polyline", { points: pts, fill: "none", stroke: `var(${s.color})`, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" });
+  }
+  const cross = add("line", { y1: Tp, y2: H - B, stroke: "var(--muted)", "stroke-width": 1, visibility: "hidden" });
+  const wrap = el("div", { class: "chart" });
+  const tip = el("div", { class: "tip", hidden: "" });
+  const hit = add("rect", { x: L, y: Tp, width: W - L - R, height: H - Tp - B, fill: "transparent" });
+  hit.addEventListener("mousemove", (ev) => {
+    const box = svg.getBoundingClientRect();
+    const x = (ev.clientX - box.left) / box.width * W;
+    let best = rows[0];
+    for (const r of rows) if (Math.abs(X(r.rounds) - x) < Math.abs(X(best.rounds) - x)) best = r;
+    cross.setAttribute("x1", X(best.rounds)); cross.setAttribute("x2", X(best.rounds)); cross.setAttribute("visibility", "visible");
+    tip.replaceChildren(el("div", {}, T("round") + " " + best.rounds), ...series.map((s) => el("div", {}, el("i", { style: `display:inline-block;width:10px;height:3px;background:var(${s.color});margin-right:4px;vertical-align:middle` }), s.label + ": " + maybe(best[s.key]))));
+    tip.hidden = false;
+    tip.style.left = Math.min(box.width - 220, (X(best.rounds) / W) * box.width + 12) + "px"; tip.style.top = "8px";
+  });
+  hit.addEventListener("mouseleave", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
+  wrap.append(svg, tip);
+  return el("div", {},
+    el("div", { class: "legend" }, series.map((s) => el("span", {}, el("i", { style: `background:var(${s.color})` }), s.label))),
+    wrap,
+    el("details", {}, el("summary", {}, T("tableView")),
+      table([T("round"), ...series.map((s) => s.label)], rows.map((r) => [r.rounds, ...series.map((s) => maybe(r[s.key]))]), series.map((_, i) => i + 1))));
+}
+
+views.economics = async function (q) {
+  const gain = q.get("gain");
+  const d = await get("economics" + (gain ? "?gain=" + gain : ""));
+  const sec = d.security, rs = d.reserve;
+  const input = el("input", { id: "gain", inputmode: "decimal", placeholder: "0.1", value: gain ? fmt(gain).replace(" OMT", "").replace(/ /g, "") : "" });
+  const form = el("form", { class: "gain-form", onsubmit: (ev) => {
+    ev.preventDefault();
+    const a = parseOmt(input.value);
+    location.hash = "#/economics" + (a && a !== "0" ? "?gain=" + a : "");
+  } }, el("div", { class: "stack" }, el("label", { for: "gain" }, T("gain")), input), el("button", { class: "btn primary" }, T("apply")));
+  const cats = ["MODEL", "OBSERVED", "CONSERVATIVE", "GUARANTEED"];
+  const esiRows = cats.map((c) => [T(c), sec.inputs.P[c] ?? "UNKNOWN", sec.inputs.V[c] ?? "UNKNOWN",
+    sec.results[c].display, sec.covered_gain[c].atoms === null ? "UNKNOWN" : fmt(sec.covered_gain[c].atoms)]);
+  const m = sec.measurement, st = m.statistics;
+  const cond = sec.conditional_guarantee;
+  const hist = d.history || [];
+  const cq = d.concentration.quorum, mand = d.concentration.mandates;
+  page(T("title"), [["#/", "Dashboard"]],
+    el("p", { class: "note" }, T("intro")),
+    card(T("status"), el("div", { class: "esi-status" }, badge(I18N[LANG].S[sec.status] || sec.status, ESI_BADGE[sec.status] || "warn"),
+      el("div", {}, el("strong", {}, "ESI ≥ " + sec.target), el("ul", {}, sec.reasons.map((r) => el("li", {}, TA(r)))))),
+      el("p", { class: "hint" }, T("gainHint")), form),
+    card(T("reserve"), rs.exclusive_binding ? "" : el("p", { class: "note" }, T("noBinding")), kv([
+      [T("total"), fmt(rs.locked)], [T("free"), maybe(rs.unallocated)], [T("bound"), maybe(rs.obligation_bound)],
+      [T("pending"), maybe(rs.pending_release)], [T("finalized"), maybe(rs.finalized_release)],
+      [T("confiscated"), fmt(rs.confiscated)], [T("pool"), fmt(rs.recycling_pool)],
+      [T("earned"), fmt(rs.total_earned)], [T("available"), fmt(rs.available)]])),
+    card(T("esi"), el("p", { class: "hint" }, T("rInfo") + ": " + maybe(sec.inputs.R) + " · " + T("coalition") + ": " + (sec.inputs.min_conflict ?? "–") + " · C = 0"),
+      table([T("cat"), T("p"), T("v"), T("esiv"), T("cover")], esiRows, [1, 2, 3, 4]),
+      el("p", { class: "hint" }, TA(sec.categories_note)),
+      cond ? el("details", {}, el("summary", {}, T("cond")),
+        el("p", {}, T("condText") + " " + maybe(cond.max_covered_gain_atoms) + " (P = " + cond.P + ", V = " + cond.V + ") — " + T("unverified")),
+        el("ol", { class: "assumptions" }, cond.assumptions.map((a) => el("li", {}, a)))) : ""),
+    card(T("meas"), st ? el("div", {}, kv([[T("trials"), st.trials + " (" + st.successes + " ✓)"], [T("scope"), m.scope === "lab-sim" ? T("labScope") : m.scope],
+      [T("quality"), m.data_quality ? TA(m.data_quality) : "–"], [T("rev"), (m.git_revision || []).join(", ")], ["α", st.alpha_total + " · " + st.alpha_group + " / " + T("group")]]),
+      table([T("group"), T("succ"), T("lower")], Object.entries(st.groups).map(([g, r]) => [g, r.successes + " / " + r.trials, r.lower]), [1, 2]))
+      : el("p", { class: "empty" }, T("noMeas"))),
+    card(T("history"), hist.length > 1 ? lineChart(hist, [
+      { key: "locked", label: T("locked"), color: "--series-1" }, { key: "bound", label: T("boundS"), color: "--series-2" },
+      { key: "pool", label: T("poolS"), color: "--series-3" }]) : el("p", { class: "empty" }, T("noHistory"))),
+    card(T("conc"), kv([[T("overlap"), cq.min_quorum_overlap], [T("block"), cq.min_blocking_keys], [T("avail"), cq.required_available_seats + " / " + cq.seats],
+      [T("nonq"), cq.max_non_quorum], [T("vlow"), sec.recapture.v_lower ?? "–"],
+      ...(mand ? [[T("mand"), mand.credentials_with_mandate + " / " + mand.credentials], [T("maxm"), mand.max_mandates_one_credential], [T("hhi"), mand.hhi_mandates]] : [])]),
+      el("p", { class: "hint" }, T("concNote"))),
+    card(T("obligations"), d.obligations.length ? table([T("op"), T("epoch"), T("amount"), T("deadline"), T("st")],
+      d.obligations.slice(0, 40).map((o) => [link("#/guardian/" + o.op, short(o.op)), o.epoch, fmt(o.amount), o.deadline,
+        badge(o.status, o.status === "open" ? "info" : o.status === "confiscated" ? "bad" : "neutral")]), [2, 3]) : el("p", { class: "empty" }, "–")));
+};
+
+// ---------------------------------------------------------------- v0.26 decentralization (DE/EN)
+const DEC = {
+  en: {
+    nav: "Decentralization", title: "Decentralization",
+    intro: "Seat, credential and admission-cohort figures of the connected network, each with its provenance. Different keys or credentials never prove different operators, so no figure here is a guarantee of decentralization and no overall security percentage is shown.",
+    legend: "Status of a figure", seats: "Guardian seats", total: "Seats (geometry)", active: "Active guardians", vacant: "Vacant seats", oneSeat: "At most one seat per credential",
+    rotation: "Rotation and mandates", pool: "Candidate pool", qualified: "Qualified candidates", slots: "Mandates per election", generation: "Mandate generation (handovers)", version: "Configuration version", election: "Last election", next: "Next rotation (round)", snapshot: "Next snapshot (round)", pending: "Plan pending handover", transitional: "Transitional mandates", waitMean: "Average current wait (rounds)", waitMax: "Longest current wait (rounds)", halt: "Halt reason", sModel: "Model (A = FIFO v0.25, F = v0.26)", sPop: "Candidate population", sGroup: "Max. seats of one campaign group", sWait: "Mean wait (elections)", sNever: "Share never elected", overdueN: "overdue mandates", electionN: "election",
+    mandates: "Distribution of past mandates", dist: "Credentials by number of mandates", gini: "Gini (mandates)", hhi: "HHI (mandates, credentials)", never: "Qualified, never elected",
+    cohorts: "Concentration by admission cohort", enforced: "Cohort cap enforced", crounds: "Cohort length (rounds)", cap: "Seat cap per cohort", rec: "Recommended cap", byCohort: "Seats by cohort", maxCohort: "Max. seats of one cohort", distinct: "Distinct cohorts", genesis: "Seats of the genesis cohort", bound: "Bound for a coherent group", toBlock: "cohorts needed to block", toConflict: "cohorts needed for conflicting certificates", spanBlock: "min. admission span to block (rounds)",
+    conc: "Concentration by kind", keys: "Keys", creds: "Credentials", seatC: "Seats", org: "Declared organisations", ops: "Actual operators",
+    quorum: "Quorum overlap and availability", overlap: "Min. overlap of two certificates (seats)", blocking: "Min. blocking seats", required: "Required available seats", reserve: "Availability reserve (seats)", margin: "Liveness margin", regions: "Regional distribution", region: "Region", rseats: "Seats", ractive: "Active",
+    esi: "Effect on economic security", vs: "Loss share V, v0.25 bound (static attacker)", vd: "Loss share V, v0.26 bound (A1 only)", used: "Used for CONSERVATIVE",
+    sim: "Research simulation (not this network)", none: "–", value: "Value", status: "Status", source: "Source",
+  },
+  de: {
+    nav: "Dezentralisierung", title: "Dezentralisierung",
+    intro: "Sitz-, Credential- und Eintrittskohorten-Kennzahlen des verbundenen Netzes, jeweils mit Herkunft. Verschiedene Schlüssel oder Credentials belegen nie verschiedene Betreiber; keine Zahl hier ist eine Garantie für Dezentralisierung, und es gibt keine Gesamt-Sicherheitsprozentzahl.",
+    legend: "Status einer Kennzahl", seats: "Guardian-Sitze", total: "Sitze (Geometrie)", active: "Aktive Guardians", vacant: "Freie Sitze", oneSeat: "Höchstens ein Sitz je Credential",
+    rotation: "Rotation und Mandate", pool: "Kandidatenpool", qualified: "Qualifizierte Kandidaten", slots: "Mandate je Wahl", generation: "Mandatsgeneration (Übergaben)", version: "Konfigurationsversion", election: "Letzte Wahl", next: "Nächste Rotation (Runde)", snapshot: "Nächster Stichtag (Runde)", pending: "Plan wartet auf Übergabe", transitional: "Übergangsmandate", waitMean: "Durchschnittliche aktuelle Wartezeit (Runden)", waitMax: "Längste aktuelle Wartezeit (Runden)", halt: "Haltgrund", sModel: "Modell (A = FIFO v0.25, F = v0.26)", sPop: "Kandidatenpopulation", sGroup: "Max. Sitze einer Kampagnengruppe", sWait: "Mittlere Wartezeit (Wahlen)", sNever: "Anteil nie gewählt", overdueN: "überfällige Mandate", electionN: "Wahl",
+    mandates: "Verteilung bisheriger Mandate", dist: "Credentials nach Anzahl Mandate", gini: "Gini (Mandate)", hhi: "HHI (Mandate, Credentials)", never: "Qualifiziert, nie gewählt",
+    cohorts: "Konzentration nach Eintrittskohorte", enforced: "Kohortenobergrenze aktiv", crounds: "Kohortenlänge (Runden)", cap: "Sitzobergrenze je Kohorte", rec: "Empfohlene Obergrenze", byCohort: "Sitze nach Kohorte", maxCohort: "Max. Sitze einer Kohorte", distinct: "Verschiedene Kohorten", genesis: "Sitze der Genesis-Kohorte", bound: "Schranke für eine zusammenhängende Gruppe", toBlock: "Kohorten nötig für eine Blockade", toConflict: "Kohorten nötig für widersprüchliche Zertifikate", spanBlock: "min. Eintrittszeitraum für eine Blockade (Runden)",
+    conc: "Konzentration nach Art", keys: "Schlüssel", creds: "Credentials", seatC: "Sitze", org: "Deklarierte Organisationen", ops: "Tatsächliche Betreiber",
+    quorum: "Quorumsüberschneidung und Verfügbarkeit", overlap: "Min. Überschneidung zweier Zertifikate (Sitze)", blocking: "Min. blockierende Sitze", required: "Erforderliche verfügbare Sitze", reserve: "Verfügbarkeitsreserve (Sitze)", margin: "Liveness-Marge", regions: "Regionale Verteilung", region: "Region", rseats: "Sitze", ractive: "Aktiv",
+    esi: "Auswirkung auf die wirtschaftliche Sicherheit", vs: "Verlustanteil V, Schranke v0.25 (statischer Angreifer)", vd: "Verlustanteil V, Schranke v0.26 (nur A1)", used: "Verwendet für CONSERVATIVE",
+    sim: "Forschungssimulation (nicht dieses Netz)", none: "–", value: "Wert", status: "Status", source: "Herkunft",
+  },
+};
+const DT = (k) => DEC[LANG][k] ?? DEC.en[k] ?? k;
+const PROV = {
+  en: { VERIFIED: "VERIFIED", MEASURED: "MEASURED", SIMULATED: "SIMULATED", CONDITIONAL: "CONDITIONAL", UNKNOWN: "UNKNOWN", INSUFFICIENT_DATA: "INSUFFICIENT DATA" },
+  de: { VERIFIED: "VERIFIZIERT", MEASURED: "GEMESSEN", SIMULATED: "SIMULIERT", CONDITIONAL: "BEDINGT", UNKNOWN: "UNBEKANNT", INSUFFICIENT_DATA: "UNZUREICHENDE DATEN" },
+};
+const PROV_TIP = {
+  en: { VERIFIED: "follows from certified registry state and a protocol rule", MEASURED: "observed in this node's state", SIMULATED: "research simulation, not this network", CONDITIONAL: "bound under stated assumptions", UNKNOWN: "the protocol cannot know this", INSUFFICIENT_DATA: "too little history" },
+  de: { VERIFIED: "folgt aus zertifiziertem Registry-Zustand und einer Protokollregel", MEASURED: "im Zustand dieses Knotens beobachtet", SIMULATED: "Forschungssimulation, nicht dieses Netz", CONDITIONAL: "Schranke unter genannten Annahmen", UNKNOWN: "das Protokoll kann dies nicht wissen", INSUFFICIENT_DATA: "zu wenig Historie" },
+};
+// No green on this page: VERIFIED states a registry fact, not decentralization.
+const PROV_BADGE = { VERIFIED: "info", MEASURED: "neutral", SIMULATED: "neutral", CONDITIONAL: "warn", UNKNOWN: "warn", INSUFFICIENT_DATA: "warn" };
+const pbadge = (st) => { const b = badge(PROV[LANG][st] || st, "prov " + (PROV_BADGE[st] || "warn")); b.title = PROV_TIP[LANG][st] || ""; b.dataset.status = st; return b; };
+const show = (v) => (v === null || v === undefined ? "–" : typeof v === "boolean" ? (v ? "✓" : "✗") : typeof v === "object" ? JSON.stringify(v) : String(v));
+function frow(label, f) { return f ? [label, show(f.value), pbadge(f.status), f.source] : [label, "–", pbadge("UNKNOWN"), ""]; }
+function ftable(rows) { return el("div", { class: "dec-table" }, table([DT("value"), "", DT("status"), DT("source")], rows.map((r) => [r[0], r[1], r[2], el("span", { class: "hint" }, r[3])]))); }
+// halt objects carry full credential ids; show the reason and how many mandates are overdue
+function haltRow(label, f) {
+  if (!f || !f.value || typeof f.value !== "object") return frow(label, f);
+  const v = f.value, n = (v.overdue || []).length;
+  return [label, (v.reason || "–") + (n ? " · " + n + " " + DT("overdueN") : "") + " · " + DT("electionN") + " " + v.election, pbadge(f.status), f.source];
+}
+
+views.decentralization = async function () {
+  const d = await get("decentralization");
+  const S = d.seats, Qr = d.quorum, R = d.rotation, M = d.mandates, C = d.cohorts, K = d.concentration, E = d.esi_impact;
+  const legend = el("div", { class: "prov-legend" }, d.statuses.map((st) => el("span", {}, pbadge(st), " ", PROV_TIP[LANG][st])));
+  const sections = [
+    el("p", { class: "note" }, DT("intro")),
+    card(DT("legend"), legend),
+    card(DT("seats"), ftable([frow(DT("total"), S.total), frow(DT("active"), S.active), frow(DT("vacant"), S.vacant), frow(DT("oneSeat"), S.one_seat_per_credential)])),
+  ];
+  if (R) sections.push(card(DT("rotation"), ftable([frow(DT("pool"), R.candidate_pool), frow(DT("qualified"), R.qualified_candidates),
+    frow(DT("slots"), R.mandates_per_election), frow(DT("generation"), R.generation), frow(DT("version"), R.config_version),
+    frow(DT("election"), R.election), frow(DT("next"), R.next_election_round), frow(DT("snapshot"), R.next_snapshot_round),
+    frow(DT("pending"), R.plan_pending), frow(DT("transitional"), R.transitional_mandates),
+    frow(DT("waitMean"), R.current_wait_mean_rounds), frow(DT("waitMax"), R.current_wait_max_rounds), haltRow(DT("halt"), R.halt)])));
+  if (M) sections.push(card(DT("mandates"), ftable([frow(DT("dist"), M.distribution), frow(DT("gini"), M.gini), frow(DT("hhi"), M.hhi), frow(DT("never"), M.never_elected_qualified)])));
+  if (C) {
+    const rows = [frow(DT("enforced"), C.enforced), frow(DT("crounds"), C.cohort_rounds), frow(DT("cap"), C.seat_cap), frow(DT("rec"), C.recommended_cap),
+      frow(DT("byCohort"), C.seats_by_cohort), frow(DT("maxCohort"), C.max_seats_one_cohort), frow(DT("distinct"), C.distinct_cohorts), frow(DT("genesis"), C.genesis_cohort_seats)];
+    if (C.group_bound) {
+      const b = C.group_bound.value;
+      rows.push([DT("bound"), b.formula + " · " + b.cohorts_needed_to_block + " " + DT("toBlock") + " · " + (b.cohorts_needed_for_conflict ?? "–") + " " + DT("toConflict") + " · " + DT("spanBlock") + ": " + b.min_admission_span_to_block_rounds, pbadge(C.group_bound.status), C.group_bound.source]);
+    }
+    sections.push(card(DT("cohorts"), ftable(rows)));
+  }
+  sections.push(card(DT("conc"), ftable([frow(DT("keys"), K.keys), frow(DT("creds"), K.credentials), frow(DT("seatC"), K.seats), frow(DT("org"), K.organisations_declared), frow(DT("ops"), K.operators)])));
+  sections.push(card(DT("quorum"), ftable([frow(DT("overlap"), Qr.min_overlap), frow(DT("blocking"), Qr.min_blocking), frow(DT("required"), Qr.required_available),
+    frow(DT("reserve"), Qr.availability_reserve), frow(DT("margin"), Qr.live_margin)]),
+    el("h3", {}, DT("regions")), table([DT("region"), DT("rseats"), DT("ractive")], Qr.regions.map((r) => [r.region, r.seats, r.active]), [1, 2])));
+  sections.push(card(DT("esi"), ftable([frow(DT("vs"), E.v_static), frow(DT("vd"), E.v_dynamic)]), el("p", { class: "hint" }, DT("used") + ": " + E.used_for_conservative)));
+  if (d.simulated) sections.push(card(DT("sim"), el("p", {}, pbadge(d.simulated.status), " ", d.simulated.source),
+    d.simulated.value ? table([DT("sModel"), DT("sPop"), DT("sGroup"), DT("sWait"), DT("sNever")], d.simulated.value.map((r) => [r.model, r.population, r.max_group_seats ?? "–", r.mean_wait ?? "–", r.never_share ?? "–"]), [1, 2, 3, 4]) : ""));
+  sections.push(el("p", { class: "hint" }, d.note), json(d));
+  page(DT("title"), [["#/", "Dashboard"]], ...sections);
+};
+
+function applyLang() {
+  document.documentElement.lang = LANG;
+  $("#lang").textContent = LANG === "de" ? "EN" : "DE";
+  $("#nav-econ").textContent = T("nav");
+  $("#nav-dec").textContent = DT("nav");
+}
+$("#lang").addEventListener("click", () => { LANG = LANG === "de" ? "en" : "de"; localStorage.setItem("omunta-lang", LANG); applyLang(); route(); });
+applyLang();
 
 function stepTable(records) {
   return table(["Step", "Round", "Reward", "Fees", "Claims", "Proofs", "Change", "Signers"], records.map((r) => [

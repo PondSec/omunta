@@ -34,7 +34,21 @@ def write_key(path: str, kind: str, seed: bytes) -> str:
         f.write(data)
         f.flush()
         os.fsync(f.fileno())
+    if kind == "guardian":
+        mark_fresh_guardian(path, seed)
     return pq.public_key(seed)
+
+
+def mark_fresh_guardian(path: str, seed: bytes) -> None:
+    """Explicit first initialisation (heal C): a newly generated guardian key
+    may create exactly one new signer journal. The daemon consumes this
+    marker; without it a missing journal never yields a voting signer."""
+    marker = os.path.join(os.path.dirname(path) or ".", "signer.init")
+    fd = os.open(marker, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        f.write(json.dumps({"key_id": pq.key_id(pq.public_key(seed)), "state": "fresh"}))
+        f.flush()
+        os.fsync(f.fileno())
 
 
 def read_key(path: str, kind: str) -> bytes:

@@ -61,7 +61,16 @@ const german = {
   " coin(s)":" Coins","Address ":"Adresse ","unknown":"unbekannt","no seat":"kein Sitz","seat ":"Sitz "," · round ":" · Runde ",
   " (accelerated test timing)":" (beschleunigtes Testnetz)","holds":"ausgeglichen","discrepancy":"Abweichung","no":"nein",
   "step ":"Schritt "," min idle":" Min. Inaktivität","Cannot reach the wallet: ":"Wallet nicht erreichbar. ",
-  "Open the wallet using the token in wallet-ui.token.":"Öffne die Wallet mit dem Token aus wallet-ui.token."
+  "Open the wallet using the token in wallet-ui.token.":"Öffne die Wallet mit dem Token aus wallet-ui.token.",
+  "Vault":"Tresor","Research feature. One vault key opens all documents in the quantum-safe vault. Whoever loses it loses the documents. Nothing on this page is stored.":"Forschungsfunktion. Ein Tresorschlüssel öffnet alle Dokumente im quantensicheren Tresor. Wer ihn verliert, verliert die Dokumente. Diese Seite speichert nichts.",
+  "New vault key":"Neuer Tresorschlüssel","Create vault key":"Tresorschlüssel erzeugen",
+  "Write this code down now. It is shown only once and opens every document.":"Schreibe diesen Code jetzt auf. Er wird nur einmal angezeigt und öffnet jedes Dokument.",
+  "Owner id":"Besitzerkennung","Print":"Drucken","Split into slips":"In Zettel aufteilen",
+  "Any t slips restore the key, fewer reveal nothing. Give them to people you trust.":"Beliebige t Zettel stellen den Schlüssel wieder her, weniger verraten nichts. Gib sie Menschen, denen du vertraust.",
+  "Vault paper code":"Papiercode des Tresors","Needed":"Benötigt","Slips":"Zettel","Create slips":"Zettel erzeugen",
+  "Restore from slips":"Aus Zetteln wiederherstellen","One slip per line":"Ein Zettel pro Zeile","Restore vault key":"Tresorschlüssel wiederherstellen",
+  "Needed slips cannot exceed the number of slips.":"Es können nicht mehr Zettel benötigt werden, als es gibt.",
+  "Slips created. Each one alone is useless.":"Zettel erzeugt. Einzeln ist jeder wertlos.","Owner id ":"Besitzerkennung "
 };
 const language = localStorage.getItem("omunta-lang")==="de" ? "de" : "en";
 function labelFor(key) {

@@ -6,7 +6,7 @@ from functools import cached_property
 
 from . import messages as M, pq
 from .codec import H, fields, hexstr, integer, require
-from .quorum import Geometry
+from .quorum import DUAL, Geometry
 
 MAX_VIEW = 2**31 - 1
 
@@ -39,8 +39,13 @@ class ConfigView:
         return {k: s for s, k in self.keys if k is not None}
 
     def wire(self) -> dict:
-        return {"version": self.version, "geometry": self.geometry.wire(),
-                "keys": [[s, k] for s, k in self.keys], "eligible": sorted(self.eligible)}
+        w = {"version": self.version, "geometry": self.geometry.wire(),
+             "keys": [[s, k] for s, k in self.keys], "eligible": sorted(self.eligible)}
+        if self.geometry.rule != DUAL:
+            # v0.28: the rule is part of the signed configuration digest.
+            # Dual configurations keep their historical bytes and digests.
+            w["quorum"] = self.geometry.rule
+        return w
 
     @cached_property
     def digest(self) -> str:
@@ -83,7 +88,7 @@ def check_qc(q: object, cfg: ConfigView, *, chain: str, obj: str, step: int, par
     require(value is None or q["value"] == value, "certificate value")
     require(q["version"] == cfg.version and q["config"] == cfg.digest, "certificate configuration")
     signers = check_sigs(cfg, q["sigs"], qc_message(q))
-    require(cfg.geometry.satisfied(signers), "certificate does not satisfy the dual floor")
+    require(cfg.geometry.satisfied(signers), "certificate does not satisfy the quorum rule of its configuration")
     return q
 
 
@@ -93,5 +98,5 @@ def ready_message(chain, step, parent, value, new_cfg: ConfigView) -> list:
 
 def check_ready(sigs: object, new_cfg: ConfigView, *, chain, step, parent, value) -> set:
     signers = check_sigs(new_cfg, sigs, ready_message(chain, step, parent, value, new_cfg))
-    require(new_cfg.geometry.satisfied(signers), "readiness does not satisfy the dual floor")
+    require(new_cfg.geometry.satisfied(signers), "readiness does not satisfy the quorum rule of the new configuration")
     return signers

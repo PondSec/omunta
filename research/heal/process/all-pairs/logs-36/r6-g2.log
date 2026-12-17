@@ -1,0 +1,17 @@
+2026-12-17 15:21:07,316 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:21:08,102 INFO omuntad: node r6-g2 role=guardian chain=fdd9b2382d7a548b step=0
+2026-12-17 15:21:08,121 INFO omuntad: p2p 127.0.0.1:21126  api 127.0.0.1:21176  admin disabled
+2026-12-17 15:21:54,658 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:21:55,662 INFO omuntad: node r6-g2 role=guardian chain=fdd9b2382d7a548b step=11
+2026-12-17 15:21:55,690 INFO omuntad: p2p 127.0.0.1:21126  api 127.0.0.1:21176  admin disabled
+2026-12-17 15:22:01,321 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 15, 'fresh_reports': 19, 'problems': [], 'lost_ledger': False, 'fenced': False, 'opened_after_s': 5.271}
+2026-12-17 15:22:30,965 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:22:31,250 INFO omuntad: node r6-g2 role=guardian chain=fdd9b2382d7a548b step=0
+2026-12-17 15:22:31,272 INFO omuntad: p2p 127.0.0.1:21126  api 127.0.0.1:21176  admin disabled
+2026-12-17 15:22:37,579 WARNING omuntad: signer start-up gate: catching-up {'state': 'catching-up', 'target': 27, 'fresh_reports': 27, 'problems': [], 'lost_ledger': True, 'fenced': True, 'opened_after_s': None}
+2026-12-17 15:22:43,314 WARNING omunta.heal: restore staged at step 20 from regions [0, 1, 2, 4, 5]; restarting to swap
+2026-12-17 15:22:43,712 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:22:44,100 INFO omuntad: node r6-g2 role=guardian chain=fdd9b2382d7a548b step=20
+2026-12-17 15:22:44,111 INFO omuntad: p2p 127.0.0.1:21126  api 127.0.0.1:21176  admin disabled
+2026-12-17 15:22:48,478 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 27, 'fresh_reports': 25, 'problems': [], 'lost_ledger': True, 'fenced': True, 'opened_after_s': 4.34}
+2026-12-17 15:22:49,463 INFO omunta.heal: repaired own fragment 6 of checkpoint 20

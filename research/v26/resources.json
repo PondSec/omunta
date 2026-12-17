@@ -1,0 +1,233 @@
+{
+ "version": "0.26",
+ "git_revision": "cfeebf2",
+ "kind": "MEASUREMENT (container, single process)",
+ "cpu": 4,
+ "apply": [
+  {
+   "profile": "v25-secure",
+   "seats": 4,
+   "steps": 200,
+   "ms_per_step": 1.739,
+   "state_bytes": 139621
+  },
+  {
+   "profile": "v26-decentralized",
+   "seats": 4,
+   "steps": 200,
+   "ms_per_step": 2.329,
+   "state_bytes": 139621
+  },
+  {
+   "profile": "v25-secure",
+   "seats": 16,
+   "steps": 200,
+   "ms_per_step": 5.582,
+   "state_bytes": 465677
+  },
+  {
+   "profile": "v26-decentralized",
+   "seats": 16,
+   "steps": 200,
+   "ms_per_step": 5.538,
+   "state_bytes": 465698
+  },
+  {
+   "profile": "v25-secure",
+   "seats": 64,
+   "steps": 200,
+   "ms_per_step": 17.997,
+   "state_bytes": 1689684
+  },
+  {
+   "profile": "v26-decentralized",
+   "seats": 64,
+   "steps": 200,
+   "ms_per_step": 20.245,
+   "state_bytes": 1689705
+  }
+ ],
+ "plan": [
+  {
+   "profile": "v25-secure",
+   "seats": 4,
+   "pool": 16,
+   "repeats": 15,
+   "ms_plan_median": 0.089,
+   "pool_in_snapshot": 20,
+   "changes": 1,
+   "cohort_blocked": null
+  },
+  {
+   "profile": "v26-decentralized",
+   "seats": 4,
+   "pool": 16,
+   "repeats": 15,
+   "ms_plan_median": 0.058,
+   "pool_in_snapshot": 20,
+   "changes": 1,
+   "cohort_blocked": 0
+  },
+  {
+   "profile": "v25-secure",
+   "seats": 4,
+   "pool": 64,
+   "repeats": 15,
+   "ms_plan_median": 0.17,
+   "pool_in_snapshot": 68,
+   "changes": 1,
+   "cohort_blocked": null
+  },
+  {
+   "profile": "v26-decentralized",
+   "seats": 4,
+   "pool": 64,
+   "repeats": 15,
+   "ms_plan_median": 0.176,
+   "pool_in_snapshot": 68,
+   "changes": 1,
+   "cohort_blocked": 0
+  },
+  {
+   "profile": "v25-secure",
+   "seats": 4,
+   "pool": 256,
+   "repeats": 15,
+   "ms_plan_median": 0.355,
+   "pool_in_snapshot": 260,
+   "changes": 1,
+   "cohort_blocked": null
+  },
+  {
+   "profile": "v26-decentralized",
+   "seats": 4,
+   "pool": 256,
+   "repeats": 15,
+   "ms_plan_median": 0.36,
+   "pool_in_snapshot": 260,
+   "changes": 1,
+   "cohort_blocked": 0
+  },
+  {
+   "profile": "v25-secure",
+   "seats": 16,
+   "pool": 16,
+   "repeats": 15,
+   "ms_plan_median": 0.099,
+   "pool_in_snapshot": 32,
+   "changes": 1,
+   "cohort_blocked": null
+  },
+  {
+   "profile": "v26-decentralized",
+   "seats": 16,
+   "pool": 16,
+   "repeats": 15,
+   "ms_plan_median": 0.07,
+   "pool_in_snapshot": 32,
+   "changes": 1,
+   "cohort_blocked": 0
+  },
+  {
+   "profile": "v25-secure",
+   "seats": 16,
+   "pool": 64,
+   "repeats": 15,
+   "ms_plan_median": 0.117,
+   "pool_in_snapshot": 80,
+   "changes": 1,
+   "cohort_blocked": null
+  },
+  {
+   "profile": "v26-decentralized",
+   "seats": 16,
+   "pool": 64,
+   "repeats": 15,
+   "ms_plan_median": 0.207,
+   "pool_in_snapshot": 80,
+   "changes": 1,
+   "cohort_blocked": 0
+  },
+  {
+   "profile": "v25-secure",
+   "seats": 16,
+   "pool": 256,
+   "repeats": 15,
+   "ms_plan_median": 0.374,
+   "pool_in_snapshot": 272,
+   "changes": 1,
+   "cohort_blocked": null
+  },
+  {
+   "profile": "v26-decentralized",
+   "seats": 16,
+   "pool": 256,
+   "repeats": 15,
+   "ms_plan_median": 0.396,
+   "pool_in_snapshot": 272,
+   "changes": 1,
+   "cohort_blocked": 0
+  },
+  {
+   "profile": "v25-secure",
+   "seats": 64,
+   "pool": 16,
+   "repeats": 15,
+   "ms_plan_median": 0.166,
+   "pool_in_snapshot": 80,
+   "changes": 4,
+   "cohort_blocked": null
+  },
+  {
+   "profile": "v26-decentralized",
+   "seats": 64,
+   "pool": 16,
+   "repeats": 15,
+   "ms_plan_median": 1.124,
+   "pool_in_snapshot": 80,
+   "changes": 3,
+   "cohort_blocked": 1
+  },
+  {
+   "profile": "v25-secure",
+   "seats": 64,
+   "pool": 64,
+   "repeats": 15,
+   "ms_plan_median": 0.256,
+   "pool_in_snapshot": 128,
+   "changes": 4,
+   "cohort_blocked": null
+  },
+  {
+   "profile": "v26-decentralized",
+   "seats": 64,
+   "pool": 64,
+   "repeats": 15,
+   "ms_plan_median": 0.342,
+   "pool_in_snapshot": 128,
+   "changes": 4,
+   "cohort_blocked": 0
+  },
+  {
+   "profile": "v25-secure",
+   "seats": 64,
+   "pool": 256,
+   "repeats": 15,
+   "ms_plan_median": 0.542,
+   "pool_in_snapshot": 320,
+   "changes": 4,
+   "cohort_blocked": null
+  },
+  {
+   "profile": "v26-decentralized",
+   "seats": 64,
+   "pool": 256,
+   "repeats": 15,
+   "ms_plan_median": 0.642,
+   "pool_in_snapshot": 320,
+   "changes": 4,
+   "cohort_blocked": 0
+  }
+ ],
+ "peak_rss_kib": 139728
+}
