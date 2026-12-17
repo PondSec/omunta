@@ -33,7 +33,10 @@ def load(study):
 
 def data_rows(s):
     rows = []
-    for r in sorted(s.get("thirty", []), key=lambda r: (r["seats"], r["population"], r["model"])):
+    # FIFO (v0.25 rule) against the v26 rule, 30-year runs only
+    for r in sorted(s.get("thirty", []), key=lambda r: (r["seats"], -r["population"], r["model"])):
+        if r["model"] not in ("A", "F") or r["years"] != 30 or r["population"] > 10_000:
+            continue
         rows.append({"seats": r["seats"], "model": r["model"], "population": r["population"], "years": r["years"],
                      "max_group_seats": r["campaign"]["max_concurrent"],
                      "mean_wait": r["waiting"]["mean"], "never_share": r["waiting"]["never_share"]})
