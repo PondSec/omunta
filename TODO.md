@@ -100,7 +100,7 @@ Blockiert (0): keine
 - Abnahme: Eigener Workflow-Job vergleicht bei PRs gegen die Merge-Base, bei Pushes gegen den Vorher-Stand, bei neuen Branches gegen die Merge-Base mit `origin/dev`; ohne Basis sichtbare Warnung statt Vollprüfung. Lauf auf GitHub belegt.
 - Stand: Nach Push von `dev-todo` (2026-12-17) lief der Workflow `todo` auf GitHub (Run 50156847272): Änderungsprüfung mit Merge-Base `c8bac69` korrekt erkannt (Einführung, Inhaltsprüfung OK); der Schritt Selbsttests scheiterte, weil `tests/conftest.py` das Paket `cryptography` importiert. Korrektur: `pytest --noconftest tests/todo`. Der Workflow `v0.21` läuft auf `dev-todo` nicht (nur dev, main und PRs).
 - Beleg: [.github/workflows/todo.yml](.github/workflows/todo.yml), [tests/todo/test_todo_check.py](tests/todo/test_todo_check.py)
-- Restarbeit: Erneuten Lauf nach dem Korrektur-Push prüfen; Lauf der übrigen Jobs erst über einen PR gegen dev.
+- Restarbeit: Push-Fall auf GitHub grün (Run nach Commit f692757). Offen: PR-Fall (Merge-Base gegen dev) auf GitHub beobachten, dann ERLEDIGT.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
@@ -1039,3 +1039,4 @@ Blockiert (0): keine
 | 2026-12-17 | BASE-001c, BASE-001d | → ERLEDIGT | Abschlussregression auf 32e839b: 1.775 bestanden, 0 fehlgeschlagen, 1 übersprungen; e2e 30/30; Manifest, Heal-Prüfsummen, diff --check, TODO-Prüfung OK | TLA+, Docker-Interop, GitHub-Lauf nicht ausgeführt |
 | 2026-12-17 | DOC-001, DOC-001a | OFFEN → IN_ARBEIT | Abschlussbericht und Wiederaufnahme aktualisiert; nächste fünf Aufgaben neu gesetzt | Abnahmematrix, Geldmodellbericht, LaTeX-Entwurf |
 | 2026-12-17 | TODO-001b | IN_PRUEFUNG | Erster GitHub-Lauf: Änderungsprüfung OK, Selbsttests scheiterten an tests/conftest.py (cryptography fehlt); auf --noconftest umgestellt | Lauf nach Korrektur |
+| 2026-12-17 | TODO-001b | IN_PRUEFUNG | Workflow `todo` nach Korrektur auf GitHub grün (Push von dev-todo) | PR-Fall |
