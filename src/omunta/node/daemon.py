@@ -45,6 +45,9 @@ DEFAULTS = {
             "relay_fanout": 4, "collector_redundancy": 2},
     "api": {"listen_host": "127.0.0.1", "listen_port": 8645},
     "storage": {"warn_mib": 2048, "halt_mib": 512, "warn_hours": 24, "sample_seconds": 60},
+    "heal": {"enabled": False, "interval": 4, "budget": 0, "compact": False, "request_timeout": 5.0,
+             "repair_rate_mib": 4, "parallel": True, "routes": "direct", "audit_seconds": 30,
+             "resume_quarantine": 30, "retain": 2},
     "rewards": {"payout_address": "", "auto_claim": False, "minimum_payout": "10.00000000",
                 "payout_interval_hours": 24, "claim_on_maturity": False},
 }
@@ -97,9 +100,53 @@ class Daemon:
         self.guardian_seed = K.read_key(gk, "guardian") if os.path.exists(gk) else None
         sk = os.path.join(keydir, "service.key")
         service = K.read_key(sk, "service") if os.path.exists(sk) else None
-        self.node = NodeLogic(self.genesis, db_path=os.path.join(self.dir, "ledger.sqlite3"),
-                              guardian_seed=self.guardian_seed, signer_path=os.path.join(self.dir, "signer.sqlite3"),
-                              name=n["name"], service_seed=service)
+        from ..heal import node as HN, resume as RS
+        heal_dir = os.path.join(self.dir, "heal")
+        self.heal_store = HN.Store(heal_dir) if cfg["heal"]["enabled"] or os.path.isdir(heal_dir) else None
+        self.restart_requested = False
+        ledger_path = os.path.join(self.dir, "ledger.sqlite3")
+        signer_path = os.path.join(self.dir, "signer.sqlite3")
+        # crash-safe, idempotent swap of a staged restore before the ledger opens
+        self.restore_job = self.heal_store.apply_staged(ledger_path) if self.heal_store else None
+        self.lost_ledger = bool(self.guardian_seed) and os.path.exists(signer_path) and (
+            not os.path.exists(ledger_path) or (self.restore_job or {}).get("state") == "swapped")
+        marker = os.path.join(os.path.dirname(os.path.abspath(gk)), RS.INIT_MARKER)
+        self.signer_init = None
+
+        def signer_factory(ledger):
+            from ..consensus.signer import Signer, SignerLocked
+            key = pq.public_key(self.guardian_seed)
+            fresh = not os.path.exists(signer_path) or os.path.getsize(signer_path) == 0
+            try:
+                if fresh:
+                    ok_marker = os.path.exists(marker) and json.load(open(marker)).get("key_id") == pq.key_id(key)
+                    if not ok_marker:
+                        raise SignerLocked("signer journal missing and no explicit initialisation marker: observer")
+                    if RS.certified_use(ledger, key):
+                        raise SignerLocked("journal missing for a key with certified history: replacement required")
+                    if os.path.exists(signer_path):
+                        os.unlink(signer_path)          # an empty file is not a journal
+                    signer = Signer(signer_path, self.guardian_seed, ledger.chain, create=True)
+                    os.unlink(marker)                   # consumed: exactly one fresh journal per key
+                    self.signer_init = "created"
+                    return signer, None
+                signer = Signer(signer_path, self.guardian_seed, ledger.chain, create=False,
+                                locked="start-up check pending")
+                self.signer_init = "resume"
+                return signer, None
+            except SignerLocked as e:
+                log.error("guardian signer locked: %s", e)
+                return None, str(e)
+
+        self.node = NodeLogic(self.genesis, db_path=ledger_path,
+                              guardian_seed=self.guardian_seed, signer_path=signer_path,
+                              name=n["name"], service_seed=service, signer_factory=signer_factory)
+        self.gate = None
+        if self.node.signer is not None and self.signer_init == "resume":
+            fenced = RS.read_fence(self.dir, pq.key_id(self.node.signer.public)) is not None
+            self.gate = RS.Gate(self.node, seat_key=self.node.signer.public, lost_ledger=self.lost_ledger,
+                                fenced=fenced, quarantine=float(cfg["heal"]["resume_quarantine"]))
+        self.heal = HN.HealService(self, cfg["heal"])
         payout_path = os.path.join(keydir, "payout.key")
         payout_seed = K.read_key(payout_path, "payout") if self.node.ledger.params.v20 and os.path.exists(payout_path) else None
         self.payout = Scheduler(self.node.ledger, cfg["rewards"], payout_seed,
@@ -250,7 +297,34 @@ class Daemon:
                 self.p2p.broadcast(msg)
 
     async def on_message(self, msg, conn):
+        if msg.get("t") == "status_reply" and self.gate is not None:
+            self.gate.observe(self._seat_of_conn(conn), msg.get("status"), time.time())
+            return
+        if self.heal.handles(msg):
+            await self.heal.on_message(msg, conn)
+            return
         self.route(self.node.handle(msg, time.time()), conn)
+
+    def _seat_of_conn(self, conn):
+        """Seat whose registered P2P key authenticated this session (or None)."""
+        reg = self.node.ledger.reg
+        for seat, info in reg.s["seats"].items():
+            occ = info.get("occupant")
+            if occ is not None and reg.s["ops"].get(occ, {}).get("p2p") == conn.peer_key:
+                return seat
+        return None
+
+    def _gate_tick(self, now):
+        if self.gate is None or self.gate.state in ("open", "observer"):
+            return
+        if now - getattr(self, "_gate_asked", 0.0) >= 2.0:
+            self._gate_asked = now
+            for conn in list(self.p2p.conns.values()):
+                self.p2p.send(conn, {"t": "status"})
+        before = self.gate.state
+        state = self.gate.poll(now)
+        if state != before:
+            log.warning("signer start-up gate: %s %s", state, self.gate.status())
 
     async def ticker(self):
         self.loop_lag = {"max": 0.0, "ewma": 0.0, "ticks": 0, "tick_max": 0.0}
@@ -269,6 +343,8 @@ class Daemon:
                 claim = self.payout.tick(now)
                 if claim is not None:
                     self.route(self.node.handle({"t": "claim", "claim": claim}, now))
+                self._gate_tick(now)
+                self.heal.tick(now)
                 self.route(self.node.tick(now))
             except Exception:  # never let the service die on a single bad tick
                 log.exception("tick failed")
@@ -335,11 +411,16 @@ class Daemon:
         st.update(version=__version__, uptime=int(time.time() - self.started), peers=len(self.p2p.conns),
                   p2p=self.p2p.stats, fingerprint=self.node.chain, storage=self.guard.last,
                   network=self.p2p.overview(), bootstrap=getattr(self, "bootstrap_status", None),
-                  signer_paused=None if self.node.signer is None else self.node.signer.paused)
+                  signer_paused=None if self.node.signer is None else self.node.signer.paused,
+                  signer_locked=None if self.node.signer is None else self.node.signer.locked,
+                  signer_gate=None if self.gate is None else self.gate.status(),
+                  signer_init=self.signer_init, heal=self.heal.status())
         return st
 
     async def run(self):
+        self.p2p.caps = self.heal.caps()
         await self.p2p.start()
+        self.heal.start()
         a = self.cfg["api"]
         router = api.build(self.node, self.p2p.peers, submit=lambda m: self.route([("all", m)]))
         router.get("/healthz")(self._health)
@@ -386,6 +467,7 @@ class Daemon:
         await self.stop_event.wait()
         tick.cancel()
         await asyncio.gather(tick, return_exceptions=True)
+        await self.heal.stop()
         await self.p2p.stop()
         if ui:
             ui.close()
@@ -423,6 +505,11 @@ def main(argv=None):
             loop.add_signal_handler(s, d.stop_event.set)
         await d.run()
     asyncio.run(run())
+    if d.restart_requested:
+        # heal restore staged a verified ledger: real process restart, the
+        # swap happens before anything opens the ledger (Store.apply_staged)
+        logging.shutdown()
+        os.execv(sys.executable, [sys.executable, "-m", "omunta.node.daemon", *(argv if argv is not None else sys.argv[1:])])
 
 
 if __name__ == "__main__":

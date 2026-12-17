@@ -83,6 +83,7 @@ class P2P:
         self.allow_private = allow_private
         self.advertise = advertise
         self.on_message = on_message
+        self.caps: list = []
         self.check_relay = check_relay
         self.evidence_rate = transport.TokenBucket(24, 48)
         self.delivery_rate = transport.TokenBucket(96, 192)
@@ -159,8 +160,20 @@ class P2P:
         return t
 
     def info(self) -> dict:
-        return {"role": self.role, "advertise": None if not self.advertise else
-                {"host": self.advertise[0], "port": self.advertise[1]}}
+        d = {"role": self.role, "advertise": None if not self.advertise else
+             {"host": self.advertise[0], "port": self.advertise[1]}}
+        if self.caps:
+            # versioned capability negotiation (heal A); absent for peers without
+            # new features, so the legacy hello stays byte-identical
+            d["caps"] = sorted(self.caps)
+        return d
+
+    @staticmethod
+    def peer_caps(conn) -> frozenset:
+        caps = conn.peer_info.get("caps") if type(conn.peer_info) is dict else None
+        if type(caps) is not list or len(caps) > 16:
+            return frozenset()
+        return frozenset(c for c in caps if type(c) is str and 0 < len(c) <= 32)
 
     # ------------------------------------------------------------- inbound
     async def _accept(self, reader, writer):

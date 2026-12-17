@@ -82,9 +82,18 @@ def _digests(snap: dict) -> tuple[str, str, str]:
     reg = Registry.__new__(Registry)
     reg.s = state_unwire(snap["registry"]["s"])
     root = Registry.state_root(reg)
-    coins = H([M.PROTOCOL, "snapshot-registry-coins", snap["registry_coins"]])
-    configs = H([M.PROTOCOL, "snapshot-configs", snap["registry"]["configs"]])
-    return root, coins, configs
+    rows = snap["registry"]["configs"]
+    if snap.get("format") == COMPACT:
+        rows = expand_configs(rows)   # attest the configuration content, not its table encoding
+    return root, coins_digest(snap["registry_coins"]), configs_digest(rows)
+
+
+def coins_digest(registry_coins) -> str:
+    return H([M.PROTOCOL, "snapshot-registry-coins", registry_coins])
+
+
+def configs_digest(rows) -> str:
+    return H([M.PROTOCOL, "snapshot-configs", rows])
 
 
 COMPACT = "omunta-snapshot-keytable-v1"

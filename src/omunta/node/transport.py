@@ -118,6 +118,7 @@ class Conn:
         self.send_lock = asyncio.Lock()
         self.queue: asyncio.PriorityQueue = asyncio.PriorityQueue(maxsize=256)
         self.queued_bytes = 0
+        self.heal_bytes = 0
         self.sequence = 0
         self.sent_bytes = self.received_bytes = 0
         self.throttled = 0.0
@@ -136,10 +137,15 @@ class Conn:
         try:
             data = encode(obj) if data is None else data
             message = obj["m"] if obj["t"] == "flood" else obj
-            priority = 0 if message["t"] in ("proposal", "vote", "qc", "newview") else 1
+            t = message["t"]
+            priority = 0 if t in ("proposal", "vote", "qc", "newview") else 2 if t.startswith("heal_") else 1
             limit = (2 if priority == 0 else 1) * MAX_FRAME
             if self.queued_bytes + len(data) > limit or priority and self.queue.qsize() >= 192:
                 return False
+            if priority == 2 and (self.heal_bytes + len(data) > MAX_FRAME // 2 or self.queue.qsize() >= 64):
+                return False      # repair data has its own small budget; payments and consensus first
+            if priority == 2:
+                self.heal_bytes += len(data)
             self.sequence += 1
             self.queue.put_nowait((priority, self.sequence, data))
             self.queued_bytes += len(data)
@@ -148,8 +154,10 @@ class Conn:
             return False
 
     async def next_payload(self):
-        _, _, data = await self.queue.get()
+        priority, _, data = await self.queue.get()
         self.queued_bytes -= len(data)
+        if priority == 2:
+            self.heal_bytes -= len(data)
         return data
 
     async def recv(self, timeout: float = READ_TIMEOUT) -> dict:
