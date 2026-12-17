@@ -203,7 +203,7 @@ Blockiert (0): keine
 - Abnahme: Vollständige Regression, `make v19-e2e`, Manifestprüfung, TODO-Prüfung und `git diff --check` auf dem letzten Commit; Testzahlen beziehen sich genau auf diesen Stand.
 - Stand: dev f0db8da, Linux x86_64, Python 3.12.14, OpenSSL 3.5.7, vier Worker, 959,69 s. 1.864 bestanden, ein Fehler (v28 setzt Q7 als letztes Profil voraus), ein Skip (Root für tmpfs). E2E 30/30, PQ-Interop beidseitig, Quellmanifest 1.795 Dateien OK. Sieben veraltete Heal-Hashes nach AQ7-Merge korrigiert.
 - Beleg: `OPENBLAS_NUM_THREADS=1 python -m pytest -n 4 -q tests`, [Manifesttest](tests/v32/test_heal_manifest.py), `python tools/v19/e2e_acceptance.py --report /tmp/base-e2e.md`
-- Restarbeit: Profiltest reparieren und Abschlussregression wiederholen.
+- Restarbeit: Abschlussregression wiederholen. Profiltest korrigiert, 32 Tests in tests/v28/test_q7_profile.py und tests/v32/test_aq7_profile.py bestanden.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
@@ -1093,3 +1093,4 @@ Blockiert (0): keine
 | 2026-12-17 | TODO-001b | IN_PRUEFUNG | Workflow `todo` nach Korrektur auf GitHub grün (Push von dev-todo) | PR-Fall |
 | 2026-12-17 | Q7-001, Q7-003, POCC-001, Q7-004 | Q7-004 neu: OFFEN | Doku docs/v32/aq7 vollständig (19 Dateien außer Paper); dev-todo 28eab1e nachgemergt | Paper (Q7-004), Q7-003a/b |
 | 2026-12-17 | BASE-001d | IN_ARBEIT | Regression auf dev, sieben Heal-Hashes abgeglichen, Manifesttest ergänzt | v28-Profiltest, Endlauf |
+| 2026-12-17 | BASE-001d | IN_ARBEIT | Alle kooperativen Profile nach Name statt Listenposition geprüft, 32 Profiltests grün | Endlauf |
