@@ -35,7 +35,7 @@ Weitere Punkte zum Ablauf:
 
 * **Rechtsschutz durch Verschlüsselung** ist eine Rechtsfrage, die hier nicht geprüft wurde. Verschlüsselung verhindert Einsicht. Ob sie Betreiber rechtlich schützt, hängt vom Recht des jeweiligen Landes ab. Der Satz „schützt rechtlich“ sollte nicht ohne juristische Prüfung in Unterlagen stehen.
 * **Quantensicherheit:** ML-KEM-768 und AES-256 gelten nach heutigem Stand als geeignet. Geht der ML-KEM-Schlüssel verloren, sind die Daten verloren. Der Tresor braucht deshalb ein Konzept zur Schlüsselsicherung.
-* **5+2 verkraftet zwei Ausfälle** und ist für wichtige Dokumente zu knapp. Reparatur und die Wahl der Aufteilung stehen in Abschnitt 8.
+* **5+2 verkraftet zwei Ausfälle** und ist für wichtige Dokumente zu knapp. Reparatur und die Wahl der Aufteilung stehen in Abschnitt 7.
 
 ## 2. Selbsthandel: Prüfungen bestehen ohne Speicher
 
@@ -130,7 +130,7 @@ Ohne Personenidentität ist die stärkste erreichbare Form eine Kombination mehr
 
 Damit verdienen Fake-Nodes ohne Platte und Leitung nichts. Ein einzelner Riesenspeicher hat keinen Hebel ohne Leitung und Tickets. Der Vorteil großer Betreiber bleibt proportional zu den Ressourcen, die sie tatsächlich laufend bereitstellen. Haushalte stellen bereits vorhandene freie Platte und Leitung bereit, ihre Grenzkosten sind daher gering. Die verbleibende Schwelle hängt nur noch an der Zahl der ehrlichen Teilnehmer.
 
-## 8. Tresor Ende-zu-Ende: Schlüsselsicherung, Reparatur, Abruf
+## 7. Tresor Ende-zu-Ende: Schlüsselsicherung, Reparatur, Abruf
 
 Umgesetzt in src/omunta/research/vault.py, gemessen in research/v31/results/vault.json.
 
@@ -167,7 +167,7 @@ Umgesetzt in src/omunta/research/vault.py, gemessen in research/v31/results/vaul
 
 **Noch offen:** Ein Zeitlimit für die Reparatur, das Fremdregionen nicht benachteiligt. Bezahlung des Reparateurs und des Abrufs aus der Gebühr. Korrelierte Ausfälle. Eine Wallet-Oberfläche für Papiercode und Zettel. Die Metadaten Besitzer, Größe und Zeitpunkt bleiben sichtbar. Eine Variante mit wechselnder Besitzerkennung pro Datei ist möglich, erschwert aber das Wiederfinden.
 
-## 7. Nächste Schritte
+## 8. Nächste Schritte
 
 * Plot mit k = 32 auf einem Heimrechner und auf einem Pi messen: Dauer, RAM, Strom.
 * Komprimierte Plots gegen die Frist messen.
