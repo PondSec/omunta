@@ -164,6 +164,44 @@ class WalletApp:
             return Response(blob, 200, "application/json",
                             {"Content-Disposition": 'attachment; filename="omunta-wallet-backup.json"'})
 
+        # ---- v0.31 document vault keys (research): paper code and t-of-n slips.
+        # Nothing here is stored; the code is shown once and only lives in this response.
+        def vault_info(master):
+            from ..research import vault_keys as VK
+            k = VK.Keys(master)
+            return {"code": VK.paper_code(master), "owner": k.owner}
+
+        @r.post("/api/vault/new")
+        async def vault_new(req):
+            svc.need()
+            return jsonr(await self.call(lambda: vault_info(os.urandom(32))))
+
+        @r.post("/api/vault/check")
+        async def vault_check(req):
+            from ..research import vault_keys as VK
+            svc.need()
+            return jsonr(await self.call(lambda: vault_info(VK.from_paper_code(str(req.json()["code"])))))
+
+        @r.post("/api/vault/split")
+        async def vault_split(req):
+            from ..research import vault_keys as VK
+            svc.need()
+            b = req.json()
+            t, n = b.get("t", 3), b.get("n", 5)
+            if not (type(t) is int and type(n) is int):
+                raise HTTPError(400, "t and n must be integers")
+            shares = await self.call(lambda: VK.split_master(VK.from_paper_code(str(b["code"])), t, n))
+            return jsonr({"t": t, "n": n, "shares": shares})
+
+        @r.post("/api/vault/join")
+        async def vault_join(req):
+            from ..research import vault_keys as VK
+            svc.need()
+            shares = req.json().get("shares")
+            if not (type(shares) is list and 1 <= len(shares) <= 16 and all(type(x) is str for x in shares)):
+                raise HTTPError(400, "shares must be a list of strings")
+            return jsonr(await self.call(lambda: vault_info(VK.join_master(shares))))
+
         @r.get("/api/network")
         async def network(req):
             return jsonr(await self.call(svc.verifier.client.get, "/v1/status"))

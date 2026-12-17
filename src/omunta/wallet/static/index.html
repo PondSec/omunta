@@ -78,6 +78,7 @@
     <a href="#receive" data-view="receive">Receive</a>
     <a href="#activity" data-view="activity">Activity</a>
     <a href="#guardian" data-view="guardian">Operator · Betreiber</a>
+    <a href="#vault" data-view="vault">Vault</a>
     <a href="#network" data-view="network">Network</a>
     <a href="#settings" data-view="settings">Settings</a>
   </nav>
@@ -167,6 +168,42 @@
         <div class="card"><h2>Earnings</h2><dl class="kv" id="g-earn"></dl></div>
         <div class="card"><h2>Upcoming releases</h2><div class="table-wrap"><table id="g-releases"><thead><tr><th scope="col">Round</th><th scope="col">Amount</th></tr></thead><tbody></tbody></table></div></div>
       </div>
+    </section>
+
+    <section data-page="vault" aria-labelledby="h-vault" hidden>
+      <h1 id="h-vault">Vault</h1>
+      <p class="muted">Research feature. One vault key opens all documents in the quantum-safe vault. Whoever loses it loses the documents. Nothing on this page is stored.</p>
+      <div class="card stack narrow">
+        <h2>New vault key</h2>
+        <button class="btn" id="vault-new" type="button">Create vault key</button>
+        <div id="vault-new-out" hidden>
+          <p class="alert danger" role="alert">Write this code down now. It is shown only once and opens every document.</p>
+          <p class="mono vault-code" id="vault-code"></p>
+          <dl class="kv"><dt>Owner id</dt><dd class="mono" id="vault-owner"></dd></dl>
+          <button class="btn ghost" type="button" id="vault-print">Print</button>
+        </div>
+      </div>
+      <form id="form-vault-split" class="card stack narrow">
+        <h2>Split into slips</h2>
+        <p class="muted">Any t slips restore the key, fewer reveal nothing. Give them to people you trust.</p>
+        <label for="vault-split-code">Vault paper code</label>
+        <input id="vault-split-code" autocomplete="off" spellcheck="false" required>
+        <div class="row">
+          <label for="vault-t">Needed</label><select id="vault-t"><option>2</option><option selected>3</option><option>4</option></select>
+          <label for="vault-n">Slips</label><select id="vault-n"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option></select>
+        </div>
+        <button class="btn" type="submit">Create slips</button>
+        <ol id="vault-shares" class="mono small"></ol>
+        <p id="vault-split-msg" class="small" role="status"></p>
+      </form>
+      <form id="form-vault-join" class="card stack narrow">
+        <h2>Restore from slips</h2>
+        <label for="vault-join-in">One slip per line</label>
+        <textarea id="vault-join-in" rows="5" autocomplete="off" spellcheck="false" required></textarea>
+        <button class="btn" type="submit">Restore vault key</button>
+        <p class="mono vault-code" id="vault-join-code"></p>
+        <p id="vault-join-msg" class="small" role="status"></p>
+      </form>
     </section>
 
     <section data-page="network" aria-labelledby="h-network" hidden>

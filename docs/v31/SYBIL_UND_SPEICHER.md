@@ -188,7 +188,9 @@ Ab etwa 20 % Anteil eines einzigen Betreibers ist der Tresor für wichtige Dokum
 
 **Kommandozeile für das Labor** (`tools/v31/vault_cli.py`): `new` erzeugt einen Papiercode. `split` und `join` erzeugen die 3-von-5-Zettel und setzen sie wieder zusammen. `net-init`, `store`, `list`, `get`, `fail`, `epoch` und `status` betreiben ein simuliertes Netz in einem lokalen Ordner. Der Papiercode wird verdeckt eingegeben oder über `OMUNTA_VAULT_CODE` übergeben und nie auf die Platte geschrieben. Getestet wurde der Ablauf Code → Zettel → zurück → speichern → 6 Halter ausfallen lassen → 3 Epochen → Abruf bitgenau. Ein fremder Code sieht keine Dokumente, ein Tippfehler wird abgelehnt.
 
-**Noch offen:** Eine echte Wallet-Oberfläche im Browser. Ein Zeitlimit für Reparaturen. Die Metadaten Besitzer, Größe und Zeitpunkt bleiben sichtbar. Eine Variante mit wechselnder Besitzerkennung pro Datei ist möglich, erschwert aber das Wiederfinden. Die Halterauswahl über Proof-of-Space-Tickets ist noch nicht gebaut.
+**Wallet-Seite „Tresor“** (`omunta-wallet`, nur bei entsperrter Wallet): Tresorschlüssel erzeugen und als Papiercode anzeigen (einmalig, druckbar), in t-von-n-Zettel aufteilen (2 bis 4 von 3 bis 7) und aus Zetteln wiederherstellen. Die Seite speichert nichts. Die Schlüsselfunktionen liegen in `src/omunta/research/vault_keys.py` (reines Python, ohne numpy). Geprüft mit `tests/v31/test_wallet_vault.py` gegen den echten Wallet-Prozess und mit einem Browserlauf (Deutsch Desktop, Englisch Mobil, keine JavaScript-Fehler, kein seitliches Scrollen).
+
+**Noch offen:** Speichern und Abrufen über die Wallet-Seite. Das braucht einen echten Tresor-Dienst im Node, bisher gibt es nur das Labornetz. Ein Zeitlimit für Reparaturen. Die Metadaten Besitzer, Größe und Zeitpunkt bleiben sichtbar. Eine Variante mit wechselnder Besitzerkennung pro Datei ist möglich, erschwert aber das Wiederfinden. Die Halterauswahl über Proof-of-Space-Tickets ist noch nicht gebaut.
 
 ## 8. Nächste Schritte
 
