@@ -1,0 +1,30 @@
+2026-12-17 15:34:05,931 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:34:06,902 INFO omuntad: node r1-g2 role=guardian chain=c8512fc1bd7e0646 step=0
+2026-12-17 15:34:06,951 INFO omuntad: p2p 127.0.0.1:21006  api 127.0.0.1:21056  admin disabled
+2026-12-17 15:35:15,734 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:35:23,447 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:35:26,303 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:37:09,657 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:37:14,855 INFO omuntad: node r1-g2 role=guardian chain=c8512fc1bd7e0646 step=54
+2026-12-17 15:37:14,869 INFO omuntad: p2p 127.0.0.1:21006  api 127.0.0.1:21056  admin disabled
+2026-12-17 15:37:19,348 WARNING omuntad: signer start-up gate: catching-up {'state': 'catching-up', 'target': 56, 'fresh_reports': 21, 'problems': [], 'lost_ledger': False, 'fenced': False, 'opened_after_s': None}
+2026-12-17 15:37:23,193 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 56, 'fresh_reports': 21, 'problems': [], 'lost_ledger': False, 'fenced': False, 'opened_after_s': 6.426}
+2026-12-17 15:38:09,097 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:38:27,264 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:38:27,500 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:38:32,086 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:38:34,705 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:38:54,116 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:38:55,005 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:38:57,920 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:39:11,439 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:39:11,877 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:39:15,869 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:39:17,216 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:39:34,649 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:39:35,760 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:39:38,684 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:39:57,038 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:39:58,362 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:39:58,617 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:39:59,024 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')

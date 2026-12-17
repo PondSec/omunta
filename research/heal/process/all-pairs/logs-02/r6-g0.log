@@ -1,0 +1,3 @@
+2026-12-17 14:11:35,121 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:11:36,064 INFO omuntad: node r6-g0 role=guardian chain=533a63398cb0fdb4 step=0
+2026-12-17 14:11:36,105 INFO omuntad: p2p 127.0.0.1:21124  api 127.0.0.1:21174  admin disabled

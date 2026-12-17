@@ -1,0 +1,7 @@
+2026-12-17 15:16:56,453 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:16:57,386 INFO omuntad: node r4-g1 role=guardian chain=f5a5d7fac6dd6d9f step=0
+2026-12-17 15:16:57,404 INFO omuntad: p2p 127.0.0.1:21017  api 127.0.0.1:21067  admin disabled
+2026-12-17 15:18:09,683 INFO omunta.heal: checkpoint 16 released, pin 809d97a245b2acbd, receipts [4, 4, 4, 4, 4, 4, 4]
+2026-12-17 15:18:14,769 INFO omunta.heal: repaired own fragment 4 of checkpoint 28
+2026-12-17 15:18:24,256 WARNING omunta.heal: heal task failed: Reject('manifest quorum not reached')
+2026-12-17 15:19:24,951 INFO omunta.heal: checkpoint 44 released, pin 72ad70c0d8d78f4b, receipts [4, 4, 4, 4, 4, 4, 4]

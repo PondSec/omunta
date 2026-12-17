@@ -1,0 +1,30 @@
+2026-12-17 15:34:05,988 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:34:06,967 INFO omuntad: node r2-g2 role=guardian chain=c8512fc1bd7e0646 step=0
+2026-12-17 15:34:07,016 INFO omuntad: p2p 127.0.0.1:21010  api 127.0.0.1:21060  admin disabled
+2026-12-17 15:34:51,816 INFO omunta.heal: heal push to r6-g3: no receipt
+2026-12-17 15:34:51,816 INFO omunta.heal: heal push to r6-g2: no receipt
+2026-12-17 15:34:51,847 WARNING omunta.heal: checkpoint 12 withheld: coverage [4, 4, 4, 4, 4, 0, 0]
+2026-12-17 15:35:16,025 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:35:22,575 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:35:26,029 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:37:04,330 INFO omunta.heal: checkpoint 48 released, pin 2a68ff06276ca171, receipts [4, 4, 4, 4, 4, 4, 4]
+2026-12-17 15:37:10,171 INFO omunta.heal: repaired own fragment 2 of checkpoint 48
+2026-12-17 15:38:00,744 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:38:07,825 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:38:17,161 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:38:24,598 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:38:35,129 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:38:48,043 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:38:48,428 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:39:03,590 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:39:04,800 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:39:05,134 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:39:08,240 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:39:22,596 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:39:23,748 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:39:27,723 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:39:37,059 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:39:40,003 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:39:47,767 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:39:58,547 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:40:01,745 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')

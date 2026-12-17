@@ -1,0 +1,12 @@
+2026-12-17 14:19:50,027 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:19:50,961 INFO omuntad: node r1-g2 role=guardian chain=dd4c536fb17a8130 step=0
+2026-12-17 14:19:50,985 INFO omuntad: p2p 127.0.0.1:21106  api 127.0.0.1:21156  admin disabled
+2026-12-17 14:22:44,960 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 14:22:51,392 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 14:22:53,561 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 14:22:57,073 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 14:23:09,489 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:23:14,905 INFO omuntad: node r1-g2 role=guardian chain=dd4c536fb17a8130 step=69
+2026-12-17 14:23:14,919 INFO omuntad: p2p 127.0.0.1:21106  api 127.0.0.1:21156  admin disabled
+2026-12-17 14:23:19,209 WARNING omuntad: signer start-up gate: catching-up {'state': 'catching-up', 'target': 72, 'fresh_reports': 20, 'problems': [], 'lost_ledger': False, 'fenced': False, 'opened_after_s': None}
+2026-12-17 14:23:22,760 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 72, 'fresh_reports': 20, 'problems': [], 'lost_ledger': False, 'fenced': False, 'opened_after_s': 5.853}

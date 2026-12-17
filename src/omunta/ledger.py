@@ -146,7 +146,11 @@ class Ledger:
             require(stored is None and self.db.execute("SELECT COUNT(*) FROM registry").fetchone()[0] == 0,
                     "a snapshot can only start a new data directory")
             self._install_snapshot(snapshot, trusted, persist=True)
-            self.db.execute("INSERT INTO snapshot VALUES(1,?,?)", (S.store(snapshot), S.store(sorted(trusted))))
+            # Coin decisions and evidence are persisted in their own tables by
+            # apply_coins; the stored copy only re-installs the registry part on
+            # reopen. Keeping them out keeps large snapshots within MAX_WIRE.
+            stored_snap = dict(snapshot, coin_records=[], evidence=[])
+            self.db.execute("INSERT INTO snapshot VALUES(1,?,?)", (S.store(stored_snap), S.store(sorted(trusted))))
             self.db.execute("INSERT INTO registry VALUES(?,?)", (snapshot["step"] - 1, S.store(snapshot["anchor"])))
         elif stored is not None:
             self._install_snapshot(S.load(stored[0]), set(S.load(stored[1])), persist=False)

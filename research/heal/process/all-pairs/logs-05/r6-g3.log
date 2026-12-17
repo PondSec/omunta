@@ -1,0 +1,6 @@
+2026-12-17 14:25:41,827 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:25:42,602 INFO omuntad: node r6-g3 role=guardian chain=7ba1416e5af22f07 step=0
+2026-12-17 14:25:42,620 INFO omuntad: p2p 127.0.0.1:21027  api 127.0.0.1:21077  admin disabled
+2026-12-17 14:27:54,551 INFO omunta.heal: heal push to r0-g1: no receipt
+2026-12-17 14:27:55,554 INFO omunta.heal: heal push to r5-g0: no receipt
+2026-12-17 14:27:55,565 WARNING omunta.heal: checkpoint 24 withheld: coverage [0, 4, 4, 4, 4, 0, 4]

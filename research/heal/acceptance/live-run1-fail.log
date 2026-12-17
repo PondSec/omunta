@@ -1,0 +1,32 @@
+{"elapsed": 0.55, "started": 29, "regions": 7}
+{"elapsed": 7.09, "step": 0, "peers": 14}
+{"elapsed": 11.09, "step": 0, "peers": 28}
+{"elapsed": 15.09, "step": 1, "peers": 28}
+{"elapsed": 19.09, "step": 1, "peers": 28}
+{"elapsed": 23.1, "step": 2, "peers": 28}
+{"elapsed": 23.24, "phase": "ready", "live": 29, "common_step": 2, "min_peers": 28, "conserved": true, "common_value": "9127dbe0b7bf4d652d009ae71990194342853560c38fd67d90182dab502b4094"}
+{"elapsed": 24.37, "stopped": ["r0-g0", "r0-g1", "r0-g2", "r0-g3", "r1-g0", "r1-g1", "r1-g2", "r1-g3"]}
+{"elapsed": 25.72, "finalized": "61101698ece6b6a4780e25e57433714dfb8c38d455390c769d5dbcaea9010308", "live": 21}
+{"elapsed": 32.04, "phase": "outage", "live": 21, "common_step": 4, "min_peers": 20, "conserved": true, "common_value": "980a996a29d951c2b6595a816dc32cbad19523cd375505e4f404960b4f60a015"}
+{"elapsed": 34.54, "finalized": "0d24a570b2a9a7d765bb698e320f4d92cd3da867abbb0aaaaaed973b7a75c60c", "live": 29}
+{"elapsed": 40.14, "result": "incomplete", "reason": "", "exited": []}
+2026-12-17 16:06:28,134 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 16:06:28,949 INFO omuntad: node full0 role=full-node chain=a96209014068afe3 step=0
+2026-12-17 16:06:28,981 INFO omuntad: p2p 127.0.0.1:21028  api 127.0.0.1:21078  admin disabled
+
+2026-12-17 16:06:27,759 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 16:06:28,667 INFO omuntad: node r3-g1 role=guardian chain=a96209014068afe3 step=0
+2026-12-17 16:06:28,694 INFO omuntad: p2p 127.0.0.1:21013  api 127.0.0.1:21063  admin disabled
+
+Traceback (most recent call last):
+  File "/home/user/omunta/tools/field/live.py", line 150, in <module>
+    run(root, int(sys.argv[1]) if len(sys.argv) > 1 else 7)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/omunta/tools/field/live.py", line 121, in run
+    common("returned")
+    ~~~~~~^^^^^^^^^^^^
+  File "/home/user/omunta/tools/field/live.py", line 66, in common
+    assert k > 0 and all(net.get(n, "/v1/supply")["conserved"] for n in nodes)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+rc=1

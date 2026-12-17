@@ -1,0 +1,7 @@
+2026-12-17 14:29:38,870 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:29:39,846 INFO omuntad: node r3-g0 role=guardian chain=bdede364d9976ab1 step=0
+2026-12-17 14:29:39,871 INFO omuntad: p2p 127.0.0.1:21112  api 127.0.0.1:21162  admin disabled
+2026-12-17 14:31:02,439 INFO omunta.heal: checkpoint 12 released, pin a9140a08edbbeff1, receipts [4, 4, 4, 4, 4, 4, 4]
+2026-12-17 14:33:41,619 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 14:33:42,707 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 14:33:43,437 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')

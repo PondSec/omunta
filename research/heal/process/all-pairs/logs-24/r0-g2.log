@@ -1,0 +1,16 @@
+2026-12-17 14:57:08,900 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:57:09,896 INFO omuntad: node r0-g2 role=guardian chain=41c2855d522ebb2b step=0
+2026-12-17 14:57:09,935 INFO omuntad: p2p 127.0.0.1:21002  api 127.0.0.1:21052  admin disabled
+2026-12-17 14:59:49,715 INFO omunta.heal: repaired own fragment 0 of checkpoint 48
+2026-12-17 15:00:00,956 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:00:05,520 INFO omunta.heal: checkpoint 56 released, pin 50485a7eb5e890da, receipts [4, 4, 4, 4, 4, 4, 4]
+2026-12-17 15:00:06,096 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:00:31,858 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 15:00:37,929 INFO omuntad: node r0-g2 role=guardian chain=41c2855d522ebb2b step=72
+2026-12-17 15:00:37,943 INFO omuntad: p2p 127.0.0.1:21002  api 127.0.0.1:21052  admin disabled
+2026-12-17 15:00:43,324 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 76, 'fresh_reports': 21, 'problems': [], 'lost_ledger': False, 'fenced': False, 'opened_after_s': 4.786}
+2026-12-17 15:01:47,994 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:01:48,918 INFO omunta.heal: repaired own fragment 0 of checkpoint 84
+2026-12-17 15:01:54,537 INFO omunta.heal: repaired own fragment 0 of checkpoint 84
+2026-12-17 15:01:56,247 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 15:02:02,007 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')

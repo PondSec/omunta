@@ -1,0 +1,7 @@
+2026-12-17 14:25:41,670 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:25:42,599 INFO omuntad: node r2-g1 role=guardian chain=7ba1416e5af22f07 step=0
+2026-12-17 14:25:42,642 INFO omuntad: p2p 127.0.0.1:21009  api 127.0.0.1:21059  admin disabled
+2026-12-17 14:28:37,746 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:28:41,550 INFO omuntad: node r2-g1 role=guardian chain=7ba1416e5af22f07 step=30
+2026-12-17 14:28:41,562 INFO omuntad: p2p 127.0.0.1:21009  api 127.0.0.1:21059  admin disabled
+2026-12-17 14:28:46,318 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 31, 'fresh_reports': 23, 'problems': [], 'lost_ledger': False, 'fenced': False, 'opened_after_s': 4.561}

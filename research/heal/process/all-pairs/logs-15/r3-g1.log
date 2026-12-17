@@ -1,0 +1,17 @@
+2026-12-17 14:45:29,444 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:45:30,273 INFO omuntad: node r3-g1 role=guardian chain=76589d2e1b09c119 step=0
+2026-12-17 14:45:30,352 INFO omuntad: p2p 127.0.0.1:21113  api 127.0.0.1:21163  admin disabled
+2026-12-17 14:47:23,927 INFO omunta.heal: heal push to r1-g0: no receipt
+2026-12-17 14:47:23,934 INFO omunta.heal: heal push to r1-g1: no receipt
+2026-12-17 14:47:23,934 INFO omunta.heal: heal push to r1-g3: no receipt
+2026-12-17 14:47:25,026 INFO omunta.heal: heal push to r5-g2: no receipt
+2026-12-17 14:47:25,636 INFO omunta.heal: heal push to r5-g0: no receipt
+2026-12-17 14:47:26,163 INFO omunta.heal: heal push to r5-g3: no receipt
+2026-12-17 14:47:26,169 WARNING omunta.heal: checkpoint 28 withheld: coverage [4, 0, 4, 4, 4, 0, 4]
+2026-12-17 14:48:19,441 INFO omunta.heal: heal push to r2-g0: no receipt
+2026-12-17 14:48:19,501 INFO omunta.heal: heal push to r0-g3: no receipt
+2026-12-17 14:48:20,760 INFO omunta.heal: heal push to r2-g3: no receipt
+2026-12-17 14:48:21,338 INFO omunta.heal: heal push to r3-g3: no receipt
+2026-12-17 14:48:21,590 INFO omunta.heal: checkpoint 48 released, pin 22158c7b77e57efd, receipts [3, 4, 2, 3, 4, 4, 4]
+2026-12-17 14:48:24,902 INFO omunta.heal: repaired own fragment 3 of checkpoint 48
+2026-12-17 14:48:56,699 INFO omunta.heal: repaired own fragment 3 of checkpoint 60

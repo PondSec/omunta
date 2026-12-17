@@ -1,0 +1,16 @@
+{"phase": "initial", "step": 8, "pass_check": true, "min_available": 5, "witness_online": [0, 0, 3, 4, 4, 4, 4], "counts": [2, 2, 2, 2, 2, 2, 2], "status": "covered", "available": 7, "method": "audit", "writes": 0, "read_bytes": 0, "quorum_possible": true, "initial_missing": [], "failed_attempt_seats": 14}
+{"phase": "outage", "step": 9, "elapsed": 1, "signatures": 19, "returned_signatures": [], "paid": true}
+{"phase": "rejoin", "seat": "r0-g0", "step": 10}
+{"phase": "rejoin", "seat": "r0-g1", "step": 10}
+{"phase": "rejoin", "seat": "r0-g2", "step": 10}
+{"phase": "rejoin", "seat": "r0-g3", "step": 10}
+{"phase": "during TCP repair", "step": 11, "elapsed": 1, "signatures": 20, "returned_signatures": ["r0-g0", "r0-g1", "r0-g2", "r0-g3"], "paid": true}
+{"phase": "half", "payment_while_pending": true, "pass_check": false, "min_available": 4, "witness_online": [0, 3, 0, 4, 4, 4, 4], "counts": [2, 0, 2, 2, 2, 2, 2], "status": "degraded", "available": 6, "method": "MDS", "writes": 2, "read_bytes": 1180800, "quorum_possible": true, "initial_missing": [0, 1], "failed_attempt_seats": 14}
+{"phase": "rejoin", "seat": "r1-g0", "step": 12}
+{"phase": "rejoin", "seat": "r1-g1", "step": 12}
+{"phase": "rejoin", "seat": "r1-g2", "step": 12}
+{"phase": "rejoin", "seat": "r1-g3", "step": 12}
+{"phase": "recovered", "pass_check": true, "min_available": 5, "witness_online": [0, 0, 3, 4, 4, 4, 4], "counts": [2, 2, 2, 2, 2, 2, 2], "status": "covered", "available": 7, "method": "MSR", "writes": 2, "read_bytes": 708480, "quorum_possible": true, "initial_missing": [1], "failed_attempt_seats": 16}
+{"phase": "mandatory returned votes", "step": 16, "elapsed": 2, "signatures": 19, "returned_signatures": ["r0-g0", "r0-g1", "r0-g2", "r0-g3", "r1-g0", "r1-g1", "r1-g2", "r1-g3"], "paid": true}
+{"phase": "done", "all_eight_signed": true, "step": 19}
+rc=0

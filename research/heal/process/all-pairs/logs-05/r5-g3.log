@@ -1,0 +1,17 @@
+2026-12-17 14:25:41,654 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:25:42,621 INFO omuntad: node r5-g3 role=guardian chain=7ba1416e5af22f07 step=0
+2026-12-17 14:25:42,693 INFO omuntad: p2p 127.0.0.1:21023  api 127.0.0.1:21073  admin disabled
+2026-12-17 14:26:53,140 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:26:53,878 INFO omuntad: node r5-g3 role=guardian chain=7ba1416e5af22f07 step=13
+2026-12-17 14:26:53,901 INFO omuntad: p2p 127.0.0.1:21023  api 127.0.0.1:21073  admin disabled
+2026-12-17 14:27:00,841 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 16, 'fresh_reports': 26, 'problems': [], 'lost_ledger': False, 'fenced': False, 'opened_after_s': 6.741}
+2026-12-17 14:27:45,433 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:27:46,054 INFO omuntad: node r5-g3 role=guardian chain=7ba1416e5af22f07 step=0
+2026-12-17 14:27:46,082 INFO omuntad: p2p 127.0.0.1:21023  api 127.0.0.1:21073  admin disabled
+2026-12-17 14:27:50,442 WARNING omuntad: signer start-up gate: catching-up {'state': 'catching-up', 'target': 24, 'fresh_reports': 19, 'problems': [], 'lost_ledger': True, 'fenced': True, 'opened_after_s': None}
+2026-12-17 14:27:55,011 WARNING omunta.heal: restore staged at step 20 from regions [1, 2, 3, 4, 6]; restarting to swap
+2026-12-17 14:27:55,233 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:27:56,514 INFO omuntad: node r5-g3 role=guardian chain=7ba1416e5af22f07 step=20
+2026-12-17 14:27:56,522 INFO omuntad: p2p 127.0.0.1:21023  api 127.0.0.1:21073  admin disabled
+2026-12-17 14:28:03,373 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 26, 'fresh_reports': 22, 'problems': [], 'lost_ledger': True, 'fenced': True, 'opened_after_s': 6.875}
+2026-12-17 14:28:06,707 INFO omunta.heal: repaired own fragment 5 of checkpoint 20

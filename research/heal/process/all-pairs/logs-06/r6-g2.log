@@ -1,0 +1,27 @@
+2026-12-17 14:29:38,954 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:29:39,832 INFO omuntad: node r6-g2 role=guardian chain=bdede364d9976ab1 step=0
+2026-12-17 14:29:39,851 INFO omuntad: p2p 127.0.0.1:21126  api 127.0.0.1:21176  admin disabled
+2026-12-17 14:30:32,572 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:30:34,773 INFO omuntad: node r6-g2 role=guardian chain=bdede364d9976ab1 step=9
+2026-12-17 14:30:34,828 INFO omuntad: p2p 127.0.0.1:21126  api 127.0.0.1:21176  admin disabled
+2026-12-17 14:30:40,053 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 12, 'fresh_reports': 21, 'problems': [], 'lost_ledger': False, 'fenced': False, 'opened_after_s': 5.217}
+2026-12-17 14:31:48,676 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:31:49,621 INFO omuntad: node r6-g2 role=guardian chain=bdede364d9976ab1 step=0
+2026-12-17 14:31:49,667 INFO omuntad: p2p 127.0.0.1:21126  api 127.0.0.1:21176  admin disabled
+2026-12-17 14:31:54,051 WARNING omuntad: signer start-up gate: catching-up {'state': 'catching-up', 'target': 41, 'fresh_reports': 21, 'problems': [], 'lost_ledger': True, 'fenced': True, 'opened_after_s': None}
+2026-12-17 14:32:00,090 WARNING omunta.heal: restore staged at step 32 from regions [1, 2, 3, 4, 5]; restarting to swap
+2026-12-17 14:32:01,408 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 14:32:03,443 INFO omuntad: node r6-g2 role=guardian chain=bdede364d9976ab1 step=32
+2026-12-17 14:32:03,469 INFO omuntad: p2p 127.0.0.1:21126  api 127.0.0.1:21176  admin disabled
+2026-12-17 14:32:07,885 WARNING omuntad: signer start-up gate: catching-up {'state': 'catching-up', 'target': 43, 'fresh_reports': 23, 'problems': [], 'lost_ledger': True, 'fenced': True, 'opened_after_s': None}
+2026-12-17 14:32:12,154 WARNING omuntad: signer start-up gate: open {'state': 'open', 'target': 43, 'fresh_reports': 23, 'problems': [], 'lost_ledger': True, 'fenced': True, 'opened_after_s': 8.465}
+2026-12-17 14:32:25,358 INFO omunta.heal: repaired own fragment 6 of checkpoint 32
+2026-12-17 14:32:25,371 INFO omunta.heal: repaired own fragment 6 of checkpoint 32
+2026-12-17 14:32:26,081 INFO omunta.heal: repaired own fragment 6 of checkpoint 32
+2026-12-17 14:32:45,767 INFO omunta.heal: checkpoint 44 released, pin 079ea9b09a3c577b, receipts [4, 4, 4, 4, 4, 4, 4]
+2026-12-17 14:33:34,757 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 14:33:38,783 INFO omunta.heal: heal push to r0-g3: no receipt
+2026-12-17 14:33:39,035 INFO omunta.heal: checkpoint 68 released, pin 5bff83480c80d4cd, receipts [3, 4, 4, 4, 4, 4, 4]
+2026-12-17 14:33:43,254 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 14:33:44,132 WARNING omunta.heal: heal task failed: Reject('less than five verified fragment types: no release from this set')
+2026-12-17 14:33:44,509 INFO omunta.heal: repaired own fragment 6 of checkpoint 68

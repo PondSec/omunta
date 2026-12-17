@@ -1,0 +1,14 @@
+2026-12-17 13:18:00,777 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 13:18:01,743 INFO omuntad: node r4-g1 role=guardian chain=5f1c07f04c7f1e0d step=0
+2026-12-17 13:18:01,778 INFO omuntad: p2p 127.0.0.1:21017  api 127.0.0.1:21067  admin disabled
+2026-12-17 13:18:38,546 WARNING omunta.heal: checkpoint 12 withheld: coverage [0, 0, 4, 4, 4, 4, 4]
+2026-12-17 13:20:11,543 INFO omunta.heal: heal push to r0-g0: no receipt
+2026-12-17 13:20:11,543 INFO omunta.heal: heal push to r0-g1: no receipt
+2026-12-17 13:20:11,543 INFO omunta.heal: heal push to r0-g2: no receipt
+2026-12-17 13:20:11,543 INFO omunta.heal: heal push to r0-g3: no receipt
+2026-12-17 13:20:11,543 INFO omunta.heal: heal push to r1-g0: no receipt
+2026-12-17 13:20:11,543 INFO omunta.heal: heal push to r1-g1: no receipt
+2026-12-17 13:20:11,543 INFO omunta.heal: heal push to r1-g2: no receipt
+2026-12-17 13:20:11,543 INFO omunta.heal: heal push to r1-g3: no receipt
+2026-12-17 13:20:11,585 WARNING omunta.heal: checkpoint 24 withheld: coverage [0, 0, 4, 4, 4, 4, 4]
+2026-12-17 13:23:48,012 WARNING omunta.heal: heal task failed: Reject('manifest quorum not reached')
