@@ -193,6 +193,17 @@ class Geometry:
             return H(["OMUNTA/v0.19/geometry", self.wire()])
         return H(["OMUNTA/v0.28/geometry", self.rule, self.wire()])
 
+    def accepts_counts(self, counts) -> bool:
+        """Rule decision on per-region counts of distinct eligible signers (in
+        region order). For analysis code that enumerates count vectors (e.g.
+        recovery placement checks) instead of reading dual-only thresholds."""
+        counts = tuple(counts)
+        require(len(counts) == self.m and all(type(c) is int and 0 <= c <= k for c, k in zip(counts, self.sizes)),
+                "per-region counts")
+        if self.rule == Q7:
+            return q7_accept(counts)
+        return sum(counts) >= self.flat and sum(c >= q for c, q in zip(counts, self.local)) >= self.regional
+
     def counts(self, signers) -> tuple:
         signers = set(signers)
         return tuple(sum(s in signers for s in ss) for _, ss in self.regions)
