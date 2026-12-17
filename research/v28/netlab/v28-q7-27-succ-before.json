@@ -1,0 +1,69 @@
+{
+ "advanced": true,
+ "audited": true,
+ "capacity_old": true,
+ "carried_v1": true,
+ "completed_once": true,
+ "conserved": true,
+ "down": 7,
+ "error": null,
+ "log": [
+  {
+   "event": "candidate admitted",
+   "rounds": 1,
+   "step": 3,
+   "t": 1.75,
+   "version": 0,
+   "wall_s": 15.9
+  },
+  {
+   "event": "payment open",
+   "rounds": 19,
+   "step": 21,
+   "t": 270.75,
+   "version": 0,
+   "wall_s": 392.7
+  },
+  {
+   "event": "waiting for successor",
+   "rounds": 21,
+   "step": 25,
+   "t": 364.75,
+   "version": 0,
+   "wall_s": 483.1
+  },
+  {
+   "event": "successor returned",
+   "rounds": 21,
+   "step": 25,
+   "t": 364.75,
+   "version": 0,
+   "wall_s": 483.3
+  },
+  {
+   "event": "done",
+   "rounds": 22,
+   "step": 27,
+   "t": 382.0,
+   "version": 1,
+   "wall_s": 501.0
+  }
+ ],
+ "messages": 189169,
+ "newseat": "r0-g0",
+ "paid": true,
+ "profile": "v28-q7",
+ "rounds": 21,
+ "scenario": "succ-before",
+ "seed": 27,
+ "t_version1": 107.0,
+ "unique": true,
+ "version": 1,
+ "waiting": {
+  "phase": "await-ready",
+  "reason": "successor readiness missing (new configuration): q7 score 7 < 8: votes after the first in the five weakest regions",
+  "version": 0
+ },
+ "wall_seconds": 501.0,
+ "wall_total_s": 501.4
+}

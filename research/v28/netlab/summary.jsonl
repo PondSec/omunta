@@ -1,0 +1,13 @@
+{"profile": "v26-decentralized", "seed": 17, "scenario": "222", "advanced": false, "paid": false, "unique": true, "error": null, "wall_total_s": 436.3}
+{"profile": "v28-q7", "seed": 21, "scenario": "2221", "advanced": true, "paid": true, "unique": true, "error": null, "wall_total_s": 446.1}
+{"profile": "v28-q7", "seed": 17, "scenario": "222", "advanced": true, "paid": true, "unique": true, "error": null, "wall_total_s": 463.1}
+{"profile": "v28-q7", "seed": 25, "scenario": "332", "advanced": false, "paid": false, "unique": true, "error": null, "wall_total_s": 369.0}
+{"profile": "v28-q7", "seed": 22, "scenario": "44", "advanced": true, "paid": true, "unique": true, "error": null, "wall_total_s": 400.7}
+{"profile": "v28-q7", "seed": 24, "scenario": "441", "advanced": true, "paid": true, "unique": true, "error": null, "wall_total_s": 453.7}
+{"profile": "v28-q7", "seed": 26, "scenario": "2222", "advanced": false, "paid": false, "unique": true, "error": null, "wall_total_s": 471.6}
+{"profile": "v28-q7", "seed": 23, "scenario": "split", "advanced": true, "paid": true, "unique": true, "error": null, "wall_total_s": 529.3}
+{"profile": "v28-q7", "seed": 27, "scenario": "succ-before", "advanced": true, "paid": true, "unique": true, "error": null, "wall_total_s": 501.4}
+{"profile": "v28-q7", "seed": 28, "scenario": "succ-after", "advanced": true, "paid": true, "unique": true, "error": null, "wall_total_s": 529.5}
+{"profile": "v28-q7", "seed": 31, "scenario": "222", "advanced": true, "paid": true, "unique": true, "error": null, "wall_total_s": 513.8}
+{"profile": "v26-decentralized", "seed": 22, "scenario": "44", "advanced": true, "paid": true, "unique": true, "error": null, "wall_total_s": 560.4}
+{"profile": "v28-q7", "seed": 29, "scenario": "clean", "advanced": true, "paid": true, "unique": true, "error": null, "wall_total_s": 435.7}

@@ -1,0 +1,67 @@
+{
+ "advanced": false,
+ "capacity_old": false,
+ "conserved": true,
+ "down": 8,
+ "error": null,
+ "log": [
+  {
+   "event": "candidate admitted",
+   "rounds": 1,
+   "step": 3,
+   "t": 1.75,
+   "version": 0,
+   "wall_s": 12.0
+  },
+  {
+   "event": "payment open",
+   "rounds": 19,
+   "step": 21,
+   "t": 271.0,
+   "version": 0,
+   "wall_s": 310.6
+  }
+ ],
+ "messages": 162448,
+ "paid": false,
+ "profile": "v28-q7",
+ "rounds": 19,
+ "scenario": "332",
+ "seed": 25,
+ "t_version1": null,
+ "unique": true,
+ "version": 0,
+ "wait": {
+  "capacity_old": {
+   "capacity": false,
+   "config": "ec312da9f9ad43c7f08fd09cfc1c564755ec5ea77496666f2674f85e043378a3",
+   "config_version": 0,
+   "counted": 20,
+   "ignored": 0,
+   "kind": "quorum-capacity-missing",
+   "missing": [
+    "q7 score 7 < 8: votes after the first in the five weakest regions"
+   ],
+   "note": "static availability of a quorum, not a liveness guarantee",
+   "per_region": [
+    1,
+    1,
+    2,
+    4,
+    4,
+    4,
+    4
+   ],
+   "rule": "q7",
+   "satisfied": false,
+   "score": 7
+  },
+  "halt": null,
+  "phase": "no-plan",
+  "reason": "no certified plan is due (no local replacement election)",
+  "rule": "q7",
+  "version": 0
+ },
+ "wall_seconds": 368.5,
+ "wall_total_s": 369.0
+}

@@ -1,0 +1,49 @@
+{
+ "advanced": true,
+ "audited": true,
+ "capacity_old": true,
+ "carried_v1": true,
+ "completed_once": true,
+ "conserved": true,
+ "down": 8,
+ "error": null,
+ "log": [
+  {
+   "event": "candidate admitted",
+   "rounds": 1,
+   "step": 3,
+   "t": 1.5,
+   "version": 0,
+   "wall_s": 19.1
+  },
+  {
+   "event": "payment open",
+   "rounds": 19,
+   "step": 21,
+   "t": 285.75,
+   "version": 0,
+   "wall_s": 469.4
+  },
+  {
+   "event": "done",
+   "rounds": 21,
+   "step": 26,
+   "t": 360.75,
+   "version": 1,
+   "wall_s": 560.0
+  }
+ ],
+ "messages": 191104,
+ "newseat": "r0-g0",
+ "old_holder_seat_after_return": null,
+ "paid": true,
+ "profile": "v26-decentralized",
+ "rounds": 20,
+ "scenario": "44",
+ "seed": 22,
+ "t_version1": 49.5,
+ "unique": true,
+ "version": 1,
+ "wall_seconds": 560.0,
+ "wall_total_s": 560.4
+}
