@@ -507,3 +507,28 @@ def test_configs_digest_unchanged_below_limit_and_rowwise_above():
     d = SN.configs_digest(big)
     assert d == SN.configs_digest([dict(r) for r in big])
     assert d != SN.configs_digest(big[:-1])
+
+
+def test_predecessor_comes_from_released_bundles_and_restart_does_not_split(tmp_path, world):
+    """Regression from the 21-pair run: a restarted guardian has no in-memory
+    facts. Its predecessor must come from released bundles only, and it must
+    co-sign a body whose only difference is a predecessor it holds."""
+    c = world
+    store = HN.Store(str(tmp_path / "heal"))
+    c.round()
+    f1 = HM.local_facts(c.ledger, None, 0)
+    b1, _ = bundle_for(c, f1, HM.snapshot_bytes(snapshot.export(c.ledger)))
+    store.save_bundle(b1)
+    svc = HN.HealService.__new__(HN.HealService)
+    svc.store, svc.facts, svc.interval = store, {}, 4
+    svc.check = lambda b: HM.check_bundle(b, c.cfg, c.ledger.chain, int(time.time()))
+    c.round()
+    step = c.ledger.reg.step
+    assert svc._previous(step) == HM.pin(f1)                    # released, not local memory
+    assert svc._previous(f1["step"]) is None                    # strictly older only
+    mine = HM.local_facts(c.ledger, None, 0)                    # restarted node, wrong lineage
+    theirs = dict(mine, previous=HM.pin(f1))
+    assert svc._agreed(theirs, mine) == theirs                  # held release: signs
+    assert svc._agreed(dict(mine, previous="ab" * 32), mine) is None   # unknown predecessor
+    assert svc._agreed(dict(theirs, root="00" * 32), mine) is None      # state must match exactly
+    assert svc._agreed(dict(mine, previous=None), theirs) is None       # cannot strip lineage

@@ -471,13 +471,45 @@ class HealService:
             self._spawn(self.audit())
 
     def _previous(self, step):
-        prev = self.facts.get(step - self.interval)
-        if prev is not None:
-            return HM.pin(prev)
+        """Predecessor = newest *released* checkpoint this node holds below
+        ``step``. Never derived from unreleased local facts: a node that
+        restarted (empty facts) would otherwise sign a different lineage at
+        every later checkpoint and the manifest quorum could split for good."""
         for st, p in self.store.pins():
-            if st == step - self.interval:
+            if st < step and self._held_release(p):
                 return p
         return None
+
+    def _held_release(self, p) -> bool:
+        if p in self.store.verified:
+            return True
+        b = self.store.bundle(p)
+        if b is None:
+            return False
+        try:
+            self.check(b)
+        except (Reject, KeyError, TypeError, ValueError):
+            return False
+        self.store.verified.add(p)
+        return True
+
+    def _agreed(self, body, local):
+        """Local facts adjusted to the proposer's predecessor when that is a
+        released checkpoint this node holds (or none, if it holds none).
+        Every state field must still match exactly; None means no signature."""
+        if local is None:
+            return None
+        if local == body:
+            return local
+        if any(local[k] != body[k] for k in HM.BODY_FIELDS if k != "previous"):
+            return None
+        prev = body["previous"]
+        if prev is None:
+            ok = local["previous"] is None
+        else:
+            row = [st for st, p in self.store.pins() if p == prev]
+            ok = bool(row) and row[0] < body["step"] and self._held_release(prev)
+        return dict(local, previous=prev) if ok else None
 
     def _checkpoint_step(self, step):
         try:
@@ -491,7 +523,7 @@ class HealService:
         for p, (b, conn) in list(self.early.items()):
             if b["step"] <= step:
                 del self.early[p]
-                if b == facts and not conn.closed:
+                if self._agreed(b, facts) is not None and not conn.closed:
                     self._spawn(self._m_propose({"body": b}, conn))
         cfg = self.ledger.config()
         rank = proposer_rank(self.ledger.chain, step, cfg.eligible)
@@ -625,7 +657,8 @@ class HealService:
         if local is None and body["step"] > self.ledger.reg.step and len(self.early) < 8:
             self.early[HM.pin(body)] = (body, conn)    # answered once this node certified the step itself
             return
-        if local is None or local != body:
+        local = self._agreed(body, local)
+        if local is None:
             return          # never sign a state this node did not certify locally
         m, a = self.node.signer.sign_checkpoint(body, local)
         self.send(conn, {"t": "heal_sign", "pin": HM.pin(body), "seat": self.own_seat(), "m": m, "a": a})

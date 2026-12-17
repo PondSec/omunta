@@ -149,7 +149,7 @@ class Probe:
                         pass
                     time.sleep(0.25)
             except Exception as e:
-                rec["error"] = str(e)[:200]
+                rec["error"] = str(e)[-240:]     # the tail carries the CLI stderr
                 time.sleep(1)
             rec["latency"] = round(rec["final"] - t, 3) if "final" in rec else None
             if "final" not in rec and "error" not in rec and self.stop_pay.is_set():

@@ -1,0 +1,18 @@
+2026-12-17 13:47:04,004 INFO omuntad: PQ provider libcrypto (OpenSSL 3.5.9 29 Sep 2026); classical fallback: no
+2026-12-17 13:47:04,906 INFO omuntad: node r5-g1 role=guardian chain=eaf98bfe49b521ca step=0
+2026-12-17 13:47:04,916 INFO omuntad: p2p 127.0.0.1:21021  api 127.0.0.1:21071  admin disabled
+2026-12-17 13:47:33,946 INFO omunta.heal: checkpoint 8 released, pin a85076244e2ff97d, receipts [4, 4, 4, 4, 4, 4, 4]
+2026-12-17 13:49:07,090 INFO omunta.heal: heal push to r0-g3: no receipt
+2026-12-17 13:49:07,153 INFO omunta.heal: heal push to r0-g0: no receipt
+2026-12-17 13:49:07,610 INFO omunta.heal: heal push to r0-g1: no receipt
+2026-12-17 13:49:07,826 INFO omunta.heal: heal push to r1-g2: no receipt
+2026-12-17 13:49:08,371 INFO omunta.heal: heal push to r0-g2: no receipt
+2026-12-17 13:49:08,557 INFO omunta.heal: heal push to r1-g3: no receipt
+2026-12-17 13:49:09,141 INFO omunta.heal: heal push to r1-g1: no receipt
+2026-12-17 13:49:09,964 INFO omunta.heal: heal push to r1-g0: no receipt
+2026-12-17 13:49:10,005 WARNING omunta.heal: checkpoint 24 withheld: coverage [0, 0, 4, 4, 4, 4, 4]
+2026-12-17 13:50:38,981 INFO omunta.heal: heal push to r2-g0: no receipt
+2026-12-17 13:50:38,982 INFO omunta.heal: heal push failed: FileNotFoundError(2, 'No such file or directory')
+2026-12-17 13:50:39,116 INFO omunta.heal: checkpoint 44 released, pin 78728e9a955dcdd5, receipts [4, 4, 3, 4, 4, 3, 4]
+2026-12-17 13:50:43,095 INFO omunta.heal: repaired own fragment 5 of checkpoint 44
+2026-12-17 13:55:31,221 WARNING omunta.heal: heal task failed: Reject('manifest quorum not reached')

@@ -34,6 +34,12 @@ curl -s http://127.0.0.1:8645/v1/heal | python -m json.tool
 | `signer_init` | `created` (erstes Journal aus Markierung) oder `resume` |
 | `gate.state` | `waiting-for-fresh-quorum`, `catching-up`, `open` oder `observer` |
 | `signer_blocked`, `signer_locked`, `signer_floor` | Grund der Sperre und Untergrenze nach einer Wiederherstellung |
+| `heal.last_repair` | letzte Reparatur des eigenen Fragments: `region-copy`, `msr-halves` oder `rs-five`, mit geholten Bytes |
+| `heal.probe_ok`, `heal.probe_fail` | entfernte Leseproben bei anderen Haltern der Region |
+
+## Wartungspause für Checkpoints
+
+Liegt die Datei `heal/hold-checkpoints` im Datenverzeichnis, berechnet der Knoten weiter seine Fakten, schlägt aber keinen Checkpoint vor und signiert keinen mit. Audit, Reparatur und Wiederherstellung laufen weiter. Löschen der Datei hebt die Pause auf. Die Probe nutzt das in Fall 7, damit kein neuerer Checkpoint den absichtlich beschädigten überholt.
 
 ## Neuer Guardian
 
@@ -76,8 +82,9 @@ Der Knoten bleibt Beobachter, und das ist gewollt. Rückkehr nur mit einem neuen
 
 ```bash
 export PYTHONPATH="$PWD/src"
-python tools/heal/process_probe.py --pairs 0-1 --cases 1,2,3,4,5,6 --out research/heal/process/run
-python tools/heal/process_probe.py --all-pairs --cases 1,2,3,4,5,6 --out research/heal/process/all
+export LD_LIBRARY_PATH=...   # nur falls die System-OpenSSL älter als 3.5 ist (ML-DSA)
+python tools/heal/process_probe.py --pairs 0-1 --cases 1,2,3,4,5,6,7 --out research/heal/process/run
+python tools/heal/process_probe.py --all-pairs --cases 1,2,3,4,5,6,7 --first-only 3,4,6 --out research/heal/process/all
 ```
 
 Die Probe startet 29 lokale Prozesse auf 127.0.0.1 und kontaktiert keine fremden Rechner.
