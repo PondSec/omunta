@@ -28,6 +28,7 @@ import sqlite3
 import tempfile
 import time
 from contextlib import closing
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..core.codec import H, Reject, decode, encode, hexstr, integer, require
@@ -68,7 +69,16 @@ def atomic_write(path: Path, data: bytes) -> None:
 # ===================================================================== store
 LEFTOVER_GRACE = 900               # seconds before an unreferenced fragment directory is removed
 MAX_PARTIAL_FRAGMENTS = 16
+PARTIAL_IDLE_SECONDS = 900
 HOLD_FILE = "hold-checkpoints"   # operator maintenance hold (also used by the process probe)
+
+
+@dataclass
+class PartialFragment:
+    have: set[int] = field(default_factory=set)
+    touched: float = field(default_factory=time.monotonic)
+    lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+    discarding: bool = False
 
 
 def _read_fragment_chunk(path, index):
@@ -166,8 +176,12 @@ class Store:
                 out.append([d.name, lid, int(r)])
         return sorted(out)
 
+    def partial_path(self, p, lid, r) -> Path:
+        self.frag_path(p, lid, r)  # validate all components before using the path
+        return self.root / "partial" / f"{p}.{lid}.{r}.tmp"
+
     def write_chunk(self, p, lid, r, i, size, data) -> None:
-        tmp = self.root / "partial" / f"{p}.{lid}.{r}.tmp"
+        tmp = self.partial_path(p, lid, r)
         mode = "r+b" if tmp.exists() else "w+b"
         with open(tmp, mode) as f:
             if mode == "w+b":
@@ -178,7 +192,7 @@ class Store:
     def finish_fragment(self, layout: dict, r: int) -> str:
         """Verify and sync the staged fragment before atomically installing it."""
         p, lid = layout["pin"], HM.layout_id(layout)
-        tmp = self.root / "partial" / f"{p}.{lid}.{r}.tmp"
+        tmp = self.partial_path(p, lid, r)
         with open(tmp, "r+b") as f:
             digest = stream.verify_fragment(layout["code"], r, f)
             os.fsync(f.fileno())
@@ -438,7 +452,7 @@ class HealService:
         self.facts: dict[int, dict] = {}
         self.seen_step = -1
         self.pending: dict[str, dict] = {}      # pin -> proposer state
-        self.partial: dict[tuple, dict] = {}    # (pin, lid, r) -> holder assembly
+        self.partial: dict[tuple, PartialFragment] = {}
         self.waiters: dict[tuple, asyncio.Future] = {}
         self.latest_replies: dict[str, dict] = {}
         self.early: dict[str, tuple] = {}
@@ -782,19 +796,40 @@ class HealService:
         key = (p, lid, r)
         if key not in self.partial:
             require(len(self.partial) < MAX_PARTIAL_FRAGMENTS, "too many partial fragments")
-            self.partial[key] = {"have": set(), "at": time.time()}
+            self.partial[key] = PartialFragment()
         part = self.partial[key]
-        size = 128 * layout["code"]["w"]
-        await asyncio.to_thread(self.store.write_chunk, p, lid, r, i, size, data)
-        part["have"].add(i)
-        self.send(conn, {"t": "heal_ack", "pin": p, "lid": lid, "r": r, "i": i, "seat": me})
-        if len(part["have"]) == len(layout["chunks"][r]):
-            self.partial.pop(key, None)
-            digest = await asyncio.to_thread(self.store.finish_fragment, layout, r)
-            sig = self.node.signer.sign_storage_receipt(p, me, r, lid, digest, msg["nonce"], msg["expires"])
-            self.stats["stored"] += 1
-            self.send(conn, {"t": "heal_stored", "pin": p, "lid": lid, "seat": me,
-                             "receipt": [me, r, msg["nonce"], msg["expires"], sig]})
+        async with part.lock:
+            require(self.partial.get(key) is part and not part.discarding, "partial fragment closed")
+            try:
+                size = 128 * layout["code"]["w"]
+                await _complete_file_operation(self.store.write_chunk, p, lid, r, i, size, data)
+                part.have.add(i)
+                self.send(conn, {"t": "heal_ack", "pin": p, "lid": lid, "r": r, "i": i, "seat": me})
+                if len(part.have) == len(layout["chunks"][r]):
+                    digest = await _complete_file_operation(self.store.finish_fragment, layout, r)
+                    del self.partial[key]
+                    sig = self.node.signer.sign_storage_receipt(p, me, r, lid, digest, msg["nonce"], msg["expires"])
+                    self.stats["stored"] += 1
+                    self.send(conn, {"t": "heal_stored", "pin": p, "lid": lid, "seat": me,
+                                     "receipt": [me, r, msg["nonce"], msg["expires"], sig]})
+            finally:
+                part.touched = time.monotonic()
+
+    async def _expire_partial(self, now):
+        for key, part in list(self.partial.items()):
+            if (self.partial.get(key) is not part or part.discarding or part.lock.locked()
+                    or now - part.touched < PARTIAL_IDLE_SECONDS):
+                continue
+            part.discarding = True
+            try:
+                path = self.store.partial_path(*key)
+                await _complete_file_operation(path.unlink, missing_ok=True)
+            except OSError:
+                log.warning("could not discard idle partial Heal fragment")
+            else:
+                del self.partial[key]
+            finally:
+                part.discarding = False
 
     async def _m_ack(self, msg, conn):
         fut = self.waiters.get(("ack", msg["pin"], msg["lid"], msg["r"], msg["i"], msg["seat"]))
@@ -1120,6 +1155,7 @@ class HealService:
         """Real integrity check of own fragment of the latest release; repair
         from the region (full copy), else from six helpers (40 % less data),
         else from five full fragments of other regions."""
+        await self._expire_partial(time.monotonic())
         b = self.store.latest(self.check)
         me = self.own_seat()
         if b is None or me is None or not self.can_sign():

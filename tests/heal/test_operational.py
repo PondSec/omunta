@@ -361,7 +361,7 @@ def test_full_partial_store_rejects_new_layout_and_allows_existing_transfer(tmp_
     svc.can_sign = lambda: True
     sent = []
     svc.send = lambda conn, message: sent.append(message)
-    svc.partial = {(str(i), "", 0): {"have": set()} for i in range(HN.MAX_PARTIAL_FRAGMENTS)}
+    svc.partial = {(str(i), "", 0): HN.PartialFragment() for i in range(HN.MAX_PARTIAL_FRAGMENTS)}
     svc.verified_manifests = set()
     msg = {"body": body, "sigs": bundle["sigs"], "layout": layout, "r": 0, "i": 0,
            "nonce": "ab" * 32, "expires": int(time.time()) + 600, "data": parts[0][:HM.CHUNK].hex()}
@@ -371,10 +371,32 @@ def test_full_partial_store_rejects_new_layout_and_allows_existing_transfer(tmp_
     assert len(svc.partial) == HN.MAX_PARTIAL_FRAGMENTS and key not in svc.partial
     assert not list((svc.store.root / "partial").iterdir())
     del svc.partial[("0", "", 0)]
-    svc.partial[key] = {"have": set()}
+    svc.partial[key] = HN.PartialFragment()
     asyncio.run(svc._m_store(msg, None))
-    assert svc.partial[key]["have"] == {0}
+    assert svc.partial[key].have == {0}
     assert sent[-1]["t"] == "heal_ack"
+
+
+def test_fragment_cleanup_removes_only_idle_staging(tmp_path):
+    svc = HN.HealService.__new__(HN.HealService)
+    svc.store = HN.Store(str(tmp_path / "heal"))
+    now = time.monotonic()
+    old = now - HN.PARTIAL_IDLE_SECONDS
+    stale, writing, recent = [("12" * 32, f"{i:064x}", 0) for i in range(3)]
+    svc.partial = {stale: HN.PartialFragment(touched=old), writing: HN.PartialFragment(touched=old),
+                   recent: HN.PartialFragment(touched=now)}
+    for key in svc.partial:
+        svc.store.partial_path(*key).write_bytes(b"partial")
+
+    async def expire():
+        async with svc.partial[writing].lock:
+            await svc._expire_partial(now)
+
+    asyncio.run(expire())
+    assert set(svc.partial) == {writing, recent}
+    assert not svc.store.partial_path(*stale).exists()
+    for key in (writing, recent):
+        assert svc.store.partial_path(*key).read_bytes() == b"partial"
 
 
 def test_journal_vs_certified_history(tmp_path, world):

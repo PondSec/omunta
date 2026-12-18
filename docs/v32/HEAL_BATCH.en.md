@@ -138,3 +138,8 @@ with a fresh target and the appropriate `PYTHONPATH` for each revision.
 The node checks the limit of 16 simultaneous partial fragments before
 allocating a slot for a new fragment. Transfers already in progress can
 continue when the limit is reached.
+
+The regular integrity audit discards incomplete fragments after 15
+minutes of inactivity. Active writes retain their slots. The partial
+file and the slot are released together before the same fragment can
+start a new transfer.

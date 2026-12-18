@@ -164,3 +164,8 @@ mit frischem Zielpfad und passendem `PYTHONPATH` ausführen.
 Bei der Annahme eines neuen Fragments prüft der Node das Limit von 16
 parallelen Fragmenten, bevor er einen Platz belegt. Bereits begonnene
 Übertragungen können am Limit weiterlaufen.
+
+Die regelmäßige Integritätsprüfung entfernt unvollständige Fragmente
+nach 15 Minuten ohne Aktivität. Laufende Schreiboperationen behalten
+ihren Platz. Datei und Platz werden zusammen freigegeben, bevor eine
+neue Übertragung für dasselbe Fragment beginnen kann.
