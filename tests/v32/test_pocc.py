@@ -196,3 +196,25 @@ def test_honest_qualification_probability_model():
     assert pf < 1e-3
     assert P.honest_qualification_probability(pf, 180, 980) > 0.99
     assert P.honest_qualification_probability(0.05, 180, 980) < 0.05     # 5 % daily outages: rarely qualifies
+
+
+def test_windowed_probe_parameters_and_group_tolerance():
+    """POCC-001: lead-in 4 s, window 20 s, 30 permille group tolerance
+    (measured in tools/v32/pocc_probe_window.py and pocc_probe_tolerance.py)."""
+    p = P.PoCCParams()
+    assert (p.probe_lead_seconds, p.probe_seconds, p.probe_tolerance_permille) == (4, 20, 30)
+    assert P.probe_bytes(p) == 15_000_000
+    assert P.window_bps(12_500_000, p) == 5 * MBIT
+    r = _reg()
+    for pid in ("a", "b", "c", "d"):
+        r.register(pid, "r0")
+    plots = [(pid, f"{i + 1:02x}" * 32, 18) for i, pid in enumerate("abcd")]
+    claims = {pid: 5 * MBIT for pid in "abcd"}
+    # measured worst honest group total: 97.9 % of 4 * B0 -> all four units pass
+    u = _epoch(r, plots, [{"group": "g", "total_bps": 20 * MBIT * 979 // 1000, "members": claims}])
+    assert sum(u.values()) == 4
+    # 96.9 % is outside the tolerance -> every member is scaled below B0
+    u = _epoch(r, plots, [{"group": "g", "total_bps": 20 * MBIT * 969 // 1000, "members": claims}])
+    assert sum(u.values()) == 0
+    # over-claim bound of the tolerance: at most 1000 / 970 of the measured total
+    assert P.tolerated_total(970, p) == 1000 and P.tolerated_total(10**9, p) * 970 <= 10**9 * 1000

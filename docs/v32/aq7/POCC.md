@@ -21,7 +21,8 @@ Losschein, ein daraus gezogener Sitz ist ein gleichwertiger Sitz.
 | Gültigkeit eines Belegs | 2 Epochen |
 | kleinste Plotgröße | k ≥ 32 (v0.31-Untergrenze) |
 | Herausforderungen je Epoche | 16, mindestens 4 Beweise je Plot |
-| Bandbreitenprobe | 20 s, gleichzeitig für eine Uplink-Gruppe |
+| Bandbreitenprobe | gleichzeitig je Uplink-Gruppe: 4 s Vorlauf, 20 s Messfenster, 15 MB je Einheit |
+| Toleranz der Probe | 30 ‰ auf die Gruppensumme (Überanspruch höchstens 3,1 %) |
 | OMT-Pfand | keines |
 
 ## Kapazität
@@ -110,6 +111,52 @@ Befunde:
 Weiter offen: Die Messung belegt nur die Mechanik auf einem Rechner. Ehrliche Prüfer bleiben eine
 **Annahme**. Ein Prover kann mit Helfern an anderen Anschlüssen antworten (Auslagern der Upload-Arbeit).
 Die Probe misst den Pfad zum Prüfer, nicht den Anschluss des Teilnehmers.
+
+## Gewählte Probe: Vorlauf und Messfenster (POCC-001, 2026-12-18)
+
+Auftrag des Eigentümers: die beste Toleranz und Probengröße suchen und verwenden. Verglichen wurden zwei
+Verfahren mit derselben Emulation (Loopback, RTT 20–600 ms, TCP-Slow-Start mit 10 Segmenten Startfenster,
+Uplink genau n · B0, n = 1 und 4). Werkzeuge
+[pocc_probe_tolerance.py](../../../tools/v32/pocc_probe_tolerance.py) und
+[pocc_probe_window.py](../../../tools/v32/pocc_probe_window.py), Daten
+[pocc_probe_tolerance.json](../../../research/v32/pocc_probe_tolerance.json) und
+[pocc_probe_window.json](../../../research/v32/pocc_probe_window.json).
+
+**Verfahren 1, Frist ab Nonce (bisher):** Alle Bytes müssen bis T + g eintreffen. Der gemessene Aufschlag
+bis zum letzten Byte beträgt im ungünstigsten Fall 3,1 s (T = 10 s), 3,4 s (20 s) und 3,6 s (30 s), vor
+allem durch Slow Start bei hoher RTT. Eine Frist, die alle ehrlichen Prover durchlässt, erlaubt einem
+schwächeren Uplink einen **Überanspruch von g/T: 31 %, 17 % bzw. 12 %**.
+
+**Verfahren 2, Vorlauf und Messfenster (gewählt):** Der Prüfer zählt nur Bytes, die im Fenster
+[t0 + 4 s, t0 + 24 s] **ankommen**. Gutgeschrieben werden 8 · Bytes / 20 s. Der Vorlauf nimmt RTT und
+Slow Start auf. Die Ankunftsrate ist durch den Engpass-Uplink begrenzt, deshalb bringt der Vorlauf keinen
+Überanspruch.
+
+| Szenario | Ergebnis |
+|---|---|
+| ein Prover, RTT 20–600 ms | 99,1–99,2 % von B0 gutgeschrieben, unabhängig von der RTT |
+| vier Prover hinter 4 · B0 | Gruppensumme 97,9–97,9 % des Uplinks; einzelne Flüsse 88–107 % (ungleiche Aufteilung) |
+| acht Identitäten hinter 4 · B0 (Sybil) | je 44–54 % von B0, Summe 97,8 % des Uplinks: keine Einheit |
+| vier Identitäten wechseln sich auf 2 · B0 ab | je 21–58 % von B0: keine Einheit |
+| größte Summe aller Gutschriften / Uplink | 0,992 |
+
+**Gewählte Parameter (`PoCCParams`, nur Laborprofil `v32-pocc-lab`):** `probe_lead_seconds = 4`,
+`probe_seconds = 20`, `probe_tolerance_permille = 30`, Probengröße `probe_bytes = B0 · 24 s / 8 = 15 MB`
+je Einheit und Epoche (450 MB im Monat).
+
+* **Toleranz je Gruppe statt je Mitglied:** Flüsse hinter einem Uplink teilen ihn ungleich. Einzelne
+  ehrliche Flüsse lagen bei 88 %, die Gruppensumme nie unter 97,9 %. Die Registry vergleicht deshalb die
+  Summe der Ansprüche mit `total · 1000 / (1000 − 30)` und teilt bei Überschreitung anteilig.
+* **30 ‰:** Der gemessene größte Fehlbetrag einer ehrlichen Gruppe beträgt 2,1 %. 30 ‰ lassen etwa einen
+  Prozentpunkt Reserve und begrenzen den Überanspruch auf 1000/970 − 1 = **3,1 %** statt 17 % bei
+  Verfahren 1 mit gleichem Fenster.
+* **4 s Vorlauf:** Der größte gemessene Aufschlag bis zum vollen Durchsatz (RTT 600 ms) war 3,6 s.
+* **20 s Fenster:** Beibehalten. Ein längeres Fenster senkt im gewählten Verfahren keinen Überanspruch, kostet
+  aber linear mehr Verkehr und Prüferzeit. Ein kürzeres vergrößert den relativen Randfehler eines Chunks.
+
+Grenzen: Nur auf Loopback mit emulierter RTT und emuliertem Slow Start gemessen. Verlust, Bufferbloat und
+echte Staukontrolle (CUBIC, BBR) sind nicht abgebildet. Vor einem Einsatz ist eine WAN-Messung nötig
+(PERF-001c). Ehrliche Prüfer bleiben eine Annahme.
 
 ## Was bewiesen, gemessen, modelliert und angenommen ist
 

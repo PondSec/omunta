@@ -1,0 +1,111 @@
+{
+ "tool": "tools/v32/pocc_probe_window.py",
+ "label": "MEASURED on loopback; RTT, slow start and uplink EMULATED",
+ "b0_bps": 5000000,
+ "lead_s": 4.0,
+ "window_s": 20.0,
+ "worst_honest_ratio": 0.8847,
+ "max_sum_over_uplink": 0.9922,
+ "rows": [
+  {
+   "scenario": "honest",
+   "identities": 1,
+   "uplink_mbps": 5.0,
+   "rtt_s": 0.02,
+   "min_ratio": 0.9922,
+   "max_ratio": 0.9922,
+   "sum_credited_over_uplink": 0.9922,
+   "verified": true
+  },
+  {
+   "scenario": "honest",
+   "identities": 4,
+   "uplink_mbps": 20.0,
+   "rtt_s": 0.02,
+   "min_ratio": 0.9214,
+   "max_ratio": 1.0224,
+   "sum_credited_over_uplink": 0.9794,
+   "verified": true
+  },
+  {
+   "scenario": "honest",
+   "identities": 1,
+   "uplink_mbps": 5.0,
+   "rtt_s": 0.1,
+   "min_ratio": 0.9909,
+   "max_ratio": 0.9909,
+   "sum_credited_over_uplink": 0.9909,
+   "verified": true
+  },
+  {
+   "scenario": "honest",
+   "identities": 4,
+   "uplink_mbps": 20.0,
+   "rtt_s": 0.1,
+   "min_ratio": 0.8847,
+   "max_ratio": 1.046,
+   "sum_credited_over_uplink": 0.9791,
+   "verified": true
+  },
+  {
+   "scenario": "honest",
+   "identities": 1,
+   "uplink_mbps": 5.0,
+   "rtt_s": 0.3,
+   "min_ratio": 0.9909,
+   "max_ratio": 0.9909,
+   "sum_credited_over_uplink": 0.9909,
+   "verified": true
+  },
+  {
+   "scenario": "honest",
+   "identities": 4,
+   "uplink_mbps": 20.0,
+   "rtt_s": 0.3,
+   "min_ratio": 0.9398,
+   "max_ratio": 1.0119,
+   "sum_credited_over_uplink": 0.9791,
+   "verified": true
+  },
+  {
+   "scenario": "honest",
+   "identities": 1,
+   "uplink_mbps": 5.0,
+   "rtt_s": 0.6,
+   "min_ratio": 0.9909,
+   "max_ratio": 0.9909,
+   "sum_credited_over_uplink": 0.9909,
+   "verified": true
+  },
+  {
+   "scenario": "honest",
+   "identities": 4,
+   "uplink_mbps": 20.0,
+   "rtt_s": 0.6,
+   "min_ratio": 0.9214,
+   "max_ratio": 1.0709,
+   "sum_credited_over_uplink": 0.9788,
+   "verified": true
+  },
+  {
+   "scenario": "sybil",
+   "identities": 8,
+   "uplink_mbps": 20.0,
+   "rtt_s": 0.1,
+   "min_ratio": 0.4443,
+   "max_ratio": 0.5374,
+   "sum_credited_over_uplink": 0.9775,
+   "verified": true
+  },
+  {
+   "scenario": "staggered",
+   "identities": 4,
+   "uplink_mbps": 10.0,
+   "rtt_s": 0.1,
+   "min_ratio": 0.2097,
+   "max_ratio": 0.5776,
+   "sum_credited_over_uplink": 0.9516,
+   "verified": true
+  }
+ ]
+}

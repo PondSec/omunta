@@ -66,7 +66,9 @@ class PoCCParams:
     min_k: int = 32
     challenges: int = 16
     min_proofs_per_plot: int = 4
-    probe_seconds: int = 20
+    probe_seconds: int = 20                # measured window T
+    probe_lead_seconds: int = 4            # lead-in L before T: absorbs RTT <= 600 ms and TCP slow start
+    probe_tolerance_permille: int = 30     # accepted shortfall of a group's measured total
 
     def __post_init__(self):
         require(integer(self.s0_bytes, 1) and integer(self.b0_bps, 1), "S0/B0")
@@ -74,6 +76,8 @@ class PoCCParams:
                 and integer(self.validity_epochs, 1, 1000), "availability/probation/validity")
         require(integer(self.min_k, 18, 50) and integer(self.challenges, 1, 1024)
                 and integer(self.min_proofs_per_plot, 0, 1024) and integer(self.probe_seconds, 1, 3600), "proof params")
+        require(integer(self.probe_lead_seconds, 0, 600) and integer(self.probe_tolerance_permille, 0, 200),
+                "probe lead-in/tolerance")
 
     def wire(self) -> dict:
         return asdict(self)
@@ -87,6 +91,27 @@ class PoCCParams:
                 "plots_per_unit": 0 if best is None else self.s0_bytes // plot_bytes(best),
                 "bound_bytes_per_unit": 0 if best is None else (self.s0_bytes // plot_bytes(best)) * plot_bytes(best),
                 "compatible": best is not None}
+
+
+def probe_bytes(p: PoCCParams) -> int:
+    """Bytes one unit streams per probe: B0 over lead-in plus window (15 MB with the defaults)."""
+    return p.b0_bps * (p.probe_lead_seconds + p.probe_seconds) // 8
+
+
+def window_bps(bytes_in_window: int, p: PoCCParams) -> int:
+    """Credited rate of a stream: only bytes that ARRIVED inside [t0 + L, t0 + L + T]
+    count (POCC-001 windowed probe, tools/v32/pocc_probe_window.py). The arrival
+    rate is bounded by the bottleneck uplink, so the lead-in adds no over-claim."""
+    require(integer(bytes_in_window), "window bytes")
+    return bytes_in_window * 8 // p.probe_seconds
+
+
+def tolerated_total(total_bps: int, p: PoCCParams) -> int:
+    """A group's measured total plus the accepted shortfall. Measured worst honest
+    shortfall: 2.1 % (4 flows behind one uplink at exactly n * B0, RTT up to 600 ms);
+    30 permille keeps about one percentage point of margin and limits the
+    over-claim to 1000 / 970 - 1 = 3.1 % (docs/v32/aq7/POCC.md)."""
+    return total_bps * 1000 // (1000 - p.probe_tolerance_permille)
 
 
 def capacity(S: int, B: int, p: PoCCParams) -> int:
@@ -156,15 +181,18 @@ class Registry:
             bound[pid] = bound.get(pid, 0) + plot_bytes(k)
         # concurrent probes: one record per probe window and uplink group. All members
         # are measured at the same time; the credited bandwidths of the members can
-        # never exceed the measured group total (scaled down proportionally).
+        # never exceed the measured group total plus the tolerance (scaled down
+        # proportionally). The tolerance is applied per group, not per member,
+        # because flows behind one uplink do not share it evenly.
         bw: dict = {}
         for ev in probes:
             require(type(ev) is dict and integer(ev.get("total_bps")) and type(ev.get("members")) is dict, "probe evidence")
             mem = ev["members"]
             require(all(pid in self.participants and integer(b) for pid, b in mem.items()), "probe members")
             claimed = sum(mem.values())
+            total = tolerated_total(ev["total_bps"], self.p)
             for pid in sorted(mem):
-                b = mem[pid] if claimed <= ev["total_bps"] else mem[pid] * ev["total_bps"] // claimed
+                b = mem[pid] if claimed <= total else mem[pid] * total // claimed
                 require(pid not in bw, "participant probed twice in one epoch")
                 bw[pid] = b
         for ev in vault:

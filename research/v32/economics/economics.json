@@ -1744,7 +1744,9 @@
   "min_k": 32,
   "min_proofs_per_plot": 4,
   "probation_epochs": 180,
+  "probe_lead_seconds": 4,
   "probe_seconds": 20,
+  "probe_tolerance_permille": 30,
   "s0_bytes": 68719476736,
   "validity_epochs": 2
  },
