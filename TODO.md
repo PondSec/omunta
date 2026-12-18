@@ -669,7 +669,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Snapshots
 - Abhängigkeiten: HEAL-001a
 - Abnahme: Begrenzte, verifizierbare Stückelung mit atomarer Übernahme; Tests zu Abbruch, Wiederaufnahme, falschen Stücken und Rückwärtskompatibilität.
-- Stand: Der Node erzeugt die bisherige Snapshot-Datei und die sieben Fragmente byte-identisch mit dateibasiertem Codec. Er versendet einzelne Chunks und verwendet geprüfte Stücke bei einem Neuversuch wieder. Acht Guardians übernahmen im 29-Prozess-Lauf auf 17d7e4f einen rekonstruierten Ledger und erreichten denselben Zustand.
+- Stand: Der Node erzeugt die bisherige Snapshot-Datei und die sieben Fragmente byte-identisch mit dateibasiertem Codec. Er versendet einzelne Chunks und verwendet geprüfte Stücke bei einem Neuversuch wieder. Acht Guardians übernahmen im 29-Prozess-Lauf auf 17d7e4f einen rekonstruierten Ledger und erreichten denselben Zustand. Die Prüfsumme von `tests/heal/test_operational.py` in `HEAL-SHA256SUMS` war nach c66b3a3 veraltet und ist korrigiert; `test_heal_manifest_matches_release` und `sha256sum -c HEAL-SHA256SUMS` sind wieder grün.
 - Beleg: [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md), [Dateicodec-Tests](tests/heal/test_stream.py), [Abruf und Import](tests/heal/test_operational.py)
 - Restarbeit: Begrenzte JSON-Dekodierung und versioniertes Stück-Merkle-Layout für mehr als 64 MiB. Prozessabnahme für Wiederaufnahme nach einem Abrufabbruch.
 - Verantwortlich: Entwicklung
@@ -1188,3 +1188,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | SCALE-001f | IN_ARBEIT | Genesis-Profil aktiviert Stapelprüfung in der Registry. Vergütungs- und Reserveabrechnung stimmen bei voller und teilweiser Lieferung mit Einzelbelegen überein. | Erzeugung, Peer-Abruf und Prozessabnahme |
 | 2026-12-18 | POCC-001, VAULT-001b, VAULT-001c, ROT-001 | unverändert | CHANGELOG-Einträge für die Laborarbeiten nachgetragen; ROT-001 verweist auf ROT-001e. | – |
 | 2026-12-18 | SCALE-001f | IN_ARBEIT | Node nimmt vollständig signierte Lieferstapel über den bestehenden Nachrichtenpfad an. SQLite-Neustart, Vorschlag, Scope-Löschung und verifizierte Abrechnung geprüft. | Automatische Sammlung, Teilnachrichten und Prozessprüfung |
+| 2026-12-18 | HEAL-001b | IN_ARBEIT | Veraltete Prüfsumme von tests/heal/test_operational.py in HEAL-SHA256SUMS korrigiert; Manifesttest wieder grün. | – |
