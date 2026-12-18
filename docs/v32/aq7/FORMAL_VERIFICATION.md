@@ -126,6 +126,11 @@ Ergebnisse: Abschnitt 5 und [research/v32/formal/aq7_tlc.json](../../../research
   Leiterwahl. Konflikte zwischen Werten derselben Höhe sind abgedeckt, Fortschritt bei
   wechselnden Leitern nicht.
 * Lebendigkeit wurde nur für 28 Sitze und nur mit korrektem Leiter geprüft.
+* Sicherheit des Protokolls ist durch Induktion nur für die Paare 28 → 56, 56 → 28 und
+  560 → 840 geprüft (jede Byzantinerverteilung innerhalb der Schranke bzw. in zwei Regionen);
+  für die übrigen Paare ist sie nicht modellgeprüft. Für „zwei Regionen“ fehlt der
+  Init-Lauf als eigener Lauf; Init hat keine Zertifikate, die Invariante folgt dort aus
+  der Sitzerhaltung.
 * Kryptografie, Netzwerkzeitverhalten und die Implementierung selbst (omuntad) sind nicht
   Teil des Modells; das Modell ist eine Abstraktion der Laborengine `epochs.py`.
 * Die Zählabstraktion nimmt an, dass ein Sitz genau einer Region angehört und dass ehrliche
@@ -154,3 +159,36 @@ Die Stillstandsläufe sind die Gegenprobe: Ohne Quorum entsteht nie ein Zertifik
 das Modell meldet den Stillstand als Lebendigkeitsverletzung. In den Läufen mit Quorum wird
 der Block nach der Stabilisierung immer final, gleich welche Ausfälle und Partitionen
 vorher auftraten.
+
+### Apalache, AQ7Protocol.tla
+
+Reproduktion: `python3 tools/v32/aq7_tla.py check` (APALACHE_HOME zeigt auf Apalache 0.63.0).
+„init“ prüft `Init ⇒ IndInv`, „step“ prüft `IndInv ∧ Next ⇒ IndInv'` (ein Schritt aus
+einem beliebigen Zustand, der die Invariante erfüllt; zusammen mit „init“ gilt die
+Sicherheit für alle erreichbaren Zustände ohne Tiefengrenze), „bmc“ sucht von `Init` aus
+einen erreichbaren Konflikt (Gegenprobe gegen ein leeres Modell). Byzantinische Sitze:
+„Schranke“ = jede Verteilung mit höchstens 2T − N − 1 je Konfiguration (alt, X, Y);
+„zwei Regionen“ = beliebig viele, aber nur in zwei Regionen.
+
+| Lauf | Art | Sitze alt → neu | Byzantinisch | Erwartung | Ergebnis | Zeit |
+|---|---|---|---|---|---|---|
+| init_28_56 | init | 28 → 56 | Schranke | hält | hält | 0.5 min |
+| init_560_840 | init | 560 → 840 | Schranke | hält | hält | 0.4 min |
+| init_56_28 | init | 56 → 28 | Schranke | hält | hält | 0.2 min |
+| step_bound_28_56 | step | 28 → 56 | Schranke | hält | hält | 40.5 min |
+| step_two_regions_28_56 | step | 28 → 56 | zwei Regionen | hält | hält | 10.0 min |
+| step_bound_56_28 | step | 56 → 28 | Schranke | hält | hält | 19.4 min |
+| step_bound_560_840 | step | 560 → 840 | Schranke | hält | hält | 50.5 min |
+| step_two_regions_560_840 | step | 560 → 840 | zwei Regionen | hält | hält | 14.3 min |
+| bmc_over_old_28_56 | bmc | 28 → 56 | 2T − N in alt | Konflikt | Konflikt gefunden | 0.7 min |
+| bmc_three_regions_28_56 | bmc | 28 → 56 | drei Regionen, unbeschränkt | Konflikt | Konflikt gefunden | 0.6 min |
+
+Nicht ausgeführt: die Gegenprobe mit 2T − N byzantinischen Sitzen nur in der
+Nachfolgekonfiguration (braucht Tiefe 8, nach 20 min bei Tiefe 6 abgebrochen); die
+entsprechende Schärfe der Regel ist durch die Z3-Mutationen je Geometrie belegt.
+
+Laufzeiten stehen in [research/v32/formal/aq7_tla.json](../../../research/v32/formal/aq7_tla.json).
+Weitere Geometriepaare (56 → 84 … 420 → 560, 840 → 560) sind im Läufer vorbereitet
+(`--only 'step_.*'`), aber wegen der Laufzeit (10 … 60 min je Lauf auf einem Kern) nicht alle
+ausgeführt; die nicht ausgeführten sind in der Tabelle nicht aufgeführt und gelten als
+**nicht geprüft**.
