@@ -92,3 +92,29 @@ der Tresor speichert verschlüsselte Fragmente fremder Nutzer, deren Inhalt Betr
 5. Wirkung der fehlenden Lizenz auf Beiträge Dritter und auf die Weitergabe von Binärdateien.
 
 Keine dieser Fragen wird von der Entwicklung entschieden.
+
+## Python-Paketbuild (RELEASE-001b)
+
+Zwei frische Arbeitsverzeichnisse und getrennte Python-Umgebungen
+lieferten auf Commit `251da70` identische Wheels. Die beiden
+ursprünglichen setuptools-Quellarchive enthielten dieselben Dateien
+und Inhalte. Ihre Zeitstempel unterschieden sich.
+
+Das Paketwerkzeug setzt die Zeitbasis auf den festgehaltenen Commit
+und vereinheitlicht Reihenfolge und Metadaten im Quellarchiv. Zwei
+Builds mit verschiedenen Python-Hash-Seeds ergaben anschließend
+byte-identische Wheels und Quellarchive. Aus dem kanonischen
+Quellarchiv mit Dateimodus-Maske 022 extrahiert entstand dasselbe
+Wheel erneut.
+
+```bash
+python -m pip install --require-hashes -r requirements-build.txt
+python tools/release/build_package.py --revision 251da70 --out ./release-artifacts
+```
+
+Der Vergleich lief auf einem x86-64-Rechner. Die Lockdatei pinnt
+Build-Abhängigkeiten. Plattformabhängige Laufzeitabhängigkeiten und
+Container-Artefakte benötigen eigene Hash-Sätze und Nachweise auf
+unabhängigen Rechnern.
+
+[Build-Messprotokoll](../../research/v32/release_package_reproducibility.json)

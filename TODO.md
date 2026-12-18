@@ -19,10 +19,10 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 3 | 12 | 9 | 0 | 0 | 20 | 0 | 0 | 44 |
-| P1 | 11 | 4 | 12 | 0 | 6 | 6 | 0 | 0 | 39 |
+| P1 | 10 | 4 | 13 | 0 | 6 | 6 | 0 | 0 | 39 |
 | P2 | 4 | 1 | 4 | 0 | 1 | 1 | 0 | 0 | 11 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **19** | **17** | **26** | **0** | **7** | **27** | **1** | **0** | **97** |
+| **Summe** | **18** | **17** | **27** | **0** | **7** | **27** | **1** | **0** | **97** |
 
 Offene P0-Einträge (24): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
@@ -1152,16 +1152,16 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-17
 
 ### RELEASE-001b – Reproduzierbare Builds und gehashte Abhängigkeiten
-- Status: OFFEN
+- Status: IN_PRUEFUNG
 - Priorität: P1
 - Bereich: Freigabe
 - Abhängigkeiten: keine
 - Abnahme: Zwei unabhängige Builds ergeben identische Artefakte; Abhängigkeiten mit Hashes gepinnt (ROADMAP G8, KNOWN_LIMITATIONS Nr. 14).
-- Stand: nur SBOM und Prüfsummen
-- Beleg: ausstehend
-- Restarbeit: Build-Vergleich.
+- Stand: Zwei isolierte Builds derselben Revision erzeugen byte-identische Wheels und kanonische Quellarchive. Ein Wheel aus dem Quellarchiv stimmt ebenfalls überein. Build-Abhängigkeiten sind mit SHA256 gepinnt.
+- Beleg: [Paketwerkzeug](tools/release/build_package.py), [Build-Hashes](requirements-build.txt), [Build-Messung](research/v32/release_package_reproducibility.json)
+- Restarbeit: Laufzeit-Abhängigkeiten pro Plattform, reproduzierbare Container-Artefakte und unabhängige Hardware-Builds.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### RELEASE-001c – Statusentwurf für Omunta.org
 - Status: IN_PRUEFUNG
@@ -1465,3 +1465,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | HEAL-001c | IN_ARBEIT | Prozessprobe verlangt für Fall 7 Reparatur aller fünf beschädigten Halter. Die Variante mit zusätzlichem Helferausfall erwartet den dateibasierten Fünf-Fragmente-Pfad. | Prozesslauf beider Varianten und vollständige Matrix |
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Halter synchronisieren die verifizierte Fragmentdatei und Zielverzeichnisse vor der Speicherquittung. Test prüft die Reihenfolge nach der atomaren Installation. | Neue Stücklayouts im Node und begrenzte Snapshot-Dekodierung |
 | 2026-12-18 | POCC-002a | IN_PRUEFUNG | Übergabe für die parallele PoCC-Arbeit: Abweichung in inflate-sybil auf 50ed506 und fehlende Durchsatzmessung unter BASE-001i verlinkt. | Prober-Messwerte und Aggregat im selben Lauf erfassen |
+| 2026-12-18 | RELEASE-001b | OFFEN → IN_PRUEFUNG | Zwei getrennte Python-Paketbuilds ergeben nach deterministischer Archivierung identische Wheels und Quellarchive. Build-Abhängigkeiten mit SHA256 fixiert. | Laufzeit- und Container-Artefakte sowie unabhängige Rechner |

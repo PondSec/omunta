@@ -1,5 +1,7 @@
 # Publication preparation
 
+- RELEASE-001b: Hash-pinned Python build dependencies and deterministic source archives accompany a verified paired wheel and source build.
+
 - DOC-003: English versions (`NAME.en.md`) of all current German documents in docs/v32, docs/v32/aq7, docs/heal, docs/v31, docs/v028 and research/v32; rules (CONTRIBUTING, AGENTS, CLAUDE, PR template) bilingual with English first; documentation index and README point to the English versions.
 - RELEASE-001g: README rewritten as an entry point (status, disclaimer, quick start, layout, AI disclosure); new documentation index `docs/README.md`; `CITATION.cff`; project URLs and author in `pyproject.toml`; KNOWN_LIMITATIONS no. 18 updated to Apache-2.0; secret scan of the full history documented in `research/release/`. No code, protocol or consensus change.
 - DOC-002: English whitepaper: web edition from `docs/whitepaper/omunta-whitepaper.md` (vendored KaTeX, MIT), PDF edition typeset with LaTeX from `docs/whitepaper/omunta-whitepaper.tex`; `make whitepaper` builds both.
