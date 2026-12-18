@@ -1,3 +1,5 @@
+from copy import deepcopy
+
 import pytest
 
 from epoch_lab import CHAIN, Lab, payout_of, seed_of
@@ -119,3 +121,46 @@ def test_manifest_verifies_payment_bodies_and_dependencies(tmp_path):
     refund_sig = sign(node.cfg, batch.manifest_statement(*ctx, refund_batches))
     with pytest.raises(Reject, match="refund input"):
         batch.verify_payments(*ctx, refund_batches, refund_sig, [refund_spend], claims)
+
+
+def test_restore_certified_checkpoint_with_spent_payout(tmp_path):
+    lab = Lab(max_candidates_per_region=4, workdir=str(tmp_path))
+    lab.step()
+    node = lab.node
+    payer, recipient = node.cfg.holders[:2]
+    owner = payout_of(payer)
+    claim = next(coin for coin in node.state["utxo"].values() if coin["owner"] == owner)
+    tx = coins.make_tx(CHAIN, [claim],
+                       [{"owner": payout_of(recipient), "amount": claim["amount"] - 200, "memo": None}],
+                       200, "42" * 16)
+    tx = coins.sign_tx(tx, {owner: seed_of("payout:" + payer)})
+    lab.step([tx])
+    checkpoint = batch.finalized_checkpoint(node)
+    assert checkpoint["claims"] == [claim]
+    assert claim["id"] not in checkpoint["snapshot"]["state"]["utxo"]
+    statement = batch.checkpoint_statement(checkpoint["snapshot"], node.cfg, checkpoint["batches"], checkpoint["claims"])
+    certificate = sign(node.cfg, statement)
+    ctx = (CHAIN, lab.genesis, lab.policy, payout_of)
+    restored = batch.restore_checkpoint(*ctx, checkpoint, certificate)
+    assert restored.snapshot() == node.snapshot()
+
+    with pytest.raises(Reject, match="another chain"):
+        batch.restore_checkpoint(H(["foreign"]), *ctx[1:], checkpoint, certificate)
+    with pytest.raises(Reject, match="complete verified history"):
+        batch.finalized_checkpoint(restored)
+    bad = deepcopy(checkpoint)
+    unspent = next(iter(bad["snapshot"]["state"]["utxo"].values()))
+    unspent["owner"] = H(["foreign owner"])
+    with pytest.raises(Reject, match="invalid signature"):
+        batch.restore_checkpoint(*ctx, bad, certificate)
+    bad = deepcopy(checkpoint)
+    bad["claims"][0] = dict(claim, amount=claim["amount"] + 1)
+    with pytest.raises(Reject, match="invalid signature"):
+        batch.restore_checkpoint(*ctx, bad, certificate)
+    bad_statement = batch.checkpoint_statement(bad["snapshot"], node.cfg, bad["batches"], bad["claims"])
+    with pytest.raises(Reject, match="certified origin"):
+        batch.restore_checkpoint(*ctx, bad, sign(node.cfg, bad_statement))
+
+    next_block, cert = lab.step()
+    restored.accept_block(next_block, cert)
+    assert restored.snapshot() == node.snapshot()

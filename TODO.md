@@ -51,7 +51,7 @@ Indexprüfung mit `python tools/todo/todo_check.py diff --base HEAD --staged`.
 Im laufenden Auftrag jeden geprüften Commit mit `git push origin HEAD:dev` sichern.
 Kein Force-Push, kein Merge, main unberührt lassen.
 
-1. **HEAL-001d** – [Manifest](docs/v32/HEAL_BATCH.md) an zertifizierte Payouts und den AQ7-Import anbinden. Belegweiterleitung mit Empfängerprüfung erproben und die Snapshotgröße nach dem Importvergleich neu messen.
+1. **HEAL-001d** – [AQ7-Checkpoint-Beleg](docs/v32/HEAL_BATCH.md) transportieren und dauerhaft atomar übernehmen. Größenvergleich mit vollständigem Checkpoint durchführen.
 2. **SCALE-001f / SCALE-001h** – [Labor](docs/v32/SKALIERUNG.md) an Genesis, Registry und Peer-Nachrichten anbinden. Belegverfügbarkeit bei Ausfall und Wiederanlauf über Prozesse prüfen.
 3. **PAY-001g** – [Rotationsprofil](docs/v32/PROTOCOL.md) mit ungleichmäßig langen Aufnahmetakten und unregelmäßigem Lieferausfall fachlich auf Aufgabengerechtigkeit prüfen.
 4. **HEAL-001b** – [dateibasierten Codec](docs/v32/SKALIERUNG.md) an signierte Layouts, Fragmentabruf und atomaren Ledger-Import anbinden.
@@ -675,9 +675,9 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Snapshots, Skalierung
 - Abhängigkeiten: SCALE-001e
 - Abnahme: Snapshotgröße wächst nicht mehr um ein vollständiges Commit-Zertifikat je Coin-Entscheidung (z. B. Zertifikate über Stapel von Entscheidungen oder Verweis auf zertifizierte Registry-Schritte); weiterhin jede Entscheidung beim Import prüfbar; Größenmessung vorher/nachher.
-- Stand: Bisher höchstens 532 bzw. 49 Entscheidungen in 64 MiB. Im AQ7-Labor benötigen acht gemeinsam signierte Entscheidungen bei 308 Sitzen 2.043.679 statt 16.341.816 Byte. Ein Manifest bindet die aus finalisierten AQ7-Zahlungen abgeleiteten Stapel an einen zertifizierten Kopf. Der Prüfer gleicht Transaktionskörper samt Besitzersignaturen und Eingangsabhängigkeiten mit dem Manifest und extern zertifizierten Payouts ab. Der Labortest prüft eine ausgegebene Folgezahlung und weist Refund-Eingänge ab.
+- Stand: Bisher höchstens 532 bzw. 49 Entscheidungen in 64 MiB. Im AQ7-Labor benötigen acht gemeinsam signierte Entscheidungen bei 308 Sitzen 2.043.679 statt 16.341.816 Byte. Der signierte Checkpoint bindet Zustand, Payout-Herkunft und Entscheidungsliste. Eine Laborreplik prüft den vollständigen Beleg, verwirft veränderte Payouts und setzt die Verarbeitung mit dem nächsten zertifizierten Block fort.
 - Beleg: [Messung und Grenzen](docs/v32/HEAL_BATCH.md), [Manifesttest](tests/v32/test_decision_batch.py), [Ausgangswerte](research/v32/scale_limits.json)
-- Restarbeit: Zertifizierte Payouts, atomaren Node-Import und Weiterleitung vollständiger AQ7-Belege anbinden. Bestehende Refund- und Einzel-QC-Pfade absichern. Snapshotgröße nach Importvergleich messen.
+- Restarbeit: Dauerhaften atomaren Node-Import und Netzwerkweiterleitung vollständiger AQ7-Checkpoint-Belege anbinden. Snapshotgröße einschließlich aller Belege messen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1123,3 +1123,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | BASE-001b | IN_PRUEFUNG | Sammelfehler des schnellen CI-Jobs mit fehlendem NumPy reproduziert. v31-Laborabhängigkeiten in beiden Jobs explizit aktiviert. | Korrigierten GitHub-Lauf auswerten |
 | 2026-12-18 | BASE-001f | ERLEDIGT | Flaky-Test reproduziert. Nullbytes waren auf dem Füllblatt bereits der gültige Inhalt. Garantierte Bitänderung und deterministischer Füllblatt-Test hinzugefügt. | – |
 | 2026-12-18 | SCALE-001i | IN_ARBEIT | Collectortest mit 56, 84 und 112 Sitzen. Bei 112 Sitzen braucht das Quorum nach Pufferverlust erneut zugestellte Stimmen. | Mehrprozessmessung und Pufferanpassung |
+| 2026-12-18 | HEAL-001d | IN_ARBEIT | Signierter AQ7-Checkpoint bindet Payouts und Zustand. Laborreplik prüft den vollständigen Beleg und übernimmt den nächsten zertifizierten Block. | Persistenz, Transport und vollständige Größenmessung |

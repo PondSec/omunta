@@ -3,11 +3,16 @@
 The caller supplies the pinned genesis, verified epoch configuration and head.
 """
 from ..core import coins
-from ..core.codec import H, MAX_ITEMS, hexstr, integer, require
-from .epochs import check_quorum
+from copy import deepcopy
+
+from ..core.codec import H, MAX_ITEMS, fields, hexstr, integer, require
+from .epochs import Node, check_quorum, proposal_digest
 
 DOMAIN = "OMUNTA/v32/lab/heal-decisions/1"
 MANIFEST_DOMAIN = "OMUNTA/v32/lab/heal-decision-manifest/1"
+CHECKPOINT_DOMAIN = "OMUNTA/v32/lab/heal-checkpoint/1"
+CHECKPOINT_SNAPSHOT_FIELDS = ("chain height head state epoch_config tcs measurements last_change_period "
+                              "frozen last_cert last_block")
 MAX_DECISIONS = 4096
 
 
@@ -71,6 +76,10 @@ def verify_payments(chain, cfg, height, head, batches, signatures, transactions,
     checkpoint. Refund coins belong to the legacy per-input protocol.
     """
     decisions = verify_manifest(chain, cfg, height, head, batches, signatures)
+    return _verify_payments(chain, decisions, transactions, certified_claims)
+
+
+def _verify_payments(chain, decisions, transactions, certified_claims):
     remaining = {}
     for coin_id, txid in decisions:
         remaining.setdefault(txid, []).append(coin_id)
@@ -87,3 +96,51 @@ def verify_payments(chain, cfg, height, head, batches, signatures, transactions,
             require(source.get(coin["id"]) == coin, "payment input has no matching certified origin")
         outputs.update((coin["id"], coin) for coin in coins.output_coins(tx))
     return decisions
+
+
+def checkpoint_statement(snap, cfg, batches, claims):
+    """Commit to the AQ7 snapshot, continuation metadata and spent payouts."""
+    require(fields(snap, CHECKPOINT_SNAPSHOT_FIELDS), "checkpoint snapshot fields")
+    manifest = manifest_statement(snap["chain"], cfg, snap["height"], snap["head"], batches)
+    require(type(claims) is list and len(claims) <= MAX_ITEMS, "checkpoint claims")
+    previous = ""
+    for coin in claims:
+        coins.check_coin(coin)
+        require("claim" in coin["origin"] and coin["id"] > previous, "checkpoint claim order or origin")
+        previous = coin["id"]
+    frozen = snap["frozen"]
+    pending = proposal_digest(frozen["proposal"]) if frozen is not None else None
+    return [CHECKPOINT_DOMAIN, manifest, Node.snapshot_root(snap), H(snap["measurements"]),
+            snap["last_change_period"], pending, H([H(coin) for coin in claims])]
+
+
+def finalized_checkpoint(node):
+    """Build the checkpoint offer from a lab replica with complete verified history."""
+    require(len(node.blocks) == node.height, "checkpoint needs complete verified history")
+    _, batches = finalized_manifest(node)
+    transactions = [tx for record in node.blocks for tx in record["block"]["txs"]]
+    claims = [coin for tx in transactions for coin in tx["inputs"] if "claim" in coin["origin"]]
+    checkpoint = {"snapshot": node.snapshot(), "batches": batches, "transactions": transactions,
+                  "claims": sorted(claims, key=lambda coin: coin["id"])}
+    return deepcopy(checkpoint)
+
+
+def restore_checkpoint(chain, genesis_cfg, policy, payout_of, checkpoint, signatures):
+    """Validate a checkpoint and return a separate AQ7 lab replica."""
+    require(fields(checkpoint, "snapshot batches transactions claims"), "checkpoint fields")
+    checkpoint = deepcopy(checkpoint)
+    snap, batches, claims = checkpoint["snapshot"], checkpoint["batches"], checkpoint["claims"]
+    require(fields(snap, CHECKPOINT_SNAPSHOT_FIELDS), "checkpoint snapshot fields")
+    require(integer(snap["height"]) and (snap["last_block"] is None) == (snap["height"] == 0),
+            "checkpoint head evidence")
+    require(snap["chain"] == chain, "checkpoint for another chain")
+    candidate = Node.restore(snap, genesis_cfg, policy, payout_of)
+    message = checkpoint_statement(snap, candidate.cfg, batches, claims)
+    check_quorum(candidate.cfg, signatures, message, "checkpoint")
+    decisions = tuple(tuple(entry) for batch in batches for entry in batch)
+    require(dict(decisions) == candidate.state["spent"], "checkpoint decisions differ from state")
+    transactions = checkpoint["transactions"]
+    _verify_payments(chain, decisions, transactions, {coin["id"]: coin for coin in claims})
+    used_claims = {coin["id"] for tx in transactions for coin in tx["inputs"] if "claim" in coin["origin"]}
+    require(used_claims == {coin["id"] for coin in claims}, "checkpoint payout coverage")
+    return candidate

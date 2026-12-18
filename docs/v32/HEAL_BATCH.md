@@ -34,13 +34,24 @@ geprüften Transaktionsausgang oder einem unabhängig zertifizierten Payout
 übereinstimmen. Der Aufrufer liefert diese Payouts für den Checkpoint.
 Ein Labortest führt eine Zahlung und die Weitergabe ihres Ausgangs aus.
 
+`finalized_checkpoint` erzeugt einen vollständigen Laborbeleg aus einem
+AQ7-Knoten mit verifizierter Blockhistorie. Die Signierer binden den
+Snapshot-Zustand, die zur Fortsetzung nötigen Messwerte und die bereits
+ausgegebenen Payouts an das Entscheidungsmanifest. `restore_checkpoint`
+prüft diesen Beleg mit explizit vorgegebener Chain und Genesis. Der
+Empfänger prüft die Epochennachweise, das Checkpoint-Quorum und die
+Zahlungskörper samt Payout-Herkunft. Erst danach erhält er eine neue
+Laborreplik. Der Test stellt einen Checkpoint mit bereits verbrauchtem
+Payout wieder her, verwirft Änderungen an Zustand und Payout und setzt
+die Replik mit dem nächsten zertifizierten Block fort.
+
 AQ7 finalisiert Mehrfacheingänge atomar, daher weist dieser Pfad Refund-Coins
 ab. Im bestehenden Node belegt eine Einzel-QC die Entscheidung für genau
 einen Eingang. Refunds und Belege für Wallets und Peers verwenden diese QCs
 weiterhin. Eine AQ7-Manifestunterschrift lässt sich nicht in die einzelnen
-Signaturen umwandeln. Für die Node-Integration fehlen der Abruf zertifizierter
-Payouts, ein Importpfad und eine Möglichkeit, bei der Weiterleitung den
-kompletten Manifestbeleg zu verifizieren.
+Signaturen umwandeln. Für die Node-Integration fehlen der Transport
+vollständiger Belege, die dauerhafte atomare Übernahme und der
+Größenvergleich eines vollständigen Checkpoints.
 
 ## SCALE-001h · Transportversuch
 
