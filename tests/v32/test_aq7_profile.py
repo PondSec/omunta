@@ -38,7 +38,8 @@ def test_profile_equals_v28_except_rule():
     p = P.cooperative(15, profile="v32-adaptive-q7")
     assert p.quorum_rule == AQ7 and p.cohort_cap and p.reserve_obligations
     assert P.parse(p.wire()) == p
-    assert P.AQ7_PROFILES == ("v32-adaptive-q7", P.AQ7_BATCH_PROFILE)
+    assert {"v32-adaptive-q7", P.AQ7_BATCH_PROFILE, P.POCC_PROFILE} <= set(P.AQ7_PROFILES)
+    assert all(P.cooperative(15, profile=name).quorum_rule == AQ7 for name in P.AQ7_PROFILES)
     assert not set(P.AQ7_PROFILES) & set(P.Q7_PROFILES)
 
 

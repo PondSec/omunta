@@ -253,7 +253,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abhängigkeiten: SCALE-001f
 - Abnahme: `tests/v28/test_q7_profile.py::test_cooperative_genesis_rules_by_profile` grün auf dev, ohne die Prüfung abzuschwächen.
 - Stand: Seit dem Profil `v32-aq7-delivery-batch` (SCALE-001f) steht in `COOP_PROFILES` ein zweites AQ7-Profil. Der Test kannte nur `v32-adaptive-q7` und baute für das Stapelprofil eine 3 × 4-Welt, die die Genesis korrekt mit „aq7 needs exactly 7 regions“ ablehnt. Erstmals sichtbar im GitHub-Job `test` auf PR #11 (vorher lief keine CI). Der Test leitet die AQ7-Profile jetzt aus `P.AQ7_PROFILES` ab und prüft für jedes die Regel AQ7 in der 7 × 4-Geometrie.
-- Beleg: [tests/v28/test_q7_profile.py](tests/v28/test_q7_profile.py)
+- Beleg: [Geometrie je Profil](tests/v28/test_q7_profile.py) und [Regel je registriertem AQ7-Profil](tests/v32/test_aq7_profile.py). Der AQ7-Test akzeptiert nach der Synchronisation auch `v32-pocc` und prüft dessen Regel mit.
 - Abnahmenachweis: `PYTHONPATH=src python3 -m pytest -q tests/v28/test_q7_profile.py` → 18 bestanden (vorher 1 fehlgeschlagen, auch auf sauberem dev 576a9bb).
 - Restarbeit: keine.
 - Verantwortlich: Entwicklung
@@ -1317,4 +1317,5 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | SCALE-001h | IN_ARBEIT | Native Registry-Zertifikate nach Verbindungsabbruch ab dem ersten fehlenden Teil abgerufen. Abweichendes Wiederholungsangebot abgewiesen, vollständiges Quorum nach Zusammenbau geprüft. | omuntad-Routing und Prozessprüfung |
 | 2026-12-18 | SCALE-001f | IN_ARBEIT | Collector sammelt pro Lieferstapel je Sitz eine gültige Bestätigung. AQ7-Regionalzähler werden inkrementell gepflegt und treffen dieselbe Entscheidung wie die Registry. | Automatische Angebote und Antworten im Node |
 | 2026-12-18 | SCALE-001f | IN_ARBEIT | omuntad sammelt Lieferbestätigungen automatisch. Guardians bestätigen nur selbst beobachtete Fragmente. 28 Guardians und zwei Full Nodes nahmen einen automatisch signierten Stapel mit beiden Lieferungen in Schritt 1 auf. | Wiederholbare Probe, Fallback-Last und Teilnachrichten |
+| 2026-12-18 | BASE-001g | ERLEDIGT | Nach Integration von v32-pocc prüft der AQ7-Profiltest die Regel aller registrierten AQ7-Profile einschließlich des neuen Profils. | – |
 | 2026-12-18 | POCC-002 | neu: IN_ARBEIT | Genesis-Profil `v32-pocc`: Ticket-/Plotbindung, chiapos-Prüfung in jeder Replik, Antwortfrist, zugewiesene Bandbreitenprober, Haushaltsdeckel, PoCC-Qualifikation, gewichtete Guardian-Verlosung, eigene Genesis-Kohorte; 18 Registry-Tests. | Simulationen, Mehrprozesslauf, Doku |
