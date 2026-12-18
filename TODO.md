@@ -19,10 +19,10 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 4 | 13 | 9 | 0 | 0 | 17 | 0 | 0 | 43 |
-| P1 | 13 | 3 | 4 | 0 | 6 | 4 | 0 | 0 | 30 |
-| P2 | 3 | 1 | 2 | 0 | 1 | 1 | 0 | 0 | 8 |
+| P1 | 13 | 3 | 6 | 0 | 6 | 5 | 0 | 0 | 33 |
+| P2 | 3 | 1 | 3 | 0 | 1 | 1 | 0 | 0 | 9 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **21** | **17** | **16** | **0** | **7** | **22** | **1** | **0** | **84** |
+| **Summe** | **21** | **17** | **19** | **0** | **7** | **23** | **1** | **0** | **88** |
 
 Offene P0-Einträge (26): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [Q7-003b](#q7-003b--wiederaufnahme-nach-halt-im-28er-netz), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
@@ -246,6 +246,18 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-18
 - Abnahmenachweis: `python -m pytest -q tests/v31/test_storage_market.py` prüft die Annahme eines intakten Füllblatts und die Ablehnung nach Bitänderung.
 
+### BASE-001g – Profiltest kennt das AQ7-Stapelprofil nicht
+- Status: ERLEDIGT
+- Priorität: P1
+- Bereich: Regression
+- Abhängigkeiten: SCALE-001f
+- Abnahme: `tests/v28/test_q7_profile.py::test_cooperative_genesis_rules_by_profile` grün auf dev, ohne die Prüfung abzuschwächen.
+- Stand: Seit dem Profil `v32-aq7-delivery-batch` (SCALE-001f) steht in `COOP_PROFILES` ein zweites AQ7-Profil. Der Test kannte nur `v32-adaptive-q7` und baute für das Stapelprofil eine 3 × 4-Welt, die die Genesis korrekt mit „aq7 needs exactly 7 regions“ ablehnt. Erstmals sichtbar im GitHub-Job `test` auf PR #11 (vorher lief keine CI). Der Test leitet die AQ7-Profile jetzt aus `P.AQ7_PROFILES` ab und prüft für jedes die Regel AQ7 in der 7 × 4-Geometrie.
+- Beleg: [tests/v28/test_q7_profile.py](tests/v28/test_q7_profile.py)
+- Abnahmenachweis: `PYTHONPATH=src python3 -m pytest -q tests/v28/test_q7_profile.py` → 18 bestanden (vorher 1 fehlgeschlagen, auch auf sauberem dev 576a9bb).
+- Restarbeit: keine.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
 ### SCALE-001 – Größenlimits vor jeder Skalierung auflösen
 - Status: IN_ARBEIT
 - Priorität: P0
@@ -1056,7 +1068,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Kommunikation
 - Abhängigkeiten: RELEASE-001a
 - Abnahme: Sachlicher Entwurf im Repository, nicht veröffentlicht.
-- Stand: Sachlicher Entwurf ohne Versprechen, nicht veröffentlicht.
+- Stand: Sachlicher Entwurf ohne Versprechen, nicht veröffentlicht. Inhalte am 2026-12-18 in die Informationsseite WEB-001 (`site/`) übernommen und um Geldpolitik, Grenzen und Ausschlüsse ergänzt.
 - Beleg: [docs/v32/OMUNTA_ORG_STATUS_ENTWURF.md](docs/v32/OMUNTA_ORG_STATUS_ENTWURF.md)
 - Restarbeit: Eigentümer prüft; Veröffentlichung erst nach RELEASE-001e.
 - Verantwortlich: Entwicklung
@@ -1103,6 +1115,42 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahmenachweis: `python -m build --wheel` erzeugt ein Wheel mit `License-Expression: Apache-2.0` sowie `licenses/LICENSE` und `licenses/NOTICE`; `md5sum LICENSE` ergibt 86d3f3a95c324c9479bd8986968f4327, die Prüfsumme des offiziellen LICENSE-2.0.txt.
 - Restarbeit: keine für diese ID; die Prüfung von Name und Marken ist nicht Teil dieser Aufgabe.
 - Verantwortlich: Eigentümer
+- Aktualisiert: 2026-12-18
+
+### RELEASE-001g – Repository für die Veröffentlichung vorbereiten
+- Status: IN_PRUEFUNG
+- Priorität: P1
+- Bereich: Freigabe
+- Abhängigkeiten: RELEASE-001f
+- Abnahme: Gesamte Git-Historie auf Geheimnisse geprüft und Befund dokumentiert; README als Einstieg mit Status, Haftungs- und Verkaufsausschluss und Offenlegung der KI-Nutzung; Dokumentationsindex; veraltete Angaben (Lizenz) korrigiert; Zitierdatei; Sichtbarkeit und private Schwachstellenmeldung auf GitHub vom Eigentümer eingeschaltet.
+- Stand: gitleaks 8.28.0 über alle 302 Commits: 63 Treffer, alle Fehlalarme (öffentliche ML-DSA-Schlüssel und ein Hash in Testdaten). README neu gegliedert (Status, Schnellstart, Aufbau, Dokumente, Arbeitsweise mit KI, Name, Lizenz); Versionsabschnitte stehen weiter im CHANGELOG. Neuer Index [docs/README.md](docs/README.md) trennt aktuelle Forschung und historische Berichte; historische Dateien wurden bewusst nicht verschoben, damit Verweise in Berichten und Prüfsummen gültig bleiben. KNOWN_LIMITATIONS Nr. 18 auf Apache-2.0 aktualisiert; CITATION.cff und Projektmetadaten (Autor, URLs) ergänzt.
+- Beleg: [Secret-Scan](research/release/SECRET_SCAN_2026-12-18.md), [README](README.md), [Dokumentationsindex](docs/README.md), [CITATION.cff](CITATION.cff)
+- Restarbeit: Eigentümer prüft README; Repository öffentlich schalten und „Private vulnerability reporting“ aktivieren (GitHub-Einstellungen); Marken- und Rechtsprüfung bleibt RELEASE-001e.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
+
+### DOC-002 – Whitepaper für die Veröffentlichung
+- Status: IN_PRUEFUNG
+- Priorität: P1
+- Bereich: Dokumentation
+- Abhängigkeiten: RELEASE-001g
+- Abnahme: Englisches Whitepaper von Joshua Pond über das Gesamtsystem (Zahlungen, AQ7, Kryptografie, Zulassung/Sybil, Geldpolitik, Vergütung, Heal, Grenzen, Status); jede Zahl aus Code oder verlinktem Bericht; ungelöste Probleme ausdrücklich benannt; reproduzierbarer Build als Web- und PDF-Fassung.
+- Stand: Quelle [docs/whitepaper/omunta-whitepaper.md](docs/whitepaper/omunta-whitepaper.md), Forschungsentwurf 1.0. Build `make whitepaper` ([tools/whitepaper/build.py](tools/whitepaper/build.py)): Webfassung pandoc → HTML mit vorgerendertem KaTeX (kein Client-JavaScript). Auf Wunsch des Eigentümers ist die PDF-Fassung seit 2026-12-18 ein wissenschaftlich gesetztes LaTeX-Paper ([Quelle](docs/whitepaper/omunta-whitepaper.tex), 11 Seiten A4, Latin Modern, Definition/Satz/Beweis, booktabs-Tabellen, zwei TikZ-Abbildungen, Literaturverzeichnis mit HotStuff und Z3); die frühere Chromium-Fassung bleibt als `--html-pdf` verfügbar. Zahlen aus docs/v32/aq7 (Parameter, Tabelle 7 × 4, PoCC-Probe), core/params.py (Emission, Reserve), docs/v19/PROTOCOL.md § 9 und den bisherigen Entwürfen Omunta-DE/EN übernommen, nicht neu gemessen. Ergänzt, nicht ersetzt, den LaTeX-Fachentwurf DOC-001b.
+- Beleg: [Whitepaper-Quelle](docs/whitepaper/omunta-whitepaper.md), [LaTeX-Quelle](docs/whitepaper/omunta-whitepaper.tex), [PDF](site/whitepaper/omunta-whitepaper.pdf), [Build](tools/whitepaper/build.py)
+- Restarbeit: Fachliche Durchsicht durch den Eigentümer; externe Begutachtung; Markdown- und LaTeX-Fassung bei Änderungen gemeinsam nachziehen.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
+
+### WEB-001 – Informationsseite omunta.org
+- Status: IN_PRUEFUNG
+- Priorität: P2
+- Bereich: Kommunikation
+- Abhängigkeiten: DOC-002, RELEASE-001c
+- Abnahme: Statische Seite DE/EN ohne Cookies, Tracking und Fremdressourcen; Inhalte nur informierend (kein Verkauf, keine Spenden, keine Kursangaben); klarer Ausschluss von Token-Verkauf und Handel; Datenschutzhinweis; Whitepaper online und als PDF; hell/dunkel und mobil geprüft; Sicherheitsheader.
+- Stand: [site/](site/) mit Startseite DE und EN, Whitepaper-Seite, 404, `_headers` (CSP nur `self`) und Betriebsanleitung. Logo und Einstiegstext der bisherigen Seite übernommen. Sichtprüfung per Chromium in hell, dunkel und 390 px Breite ohne Konsolenfehler oder fehlende Ressourcen. Ein Impressum ist auf Wunsch des Eigentümers nicht enthalten; ob die Seite als rein private Information davon befreit ist, ist eine Rechtsfrage (RELEASE-001e). Inhalte des Statusentwurfs RELEASE-001c übernommen.
+- Beleg: [site/index.html](site/index.html), [site/en/index.html](site/en/index.html), [site/README.md](site/README.md)
+- Restarbeit: Eigentümer prüft Texte; Hosting entscheiden (empfohlen Cloudflare Pages statt eigener IP); Veröffentlichung durch den Eigentümer.
+- Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
 ### FUTURE-001 – Omunta eCash
@@ -1229,3 +1277,6 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | Q7-001a | IN_ARBEIT | Apalache: Gegenproben mit 2T − N byzantinischen Sitzen (alte Konfiguration) und mit drei byzantinischen Regionen finden Konflikte; Induktionsschritt „byzantinisch in zwei Regionen“ 28 → 56 hielt. Erhaltung und Nichtnegativität als je eine Prüfbedingung gruppiert, weil 300 triviale Bedingungen je Übergang die Laufzeit bestimmten; Läufe mit dem neuen Stand wiederholt. | Induktionsschritte 28 → 56, 560 → 840 |
 | 2026-12-18 | Q7-001, Q7-001a | IN_ARBEIT → IN_PRUEFUNG | Apalache-Induktion für 28 → 56, 56 → 28, 560 → 840 (Byzantinerschranke und zwei Regionen) hält, Gegenproben finden Konflikte; Bericht FORMAL_VERIFICATION.md mit Statusmatrix bewiesen/begrenzt geprüft/offen. | Zweitprüfung, weitere Geometriepaare, Q7-001b |
 | 2026-12-18 | RELEASE-001f | EXTERN → ERLEDIGT | Eigentümer wählt eine freie Lizenz mit Patentklausel: Apache-2.0. LICENSE und NOTICE angelegt; LICENSE-DECISION.md, README, CONTRIBUTING, ROADMAP G10, RELEASE_CHECKLIST und pyproject.toml angepasst; Wheel trägt License-Expression Apache-2.0. MIT wegen fehlender Patentklausel verworfen. | – |
+| 2026-12-18 | RELEASE-001g, DOC-002, WEB-001, RELEASE-001c | neu: IN_PRUEFUNG | Secret-Scan der Historie ohne echte Treffer; README und Dokumentationsindex neu; englisches Whitepaper (Web und PDF) mit Build; statische Informationsseite DE/EN ohne Tracking; Lizenzangabe in KNOWN_LIMITATIONS korrigiert | Review durch Eigentümer, Repository öffentlich schalten, Hosting und Veröffentlichung |
+| 2026-12-18 | DOC-002 | IN_PRUEFUNG | PDF-Fassung als LaTeX-Paper neu gesetzt (11 Seiten, Satz/Beweis, Abbildungen, Literatur); Build über latexmk | Review durch Eigentümer |
+| 2026-12-18 | BASE-001g | neu: ERLEDIGT | Profiltest leitet AQ7-Profile aus `AQ7_PROFILES` ab; Stapelprofil wurde fälschlich als Dual-Profil geprüft | – |

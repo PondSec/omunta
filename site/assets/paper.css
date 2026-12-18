@@ -1,0 +1,69 @@
+/* Whitepaper typography (web and print). */
+.paper-doc { max-width: 44rem; margin: 0 auto; padding: 56px clamp(18px, 4vw, 32px) 96px; font-size: 17.5px; line-height: 1.68 }
+.paper-doc .title { text-align: center; margin-bottom: 40px }
+.paper-doc .logo { width: 84px; height: auto; display: block; margin: 0 auto 18px }
+.paper-doc h1 { font-size: clamp(40px, 7vw, 56px); font-weight: 650; letter-spacing: -.055em }
+.paper-doc .subtitle { font-size: 20px; color: var(--muted); margin: 10px auto 0; max-width: 30rem; line-height: 1.4; letter-spacing: -.02em }
+.paper-doc .byline { font-weight: 600; margin-top: 22px }
+.paper-doc .date { color: var(--muted); margin-top: 2px; font-size: 15px }
+.paper-doc h2 { font-size: 26px; font-weight: 650; margin: 56px 0 6px; max-width: none; letter-spacing: -.035em }
+.paper-doc h3 { font-size: 19px; margin: 34px 0 4px }
+.paper-doc p, .paper-doc li { color: color-mix(in srgb, var(--text) 88%, transparent) }
+.paper-doc ul, .paper-doc ol { padding-left: 1.3em }
+.paper-doc li { margin: 6px 0 }
+.paper-doc .abstract { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 16px; padding: 22px 26px; font-size: 16.5px }
+.paper-doc .abstract h2 { margin: 0 0 4px; font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--blue) }
+.paper-doc .toc { margin: 36px 0 0; font-size: 15.5px }
+.paper-doc .toc h2 { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: var(--blue); margin: 0 }
+.paper-doc .toc ul { list-style: none; padding-left: 0; columns: 2; column-gap: 32px }
+.paper-doc .toc ul ul { display: none }
+.paper-doc .toc li { margin: 3px 0; break-inside: avoid }
+.paper-doc .toc a { color: inherit; text-decoration: none }
+.paper-doc .toc a:hover { color: var(--accent) }
+@media (max-width: 600px) { .paper-doc .toc ul { columns: 1 } }
+.paper-doc table { border-collapse: collapse; width: 100%; margin: 22px 0 6px; font-size: 15px; font-variant-numeric: tabular-nums }
+.paper-doc th, .paper-doc td { padding: 7px 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top }
+.paper-doc th { font-weight: 600; border-bottom: 1.5px solid var(--text) }
+.paper-doc td[style*="right"], .paper-doc th[style*="right"] { text-align: right }
+.paper-doc caption { caption-side: bottom; text-align: left; color: var(--muted); font-size: 14px; padding-top: 8px }
+.paper-doc pre { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 12px; padding: 16px; overflow-x: auto; font-size: 12.5px; line-height: 1.35 }
+.paper-doc code { font-family: var(--mono); font-size: .88em }
+.paper-doc pre code { font-size: inherit }
+.paper-doc math[display="block"] { margin: 18px 0; overflow-x: auto; overflow-y: hidden }
+.paper-doc math { font-size: 1.06em }
+.paper-doc .colophon { margin-top: 56px; font-size: 13.5px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 18px }
+.paper-doc #references + p, .paper-doc #references ~ p { font-size: 15px }
+@media (max-width: 600px) { .paper-doc table { display: block; overflow-x: auto } }
+
+@page { size: A4; margin: 20mm 19mm 22mm }
+@media print {
+  :root, [data-mode=dark] { --bg: #fff; --bg-soft: #f4f6f6; --card: #fff; --text: #111; --muted: #555; --line: #d9dddd; --blue: #1c6e8b; --accent: #1c6e8b; color-scheme: light }
+  [data-mode] .black { display: block } [data-mode] .white { display: none }
+  body { background: #fff; font-size: 10.5pt }
+  .top { display: none }
+  .paper-doc { max-width: none; padding: 0; font-size: 10.5pt; line-height: 1.5 }
+  .paper-doc .title { margin: 30mm 0 14mm }
+  .paper-doc .logo { width: 30mm }
+  .paper-doc h1 { font-size: 34pt }
+  .paper-doc .subtitle { font-size: 14pt }
+  .paper-doc .abstract { font-size: 10pt; break-inside: avoid }
+  .paper-doc .toc { break-after: page }
+  .paper-doc h2 { font-size: 16pt; margin-top: 22pt; break-after: avoid }
+  .paper-doc h3 { font-size: 12pt; margin-top: 14pt; break-after: avoid }
+  .paper-doc table, .paper-doc pre, .paper-doc math[display="block"] { break-inside: avoid }
+  .paper-doc table { font-size: 9.5pt }
+  .paper-doc pre { font-size: 8pt }
+  .paper-doc a { color: inherit; text-decoration: none }
+  .paper-doc p, .paper-doc li { orphans: 3; widows: 3 }
+}
+.paper-doc section { padding: 0; border: 0 }
+@media print {
+  .paper-doc .title { margin: 12mm 0 8mm }
+  .paper-doc .toc { margin-top: 18pt }
+  .paper-doc .toc ul { columns: 2 }
+}
+.paper-doc .katex { font-size: 1.08em }
+.paper-doc .katex-display { margin: 18px 0; overflow-x: auto; overflow-y: hidden; padding: 2px 0 }
+@media print { .paper-doc .katex-display { break-inside: avoid } }
+[data-mode=dark] .paper-doc .logo.black, [data-mode=light] .paper-doc .logo.white { display: none }
+@media print { [data-mode] .paper-doc .logo.black { display: block } [data-mode] .paper-doc .logo.white { display: none } }
