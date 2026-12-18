@@ -341,7 +341,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Opt-in-Profil, genesis-gebunden; Tests zu Vollständigkeit, deterministischer Rekonstruktion, Duplikaten, Reihenfolge, Wiederanlauf und Speichergrenzen; Vergütungssemantik unverändert.
 - Stand: Separater AQ7-Laborstapel mit ursprünglichen Custody-Signaturen und gemeinsamer Bestätigung. Für dieselbe zertifizierte Zuteilung ergibt die Laboreinspeisung in die Registry bei voller und teilweiser Lieferung denselben Zahlungszustand wie Einzelquittungen. Für die spätere Profilintegration gibt es eine eigene Signaturdomäne für die an Genesis und Registry-Konfiguration gebundene Stapelbestätigung. Der Prüfer nutzt die native Konfigurationssicht und verlangt AQ7.
 - Beleg: [Versuch](docs/v32/SKALIERUNG.md), [Test](tests/v32/test_delivery_batch.py)
-- Restarbeit: Fertiger Beleg über einen von zwei Full Nodes eingereicht und mit 28 Guardian-Prozessen zertifiziert. Zwei Lieferungen vergütet und Geldmenge erhalten. [Prozessbeleg](research/v32/scaling/process-delivery-batch.json). Automatische Unterschriftensammlung und Teilnachrichten über den Mehrprozesspfad prüfen.
+- Restarbeit: Fertiger Beleg über einen von zwei Full Nodes eingereicht und mit 28 Guardian-Prozessen zertifiziert. Zwei Lieferungen vergütet und Geldmenge erhalten. [Prozessbeleg](research/v32/scaling/process-delivery-batch.json). Der geprüfte Collector zählt regionale Stimmen inkrementell. Automatische Angebote und Antworten sowie Teilnachrichten über den Mehrprozesspfad anbinden.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1303,3 +1303,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | SCALE-001i | IN_ARBEIT | 84-Sitze-Probe dokumentiert Startgrenze im Vier-CPU-Labor. Probe stoppt jetzt nach verfehlter Startfrist und signalisiert alle Daemons vor der gemeinsamen Wartefrist. | Wiederholung mit kontrollierter Last und Pufferdiagnose |
 | 2026-12-18 | SCALE-001h | IN_ARBEIT | Je Aussage und Runde sind zwei parallele Zertifikatsabrufe erlaubt. Eine dritte Quelle wartet auf Abschluss oder Abbruch; Speicher wächst damit linear zur Zertifikatsgröße. | Teilabruf nach Abbruch und Daemon-Routing |
 | 2026-12-18 | SCALE-001h | IN_ARBEIT | Native Registry-Zertifikate nach Verbindungsabbruch ab dem ersten fehlenden Teil abgerufen. Abweichendes Wiederholungsangebot abgewiesen, vollständiges Quorum nach Zusammenbau geprüft. | omuntad-Routing und Prozessprüfung |
+| 2026-12-18 | SCALE-001f | IN_ARBEIT | Collector sammelt pro Lieferstapel je Sitz eine gültige Bestätigung. AQ7-Regionalzähler werden inkrementell gepflegt und treffen dieselbe Entscheidung wie die Registry. | Automatische Angebote und Antworten im Node |

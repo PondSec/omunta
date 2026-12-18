@@ -65,6 +65,22 @@ def test_detached_custody():
     with pytest.raises(Reject):
         verify_registry(CHAIN, cfg.view, assignment, roster, rows, native_cert[:1])
 
+    collector = batch.Collector(CHAIN, cfg.view, assignment, roster, rows)
+    result = None
+    with pytest.raises(Reject, match="delivery batch signature"):
+        collector.add(native_cert[0][0], cert[0][1])
+    assert collector.add(*native_cert[0]) is None
+    assert collector.add(*native_cert[0]) is None
+    assert len(collector.acknowledgments) == 1
+    for seat, signature in reversed(native_cert[1:]):
+        result = collector.add(seat, signature)
+        assert bool(result) == cfg.view.geometry.satisfied(collector.acknowledgments)
+        if result is not None:
+            break
+    assert result is not None
+    assert verify_registry(CHAIN, cfg.view, assignment, roster, **result) == tuple(sorted(tasks))
+    assert collector.add(*native_cert[0]) is None
+
 
 def test_batch_requires_opt_in_genesis():
     world = aq7_world()

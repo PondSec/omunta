@@ -154,6 +154,10 @@ bytes compared with 384,945 bytes for two individual receipts with the same 28 s
 still open, as are the partial messages for larger certificates. Reproduction with
 `python tools/v32/process_delivery_batch.py`.
 
+The collector processes at most one signature per seat and emits a sorted
+batch when it reaches the first quorum. Each valid signature increments one
+of seven regional counters before evaluating the AQ7 predicate.
+
 ## 8. HEAL-001b · File-based encoding
 
 `omunta.heal.stream.encode_file` encodes a stable snapshot file into a new fragment directory. The function processes

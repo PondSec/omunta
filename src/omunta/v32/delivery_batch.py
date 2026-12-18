@@ -3,7 +3,7 @@
 The assignment and roster must be computed locally from certified state.
 Only the verified subset earns delivery credit. Missing work never earns it.
 """
-from ..core import custody, pq, rewards
+from ..core import aq7, custody, pq, rewards
 from ..core.certs import ConfigView, check_sigs
 from ..core.codec import H, fields, hexstr, require
 from ..core.quorum import AQ7
@@ -54,3 +54,30 @@ def registry_operators(chain: str, cfg: ConfigView, assignment, roster, receipts
     signers = check_sigs(cfg, acknowledgments, message)
     require(cfg.geometry.satisfied(signers), "delivery batch quorum")
     return tuple(receipt["op"] for receipt in receipts)
+
+
+class Collector:
+    """One locally verified candidate batch and one acknowledgment per seat."""
+
+    def __init__(self, chain: str, cfg: ConfigView, assignment, roster, receipts):
+        self.message = registry_statement(chain, cfg, assignment, roster, receipts)
+        self.digest = H(self.message)
+        self.cfg = cfg
+        self.receipts = receipts
+        self.acknowledgments = {}
+        self.closed = False
+        self.counts = [0] * len(cfg.geometry.regions)
+        self.region_index = {seat: i for i, (_, seats) in enumerate(cfg.geometry.regions) for seat in seats}
+
+    def add(self, seat, signature):
+        require(type(seat) is str and seat in self.cfg.eligible, "delivery batch signer")
+        if self.closed or seat in self.acknowledgments:
+            return None
+        require(pq.verify(self.cfg.key_of[seat], self.message, signature), "delivery batch signature")
+        self.acknowledgments[seat] = signature
+        self.counts[self.region_index[seat]] += 1
+        if not aq7.accept(self.counts, self.cfg.geometry.per_region):
+            return None
+        self.closed = True
+        return {"receipts": self.receipts,
+                "acknowledgments": [[seat, sig] for seat, sig in sorted(self.acknowledgments.items())]}

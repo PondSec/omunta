@@ -176,6 +176,10 @@ die Geldmenge blieb erhalten. Der Stapel misst 199.270 Byte gegenüber
 Automatische Erzeugung bleibt offen, ebenso die Teilnachrichten für größere
 Zertifikate. Reproduktion mit `python tools/v32/process_delivery_batch.py`.
 
+Der Collector verarbeitet höchstens eine Signatur je Sitz und erzeugt beim
+ersten Quorum einen kanonisch sortierten Stapel. Für jede Signatur aktualisiert
+er einen von sieben Regionalzählern und wendet das AQ7-Prädikat an.
+
 ## 8. HEAL-001b · Dateibasierte Kodierung
 
 `omunta.heal.stream.encode_file` kodiert eine stabile Snapshot-Datei in
