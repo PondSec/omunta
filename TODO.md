@@ -278,9 +278,9 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Regression, PoCC
 - Abhängigkeiten: BASE-001d, POCC-002a
 - Abnahme: Wiederholte vollständige Läufe protokollieren die tatsächlich zugeteilten Einheiten und den erfassten aggregierten Durchsatz. Ursachen für Abweichungen zwischen Einzel- und Gesamtläufen sind belegt.
-- Stand: Auf c3c2c11 erhielt eine von vier Identitäten im gemeinsam gemessenen Fenster eine Einheit, während der Test null erwartete. Der folgende Test der aggregierten Rate wurde dadurch nicht erreicht. Auf 3a730f5 waren fünf isolierte Fälle grün. Im Gesamtlauf mit POCC-002a auf 50ed506 meldete die Variante inflate-sybil dieselbe Abweichung.
+- Stand: Auf c3c2c11 erhielt eine von vier Identitäten im gemeinsam gemessenen Fenster eine Einheit, während der Test null erwartete. Der folgende Test der aggregierten Rate wurde dadurch nicht erreicht. Auf 3a730f5 waren fünf isolierte Fälle grün. Im Gesamtlauf mit POCC-002a auf 50ed506 meldete die Variante inflate-sybil dieselbe Abweichung. Gemeinsamer Zeitursprung und FIFO-Reservierung. Lastlauf inflate-sybil mit drei Meldungen, Median, Abstand und Aggregat in [Messdaten](research/v32/sybil/inflate-sybil.json): C erhielt 0 Einheiten, 8,002 Mbit/s empfangen.
 - Beleg: [Festgehaltener Regressionslauf](research/v32/DEV_REGRESSION.md), [PoCC-Prozessfälle](tests/v32/test_pocc_multiprocess.py)
-- Restarbeit: Messwerte je ehrlichem Prüfer, Abstände zur Schwelle und aggregierten Durchsatz im fehlgeschlagenen Fall getrennt erfassen.
+- Restarbeit: Wiederholte Gesamtläufe und WAN-Prüfung. Ursache auf 50ed506 ungeklärt.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -614,7 +614,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Mehrere per Beacon gewählte Prüfer-Sitze je Gruppe, Median- oder Mehrheitsregel in der Registry, Test mit einem bösartigen Prüfer.
 - Stand: Umgesetzt im Profil v32-pocc: Genesis-Feld pocc_probers (3, ungerade, 1–15); prober_seats wählt k verschiedene Sitze per H(Domäne, Chain, Beacon, Gruppe, j); Eintrag {group, members, reports}, jeder Bericht von einem zugewiesenen Sitz, höchstens einmal; mindestens m = ⌊k/2⌋+1 Berichte; gezählt wird der m-größte Wert (majority_total). Ein Lügner oder Schweiger von drei ändert nichts (Registry-Tests zu hoch/zu niedrig/fehlend, Mehrprozesslauf mit 3 Prüferprozessen, 17 Prozesse, ein Prüfer bläht Sybil-Gruppen ×20 auf oder meldet ehrliche mit 0: Einheiten unverändert). Zwei von drei Lügnern setzen sich durch; je Gruppe bei Sitzanteil q etwa 3q²−2q³ (25 %: 15,6 %).
 - Beleg: [tests/v32/test_pocc_protocol.py](tests/v32/test_pocc_protocol.py) (test_one_dishonest_prober_of_three_changes_nothing, test_two_dishonest_probers_of_three_win, test_majority_total_and_prober_assignment, test_pocc_probers_parameter_is_odd_and_bounded), [tests/v32/test_pocc_multiprocess.py](tests/v32/test_pocc_multiprocess.py), [research/v32/sybil/multiprocess.json](research/v32/sybil/multiprocess.json), [docs/v32/aq7/SYBIL_RESISTANCE.md](docs/v32/aq7/SYBIL_RESISTANCE.md) §4 und §5.2; Reproduktion: python -m pytest -q tests/v32/test_pocc_protocol.py tests/v32/test_pocc_multiprocess.py
-- Restarbeit: Parallelprüfung zu `inflate-sybil` unter [BASE-001i](#base-001i--mehrprozessmessung-für-gemeinsame-pocc-bandbreite-nachprüfen). Auf `50ed506` erhielt unter Gesamtsuitenlast eine von vier Sybil-Identitäten eine Einheit bei erwartetem Wert 0. Die Aggregatprüfung wurde im fehlgeschlagenen Lauf nicht erreicht. Bitte im gezielten Nachlauf `inflate-sybil` die drei Prüfermeldungen je Gruppe, Median und Abstand zur Qualifikationsschwelle sowie den aggregierten Uplink-Durchsatz protokollieren. Ehrliche Prüfermehrheit bleibt Annahme; Gleichzeitigkeit und Korrektheit der Messung sind nicht beweisbar; Wahl von k (3 oder 5) gegen Messgenauigkeit je Prüfer abwägen; WAN-Messung mit verteilten Prüfern (Laborlauf schließt das nicht).
+- Restarbeit: Parallelprüfung zu `inflate-sybil` unter [BASE-001i](#base-001i--mehrprozessmessung-für-gemeinsame-pocc-bandbreite-nachprüfen). Auf `50ed506` erhielt unter Gesamtsuitenlast eine von vier Sybil-Identitäten eine Einheit bei erwartetem Wert 0. Die Aggregatprüfung wurde im fehlgeschlagenen Lauf nicht erreicht. Gezielter Lastlauf mit Einzelwerten und Aggregat unter BASE-001i protokolliert. Ehrliche Prüfermehrheit bleibt Annahme; Gleichzeitigkeit und Korrektheit der Messung sind nicht beweisbar; Wahl von k (3 oder 5) gegen Messgenauigkeit je Prüfer abwägen; WAN-Messung mit verteilten Prüfern (Laborlauf schließt das nicht).
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1295,6 +1295,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-18 | BASE-001i | IN_PRUEFUNG | Gemeinsamer Zeitursprung und FIFO-Reservierung. Lastlauf inflate-sybil mit drei Meldungen, Median, Abstand und Aggregat in [Messdaten](research/v32/sybil/inflate-sybil.json): C erhielt 0 Einheiten, 8,002 Mbit/s empfangen. | Wiederholte Gesamtläufe und WAN-Prüfung. Ursache auf 50ed506 ungeklärt. |
 | 2026-12-18 | POCC-002b | IN_PRUEFUNG | Planungsgrenze je Prüfer und Gegenbeispiel zur Gleichverteilung dokumentiert (600 statt 5.600 bei einem Trio). | Lastverteilung und asymmetrische Ströme im WAN prüfen. |
 | 2026-12-17 | TODO-001 | neu: IN_ARBEIT | TODO.md als einzige Liste angelegt; offene Punkte aus ROADMAP, KNOWN_LIMITATIONS, docs/v26/NEXT_STEPS, docs/v028 §8, docs/heal/STATUS §5 und docs/v31 übernommen | CI, Regeln, Verlinkung |
 | 2026-12-17 | Q7-001, Q7-002, Q7-003, POCC-001 | neu: IN_ARBEIT | dem parallelen Thread „Build v0.32 Adaptive Q7 und PoCC“ (`dev-adaptive-q7`) zugeordnet | Ergebnisse beim Zusammenführen eintragen |

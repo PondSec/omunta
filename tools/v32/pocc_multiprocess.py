@@ -5,13 +5,12 @@ Processes (multiprocessing, spawn):
 * ``probers`` (default 3, POCC-002a) **prober** processes (TCP servers). Each
   receives 1/k of every prover's stream and attests k times its measured rate.
   After every expected prover is connected a prober sends all of them a fresh
-  nonce at the same moment t0 (the probers start within milliseconds of each
-  other). A prover's credited
+  nonce after a barrier, with a shared monotonic window origin t0. A prover's credited
   rate counts only bytes that arrive in [t0 + L, t0 + L + T] (L = lead-in,
   T = window). Every received byte must equal SHAKE-256(domain | nonce | id),
   so nothing can be precomputed.
 * one **uplink relay** per physical uplink: forwards prover -> prober through
-  one shared token bucket at the uplink rate (the emulated upload). Several
+  one shared FIFO reservation queue at the uplink rate (the emulated upload). Several
   provers behind the same relay share that uplink, whatever groups they declare.
 * one **prover** per credential.
 
@@ -91,21 +90,21 @@ def prover(addr, cid, nbytes, ready, pace_bps=None, probers=1):
 class Bucket:
     def __init__(self, rate_bps):
         self.rate = rate_bps / 8.0
-        self.tokens = 0.0
-        self.t = time.monotonic()
+        self.tail = None
         self.lock = threading.Lock()
 
     def take(self, n):
-        while True:
-            with self.lock:
-                now = time.monotonic()
-                self.tokens = min(self.tokens + (now - self.t) * self.rate, 8192.0)
-                self.t = now
-                if self.tokens >= n:
-                    self.tokens -= n
-                    return
-                wait = (n - self.tokens) / self.rate
-            time.sleep(min(wait, 0.005))
+        # Reserve once instead of racing other threads for refilled tokens.
+        # Bound catch-up after scheduler stalls to 50 ms. Sleep outside
+        # the lock so flows can book slots even if a thread wakes late.
+        with self.lock:
+            now = time.monotonic()
+            start = now if self.tail is None else max(self.tail, now - 0.050)
+            self.tail = start + n / self.rate
+            deadline = self.tail
+        delay = deadline - time.monotonic()
+        if delay > 0:
+            time.sleep(delay)
 
 
 def relay(listen_port, targets, rate_bps, ready):
@@ -153,7 +152,7 @@ def relay(listen_port, targets, rate_bps, ready):
 
 
 # ------------------------------------------------------------------ prober
-def prober(port, expected, lead, window, out_q, ready):
+def prober(port, expected, lead, window, out_q, ready, barrier, origin):
     srv = socket.socket()
     srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     srv.bind(("127.0.0.1", port))
@@ -168,7 +167,10 @@ def prober(port, expected, lead, window, out_q, ready):
         conns[line[:-1].decode()] = c
     nonce = os.urandom(32)
     results = {}
-    t0 = time.monotonic()
+    if barrier.wait(timeout=60) == 0:
+        origin.value = time.monotonic()
+    barrier.wait(timeout=60)
+    t0 = origin.value
     for c in conns.values():
         c.sendall(nonce)
     lo, hi = t0 + lead, t0 + lead + window
@@ -214,16 +216,20 @@ def _window(uplinks, b0, lead, window, ctx, probers):
     ``probers`` prober processes. Returns one result dict per prober."""
     creds = [c for u in uplinks.values() for c in u["creds"]]
     ports, queues, procs = [], [], []
+    barrier, origin = ctx.Barrier(probers), ctx.Value("d", 0)
     for _ in range(probers):
         port, q, ev = free_port(), ctx.Queue(), ctx.Event()
-        p = ctx.Process(target=prober, args=(port, creds, lead, window, q, ev), daemon=True)
+        p = ctx.Process(target=prober, args=(port, creds, lead, window, q, ev, barrier, origin), daemon=True)
         p.start()
         ev.wait(10)
         ports.append(port)
         queues.append(q)
         procs.append(p)
     targets = [("127.0.0.1", port) for port in ports]
-    nbytes = b0 * (lead + window) // 8
+    # Supply data for the entire paced interval. At 1.02 B0 the old
+    # B0-sized payload ran dry before the end of the measurement.
+    pace = b0 * 1.02
+    nbytes = int(pace * (lead + window) / 8) + probers * CHUNK
     for name, u in uplinks.items():
         rp = free_port()
         ev = ctx.Event()
@@ -233,7 +239,7 @@ def _window(uplinks, b0, lead, window, ctx, probers):
         ev.wait(10)
         for cid in u["creds"]:
             ev2 = ctx.Event()
-            pp = ctx.Process(target=prover, args=(("127.0.0.1", rp), cid, int(nbytes), ev2, b0 * 1.02, probers),
+            pp = ctx.Process(target=prover, args=(("127.0.0.1", rp), cid, nbytes, ev2, pace, probers),
                              daemon=True)
             pp.start()
             procs.append(pp)

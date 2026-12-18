@@ -126,3 +126,24 @@ threshold, and aggregate throughput. The failure remains open.
 The v19 end-to-end acceptance run on the same archived revision passed
 all 30 steps in 73 s. The TODO check, source manifest, Heal and research
 checksums, and Git whitespace check passed.
+
+## BASE-001i / POCC-002a – targeted rerun after f6fa30f
+
+Four competing CPU load processes with a four-core quota. Before the change only
+three of four identities passed in separate windows. With FIFO but no catch-up,
+honest participants also failed under concurrent load (A reported 3.355 / 3.355 /
+3.318 Mbit/s). Neither result establishes the historical cause on 50ed506.
+
+Each chunk now reserves one transmission slot on the shared uplink. The relay
+allows at most 50 ms of catch-up credit after scheduling delays. Probers share a
+monotonic time origin. Senders have enough data for the full interval at 1.02 B0.
+Tests use the lab tool's 1 s lead and 5 s window. Tolerance remains 30 permille.
+Rerun under CPU load with
+`python -m pytest -q -s 'tests/v32/test_pocc_multiprocess.py::test_global_window_through_the_registry[inflate-sybil]'`.
+
+[Measurement in bit/s](sybil/inflate-sybil.json). The first report in each Sybil
+group was multiplied by 20. The highest C median was 2.536 Mbit/s against a
+3.880 Mbit/s threshold. A, B1 and B2 each earned one unit, all C and D earned zero.
+The raw median sum was 7.805 Mbit/s and combined receiver throughput about
+8.002 Mbit/s. These quantities need not agree. Both are checked before unit
+assertions. This is a loopback run. WAN and full regression remain separate.

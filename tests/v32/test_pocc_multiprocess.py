@@ -8,6 +8,7 @@ group (2 B0), a Sybil operator with four credentials in four declared groups
 behind one 2 B0 uplink, and one with three credentials in one group behind
 2 B0. MEASURED on loopback; not a WAN result.
 """
+import json
 import sys
 from pathlib import Path
 
@@ -25,7 +26,7 @@ B0 = MP.SCENARIO_B0
 
 @pytest.fixture(scope="module")
 def measured():
-    return MP.run(MP.default_scenario(), b0=B0, lead=0.5, window=2.0)
+    return MP.run(MP.default_scenario(), b0=B0, lead=1.0, window=5.0)
 
 
 def test_processes_and_content(measured):
@@ -51,29 +52,46 @@ def test_global_window_through_the_registry(measured, tmp_path, liar):
     w.to_epoch_open()                       # tickets count from epoch + 2 (POCC-002d)
     space = [e for n in names for e in w.space(cid[n], tk[n])]
     probes = []
+    submitted = {}
     for g, a in measured["attestations"].items():
         totals = list(a["reports"])
         if liar == "inflate-sybil" and g.startswith(("gC", "gD")):
             totals[0] *= 20
         if liar == "deflate-honest" and g in ("gA", "gB"):
             totals[0] = 0
+        submitted[g] = totals
         seats = w.assigned(g)
         probes.append(w.probe(g, 0, {cid[n]: b for n, b in a["members"].items()},
                               reports=dict(zip(seats, totals))))
     w.evidence(space, probes)
     w.to_epoch_open()
     units = {n: w.book["history"][cid[n]][-1] for n in names}
-    assert units["A"] == units["B1"] == units["B2"] == 1                 # honest: one unit each
-    assert sum(units[f"C{i}"] for i in range(1, 5)) == 0                  # 4 groups on 2 B0: nobody reaches B0
-    assert sum(units[f"D{i}"] for i in range(1, 4)) == 0                  # 3 claims on 2 B0: all scaled below B0
     rates = measured["rates"]
-    assert sum(rates[f"C{i}"] for i in range(1, 5)) <= 2 * B0 * 1.03      # one uplink is never multiplied
+    cids = [f"C{i}" for i in range(1, 5)]
+    aggregate = sum(rates[c] for c in cids)
+    physical = sum(sum(row[c] for c in cids) for row in measured["per_prober"]) / measured["probers"]
+    threshold = B0 * 970 // 1000
+    medians = {g: sorted(row)[1] for g, row in submitted.items()}
+    margins = {g: value - threshold * len(measured["attestations"][g]["members"])
+               for g, value in medians.items()}
+    print(json.dumps({"submitted_bps": submitted, "liar": liar, "units": units,
+                      "median_bps": medians, "group_margin_bps": margins,
+                      "measured_bps": measured["per_prober"],
+                      "margin_bps": [{c: v - threshold for c, v in row.items()}
+                                     for row in measured["per_prober"]],
+                      "reports_bps": {g: a["reports"] for g, a in measured["attestations"].items()},
+                      "C_median_sum_bps": aggregate, "C_received_bps": physical}, sort_keys=True))
+    assert physical <= 2 * B0 * 1.03
+    assert aggregate <= 2 * B0 * 1.03
+    assert units["A"] == units["B1"] == units["B2"] == 1
+    assert sum(units[c] for c in cids) == 0
+    assert sum(units[f"D{i}"] for i in range(1, 4)) == 0
 
 
 def test_separate_windows_would_multiply_one_uplink():
     """Control: the same Sybil probed group by group in separate windows passes
     with all four credentials. This is why the profile requires one global
     window per epoch; the registry cannot check timing itself (attestation)."""
-    r = MP.run({"sybil-c": MP.default_scenario()["sybil-c"]}, b0=B0, lead=0.5, window=2.0, sequential=True)
+    r = MP.run({"sybil-c": MP.default_scenario()["sybil-c"]}, b0=B0, lead=1.0, window=5.0, sequential=True)
     passed = sum(rate * 1000 // 970 >= B0 for rate in r["rates"].values())     # median of 3 probers
-    assert passed == 4
+    assert passed == 4, r["per_prober"]

@@ -142,3 +142,24 @@ noch getrennt zu erfassen. Der Fehlschlag bleibt offen.
 Die v19-End-to-End-Abnahme auf derselben archivierten Revision bestand
 alle 30 Schritte in 73 s. TODO, Quellmanifest, Heal- und
 Forschungsprüfsummen sowie Git-Whitespace waren gültig.
+
+## BASE-001i / POCC-002a – gezielter Nachlauf nach f6fa30f
+
+Vier konkurrierende CPU-Lastprozesse bei vier CPU-Kernen laut Quota. Vor dem Umbau
+bestanden bei getrennten Fenstern nur drei von vier Identitäten. Mit FIFO ohne
+Nachholen fielen unter paralleler Last auch ehrliche Teilnehmer aus (A meldete
+3,355 / 3,355 / 3,318 Mbit/s). Das erklärt den historischen Fall auf 50ed506 nicht.
+
+Jetzt reserviert jeder Datenblock einmal einen Sendeplatz am gemeinsamen Uplink.
+Nach Scheduler-Pausen darf das Relay höchstens 50 ms Zeitguthaben anrechnen. Die
+Prüfer nutzen denselben monotonen Zeitursprung. Der Sender hat genug Daten für
+die gesamte Sendedauer bei 1,02 B0. Die Tests verwenden 1 s Vorlauf und 5 s Messzeit
+wie das Laborwerkzeug. Die Toleranz bleibt 30 ‰. Nachlauf unter CPU-Last mit
+`python -m pytest -q -s 'tests/v32/test_pocc_multiprocess.py::test_global_window_through_the_registry[inflate-sybil]'`.
+
+[Messung in bit/s](sybil/inflate-sybil.json). Die erste Meldung je Sybil-Gruppe wurde
+mit 20 multipliziert. Bei 3,880 Mbit/s Schwelle lag der höchste C-Median bei
+2,536 Mbit/s. A, B1 und B2 erhielten je eine Einheit, alle C und D null. Summe der
+unverfälschten Einzelmediane 7,805 Mbit/s, aus den drei Empfängern zusammen rund
+8,002 Mbit/s. Die beiden Größen müssen nicht übereinstimmen. Beide werden vor den
+Einheiten geprüft. Das ist ein Loopback-Lauf, kein WAN- oder Gesamtsuitenbeleg.
