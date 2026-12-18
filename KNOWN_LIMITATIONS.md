@@ -52,5 +52,6 @@ Stated plainly, so nobody has to discover them.
 
 ## Legal
 
-18. No license has been chosen. Repository name, trademarks and legal status
-    have not been reviewed.
+18. The code is licensed under Apache-2.0 (RELEASE-001f). The name, trademarks
+    and the legal status in Germany and the EU have not been reviewed
+    (RELEASE-001e).

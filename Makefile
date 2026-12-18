@@ -2,7 +2,7 @@ PYTHON ?= python3
 export PYTHONPATH := $(CURDIR)/src
 .PHONY: check research smoke doctor dsce pq admission rioc resource arq resilience poea poea-v18 \
         v19 v19-test v19-e2e v19-tla v19-interop v19-image v19-devnet v19-compose v19-release v20-test \
-        todo-check todo-update todo-diff todo-hook todo-test
+        todo-check todo-update todo-diff todo-hook todo-test whitepaper site-preview
 
 # ---------------------------------------------------------------- TODO.md (TODO-001)
 # Single authoritative task list; rules in CONTRIBUTING.md. BASE defaults to dev.
@@ -53,6 +53,12 @@ v19-compose:
 
 v19-release:
 	$(PYTHON) tools/v19/release.py --out release-artifacts
+
+# ------------------------------------------------- whitepaper and website (DOC-002, WEB-001)
+whitepaper:
+	$(PYTHON) tools/whitepaper/build.py
+site-preview:
+	$(PYTHON) -m http.server -d site 8000
 
 # ------------------------------------------------- historical research (v0.9–v0.18)
 check:
