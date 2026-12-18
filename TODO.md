@@ -571,7 +571,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: FIFO, Kohorten-Cap, Auslosung, Kapazitätsgewichtung und Kombinationen mit identischen Kriterien verglichen (Gini, Amtszeiten, längste Wartezeit, ersetzte Gründersitze, Folgegenerationen); Mandatsarten getrennt getestet; frischer Node verifiziert Stand unabhängig.
 - Stand: v0.26 liefert FIFO + Kohorten-Cap mit Satz K1 ([docs/v26/DECENTRALIZATION.md](docs/v26/DECENTRALIZATION.md)); Der gepaarte Vergleich von acht Regeln, die 308-Sitze-Simulation und die getrennten Mandatstests sind abgeschlossen.
 - Beleg: [Regelvergleich](docs/v32/aq7/ROTATION.md#gepaarter-vergleich-rot-001b) und [Mandatstests](tests/v26/test_rotation_registry.py)
-- Restarbeit: ROT-001d und unabhängige Verifikation des Langzeitstands durch einen frischen Node.
+- Restarbeit: ROT-001d (vorwärtssichere Signaturen) und ROT-001e (Genesis-Kohorte); Prüfung, dass ein frischer Node den Stand unabhängig verifiziert.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1186,3 +1186,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | DOC-001a | IN_ARBEIT → IN_PRUEFUNG | Abnahmematrix aus TODO.md erzeugt; Abschlussbericht um belegte Ergebnisse zu ECON, ROT, POCC und VAULT ergänzt. | Testbericht nach Gesamtregression, Q7-Wiederanlaufbericht verlinken |
 | 2026-12-18 | ROT-001e | neu: OFFEN | Bewerber aus der Genesis-Kohorte wartet unter F unbeschränkt, solange anderswo ein Gründer im Übergangsmandat sitzt; Test ergänzt. | Regelvergleich, Eigentümerentscheidung |
 | 2026-12-18 | SCALE-001f | IN_ARBEIT | Genesis-Profil aktiviert Stapelprüfung in der Registry. Vergütungs- und Reserveabrechnung stimmen bei voller und teilweiser Lieferung mit Einzelbelegen überein. | Erzeugung, Peer-Abruf und Prozessabnahme |
+| 2026-12-18 | POCC-001, VAULT-001b, VAULT-001c, ROT-001 | unverändert | CHANGELOG-Einträge für die Laborarbeiten nachgetragen; ROT-001 verweist auf ROT-001e. | – |

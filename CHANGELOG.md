@@ -1,3 +1,11 @@
+# v0.32 vault, PoCC, rotation and money lab work on dev
+
+- POCC-001: `pocc.Registry.register` accepts an optional ticket key; with it, a space record counts only if its plot id equals `space_tickets.plot_id(ticket_pub, index)`, and a foreign plot id no longer claims ownership. Lab profile only, no genesis or consensus change.
+- POCC-001: `tools/v32/pocc_probe.py` measures the concurrent 1.75 MiB upload probe over TCP with an emulated shared uplink.
+- VAULT-001b: lab vault service `omunta.v32.vault_service` with separate holder processes (atomic fragment files, Merkle check on upload, inventory, fetch, storage proofs) and a wallet-side client with catalogue, upload journal, resume and status. Runs next to `omuntad`, not inside it.
+- VAULT-001c: fragment variant model `omunta.research.vault_variants` and `tools/v32/vault_variants.py` (5/7, 8/14, 20/50, 34/85).
+- ECON-001, ROT-001e, DOC-001a: tests for all halving boundaries, the end of emission and reserve rounding; a test for the genesis-cohort wait under rule F; `tools/v32/acceptance_matrix.py`. No protocol change.
+
 # v0.32 service rotation research
 
 - PAY-001g adds the opt-in genesis profile `v32-service-rotation` with FIFO admission at capacity and independent accounting replay. See [protocol](docs/v32/PROTOCOL.md).
