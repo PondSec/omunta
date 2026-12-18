@@ -26,6 +26,14 @@ def register(w, expiry, keys=None):
     return pq.key_id(pq.public_key(keys["service"]))
 
 
+def signed_receipt(w, assignment, op, fragment, seed):
+    digest = H([custody.DOMAIN, fragment.hex()])
+    message = custody.message(assignment, op, digest)
+    ack = [rewards.DOMAIN, "received", H(message)]
+    return {"op": op, "content": digest, "signature": pq.sign(seed, message),
+            "acknowledgments": [[seat, pq.sign(key, ack)] for seat, key in sorted(w.seat_seeds().items())]}
+
+
 def test_fifo_at_capacity():
     w = World(profile=PROFILE, full=2, service_pool_max=2, service_queue_max=2,
               service_admit_interval=2)
@@ -93,19 +101,12 @@ def test_saturated_pool_with_certified_deliveries(task_limit, interval, skipped_
 
     def deliver_round(*, withhold=False):
         rnd = w.round_body()
-        cfg = w.reg.config()
         assignment = w.reg.full_assignment(w.reg.s, rnd["slot"])
         fragments = custody.split(last_body, len(assignment["tasks"]))
         for op, task in sorted(assignment["tasks"].items()):
             if withhold:
                 continue
-            digest = H([custody.DOMAIN, fragments[task["index"]].hex()])
-            msg = custody.message(assignment, op, digest)
-            ack = [rewards.DOMAIN, "received", H(msg)]
-            rnd["full_service"].append({
-                "op": op, "content": digest, "signature": pq.sign(keys[op], msg),
-                "acknowledgments": [[seat, pq.sign(seed, ack)] for seat, seed in sorted(w.seat_seeds(cfg).items())],
-            })
+            rnd["full_service"].append(signed_receipt(w, assignment, op, fragments[task["index"]], keys[op]))
         effects = w.apply(w.base(rnd=rnd))
         assigned = assignment["operators"]
         assert effects["round"]["full_delivered"] == ([] if withhold else assigned)
@@ -168,6 +169,48 @@ def test_genesis_capacity_and_legacy_saturation():
     assert w.reg.s["ops"][op]["status"] == "service-exited"
 
 
+def test_guardian_and_service_earn_separately_and_duplicate_work_is_rejected():
+    w = World(profile=PROFILE, full=0, tasks=2, service_pool_max=2, service_queue_max=2,
+              service_admit_interval=1)
+    guardian = w.ops[0]
+    service_keys = {kind: pq.new_seed() for kind in ("service", "payout")}
+    service = register(w, 10, service_keys)
+    other_service = register(w, 10)
+    w.rounds(1)
+    previous = w.base(rnd=w.round_body())
+    w.apply(previous)
+    rnd = w.round_body()
+    assignment = w.reg.full_assignment(w.reg.s, rnd["slot"])
+    assert set(assignment["operators"]) == {service, other_service}
+    pieces = custody.split(previous, len(assignment["tasks"]))
+    receipt = signed_receipt(w, assignment, service, pieces[assignment["tasks"][service]["index"]],
+                             service_keys["service"])
+    before = w.reg.s
+    with pytest.raises(Reject, match="unique sorted full delivery recipients"):
+        w.apply(w.base(rnd=dict(rnd, full_service=[receipt, receipt])))
+    assert w.reg.s == before
+
+    effects = w.apply(w.base(rnd=dict(rnd, full_service=[receipt])))["round"]
+    assert effects["full_delivered"] == [service]
+    guardian_credit = w.reg.s["ops"][guardian.op_id]["minted"] - before["ops"][guardian.op_id]["minted"]
+    assert guardian_credit == effects["paid"][guardian.seat]
+    assert w.reg.s["ops"][service]["minted"] == w.reg.s["last_reward_budget"]["full_paid"] == 4 * params.ATOMS
+    assert w.reg.s["ops"][other_service]["earned"] == 0
+
+    owner = pq.key_id(pq.public_key(pq.new_seed()))
+    claims = []
+    for op, key in ((guardian.op_id, guardian.payout_seed), (service, service_keys["payout"])):
+        outputs = [{"owner": owner, "amount": w.reg.s["ops"][op]["available"]}]
+        claims.append({"op": op, "nonce": 0, "outputs": outputs,
+                       "sig": pq.sign(key, M.claim(w.chain, op, 0, outputs))})
+    coins = w.apply(dict(w.base(), claims=claims))["coins"]
+    assert {coin["origin"]["claim"]["op"] for coin in coins} == {guardian.op_id, service}
+    assert {coin["owner"] for coin in coins} == {owner} and len({coin["id"] for coin in coins}) == 2
+    with pytest.raises(Reject, match="claim nonce"):
+        w.apply(dict(w.base(), claims=claims))
+    w.reg.check_invariants()
+
+
 def test_rotation_payment_reaches_verified_wallet_across_restarts(tmp_path):
     w = World(profile=PROFILE, full=0, tasks=1, service_pool_max=1, service_queue_max=2,
               service_admit_interval=2, lock_rounds=3)
@@ -195,11 +238,7 @@ def test_rotation_payment_reaches_verified_wallet_across_restarts(tmp_path):
         assignment = w.reg.full_assignment(w.reg.s, slot)
         assert assignment["operators"] == [first]
         fragment, = custody.split(ledger.records[-1]["body"], 1)
-        digest = H([custody.DOMAIN, fragment.hex()])
-        statement = custody.message(assignment, first, digest)
-        ack = [rewards.DOMAIN, "received", H(statement)]
-        receipt = {"op": first, "content": digest, "signature": pq.sign(keys["service"], statement),
-                   "acknowledgments": [[seat, pq.sign(seed, ack)] for seat, seed in sorted(w.seat_seeds().items())]}
+        receipt = signed_receipt(w, assignment, first, fragment, keys["service"])
         assert ledger.submit_delivery({"slot": slot, "receipt": receipt}, now)
 
     ledger = Ledger(w.genesis, path, clock=lambda: now)

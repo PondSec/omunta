@@ -23,6 +23,16 @@ jedes zugewiesene Konto erhält höchstens einen Anteil, nicht verdiente Anteile
 nicht geliefert hat (`on_round`: Schleife über `assigned`). Ein nie zugewiesenes Konto hat
 `assigned = delivered = 0`; die 95-%-Quote ist erfüllt, das Minimum von 100 Lieferungen nicht.
 
+
+Ein Test führt einen Guardian und ein separates Dienstkonto, deren
+Auszahlungen dieselbe Wallet-Adresse nutzen. Der Guardian erhält seinen
+Sitzanteil und das Dienstkonto erhält genau einen Anteil für das
+bestätigte Fragment. Eine doppelte Quittung und ein wiederholter Claim
+werden abgewiesen. Das zweite zugewiesene Dienstkonto erhält ohne
+Lieferung null Atome.
+
+[Regression der Doppelrolle](../../tests/v32/test_pool_rotation.py)
+
 ## 2. Ist die Qualifikation erreichbar? (PAY-001c)
 
 Werkzeug [tools/v32/pay_qualification.py](../../tools/v32/pay_qualification.py), Ergebnis

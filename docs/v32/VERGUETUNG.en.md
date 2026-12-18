@@ -25,6 +25,15 @@ to guardians).
 not deliver (`on_round`: loop over `assigned`). An account that was never assigned has
 `assigned = delivered = 0`; the 95 % rate is met, the minimum of 100 deliveries is not.
 
+
+A test runs a guardian and a separate service account that both pay
+out to the same wallet address. The guardian earns its seat share and
+the service account earns one share for a certified fragment. The
+registry rejects a duplicate receipt and a repeated claim. The other
+assigned service account earns zero atoms without delivery.
+
+[Dual-role regression](../../tests/v32/test_pool_rotation.py)
+
 ## 2. Is the qualification reachable? (PAY-001c)
 
 Tool [tools/v32/pay_qualification.py](../../tools/v32/pay_qualification.py), result

@@ -18,13 +18,13 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| P0 | 3 | 12 | 10 | 0 | 0 | 19 | 0 | 0 | 44 |
+| P0 | 3 | 12 | 9 | 0 | 0 | 20 | 0 | 0 | 44 |
 | P1 | 12 | 4 | 11 | 0 | 6 | 6 | 0 | 0 | 39 |
 | P2 | 4 | 1 | 3 | 0 | 1 | 1 | 0 | 0 | 10 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **20** | **17** | **25** | **0** | **7** | **26** | **1** | **0** | **96** |
+| **Summe** | **20** | **17** | **24** | **0** | **7** | **27** | **1** | **0** | **96** |
 
-Offene P0-Einträge (25): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
+Offene P0-Einträge (24): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
 Offene externe Abnahmen (7): [TODO-001e](#todo-001e--branchschutz-mit-verpflichtendem-statuscheck-aktivieren), [BASE-001e](#base-001e--gitlab-ci-und-arm64-images), [PERF-001b](#perf-001b--hardwaremessungen-pi-zero-2-w-pi-5-dell-i5-9500-proxmox), [PERF-001c](#perf-001c--privater-lauf-mit-zwei-dann-vier-unabhängigen-teilnehmern), [PERF-001d](#perf-001d--dauerläufe-7-und-30-tage), [RELEASE-001d](#release-001d--unabhängige-externe-sicherheitsprüfung), [RELEASE-001e](#release-001e--rechtliche-beurteilung-deutschlandeu-und-datenschutz)
 
@@ -420,16 +420,17 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-17
 
 ### PAY-001a – Rollen und Anspruchsgründe
-- Status: IN_PRUEFUNG
+- Status: ERLEDIGT
 - Priorität: P0
 - Bereich: Full-Node-Vergütung
 - Abhängigkeiten: keine
 - Abnahme: Dokument trennt Full Node, registrierten Dienstanbieter, Bewerber, aktiven Dienstanbieter und Guardian, mit Codeverweisen; Doppelrollen und Doppelzahlung geprüft.
 - Stand: Fünf Rollen mit Anspruchsgrund und Codeverweisen beschrieben; doppelte Bezahlung derselben Lieferung ist durch eindeutige sortierte Empfänger je Runde ausgeschlossen; Doppelrollen mit getrennten Schlüsseln sind möglich und nicht verhinderbar.
-- Beleg: [docs/v32/VERGUETUNG.md](docs/v32/VERGUETUNG.md)
-- Restarbeit: Doppelrollen-Fall (Guardian und Dienstkonto derselben Person) als Test festhalten.
+- Beleg: [Rollen und Ansprüche](docs/v32/VERGUETUNG.md), [Doppelrollen-Test](tests/v32/test_pool_rotation.py)
+- Restarbeit: keine für Rollen und Doppelzahlung.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
+- Abnahmenachweis: Labortest führt zwei getrennte Konten mit derselben Wallet-Adresse. Die Registry weist die doppelte Lieferung und den wiederholten Claim ab. Ein zugewiesenes Dienstkonto ohne Leistung erhält keine Vergütung.
 
 ### PAY-001b – Pfad bis zur Wallet-Gutschrift messen
 - Status: ERLEDIGT
@@ -1433,3 +1434,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | PAY-001d | IN_PRUEFUNG | Genesis-Rotationsprofil mit signierter Quittung über zwei SQLite-Neustarts geprüft. Späte Wiederholung und Runde ohne neue Leistung zahlen nichts. 54/46, Poolwechsel, Geldmenge stimmen. | Aufgabenbasierte Amtsdauer, Wallet und Reservefreigabe |
 | 2026-12-18 | BASE-001d, BASE-001i | IN_PRUEFUNG | Vollständiger Lauf auf c3c2c11: 2.061 bestanden, ein tmpfs-Skip, eine PoCC-Abweichung. E2E 30/30. Fünf PoCC-Fälle auf 3a730f5 gezielt grün. | Gesamtlauf des aktuellen Stands unter vergleichbarer Last |
 | 2026-12-18 | PAY-001b | OFFEN → ERLEDIGT | Signierter Laborpfad vom Fragment zur Wallet: 432.000.000 Atome in Registry-Eintrag 6 und 368.000.000 Atome in Eintrag 9 nach Freigabe. Wallet und Node stimmen atomgenau überein. | Mehrrechner- und Dauerläufe separat |
+| 2026-12-18 | PAY-001a | IN_PRUEFUNG → ERLEDIGT | Guardian und getrenntes Dienstkonto erhalten je die passende Vergütung an dieselbe Wallet-Adresse. Doppelte Quittung und wiederholter Claim abgewiesen, keine Vergütung ohne Lieferung. | – |
