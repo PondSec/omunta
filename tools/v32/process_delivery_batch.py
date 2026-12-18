@@ -1,8 +1,9 @@
 """SCALE-001f: certify a fixture-built delivery batch over real loopback peers.
 
-The probe builds two real fragments and signs their shared receipt locally
-with the disposable lab keys. Only one Full Node receives the HTTP submission.
-It uses the live P2P, proposal, QC, registry and reward paths from there.
+By default the probe builds two real fragments and signs their shared receipt
+locally with the disposable lab keys. Only one Full Node receives the HTTP
+submission. With --automatic the nodes exchange their own fragments and
+acknowledgments over existing P2P sessions.
 """
 from __future__ import annotations
 
@@ -66,7 +67,27 @@ def signed_batch(net, ledger, assignment):
     return batch, separate
 
 
-def run(net, round_seconds):
+def automatic_batch(net, ledger, round_seconds):
+    for step in range(1, 9):
+        if wait_for_resume(net, step, time.monotonic() + 3 * round_seconds) is None:
+            raise RuntimeError(f"network did not finalize step {step}")
+        effect = replay(net, ledger, step + 1)["round"]
+        round_body = ledger.records[step]["body"]["round"]
+        batch = None if round_body is None else round_body["full_service"]
+        if type(batch) is not dict or len(batch["receipts"]) != 2:
+            continue
+        operators = sorted(receipt["op"] for receipt in batch["receipts"])
+        if sorted(effect["full_delivered"]) != operators or not ledger.supply()["conserved"]:
+            raise RuntimeError("batch payout or monetary accounting differs from the certified receipts")
+        if not agree(net, step + 1):
+            raise RuntimeError("processes disagree on certified history")
+        return {"profile": AQ7_BATCH_PROFILE, "processes": len(net.nodes), "verified_step": step,
+                "deliveries_paid": len(operators), "agreed_history": True, "conserved": True,
+                "mode": "automatic", "batch_bytes": len(encode(batch)), "acknowledgments": len(batch["acknowledgments"])}
+    raise RuntimeError("no automatic two-operator batch in eight certified steps")
+
+
+def run(net, round_seconds, *, automatic=False):
     for node in net.nodes:
         net.start(node)
     try:
@@ -74,6 +95,8 @@ def run(net, round_seconds):
             raise RuntimeError("network did not finalize the first registry step")
         genesis = json.loads((Path(net.root) / "full0/genesis.json").read_bytes())
         with closing(Ledger(genesis)) as ledger:
+            if automatic:
+                return automatic_batch(net, ledger, round_seconds)
             assignment = request(net, "full0", "/v1/rewards")["assignment"]
             if len(assignment["tasks"]) != 2:
                 raise RuntimeError("expected a task for each Full Node")
@@ -101,11 +124,13 @@ def run(net, round_seconds):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", type=int, default=34800)
+    parser.add_argument("--automatic", action="store_true", help="let nodes collect their own delivery batch")
     parser.add_argument("--out", type=Path)
     args = parser.parse_args()
-    round_seconds = 30
+    round_seconds = 25 if args.automatic else 30
     with tempfile.TemporaryDirectory(prefix="aq7-batch-") as temp:
-        report = run(Net(temp, AQ7_BATCH_PROFILE, args.base, round_seconds, full_nodes=2), round_seconds)
+        report = run(Net(temp, AQ7_BATCH_PROFILE, args.base, round_seconds, full_nodes=2), round_seconds,
+                     automatic=args.automatic)
     output = json.dumps(report, indent=2) + "\n"
     if args.out:
         args.out.write_text(output)

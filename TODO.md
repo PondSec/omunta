@@ -341,7 +341,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Opt-in-Profil, genesis-gebunden; Tests zu Vollständigkeit, deterministischer Rekonstruktion, Duplikaten, Reihenfolge, Wiederanlauf und Speichergrenzen; Vergütungssemantik unverändert.
 - Stand: Separater AQ7-Laborstapel mit ursprünglichen Custody-Signaturen und gemeinsamer Bestätigung. Für dieselbe zertifizierte Zuteilung ergibt die Laboreinspeisung in die Registry bei voller und teilweiser Lieferung denselben Zahlungszustand wie Einzelquittungen. Für die spätere Profilintegration gibt es eine eigene Signaturdomäne für die an Genesis und Registry-Konfiguration gebundene Stapelbestätigung. Der Prüfer nutzt die native Konfigurationssicht und verlangt AQ7.
 - Beleg: [Versuch](docs/v32/SKALIERUNG.md), [Test](tests/v32/test_delivery_batch.py)
-- Restarbeit: Fertiger Beleg über einen Full Node eingereicht und mit 28 Guardian-Prozessen zertifiziert. [Prozessbeleg](research/v32/scaling/process-delivery-batch.json). Im Folgeversuch erzeugte das 30-Prozess-Netz den Stapel selbst. Den automatischen Lauf reproduzierbar machen, Einzelbeleg-Fallback und Neustart weiter prüfen und Teilnachrichten anbinden.
+- Restarbeit: 30 Prozesse zertifizierten zwei tatsächlich übertragene Fragmente mit 19 automatisch gesammelten Bestätigungen. [Messlauf](research/v32/scaling/process-delivery-batch-automatic.json), reproduzierbar mit `tools/v32/process_delivery_batch.py --automatic`. Einzelbeleg-Fallback und Neustart weiter prüfen sowie Teilnachrichten anbinden.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1320,3 +1320,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | BASE-001g | ERLEDIGT | Nach Integration von v32-pocc prüft der AQ7-Profiltest die Regel aller registrierten AQ7-Profile einschließlich des neuen Profils. | – |
 | 2026-12-18 | POCC-002 | neu: IN_ARBEIT | Genesis-Profil `v32-pocc`: Ticket-/Plotbindung, chiapos-Prüfung in jeder Replik, Antwortfrist, zugewiesene Bandbreitenprober, Haushaltsdeckel, PoCC-Qualifikation, gewichtete Guardian-Verlosung, eigene Genesis-Kohorte; 18 Registry-Tests. | Simulationen, Mehrprozesslauf, Doku |
 | 2026-12-18 | POCC-002 | IN_ARBEIT | Mehrprozesslauf mit Prober-, Relay- und Prover-Prozessen durch die Registry: ehrliche Mitglieder je eine Einheit, Sybil-Gruppen hinter einem Uplink keine; getrennte Fenster vervielfachen einen Uplink. | Simulationen, Doku |
+| 2026-12-18 | SCALE-001f | IN_ARBEIT | Reproduzierbare Mehrprozessprobe mit automatischer Sammlung vergütet zwei Lieferungen. 19 Bestätigungen, 139.591 Byte, übereinstimmende Historie und atomgenaue Geldmenge. | Fallback, Neustart und Teilnachrichten |

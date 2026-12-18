@@ -184,6 +184,9 @@ Für die automatische Erzeugung bietet der View-0-Leader seine beobachteten
 Lieferungen in sortierter Form an. Andere Guardians bestätigen nur Belege
 für Fragmente, die sie selbst gesehen und geprüft haben. Ein 30-Prozess-Lauf
 zertifizierte auf diesem Weg beide Lieferungen bereits in Schritt 1.
+Der [reproduzierbare automatische Lauf](../../research/v32/scaling/process-delivery-batch-automatic.json)
+mit `python tools/v32/process_delivery_batch.py --automatic` bestätigte
+19 Signaturen auf 139.591 Bytes und atomgenaue Geldmengenerhaltung.
 Einzelbelege bleiben der Ersatzpfad. Dessen Nachrichtenlast und die
 Teilnachrichten für größere Zertifikate stehen noch zur Abnahme aus.
 

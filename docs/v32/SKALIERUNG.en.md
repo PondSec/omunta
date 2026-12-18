@@ -164,6 +164,11 @@ this path in step 1. Individual receipts remain available when a batch is
 missing. Fallback traffic and partial messages for larger certificates
 remain to be tested.
 
+Run `python tools/v32/process_delivery_batch.py --automatic` to reproduce the
+[automatic run](../../research/v32/scaling/process-delivery-batch-automatic.json).
+Its batch contained 19 signatures and measured 139,591 bytes. All processes
+agreed on the certified history and preserved the monetary supply to the atom.
+
 ## 8. HEAL-001b · File-based encoding
 
 `omunta.heal.stream.encode_file` encodes a stable snapshot file into a new fragment directory. The function processes
