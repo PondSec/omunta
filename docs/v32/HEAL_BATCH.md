@@ -143,3 +143,20 @@ Für die Wiederholung erzeugt `python tools/heal/replay_memory.py /tmp/heal-fixt
 
 [Einzelmessungen](../../research/v32/heal_replay_memory.json) ·
 [Messprogramm](../../tools/heal/replay_memory.py)
+
+## Spitzen-RAM beim Snapshot-Import
+
+Drei Vergleichsläufe je Stand importierten denselben 32.406.505 Byte großen
+Legacy-Snapshot mit 1.024 verketteten Zahlungen und echten Signaturen.
+Jeder Lauf erzeugte einen frischen Ledger, importierte den Snapshot, öffnete
+SQLite erneut und verglich die resultierenden Zustände. Alle Läufe erreichten
+denselben Kopf und einen Ledger mit 17.051.648 Byte. Nach der Freigabe des
+ersten Ledger-Objekts vor dem Replay sank der Spitzen-RSS im Median von
+108.356 auf 90.824 KiB. Die Medianzeit betrug 9,132 bzw. 10,062 s.
+Die Messung betrifft den Dateiimport ohne Abruf über das Netzwerk.
+
+Für eine Wiederholung `--include-snapshot` beim Erzeugen des Datensatzes
+mitgeben und anschließend je Revision `python tools/heal/replay_memory.py /tmp/heal-fixture --stage /tmp/heal-before.sqlite`
+mit frischem Zielpfad und passendem `PYTHONPATH` ausführen.
+
+[Einzelmessungen](../../research/v32/heal_snapshot_import_memory.json)

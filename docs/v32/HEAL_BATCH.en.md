@@ -118,3 +118,19 @@ To repeat the measurement, create a fixture with `python tools/heal/replay_memor
 
 [Individual measurements](../../research/v32/heal_replay_memory.json) ·
 [Measurement tool](../../tools/heal/replay_memory.py)
+
+## Peak memory during snapshot import
+
+Three runs per revision imported the same 32,406,505-byte legacy snapshot
+with 1,024 chained payments and real signatures. Each run created a fresh
+ledger, imported the snapshot, reopened SQLite and compared the resulting
+states. Every run reached the same head and a 17,051,648-byte ledger.
+After releasing the first ledger before replay, median peak RSS fell
+from 108,356 to 90,824 KiB. Median duration rose from 9.132 to 10.062 s.
+This measures local file import without network retrieval.
+
+To repeat, add `--include-snapshot` when creating the fixture, then run
+`python tools/heal/replay_memory.py /tmp/heal-fixture --stage /tmp/heal-before.sqlite`
+with a fresh target and the appropriate `PYTHONPATH` for each revision.
+
+[Individual measurements](../../research/v32/heal_snapshot_import_memory.json)

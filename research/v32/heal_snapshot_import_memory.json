@@ -1,0 +1,81 @@
+{
+  "fixture": "1024 chained zero-fee payments, 4 local test guardians, canonical legacy snapshot",
+  "host": {
+    "arch": "x86_64",
+    "cpu_quota": 4,
+    "python": "3.12.14",
+    "sqlite": "3.53.1"
+  },
+  "staging_runs": {
+    "after": {
+      "commit": "d40501d1502c019f7f55f46bd50e79d90360d11e",
+      "runs": [
+        {
+          "coins": 1024,
+          "conserved": true,
+          "head": "00164fa1bcadcc6cbf24a57e46b030fa7aa78065bea0820dd611df70b3f5e099",
+          "ledger_bytes": 17051648,
+          "rss_kib": 90824,
+          "seconds": 10.545548,
+          "snapshot_bytes": 32406505,
+          "step": 2
+        },
+        {
+          "coins": 1024,
+          "conserved": true,
+          "head": "00164fa1bcadcc6cbf24a57e46b030fa7aa78065bea0820dd611df70b3f5e099",
+          "ledger_bytes": 17051648,
+          "rss_kib": 90704,
+          "seconds": 10.061595,
+          "snapshot_bytes": 32406505,
+          "step": 2
+        },
+        {
+          "coins": 1024,
+          "conserved": true,
+          "head": "00164fa1bcadcc6cbf24a57e46b030fa7aa78065bea0820dd611df70b3f5e099",
+          "ledger_bytes": 17051648,
+          "rss_kib": 90832,
+          "seconds": 8.062024,
+          "snapshot_bytes": 32406505,
+          "step": 2
+        }
+      ]
+    },
+    "before": {
+      "commit": "b48e95a69d1f5b8f0b873979a287fc8d22ffe0a1",
+      "runs": [
+        {
+          "coins": 1024,
+          "conserved": true,
+          "head": "00164fa1bcadcc6cbf24a57e46b030fa7aa78065bea0820dd611df70b3f5e099",
+          "ledger_bytes": 17051648,
+          "rss_kib": 108536,
+          "seconds": 8.525741,
+          "snapshot_bytes": 32406505,
+          "step": 2
+        },
+        {
+          "coins": 1024,
+          "conserved": true,
+          "head": "00164fa1bcadcc6cbf24a57e46b030fa7aa78065bea0820dd611df70b3f5e099",
+          "ledger_bytes": 17051648,
+          "rss_kib": 108356,
+          "seconds": 10.127715,
+          "snapshot_bytes": 32406505,
+          "step": 2
+        },
+        {
+          "coins": 1024,
+          "conserved": true,
+          "head": "00164fa1bcadcc6cbf24a57e46b030fa7aa78065bea0820dd611df70b3f5e099",
+          "ledger_bytes": 17051648,
+          "rss_kib": 107784,
+          "seconds": 9.131882,
+          "snapshot_bytes": 32406505,
+          "step": 2
+        }
+      ]
+    }
+  }
+}
