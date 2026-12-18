@@ -19,6 +19,7 @@
 
 # v0.32 vault, PoCC, rotation and money lab work on dev
 
+- BASE-001i: Recorded the repeated shared-uplink observation under full-suite load after POCC-002a.
 - BASE-001i: Recorded the full-suite PoCC observation, the separate passing v19 acceptance run, and the focused retest after POCC-002a.
 - BASE-001h: The legacy PoEA polling regression waits for both evidence quarantine and ledger progress before restarting.
 - DOC-001a: Regenerated the acceptance matrix and linked the verified restart evidence and snapshot measurements from the progress report.
@@ -44,6 +45,7 @@
 - PAY-001d: Certified service-rotation regression covers receipt persistence, late delivery, and the 54/46 split through restart.
 - SCALE-001h: Native registry catch-up preserves the selected fragment manifest across peer changes.
 - SCALE-001h: Native registry catch-up writes only the new staged fragment before updating its persistent piece list.
+- HEAL-001b: Five-fragment repair reconstructs only the target fragment with bounded file buffers.
 - HEAL-001b: Same-region repair resumes downloads into a temporary file and installs the verified fragment atomically.
 - HEAL-001b: Periodic audits hash locally installed fragments through a bounded file buffer.
 - HEAL-001b: Heal startup removes interrupted upload staging files while retaining resumable recovery downloads.

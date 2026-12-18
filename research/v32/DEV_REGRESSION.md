@@ -121,3 +121,24 @@ Die separat ausgeführte v19-Abnahme auf dem archivierten `c3c2c11`
 bestand alle 30 Schritte in 84 s. Quellmanifest mit 1.982 Dateien,
 Heal- und Forschungsprüfsummen, TODO-Prüfung sowie Git-Whitespace waren
 auf diesem Stand gültig.
+
+## Gesamtlauf mit POCC-002a
+
+Auf `50ed506` liefen 2.081 Fälle auf drei Workern in 1.126,34 s.
+2.079 waren erfolgreich. Der begrenzte tmpfs konnte weiterhin nicht
+eingehängt werden. Ein PoCC-Fall schlug erneut fehl. In
+`test_global_window_through_the_registry[inflate-sybil]` erreichte
+eine der vier Identitäten eine Einheit. Die anderen beiden Varianten
+desselben Tests bestanden. Auch in diesem Lauf stoppte der betroffene
+Test vor der Auswertung des aggregierten Durchsatzes.
+
+Ein Median aus drei Meldungen liegt bei höchstens einem fehlerhaften
+Prüfer zwischen den beiden ehrlichen Messwerten. Diese Eigenschaft setzt
+keine Aufteilung eines gemeinsamen Uplinks auf einzelne Verbindungen
+voraus. Für die beobachtete Einzelzuteilung sind Verteilung der
+gemessenen Raten, Reserve zur Schwellgrenze und aggregierter Durchsatz
+noch getrennt zu erfassen. Der Fehlschlag bleibt offen.
+
+Die v19-End-to-End-Abnahme auf derselben archivierten Revision bestand
+alle 30 Schritte in 73 s. TODO, Quellmanifest, Heal- und
+Forschungsprüfsummen sowie Git-Whitespace waren gültig.

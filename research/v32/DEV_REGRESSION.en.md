@@ -107,3 +107,22 @@ needs a full regression under comparable load.
 The separate v19 acceptance test on the archived `c3c2c11` passed all
 30 steps in 84 s. The source manifest covered 1,982 files. Heal and
 research checksums, the TODO check and Git whitespace checks passed.
+
+## Full regression with POCC-002a
+
+On `50ed506`, three workers ran 2,081 cases in 1,126.34 s. Of those,
+2,079 passed. The bounded tmpfs could still not be mounted. One PoCC
+case failed again. In
+`test_global_window_through_the_registry[inflate-sybil]`, one of four
+identities earned one unit. The other two variants of the test passed.
+The failing case stopped before the aggregate throughput assertion.
+
+With at most one faulty prober, the median of three reports lies between
+the two honest readings. This property places no requirement on how
+individual connections divide their shared uplink. The next measurement
+needs to record the individual rates, their margins to the eligibility
+threshold, and aggregate throughput. The failure remains open.
+
+The v19 end-to-end acceptance run on the same archived revision passed
+all 30 steps in 73 s. The TODO check, source manifest, Heal and research
+checksums, and Git whitespace check passed.
