@@ -118,3 +118,23 @@ Container-Artefakte benötigen eigene Hash-Sätze und Nachweise auf
 unabhängigen Rechnern.
 
 [Build-Messprotokoll](../../research/v32/release_package_reproducibility.json)
+
+### Gehashte Laufzeitpakete für CPython 3.12
+
+Die Laufzeit-Lockdatei fixiert `cryptography`, `cffi` und `pycparser`.
+Der Paketdownload mit Hashprüfung wurde für Linux x86-64 und AArch64
+ab glibc 2.34 sowie macOS arm64 ab Version 11 geprüft. Damit stehen
+Zielpakete für den Dell-/Proxmox-Linux-Pfad, 64-Bit-Raspberry-Pi-Systeme
+und Apple Silicon bereit.
+
+```bash
+python3.12 -m pip install --only-binary=:all: --require-hashes -r requirements-runtime-python312.txt
+python3.12 -m pip install --no-deps ./release-artifacts/omunta-*.whl
+```
+
+Der lokale x86-64-Installationstest bestand `pip check`,
+`omuntad --version` und einen ML-DSA-65-Signaturtest. Die AArch64-
+und macOS-Pakete wurden anhand ihrer Ziel-Tags und Hashes geprüft.
+Ausführung auf den jeweiligen Geräten und Container-Nachweise stehen aus.
+
+[Laufzeit-Lockdatei](../../requirements-runtime-python312.txt)

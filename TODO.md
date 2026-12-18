@@ -1157,9 +1157,9 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Freigabe
 - Abhängigkeiten: keine
 - Abnahme: Zwei unabhängige Builds ergeben identische Artefakte; Abhängigkeiten mit Hashes gepinnt (ROADMAP G8, KNOWN_LIMITATIONS Nr. 14).
-- Stand: Zwei isolierte Builds derselben Revision erzeugen byte-identische Wheels und kanonische Quellarchive. Ein Wheel aus dem Quellarchiv stimmt ebenfalls überein. Build-Abhängigkeiten sind mit SHA256 gepinnt.
-- Beleg: [Paketwerkzeug](tools/release/build_package.py), [Build-Hashes](requirements-build.txt), [Build-Messung](research/v32/release_package_reproducibility.json)
-- Restarbeit: Laufzeit-Abhängigkeiten pro Plattform, reproduzierbare Container-Artefakte und unabhängige Hardware-Builds.
+- Stand: Zwei isolierte Builds derselben Revision erzeugen byte-identische Wheels und kanonische Quellarchive. Ein Wheel aus dem Quellarchiv stimmt ebenfalls überein. Build- und CPython-3.12-Laufzeitpakete für Linux x86-64/AArch64 und macOS arm64 sind mit SHA256 gepinnt. Native x86-64-Installation und ML-DSA-65-Signaturtest sind grün.
+- Beleg: [Paketwerkzeug](tools/release/build_package.py), [Build-Hashes](requirements-build.txt), [Laufzeit-Hashes](requirements-runtime-python312.txt), [Build-Messung](research/v32/release_package_reproducibility.json)
+- Restarbeit: Reproduzierbare Container-Artefakte und unabhängige Hardware-Builds. AArch64 und macOS auf echten Geräten ausführen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1470,3 +1470,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | POCC-002a | IN_PRUEFUNG | Übergabe für die parallele PoCC-Arbeit: Abweichung in inflate-sybil auf 50ed506 und fehlende Durchsatzmessung unter BASE-001i verlinkt. | Prober-Messwerte und Aggregat im selben Lauf erfassen |
 | 2026-12-18 | RELEASE-001b | OFFEN → IN_PRUEFUNG | Zwei getrennte Python-Paketbuilds ergeben nach deterministischer Archivierung identische Wheels und Quellarchive. Build-Abhängigkeiten mit SHA256 fixiert. | Laufzeit- und Container-Artefakte sowie unabhängige Rechner |
 | 2026-12-18 | HEAL-001c | IN_ARBEIT | Reale 29-Prozess-Proben bestätigen die dateibasierte MSR-Reparatur und den Fünf-Fragmente-Pfad bei zusätzlichem Helferausfall. Alle beschädigten Halter repariert und gemeinsame Geldmengenbilanz. | Vollständige 21-Paar-Matrix |
+| 2026-12-18 | RELEASE-001b | IN_PRUEFUNG | CPython-3.12-Laufzeitpakete für Linux x86-64/AArch64 und macOS arm64 auf Version und SHA256 fixiert. Download für alle Ziele verifiziert, Installation und ML-DSA-65 auf Linux x86-64 bestanden. | Hardwareläufe und reproduzierbare Container |

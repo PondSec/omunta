@@ -118,3 +118,22 @@ dependencies. Platform-dependent runtime dependencies and container
 artifacts need their own hashes and builds on independent hosts.
 
 [Build measurements](../../research/v32/release_package_reproducibility.json)
+
+### Hash-pinned CPython 3.12 runtime packages
+
+The runtime lock pins `cryptography`, `cffi` and `pycparser`. Downloads
+with hash verification passed for Linux x86-64 and AArch64 with glibc
+2.34 or later and for macOS arm64 11 or later. These target packages
+cover Dell/Proxmox on Linux, 64-bit Raspberry Pi systems, and Apple Silicon.
+
+```bash
+python3.12 -m pip install --only-binary=:all: --require-hashes -r requirements-runtime-python312.txt
+python3.12 -m pip install --no-deps ./release-artifacts/omunta-*.whl
+```
+
+A local x86-64 installation passed `pip check`, `omuntad --version`
+and an ML-DSA-65 signing check. AArch64 and macOS package tags and
+hashes were verified. Execution on those devices and container build
+verification remain open.
+
+[Runtime lock file](../../requirements-runtime-python312.txt)

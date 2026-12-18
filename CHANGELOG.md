@@ -1,5 +1,7 @@
 # Publication preparation
 
+- RELEASE-001b: Hash-pinned runtime wheels cover CPython 3.12 on Linux x86-64/AArch64 and macOS arm64.
+
 - RELEASE-001b: Hash-pinned Python build dependencies and deterministic source archives accompany a verified paired wheel and source build.
 
 - DOC-003: English versions (`NAME.en.md`) of all current German documents in docs/v32, docs/v32/aq7, docs/heal, docs/v31, docs/v028 and research/v32; rules (CONTRIBUTING, AGENTS, CLAUDE, PR template) bilingual with English first; documentation index and README point to the English versions.
