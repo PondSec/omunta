@@ -173,6 +173,8 @@ class Assembler:
         digest = m["digest"]
         require(digest not in self.bad, "manifest failed final verification before")
         require(need(m["kind"], m["index"]), "object not needed")
+        p = self.parts.get(digest)
+        require(p is None or m == p["m"], "fragment manifest changed during transfer")
         i = msg["i"]
         require(i < len(m["hashes"]) and hexstr(msg["data"]), "fragment index")
         data = bytes.fromhex(msg["data"])
@@ -180,7 +182,6 @@ class Assembler:
         if len(data) != expected or sha3_256(data).hexdigest() != m["hashes"][i]:
             self.stats["rejected"] += 1
             raise Reject("fragment does not match its manifest")
-        p = self.parts.get(digest)
         if p is None:
             self.discard_obsolete(need)
             require(self._room_for(m), "too many competing manifests")

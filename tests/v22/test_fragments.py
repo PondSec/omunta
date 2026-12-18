@@ -137,6 +137,27 @@ def test_spool_writes_only_the_new_fragment_and_rechecks_prior_data(small_budget
     assert result == raw
 
 
+def test_fragment_layout_stays_fixed_across_peer_changes(small_budget):
+    raw = encode(small_budget.ledger.records[0])
+    m = CH.manifest("registry", 0, raw)
+    spool = CH.Assembler(None)
+
+    def needed(kind, index):
+        return (kind, index) == ("registry", 0)
+
+    spool.add(CH.fragment(raw, m, 0), needed)
+    hashes = list(m["hashes"])
+    hashes[-1] = ("0" if hashes[-1][0] != "0" else "1") + hashes[-1][1:]
+    inconsistent = dict(m, hashes=hashes)
+    with pytest.raises(Reject, match="manifest changed"):
+        spool.add(CH.fragment(raw, inconsistent, 1), needed)
+    missing = [i for _, i in spool.wanted("registry", 0)]
+    assert missing == list(range(1, len(m["hashes"])))
+    for i in missing:
+        result = spool.add(CH.fragment(raw, m, i), needed)
+    assert result == raw
+
+
 @pytest.mark.parametrize("receive_page", [True, False])
 def test_stale_spool_is_removed_after_registry_advances(small_budget, tmp_path, receive_page):
     chain = small_budget

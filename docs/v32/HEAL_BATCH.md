@@ -198,3 +198,7 @@ Beim Einlesen der Ablage begrenzt der Node Metadaten und Fragmentdateien
 anhand der erwarteten Größe. Er prüft die Stückindizes vor dem Zugriff
 und hält je Datensatz höchstens vier konkurrierende Übertragungen. Diese
 Grenzen gelten auch nach einem Neustart.
+
+Bei einem Quellenwechsel verlangt der native Registry-Abruf weiterhin
+dasselbe Manifest für bereits gespeicherte Teile. Eine abweichende
+Stückliste zur selben Prüfsumme verändert den laufenden Abruf nicht.

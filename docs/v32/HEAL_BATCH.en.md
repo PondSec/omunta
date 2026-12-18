@@ -170,3 +170,7 @@ When reopening the spool, the node bounds metadata and fragment reads
 by their expected sizes. It validates piece indexes before using them
 and retains at most four competing transfers per record. These bounds
 also apply after restarting.
+
+After changing peers, native registry transfer requires the same manifest
+for pieces already in the spool. A different piece list for the same
+object digest leaves the current transfer intact.
