@@ -18,6 +18,7 @@
 
 # v0.32 vault, PoCC, rotation and money lab work on dev
 
+- HEAL-001c: The real-process probe fails if it misses the intended recovery interruption or sees finalization during the below-quorum control.
 - HEAL-001d: SQLite replay decodes coin decisions one at a time and retains only records waiting for a missing input.
 - HEAL-001b: Node recovery reuses one SQLite candidate across attempts and retains verified fragment pieces after an interrupted import.
 

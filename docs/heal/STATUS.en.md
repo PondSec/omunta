@@ -75,6 +75,8 @@ Cases:
 Procedure: first one region pair with all cases, then all 21 pairs. Cases 3, 4 and 6 do not depend on the pair and
 only run for the first pair.
 
+The repeat probe counts case 4 as an interrupted recovery only after the affected process selects a checkpoint. In case 6 the pair run fails if another step finalizes while quorum is unavailable.
+
 ### 3.1 Run A: all 21 pairs (`research/heal/process/all-pairs/`)
 
 Commit `eaef3a40545a576b9b945f1172a3e076ac4ad467` · version 0.24.0 · profile accelerated-test (devnet init)\

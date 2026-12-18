@@ -19,10 +19,10 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 4 | 12 | 10 | 0 | 0 | 18 | 0 | 0 | 44 |
-| P1 | 14 | 3 | 9 | 0 | 6 | 5 | 0 | 0 | 37 |
+| P1 | 13 | 4 | 9 | 0 | 6 | 5 | 0 | 0 | 37 |
 | P2 | 4 | 1 | 3 | 0 | 1 | 1 | 0 | 0 | 10 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **23** | **16** | **23** | **0** | **7** | **24** | **1** | **0** | **94** |
+| **Summe** | **22** | **17** | **23** | **0** | **7** | **24** | **1** | **0** | **94** |
 
 Offene P0-Einträge (26): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
@@ -775,16 +775,16 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-18
 
 ### HEAL-001c – 21-Paar-Prozessmatrix auf dem Endstand wiederholen
-- Status: OFFEN
+- Status: IN_ARBEIT
 - Priorität: P1
 - Bereich: Heal
 - Abhängigkeiten: HEAL-001b
 - Abnahme: `python tools/heal/process_probe.py --all-pairs --cases 1,2,3,4,5,6,7 --first-only 3,4,6` auf dem finalen Code, alle Paare PASS oder Fehler als Einträge.
-- Stand: Lauf A lief vor `82ce450`, nur drei Paare danach wiederholt.
-- Beleg: ausstehend
+- Stand: Lauf A lief vor `82ce450`, nur drei Paare danach wiederholt. Die Probe wertet eine unbeobachtete Unterbrechung und einen fortschreitenden Minderheitslauf jetzt als Fehler.
+- Beleg: [Prozessprobe](tools/heal/process_probe.py)
 - Restarbeit: etwa 100 Minuten Laufzeit.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### HEAL-001d – Snapshot-Wachstum durch ein Zertifikat je ausgegebenem Coin
 - Status: IN_ARBEIT
@@ -1381,3 +1381,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Versioniertes Heal-Layout bindet je Region einen Stück-Merkle-Root an den Snapshot-Pin. Lokale Erzeugung prüft zugleich den Codec-Digest. Altformat behält seine Grenze; neues Layout prüft Metadaten über 64 MiB separat. | Node-Transport und begrenzter Snapshot-Import |
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Node-Recovery verwendet einen festen SQLite-Kandidaten. Neuversuch räumt verwaiste Datenbankdateien auf und behält verifizierte Fragmentstücke. | Neuer Stücktransport und begrenzter Snapshot-Import |
 | 2026-12-18 | HEAL-001d | IN_ARBEIT | Beim Neustart dekodiert der Ledger gespeicherte Coin-Entscheidungen einzeln. Snapshot-Test vergleicht den Endzustand mit vollständigem Replay und prüft die schrittweise Verarbeitung. | Vollständiger Belegtransport und Größenmessungen |
+| 2026-12-18 | HEAL-001c | OFFEN → IN_ARBEIT | Prozessprobe verlangt für Fall 4 einen ausgewählten Checkpoint vor dem Abbruch. Finalisierung unter Quorumverlust in Fall 6 führt jetzt zum Fehler. | Wiederholung auf dem Endstand |

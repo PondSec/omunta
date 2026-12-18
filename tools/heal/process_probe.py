@@ -424,12 +424,13 @@ class Probe:
         while time.time() < end:
             try:
                 job = (self.heal(victim)["heal"].get("job") or {})
-                if job.get("state") in ("fetching", "staged"):
-                    killed_during = job.get("state")
+                if job.get("pin") and job.get("state") in ("fetching", "staged"):
+                    killed_during = job["state"]
                     break
             except Exception:
                 pass
             time.sleep(0.2)
+        assert killed_during is not None, "no selected recovery checkpoint observed before process interruption"
         self.kill([victim])
         self.start(victim)
         # connection loss: drop one surviving holder briefly
@@ -464,7 +465,7 @@ class Probe:
             self.start(n)
         self.net.wait(lambda: self.net.step() > s1 + 1, 180, what="catch-up after negative control")
         emit(case=6, result="caught-up", step=self.net.step())
-        return blocked
+        assert blocked, f"network finalized below quorum during negative control ({s0} -> {s1})"
 
     def case7(self, pair):
         """Fragment loss while nodes stay up: the whole region pair[0] loses

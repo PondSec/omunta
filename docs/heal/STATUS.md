@@ -60,6 +60,8 @@ Fälle:
 
 Ablauf: erst ein Regionspaar mit allen Fällen, dann alle 21 Paare. Fälle 3, 4 und 6 hängen nicht vom Paar ab und laufen nur beim ersten Paar.
 
+Die Wiederholungsprobe wertet Fall 4 nur als Unterbrechung einer Wiederherstellung, wenn der betroffene Prozess schon einen Checkpoint ausgewählt hat. In Fall 6 schlägt der Paarlauf fehl, wenn während des Quorumverlusts ein weiterer Schritt finalisiert.
+
 ### 3.1 Lauf A: alle 21 Paare (`research/heal/process/all-pairs/`)
 
 Commit `eaef3a40545a576b9b945f1172a3e076ac4ad467` · Version 0.24.0 · Profil accelerated-test (devnet init)  
