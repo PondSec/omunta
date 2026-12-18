@@ -74,3 +74,51 @@ def test_operator_envelopes(tmp_path, capsys):
     proof = execute("prove", *opts, "--beacon", w.book["beacon"])
     w.step(proof["change"], with_round=False)
     assert w.book["cur"]["space"][cid] > 0
+
+
+def test_signed_reports_and_combination(tmp_path, capsys):
+    from omunta import cli, keys
+
+    w = PoccWorld(profile=STRICT_POCC_PROFILE)
+    cid = w.admit("r0")
+    t = Plots(tmp_path).ticket(1)
+    w.register(cid, t, "home")
+    w.to_epoch_open()
+    work, claims = tmp_path / "work.json", tmp_path / "claims.json"
+    work.write_text(json.dumps(request(w, [cid])))
+    claims.write_text(json.dumps({cid: 5_000_000}))
+    opts = ["--work", str(work), "--chain", w.chain, "--cred", cid,
+            "--beacon", w.book["beacon"], "--claims", str(claims)]
+    seeds = w.seat_seeds()
+    args = []
+    for seat in w.assigned("home"):
+        path = str(tmp_path / seat / "guardian.key")
+        keys.write_key(path, "guardian", seeds[seat])
+        report = ["pocc", "report", *opts, "--guardian-key", path, "--received-bytes", "6250000"]
+        with pytest.raises(SystemExit, match="not assigned"):
+            cli.main([*report, "--seat", "unknown"])
+        cli.main([*report, "--seat", seat])
+        signed = tmp_path / seat / "report"
+        signed.write_text(capsys.readouterr().out)
+        assert json.loads(signed.read_text())[1] == 7_500_000
+        args.extend(["--report", str(signed)])
+    combine = ["pocc", "combine", *opts]
+    original = signed.read_text()
+    tampered = json.loads(original)
+    tampered[1] += 1
+    signed.write_text(json.dumps(tampered))
+    with pytest.raises(SystemExit, match="signature"):
+        cli.main(combine + args)
+    signed.write_text(original)
+    with pytest.raises(SystemExit, match="majority"):
+        cli.main(combine + args[:2])
+    with pytest.raises(SystemExit, match="duplicate"):
+        cli.main(combine + args[:2] * 2)
+    claims.write_text(json.dumps({cid: 6_000_000}))
+    with pytest.raises(SystemExit, match="signature"):
+        cli.main(combine + args)
+    claims.write_text(json.dumps({cid: 5_000_000}))
+    cli.main(combine + args)
+    envelope = json.loads(capsys.readouterr().out)
+    w.step(envelope["change"], with_round=False)
+    assert w.book["cur"]["bw"][cid] == 5_000_000

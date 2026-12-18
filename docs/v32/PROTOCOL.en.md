@@ -133,3 +133,18 @@ binds the current head. Replacement requires --replace and resets probation.
 Wait until the ticket counts and refresh work before proving. Confirm the
 epoch beacon independently. Offline deadline checks use the saved round.
 The registry decides timeliness on inclusion.
+
+For a probe, agree on claims.json mapping every counting group credential
+to claimed integer bit/s. On each assigned seat, independently check the
+window, nonce-bound content, membership and claims. Supply only that
+receiver's verified payload byte count for the whole group during the
+common window, excluding lead-in. The command extrapolates by the actual
+assigned count. It signs an operator attestation and cannot verify its truth.
+
+```sh
+omunta pocc report --chain "$CHAIN" --cred "$ID" --work work.json --beacon "$BEACON" --seat "$SEAT" --guardian-key guardian.key --claims claims.json --received-bytes "$BYTES" > report.json
+omunta pocc combine --chain "$CHAIN" --cred "$ID" --work work.json --beacon "$BEACON" --claims claims.json --report a.json --report b.json --report c.json
+```
+
+Collect distinct reports from the same assignment. The example uses three.
+Submit only the verified combined envelope. Missing reports can reduce credit.

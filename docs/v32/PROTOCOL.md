@@ -167,3 +167,19 @@ und startet die Probezeit neu. Bis zur Zählung des Tickets warten und vor dem
 Beweis work.json aktualisieren. Epochen-Beacon unabhängig bestätigen.
 Offline zählt die gespeicherte Runde. Die Registry prüft die tatsächliche
 Frist bei Aufnahme.
+
+claims.json ordnet jeder zählenden Zulassung der Gruppe die beanspruchte
+Rate in ganzen bit/s zu. Jeder zugewiesene Sitz prüft Fenster, noncegebundene
+Inhalte, Mitglieder und Forderungen unabhängig. Nur die verifizierten
+Nutzdatenbytes dieses Empfängers für die gesamte Gruppe im gemeinsamen Fenster
+ohne Vorlauf angeben. Der Befehl rechnet mit der tatsächlichen Prüferzahl hoch
+und signiert die Betreiberangabe. Deren Wahrheitsgehalt bleibt vorausgesetzt.
+
+```sh
+omunta pocc report --chain "$CHAIN" --cred "$ID" --work work.json --beacon "$BEACON" --seat "$SEAT" --guardian-key guardian.key --claims claims.json --received-bytes "$BYTES" > report.json
+omunta pocc combine --chain "$CHAIN" --cred "$ID" --work work.json --beacon "$BEACON" --claims claims.json --report a.json --report b.json --report c.json
+```
+
+Verschiedene Berichte derselben Zuweisung sammeln, im Beispiel drei.
+Nur die geprüfte kombinierte Nachricht einreichen. Fehlende Meldungen
+können die Gutschrift senken.

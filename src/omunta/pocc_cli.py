@@ -49,6 +49,40 @@ def prove(a, w):
     return dict(kind="pocc_epoch", epoch=w["epoch"], space=entries, probes=[])
 
 
+def probe(a, w):
+    require(w["members"] and not w["group_reported"], "group not pending")
+    group = w["ticket"]["group"]
+    claims = load(a.claims)
+    require(type(claims) is dict and sorted(claims) == w["members"] and
+            all(integer(v) for v in claims.values()), "exact member claims required")
+    members = [[c, claims[c]] for c in w["members"]]
+    seats = w["probers"]
+    require(1 <= len(seats) <= 15, "missing assigned seats")
+
+    def message(rate):
+        return po.probe_message(a.chain, w["epoch"], a.beacon, group, rate, members)
+
+    if a.action == "report":
+        require(integer(a.received_bytes) and integer(w["window_seconds"], 1, 3600), "invalid measurement")
+        rate = len(seats) * (a.received_bytes * 8 // w["window_seconds"])
+        require(integer(rate), "measurement too large")
+        seed = keys.read_key(a.guardian_key, "guardian")
+        require(seats.get(a.seat) == pq.public_key(seed), "key not assigned to seat")
+        return [a.seat, rate, pq.sign(seed, message(rate))]
+
+    require(len(seats) // 2 < len(a.report) <= len(seats), "need a majority of assigned reports")
+    reports = {}
+    for path in a.report:
+        row = load(path)
+        require(type(row) is list and len(row) == 3, "invalid report")
+        seat, rate, sig = row
+        require(seat in seats and seat not in reports, "unassigned or duplicate seat")
+        require(integer(rate) and pq.verify(seats[seat], message(rate), sig), "invalid report signature")
+        reports[seat] = row
+    entry = dict(group=group, members=members, reports=[reports[s] for s in sorted(reports)])
+    return {"t": "change", "change": dict(kind="pocc_epoch", epoch=w["epoch"], space=[], probes=[entry])}
+
+
 def execute(a):
     if a.action == "keygen":
         return {"ticket": keys.write_key(a.ticket_key, "ticket", pq.new_seed())}
@@ -67,6 +101,8 @@ def execute(a):
         change = register(a, w)
     else:
         require(hexstr(a.beacon, 32) and a.beacon == w["beacon"], "wrong epoch beacon")
+        if a.action in ("report", "combine"):
+            return probe(a, w)
         change = prove(a, w)
     return {"t": "change", "change": change}
 
@@ -81,7 +117,7 @@ def run(a):
 def add_commands(sub):
     actions = sub.add_parser("pocc", help="offline research operators").add_subparsers(
         required=True, dest="action")
-    for action in ("keygen", "plot", "register", "prove"):
+    for action in ("keygen", "plot", "register", "prove", "report", "combine"):
         parser = actions.add_parser(action)
         parser.set_defaults(fn=run)
         if action in ("keygen", "plot", "register"):
@@ -95,7 +131,17 @@ def add_commands(sub):
             continue
         for field in ("work", "chain", "cred"):
             parser.add_argument("--" + field, required=True)
-        parser.add_argument("--plot", action="append", required=True, metavar="INDEX=PATH")
+        if action in ("register", "prove"):
+            parser.add_argument("--plot", action="append", required=True, metavar="INDEX=PATH")
+        if action in ("report", "combine"):
+            parser.add_argument("--claims", required=True)
+        if action == "report":
+            parser.add_argument("--seat", required=True)
+            parser.add_argument("--guardian-key", required=True)
+            parser.add_argument("--received-bytes", type=int, required=True,
+                                help="verified group payload in the common window, excluding lead-in")
+        if action == "combine":
+            parser.add_argument("--report", required=True, action="append")
         if action == "register":
             parser.add_argument("--guardian-key", required=True)
             parser.add_argument("--group", required=True)
