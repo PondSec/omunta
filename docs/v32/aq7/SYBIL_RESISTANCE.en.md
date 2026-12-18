@@ -268,3 +268,23 @@ python tools/v32/sybil_attacks.py          # about 3 minutes on 4 cores
 python tools/v32/pocc_multiprocess.py      # about 1 minute
 python tools/v32/rot_genesis_cohort.py     # about 15 minutes
 ```
+
+## 6. POCC-002a – conservative lower bound in the lab
+
+`omunta.v32.pocc_accounting.supported_bps` is a comparison model. The registry
+still uses the majority value. Assume k distinct assigned receivers, unique
+verified reports, disjoint unicast traffic in a common window and at least
+m = ⌊k/2⌋ + 1 honest receivers. Each reports k times its own payload rate.
+Missing reports count as zero. Fewer than m reports fail validation.
+
+The sum of the m smallest values cannot exceed the sum of any honest subset
+of size m. Dividing by k and rounding down therefore bounds actual throughput
+from below before tolerance. No larger safe bound follows from those numbers
+alone. Exactly the smallest m could be honest and all others invented.
+Multicast or a dishonest majority invalidates the argument.
+
+With three extrapolated reports of 4.95 / 4.95 / 0 Mbit/s the bound is
+1.65 Mbit/s. Three equal streams need a combined 7.275 Mbit/s to reach the
+4.85 Mbit/s threshold. A silent seat can halve the credit again. Cost and
+selective denial risk require review before activation. Reproduce with
+`python -m pytest -q tests/v32/test_pocc_accounting.py`.

@@ -274,3 +274,26 @@ python tools/v32/sybil_attacks.py          # etwa 3 Minuten auf 4 Kernen
 python tools/v32/pocc_multiprocess.py      # etwa 1 Minute
 python tools/v32/rot_genesis_cohort.py     # etwa 15 Minuten
 ```
+
+## 6. POCC-002a – konservative Untergrenze im Labor
+
+`omunta.v32.pocc_accounting.supported_bps` ist ein Vergleichsmodell. Die Registry
+verwendet weiter den Mehrheitswert. Voraussetzung sind k verschiedene zugewiesene
+Empfänger, eindeutige geprüfte Berichte, disjunkte Unicast-Ströme im selben Fenster
+und mindestens m = ⌊k/2⌋ + 1 ehrliche Empfänger. Jeder meldet das k-Fache seiner
+eigenen Nutzdatenrate. Fehlende Berichte zählen als null. Bei weniger als m
+Berichten gibt es keine Auswertung.
+
+Die Summe der m kleinsten Werte ist höchstens die Summe jeder ehrlichen
+m-Teilmenge. Division durch k und Abrunden liefert deshalb eine Untergrenze
+für den tatsächlichen Durchsatz vor Toleranz. Ohne weitere Annahmen kann man
+aus denselben Zahlen keine größere sichere Untergrenze ableiten. Genau die m
+kleinsten Werte könnten ehrlich sein, der Rest erfunden. Die Aussage gilt
+weder bei Multicast noch bei einer unehrlichen Mehrheit.
+
+Bei drei Prüfern mit je 4,95 / 4,95 / 0 Mbit/s hochgerechneten Meldungen
+bleiben 1,65 Mbit/s. Drei gleichmäßige Ströme brauchen zusammen 7,275 Mbit/s
+für die Schwelle von 4,85 Mbit/s. Ein schweigender Prüfer kann die Gutschrift
+weiter halbieren. Die Kosten und die Möglichkeit gezielter Verweigerung sprechen
+gegen eine stille Aktivierung. Reproduktion mit
+`python -m pytest -q tests/v32/test_pocc_accounting.py`.
