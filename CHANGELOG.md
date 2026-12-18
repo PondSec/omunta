@@ -91,6 +91,7 @@
 - Q7-003b passed three restart trials and a 14/14 partition trial on both 28-guardian profiles. The lab records include recovery times and verified common histories.
 - SCALE-001i bounds the number of future-message buckets by allocating them only for accepted messages. The status API reports peak occupancy and dropped messages.
 - The process probe allocates distinct P2P and API ports for larger groups and multiple Full Nodes.
+- SCALE-001d: Completed the current limit inventory for AQ7 genesis, wire transport, future consensus messages and Heal snapshots. Larger deployment geometries remain tracked under SCALE-001g.
 - SCALE-001d computes the AQ7 genesis fingerprint incrementally from the canonical declaration bytes. Wire frame limits and the fingerprint format stay the same.
 - Large AQ7 local genesis files store bounded declaration records. The CLI, node and local wallet cache accept that format and retain the same genesis fingerprint.
 - Large AQ7 genesis descriptors use `/v1/genesis/operators` pages of up to 16 declarations. The inline response remains available for genesis data that fits the existing API limit.

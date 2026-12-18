@@ -18,13 +18,13 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| P0 | 3 | 12 | 9 | 0 | 0 | 20 | 0 | 0 | 44 |
+| P0 | 3 | 12 | 8 | 0 | 0 | 21 | 0 | 0 | 44 |
 | P1 | 9 | 5 | 13 | 0 | 6 | 6 | 0 | 0 | 39 |
 | P2 | 3 | 2 | 4 | 0 | 1 | 1 | 0 | 0 | 11 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **16** | **19** | **27** | **0** | **7** | **27** | **1** | **0** | **97** |
+| **Summe** | **16** | **19** | **26** | **0** | **7** | **28** | **1** | **0** | **97** |
 
-Offene P0-Einträge (24): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
+Offene P0-Einträge (23): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
 Offene externe Abnahmen (7): [TODO-001e](#todo-001e--branchschutz-mit-verpflichtendem-statuscheck-aktivieren), [BASE-001e](#base-001e--gitlab-ci-und-arm64-images), [PERF-001b](#perf-001b--hardwaremessungen-pi-zero-2-w-pi-5-dell-i5-9500-proxmox), [PERF-001c](#perf-001c--privater-lauf-mit-zwei-dann-vier-unabhängigen-teilnehmern), [PERF-001d](#perf-001d--dauerläufe-7-und-30-tage), [RELEASE-001d](#release-001d--unabhängige-externe-sicherheitsprüfung), [RELEASE-001e](#release-001e--rechtliche-beurteilung-deutschlandeu-und-datenschutz)
 
@@ -34,7 +34,7 @@ Blockiert (0): keine
 
 ### P0-Blocker in Worten
 
-- **SCALE-001:** Jede Geometrie über 64 Sitze scheitert an `MAX_SEATS`; ab 196 Sitzen passt keine Lieferbestätigung in die Rundengrenze (Standard: vier), ab ≈ 316 Sitzen kein vollständiges Zertifikat in einen 2-MiB-Rahmen (SCALE-001h). Formatentwurf liegt vor, Implementierung offen (SCALE-001f).
+- **SCALE-001:** Adaptive Q7 kann größere Geometrien anlegen. Das Einzelquittungsformat reserviert ab 196 Sitzen keinen Platz mehr je Runde. Ab ≈ 316 Signaturen passt eine vollständige Signaturliste nicht in einen 2-MiB-Rahmen (SCALE-001h). Das experimentelle Stapelprofil läuft mit 28 Guardians (SCALE-001f).
 - **HEAL-001d:** Jeder ausgegebene Coin steht mit eigenem Zertifikat im Snapshot; nach höchstens 532 (28 Sitze) bzw. 49 (308 Sitze) Coin-Entscheidungen verweigert der Proposer Checkpoints. Heal ist zudem fest auf 7 × 4 (HEAL-001e).
 - **PAY-001:** Qualifikation nur bis 2.073 (W = 4) bzw. 4.147 (W = 8) aktive Mitglieder erreichbar; bei vollem Pool unbeschränkte Wartezeit für Neue (PAY-001g). Rotationsprototyp belegt die Lösung im Modell; die Grenze bleibt das Arbeitsvolumen.
 - **Q7-001 … Q7-003, POCC-001:** in dev integriert, siehe [AQ7-Bericht](docs/v32/aq7/ABSCHLUSSBERICHT.md). Q7-002 in Prüfung; neu offen: Q7-001a (formales Modell), Q7-003a (Live-Rekonfiguration), Q7-003b (keine Wiederaufnahme nach Halt im 28er-Netz).
@@ -336,16 +336,17 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahmenachweis: Monotonie von dual und q7 erschöpfend geprüft; Ergebnis und Zeuge identisch zur Referenz für 7 × 4 (q7, dual) und drei weitere Geometrien; bestehende Heal- und Q7×Heal-Tests (288) grün.
 
 ### SCALE-001d – Weitere feste Grenzen inventarisieren
-- Status: IN_PRUEFUNG
+- Status: ERLEDIGT
 - Priorität: P0
 - Bereich: Serialisierung, Registry, Snapshots, APIs, UI
 - Abhängigkeiten: keine
 - Abnahme: Tabelle aller Konstanten mit Fundstelle, Wirkung und Konflikt mit Zielgeometrien.
-- Stand: Inventar der festen Grenzen in SKALIERUNG.md §3. Mit echten signierten Guardian-Deklarationen liegen 56 Sitze bei 1.782.539 Bytes und 84 Sitze bei 2.673.093 Bytes für den kanonischen Genesis-Fingerprint-Eingang. Die Genesis-Erzeugung scheitert im zweiten Fall am Nachrichtenlimit.
+- Stand: Das Inventar in SKALIERUNG.md §3 benennt Geometrie, Codec, Genesis-Seiten, Registry, Transport, Snapshots, Konsenspuffer und APIs mit ihren jeweiligen Grenzen. Die 84-Sitze-Genesis überschreitet als Ganzes 2 MiB. Dateiformat und API teilen die Deklarationen auf und erhalten den Fingerprint.
 - Beleg: [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md)
-- Restarbeit: Lokaler Node-Start sowie seitenweiser Wallet-Abruf einer 84er-Genesis mit unverändertem Fingerprint geprüft. Vollständigen Mehrprozessstart und Listen für Explorer und Operator-UI bei großen Geometrien prüfen. Wirkung von MAX_BUFFER_PER_INSTANCE messen (SCALE-001i).
+- Restarbeit: Mehrprozess-Freigabe unter SCALE-001g, Konsenspuffer unter SCALE-001i und die Anzeige großer Listen unter UX-001.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
+- Abnahmenachweis: Beide Sprachfassungen führen die Konstanten mit Wirkung und Folgetickets auf. Lokaler 84-Sitze-Genesis-Abruf mit echtem Daemon und geprüftem Fingerprint ist in §3 belegt.
 
 ### SCALE-001e – Begrenztes Format für umfangreiche signierte Belege entwerfen
 - Status: IN_PRUEFUNG
@@ -1473,3 +1474,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | RELEASE-001b | OFFEN → IN_PRUEFUNG | Zwei getrennte Python-Paketbuilds ergeben nach deterministischer Archivierung identische Wheels und Quellarchive. Build-Abhängigkeiten mit SHA256 fixiert. | Laufzeit- und Container-Artefakte sowie unabhängige Rechner |
 | 2026-12-18 | HEAL-001c | IN_ARBEIT | Reale 29-Prozess-Proben bestätigen die dateibasierte MSR-Reparatur und den Fünf-Fragmente-Pfad bei zusätzlichem Helferausfall. Alle beschädigten Halter repariert und gemeinsame Geldmengenbilanz. | Vollständige 21-Paar-Matrix |
 | 2026-12-18 | RELEASE-001b | IN_PRUEFUNG | CPython-3.12-Laufzeitpakete für Linux x86-64/AArch64 und macOS arm64 auf Version und SHA256 fixiert. Download für alle Ziele verifiziert, Installation und ML-DSA-65 auf Linux x86-64 bestanden. | Hardwareläufe und reproduzierbare Container |
+| 2026-12-18 | SCALE-001d | IN_PRUEFUNG → ERLEDIGT | Aktuelles Grenzinventar für Genesis, Transport, Heal, Konsenspuffer und Oberfläche in beiden Sprachfassungen abgeglichen. Der lokale 84-Sitze-Genesis-Abruf ist dokumentiert. | Mehrprozess-Freigabe, Puffer und UI in SCALE-001g, SCALE-001i und UX-001 |

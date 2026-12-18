@@ -1,12 +1,12 @@
 # Größenlimits vor jeder Skalierung (SCALE-001)
 
-Stand: 2026-12-17, Branch `dev-todo`. Laufender Arbeitsstand: [TODO.md](../../TODO.md), IDs SCALE-001a–g.
+Stand: 2026-12-18, Branch `dev`. Laufender Arbeitsstand: [TODO.md](../../TODO.md), IDs SCALE-001a–i.
 Alle Zahlen sind mit echtem ML-DSA-65 gemessen oder aus dem Code hergeleitet; Reproduktion am Ende.
 
 ## 1. Ergebnis in Kürze
 
-1. **Geometrie:** `core/quorum.py` lässt höchstens 64 Sitze (`MAX_SEATS`) und 16 Regionen zu; Q7 nur exakt 7 × 4.
-   Jede der Zielgeometrien ab 84 Sitzen scheitert schon beim Anlegen. Test: `tests/v32/test_scale_limits.py`.
+1. **Geometrie.** Klassisches Q7 verlangt 7 × 4 Sitze. Adaptive Q7 akzeptiert beim Anlegen auch größere
+   Geometrien. Die Freigabe erfordert einen erfolgreichen Ende-zu-Ende-Lauf je Geometrie (SCALE-001g).
 2. **Lieferbestätigungen:** Die bisherige Rechnung (5, 2, 1, 1, 0, 0 Aufgaben bei 28, 56, 84, 140, 196, 308 Sitzen)
    ist bestätigt, und zwar auch mit echten, kanonisch kodierten und signierten Nachrichten. Der Standard
    `full_task_limit = 4` ist nur bis 28 Sitze zulässig; die Genesis lehnt ihn ab 56 Sitzen ab.
@@ -43,17 +43,19 @@ deshalb höchstens etwa 0,2 % und lösen das Problem nicht.
 
 | Konstante | Fundstelle | Wert | Konflikt mit großen Geometrien |
 |---|---|---:|---|
-| `MAX_SEATS`, `MAX_REGIONS` | `core/quorum.py` | 64, 16 | blockiert alles über 64 Sitze |
-| `Q7_SHAPE` | `core/quorum.py` | 7 × 4 | adaptive Q7 ist Aufgabe Q7-003 (paralleler Thread) |
+| `MAX_SEATS`, `MAX_REGIONS` | `core/quorum.py` | 64, 16 | 64 Sitze für die übrigen Regeln; Adaptive Q7 prüft seine eigene Form |
+| `Q7_SHAPE`, `REGIONS`, `MAX_N` | `core/quorum.py`, `core/aq7.py` | Q7: 7 × 4; AQ7: 7 × n für n = 4, 8, …, 804 | Die geometrische Validierung lässt bis zu 5.628 Sitze zu. Betrieb und Rekonfiguration werden separat geprüft (SCALE-001g, Q7-003a). |
 | `MAX_WIRE`, `MAX_FRAME`, `MAX_BODY` | `core/codec.py`, `node/transport.py`, `http.py` | 2 MiB | vollständiges Zertifikat ab ≈ 316 Sitzen zu groß |
 | Genesis im Nachrichtencodec | `core/genesis.py` | 2 MiB | Der kanonische Fingerprint-Eingang mit echten Deklarationen misst 1.782.539 Byte bei 56, 2.673.093 bei 84, 3.563.711 bei 112 und 4.454.335 bei 140 Sitzen. AQ7 hasht dieselben Bytes je Deklaration, speichert große Genesis-Dateien zeilenweise und liefert bis zu 16 Deklarationen je API-Seite. |
+| `DECLARATIONS_PER_PAGE` | `core/genesis.py` | 16 | Der Wallet-Abruf prüft den vollständigen gepinnten Fingerprint vor der Cache-Übernahme. |
 | `MAX_ITEMS` | `core/codec.py` | 16.384 | unkritisch für Signaturlisten, aber Grenze für Registry-Listen |
 | `MAX_TASKS`, `MAX_ROSTER` | `core/rewards.py` | 8, 64 | Rosterliste der Genesis höchstens 64 |
 | `delivery_task_bound` | `core/rewards.py`, Prüfung in `core/genesis.py` | s. Tabelle | Standard 4 ab 56 Sitzen unzulässig |
 | `MAX_SNAPSHOT` / `LIMIT` | `heal/manifest.py`, `heal/service.py` | 64 MiB | Jeder ausgegebene Coin steht mit eigenem Commit-Zertifikat im Snapshot (`ledger.coin_record`). Allein die Signaturliste mit T Einträgen misst 126.028 Byte bei 28 Sitzen und 1.366.399 Byte bei 308 Sitzen; damit passen höchstens 532 bzw. 49 Coin-Entscheidungen in 64 MiB, bevor Checkpoints verweigert werden (HEAL-001b, HEAL-001d) |
+| `MAX_INDEXED_SNAPSHOT` | `heal/manifest.py` | 256 MiB | Versioniertes Merkle-Layout im dateibasierten Versuch. Der Live-Abruf verwendet das Layout mit 64 MiB (HEAL-001b). |
 | `GEOMETRY`, `require_geometry` | `heal/manifest.py` | fest 7 × 4 (19/5/3) | Heal-Manifeste nur für 28 Sitze (HEAL-001e) |
 | Schlüsseltabelle Snapshot | `snapshot.py` | 16.384 Schlüssel, 256 Zeilen je Konfiguration | bei vielen Konfigurationen prüfen |
-| `MAX_BUFFER_PER_INSTANCE`, `MAX_BUFFER` | `consensus/engine.py` | 64, 8.192 | Puffer für Nachrichten künftiger Instanzen: ab 65 Sitzen können früh eintreffende Stimmen verworfen werden (Wirkung auf Fortschritt noch zu messen) |
+| `MAX_BUFFER_PER_INSTANCE`, `MAX_BUFFER` | `consensus/engine.py` | 64, 8.192 | Allgemeiner Zukunftspuffer mit 64 Nachrichten je Instanz. Frühe signaturgeprüfte AQ7-Registry-COMMITs erhalten zusätzlich je Sitz einen Platz. Beide Pfade teilen die Gesamtgrenze von 8.192 (SCALE-001i). |
 | `service_pool_max` | `core/params.py` | 1.024 (max. 65.536) | PAY-001c: Qualifikation nur bis 2.073 Mitglieder erreichbar |
 | `VERIFY_CACHE_MAX` | `core/pq.py` | 65.536 | ausreichend |
 | `MAX_PENDING_COIN_BYTES` | `node/logic.py` | 4 MiB | prüfen, sobald Zertifikate größer werden |

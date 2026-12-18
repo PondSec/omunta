@@ -2,13 +2,13 @@
 
 *English version of [SKALIERUNG.md](SKALIERUNG.md). If the two differ, the German file is the reference.*
 
-State: 2026-12-17, branch `dev-todo`. Current working state: [TODO.md](../../TODO.md), IDs SCALE-001a–g. All numbers
+State: 2026-12-18, branch `dev`. Current working state: [TODO.md](../../TODO.md), IDs SCALE-001a–i. All numbers
 are measured with real ML-DSA-65 or derived from the code; reproduction at the end.
 
 ## 1. Result in brief
 
-1. **Geometry:** `core/quorum.py` allows at most 64 seats (`MAX_SEATS`) and 16 regions; Q7 only exactly 7 × 4. Every
-   target geometry from 84 seats fails already at creation. Test: `tests/v32/test_scale_limits.py`.
+1. **Geometry.** Classic Q7 requires 7 × 4 seats. Adaptive Q7 accepts larger geometries at creation.
+   Release requires a successful end-to-end run for each geometry (SCALE-001g).
 2. **Delivery acknowledgments:** the previous calculation (5, 2, 1, 1, 0, 0 tasks at 28, 56, 84, 140, 196, 308 seats)
    is confirmed, also with real, canonically encoded and signed messages. The default `full_task_limit = 4` is only
    allowed up to 28 seats; the genesis rejects it from 56 seats.
@@ -45,23 +45,30 @@ most about 0.2 % and do not solve the problem.
 
 | Constant | Location | Value | Conflict with large geometries |
 |---|---|---:|---|
-| `MAX_SEATS`, `MAX_REGIONS` | `core/quorum.py` | 64, 16 | blocks everything above 64 seats |
-| `Q7_SHAPE` | `core/quorum.py` | 7 × 4 | adaptive Q7 is task Q7-003 (parallel thread) |
+| `MAX_SEATS`, `MAX_REGIONS` | `core/quorum.py` | 64, 16 | The 64-seat limit applies to the other rules. Adaptive Q7 checks its own geometry. |
+| `Q7_SHAPE`, `REGIONS`, `MAX_N` | `core/quorum.py`, `core/aq7.py` | Q7: 7 × 4; AQ7: 7 × n for n = 4, 8, …, 804 | Geometry validation allows up to 5,628 seats. Operation and reconfiguration require separate verification (SCALE-001g, Q7-003a). |
 | `MAX_WIRE`, `MAX_FRAME`, `MAX_BODY` | `core/codec.py`, `node/transport.py`, `http.py` | 2 MiB | complete certificate too large from ≈ 316 seats |
 | Genesis in the message codec | `core/genesis.py` | 2 MiB | The canonical fingerprint input with signed declarations measures 1,782,539 bytes at 56, 2,673,093 at 84, 3,563,711 at 112 and 4,454,335 at 140 seats. AQ7 hashes the same bytes per declaration, stores large genesis files as individual records and serves up to 16 declarations per API page. |
+| `DECLARATIONS_PER_PAGE` | `core/genesis.py` | 16 | The wallet verifies the full pinned fingerprint before replacing the cache. |
 | `MAX_ITEMS` | `core/codec.py` | 16,384 | not critical for signature lists, but a limit for registry lists |
 | `MAX_TASKS`, `MAX_ROSTER` | `core/rewards.py` | 8, 64 | genesis roster list at most 64 |
 | `delivery_task_bound` | `core/rewards.py`, check in `core/genesis.py` | see table | default 4 not allowed from 56 seats |
 | `MAX_SNAPSHOT` / `LIMIT` | `heal/manifest.py`, `heal/service.py` | 64 MiB | Every issued coin is in the snapshot with its own commit certificate (`ledger.coin_record`). The signature list with T entries alone measures 126,028 bytes at 28 seats and 1,366,399 bytes at 308 seats; so at most 532 or 49 coin decisions fit into 64 MiB before checkpoints are refused (HEAL-001b, HEAL-001d) |
+| `MAX_INDEXED_SNAPSHOT` | `heal/manifest.py` | 256 MiB | Versioned Merkle layout in the file-backed experiment. Live fetching uses the 64 MiB layout (HEAL-001b). |
 | `GEOMETRY`, `require_geometry` | `heal/manifest.py` | fixed 7 × 4 (19/5/3) | Heal manifests only for 28 seats (HEAL-001e) |
 | Snapshot key table | `snapshot.py` | 16,384 keys, 256 rows per configuration | check with many configurations |
-| `MAX_BUFFER_PER_INSTANCE`, `MAX_BUFFER` | `consensus/engine.py` | 64, 8,192 | buffer for messages of future instances: from 65 seats early votes can be discarded (effect on progress still to be measured) |
+| `MAX_BUFFER_PER_INSTANCE`, `MAX_BUFFER` | `consensus/engine.py` | 64, 8,192 | The general future buffer holds 64 messages per instance. Early signature-checked AQ7 registry COMMITs also get one slot per seat. Both paths share the 8,192-message limit (SCALE-001i). |
 | `service_pool_max` | `core/params.py` | 1,024 (max. 65,536) | PAY-001c: qualification only reachable up to 2,073 members |
 | `VERIFY_CACHE_MAX` | `core/pq.py` | 65,536 | sufficient |
 | `MAX_PENDING_COIN_BYTES` | `node/logic.py` | 4 MiB | check as soon as certificates get larger |
 | `SEEN_MAX`, `BOOK_MAX` | `node/p2p.py` | 100,000, 2,000 | address book too small for > 2,000 peers |
 
 Wallet, explorer and operator UI have no hard seat limit, but show lists without pagination (UX-001).
+
+The wallet builds large genesis documents from the API response and declaration pages. It verifies
+signatures and the pinned fingerprint before replacing its local file atomically. A local daemon
+served an 84-seat genesis without a running guardian quorum. The single download and verification
+took 1.244 s and the local file occupied 2,681,011 bytes.
 
 ## 4. Efficient Heal planner (SCALE-001c)
 
