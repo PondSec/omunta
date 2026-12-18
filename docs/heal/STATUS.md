@@ -253,6 +253,18 @@ weitere Region während des Abrufs offline und verlangt mindestens eine
 beobachtete Fünf-Fragmente-Reparatur. Danach kehren alle Halter vor
 dem abschließenden Zustandsvergleich zurück.
 
+Auf `036c7e6` wurden fünf beschädigte Halter in 8,29 s repariert.
+Drei nutzten die dateibasierte Regionskopie und zwei die dateibasierte
+MSR-Reparatur. In der Variante mit zusätzlichem Helferausfall auf
+`977c45f` dauerte die Reparatur aller fünf Halter 16,66 s. Drei
+benutzten den Fünf-Fragmente-Pfad und zwei die Regionskopie. Der
+erfasste Datenverkehr je Reparatur umfasst auch vorherige Abrufversuche.
+Nach beiden Läufen stimmten alle 29 Knoten in zertifiziertem Verlauf
+und Geldmengenbilanz überein.
+
+[MSR-Probe](../../research/v32/heal_fragment_msr_036c7e6.jsonl) ·
+[Fünf-Fragmente-Probe](../../research/v32/heal_fragment_five_977c45f.jsonl)
+
 ## 4 · Vergleich der Verfahren
 
 Gleiches Fehlerbudget: jedes erreichbare Doppelquorum muss lesen können, deshalb `c = 2 + b` Kopien je Region. Bytes, analytisch aus `tools/heal/compare.py` (gekürzt, `L` = Snapshot):

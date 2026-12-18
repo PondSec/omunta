@@ -280,6 +280,17 @@ Case 7 requires confirmed repairs on all five damaged holders. The
 retrieval and requires an observed five-fragment repair. All holders
 then return before the final agreement checks.
 
+On `036c7e6`, five damaged holders repaired their fragments in 8.29 s.
+Three used a file-backed same-region copy and two used file-backed
+MSR repair. With an additional helper outage on `977c45f`, all five
+repairs took 16.66 s. Three used the five-fragment path and two used
+a same-region copy. Measured bytes include earlier fetch attempts.
+After both runs all 29 nodes agreed on certified history and conserved
+supply.
+
+[MSR probe](../../research/v32/heal_fragment_msr_036c7e6.jsonl) ·
+[Five-fragment probe](../../research/v32/heal_fragment_five_977c45f.jsonl)
+
 ## 4 · Comparison of the methods
 
 Same fault budget: every reachable double quorum must be able to read, hence `c = 2 + b` copies per region. Bytes,

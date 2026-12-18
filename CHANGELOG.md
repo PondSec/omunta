@@ -28,6 +28,7 @@
 - BASE-001i: Recorded the full-suite PoCC observation, the separate passing v19 acceptance run, and the focused retest after POCC-002a.
 - BASE-001h: The legacy PoEA polling regression waits for both evidence quarantine and ledger progress before restarting.
 - DOC-001a: Regenerated the acceptance matrix and linked the verified restart evidence and snapshot measurements from the progress report.
+- HEAL-001c: Recorded separate real-process runs for file-backed MSR and five-fragment repair with a helper outage.
 - HEAL-001c: The fragment-loss probe requires every repair and offers a helper outage variant that must exercise five-fragment reconstruction.
 - HEAL-001c: The 29-process fragment-loss probe exercised both file-backed same-region repair and MSR helper repair.
 - HEAL-001c: The repeat disturbed-recovery probe recorded conserved supply on all 29 nodes in both post-recovery samples.
