@@ -202,6 +202,8 @@ Registry auf Schritt 15. Nach der Wiederaufnahme erreichte sie Schritt 17
 in 16,30 s. Zum Abschluss stimmten alle 29 Ledger bei Schritt 31 und der
 Geldmenge überein. Gemessen wurden zwei Fälle des Paars 0–1.
 
+Neuere Läufe erfassen für jede Abweichung den Knoten, die Differenz in Atomen und die einzelnen Summanden. Die Kennzahlen einer Stichprobe werden aus denselben Antworten berechnet.
+
 [Rohdaten](../../research/v32/heal_recovery_quorum_1ebadf8.jsonl)
 
 ## 4 · Vergleich der Verfahren

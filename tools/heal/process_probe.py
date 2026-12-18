@@ -219,10 +219,14 @@ class Probe:
         st = {n: self.net.status(n) for n in nodes}
         k = min(x["step"] for x in st.values())
         values = {self.net.get(n, f"/v1/registry/step/{k-1}")["record"]["qc"]["value"] for n in nodes}
-        sup = {json.dumps({kk: vv for kk, vv in self.net.get(n, "/v1/supply").items()
-                           if kk in ("issued", "conserved")}, sort_keys=True) for n in nodes}
+        supplies = {n: self.net.get(n, "/v1/supply") for n in nodes}
+        sup = {(sample["issued"], sample["conserved"]) for sample in supplies.values()}
+        imbalances = {
+            n: {"status_step": st[n]["step"], "delta_atoms": sample["issued"] - sample["sum"], "supply": sample}
+            for n, sample in supplies.items() if not sample["conserved"]
+        }
         return {"common_step": k, "values": len(values), "supply_views": len(sup),
-                "conserved": all(self.net.get(n, "/v1/supply")["conserved"] for n in nodes), "nodes": len(nodes)}
+                "conserved": not imbalances, "imbalances": imbalances, "nodes": len(nodes)}
 
     def converged(self, names, timeout=240):
         """All listed nodes report the same conserved supply view as the full node."""

@@ -796,7 +796,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: `python tools/heal/process_probe.py --all-pairs --cases 1,2,3,4,5,6,7 --first-only 3,4,6` auf dem finalen Code, alle Paare PASS oder Fehler als Einträge.
 - Stand: Lauf A lief vor `82ce450`, nur drei Paare danach wiederholt. Die Probe wertet eine unbeobachtete Unterbrechung und einen fortschreitenden Minderheitslauf jetzt als Fehler.
 - Beleg: [Prozessprobe](tools/heal/process_probe.py), [Rohdaten für Paar 0–1](research/v32/heal_recovery_quorum_1ebadf8.jsonl)
-- Restarbeit: vollständige Matrix auf dem Endstand. Die vorübergehend abweichende Geldmengenansicht direkt nach Fall 4 je Knoten untersuchen.
+- Restarbeit: vollständige Matrix auf dem Endstand. Die Probe erfasst für neue Abweichungen Knoten, Summanden und Differenz in Atomen. Die vorübergehend abweichende Geldmengenansicht direkt nach Fall 4 erneut untersuchen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1400,3 +1400,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | HEAL-001d | IN_ARBEIT | 1.024 verkettete Zahlungen mit echten Signaturen verglichen. Median-Spitzen-RSS 68.244 auf 67.712 KiB, Wiederanlauf 1,932 auf 2,146 s, gleicher Registry-Kopf und Coin-Präfix bei erhaltener Geldmenge. | Große Snapshots und Netzwerk-Recovery messen |
 | 2026-12-18 | BASE-001h | neu: ERLEDIGT | Legacy-PoEA-Test wartet auf Quarantäne und Ledger-Fortschritt vor Neustart. CI-Log belegt das Eintreffen des Belegs vor dem zertifizierten Datensatz. | CI-Endstand unter BASE-001d |
 | 2026-12-18 | HEAL-001c | IN_ARBEIT | 29-Prozess-Probe auf 1ebadf8: acht Recovery-Jobs in 31,27 s, kein Fortschritt unter Quorumverlust, gleicher zertifizierter Schritt 31 und gleiche Geldmenge nach Konvergenz. Eine Zwischenstichprobe nach Fall 4 war vorübergehend unausgeglichen. | Matrix und Diagnose der Zwischenstichprobe |
+| 2026-12-18 | HEAL-001c | IN_ARBEIT | Diagnose erfasst je Knoten eine Geldmengenprobe mit Differenz in Atomen. Stichprobe und aggregierte Kennzahlen verwenden dieselben API-Antworten. | Wiederholung mit Diagnose und vollständige Matrix |

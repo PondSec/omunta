@@ -232,6 +232,8 @@ the 40 s observation window. Once the nodes returned it reached step 17
 after 16.30 s. At the end, all 29 ledgers agreed at step 31 and conserved
 supply. The run covered two cases on pair 0–1.
 
+Newer runs record the affected node, the difference in atoms, and the contributing balances for each imbalance. All metrics in a sample come from the same API responses.
+
 [Raw output](../../research/v32/heal_recovery_quorum_1ebadf8.jsonl)
 
 ## 4 · Comparison of the methods
