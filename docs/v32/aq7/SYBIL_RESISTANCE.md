@@ -6,25 +6,21 @@
 
 ## Kurzantwort
 
-**Ist das Netz damit Sybil-resistent?** Ja im Sinn von „Identitäten kosten echte Ressourcen und
-Aufteilen bringt nichts“. Nein im Sinn von „ein einzelner Betreiber kann nicht viele Sitze
-bekommen“.
+**Wie weit reicht die Sybil-Resistenz?** Die Registry verlangt ticketgebundene Speicherbeweise
+und signierte Bandbreitenmeldungen. Ziel je Einheit sind ein k32-Plot und 5 Mbit/s im gemeinsamen
+Fenster mit 180 Epochen Qualifikation. Eine Signatur bestätigt die Herkunft einer Meldung.
+Sie belegt weder gleichmäßige Datenströme noch durchgehend belegten Speicher.
 
-* **Was jetzt gilt (Tests und Messungen):** Eine Identität ohne gebundene Plots und ohne gemessenen
-  Upload bekommt keine Einheit, keine Qualifikation und kein Los. Jede Einheit verlangt 180 Epochen
-  lang fortlaufend einen eigenen k32-Plot (≈ 97,5 GiB) und 5 Mbit/s Upload im selben globalen
-  Messfenster. Aufteilen auf viele Schlüssel bringt nie mehr Sitze. Selbsthandel mit Tresor- oder
-  Dienstbelegen bringt nichts. Ein Uplink zählt nicht mehrfach, weder über mehrere Gruppen noch durch
-  Wechseln zwischen Epochen.
-* **Was nicht gilt (Douceur-Grenze):** Kein Protokoll ohne Personenidentität kann einen Betreiber mit
-  vielen Identitäten von vielen Betreibern unterscheiden. Ein Betreiber mit x % aller Einheiten bekommt
-  im Mittel x % der Sitze (gemessen: Verhältnis 0,98 bis 1,02). Bei 28 Sitzen blockiert ein Betreiber
+* **Verlosung:** Bei gleichem gutgeschriebenem Gewicht ist Aufteilen nur für die erste Ziehung
+  neutral. Bei mehreren Plätzen kann es helfen (§3.1). Die simulierten Verhältnisse von Sitz-
+  zu Kapazitätsanteil von 0,98 bis 1,02 gelten für die untersuchten Populationen.
+* **Konzentration:** Mehrere Schlüssel können demselben Betreiber gehören. Bei 28 Sitzen blockiert ein Betreiber
   mit 15 % der Kapazität die Lebendigkeit in rund 3 % der Sitzverteilungen, mit 25 % in rund 30 %.
   Die Sicherheit hängt deshalb daran, dass ehrliche Teilnehmer die große Mehrheit der Kapazität stellen.
   Die Netzgröße ändert den Anteil nicht, nur den Preis.
 * **Offene Punkte mit Gewicht:** Die Bandbreitenmessung ist eine Bescheinigung von drei per Beacon
-  zugewiesenen Prüfer-Sitzen (Mehrheitswert, POCC-002a) und kein Beweis. Sie hält, solange die Mehrheit
-  der zugewiesenen Prüfer ehrlich ist. Ein globales Fenster begrenzt die Netzgröße auf die Download-Kapazität
+  zugewiesenen Prüfer-Sitzen (Mehrheitswert, POCC-002a) und kein Beweis. Auch ehrliche Prüfer können
+  ungleiche Ströme überschätzen (§3.5). Ein globales Fenster begrenzt die Netzgröße auf die Download-Kapazität
   der Prüfer (28 × 1 Gbit/s: 5.600 Einheiten bei Sollrate). Eine schnelle GPU kann in der Antwortfrist etwa sieben
   k32-Plots neu berechnen. WAN und komprimierte Plots sind nicht gemessen. Den Seed der Verlosung kann seit POCC-002d kein
   Vorschlagender mehr steuern; wer als festgelegter Sitz sein Geheimnis zurückhält, kann aber einmal zwischen
@@ -51,8 +47,8 @@ Laborparameter) in [tests/v32/test_pocc_protocol.py](../../../tests/v32/test_poc
 
 | Aussage | Art | Beleg |
 |---|---|---|
-| Aufteilen bringt nie mehr Einheiten (Satz P1) | **bewiesen** | [MATHEMATICAL_PROOFS.md](MATHEMATICAL_PROOFS.md), Hypothesis-Test |
-| Aufteilen bringt nie mehr Sitze in der Verlosung | **bewiesen** (Ziehung proportional zum Gewicht) und **gemessen** mit `order()` | Abschnitt 3.1 |
+| Bei additiven Ressourcen vor Deckelung bringt Aufteilen nie mehr Einheiten (Satz P1) | **bewiesen** | [MATHEMATICAL_PROOFS.md](MATHEMATICAL_PROOFS.md), Hypothesis-Test |
+| Festes Gewicht, nur erste Ziehung | proportional nach Konstruktion, Gegenbeispiel für zwei Plätze | §3.1 |
 | Identität ohne Plot und Probe: 0 Einheiten | **getestet** in der Registry | `test_self_dealt_service_gives_no_units` |
 | Fremde Plots können weder gezählt noch blockiert werden | **getestet** (Plot-ID aus dem eigenen Ticket abgeleitet) | `test_ticket_binding_rules` |
 | Ein Uplink zählt in einem Fenster höchstens einmal plus 3,1 % | **gemessen** (Mehrprozess, Loopback) und in der Registry **getestet** | Abschnitte 3.5, 4 |
@@ -85,8 +81,17 @@ Der Standardfehler je Zelle liegt bei etwa 0,7 Prozentpunkten. Eine Nachmessung 
 Ziehungen ergab 15,6 % erster Sitz (erwartet 15,9 %). Seit POCC-002d nutzt `order()` einen eigenen Schlüssel
 je Kandidat (exaktes Efraimidis–Spirakis); das Gesetz der Ziehung ist dasselbe.
 
-Mehr Identitäten bringen nichts. Der Deckel nimmt nur der einzelnen großen Identität die Einheiten über
-10. Ein Großbetreiber muss also aufteilen und für jede Identität echte Ressourcen stellen.
+**Gegenbeispiel vor Kohortenfilterung.** Zwei Plätze, ein ehrlicher Schlüssel mit Gewicht 2,
+ein Betreiber mit Gewicht 2. Bei je einem Schlüssel erhält jeder genau einen Platz. Mit zwei
+Schlüsseln zu je einer Einheit gewinnt der Betreiber weiterhin mit Wahrscheinlichkeit 1/2 die
+erste Ziehung, aber mit (2/4)(1/3) = 1/6 beide. Im Mittel erhält er 7/6 Plätze. Bei 6.000
+festen Seeds ergaben sich 6.000 bzw. 7.002 Plätze. Reproduktion mit
+`python -m pytest -q -s tests/v32/test_sybil_attacks.py -k split_changes`.
+Für eine konservative Modellierung der Rangliste den Betreiber in Einzelgewichte aufteilen.
+Im idealen stetigen Modell hat das Maximum von w unabhängigen gleichverteilten Losen die
+Verteilungsfunktion x^w wie ein Los mit Gewicht w. Die übrigen Lose können dem Betreiber nur
+zusätzliche Plätze bringen. Das gilt bei festen Gutschriften und unverzerrtem Seed vor allen
+Filtern. Kohortendeckel, Regionen, Sperrzeiten und Zurückhalten im Beacon sind nicht erfasst.
 
 ### 3.2 Großbetreiber gegen die Sitzverteilung (Douceur-Grenze)
 
@@ -147,9 +152,13 @@ Uplink 20 Mbit/s, B0 = 5 Mbit/s, ehrlich wären 4 Einheiten:
 | 1–4 | 1–4 Einheiten | 1–4 Einheiten |
 | 5–8 | 0 Einheiten | 0 Einheiten |
 
-Wer mehr Identitäten anmeldet, als der Uplink trägt, verliert alle. Der höchste Überanspruch durch die
-Toleranz beträgt 1000/970 − 1 = 3,1 %. Die Aufteilung U/K bei getrennten Gruppen ist die physikalische
-Voraussetzung. Der Mehrprozesslauf in Abschnitt 4 misst sie.
+Die Tabelle setzt gleiche Anteile voraus. Bei ungleichen Strömen kann selbst ehrliche
+Hochrechnung zu viel gutschreiben. Der Registry-Test
+`test_asymmetric_streams_can_exceed_physical_capacity` verwendet synthetisch 1,65, 1,65
+und 0 Mbit/s je Gruppe. Mit Faktor drei ergibt sich ein Median von 4,95 Mbit/s über der
+Schwelle von 4,85. Drei Gruppen mit eigenen gültigen Laborplots erhalten bei insgesamt
+9,9 Mbit/s drei Einheiten. Gezeigt ist eine Epoche in der Registry. WAN-Tauglichkeit und
+dauerhafte Qualifikation sind damit nicht belegt.
 
 ### 3.6 Wechselgruppen und Plot-Neuberechnung
 
@@ -185,9 +194,9 @@ Leitung ohnehin vorhanden ist.
 [tools/v32/pocc_multiprocess.py](../../../tools/v32/pocc_multiprocess.py),
 [research/v32/sybil/multiprocess.json](../../../research/v32/sybil/multiprocess.json),
 [tests/v32/test_pocc_multiprocess.py](../../../tests/v32/test_pocc_multiprocess.py).
-Drei Prüferprozesse, je physischem Uplink ein Relay-Prozess mit Token-Bucket und je Identität ein
+Drei Prüferprozesse, je physischem Uplink ein Relay-Prozess mit gemeinsamer Ratenbegrenzung und je Identität ein
 Prover-Prozess, also 17 Betriebssystemprozesse. Jeder Prover teilt seinen Strom auf die drei Prüfer auf;
-jeder Prüfer bescheinigt seine eigene Messung, die Registry zählt den Mehrheitswert. Alle bekommen dieselbe Nonce, jeder Datenstrom ist
+jeder Prüfer bescheinigt seine eigene Messung, die Registry zählt den Mehrheitswert. Jeder Prüfer sendet allen Provern seine eigene Nonce, jeder Datenstrom ist
 SHAKE-256(Domäne | Nonce | Identität). Die Bescheinigungen gehen zusammen mit chiapos-Beweisen durch die
 echte Registry.
 
@@ -201,7 +210,7 @@ echte Registry.
 
 Dasselbe Ergebnis gilt, wenn ein Prüfer lügt: Bläht er die Sybil-Gruppen um das Zwanzigfache auf oder
 meldet er für ehrliche Gruppen 0, bleiben die Einheiten unverändert
-(`test_registry_credits_the_measured_rates`, parametrisiert). Zwei von drei lügenden Prüfern setzen sich
+(`test_global_window_through_the_registry`, parametrisiert). Zwei von drei lügenden Prüfern setzen sich
 durch (`test_two_dishonest_probers_of_three_win`).
 
 Gemessen auf Loopback mit emulierten Uplinks, nicht im WAN.
@@ -212,7 +221,7 @@ Gemessen auf Loopback mit emulierten Uplinks, nicht im WAN.
    erreichbar ist. Schlüssel, Regionen, IPs oder Tickets werden nie als unabhängige Menschen gezählt.
 2. **Prüfer sind eine Mehrheitsannahme (POCC-002a):** Die Registry prüft Signaturen, Zuweisung und
    Vollständigkeit der Gruppe und zählt den Mehrheitswert von drei zugewiesenen Sitzen. Ein einzelner
-   bösartiger Sitz kann weder anheben noch senken noch blockieren. Ob gleichzeitig und korrekt gemessen
+   bösartiger Sitz kann den Wert innerhalb der ehrlichen Spanne verschieben. Ob gleichzeitig und korrekt gemessen
    wurde, prüft sie nicht. Kontrolliert ein Angreifer zwei der drei Sitze einer Gruppe, kann er ihr
    Bandbreite bescheinigen. Bei einem Sitzanteil q geschieht das je Gruppe mit etwa 3q² − 2q³
    (q = 15 %: 6,1 %; q = 25 %: 15,6 %). Da Sybil-Gruppen eigene Gruppen sind, kann ein Angreifer mit

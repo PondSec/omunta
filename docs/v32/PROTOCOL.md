@@ -114,8 +114,10 @@ Abschluss `Einheiten = min(pocc_unit_cap, min(⌊S/S0⌋, ⌊B/B0⌋))`.
   stammt von einem zugewiesenen Sitz, jeder Sitz höchstens einmal. Es braucht
   mindestens m = ⌊k/2⌋ + 1 Berichte. Gezählt wird der m-größte Gesamtwert
   (`majority_total`): Ein Wert gilt nur, wenn ihn mindestens m Prüfer erreichen oder
-  übertreffen. Eine Minderheit kann ihn also weder anheben noch senken, noch durch
-  Schweigen blockieren. Alle Gruppen einer Epoche werden im selben globalen Fenster
+  übertreffen. Bei ehrlicher Mehrheit bleibt das Ergebnis im Bereich der ehrlichen
+  Meldungen. Innerhalb dieses Bereichs kann eine Minderheit den Wert beeinflussen.
+  Die Hochrechnung ungleicher Ströme kann den Durchsatz überschätzen (SYBIL-001).
+  Alle Gruppen einer Epoche werden im selben globalen Fenster
   gemessen (4 s Vorlauf, 20 s Fenster). Die gutgeschriebene Summe ist höchstens
   Mehrheitswert · 1000/970, sonst wird anteilig gekürzt.
 

@@ -20,7 +20,7 @@ def quick(tmp_path_factory):
     return S.main(["--quick", "--out", str(tmp_path_factory.mktemp("sybil") / "sybil.json")])
 
 
-def test_splitting_is_neutral_and_cap_only_hurts_one_big_credential(quick):
+def test_first_draw_tracks_capped_weight(quick):
     rows = {r["split"]: r for r in quick["identities"]["rows"]}
     big = rows["1 x 40 (capped to 10)"]
     assert big["counted_units"] == 10
@@ -72,3 +72,17 @@ def test_numpy_draw_matches_consensus_order():
             mc["abcd"[i]] += 1
     for k in w:
         assert abs(cons[k] - mc[k]) / trials < 0.06
+
+
+def test_split_changes_multiple_places_at_equal_total_weight():
+    """SYBIL-001: raw order before cohort filtering, fixed total weight 2 vs 2."""
+    trials = 6000
+    for attacker, expected in [({"a": 2}, 1), ({"a": 1, "b": 1}, 7 / 6)]:
+        first = places = 0
+        for i in range(trials):
+            top = PO.order("c", f"split{i}", 1, "r0", {"honest": 2, **attacker}, limit=2)
+            first += top[0] in attacker
+            places += sum(cid in attacker for cid in top)
+        print(attacker, first, places)
+        assert abs(first / trials - 0.5) < 0.03
+        assert abs(places / trials - expected) < 0.02

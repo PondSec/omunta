@@ -377,3 +377,24 @@ def test_pocc_probers_parameter_is_odd_and_bounded():
     for bad in (0, 2, 4, 17):
         with pytest.raises(Reject, match="probers"):
             P.Params(**{**base.__dict__, "pocc_probers": bad})
+
+
+def test_asymmetric_streams_can_exceed_physical_capacity(tickets):
+    """SYBIL-001 counterexample. Synthetic rates, honest extrapolation, no WAN claim."""
+    w = PoccWorld()
+    holders = {w.admit(f"r{i}"): tickets[n] for i, n in enumerate("abc")}
+    groups = {cid: f"g{i}" for i, cid in enumerate(holders)}
+    for cid, ticket in holders.items():
+        w.register(cid, ticket, groups[cid], settle=False)
+    w.to_epoch_open()
+    w.to_epoch_open()
+    space, probes = [], []
+    received = [1_650_000, 1_650_000, 0]
+    for cid, ticket in holders.items():
+        space.extend(w.space(cid, ticket))
+        reports = dict(zip(w.assigned(groups[cid]), [3 * b for b in received]))
+        probes.append(w.probe(groups[cid], 0, {cid: 5 * MBIT}, reports=reports))
+    w.evidence(space, probes)
+    w.to_epoch_open()
+    assert len(holders) * sum(received) < 2 * 5 * MBIT
+    assert sum(w.book["history"][cid][-1] for cid in holders) == 3

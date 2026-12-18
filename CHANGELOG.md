@@ -22,6 +22,7 @@
 
 # v0.32 vault, PoCC, rotation and money lab work on dev
 
+- SYBIL-001: Record two counterexamples to split neutrality, covering multiple lottery places and extrapolated bandwidth on unequal streams.
 - POCC-002a: Linked the reproducible full-suite inflate-sybil discrepancy and the measurements needed to isolate it.
 - BASE-001i, POCC-002a: Synchronize prober windows, reserve shared uplink slots and log measured and submitted rates before checking unit allocations.
 - BASE-001i: Recorded the repeated shared-uplink observation under full-suite load after POCC-002a.

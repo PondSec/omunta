@@ -8,23 +8,21 @@
 
 ## Short answer
 
-**Is the network Sybil-resistant now?** Yes in the sense that "identities cost real resources and
-splitting gains nothing". No in the sense that "a single operator cannot get many seats".
+**How far does Sybil resistance go?** The registry requires ticket-bound space proofs and
+signed bandwidth reports. The target per unit is one k32 plot and 5 Mbit/s over a shared window,
+with a 180-epoch qualification history. A signature authenticates a report. It cannot establish
+that traffic was divided equally or that storage remained continuously allocated.
 
-* **What holds now (tests and measurements):** an identity without bound plots and without measured upload
-  gets no unit, no qualification and no lottery entry. Every unit needs, continuously for 180 epochs, its own
-  k32 plot (≈ 97.5 GiB) and 5 Mbit/s of upload in the same global measurement window. Splitting over many
-  keys never yields more seats. Self-dealing with vault or service receipts yields nothing. An uplink does
-  not count several times, neither through several groups nor by switching between epochs.
-* **What does not hold (Douceur bound):** no protocol without personal identity can tell one operator with
-  many identities from many operators. An operator with x % of all units gets x % of the seats on average
-  (measured ratio 0.98 to 1.02). With 28 seats an operator holding 15 % of the capacity blocks liveness in
+* **Lottery:** at fixed credited weight, splitting is neutral for the first draw only.
+  For several places it can help (§3.1). The simulated seat-to-capacity ratios of 0.98–1.02
+  describe the sampled populations.
+* **Concentration:** multiple keys may have the same owner. With 28 seats an operator holding 15 % of the capacity blocks liveness in
   about 3 % of seat configurations, with 25 % in about 30 %. Security therefore depends on honest
   participants providing a large majority of the capacity. Network size does not change the share, only the
   price.
 * **Open points that matter:** the bandwidth measurement is an attestation by three beacon-assigned prober
-  seats (majority value, POCC-002a), not a proof. It holds as long as a majority of the assigned probers
-  is honest. One global window limits the network size to the probers' download capacity (28 × 1 Gbit/s:
+  seats (majority value, POCC-002a), not a proof. Even honest reports can over-credit unequal
+  streams (§3.5). One global window limits the network size to the probers' download capacity (28 × 1 Gbit/s:
   5,600 full-rate units). A fast GPU can recompute about seven k32 plots inside the response deadline. WAN,
   compressed plots are not measured. Since POCC-002d no proposer can steer the lottery seed; a committed
   seat that withholds its secret can still choose once between two values and is barred for it.
@@ -50,8 +48,8 @@ All registry tests run with real ML-DSA-65 signatures and real chiapos plots (k 
 
 | Statement | Kind | Evidence |
 |---|---|---|
-| Splitting never yields more units (Theorem P1) | **proven** | [MATHEMATICAL_PROOFS.en.md](MATHEMATICAL_PROOFS.en.md), Hypothesis test |
-| Splitting never yields more seats in the lottery | **proven** (draw proportional to weight) and **measured** with `order()` | section 3.1 |
+| With additive resources before caps, splitting never yields more units (Theorem P1) | **proven** | [MATHEMATICAL_PROOFS.en.md](MATHEMATICAL_PROOFS.en.md), Hypothesis test |
+| Fixed weight, first draw only | proportional by construction, counterexample for two places | §3.1 |
 | Identity without plot and probe: 0 units | **tested** in the registry | `test_self_dealt_service_gives_no_units` |
 | Foreign plots can neither be counted nor blocked | **tested** (plot id derived from the member's own ticket) | `test_ticket_binding_rules` |
 | One uplink counts at most once plus 3.1 % in a window | **measured** (multi-process, loopback) and **tested** in the registry | sections 3.5, 4 |
@@ -84,8 +82,17 @@ The standard error per cell is about 0.7 percentage points. Re-measuring 40 × 1
 first seat (expected 15.9 %). Since POCC-002d `order()` uses one key per candidate (exact
 Efraimidis–Spirakis); the law of the draw is the same.
 
-More identities give nothing. The cap only removes the units above 10 from a single large identity. A large
-operator must therefore split and provide real resources for every identity.
+**Counterexample before cohort filtering.** Two places, one honest key of weight 2,
+one operator of weight 2. With one key each, each gets exactly one place. With two keys
+of weight 1 the operator still wins the first draw with probability 1/2, but wins both
+with probability (2/4)(1/3) = 1/6. It therefore averages 7/6 places. At 6,000 fixed seeds
+the two cases yielded 6,000 and 7,002 places. Reproduce with
+`python -m pytest -q -s tests/v32/test_sybil_attacks.py -k split_changes`.
+For a conservative raw ranking model, split the operator into unit weights. In the ideal
+continuous draw the maximum of w independent uniform keys has CDF x^w, exactly that of
+a single weighted key. Keeping the remaining keys can only add places for the operator.
+This argument assumes fixed credited units, an unbiased seed and no downstream filters.
+It does not cover cohort caps, regional assignment, cooling or beacon withholding.
 
 ### 3.2 Large operator against the seat distribution (Douceur bound)
 
@@ -144,9 +151,12 @@ Uplink 20 Mbit/s, B0 = 5 Mbit/s, 4 units would be honest:
 | 1–4 | 1–4 units | 1–4 units |
 | 5–8 | 0 units | 0 units |
 
-Whoever registers more identities than the uplink carries loses all of them. The largest over-claim through
-the tolerance is 1000/970 − 1 = 3.1 %. The split U/K for separate groups is the physical premise; the
-multi-process run in section 4 measures it.
+The table assumes equal shares. With unequal flows, even honest extrapolation can
+over-credit. The registry test `test_asymmetric_streams_can_exceed_physical_capacity`
+supplies synthetic rates of 1.65, 1.65 and 0 Mbit/s per group. Multiplying each by
+three gives a median of 4.95 Mbit/s, above the 4.85 threshold. Three groups with
+separate valid lab plots earn three units on 9.9 Mbit/s combined. This demonstrates
+one epoch in the registry. It does not show WAN feasibility or sustained qualification.
 
 ### 3.6 Switching groups and plot recomputation
 
@@ -181,9 +191,9 @@ operators, not a protocol bug. Only a large honest base, whose disk and line alr
 [tools/v32/pocc_multiprocess.py](../../../tools/v32/pocc_multiprocess.py),
 [research/v32/sybil/multiprocess.json](../../../research/v32/sybil/multiprocess.json),
 [tests/v32/test_pocc_multiprocess.py](../../../tests/v32/test_pocc_multiprocess.py).
-Three prober processes, one relay process with a token bucket per physical uplink and one prover process
+Three prober processes, one relay process with shared rate limiting per physical uplink and one prover process
 per identity, 17 operating-system processes in total. Each prover splits its stream over the three probers;
-each prober attests its own measurement, and the registry counts the majority value. All receive the same nonce; every data stream is
+each prober attests its own measurement, and the registry counts the majority value. Each prober sends its own nonce to all provers, every data stream is
 SHAKE-256(domain | nonce | identity). The attestations go through the real registry together with chiapos
 proofs.
 
@@ -196,7 +206,7 @@ proofs.
 | Sybil, 2 · B0, **separate windows** | 4 in 4 groups | ≈ 0.99 · B0 | would be 4 |
 
 The result is the same when one prober lies: if it inflates the Sybil groups twentyfold or reports 0 for
-the honest groups, the units stay unchanged (`test_registry_credits_the_measured_rates`, parametrized). Two
+the honest groups, the units stay unchanged (`test_global_window_through_the_registry`, parametrized). Two
 lying probers out of three prevail (`test_two_dishonest_probers_of_three_win`).
 
 Measured on loopback with emulated uplinks, not over a WAN.
@@ -207,7 +217,7 @@ Measured on loopback with emulated uplinks, not over a WAN.
    Keys, regions, IPs or tickets are never counted as independent people.
 2. **Probers are a majority assumption (POCC-002a):** the registry checks signatures, assignment and
    completeness of the group and counts the majority value of three assigned seats. A single malicious seat
-   can neither raise nor lower nor block. Whether the measurement was simultaneous and correct is not
+   can move the result within the honest range. Whether the measurement was simultaneous and correct is not
    checked. An attacker controlling two of a group's three seats can attest bandwidth to it. With a seat
    share q this happens per group with about 3q² − 2q³ (q = 15 %: 6.1 %; q = 25 %: 15.6 %). Since Sybil
    groups are separate groups, an attacker with many groups then draws many lots; such units only pay off

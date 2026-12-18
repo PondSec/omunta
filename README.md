@@ -70,8 +70,9 @@ the complete genesis. The 84-seat tests and outstanding network checks are descr
 Sybil resistance in the research profile `v32-pocc`: every seat candidate must keep ticket-bound
 chiapos plots and measured upload for 180 epochs, with a single global probe window. At 28 × 1 Gbit/s the model supports
 at most 5,600 full-rate units with balanced assignments. This is a planning limit, not a
-registry cap or a WAN measurement. A single operator still gets seats in proportion to the capacity it provides (Douceur
-bound); with 28 seats, 15 % of all capacity blocks liveness in about 3 % of seat configurations. A
+registry cap or a WAN measurement. Unequal streams can inflate bandwidth credits.
+First-draw odds track credited capacity. Splitting can help when several places are open.
+In the 28-seat simulation, 15 % of all capacity blocks liveness in about 3 % of seat configurations. A
 committed guardian seat that withholds its beacon secret can still choose once between two lottery
 seeds; it is visible and barred.
 Details, measurements and open problems: [Sybil resistance](docs/v32/aq7/SYBIL_RESISTANCE.en.md).

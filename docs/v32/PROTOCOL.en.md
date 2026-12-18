@@ -87,8 +87,10 @@ until the epoch opens; prober assignment and the lottery use R_e alone. At closi
   `sorted(eligible seats)[H(domain, chain, R_e, group, j) mod n]` until k distinct seats are fixed (all
   seats if n < k). Each report `[seat, total, signature]` comes from an assigned seat, each seat at most
   once. At least m = ⌊k/2⌋ + 1 reports are needed. The m-th largest total counts (`majority_total`): a
-  value holds only if at least m probers reach or exceed it, so a minority can neither raise nor lower it,
-  nor block it by staying silent. All groups of an epoch are measured in the same global window (4 s
+  value holds only if at least m probers reach or exceed it. With an honest majority the result stays within the
+  range of honest reports. A minority can affect which value wins within that range.
+  Extrapolating unequal streams can overstate physical throughput (SYBIL-001).
+  All groups of an epoch are measured in the same global window (4 s
   lead-in, 20 s window). The credited sum is at most majority value · 1000/970, otherwise it is scaled down
   proportionally.
 
