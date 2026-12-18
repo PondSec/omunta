@@ -246,8 +246,8 @@ Measured on loopback with emulated uplinks, not over a WAN.
    0.96/1.29/1.94/2.47 seats for N = 2/4/16/64. Before, the proposer of the snapshot step could try many
    variants of the parent head, so N was large. Now only withholding is left: t colluding committed seats
    choose among 2^t values. This is visible and the seat is barred for `pocc_probation_epochs` epochs, but it
-   remains a real advantage (one withholder: 0.96 instead of 0.61 seats in that election). Only a VDF or a
-   threshold signature would remove it; neither exists here as an audited post-quantum library. The old
+   remains a real advantage (one withholder: 0.96 instead of 0.61 seats in that election). See §8 for the
+   limits of delay and threshold schemes. The old
    sequential draw also had a second lever: an operator with 8 identities could choose which of them stand
    and reached 1.60 instead of 0.66 seats. With one key per candidate this has no effect (0.58 = 0.58). The
    challenges still mix in the parent head so that they stay secret until the epoch starts; the proposer can
@@ -311,3 +311,32 @@ Every replica must still verify proofs. The already known epoch value is
 insufficient. Activation needs verifiable common release without advance
 knowledge, authenticated timing evidence and latency, outage and compression
 tests. Local stopwatch readings must never decide consensus. The round deadline still applies.
+
+## 8. POCC-002e – beacon selection
+
+**Decision:** None of the reviewed interfaces is ready for activation. A seat must
+have no second usable value through subset choice or abort. The same value must
+remain recoverable on time when a seat fails. Raising the reveal minimum can move
+the choice to the known fallback (`test_withholding_still_selects_a_second_seed`).
+
+* **Delay.** [chiavdf](https://github.com/Chia-Network/chiavdf) documents CPU and
+  ASIC evaluation. A VDF applied to two possible inputs still permits two outputs.
+  It could impede selection if even the fastest hardware cannot evaluate either
+  variant before the irreversible reveal cutoff. A credible timing bound and
+  reviewed post-quantum security evidence are missing. Do not deploy.
+* **Threshold.** The [NIST call](https://csrc.nist.gov/Projects/threshold-cryptography/tcall-1)
+  lists Mithril, Quorus and TALUS as threshold ML-DSA previews. Listing establishes
+  neither a library audit nor unique output across subsets. OpenSSL 3.5.7 and the
+  cryptography 50.0.0 ML-DSA API here expose single-key signing. Signing one message
+  32 times with the same key produced 32 distinct valid signatures. Hashing the
+  signature therefore does not guarantee a unique seed. This tests the local
+  provider only. The preview schemes were not run.
+* **Preferred direction:** An independently audited post-quantum scheme with
+  unique output, distributed key generation, verifiable shares and documented
+  rekeying. Test output equality across qualifying subsets, unpredictability,
+  withheld shares, restart and seat rotation.
+
+`python tools/v32/pocc_beacon_check.py` replays the first two rows of the beacon
+model in `sybil.json` (500 trials, 15.15% of units). One seed yielded 0.608 places
+out of four and best of two yielded 0.956. This is the model baseline. No replacement
+has been benchmarked. The bar remains in effect and the advantage remains open.

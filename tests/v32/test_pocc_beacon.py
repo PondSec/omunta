@@ -144,3 +144,16 @@ def test_first_draw_follows_the_weights():
     for c, wgt in weights.items():
         p = wgt / 10
         assert abs(first[c] / n - p) < 4 * math.sqrt(p * (1 - p) / n)
+
+
+@pytest.mark.parametrize("minimum", [1, 2])
+def test_withholding_still_selects_a_second_seed(minimum):
+    """POCC-002e: raising the threshold can move the choice to fallback."""
+    previous = "ab" * 32
+    honest = {"h": "01" * 32}
+    both = {**honest, "w": "02" * 32}
+    published, status = PO.rand_value("chain", 7, both, previous, minimum)
+    withheld, alternative = PO.rand_value("chain", 7, honest, previous, minimum)
+    assert status == "ok"
+    assert alternative == ("ok" if minimum == 1 else "degraded")
+    assert published != withheld

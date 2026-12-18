@@ -252,8 +252,8 @@ Gemessen auf Loopback mit emulierten Uplinks, nicht im WAN.
    Snapshot-Schritts viele Varianten des Elternkopfs durchprobieren, also großes N. Heute bleibt nur das
    Zurückhalten: t verbündete festgelegte Sitze wählen unter 2^t Werten. Das ist sichtbar, der Sitz wird
    `pocc_probation_epochs` Epochen gesperrt; es bleibt aber ein echter Vorteil (ein Zurückhalter: 0,96
-   statt 0,61 Sitze in dieser Wahl). Beseitigen würde ihn erst eine VDF oder eine Schwellensignatur; beides
-   gibt es hier nicht als geprüfte Post-Quanten-Bibliothek. Zusätzlich gab es mit der alten fortlaufenden
+   statt 0,61 Sitze in dieser Wahl). Grenzen von Verzögerungs- und Schwellenverfahren
+   stehen in §8. Zusätzlich gab es mit der alten fortlaufenden
    Ziehung einen zweiten Hebel: Ein Betreiber mit 8 Identitäten konnte wählen, welche antreten, und kam so
    auf 1,60 statt 0,66 Sitze. Mit einem Schlüssel je Kandidat ist das wirkungslos (0,58 = 0,58). Die
    Herausforderungen mischen den Elternkopf weiter ein, damit sie bis zum Epochenstart geheim bleiben;
@@ -322,3 +322,33 @@ selbst prüfen. Der bereits bekannte Epochenwert allein ist dafür ungeeignet.
 Vor Aktivierung fehlen eine verifizierbare gemeinsame Freigabe ohne Vorwissen,
 bindungssichere Zeitbelege und Tests mit Verzögerung, Ausfall und Kompression.
 Eine lokale Stoppuhr darf keine Konsensentscheidung treffen. Die Rundenfrist gilt weiter.
+
+## 8. POCC-002e – Auswahl des Beacon-Verfahrens
+
+**Entscheidung:** Keine der geprüften Schnittstellen für eine Aktivierung empfehlen.
+Ein Sitz darf weder über die Menge der Beiträge noch über den Abbruch einen zweiten
+nutzbaren Wert erhalten. Auch beim Ausfall eines Sitzes muss derselbe Wert rechtzeitig
+rekonstruierbar bleiben. Ein höheres Reveal-Minimum verlagert die Wahl gegebenenfalls
+auf den bekannten Ersatzwert (`test_withholding_still_selects_a_second_seed`).
+
+* **Verzögerung.** [chiavdf](https://github.com/Chia-Network/chiavdf) dokumentiert CPU-
+  und ASIC-Auswertung. Eine VDF auf zwei möglichen Eingaben lässt zwei Ausgaben zu.
+  Sie könnte die Auswahl erschweren, wenn auch die schnellste Hardware vor dem
+  irreversiblen Ende der Offenlegung keine Variante auswerten kann. Dafür fehlen
+  eine belastbare Zeitschranke und ein geprüfter Post-Quanten-Nachweis. Nicht einsetzen.
+* **Schwelle.** Der [NIST-Aufruf](https://csrc.nist.gov/Projects/threshold-cryptography/tcall-1)
+  listet Mithril, Quorus und TALUS als Vorschauen für Threshold ML-DSA. Die Liste
+  belegt weder ein Bibliotheksaudit noch eine eindeutige Ausgabe für alle Teilmengen.
+  OpenSSL 3.5.7 und die ML-DSA-API von cryptography 50.0.0 bieten hier nur die
+  Einzelsignatur. Im Versuch ergaben 32 Signaturen desselben Schlüssels über dieselbe
+  Nachricht 32 verschiedene gültige Signaturen. Das Hashen der Signatur garantiert
+  damit keinen eindeutigen Seed. Dies testet den lokalen Anbieter, nicht die Vorschauen.
+* **Bevorzugte Prüfrichtung:** Ein extern geprüftes Post-Quanten-Verfahren mit
+  eindeutiger Ausgabe, verteilter Schlüsselerzeugung, nachprüfbaren Anteilen und
+  dokumentiertem Schlüsselwechsel. Zu testen sind gleiche Ausgabe für alle zulässigen
+  Teilmengen, Unvorhersagbarkeit, verweigerte Anteile, Neustart und Sitzrotation.
+
+`python tools/v32/pocc_beacon_check.py` wiederholt die ersten beiden Zeilen des
+Beacon-Modells in `sybil.json` (500 Versuche, 15,15 % Einheiten). Ein Seed ergibt
+0,608 und freie Wahl aus zwei Seeds 0,956 von vier Plätzen. Das ist die Modellreferenz,
+keine Messung eines Ersatzverfahrens. Die Sperre bleibt bestehen, der Vorteil bleibt offen.
