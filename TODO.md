@@ -46,7 +46,7 @@ Wiederaufnahme ab dev nach 12a4527. Im vorhandenen Checkout `git fetch origin de
 `git status -sb` und `git log -1 FETCH_HEAD` prüfen. Arbeitsbranch nur per Fast-Forward
 mit dev abgleichen. `source /workspace/venv/bin/activate`, dann die Prüfungen im
 [Regressionsbericht](research/v32/DEV_REGRESSION.md). Pro Schritt neue Tests, Eintrag
-und Protokollzeile, `make todo-update`, `make todo-check`, `python tools/v20/manifest.py write`,
+und Protokollzeile, `make todo-update`, `make todo-check`, `python tools/heal/heal_sums.py write`, `python tools/v20/manifest.py write`,
 Indexprüfung mit `python tools/todo/todo_check.py diff --base HEAD --staged`.
 Im laufenden Auftrag jeden geprüften Commit mit `git push origin HEAD:dev` sichern.
 Kein Force-Push, kein Merge, main unberührt lassen.
@@ -669,7 +669,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Snapshots
 - Abhängigkeiten: HEAL-001a
 - Abnahme: Begrenzte, verifizierbare Stückelung mit atomarer Übernahme; Tests zu Abbruch, Wiederaufnahme, falschen Stücken und Rückwärtskompatibilität.
-- Stand: Der Node erzeugt die bisherige Snapshot-Datei und die sieben Fragmente byte-identisch mit dateibasiertem Codec. Er versendet einzelne Chunks und verwendet geprüfte Stücke bei einem Neuversuch wieder. Acht Guardians übernahmen im 29-Prozess-Lauf auf 17d7e4f einen rekonstruierten Ledger und erreichten denselben Zustand. Die Prüfsumme von `tests/heal/test_operational.py` in `HEAL-SHA256SUMS` war nach c66b3a3 veraltet und ist korrigiert; `test_heal_manifest_matches_release` und `sha256sum -c HEAL-SHA256SUMS` sind wieder grün.
+- Stand: Der Node erzeugt die bisherige Snapshot-Datei und die sieben Fragmente byte-identisch mit dateibasiertem Codec. Er versendet einzelne Chunks und verwendet geprüfte Stücke bei einem Neuversuch wieder. Acht Guardians übernahmen im 29-Prozess-Lauf auf 17d7e4f einen rekonstruierten Ledger und erreichten denselben Zustand. Die Prüfsumme von `tests/heal/test_operational.py` in `HEAL-SHA256SUMS` war nach c66b3a3 veraltet und ist korrigiert; `test_heal_manifest_matches_release` und `sha256sum -c HEAL-SHA256SUMS` sind wieder grün. Weil 33cbeb5 `src/omunta/ledger.py` erneut ohne Prüfsumme änderte, aktualisiert `tools/heal/heal_sums.py write` jetzt alle gelisteten Prüfsummen; der Schritt steht in der Commit-Reihenfolge unter „Nächste fünf“.
 - Beleg: [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md), [Dateicodec-Tests](tests/heal/test_stream.py), [Abruf und Import](tests/heal/test_operational.py)
 - Restarbeit: Begrenzte JSON-Dekodierung und versioniertes Stück-Merkle-Layout für mehr als 64 MiB. Prozessabnahme für Wiederaufnahme nach einem Abrufabbruch.
 - Verantwortlich: Entwicklung
@@ -1189,3 +1189,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | POCC-001, VAULT-001b, VAULT-001c, ROT-001 | unverändert | CHANGELOG-Einträge für die Laborarbeiten nachgetragen; ROT-001 verweist auf ROT-001e. | – |
 | 2026-12-18 | SCALE-001f | IN_ARBEIT | Node nimmt vollständig signierte Lieferstapel über den bestehenden Nachrichtenpfad an. SQLite-Neustart, Vorschlag, Scope-Löschung und verifizierte Abrechnung geprüft. | Automatische Sammlung, Teilnachrichten und Prozessprüfung |
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Veraltete Prüfsumme von tests/heal/test_operational.py in HEAL-SHA256SUMS korrigiert; Manifesttest wieder grün. | – |
+| 2026-12-18 | HEAL-001b | IN_ARBEIT | Werkzeug tools/heal/heal_sums.py (write/check) für HEAL-SHA256SUMS; ledger.py-Prüfsumme nach 33cbeb5 korrigiert; Schritt in die Commit-Reihenfolge aufgenommen. | – |
