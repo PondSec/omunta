@@ -112,3 +112,12 @@ Der Node verwendet bei jedem Recovery-Versuch dieselbe private SQLite-Datei.
 Ein Neuversuch verwirft den zuvor unvollständigen Import samt SQLite-Seitendateien.
 Bereits geprüfte Fragmentstücke bleiben im Abrufverzeichnis erhalten. Beim
 Abbruch wartet der Node auf den laufenden Datei-Import, bevor er ihn freigibt.
+
+## Speicher beim Ledger-Neustart
+
+Beim SQLite-Replay dekodiert der Node Coin-Entscheidungen in gespeicherter
+Reihenfolge einzeln. Nur Entscheidungen, deren Eingangscoin noch fehlt,
+werden für weitere Durchläufe gehalten. Der Snapshot-Test vergleicht den
+neuen Ledger nach einem Neustart mit der vollständigen Historie und prüft
+das unmittelbare Anwenden jedes dekodierten Datensatzes in diesem Fall.
+Der Ledger hält weiterhin die bestehenden Coin- und Zertifikatsindizes.

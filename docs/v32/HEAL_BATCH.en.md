@@ -91,3 +91,11 @@ The node uses the same private SQLite candidate for each recovery attempt.
 A retry discards the incomplete import and its SQLite sidecar files. Verified
 fragment pieces remain in the download directory. On cancellation the node
 waits for the import worker to finish before releasing the candidate.
+
+## Ledger restart memory
+
+SQLite replay decodes coin decisions one at a time in stored order. Only
+decisions whose input coin is still unknown are kept for later passes. The
+snapshot test compares a reopened ledger with full replay and checks that
+each decoded record is applied immediately in that fixture. The ledger
+still retains its existing coin and certificate indexes.

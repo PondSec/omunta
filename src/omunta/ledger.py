@@ -161,9 +161,10 @@ class Ledger:
                                       (self.reg.step,)):
             effects = self._apply_registry(S.load(rec), persist=False)
             sealed_decisions.extend((effects.get("change") or {}).get("decided", []))
-        pending = [S.load(r) for (r,) in self.db.execute("SELECT record FROM coin_decisions ORDER BY seq")]
+        rows = self.db.execute("SELECT record FROM coin_decisions ORDER BY seq")
+        pending = (S.load(raw) for (raw,) in rows)
         progress = True
-        while pending and progress:
+        while progress:
             progress, rest = False, []
             for r in pending:
                 if r["coin"] in self.coins:
@@ -171,8 +172,10 @@ class Ledger:
                     progress = True
                 else:
                     rest.append(r)
+            if not rest:
+                break
             pending = rest
-        require(not pending, "stored coin decision without known coin (corrupt database)")
+        require(not rest, "stored coin decision without known coin (corrupt database)")
         # Replay persisted Coin rows in their original order first. A crash
         # can leave the certified seal on disk without all of its Coin rows.
         self._apply_sealed_decisions(sealed_decisions)

@@ -794,7 +794,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Snapshotgröße wächst nicht mehr um ein vollständiges Commit-Zertifikat je Coin-Entscheidung (z. B. Zertifikate über Stapel von Entscheidungen oder Verweis auf zertifizierte Registry-Schritte); weiterhin jede Entscheidung beim Import prüfbar; Größenmessung vorher/nachher.
 - Stand: Bisher höchstens 532 bzw. 49 Entscheidungen in 64 MiB. Im AQ7-Labor benötigen acht gemeinsam signierte Entscheidungen bei 308 Sitzen 2.043.679 statt 16.341.816 Byte. Der signierte Laborcheckpoint wird atomar in SQLite installiert und beim Neustart erneut geprüft. Aus dem geprüften Zahlungspräfix und späteren Blöcken entsteht derselbe Folge-Checkpoint wie beim Replay der gesamten Historie.
 - Beleg: [Messung und Grenzen](docs/v32/HEAL_BATCH.md), [Manifesttest](tests/v32/test_decision_batch.py), [Ausgangswerte](research/v32/scale_limits.json)
-- Restarbeit: Netzwerkweiterleitung vollständiger AQ7-Checkpoint-Belege und Import in `omuntad` anbinden. Snapshotgröße einschließlich aller Belege messen.
+- Restarbeit: SQLite-Replay dekodiert Datensätze einzeln und puffert nur noch nicht anwendbare Entscheidungen. Netzwerkweiterleitung vollständiger AQ7-Checkpoint-Belege und Import in `omuntad` anbinden. Snapshotgröße einschließlich aller Belege messen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1380,3 +1380,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | SCALE-001i | IN_ARBEIT | Puffer überholter Instanzen geben ihre belegten Plätze frei. Regression deckt beide Pufferbereiche ab. Eine 56-Sitze-Probe erreichte auf 57 Ledgern einen Schritt, verfehlte aber das Startkriterium von drei Schritten. | Mehrprozessmessung mit kontrollierter Last |
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Versioniertes Heal-Layout bindet je Region einen Stück-Merkle-Root an den Snapshot-Pin. Lokale Erzeugung prüft zugleich den Codec-Digest. Altformat behält seine Grenze; neues Layout prüft Metadaten über 64 MiB separat. | Node-Transport und begrenzter Snapshot-Import |
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Node-Recovery verwendet einen festen SQLite-Kandidaten. Neuversuch räumt verwaiste Datenbankdateien auf und behält verifizierte Fragmentstücke. | Neuer Stücktransport und begrenzter Snapshot-Import |
+| 2026-12-18 | HEAL-001d | IN_ARBEIT | Beim Neustart dekodiert der Ledger gespeicherte Coin-Entscheidungen einzeln. Snapshot-Test vergleicht den Endzustand mit vollständigem Replay und prüft die schrittweise Verarbeitung. | Vollständiger Belegtransport und Größenmessungen |
