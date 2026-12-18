@@ -24,6 +24,14 @@ aufgabenbasierten Simulation ab, damit die Aufnahmefrist überprüfbar bleibt.
 
 Reproduktion mit `python -m pytest -q tests/v32/test_pool_rotation.py`.
 Die unabhängige Abrechnung prüft Konten, Mitgliedschaft, FIFO und Fehlserien.
+Ein Lauf mit 48 zertifizierten Runden bei vollem Pool prüft die tatsächlichen
+Custody-Fragmente und Lieferbelege mit Betreiber- und Guardian-Signaturen.
+Bei zwei aktiven Plätzen und zwei Aufgaben pro Runde werden die beiden
+Neuankömmlinge nach zwei und vier Runden aufgenommen. Ihre erste Zahlung
+folgt nach drei beziehungsweise fünf Runden ab Registrierung. Die vier
+Teilnehmer erhalten über den Messzeitraum jeweils 24 vergütete Aufgaben.
+Die Messung verwendet vollständige Lieferungen in einem isolierten Labor.
+
 Der Referenzdigest umfasst die Standardparameter der sieben bisherigen
 kooperativen Profile bei 15 Sekunden. Weitere historische Konfigurationen
 sind durch diesen Vergleich allein nicht abgedeckt.
