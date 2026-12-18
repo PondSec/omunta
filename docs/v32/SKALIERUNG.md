@@ -157,14 +157,17 @@ können beim erneuten Aufruf wiederverwendet werden.
 
 `python -m pytest -q tests/heal/test_stream.py` vergleicht die Fragmentbytes
 beider Codecs, rekonstruiert mehr als 64 MiB mit zwei fehlenden Regionen und
-prüft Abbruch und beschädigte Fragmente. Die nächste Integrationsstufe
-verbindet die Dateien mit der fragmentweisen Übertragung, dem attestierten
-Layout und dem atomaren Ledger-Import. Der Node prüft beim Empfang bereits
-die vollständige Fragmentdatei gegen das attestierte Layout und übernimmt
-sie erst nach erfolgreicher Prüfung. Beim Versand eines MSR-Helferstücks
-liest er höchstens einen Chunk aus der gespeicherten Fragmentdatei. Die
-Erzeugung und Wiederherstellung des Snapshots im Node erfolgen weiterhin
-über den bestehenden speicherbasierten Pfad.
+prüft Abbruch und beschädigte Fragmente. Der Node prüft beim Empfang die
+Fragmentdatei gegen das attestierte Layout vor dem Austausch. Beim Versand
+eines MSR-Helferstücks liest er höchstens einen Chunk.
+
+Beim Wiederherstellen lädt der Node fünf Regionen in Dateien und berechnet
+daraus die Snapshot-Datei in Streifen. Bei einem Neuversuch prüft er jedes
+vorhandene Stück gegen das gewählte Layout und lädt nur fehlende oder
+beschädigte Stücke erneut. Die rekonstruierte Datei wird nach Prüfung des
+Gesamtdigests an den Staging-Import übergeben. Snapshot-Erzeugung und
+JSON-Dekodierung benötigen weiterhin Speicher für den Snapshot. Für das
+bestehende Peer-Format gilt weiterhin das 64-MiB-Limit.
 
 ## 9. SCALE-001i · Frühe Commit-Stimmen
 

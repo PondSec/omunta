@@ -54,7 +54,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 1. **HEAL-001d** – [AQ7-Checkpoint-Beleg](docs/v32/HEAL_BATCH.md) über authentifizierte Peers transportieren und vollständige Checkpoint-Größen vergleichen.
 2. **SCALE-001f / SCALE-001h** – [Labor](docs/v32/SKALIERUNG.md) an Genesis, Registry und Peer-Nachrichten anbinden. Belegverfügbarkeit bei Ausfall und Wiederanlauf über Prozesse prüfen.
 3. **PAY-001d** – [Aufgabenbasierte Rotation](docs/v32/VERGUETUNG.md) mit Neustart und verspäteter Zustellung prüfen.
-4. **HEAL-001b** – [dateibasierten Codec](docs/v32/SKALIERUNG.md) in Snapshot-Erzeugung, Fragmentabruf und atomaren Ledger-Import übernehmen.
+4. **HEAL-001b** – [dateibasierten Codec](docs/v32/SKALIERUNG.md) auch für die Snapshot-Erzeugung nutzen und das größere Peer-Format versionieren.
 5. **ECON-001c** – [30-Jahre-Kostenmodell](docs/v32/aq7/ECONOMIC_SECURITY.md) fachlich gegen Preisannahmen und Grenzen der Durchsetzbarkeit prüfen.
 
 ### Freigaben je Stufe
@@ -652,9 +652,9 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Snapshots
 - Abhängigkeiten: HEAL-001a
 - Abnahme: Begrenzte, verifizierbare Stückelung mit atomarer Übernahme; Tests zu Abbruch, Wiederaufnahme, falschen Stücken und Rückwärtskompatibilität.
-- Stand: Dateibasierter Codec erzeugt identische MSR- und RS-Fragmente und rekonstruiert mehr als 64 MiB im Labor. Der Node prüft eingehende Fragmente vor der atomaren Übernahme dateibasiert gegen den erwarteten Digest. MSR-Helferanfragen lesen jeweils höchstens einen Chunk. Snapshot-Erzeugung und Rekonstruktion im Node halten die Daten weiterhin im RAM.
-- Beleg: [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md), [Tests](tests/heal/test_stream.py)
-- Restarbeit: Stück-Merkle-Wurzel, signiertes Layout, Fragmentabruf und atomaren Ledger-Import mit dem dateibasierten Codec verbinden. Wiederaufnahme des Abrufs über Prozessneustart prüfen.
+- Stand: Der Node lädt Fragmente dateibasiert, prüft zwischengespeicherte Stücke bei einem Neuversuch und rekonstruiert die Snapshot-Datei mit dem begrenzten Codec. Anschließend nutzt er den geprüften Staging-Import. JSON-Dekodierung und Snapshot-Erzeugung halten den Snapshot weiterhin im RAM.
+- Beleg: [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md), [Dateicodec-Tests](tests/heal/test_stream.py), [Abruf und Import](tests/heal/test_operational.py)
+- Restarbeit: Dateibasierte Snapshot-Erzeugung, begrenzte JSON-Dekodierung und versioniertes Stück-Merkle-Layout für mehr als 64 MiB. Prozessabnahme für Wiederaufnahme nach einem Abrufabbruch.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1130,3 +1130,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | PAY-001d | IN_PRUEFUNG | Aufgabenbasierter Prototyp teilt im Vergleich 11/12/12/13 Aufgaben zu. Konservative Wartezeitschranke für vollständige Lieferungen dokumentiert. | Neustart, verspätete Zustellung und wiederholte Ausfälle |
 | 2026-12-18 | SCALE-001h | IN_ARBEIT | 336 Signaturen über den TCP-Peer-Rahmencodec übertragen. Abbruch nach erstem Teil und vollständiger Neuabruf geprüft. | omuntad-Integration und Prozessprüfung |
 | 2026-12-18 | HEAL-001d | IN_ARBEIT | Verifizierten AQ7-Checkpoint atomar in SQLite installiert, Neustart mit Folgeblock geprüft und identischen Folge-Checkpoint erzeugt. | Peer-Transport, omuntad-Import und Größenvergleich |
+| 2026-12-18 | HEAL-001b | IN_ARBEIT | Dateibasierter Abruf und Rekonstruktion im Node-Staging. Neue Serviceinstanz verwendet geprüfte Stücke und fordert beschädigte Stücke erneut an. | Dateibasierter Export und größeres Peer-Format |

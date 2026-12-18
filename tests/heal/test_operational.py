@@ -8,6 +8,7 @@ import os
 import sqlite3
 import sys
 import time
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -424,6 +425,60 @@ def test_parallel_fetch_failover_and_floor(world):
     only4 = {r: [FakeConn(f"x{r}")] for r in range(4)}
     with pytest.raises(Reject):
         asyncio.run(svc.fetch_five(layout, only4))                  # < 5 fragment types: no release
+
+
+def test_file_fetch_resumes_and_stages_verified_ledger(world, tmp_path, monkeypatch):
+    monkeypatch.setattr(HM, "CHUNK", 16 * 1024)
+    facts = HM.local_facts(world.ledger, None, 0)
+    data = HM.snapshot_bytes(snapshot.export(world.ledger))
+    bundle, parts = bundle_for(world, facts, data)
+    layout = bundle["layout"]
+
+    class FileFetcher(HN.HealService):
+        def __init__(self):
+            self.rtt, self.waiters, self.timeout = {}, {}, 1
+            self.stats = {"fetched_bytes": 0}
+            self.requests = []
+
+        def send(self, conn, msg):
+            r, i = msg["r"], msg["i"]
+            self.requests.append((r, i))
+            key = ("part", conn.peer_key, msg["pin"], msg["lid"], r, i, None)
+            if conn.mode == "drop" and i == 1:
+                self.waiters[key].set_exception(OSError("connection reset"))
+            else:
+                self.waiters[key].set_result(parts[r][i * HM.CHUNK:(i + 1) * HM.CHUNK].hex())
+            return True
+
+    assert len(layout["chunks"][0]) > 1
+    directory = tmp_path / "recovery"
+    directory.mkdir()
+    fragment = directory / "0.part"
+    first = FileFetcher()
+    with pytest.raises(OSError, match="connection reset"):
+        asyncio.run(first.fetch_fragment_file(FakeConn("first", "drop"), layout, 0, fragment))
+    assert first.requests == [(0, 0), (0, 1)]
+
+    # A new service instance has no in-memory state from the interrupted run.
+    resumed = FileFetcher()
+    holders = {r: [FakeConn(f"peer-{r}")] for r in range(5)}
+    files = asyncio.run(resumed.fetch_five(layout, holders, directory=directory))
+    assert (0, 0) not in resumed.requests
+    assert (0, 1) in resumed.requests
+    with fragment.open("r+b") as output:
+        byte = output.read(1)
+        output.seek(0)
+        output.write(bytes([byte[0] ^ 1]))
+    retry = FileFetcher()
+    asyncio.run(retry.fetch_fragment_file(FakeConn("later"), layout, 0, fragment))
+    assert retry.requests == [(0, 0)]
+
+    snapshot_file = directory / "snapshot.json"
+    HN.stream.restore_file(layout["code"], files, snapshot_file)
+    path = tmp_path / "recovered.sqlite"
+    HN.stage_restore(world.genesis, world.cfg, facts, snapshot_file, path, bundle["attestations"])
+    with closing(Ledger(world.genesis, str(path))) as recovered:
+        assert HN.ledger_view(recovered) == HN.ledger_view(world.ledger)
 
 
 def test_freshness_rule_rejects_isolated_old_pin(world):
