@@ -159,8 +159,15 @@ nutzen. Pro Slot wird höchstens ein geprüfter Kandidat gehalten, für den
 aktuellen und den unmittelbar nächsten Slot. SQLite speichert ihn bis zum
 nächsten zertifizierten Registry-Schritt. Der Proposer kann einen Stapel
 verwenden, wenn er alle lokal bekannten Einzelbelege des Slots abdeckt.
-Automatische Erzeugung, Teilnachrichten für größere Zertifikate und eine
-Abnahme mit mehreren Prozessen stehen aus.
+Im [Prozesslauf mit 28 Guardians und zwei Full Nodes](../../research/v32/scaling/process-delivery-batch.json)
+wurden die zwei Fragmente und ihre gemeinsame Bestätigung aus der zertifizierten
+Zuteilung mit den Wegwerfschlüsseln der Probe erzeugt. Die Probe reicht den
+fertigen Beleg bei einem Full Node ein. Beide Lieferungen wurden in Schritt 1
+zertifiziert und vergütet. Alle Prozesse stimmten im geprüften Verlauf überein,
+die Geldmenge blieb erhalten. Der Stapel misst 199.270 Byte gegenüber
+384.945 Byte für zwei Einzelbelege mit je denselben 28 Signaturgebern.
+Automatische Erzeugung bleibt offen, ebenso die Teilnachrichten für größere
+Zertifikate. Reproduktion mit `python tools/v32/process_delivery_batch.py`.
 
 ## 8. HEAL-001b · Dateibasierte Kodierung
 

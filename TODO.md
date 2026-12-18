@@ -329,7 +329,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Opt-in-Profil, genesis-gebunden; Tests zu Vollständigkeit, deterministischer Rekonstruktion, Duplikaten, Reihenfolge, Wiederanlauf und Speichergrenzen; Vergütungssemantik unverändert.
 - Stand: Separater AQ7-Laborstapel mit ursprünglichen Custody-Signaturen und gemeinsamer Bestätigung. Für dieselbe zertifizierte Zuteilung ergibt die Laboreinspeisung in die Registry bei voller und teilweiser Lieferung denselben Zahlungszustand wie Einzelquittungen. Für die spätere Profilintegration gibt es eine eigene Signaturdomäne für die an Genesis und Registry-Konfiguration gebundene Stapelbestätigung. Der Prüfer nutzt die native Konfigurationssicht und verlangt AQ7.
 - Beleg: [Versuch](docs/v32/SKALIERUNG.md), [Test](tests/v32/test_delivery_batch.py)
-- Restarbeit: `v32-aq7-delivery-batch` prüft fertige Stapel im `full_delivery`-Pfad, lädt sie nach Neustart verifiziert aus SQLite und kann sie in einen Vorschlag übernehmen. Automatische Unterschriftensammlung, Teilnachrichten und die Zahlungsabnahme über mehrere Prozesse stehen aus.
+- Restarbeit: Fertiger Beleg über einen von zwei Full Nodes eingereicht und mit 28 Guardian-Prozessen zertifiziert. Zwei Lieferungen vergütet und Geldmenge erhalten. [Prozessbeleg](research/v32/scaling/process-delivery-batch.json). Automatische Unterschriftensammlung und Teilnachrichten über den Mehrprozesspfad prüfen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1192,3 +1192,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Werkzeug tools/heal/heal_sums.py (write/check) für HEAL-SHA256SUMS; ledger.py-Prüfsumme nach 33cbeb5 korrigiert; Schritt in die Commit-Reihenfolge aufgenommen. | – |
 | 2026-12-18 | Q7-003b | IN_ARBEIT | Die durch AQ7-Partitionssimulation reproduzierte Ausnahme in der Übergangsdiagnose behoben. Regionale Defizitwerte und Rückkehr eines Sitzes für 28 und 56 Sitze geprüft. | Wiederanlaufmessreihen auswerten |
 | 2026-12-18 | SCALE-001i, SCALE-001d | IN_ARBEIT | Adress- und Portplanung für 112 Guardians und zwei Full Nodes geprüft. Mit echten Deklarationen überschreitet der kanonische Genesis-Fingerprint-Eingang ab 84 der geprüften Sitze das 2-MiB-Limit. | Genesis-Datenpfad, Mehrprozessmessung und Pufferanpassung |
+| 2026-12-18 | SCALE-001f | IN_ARBEIT | 30 Prozesse zertifizierten und vergüteten zwei Lieferungen aus einem an genau einen Full Node eingereichten Stapel. 199.270 statt 384.945 Byte. | Automatische Unterschriftensammlung und Teilnachrichten |
