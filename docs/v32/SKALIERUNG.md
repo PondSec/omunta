@@ -62,6 +62,13 @@ deshalb höchstens etwa 0,2 % und lösen das Problem nicht.
 Wallet, Explorer und Operator-UI haben keine harte Sitzgrenze, zeigen aber Listen ohne Paginierung an
 (UX-001).
 
+Das Wallet setzt große Genesis-Dokumente aus der API-Antwort und den
+Deklarationsseiten zusammen und prüft Signaturen sowie den gepinnten
+Fingerprint vor der atomaren Dateiübernahme. Ein echter lokaler Daemon
+ohne laufendes Guardian-Quorum lieferte eine 84-Sitze-Genesis. Download und
+Prüfung dauerten im Einzelversuch 1,244 s. Die lokale Datei umfasste
+2.681.011 Bytes.
+
 ## 4. Effizienter Heal-Planer (SCALE-001c)
 
 `heal/geometry.py::plan_counts` bestimmt für eine Belegung (Kopien `c_r`, höchstens zurückgehaltene

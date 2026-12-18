@@ -186,6 +186,12 @@ and 8,192 messages still apply. The process probe plans separate P2P and API por
 than 95 guardians. The planning test covers 112 guardians and two full nodes. The local genesis file was checked
 with 84 seats. A multi-process run at that size remains open.
 
+The wallet rebuilds the genesis from the API header and declaration pages,
+verifies signatures and the pinned fingerprint, and installs the local file
+atomically. In one run a real local daemon served an 84-seat genesis while the
+guardian processes were offline. Download and verification took 1.244 s and
+the wallet cache measured 2,681,011 bytes.
+
 In the test the AQ7 collector receives all validly signed commit votes before its local context for the instance
 becomes available. At 56 seats all votes go into the buffer and the certificate arises when the buffer is flushed. At
 84 seats only 64 votes stay in the buffer, but in the measured arrival sequence they suffice. At 112 seats 64 votes

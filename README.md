@@ -62,7 +62,8 @@ open work, with status and evidence for every item, is [TODO.md](TODO.md).
 | Proofs of the quorum rule (Z3, TLA+) | Long runs of 7 and 30 days |
 
 Large Adaptive Q7 genesis files store declarations individually and retain the same
-fingerprint. The node serves them in bounded API pages. The 84-seat file and API tests and outstanding network checks are described in the
+fingerprint. The node serves them in bounded API pages and the wallet verifies and caches
+the complete genesis. The 84-seat tests and outstanding network checks are described in the
 [scaling report](docs/v32/SKALIERUNG.en.md).
 
 ## Quick start: local devnet in Docker
