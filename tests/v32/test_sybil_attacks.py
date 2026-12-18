@@ -86,3 +86,19 @@ def test_split_changes_multiple_places_at_equal_total_weight():
         print(attacker, first, places)
         assert abs(first / trials - 0.5) < 0.03
         assert abs(places / trials - expected) < 0.02
+
+
+def test_two_vacancies_after_cohort_filter():
+    from omunta.ocgp import selection
+
+    for cohorts, expected in [({"a": 1}, 6000), ({"a": 1, "b": 1}, 6000),
+                              ({"a": 1, "b": 2}, 7002)]:
+        weights = {"honest": 2, **{c: 2 // len(cohorts) for c in cohorts}}
+        group = {"honest": 3, **cohorts}
+        total = 0
+        for i in range(6000):
+            order = PO.order("c", f"split{i}", 1, "r0", weights)
+            picked, missing = selection.select([("x", None), ("y", None)], order, group.get, {}, 1)
+            assert not missing
+            total += sum(row[2] in cohorts for row in picked)
+        assert total == expected
