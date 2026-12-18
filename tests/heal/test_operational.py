@@ -308,13 +308,29 @@ def test_apply_staged_is_idempotent(tmp_path):
     assert store.apply_staged(str(live))["state"] == "swapped" and live.read_bytes() == b"verified-staging"
 
 
-def test_stage_restore_isolated_reopen_compare(tmp_path, world):
+def test_stage_restore_isolated_reopen_compare(tmp_path, world, monkeypatch):
+    import gc
+    import weakref
+
     c = world
     facts = HM.local_facts(c.ledger, None, 0)
     data = HM.snapshot_bytes(snapshot.export(c.ledger))
     b, _ = bundle_for(c, facts, data)
     path = tmp_path / "staging" / "ledger.sqlite3"
-    out = HN.stage_restore(c.genesis, c.cfg, facts, data, path, b["attestations"])
+    instances = []
+    init = Ledger.__init__
+
+    def track_ledger(ledger, *args, **kwargs):
+        if instances:
+            gc.collect()
+            assert instances[-1]() is None
+        init(ledger, *args, **kwargs)
+        instances.append(weakref.ref(ledger))
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Ledger, "__init__", track_ledger)
+        out = HN.stage_restore(c.genesis, c.cfg, facts, data, path, b["attestations"])
+    assert len(instances) == 2
     assert out["step"] == c.ledger.reg.step and out["conserved"] and out["coins"] == len(c.ledger.spent)
     restored = Ledger(c.genesis, str(path))
     assert HN.ledger_view(restored) == HN.ledger_view(c.ledger) | {"open": HN.ledger_view(restored)["open"]}

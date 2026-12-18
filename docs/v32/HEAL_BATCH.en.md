@@ -100,6 +100,8 @@ snapshot test compares a reopened ledger with full replay and checks that
 each decoded record is applied immediately in that fixture. The ledger
 still retains its existing coin and certificate indexes.
 
+Recovery releases the first ledger object and the decoded snapshot before independently reopening SQLite. A test checks the release and still compares the resulting state after replay.
+
 SQLite sorts row IDs by sequence and then reads the corresponding certificate
 records one at a time. Full certificates stay out of the temporary sort tree.
 

@@ -122,6 +122,8 @@ neuen Ledger nach einem Neustart mit der vollständigen Historie und prüft
 das unmittelbare Anwenden jedes dekodierten Datensatzes in diesem Fall.
 Der Ledger hält weiterhin die bestehenden Coin- und Zertifikatsindizes.
 
+Vor dem unabhängigen SQLite-Replay gibt die Wiederherstellung das erste Ledger-Objekt und das dekodierte Snapshot-Dokument frei. Ein Test prüft die Freigabe und vergleicht weiterhin den Zustand nach dem Replay.
+
 SQLite sortiert zur Wiedergabe nur die Zeilen-IDs nach Sequenz und liest
 die jeweiligen Zertifikatsdaten danach einzeln. Der temporäre Sortierbaum
 enthält damit keine vollständigen Zertifikate.

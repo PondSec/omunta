@@ -375,6 +375,9 @@ def stage_restore(genesis: dict, cfg, body: dict, data: bytes | Path, path: Path
         a = ledger_view(first)
     finally:
         first.close()
+    # The snapshot and first ledger both retain parsed certificates. Release
+    # them before the independent replay opens and builds a second ledger.
+    del first, snap
     again = Ledger(genesis, str(path))
     try:
         b = ledger_view(again)
