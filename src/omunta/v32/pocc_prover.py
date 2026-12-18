@@ -41,7 +41,8 @@ class Prover:
         self.pub = ticket_pub
         self.provers = {i: DiskProver(p) for i, p in plots.items()}
         for i, pr in self.provers.items():
-            assert bytes(pr.get_id()) == T.plot_id(ticket_pub, i), "plot not bound to this ticket"
+            if bytes(pr.get_id()) != T.plot_id(ticket_pub, i):
+                raise ValueError("plot not bound to this ticket")
 
     def registration(self) -> list:
         return [[i, self.provers[i].get_size()] for i in sorted(self.provers)]
