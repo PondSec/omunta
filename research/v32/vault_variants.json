@@ -1,0 +1,205 @@
+{
+ "tool": "tools/v32/vault_variants.py",
+ "file_bytes": 4194304,
+ "regions": 7,
+ "link": {
+  "down_bps": 50000000.0,
+  "up_bps": 10000000.0
+ },
+ "machine": "x86_64",
+ "python": "3.13.18",
+ "rows": [
+  {
+   "variant": "5/7",
+   "k": 5,
+   "n": 7,
+   "storage_factor": 1.4,
+   "tolerated_losses": 2,
+   "unavailable": {
+    "0.95": 0.0037570429687500094,
+    "0.98": 0.00026359873920000067,
+    "0.99": 3.396253015000008e-05
+   },
+   "annual_loss": {
+    "d=0.001,repair=1d": 1.2736640074991354e-05,
+    "d=0.001,repair=7d": 0.0014865963258202132,
+    "d=0.003,repair=1d": 0.00034177357412441654,
+    "d=0.003,repair=7d": 0.03500746154333035
+   },
+   "region_loads": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+   ],
+   "regions_survivable": 2,
+   "unreachable_region_outages": {
+    "q=0.01,a=0.98": 0.0008463335229148917,
+    "q=0.05,a=0.98": 0.009307392668857092
+   },
+   "lost_if_operator_vanishes": {
+    "0.1": 0.02569150000000001,
+    "0.2": 0.14803200000000005,
+    "0.33": 0.4216739104165499
+   },
+   "repair": {
+    "fragment_bytes": 838861,
+    "download_per_repaired_fragment": 4194305,
+    "upload_per_helper": 838861,
+    "stored_bytes": 5872027
+   },
+   "repair_network_s": 0.671,
+   "codec_local": {
+    "encode_s": 0.042,
+    "decode_from_k_s": 0.036
+   }
+  },
+  {
+   "variant": "8/14",
+   "k": 8,
+   "n": 14,
+   "storage_factor": 1.75,
+   "tolerated_losses": 6,
+   "unavailable": {
+    "0.95": 1.961753369265148e-06,
+    "0.98": 3.882677535604897e-09,
+    "0.99": 3.227312276208738e-11
+   },
+   "annual_loss": {
+    "d=0.001,repair=1d": 1.245027764777231e-15,
+    "d=0.001,repair=7d": 5.922376196765077e-10,
+    "d=0.003,repair=1d": 2.6896717204534563e-12,
+    "d=0.003,repair=7d": 1.0714621190056952e-06
+   },
+   "region_loads": [
+    2,
+    2,
+    2,
+    2,
+    2,
+    2,
+    2
+   ],
+   "regions_survivable": 3,
+   "unreachable_region_outages": {
+    "q=0.01,a=0.98": 7.236566638165021e-06,
+    "q=0.05,a=0.98": 0.0007610562378781192
+   },
+   "lost_if_operator_vanishes": {
+    "0.1": 0.00018136123444000007,
+    "0.2": 0.011609913589760008,
+    "0.33": 0.14311349111162472
+   },
+   "repair": {
+    "fragment_bytes": 524288,
+    "download_per_repaired_fragment": 4194304,
+    "upload_per_helper": 524288,
+    "stored_bytes": 7340032
+   },
+   "repair_network_s": 0.671,
+   "codec_local": {
+    "encode_s": 0.101,
+    "decode_from_k_s": 0.053
+   }
+  },
+  {
+   "variant": "20/50",
+   "k": 20,
+   "n": 50,
+   "storage_factor": 2.5,
+   "tolerated_losses": 30,
+   "unavailable": {
+    "0.95": 5.51478904708514e-28,
+    "0.98": 4.5027011806476815e-40,
+    "0.99": 2.5271929874181403e-49
+   },
+   "annual_loss": {
+    "d=0.001,repair=1d": 1.0895666657869886e-77,
+    "d=0.001,repair=7d": 1.1788674914402407e-51,
+    "d=0.003,repair=1d": 6.486265877725087e-63,
+    "d=0.003,repair=7d": 3.902622208614717e-37
+   },
+   "region_loads": [
+    8,
+    7,
+    7,
+    7,
+    7,
+    7,
+    7
+   ],
+   "regions_survivable": 4,
+   "unreachable_region_outages": {
+    "q=0.01,a=0.98": 1.609593889014023e-08,
+    "q=0.05,a=0.98": 1.3775999501427056e-05
+   },
+   "lost_if_operator_vanishes": {
+    "0.1": 4.395749473033241e-19,
+    "0.2": 1.1024327176610034e-10,
+    "0.33": 2.4953883311119866e-05
+   },
+   "repair": {
+    "fragment_bytes": 209716,
+    "download_per_repaired_fragment": 4194320,
+    "upload_per_helper": 209716,
+    "stored_bytes": 10485800
+   },
+   "repair_network_s": 0.671,
+   "codec_local": {
+    "encode_s": 0.413,
+    "decode_from_k_s": 0.166
+   }
+  },
+  {
+   "variant": "34/85",
+   "k": 34,
+   "n": 85,
+   "storage_factor": 2.5,
+   "tolerated_losses": 51,
+   "unavailable": {
+    "0.95": 1.6991611994789167e-45,
+    "0.98": 9.41975384232618e-66,
+    "0.99": 2.9051558730416164e-81
+   },
+   "annual_loss": {
+    "d=0.001,repair=1d": 1.4213255116854914e-130,
+    "d=0.001,repair=7d": 6.9631272015938335e-87,
+    "d=0.003,repair=1d": 8.606399715674051e-106,
+    "d=0.003,repair=7d": 1.5520994949426237e-62
+   },
+   "region_loads": [
+    13,
+    12,
+    12,
+    12,
+    12,
+    12,
+    12
+   ],
+   "regions_survivable": 4,
+   "unreachable_region_outages": {
+    "q=0.01,a=0.98": 9.76253575901809e-09,
+    "q=0.05,a=0.98": 1.027831826592943e-05
+   },
+   "lost_if_operator_vanishes": {
+    "0.1": 1.3350343561377988e-30,
+    "0.2": 1.357650025276494e-16,
+    "0.33": 9.614303906421948e-08
+   },
+   "repair": {
+    "fragment_bytes": 123362,
+    "download_per_repaired_fragment": 4194308,
+    "upload_per_helper": 123362,
+    "stored_bytes": 10485770
+   },
+   "repair_network_s": 0.671,
+   "codec_local": {
+    "encode_s": 0.702,
+    "decode_from_k_s": 0.312
+   }
+  }
+ ]
+}
