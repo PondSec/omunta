@@ -28,6 +28,7 @@ TAG = re.compile(r"[a-z0-9][a-z0-9:._/-]{0,63}")
 LABEL = re.compile(r"[ -~]{1,64}")
 AQ7_FILE_HEADER = b"OMUNTA/v32/aq7-genesis-lines/1\n"
 DECLARATION_BYTES = 64 * 1024
+DECLARATIONS_PER_PAGE = 16
 
 
 def declaration_message(d: dict) -> list:
@@ -127,6 +128,17 @@ def _aq7_document(g: dict):
             yield encode(declaration)
         yield b"]"
     yield b"}"
+
+
+def uses_genesis_pages(g: dict, envelope_bytes: int) -> bool:
+    if g["params"]["profile"] not in AQ7_PROFILES:
+        return False
+    remaining = MAX_WIRE - envelope_bytes
+    for part in _aq7_document(g):
+        remaining -= len(part)
+        if remaining < 0:
+            return True
+    return False
 
 
 def write_file(g: dict, stream) -> None:

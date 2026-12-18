@@ -48,7 +48,7 @@ most about 0.2 % and do not solve the problem.
 | `MAX_SEATS`, `MAX_REGIONS` | `core/quorum.py` | 64, 16 | blocks everything above 64 seats |
 | `Q7_SHAPE` | `core/quorum.py` | 7 × 4 | adaptive Q7 is task Q7-003 (parallel thread) |
 | `MAX_WIRE`, `MAX_FRAME`, `MAX_BODY` | `core/codec.py`, `node/transport.py`, `http.py` | 2 MiB | complete certificate too large from ≈ 316 seats |
-| Genesis in the message codec | `core/genesis.py` | 2 MiB | The canonical fingerprint input with signed declarations measures 1,782,539 bytes at 56, 2,673,093 at 84, 3,563,711 at 112 and 4,454,335 at 140 seats. AQ7 hashes the same bytes per declaration and stores large local genesis files as individual records. API pagination remains open. |
+| Genesis in the message codec | `core/genesis.py` | 2 MiB | The canonical fingerprint input with signed declarations measures 1,782,539 bytes at 56, 2,673,093 at 84, 3,563,711 at 112 and 4,454,335 at 140 seats. AQ7 hashes the same bytes per declaration, stores large genesis files as individual records and serves up to 16 declarations per API page. |
 | `MAX_ITEMS` | `core/codec.py` | 16,384 | not critical for signature lists, but a limit for registry lists |
 | `MAX_TASKS`, `MAX_ROSTER` | `core/rewards.py` | 8, 64 | genesis roster list at most 64 |
 | `delivery_task_bound` | `core/rewards.py`, check in `core/genesis.py` | see table | default 4 not allowed from 56 seats |

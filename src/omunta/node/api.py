@@ -10,7 +10,7 @@ from __future__ import annotations
 import time
 
 from .. import __version__
-from ..core import custody, coins as C, params as P, pq
+from ..core import custody, coins as C, genesis as G, params as P, pq
 from ..core.codec import Reject, decode, encode, hexstr, integer
 from ..core.registry import REGISTRY
 from ..http import HTTPError, Request, Router, jsonr as response
@@ -30,6 +30,8 @@ def jsonr(obj, status=200):
 def build(node, p2p_peers=lambda: [], submit=None) -> Router:
     r = Router()
     led = node.ledger
+    genesis_envelope_bytes = len(encode({"fingerprint": led.chain, "genesis": {}})) - 2
+    genesis_paged = G.uses_genesis_pages(led.genesis, genesis_envelope_bytes)
 
     started = int(time.time())
 
@@ -53,7 +55,23 @@ def build(node, p2p_peers=lambda: [], submit=None) -> Router:
 
     @r.get("/v1/genesis")
     async def genesis(req):
+        if genesis_paged:
+            header = {key: value for key, value in led.genesis.items() if key != "operators"}
+            return jsonr({"fingerprint": led.chain, "genesis": header,
+                          "operators_total": len(led.genesis["operators"])})
         return jsonr({"fingerprint": led.chain, "genesis": led.genesis})
+
+    @r.get("/v1/genesis/operators")
+    async def genesis_operators(req):
+        operators = led.genesis["operators"]
+        try:
+            start = int(req.arg("from", "0"))
+        except ValueError as exc:
+            raise HTTPError(400, "invalid genesis operator offset") from exc
+        if not 0 <= start <= len(operators):
+            raise HTTPError(400, "invalid genesis operator offset")
+        batch = operators[start:start + G.DECLARATIONS_PER_PAGE]
+        return jsonr({"fingerprint": led.chain, "from": start, "operators": batch})
 
     @r.get("/v1/supply")
     async def supply(req):

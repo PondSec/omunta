@@ -61,8 +61,8 @@ open work, with status and evidence for every item, is [TODO.md](TODO.md).
 | Supply conservation verified to the atom | External security audit and legal review |
 | Proofs of the quorum rule (Z3, TLA+) | Long runs of 7 and 30 days |
 
-Local Adaptive Q7 genesis files can store declarations individually and retain the same
-fingerprint. The 84-seat file test and outstanding network checks are described in the
+Large Adaptive Q7 genesis files store declarations individually and retain the same
+fingerprint. The node serves them in bounded API pages. The 84-seat file and API tests and outstanding network checks are described in the
 [scaling report](docs/v32/SKALIERUNG.en.md).
 
 ## Quick start: local devnet in Docker

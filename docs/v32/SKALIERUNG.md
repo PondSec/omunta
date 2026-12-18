@@ -46,7 +46,7 @@ deshalb höchstens etwa 0,2 % und lösen das Problem nicht.
 | `MAX_SEATS`, `MAX_REGIONS` | `core/quorum.py` | 64, 16 | blockiert alles über 64 Sitze |
 | `Q7_SHAPE` | `core/quorum.py` | 7 × 4 | adaptive Q7 ist Aufgabe Q7-003 (paralleler Thread) |
 | `MAX_WIRE`, `MAX_FRAME`, `MAX_BODY` | `core/codec.py`, `node/transport.py`, `http.py` | 2 MiB | vollständiges Zertifikat ab ≈ 316 Sitzen zu groß |
-| Genesis im Nachrichtencodec | `core/genesis.py` | 2 MiB | Der kanonische Fingerprint-Eingang mit echten Deklarationen misst 1.782.539 Byte bei 56, 2.673.093 bei 84, 3.563.711 bei 112 und 4.454.335 bei 140 Sitzen. AQ7 hasht dieselben Bytes je Deklaration und speichert große lokale Genesis-Dateien in einzelnen Datensätzen. Der seitenweise API-Abruf steht aus. |
+| Genesis im Nachrichtencodec | `core/genesis.py` | 2 MiB | Der kanonische Fingerprint-Eingang mit echten Deklarationen misst 1.782.539 Byte bei 56, 2.673.093 bei 84, 3.563.711 bei 112 und 4.454.335 bei 140 Sitzen. AQ7 hasht dieselben Bytes je Deklaration, speichert große Genesis-Dateien zeilenweise und liefert bis zu 16 Deklarationen je API-Seite. |
 | `MAX_ITEMS` | `core/codec.py` | 16.384 | unkritisch für Signaturlisten, aber Grenze für Registry-Listen |
 | `MAX_TASKS`, `MAX_ROSTER` | `core/rewards.py` | 8, 64 | Rosterliste der Genesis höchstens 64 |
 | `delivery_task_bound` | `core/rewards.py`, Prüfung in `core/genesis.py` | s. Tabelle | Standard 4 ab 56 Sitzen unzulässig |

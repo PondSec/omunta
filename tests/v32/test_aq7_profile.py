@@ -1,5 +1,6 @@
 """v0.32 profile ``v32-adaptive-q7``: rule binding, isolation from v28-q7 and
 all other profiles, certificates with real ML-DSA signatures."""
+import asyncio
 import json
 from hashlib import sha3_256
 from io import BytesIO
@@ -10,11 +11,14 @@ from ocgp_world import World
 from omunta import devnet, snapshot
 from omunta.core import genesis as G, params as P, pq
 from omunta.core.certs import ConfigView, check_qc, qc_message
-from omunta.core.codec import H, Reject, encode
+from omunta.core.codec import H, MAX_WIRE, Reject, encode
 from omunta.core.quorum import AQ7, DUAL, Q7, Geometry, geometry
 from omunta.core.registry import REGISTRY, Registry
 from omunta.ocgp.transition import capacity_diagnosis
+from omunta.http import HTTPError, Request
+from omunta.node.api import build
 from omunta.node.daemon import load_genesis
+from omunta.node.logic import NodeLogic
 
 
 def aq7_world(n=4, *, profile="v32-adaptive-q7", **kw):
@@ -84,6 +88,32 @@ def test_aq7_genesis_fingerprint_uses_the_same_canonical_bytes(tmp_path):
         G.read_file(BytesIO(framed + b"{}\n"))
     with pytest.raises(Reject, match="missing record"):
         G.read_file(BytesIO(framed[:-1]))
+
+
+def test_large_genesis_api_serves_bounded_declaration_pages():
+    genesis = aq7_world(12).genesis
+    router = build(NodeLogic(genesis))
+
+    def get(path, start=None):
+        query = {} if start is None else {"from": [str(start)]}
+        handler, _ = router.match("GET", path)
+        result = asyncio.run(handler(Request("GET", path, query, {}, b"", None)))
+        assert len(result.body) <= MAX_WIRE
+        return json.loads(result.body)
+
+    descriptor = get("/v1/genesis")
+    assert descriptor["operators_total"] == 84 and "operators" not in descriptor["genesis"]
+    operators = []
+    while len(operators) < descriptor["operators_total"]:
+        page = get("/v1/genesis/operators", len(operators))
+        assert page["fingerprint"] == descriptor["fingerprint"]
+        assert page["from"] == len(operators)
+        assert 0 < len(page["operators"]) <= G.DECLARATIONS_PER_PAGE
+        operators.extend(page["operators"])
+    assembled = dict(descriptor["genesis"], operators=operators)
+    assert assembled == genesis and G.fingerprint(assembled) == descriptor["fingerprint"]
+    with pytest.raises(HTTPError, match="invalid genesis operator offset"):
+        get("/v1/genesis/operators", -1)
 
 
 def test_delivery_receipt_bound_is_a_scaling_limit():
