@@ -44,6 +44,7 @@
 - PAY-001d: Certified service-rotation regression covers receipt persistence, late delivery, and the 54/46 split through restart.
 - SCALE-001h: Native registry catch-up preserves the selected fragment manifest across peer changes.
 - SCALE-001h: Native registry catch-up writes only the new staged fragment before updating its persistent piece list.
+- HEAL-001b: Same-region repair resumes downloads into a temporary file and installs the verified fragment atomically.
 - HEAL-001b: Periodic audits hash locally installed fragments through a bounded file buffer.
 - HEAL-001b: Heal startup removes interrupted upload staging files while retaining resumable recovery downloads.
 - HEAL-001b: The periodic audit drops idle partial uploads and frees their slots while preserving active writes.

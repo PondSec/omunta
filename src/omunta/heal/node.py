@@ -1171,6 +1171,20 @@ class HealService:
             return False
 
     # --------------------------------------------------------------- audit
+    async def _copy_region_fragment(self, layout, region, sources) -> bool:
+        if not sources:
+            return False
+        with tempfile.TemporaryDirectory(dir=self.store.root / "staging") as tmp:
+            path = Path(tmp) / "repair.part"
+            for conn in sorted(sources, key=lambda source: self.rtt.get(source.peer_key, 1.0)):
+                try:
+                    await self.fetch_fragment_file(conn, layout, region, path)
+                except (Reject, ValueError, asyncio.TimeoutError, OSError):
+                    continue
+                await _complete_file_operation(self.store.store_fragment_file, layout, region, path)
+                return True
+        return False
+
     async def audit(self):
         """Real integrity check of own fragment of the latest release; repair
         from the region (full copy), else from six helpers (40 % less data),
@@ -1193,25 +1207,18 @@ class HealService:
         except (OSError, ValueError):
             self.stats["audit_failures"] += 1
         holders = self.holders_for(layout)
-        data, method = None, None
         before = self.stats["fetched_bytes"]
         same = [c for c in holders.get(r, []) if self.d._seat_of_conn(c) != me]
-        for c in sorted(same, key=lambda c: self.rtt.get(c.peer_key, 1.0)):
-            try:
-                data, method = await self.fetch_fragment(c, layout, r), "region-copy"
-                break
-            except (Reject, ValueError, asyncio.TimeoutError, OSError):
-                continue
-        if data is None:
+        if await self._copy_region_fragment(layout, r, same):
+            method = "region-copy"
+        else:
             try:
                 data, method = await self.repair_msr(layout, holders, r), "msr-halves"
             except (Reject, ValueError, asyncio.TimeoutError, OSError):
-                data = None
-        if data is None:
-            good = await self.fetch_five(layout, holders, exclude={r})
-            data = (await asyncio.to_thread(ec.rebuild, layout["code"], good)).get(r) or good.get(r)
-            method = "rs-five"
-        await asyncio.to_thread(self.store.store_fragment, layout, r, data)
+                good = await self.fetch_five(layout, holders, exclude={r})
+                data = (await asyncio.to_thread(ec.rebuild, layout["code"], good)).get(r) or good.get(r)
+                method = "rs-five"
+            await asyncio.to_thread(self.store.store_fragment, layout, r, data)
         self.stats["last_repair"] = {"method": method, "bytes": self.stats["fetched_bytes"] - before,
                                      "step": b["body"]["step"], "region": r, "at": time.time()}
         self.stats["repairs"] += 1

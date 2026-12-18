@@ -178,3 +178,8 @@ object digest leaves the current transfer intact.
 The regular integrity audit reads a locally held fragment through a
 bounded buffer. It checks the file length and SHA3-384 digest. The test
 detects corruption in the already installed file.
+
+For a repair from the same region, the node downloads pieces into a
+staging file. After a disconnect it verifies existing pieces against
+the layout and fetches missing pieces from another holder. The
+repair installs the fragment after checking the complete digest.

@@ -627,6 +627,31 @@ def test_file_fetch_resumes_and_stages_verified_ledger(world, tmp_path, monkeypa
         assert HN.ledger_view(recovered) == HN.ledger_view(world.ledger)
 
 
+def test_same_region_repair_reuses_staged_file_after_source_loss(world, tmp_path):
+    facts = HM.local_facts(world.ledger, None, 0)
+    layout, parts = HM.make_layout(facts, HM.snapshot_bytes(snapshot.export(world.ledger)))
+    svc = HN.HealService.__new__(HN.HealService)
+    svc.store = HN.Store(str(tmp_path / "heal"))
+    svc.rtt = {"first": 0.1, "second": 0.5}
+    sources = [FakeConn("first"), FakeConn("second")]
+    calls = []
+
+    async def fetch(conn, requested_layout, region, path):
+        assert requested_layout == layout and region == 0
+        calls.append((conn.peer_key, path))
+        if conn.peer_key == "first":
+            path.write_bytes(parts[0][:10])
+            raise OSError("source disconnected")
+        assert path.read_bytes() == parts[0][:10]
+        path.write_bytes(parts[0])
+
+    svc.fetch_fragment_file = fetch
+    assert asyncio.run(svc._copy_region_fragment(layout, 0, list(reversed(sources))))
+    assert [name for name, _ in calls] == ["first", "second"]
+    assert calls[0][1] == calls[1][1] and not calls[0][1].exists()
+    assert svc.store.verify_fragment_file(layout, 0) == layout["code"]["full"][0]
+
+
 def test_freshness_rule_rejects_isolated_old_pin(world):
     c = world
     svc = HN.HealService.__new__(HN.HealService)
