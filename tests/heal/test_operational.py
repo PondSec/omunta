@@ -348,6 +348,35 @@ class FakeNode:
         self.ledger, self.signer = ledger, signer
 
 
+def test_full_partial_store_rejects_new_layout_and_allows_existing_transfer(tmp_path, world, monkeypatch):
+    monkeypatch.setattr(HM, "CHUNK", 16 * 1024)
+    body = HM.local_facts(world.ledger, None, 0)
+    bundle, parts = bundle_for(world, body, HM.snapshot_bytes(snapshot.export(world.ledger)))
+    layout = bundle["layout"]
+    key = (HM.pin(body), HM.layout_id(layout), 0)
+    svc = HN.HealService.__new__(HN.HealService)
+    svc.d = type("Daemon", (), {"node": FakeNode(world.ledger, None)})()
+    svc.store = HN.Store(str(tmp_path / "heal"))
+    svc.own_seat = lambda: "r0-g0"
+    svc.can_sign = lambda: True
+    sent = []
+    svc.send = lambda conn, message: sent.append(message)
+    svc.partial = {(str(i), "", 0): {"have": set()} for i in range(HN.MAX_PARTIAL_FRAGMENTS)}
+    svc.verified_manifests = set()
+    msg = {"body": body, "sigs": bundle["sigs"], "layout": layout, "r": 0, "i": 0,
+           "nonce": "ab" * 32, "expires": int(time.time()) + 600, "data": parts[0][:HM.CHUNK].hex()}
+    assert len(layout["chunks"][0]) > 1
+    with pytest.raises(Reject, match="too many partial fragments"):
+        asyncio.run(svc._m_store(msg, None))
+    assert len(svc.partial) == HN.MAX_PARTIAL_FRAGMENTS and key not in svc.partial
+    assert not list((svc.store.root / "partial").iterdir())
+    del svc.partial[("0", "", 0)]
+    svc.partial[key] = {"have": set()}
+    asyncio.run(svc._m_store(msg, None))
+    assert svc.partial[key]["have"] == {0}
+    assert sent[-1]["t"] == "heal_ack"
+
+
 def test_journal_vs_certified_history(tmp_path, world):
     c = world
     me = c.ops_sorted[0]

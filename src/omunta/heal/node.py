@@ -67,6 +67,7 @@ def atomic_write(path: Path, data: bytes) -> None:
 
 # ===================================================================== store
 LEFTOVER_GRACE = 900               # seconds before an unreferenced fragment directory is removed
+MAX_PARTIAL_FRAGMENTS = 16
 HOLD_FILE = "hold-checkpoints"   # operator maintenance hold (also used by the process probe)
 
 
@@ -779,9 +780,10 @@ class HealService:
         HM.check_chunk(layout, r, i, data)
         lid = HM.layout_id(layout)
         key = (p, lid, r)
-        part = self.partial.setdefault(key, {"have": set(), "at": time.time()})
-        if len(self.partial) > 16:
-            raise Reject("too many partial fragments")
+        if key not in self.partial:
+            require(len(self.partial) < MAX_PARTIAL_FRAGMENTS, "too many partial fragments")
+            self.partial[key] = {"have": set(), "at": time.time()}
+        part = self.partial[key]
         size = 128 * layout["code"]["w"]
         await asyncio.to_thread(self.store.write_chunk, p, lid, r, i, size, data)
         part["have"].add(i)

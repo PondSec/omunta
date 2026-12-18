@@ -160,3 +160,7 @@ mitgeben und anschließend je Revision `python tools/heal/replay_memory.py /tmp/
 mit frischem Zielpfad und passendem `PYTHONPATH` ausführen.
 
 [Einzelmessungen](../../research/v32/heal_snapshot_import_memory.json)
+
+Bei der Annahme eines neuen Fragments prüft der Node das Limit von 16
+parallelen Fragmenten, bevor er einen Platz belegt. Bereits begonnene
+Übertragungen können am Limit weiterlaufen.

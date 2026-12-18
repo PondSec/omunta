@@ -134,3 +134,7 @@ To repeat, add `--include-snapshot` when creating the fixture, then run
 with a fresh target and the appropriate `PYTHONPATH` for each revision.
 
 [Individual measurements](../../research/v32/heal_snapshot_import_memory.json)
+
+The node checks the limit of 16 simultaneous partial fragments before
+allocating a slot for a new fragment. Transfers already in progress can
+continue when the limit is reached.
