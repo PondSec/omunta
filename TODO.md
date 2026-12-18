@@ -212,7 +212,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Tests
 - Abhängigkeiten: BASE-001a
 - Abnahme: Vollständige Regression, `make v19-e2e`, Manifestprüfung, TODO-Prüfung und `git diff --check` auf dem letzten Commit; Testzahlen beziehen sich genau auf diesen Stand.
-- Stand: Auf 12a4527 alle 1.874 Fälle gesammelt, 1.873 bestanden, ein tmpfs-Skip, keine Fehler. E2E 30/30, beide Manifeste und TODO-Prüfung bestanden. Ausgangsfehler im Profiltest, sieben veraltete Heal-Hashes und Dateilimit des Plotters korrigiert.
+- Stand: Auf 1e00f7c alle 2.028 Fälle gesammelt: 2.027 bestanden, ein tmpfs-Skip, keine Fehler. E2E 30/30, beide Manifeste, TODO-Prüfung und Git-Whitespace-Prüfung bestanden. Neuere Änderungen gehen erst mit eigener Endabnahme in diesen Nachweis ein.
 - Beleg: [Ausgangslauf, Nachlauf, Endlauf und Reproduktion](research/v32/DEV_REGRESSION.md)
 - Restarbeit: ENOSPC auf isoliertem Linux mit tmpfs-Mount-Rechten nachholen, bei Codeänderungen wiederholen.
 - Verantwortlich: Entwicklung
@@ -1373,6 +1373,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | SCALE-001f | IN_ARBEIT | Im Stapelprofil verlangt die erste rechtzeitige Fragmentlieferung keine Einzelbestätigung. Der Wiederholungsversuch aktiviert den Altpfad. Tests prüfen beide Nachrichtenformen und tatsächlichen Fragmentbesitz. | Mehrprozess-Fallback messen und Teilnachrichten anbinden |
 | 2026-12-18 | SCALE-001i | IN_ARBEIT | AQ7-Collector reserviert pro Instanz und berechtigtem Sitz höchstens einen Eintrag für gültige Registry-COMMIT-Stimmen. Bei 56, 84 und 112 Sitzen entstehen Zertifikate ohne Neuzustellung. | Mehrprozessmessung unter kontrollierter Last |
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Dateiindex und einzeln prüfbare Merkle-Pfade für ein Fragment über 65 MiB geprüft. Falsche Daten, vertauschte Positionen, unpassende Pfade und unvollständige Dateien werden abgewiesen. | Layout-Signatur, Node-Abruf und Prozessabnahme |
+| 2026-12-18 | BASE-001d | IN_PRUEFUNG | Vollständige Zwischenregression auf 1e00f7c mit 2.027 bestandenen Tests, einem tmpfs-Skip und 30/30 E2E-Schritten. Beide Manifeste und TODO geprüft. | Auf dem tatsächlichen Endstand wiederholen |
 | 2026-12-18 | POCC-002 | IN_ARBEIT → IN_PRUEFUNG | Angriffssimulationen und Auswertung SYBIL_RESISTANCE (DE/EN): proportional, Aufteilen neutral, Eigenhandel und Wechselgruppen wirkungslos; Grenzen Douceur, Prüfervertrauen, Prüferkapazität, GPU-Neuberechnung. | S0-Entscheidung, POCC-002a–d |
 | 2026-12-18 | SYBIL-001 | OFFEN → IN_PRUEFUNG | Kosten je Identität an Plot und Upload gebunden, Grenze (Douceur, proportionaler Vorteil) mit Simulationen und Mehrprozesslauf dokumentiert. | externe Prüfung, Feldkosten |
 | 2026-12-18 | POCC-002a, POCC-002b, POCC-002c, POCC-002d | neu: OFFEN | Offene Punkte aus der Sybil-Auswertung: mehrere Prüfer, Prüferkapazität, kurze Antwortfrist und komprimierte Plots, Beacon ohne Leiter-Einfluss. | – |

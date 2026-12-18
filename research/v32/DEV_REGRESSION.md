@@ -67,3 +67,17 @@ unbekannter Basis. Der Branchschutz bleibt eine externe Administration.
 - [GitHub-Testlauf auf 07b4a61](https://github.com/PondSec/omunta/actions/runs/50266627477)
 - [TODO-Workflow in PR #8](https://github.com/PondSec/omunta/actions/runs/50160090130)
 - [TODO-Workflow beim Push auf dev](https://github.com/PondSec/omunta/actions/runs/50271693526)
+
+## Zwischenregression nach Genesis- und Skalierungsarbeiten
+
+Der saubere Quellstand `1e00f7c84b040bb820122ff8f92cb4c446450a32`
+lief mit Python 3.12 und vier pytest-Workern. Von 2.028 Fällen bestanden
+2.027. Der ENOSPC-Test übersprang den Lauf, weil der Host keinen begrenzten
+tmpfs-Mount zuließ. Laufzeit 1.180,20 s. Die v19-End-to-End-Abnahme bestand
+30 von 30 Schritten in 113 s. Beide Manifeste, TODO-Inhalt und Git-Whitespace
+wurden auf derselben Revision geprüft.
+
+Ein früherer Lauf auf `4b30c8a` endete bei 2.001 bestandenen Fällen, einem
+Skip und einem fehlerhaften Profiltest. Die feste Testauswahl erkannte das
+AQ7-Stapelprofil noch als Dual-Profil. Der übernommene Commit `3d07168`
+prüft die Geometrie aller registrierten AQ7-Profile.

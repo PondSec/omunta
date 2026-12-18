@@ -60,3 +60,15 @@ Branch protection remains an external administration task.
 - [GitHub test run on 07b4a61](https://github.com/PondSec/omunta/actions/runs/50266627477)
 - [TODO workflow in PR #8](https://github.com/PondSec/omunta/actions/runs/50160090130)
 - [TODO workflow on the push to dev](https://github.com/PondSec/omunta/actions/runs/50271693526)
+
+## Interim regression after genesis and scaling work
+
+The clean tree at `1e00f7c84b040bb820122ff8f92cb4c446450a32` ran on Python
+3.12 with four pytest workers. Of 2,028 cases, 2,027 passed. The ENOSPC test
+skipped because the host barred a bounded tmpfs mount. The suite took
+1,180.20 s. All 30 v19 end-to-end checks passed in 113 s. Both manifests,
+the TODO check and the Git whitespace check passed on the same revision.
+
+An earlier run at `4b30c8a` had 2,001 passes, one skip and one failing profile
+test. The test treated the new AQ7 batch profile as dual. Commit `3d07168`
+checks the geometry for every registered AQ7 profile.

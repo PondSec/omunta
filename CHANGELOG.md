@@ -52,6 +52,7 @@
 - Native AQ7 certificate transfers can resume from missing parts after re-authenticating the same signed offer.
 - An 84-guardian scale probe records its startup failure on the shared four-core host. The probe now stops after a failed startup and signals its daemons together.
 - HEAL-001b adds bounded Merkle piece proofs for large fragment files, checked with a 65 MiB fragment in the lab.
+- An interim BASE-001d regression on `1e00f7c` passed 2,027 tests and all 30 v19 end-to-end checks. The tmpfs ENOSPC case was skipped on the test host.
 - Future AQ7 registry instances can buffer one authenticated COMMIT vote per eligible seat and deduplicate identical retransmissions within the existing global budget.
 - SCALE-001f defines a separate delivery-batch signing domain that binds the genesis fingerprint, certified assignment and current AQ7 registry configuration.
 - SCALE-001f adds `v32-aq7-delivery-batch` for private research. Certified registry rounds can carry a verified delivery batch, with the same settlement and independent reserve replay as individual receipts.
