@@ -147,3 +147,16 @@ start a new transfer.
 On restart the node discards orphaned uploads from its private partial
 directory. Recovery pieces in the separate download directory remain
 available for the next attempt.
+
+## Write volume during native registry transfer
+
+The existing registry transfer writes each newly received piece directly
+to its file offset. It synchronizes the piece before replacing the
+persisted piece list. For a 2 MiB record split into eight 256 KiB pieces,
+the theoretical data written across seven partial states drops from
+14 MiB to 1.75 MiB, plus metadata. The final verification and 2 MiB
+protocol limit still apply.
+
+A test alters the disk file after the first write. The next write leaves
+the earlier piece untouched. After restarting, the receiver requests the
+damaged piece again and reconstructs the complete record.

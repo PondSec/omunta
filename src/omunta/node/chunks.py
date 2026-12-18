@@ -98,13 +98,15 @@ class Assembler:
             except (OSError, ValueError, KeyError, TypeError, Reject):
                 self._drop(digest)
 
-    def _save(self, digest):
+    def _save(self, digest, index, data):
         if not self.dir:
             return
         p = self.parts[digest]
         part, meta = self._paths(digest)
-        with open(part, "wb") as f:
-            f.write(p["buf"])
+        with open(part, "r+b" if os.path.exists(part) else "w+b") as f:
+            f.truncate(p["m"]["size"])
+            f.seek(index * FRAGMENT)
+            f.write(data)
             f.flush()
             os.fsync(f.fileno())
         tmp = meta + ".tmp"
@@ -165,7 +167,12 @@ class Assembler:
         p["have"].add(i)
         self.stats["fragments"] += 1
         if len(p["have"]) < len(m["hashes"]):
-            self._save(digest)
+            try:
+                self._save(digest, i, data)
+            except OSError as exc:
+                p["have"].discard(i)
+                self.stats["fragments"] -= 1
+                raise Reject("could not save partial fragment") from exc
             return None
         raw = bytes(p["buf"])
         if sha3_256(raw).hexdigest() != digest:

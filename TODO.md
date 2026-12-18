@@ -379,7 +379,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Zertifikate mit mehr Signaturen als ein Rahmen fasst werden in begrenzten Teilnachrichten übertragen, vollständig rekonstruiert und geprüft; Tests zu Duplikaten, fremden Teilen, Reihenfolge, Abbruch und Speichergrenze.
 - Stand: Ab ca. 316 Signaturen reicht ein Rahmen nicht. Der Rahmenversuch rekonstruiert 336 Signaturen aus elf Teilen für Laborzertifikate und native Registry-COMMIT-Zertifikate. Die Domänen binden Quelle, Runde und Konfiguration getrennt. Abbruch und erneuter Abruf über Loopback geprüft.
 - Beleg: [Transportversuch](docs/v32/HEAL_BATCH.md), [Test](tests/v32/test_cert_parts.py), [Ausgangswerte](research/v32/scale_limits.json)
-- Restarbeit: Höchstens zwei gleichzeitige Downloads pro Aussage und Runde belegen Speicher. Der native Rahmenversuch setzt den Teilabruf nach Verbindungsabbruch beim ersten fehlenden Stück fort. Diesen Pfad an authentifizierte omuntad-Peers anbinden und Verhalten über mehrere Prozesse prüfen.
+- Restarbeit: Der native Registry-Abruf schreibt zwischengespeicherte Stücke einmalig an ihre Dateiposition. Neustart prüft die gespeicherten Stücke erneut. Höchstens zwei gleichzeitige Downloads pro Aussage und Runde belegen Speicher. Der native Rahmenversuch setzt den Teilabruf nach Verbindungsabbruch beim ersten fehlenden Stück fort. Diesen Pfad an authentifizierte omuntad-Peers anbinden und Verhalten über mehrere Prozesse prüfen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1413,3 +1413,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Leerlaufbereinigung gibt nach 15 Minuten unvollständige Dateien und Abrufplätze frei. Regression schützt laufende und jüngst aktive Schreibvorgänge. | Verwaiste Dateien nach Neustart erkennen, Teilnachweise anbinden |
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Beim Neustart entfernt der Node verwaiste Upload-Dateien anhand ihres festen Namensformats. Prüfbare Recovery-Downloads bleiben auf der Platte. | Teilnachweise und begrenzte Snapshot-Dekodierung |
 | 2026-12-18 | POCC-002a | IN_PRUEFUNG | Mehrere Prüfer je Gruppe mit Mehrheitswert in Registry und Mehrprozesslauf; ein bösartiger Prüfer von drei wirkungslos | Prüfermehrheit bleibt Annahme; WAN offen |
+| 2026-12-18 | SCALE-001h | IN_ARBEIT | Nativer Registry-Abruf schreibt je Teil nur neue Nutzdaten. Rechnerischer Schreibaufwand am 2-MiB-Limit 14 auf 1,75 MiB zuzüglich Metadaten. Test prüft Wiederaufnahme mit beschädigtem Teil. | Geteilte native Zertifikate oberhalb des Rahmenlimits |

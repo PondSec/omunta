@@ -108,6 +108,34 @@ def test_restart_resumes_partial_spool(small_budget, tmp_path):
     again.ledger.close()
 
 
+def test_spool_writes_only_the_new_fragment_and_rechecks_prior_data(small_budget, tmp_path):
+    raw = encode(small_budget.ledger.records[0])
+    m = CH.manifest("registry", 0, raw)
+    assert len(m["hashes"]) > 2
+    spool = CH.Assembler(str(tmp_path))
+
+    def needed(kind, index):
+        return (kind, index) == ("registry", 0)
+
+    assert spool.add(CH.fragment(raw, m, 0), needed) is None
+    partial = tmp_path / (m["digest"] + ".part")
+    damaged = bytes([raw[0] ^ 1])
+    with partial.open("r+b") as f:
+        f.write(damaged)
+    assert spool.add(CH.fragment(raw, m, 1), needed) is None
+    with partial.open("rb") as f:
+        assert f.read(1) == damaged
+        f.seek(CH.FRAGMENT)
+        assert f.read(CH.FRAGMENT) == raw[CH.FRAGMENT:2 * CH.FRAGMENT]
+
+    resumed = CH.Assembler(str(tmp_path))
+    missing = [i for _, i in resumed.wanted("registry", 0)]
+    assert missing == [0, *range(2, len(m["hashes"]))]
+    for i in missing:
+        result = resumed.add(CH.fragment(raw, m, i), needed)
+    assert result == raw
+
+
 @pytest.mark.parametrize("delta,verdict", [(-1, "ok"), (0, "ok"), (1, "protocol-invalid")])
 def test_manifest_size_limits(delta, verdict):
     size = MAX_WIRE + delta

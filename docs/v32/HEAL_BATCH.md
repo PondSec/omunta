@@ -173,3 +173,17 @@ neue Übertragung für dasselbe Fragment beginnen kann.
 Beim Neustart entfernt der Node verwaiste Dateien abgebrochener Uploads
 aus dem privaten Teilverzeichnis. Bereits geladene Recovery-Stücke im
 separaten Abrufverzeichnis bleiben für den Neuversuch verfügbar.
+
+## Schreibaufwand beim nativen Registry-Abruf
+
+Der bestehende Registry-Abruf schreibt neu empfangene Stücke direkt an
+ihre Dateiposition. Er synchronisiert das neue Stück vor dem Austausch
+der gespeicherten Stückliste. Bei einem 2-MiB-Datensatz mit acht 256-KiB-
+Stücken sinkt der rechnerische Schreibaufwand für die sieben
+Zwischenstände von 14 MiB auf 1,75 MiB zuzüglich Metadaten.
+Die Schlussprüfung und das Regellimit von 2 MiB gelten weiterhin.
+
+Ein Test verändert nach dem ersten Schreibvorgang die Datei auf der
+Platte. Der nächste Schreibvorgang berührt das vorangehende Stück
+nicht. Nach Neustart fordert der Empfänger das beschädigte Stück
+erneut an und rekonstruiert den vollständigen Datensatz.
