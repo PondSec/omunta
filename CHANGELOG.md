@@ -11,6 +11,7 @@
 - Q7-003b probes poll live control endpoints concurrently and count a restart as timely only if all responses arrive within the observation deadline.
 - Q7-003b records baseline stalls for both Q7 profiles and the first AQ7 recovery pilot after the startup gate fix. The AQ7 partition pilot resumed 21.74 seconds after reconnection.
 - SCALE-001i bounds the number of future-message buckets by allocating them only for accepted messages. The status API reports peak occupancy and dropped messages.
+- SCALE-001f defines a separate delivery-batch signing domain that binds the genesis fingerprint, certified assignment and current AQ7 registry configuration.
 - Added the genesis-bound research profile `v32-adaptive-q7` with the rule `aq7` for 7 regions × n seats (n = 4 … 804, multiple of 4): T = ⌊2N/3⌋+1, F = ⌊0.3N⌋, d = ⌊2F/5⌋+1 (3 for n = 4), h = ⌊(5d−1)/2⌋; accept iff sum ≥ T and the five largest capped deficits min(n−s, d) sum to ≤ h. Identical to Q7 at n = 4; own geometry digest domain `OMUNTA/v0.32/geometry`; seat limit lifted only for aq7. All other profiles unchanged (Q7-001).
 - Independent 21-group reference, exhaustive checks, proofs and maximality result; risk-based sizing over 30 years replaces factor 20 (Q7-002).
 - Lab epoch/reconfiguration engine (`omunta.v32.epochs`, `controller`) with COMMIT/READY certificates, lineage, sign-once journals, SafetyHalt, carried transactions and reserve without burn; not yet in omuntad (Q7-003).

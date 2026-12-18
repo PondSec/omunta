@@ -144,6 +144,14 @@ und teilweiser Lieferung. Die verifizierten Betreiber fließen über einen
 Testadapter in dieselbe Registry-Abrechnung. Konten, Budget und Zustand
 stimmen bytegenau überein. Ausgelassene Belege erhalten keine Zahlung.
 
+Die für die Registry vorbereitete Domäne `OMUNTA/v32/registry/custody-batch/1`
+bindet Genesis-Fingerabdruck, Digest der aktuellen AQ7-Konfiguration, Digest
+der zertifizierten Zuteilung, Anzahl und Digest der Custody-Belege in
+kanonischer Reihenfolge. Die Prüfung erwartet den Genesis-Fingerabdruck und
+die Konfiguration aus lokalem Zustand. Die bisherige Epochensicht bleibt
+eine eigene Labordomäne. Das neue Format ist noch in keinem Genesis-Profil
+aktiviert.
+
 ## 8. HEAL-001b · Dateibasierte Kodierung
 
 `omunta.heal.stream.encode_file` kodiert eine stabile Snapshot-Datei in

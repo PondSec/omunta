@@ -327,7 +327,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Protokoll
 - Abhängigkeiten: SCALE-001e
 - Abnahme: Opt-in-Profil, genesis-gebunden; Tests zu Vollständigkeit, deterministischer Rekonstruktion, Duplikaten, Reihenfolge, Wiederanlauf und Speichergrenzen; Vergütungssemantik unverändert.
-- Stand: Separater AQ7-Laborstapel mit ursprünglichen Custody-Signaturen und gemeinsamer Bestätigung. Für dieselbe zertifizierte Zuteilung ergibt die Laboreinspeisung in die Registry bei voller und teilweiser Lieferung denselben Zahlungszustand wie Einzelquittungen. Fehlende Lieferungen bleiben unvergütet.
+- Stand: Separater AQ7-Laborstapel mit ursprünglichen Custody-Signaturen und gemeinsamer Bestätigung. Für dieselbe zertifizierte Zuteilung ergibt die Laboreinspeisung in die Registry bei voller und teilweiser Lieferung denselben Zahlungszustand wie Einzelquittungen. Für die spätere Profilintegration gibt es eine eigene Signaturdomäne für die an Genesis und Registry-Konfiguration gebundene Stapelbestätigung. Der Prüfer nutzt die native Konfigurationssicht und verlangt AQ7.
 - Beleg: [Versuch](docs/v32/SKALIERUNG.md), [Test](tests/v32/test_delivery_batch.py)
 - Restarbeit: Eigenes Genesis-Profil, Belegverfügbarkeit, Neustart und Zahlungsäquivalenz über den echten Netzwerk- und Registry-Pfad.
 - Verantwortlich: Entwicklung
@@ -1170,3 +1170,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | POCC-001 | IN_ARBEIT | 1,75-MiB-Probe über TCP gemessen: Gleichzeitigkeit begrenzt einen Uplink, nacheinander bestehen alle. An der Grenze scheitern ehrliche Prover. Die v0.31-Probe belegt nur 2,94 statt 5 Mbit/s. | Toleranz, Probengröße, WAN-Messung, S0-Entscheidung |
 | 2026-12-18 | Q7-003b | IN_ARBEIT | Vor dem Fix hielten beide Profile nach Neustart auf Schritt 13. AQ7-Pilot nach Fix öffnet den Signierer nach 8,573 s und zertifiziert weiter. Die Wiedervereinigung der AQ7-Partition gelang in 21,74 s mit übereinstimmenden Zertifikaten. | Wiederholungsmessung und Q7-Partition |
 | 2026-12-18 | ECON-001 | IN_ARBEIT → IN_PRUEFUNG | Alle Halbierungsgrenzen, Emissionsende und 46-%-Reserve-Rundung atomgenau geprüft; Register über zweite Halbierung und Emissionsende mit Replay. | Fachreview, Feldeingaben |
+| 2026-12-18 | SCALE-001f | IN_ARBEIT | Native AQ7-Stapelbestätigung bindet Genesis, Registry-Konfiguration und Zuteilung. Test weist Laborsignaturen, falsche Chain und zu kleines Quorum ab. | Opt-in-Profil, Ledger und P2P |

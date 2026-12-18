@@ -48,6 +48,17 @@ def test_detached_custody():
     subcert = sign(cfg, batch.statement(cfg, assignment, roster, subset))
     assert verify(cfg, assignment, roster, subset, subcert) == tuple(sorted(tasks)[:-1])
 
+    registry = batch.registry_statement(CHAIN, cfg.view, assignment, roster, rows)
+    verify_registry = batch.registry_operators
+    native_cert = sign(cfg, registry)
+    assert verify_registry(CHAIN, cfg.view, assignment, roster, rows, native_cert) == tuple(sorted(tasks))
+    with pytest.raises(Reject):
+        verify_registry(CHAIN, cfg.view, assignment, roster, rows, cert)
+    with pytest.raises(Reject):
+        verify_registry(H(["other genesis"]), cfg.view, assignment, roster, rows, native_cert)
+    with pytest.raises(Reject):
+        verify_registry(CHAIN, cfg.view, assignment, roster, rows, native_cert[:1])
+
 
 @pytest.mark.parametrize("withhold", [False, True])
 def test_detached_and_individual_receipts_have_identical_settlement(withhold, monkeypatch):
