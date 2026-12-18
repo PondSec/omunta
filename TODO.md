@@ -534,8 +534,8 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abhängigkeiten: keine
 - Abnahme: Nach Halt durch h + 1 Ausfälle und Neustart eines Sitzes läuft das Netz in reproduzierbar begrenzter Zeit weiter; Ursache dokumentiert und getestet.
 - Stand: Im AQ7-Mehrprozesslauf hatte der zurückgekehrte Sitz dieselbe View und 20 frische Sitzmeldungen, blieb aber durch das unabhängige Startquorum gesperrt. Die 20 anderen Sitze scheitern am regionalen Quorum, das mit dem zurückgekehrten Sitz wieder erreichbar ist. Q7/AQ7 dürfen den eigenen berechtigten Sitz beim Start mit intaktem Ledger mitzählen. Die Aufholhöhe kommt weiter von authentifizierten Peers. Signaturjournalprüfung, Restore-Sperren und Konsensquorum bleiben wirksam.
-- Beleg: [AQ7-Basislauf](research/v32/scaling/process-aq7-28.json), [Regressionstest für beide Profile](tests/heal/test_operational.py), [Startfreigabe](docs/v19/PROTOCOL.md#8-consensus)
-- Restarbeit: Beide Profile mit getrennten Prozessen nachmessen. [Neustartprobe](tools/v32/process_aq7.py) misst Wiederholungen vom Halteschritt aus, fragt Knoten parallel ab und wertet verspätete Messungen als Überschreitung der Beobachtungsfrist. [Partitionsprobe](tools/v32/process_partition.py) trennt zwei Gruppen mit je 14 Guardians und vergleicht den zertifizierten Verlauf. Messreihen auf möglichst geringer Fremdlast auswerten.
+- Beleg: [Prozessmessungen für Q7 und AQ7](docs/v32/aq7/TEST_REPORT.md#q7-003b--wiederanlauf-und-partition-mit-28-guardians), [Regressionstest für beide Profile](tests/heal/test_operational.py), [Startfreigabe](docs/v19/PROTOCOL.md#8-consensus)
+- Restarbeit: Die Basisläufe stehen für beide Profile. AQ7 hat im Pilot nach dem Neustart wieder zertifiziert und nach einer 14/14-Partition in 21,74 s fortgesetzt. Wiederholte Neustarts und Wiederanlaufzeiten beider Profile auswerten und die Q7-Partition nachmessen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1168,3 +1168,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | SCALE-001i | IN_ARBEIT | Globaler Puffer legt bei verworfenen Nachrichten keine leeren Instanzen mehr an. Pufferhöchststand und Verwürfe sind messbar. | Messung im Mehrprozessnetz und Anpassung der AQ7-Geometrie |
 | 2026-12-18 | Q7-003b | IN_ARBEIT | Ein Wiederholungslauf verlor unter gleichzeitiger CPU-Last mehrere API-Stichproben. Parallele Abfragen und kurze Wiederholungen halten die Prüfung aller Knoten aufrecht. Ein Sample nach der Frist zählt nicht als rechtzeitige Wiederaufnahme. | Neue Messreihe unter geringerer Fremdlast |
 | 2026-12-18 | POCC-001 | IN_ARBEIT | 1,75-MiB-Probe über TCP gemessen: Gleichzeitigkeit begrenzt einen Uplink, nacheinander bestehen alle. An der Grenze scheitern ehrliche Prover. Die v0.31-Probe belegt nur 2,94 statt 5 Mbit/s. | Toleranz, Probengröße, WAN-Messung, S0-Entscheidung |
+| 2026-12-18 | Q7-003b | IN_ARBEIT | Vor dem Fix hielten beide Profile nach Neustart auf Schritt 13. AQ7-Pilot nach Fix öffnet den Signierer nach 8,573 s und zertifiziert weiter. Die Wiedervereinigung der AQ7-Partition gelang in 21,74 s mit übereinstimmenden Zertifikaten. | Wiederholungsmessung und Q7-Partition |

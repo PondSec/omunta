@@ -22,3 +22,33 @@ OpenSSL 3.5 über `LD_LIBRARY_PATH=/tmp/openssl35/lib`: **1 700 bestanden, 0 feh
 ## Endstand
 
 Siehe Abschnitt „Endlauf“ unten. Er wird nach dem Merge nach `dev` eingetragen.
+
+## Q7-003b · Wiederanlauf und Partition mit 28 Guardians
+
+Jeder Versuch nutzt 28 getrennte Guardian-Prozesse und einen Full Node auf
+Loopback. Die Knoten verwenden ML-DSA-65 und ML-KEM-768 über OpenSSL 3.5.7.
+Die Rundenlänge beträgt 15 Sekunden. Die Basisläufe stammen aus `17d7e4f`.
+Die anschließenden Pilotläufe verwenden die Startfreigabe aus `c66b3a3`.
+
+| Versuch | Beobachtung |
+|---|---|
+| AQ7 und Q7 vor dem Fix | Fortschritt mit sieben Ausfällen im Muster `[3,3,1,0,0,0,0]`. Beide Netze hielten bei einem achten Ausfall auf Schritt 13. Nach Rückkehr eines Sitzes blieb Schritt 13 bis zum Ende der Beobachtung stehen. |
+| AQ7-Neustart nach dem Fix | Der wiederkehrende Sitz öffnete seine Signaturfreigabe nach 8,573 s. Die 22 laufenden Prozesse zertifizierten anschließend weiter und meldeten bis zum geprüften Schritt 26 denselben Verlauf. Die alte Messroutine lieferte für die Wiederanlaufzeit keinen belastbaren Messpunkt. |
+| AQ7-Partition nach dem Fix | Die Probe schloss 210 TLS-Streams zwischen zwei Gruppen mit je 14 Guardians. Beide Gruppen blieben auf Schritt 17. 21,74 s nach Freigabe der Verbindungen war das Netz über Schritt 17 hinaus, mit übereinstimmender zertifizierter Historie bis Schritt 19. |
+
+In beiden Basisläufen war der zurückgekehrte Sitz mit 21 Peers verbunden und
+hatte 20 frische Sitzmeldungen. Das regionale Quorum der anderen Sitze reichte
+für seine Signaturfreigabe nicht aus. Genau dieser Sitz fehlte dem Netz, um
+das Quorum wieder zu erreichen. In der Stichprobe stiegen die Views an, ohne
+dass der gesperrte Sitz abstimmen konnte. Bei einem intakten Ledger zählt die
+Startfreigabe jetzt den eigenen berechtigten Sitz mit. Die Zielhöhe stammt
+weiterhin ausschließlich aus authentifizierten Peer-Meldungen. Die Prüfung
+des Signaturjournals, die Regeln nach Ledgerverlust und die Quoren für Stimmen
+und Zertifikate bleiben wirksam.
+
+Die Pilotläufe liefern Einzelbeobachtungen. Die Verteilung der Wiederanlaufzeiten
+und die Partitionsmessung für `v28-q7` stehen noch aus. Ein erster Wiederholungslauf
+unter paralleler CPU-Last wurde wegen fehlender API-Stichproben abgebrochen.
+Die [Rohdaten der abgeschlossenen Läufe](../../../research/v32/scaling/q7-recovery-pilots.json)
+und die [Protokollregeln zur Startfreigabe](../../v19/PROTOCOL.md#8-consensus)
+dokumentieren den aktuellen Stand.
