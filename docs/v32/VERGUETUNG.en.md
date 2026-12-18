@@ -174,3 +174,25 @@ The dynamic registry uses the active service IDs in their existing
 certified order. An assignment of four tasks reads four entries even
 when the active pool is larger. Selection cost depends on the number
 of tasks.
+
+## Native assignment timing
+
+Each pool size ran 128 native registry assignments of four tasks.
+The table reports the median of three measured medians in microseconds.
+Both revisions used the same genesis and synthetic service pool.
+Assignment digests matched byte for byte for each pool size.
+
+| Active service accounts | Before (µs) | After (µs) |
+|---:|---:|---:|
+| 100 | 44.00 | 36.78 |
+| 1,000 | 117.28 | 36.64 |
+| 10,000 | 1,558.86 | 36.62 |
+| 65,536 | 12,926.99 | 36.66 |
+
+The benchmark uses the native registry assignment routine on an in-memory
+synthetic pool. A regression suite ran concurrently on the same host.
+Measuring multi-process operation and large-pool registration remains a
+separate task.
+
+[Individual measurements](../../research/v32/pay_registry_assignment.json) ·
+[Benchmark tool](../../tools/v32/pay_assignment_scale.py)

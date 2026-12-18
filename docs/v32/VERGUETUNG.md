@@ -184,3 +184,27 @@ Die dynamische Registry nutzt die bereits zertifiziert sortierten
 Dienstkonten direkt. Die Zuweisung liest bei vier Aufgaben nur vier
 Einträge, auch wenn deutlich mehr Konten aktiv sind. Die Arbeit für
 diese Auswahl hängt von der Anzahl der Aufgaben ab.
+
+## Laufzeit der nativen Aufgabenauswahl
+
+Je Poolgröße wurden 128 native Registry-Zuweisungen mit vier Aufgaben
+ausgeführt. Angegeben ist der Median der drei gemessenen Mediane
+in Mikrosekunden. Beide Versionen verwendeten dieselbe Genesis
+und dieselben synthetisch aufgebauten Dienstkonten. Die Digests aller
+Zuweisungen waren für dieselbe Poolgröße bytegleich.
+
+| Aktive Dienstkonten | Vorher (µs) | Nachher (µs) |
+|---:|---:|---:|
+| 100 | 44,00 | 36,78 |
+| 1.000 | 117,28 | 36,64 |
+| 10.000 | 1.558,86 | 36,62 |
+| 65.536 | 12.926,99 | 36,66 |
+
+Die Messung betrifft die Auswahlroutine der echten Registry mit einem
+synthetischen Pool. Die Konten wurden für diesen Vergleich im Speicher
+erzeugt. Ein paralleler Regressionslauf belastete den Testrechner. Der
+Mehrprozessbetrieb und die Registrierung großer Pools benötigen eigene
+Messungen.
+
+[Einzelmessungen](../../research/v32/pay_registry_assignment.json) ·
+[Messprogramm](../../tools/v32/pay_assignment_scale.py)

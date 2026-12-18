@@ -489,8 +489,8 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abhängigkeiten: PAY-001d
 - Abnahme: Echte Laufzeitgrenzen getrennt von synthetischen Modellen; Nachweis bzw. dokumentierte Grenze, ob jede aktive Einheit regelmäßig an die Reihe kommt.
 - Stand: Prototyp gemessen bei 100 … 1.000.000 Teilnehmern (≤ 0,006 ms je Runde, Registrierung 1 Mio. in 0,7 s); Modell: ab etwa 10.000 aktiven Einheiten kein regelmäßiger Einsatz, weil das Arbeitsvolumen (4 Aufgaben je Runde) nicht reicht. Messung und Modell getrennt ausgewiesen.
-- Beleg: [tools/v32/pay_rotation_scale.py](tools/v32/pay_rotation_scale.py), [research/v32/pay_rotation_scale.json](research/v32/pay_rotation_scale.json)
-- Restarbeit: Die Registry berechnet die Zuweisung einmal je zertifizierter Runde und nutzt sie für alle Lieferbelege. Die dynamische Registry liest nur die ausgewählten Dienstkonten aus der sortierten Liste. Laufzeit nach Poolgröße im Registry-Pfad messen und mit zusätzlichen Arbeitsarten nach VAULT-001.
+- Beleg: [tools/v32/pay_rotation_scale.py](tools/v32/pay_rotation_scale.py), [research/v32/pay_rotation_scale.json](research/v32/pay_rotation_scale.json), [Native Zuweisungsmessung](research/v32/pay_registry_assignment.json)
+- Restarbeit: Die Registry berechnet die Zuweisung einmal je zertifizierter Runde und nutzt sie für alle Lieferbelege. Die dynamische Registry liest nur die ausgewählten Dienstkonten aus der sortierten Liste. Die native Auswahl wurde mit synthetischen Dienstpools bis 65.536 gemessen. Registrierungs- und Mehrprozesslast sowie zusätzliche Arbeitsarten nach VAULT-001 bleiben offen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1437,3 +1437,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | PAY-001a | IN_PRUEFUNG → ERLEDIGT | Guardian und getrenntes Dienstkonto erhalten je die passende Vergütung an dieselbe Wallet-Adresse. Doppelte Quittung und wiederholter Claim abgewiesen, keine Vergütung ohne Lieferung. | – |
 | 2026-12-18 | PAY-001f | IN_PRUEFUNG | Registry verwendet pro Runde eine gemeinsame Zuweisung für signierte Lieferungen. Tests im vollen Pool zählen einen Aufruf und prüfen die unveränderte Bilanz im unabhängigen Replay. | Laufzeit nach Poolgröße messen |
 | 2026-12-18 | PAY-001f | IN_PRUEFUNG | Dynamische Custody-Auswahl nutzt den zertifiziert sortierten Dienstpool. Vier Aufgaben benötigen vier indizierte Lesezugriffe, im Test identische Aufgaben-Digests und Empfänger. | Laufzeitvergleich mit wachsenden Pools |
+| 2026-12-18 | PAY-001f | IN_PRUEFUNG | Reale Registry-Auswahl mit synthetischem Pool verglichen. 65.536 aktive Konten: 12.926,99 auf 36,66 µs im Median. Zuweisungs-Digests stimmen je Größe überein. | Registrierung und Mehrprozessbetrieb separat messen |

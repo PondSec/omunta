@@ -1,0 +1,199 @@
+{
+  "fixture": "Native Registry.full_assignment on a synthetic ordered service pool, four tasks per call.",
+  "host": {
+    "background": "A full pytest run was active on the same host.",
+    "cpu_quota": 4
+  },
+  "phases": {
+    "after": {
+      "commit": "173bbfd25246a7d750ea0eecced699d2e634b1c1",
+      "runs": [
+        {
+          "arch": "x86_64",
+          "python": "3.12.14",
+          "results": [
+            {
+              "assignment_digest": "3d033ac2a6cb5816735d352f2e6838ee774c448982cc43324d8801db6dd9f36d",
+              "median_us": 60.787,
+              "samples": 128,
+              "size": 100
+            },
+            {
+              "assignment_digest": "a192fcdaf589f1bd8ec4ea1f0c394f1c9e6d7359ee59fe6577f7ef6175811677",
+              "median_us": 36.941,
+              "samples": 128,
+              "size": 1000
+            },
+            {
+              "assignment_digest": "896f315217b8d9814351f11287665bcc0b2686eab3b793a71c939439b0aa727b",
+              "median_us": 60.056,
+              "samples": 128,
+              "size": 10000
+            },
+            {
+              "assignment_digest": "8ac96f155c592b7650fd5b229425df7473984bad9642898f50954b43a503f205",
+              "median_us": 60.331,
+              "samples": 128,
+              "size": 65536
+            }
+          ]
+        },
+        {
+          "arch": "x86_64",
+          "python": "3.12.14",
+          "results": [
+            {
+              "assignment_digest": "3d033ac2a6cb5816735d352f2e6838ee774c448982cc43324d8801db6dd9f36d",
+              "median_us": 36.44,
+              "samples": 128,
+              "size": 100
+            },
+            {
+              "assignment_digest": "a192fcdaf589f1bd8ec4ea1f0c394f1c9e6d7359ee59fe6577f7ef6175811677",
+              "median_us": 36.3,
+              "samples": 128,
+              "size": 1000
+            },
+            {
+              "assignment_digest": "896f315217b8d9814351f11287665bcc0b2686eab3b793a71c939439b0aa727b",
+              "median_us": 36.615,
+              "samples": 128,
+              "size": 10000
+            },
+            {
+              "assignment_digest": "8ac96f155c592b7650fd5b229425df7473984bad9642898f50954b43a503f205",
+              "median_us": 36.099,
+              "samples": 128,
+              "size": 65536
+            }
+          ]
+        },
+        {
+          "arch": "x86_64",
+          "python": "3.12.14",
+          "results": [
+            {
+              "assignment_digest": "3d033ac2a6cb5816735d352f2e6838ee774c448982cc43324d8801db6dd9f36d",
+              "median_us": 36.781,
+              "samples": 128,
+              "size": 100
+            },
+            {
+              "assignment_digest": "a192fcdaf589f1bd8ec4ea1f0c394f1c9e6d7359ee59fe6577f7ef6175811677",
+              "median_us": 36.64,
+              "samples": 128,
+              "size": 1000
+            },
+            {
+              "assignment_digest": "896f315217b8d9814351f11287665bcc0b2686eab3b793a71c939439b0aa727b",
+              "median_us": 36.315,
+              "samples": 128,
+              "size": 10000
+            },
+            {
+              "assignment_digest": "8ac96f155c592b7650fd5b229425df7473984bad9642898f50954b43a503f205",
+              "median_us": 36.66,
+              "samples": 128,
+              "size": 65536
+            }
+          ]
+        }
+      ]
+    },
+    "before": {
+      "commit": "a6a0b77954d4daf85e6e0d419db1fefb44202660",
+      "runs": [
+        {
+          "arch": "x86_64",
+          "python": "3.12.14",
+          "results": [
+            {
+              "assignment_digest": "3d033ac2a6cb5816735d352f2e6838ee774c448982cc43324d8801db6dd9f36d",
+              "median_us": 44.542,
+              "samples": 128,
+              "size": 100
+            },
+            {
+              "assignment_digest": "a192fcdaf589f1bd8ec4ea1f0c394f1c9e6d7359ee59fe6577f7ef6175811677",
+              "median_us": 118.174,
+              "samples": 128,
+              "size": 1000
+            },
+            {
+              "assignment_digest": "896f315217b8d9814351f11287665bcc0b2686eab3b793a71c939439b0aa727b",
+              "median_us": 1558.863,
+              "samples": 128,
+              "size": 10000
+            },
+            {
+              "assignment_digest": "8ac96f155c592b7650fd5b229425df7473984bad9642898f50954b43a503f205",
+              "median_us": 11970.287,
+              "samples": 128,
+              "size": 65536
+            }
+          ]
+        },
+        {
+          "arch": "x86_64",
+          "python": "3.12.14",
+          "results": [
+            {
+              "assignment_digest": "3d033ac2a6cb5816735d352f2e6838ee774c448982cc43324d8801db6dd9f36d",
+              "median_us": 43.897,
+              "samples": 128,
+              "size": 100
+            },
+            {
+              "assignment_digest": "a192fcdaf589f1bd8ec4ea1f0c394f1c9e6d7359ee59fe6577f7ef6175811677",
+              "median_us": 117.282,
+              "samples": 128,
+              "size": 1000
+            },
+            {
+              "assignment_digest": "896f315217b8d9814351f11287665bcc0b2686eab3b793a71c939439b0aa727b",
+              "median_us": 1602.149,
+              "samples": 128,
+              "size": 10000
+            },
+            {
+              "assignment_digest": "8ac96f155c592b7650fd5b229425df7473984bad9642898f50954b43a503f205",
+              "median_us": 13160.353,
+              "samples": 128,
+              "size": 65536
+            }
+          ]
+        },
+        {
+          "arch": "x86_64",
+          "python": "3.12.14",
+          "results": [
+            {
+              "assignment_digest": "3d033ac2a6cb5816735d352f2e6838ee774c448982cc43324d8801db6dd9f36d",
+              "median_us": 44.002,
+              "samples": 128,
+              "size": 100
+            },
+            {
+              "assignment_digest": "a192fcdaf589f1bd8ec4ea1f0c394f1c9e6d7359ee59fe6577f7ef6175811677",
+              "median_us": 113.456,
+              "samples": 128,
+              "size": 1000
+            },
+            {
+              "assignment_digest": "896f315217b8d9814351f11287665bcc0b2686eab3b793a71c939439b0aa727b",
+              "median_us": 1251.59,
+              "samples": 128,
+              "size": 10000
+            },
+            {
+              "assignment_digest": "8ac96f155c592b7650fd5b229425df7473984bad9642898f50954b43a503f205",
+              "median_us": 12926.991,
+              "samples": 128,
+              "size": 65536
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
