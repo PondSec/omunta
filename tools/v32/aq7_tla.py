@@ -306,8 +306,7 @@ NoFinalityAfterFreeze ==
     L.append("GuardsHeld ==\n" + "\n".join(dict.fromkeys(g)) + "\n")
     L.append("Sides == " + " /\\ ".join(f"side_{i} \\in 0..2" for i in R) + "\n")
     L.append("IndInv == Conservation /\\ Sides /\\ CertsSound /\\ GuardsHeld /\\ Safety\n")
-    L.append("\\* the same as one formula, so that Apalache checks one verification condition")
-    L.append("IndInvOne == IndInv = TRUE\n")
+
     names = list(certs().keys())
     L.append("\\* arbitrary state of the right shape, for the inductiveness check")
     L.append("IndInit ==")
@@ -405,12 +404,13 @@ def check(length: int, only: str | None) -> int:
             if kind == "init":
                 opts = ["--init=Init", "--inv=IndInv", "--length=0"]
             elif kind == "step":
-                opts = ["--init=IndInit", "--inv=IndInvOne", "--length=1"]
+                opts = ["--init=IndInit", "--inv=IndInv", "--length=1"]
             else:
                 opts = ["--init=Init", "--inv=Safety", f"--length={length}"]
             enc = os.environ.get("AQ7_SMT_ENCODING", "oopsla19")
-            # check the invariant once per step on the disjunction of all transitions
-            tune = ["--tuning-options=search.invariant.mode=after:search.invariantFilter=1->.*"] if kind != "init" else []
+            # skip the invariant at state 0 (IndInit already assumes it); check it after
+            # every transition of step 1 (one large check over all transitions stalled)
+            tune = ["--tuning-options=search.invariantFilter=1->.*"] if kind != "init" else []
             rc, out, secs = apalache(["check", f"--smt-encoding={enc}", *tune, f"--cinit={cinit}", "--next=Next", *opts,
                                       "MC_AQ7Protocol.tla"], tmp)
         got = "holds" if rc == 0 else ("violated" if rc == 12 else f"error rc={rc}")

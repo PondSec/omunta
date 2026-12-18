@@ -19,10 +19,10 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 4 | 14 | 8 | 0 | 0 | 17 | 0 | 0 | 43 |
-| P1 | 12 | 4 | 3 | 0 | 7 | 3 | 0 | 0 | 29 |
-| P2 | 2 | 1 | 2 | 0 | 1 | 1 | 0 | 0 | 7 |
+| P1 | 13 | 4 | 3 | 0 | 7 | 3 | 0 | 0 | 30 |
+| P2 | 3 | 1 | 2 | 0 | 1 | 1 | 0 | 0 | 8 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **19** | **19** | **14** | **0** | **8** | **21** | **1** | **0** | **82** |
+| **Summe** | **21** | **19** | **14** | **0** | **8** | **21** | **1** | **0** | **84** |
 
 Offene P0-Einträge (26): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [Q7-003b](#q7-003b--wiederaufnahme-nach-halt-im-28er-netz), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
@@ -562,6 +562,30 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Restarbeit: Papier schreiben, Quellen prüfen, PDF bauen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
+
+### Q7-005 – Obergrenzen für Infrastrukturanbieter und Zonen
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Konsens, Risiko, Betrieb
+- Abhängigkeiten: Q7-002
+- Abnahme: Entscheidung, ob Anbieter- und Zonenobergrenzen im Protokoll (Registrierung, Sitzvergabe) durchgesetzt oder als Betriebsannahme festgeschrieben werden; bei Durchsetzung Test, dass kein Anbieter über der Grenze für gleichmäßigen Verlust (25 % bis 84 Sitze, 30 % ab 140) und keine Zone mit drei Regionen zugelassen wird.
+- Stand: Befund aus Q7-002 ([CORRELATED_RISK.md](docs/v32/aq7/CORRELATED_RISK.md)): Ein Anbieter mit größerem Anteil ist ein einzelner Ausfallpunkt unabhängig von der Sitzzahl; eine Zone mit drei Regionen setzt q_zone als Untergrenze der Nichtverfügbarkeit; kompromittierte Infrastruktur über dem Überlappungsanteil macht das Sicherheitsrisiko gleich p_provider. Anbieter werden heute nicht erfasst.
+- Beleg: [research/v32/risk/correlated.json](research/v32/risk/correlated.json)
+- Restarbeit: Erfassung des Anbieters (Selbstauskunft reicht nicht), Grenze wählen, Durchsetzung oder Annahme dokumentieren.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
+
+### Q7-001b – Protokollmodell erweitern
+- Status: OFFEN
+- Priorität: P2
+- Bereich: Konsens, formale Verifikation
+- Abhängigkeiten: Q7-001a
+- Abnahme: TLA+-Modell mit mehreren Höhen, zwei aufeinanderfolgenden Epochenwechseln, View-Wechsel mit wechselnden Leitern und Lebendigkeit für mindestens 56 Sitze, geprüft mit TLC oder Apalache; Abgleich mit omuntad statt nur mit der Laborengine.
+- Stand: Q7-001a deckt eine Höhe, einen Epochenwechsel mit zwei konkurrierenden Nachfolgern, Partitionen und Regionsausfälle (Sicherheit) sowie Lebendigkeit mit korrektem Leiter bei 28 Sitzen ab ([FORMAL_VERIFICATION.md](docs/v32/aq7/FORMAL_VERIFICATION.md) §4).
+- Beleg: ausstehend
+- Restarbeit: Modell erweitern, Zustandsraum begrenzen (Zählabstraktion), Läufe dokumentieren.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
 
 ### ROT-001 – Faire Zulassung und Ablösung der Gründer
 - Status: IN_ARBEIT
@@ -1201,3 +1225,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | Q7-001a | IN_ARBEIT | Protokollmodell auf skalare Variablen je Region umgestellt (funktionswertiger Entwurf: Apalache-Typprüfung und SMT zu langsam), Z3-Satz „drei ganze Regionen blockieren“ ergänzt, TLC-Läufer für Stillstand und Wiederanlauf. Manifest des vorigen Commits enthielt eine ungestagte Datei, hier korrigiert. | Induktionsschritte je Geometriepaar, TLC-Läufe |
 | 2026-12-18 | Q7-001a | IN_ARBEIT | Apalache: Invariante nur nach dem Schritt und als eine Bedingung prüfen (303 Teilbedingungen je Übergang waren zu langsam); TLC-Auswertung erkennt Lebendigkeitsverletzungen der aktuellen TLC-Ausgabe. MATHEMATICAL_PROOFS.md verweist auf die Z3-Beweise. | Induktionsschritte, Bericht |
 | 2026-12-18 | Q7-001a | IN_ARBEIT | TLC für 28 Sitze: vier Ausfallvektoren mit Quorum werden nach Wiedervereinigung final, drei ohne Quorum stehen sicher (Invariante hält, Lebendigkeit wie erwartet verletzt). Bericht FORMAL_VERIFICATION.md angelegt. | Apalache-Induktionsschritte |
+| 2026-12-18 | Q7-005, Q7-001b | neu: OFFEN | Befunde aus Q7-002 (Anbieter- und Zonenobergrenzen) und Grenzen des Protokollmodells aus Q7-001a als eigene Aufgaben angelegt. | Entscheidung zu Obergrenzen, Modellerweiterung |
