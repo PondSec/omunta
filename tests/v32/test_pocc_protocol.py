@@ -289,8 +289,9 @@ def test_genesis_cohort_is_separate(tickets):
     assert {c2(c) for c in w2.reg.s["ocgp"]["members"]} == {0}
 
 
-def test_replay_from_genesis_reproduces_pocc_state(tickets):
-    w = PoccWorld()
+@pytest.mark.parametrize("profile", P.POCC_PROFILES)
+def test_replay_from_genesis_reproduces_pocc_state(tickets, profile):
+    w = PoccWorld(profile=profile)
     bodies = []
     apply = w.apply
 
@@ -416,3 +417,17 @@ def test_strict_bandwidth_threshold(tickets):
         w.honest_epoch({cid: tickets["a"]}, bw=rate)
         w.to_epoch_open()
         assert w.book["history"][cid][-1] == expected
+
+
+def test_strict_signed_reports_bound_credit_and_expose_withholding(tickets):
+    w = PoccWorld(profile=P.STRICT_POCC_PROFILE)
+    cid = w.admit("r0")
+    w.register(cid, tickets["a"], "g")
+    w.to_epoch_open()
+    for rates, credit in [([6, 6, 100], 4), ([6, 6], 2), ([6, 0, 6], 2), ([6, 100, 100], 5)]:
+        reports = dict(zip(w.assigned("g"), [r * MBIT for r in rates]))
+        w.evidence(probes=[w.probe("g", 0, {cid: 5 * MBIT}, reports=reports)])
+        assert w.book["cur"]["bw"][cid] == credit * MBIT
+        w.to_epoch_open()
+    with pytest.raises(Reject, match="majority"):
+        w.evidence(probes=[w.probe("g", 0, {cid: 5 * MBIT}, reports={w.assigned("g")[0]: 100 * MBIT})])
