@@ -55,6 +55,7 @@
 - The SCALE-001f collector verifies one acknowledgment per seat and evaluates AQ7 using incrementally maintained regional counts.
 - The AQ7 delivery-batch profile now collects acknowledgments in `omuntad`. Guardians sign only for fragments they observed, and a 30-process pilot certified two deliveries in one automatically generated batch.
 - The reproducible automatic batch probe certified two deliveries with 19 acknowledgments and verified monetary conservation.
+- The batch profile requests individual acknowledgments on retry or near the round deadline if a batch has not arrived.
 - The AQ7 profile regression checks the quorum rule for every registered AQ7 profile, including `v32-pocc`.
 - Added the genesis-bound research profile `v32-adaptive-q7` with the rule `aq7` for 7 regions × n seats (n = 4 … 804, multiple of 4): T = ⌊2N/3⌋+1, F = ⌊0.3N⌋, d = ⌊2F/5⌋+1 (3 for n = 4), h = ⌊(5d−1)/2⌋; accept iff sum ≥ T and the five largest capped deficits min(n−s, d) sum to ≤ h. Identical to Q7 at n = 4; own geometry digest domain `OMUNTA/v0.32/geometry`; seat limit lifted only for aq7. All other profiles unchanged (Q7-001).
 - Independent 21-group reference, exhaustive checks, proofs and maximality result; risk-based sizing over 30 years replaces factor 20 (Q7-002).

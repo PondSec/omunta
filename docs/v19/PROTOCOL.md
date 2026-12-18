@@ -219,8 +219,10 @@ In this profile the view-zero registry leader offers the sorted set of
 delivery receipts it observed. A guardian rechecks the proposal against the
 locally certified assignment and signs only if it observed each fragment.
 The leader emits a batch after AQ7 and can offer a larger set as more
-deliveries arrive. Individual receipts remain available when the batch
-coordinator cannot reach a quorum.
+deliveries arrive. A timely initial fragment delivery requests the batch
+path. A retry or a delivery close to the round deadline can request
+individual acknowledgments, so the existing receipt path can still pay
+when the batch coordinator is unavailable.
 
 ### 9.1 Emission round and time model
 

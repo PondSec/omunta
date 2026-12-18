@@ -160,9 +160,14 @@ of seven regional counters before evaluating the AQ7 predicate.
 For automatic collection, the view-zero leader offers the deliveries it
 observed in sorted order. Other guardians acknowledge only fragments they
 observed and verified. A 30-process run certified both deliveries through
-this path in step 1. Individual receipts remain available when a batch is
-missing. Fallback traffic and partial messages for larger certificates
-remain to be tested.
+this path in step 1. A timely initial delivery uses batch acknowledgments.
+After three seconds, or close to the round deadline, the full node can
+request individual acknowledgments if its batch is still missing. Fallback
+traffic was checked in a [two-run comparison](../../research/v32/scaling/process-delivery-batch-fallback.json).
+At the sample after step 1, guardians had sent zero individual acknowledgments
+with the coordinator online and 54 with it offline. Both runs paid both
+deliveries and conserved supply. Partial messages for larger certificates
+remain to be integrated.
 
 Run `python tools/v32/process_delivery_batch.py --automatic` to reproduce the
 [automatic run](../../research/v32/scaling/process-delivery-batch-automatic.json).

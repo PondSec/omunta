@@ -159,13 +159,26 @@ def test_detached_and_individual_receipts_have_identical_settlement(withhold, tm
     now = world.genesis["start_unix"] + rnd["slot"] * world.params.round_seconds
     lead = leader(view, REGISTRY, assignment["step"], 0)
     witness = next(seat for seat in sorted(guardians) if seat != lead)
+    gateway = next(seat for seat in sorted(guardians) if seat not in {lead, witness})
     with ExitStack() as stack:
-        leader_node, witness_node = [NodeLogic(world.genesis, guardian_seed=guardians[seat]) for seat in (lead, witness)]
-        for participant in (leader_node, witness_node):
+        leader_node, witness_node, gateway_node = [NodeLogic(world.genesis, guardian_seed=guardians[seat])
+                                                 for seat in (lead, witness, gateway)]
+        sender = NodeLogic(world.genesis, service_seed=seeds[operators[0]])
+        stack.enter_context(closing(sender.ledger))
+        for record in records:
+            sender.ledger._apply_registry(record)
+        for participant in (leader_node, witness_node, gateway_node):
             stack.enter_context(closing(participant.signer))
             stack.enter_context(closing(participant.ledger))
             for record in records:
                 participant.ledger._apply_registry(record)
+        [(destination, first)] = sender.worker.send(now - 5)
+        assert destination == "all" and first["request_ack"] is False
+        assert gateway_node.handle(first, now - 5) == []
+        [(destination, retry)] = sender.worker.send(now - 2)
+        assert destination == "all" and retry["request_ack"] is True
+        [(destination, legacy_ack)] = gateway_node.handle(retry, now - 2)
+        assert destination == "reply" and legacy_ack["t"] == "fragment_ack"
         pieces = custody.split(records[-1]["body"], len(assignment["tasks"]))
         fragments = [{"t": "fragment", "op": r["op"], "slot": rnd["slot"], "sig": r["signature"],
                       "data": pieces[assignment["tasks"][r["op"]]["index"]].hex()} for r in rows]

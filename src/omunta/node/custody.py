@@ -8,6 +8,7 @@ from ..v32 import delivery_batch
 
 
 JOURNAL = 512
+FRAGMENT_RETRY_SECONDS = 3
 
 REASONS = {
     "paid": ("Lieferung zertifiziert und vergütet", "delivery certified and paid"),
@@ -77,11 +78,18 @@ class Worker:
         a = self.assignment(now)
         if self.op not in a['tasks'] or (a['slot'], self.op) in led.full_receipts:
             return []
+        grouped = led.params.profile == AQ7_BATCH_PROFILE
+        batch = led.delivery_batches.get(a["slot"]) if grouped else None
+        if batch and any(row["op"] == self.op for row in batch["receipts"]):
+            if a["slot"] in self.journal:
+                self.journal[a["slot"]].update(receipt=True, acks=len(batch["acknowledgments"]))
+            return []
         task = a['tasks'][self.op]
         key = (task['id'], a['slot'])
-        if self.current == key and now - self.last_send < 3:
+        retry = self.current == key
+        if retry and now - self.last_send < FRAGMENT_RETRY_SECONDS:
             return []
-        if self.current != key:
+        if not retry:
             self.answers.clear()
         self.current, self.last_send = key, now
         j = self.journal.setdefault(a['slot'], {'task': task['id'], 'sent': 0, 'acks': 0, 'receipt': False})
@@ -91,11 +99,18 @@ class Worker:
                 del self.journal[k]
         data = C.split(led.records[-1]['body'], len(a['tasks']))[task['index']]
         sig = pq.sign(self.seed, C.message(a, self.op, task['digest']))
-        return [('all', dict(t='fragment', op=self.op, slot=a['slot'], data=data.hex(), sig=sig))]
+        fragment = dict(t='fragment', op=self.op, slot=a['slot'], data=data.hex(), sig=sig)
+        if grouped:
+            due = led.genesis["start_unix"] + a["slot"] * led.params.round_seconds
+            fragment["request_ack"] = retry or due - now <= min(FRAGMENT_RETRY_SECONDS, led.params.round_seconds / 4)
+        return [('all', fragment)]
 
     def receive(self, msg, now, seat, seed):
         led = self.ledger
-        require(seed and seat in led.config().eligible and fields(msg, 't op slot data sig')
+        grouped = led.params.profile == AQ7_BATCH_PROFILE
+        shaped = fields(msg, 't op slot data sig') or (grouped and fields(msg, 't op slot data sig request_ack')
+                                                       and type(msg['request_ack']) is bool)
+        require(seed and seat in led.config().eligible and shaped
                 and integer(msg['slot']) and hexstr(msg['op'], 32) and type(msg['data']) is str
                 and len(msg['data']) <= 2*C.MAX_FRAGMENT and hexstr(msg['data']), 'fragment fields')
         a = self.assignment(now)
@@ -104,10 +119,12 @@ class Worker:
         m = C.message(a, op, H([C.DOMAIN, msg['data']]))
         roster = led.reg.pool(led.reg.s)
         require(op in roster and pq.verify(roster[op], m, msg['sig']), 'fragment signature')
-        if led.params.profile == AQ7_BATCH_PROFILE:
+        if grouped:
             self._batch_scope(a)
             self.batch_receipts.setdefault(op, {"op": op, "content": a["tasks"][op]["digest"],
                                                 "signature": msg["sig"]})
+            if not msg.get("request_ack", True):
+                return []
         key = H(m)
         if self.received.get(op, (None,))[0] != key:
             self.received[op] = (key, pq.sign(seed, [rewards.DOMAIN, 'received', key]))
