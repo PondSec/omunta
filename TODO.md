@@ -54,7 +54,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 1. **HEAL-001d** – [Manifest](docs/v32/HEAL_BATCH.md) an zertifizierte Payouts und den AQ7-Import anbinden. Belegweiterleitung mit Empfängerprüfung erproben und die Snapshotgröße nach dem Importvergleich neu messen.
 2. **SCALE-001f / SCALE-001h** – [Labor](docs/v32/SKALIERUNG.md) an Genesis und Registry anbinden. Authentisierte Digest-Ankündigung, Abruf nach Abbruch, Speicher je Quelle und Zahlungsäquivalenz testen.
 3. **PAY-001g** – [Rotationsprofil](docs/v32/PROTOCOL.md) bei weniger Aufgaben als aktiven Plätzen und mit zeitweiligen Lieferausfällen auf Aufgabengerechtigkeit prüfen.
-4. **HEAL-001b** – streamende Kodierung mit Staging und atomarer Übernahme für Snapshots > 64 MiB.
+4. **HEAL-001b** – [dateibasierten Codec](docs/v32/SKALIERUNG.md) an signierte Layouts, Fragmentabruf und atomaren Ledger-Import anbinden.
 5. **ECON-001c** – Szenarien und Kostenmodell über 30 Jahre mit reproduzierbaren Eingaben für die Sensitivitätsanalyse ausarbeiten.
 
 ### Freigaben je Stufe
@@ -650,11 +650,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Snapshots
 - Abhängigkeiten: HEAL-001a
 - Abnahme: Begrenzte, verifizierbare Stückelung mit atomarer Übernahme; Tests zu Abbruch, Wiederaufnahme, falschen Stücken und Rückwärtskompatibilität.
-- Stand: Analyse: Die Übertragung ist bereits gestückelt (256-KiB-Stücke mit Digest je Fragment im Layout); die Grenze ist die Gesamtgröße im Speicher (`snapshot_bytes`, MSR-Kodierung im RAM). Das Layout wächst linear (≈ 380 KB bei 1 GiB) und passt bis etwa 5 GiB in einen Rahmen. Hauptursache des Wachstums ist HEAL-001d.
-- Beleg: [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md)
-- Restarbeit: Streamende Kodierung mit Stück-Merkle-Wurzel, Staging-Verzeichnis und atomarer Übernahme per Umbenennung; Tests zu Abbruch, Wiederaufnahme, falschen Stücken, Rückwärtskompatibilität (Format-Kennung).
+- Stand: Dateibasierter Codec erzeugt identische MSR- und RS-Fragmente und rekonstruiert mehr als 64 MiB. Staging prüft die fünf Fragmentdigests und den Snapshot-Digest vor der atomaren Übernahme der Datei. Abbruch, Neuversuch und beschädigtes Fragment sind getestet. Der bestehende Node-Pfad hält Snapshot und Fragmente weiterhin im RAM.
+- Beleg: [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md), [Tests](tests/heal/test_stream.py)
+- Restarbeit: Stück-Merkle-Wurzel, signiertes Layout, Fragmentabruf und atomaren Ledger-Import mit dem dateibasierten Codec verbinden. Wiederaufnahme des Abrufs über Prozessneustart prüfen.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### HEAL-001c – 21-Paar-Prozessmatrix auf dem Endstand wiederholen
 - Status: OFFEN
@@ -1115,3 +1115,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | ECON-001b | ERLEDIGT | Geldmengenerhaltung über Halving, Auszahlung, Guardian-Austausch, Recycling, Replay und Checkpoint-Wiederherstellung atomgenau geprüft. | – |
 | 2026-12-18 | PAY-001g | IN_PRUEFUNG | 48 gesättigte Runden mit signierten Lieferbelegen. Aufnahme nach 2/4 Runden, erste Zahlung nach 3/5 Runden, je 24 vergütete Aufgaben. | Knappheit, Ausfälle, weitere Altprofilkonfigurationen |
 | 2026-12-18 | SCALE-001h | IN_ARBEIT | Signierte Digest-Ankündigung und begrenzte Rekonstruktion je Quelle und Runde geprüft, mit Neuabruf nach Abbruch. | Peer-Nachrichten und Prozessprüfung |
+| 2026-12-18 | HEAL-001b | IN_ARBEIT | Dateicodec mit byte-identischen MSR- und RS-Fragmenten, Restore über 64 MiB, atomarer Dateiübernahme und geprüftem Neuversuch. | Signierte Layouts, Abruf und Ledger-Import |

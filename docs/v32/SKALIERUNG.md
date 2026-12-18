@@ -139,3 +139,21 @@ Die Liste allein garantiert keine Aufnahme aller rechtzeitig gelieferten
 Belege. Offen bleiben die Auswahl bei konkurrierenden Teilmengen, Datenabruf
 bei Ausfall, Registrierung eines eigenen Genesis-Profils und der Vergleich
 realer Zahlungszustände. Bisher keine Aktivierung in der Registry.
+
+## 8. HEAL-001b · Dateibasierte Kodierung
+
+`omunta.heal.stream.encode_file` kodiert eine stabile Snapshot-Datei in
+ein neues Fragmentverzeichnis. Die Funktion verarbeitet je Zeile bis zu
+4 KiB auf einmal und erzeugt dasselbe MSR- oder RS-Layout samt Digests wie
+der bisherige speicherbasierte Codec. `restore_file` prüft fünf Dateien
+gegen ein zuvor authentifiziertes Manifest. Der rekonstruierte Snapshot
+ersetzt das Ziel per Umbenennung erst nach Prüfung des gesamten Digests.
+Bei einem Fehler bleibt das bisherige Ziel erhalten. Vorhandene Fragmente
+können beim erneuten Aufruf wiederverwendet werden.
+
+`python -m pytest -q tests/heal/test_stream.py` vergleicht die Fragmentbytes
+beider Codecs, rekonstruiert mehr als 64 MiB mit zwei fehlenden Regionen und
+prüft Abbruch und beschädigte Fragmente. Die nächste Integrationsstufe
+verbindet die Dateien mit der fragmentweisen Übertragung, dem attestierten
+Layout und dem atomaren Ledger-Import. Der Node verwendet bis dahin seinen
+bisherigen Snapshot-Pfad.
