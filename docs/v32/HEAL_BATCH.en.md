@@ -189,3 +189,9 @@ downloads five full fragments to files. It checks their digests and
 reconstructs only the requested fragment. The file codec works on
 stripes and checks the expected digest before installation. Tests
 cover data and parity fragments for both codes.
+
+Fast MSR repair receives one helper half from each of six regions and
+checks the files against their target, length and digest. The codec
+rebuilds the target fragment stripe by stripe. A corrupt helper leaves
+the previous target intact. Tests compare the result byte for byte with
+the reference codec.

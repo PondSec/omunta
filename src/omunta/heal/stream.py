@@ -13,9 +13,9 @@ REGIONS = range(7)
 SLICE = 4096
 
 
-def _read_rows(stream, start, width, offset, size, *, pad=False):
+def _read_rows(stream, start, width, offset, size, *, pad=False, row_count=ROWS):
     rows = []
-    for row in range(ROWS):
+    for row in range(row_count):
         stream.seek(start + row * width + offset)
         data = stream.read(size)
         if pad:
@@ -101,6 +101,39 @@ def verify_fragment(manifest, region, stream):
     if digest != manifest["full"][region]:
         raise ValueError("bad fragment")
     return digest
+
+
+def verify_helper(manifest, target, region, stream):
+    """Verify a complete MSR half against its target-bound digest."""
+    if os.fstat(stream.fileno()).st_size != ROWS // 2 * manifest["w"]:
+        raise ValueError("bad helper")
+    stream.seek(0)
+    if file_digest(stream, "sha3_384").hexdigest() != manifest["halves"][str(target)][str(region)]:
+        raise ValueError("bad helper")
+
+
+def rebuild_msr_file(manifest, helpers, target, destination: Path):
+    """Reconstruct one fragment by reading bounded stripes from six helper files."""
+    if manifest["codec"] != "MSR" or type(target) is not int or target not in REGIONS \
+            or set(helpers) != set(REGIONS) - {target}:
+        raise ValueError("missing helper")
+    width = manifest["w"]
+    with tempfile.TemporaryDirectory(dir=destination.parent) as tmp, ExitStack() as stack:
+        files = {i: stack.enter_context(path.open("rb")) for i, path in helpers.items()}
+        for i, source in files.items():
+            verify_helper(manifest, target, i, source)
+        staged = Path(tmp) / "msr-fragment"
+        with staged.open("w+b") as output:
+            for offset in range(0, width, SLICE):
+                size = min(SLICE, width - offset)
+                columns = {i: _read_rows(source, 0, width, offset, size, row_count=ROWS // 2)
+                           for i, source in files.items()}
+                rows = coding.repair_half_rows(target, columns)
+                _write_rows(output, 0, width, offset, size, rows)
+            output.flush()
+            verify_fragment(manifest, target, output)
+            os.fsync(output.fileno())
+        staged.replace(destination)
 
 
 def restore_file(manifest, fragments, destination: Path):

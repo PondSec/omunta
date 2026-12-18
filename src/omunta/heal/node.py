@@ -456,6 +456,11 @@ def _check_recovery_file(path, layout, region, index=None):
             HM.check_chunk(layout, region, index, fragment.read(HM.CHUNK))
 
 
+def _check_helper_file(path, layout, target, region):
+    with path.open("rb") as source:
+        stream.verify_helper(layout["code"], target, region, source)
+
+
 # ================================================================== service
 class HealService:
     def __init__(self, daemon, cfg: dict):
@@ -977,13 +982,10 @@ class HealService:
         await asyncio.to_thread(_check_recovery_file, destination, layout, r)
         return destination
 
-    async def fetch_half(self, conn, layout, r, target) -> bytes:
-        """Helper half of fragment r for repairing fragment ``target`` (MSR):
-        64w bytes, checked against the manifest's half digest."""
+    async def _fetch_helper_chunks(self, conn, layout, r, target):
         p, lid = layout["pin"], HM.layout_id(layout)
         size = 64 * layout["code"]["w"]
-        out = []
-        for i in range((size + HM.CHUNK - 1) // HM.CHUNK):
+        for i, offset in enumerate(range(0, size, HM.CHUNK)):
             key = ("part", conn.peer_key, p, lid, r, i, target)
             fut = asyncio.get_running_loop().create_future()
             self.waiters[key] = fut
@@ -993,24 +995,50 @@ class HealService:
                 hexdata = await asyncio.wait_for(fut, self.timeout)
             finally:
                 self.waiters.pop(key, None)
-            require(type(hexdata) is str and len(hexdata) <= 2 * HM.CHUNK, "holder has no data")
-            out.append(bytes.fromhex(hexdata))
-        data = b"".join(out)
-        require(len(data) == size and ec.digest(data) == layout["code"]["halves"][str(target)][str(r)], "helper half")
+            expected = min(HM.CHUNK, size - offset)
+            require(type(hexdata) is str and len(hexdata) == 2 * expected, "helper piece length")
+            data = bytes.fromhex(hexdata)
+            require(len(data) == expected, "helper piece length")
+            yield offset, data
+
+    async def fetch_half(self, conn, layout, r, target) -> bytes:
+        """Receive a verified helper half in memory."""
+        data = b"".join([part async for _, part in self._fetch_helper_chunks(conn, layout, r, target)])
+        require(ec.digest(data) == layout["code"]["halves"][str(target)][str(r)], "helper half")
         self.stats["fetched_bytes"] += len(data)
         return data
 
-    async def repair_msr(self, layout, holders, target) -> bytes:
-        """Single-fragment repair from six helper halves of the other regions in parallel."""
+    async def fetch_half_file(self, conn, layout, r, target, path: Path) -> Path:
+        size = 64 * layout["code"]["w"]
+        async for offset, part in self._fetch_helper_chunks(conn, layout, r, target):
+            await _complete_file_operation(_update_recovery_file, path, offset, part, size)
+        await _complete_file_operation(_check_helper_file, path, layout, target, r)
+        self.stats["fetched_bytes"] += size
+        return path
+
+    async def _collect_helpers(self, holders, target, fetch):
         async def one(r):
             for c in sorted(holders.get(r, []), key=lambda c: self.rtt.get(c.peer_key, 1.0)):
                 try:
-                    return r, await self.fetch_half(c, layout, r, target)
+                    return r, await fetch(c, r)
                 except (Reject, ValueError, asyncio.TimeoutError, OSError):
                     continue
             return r, None
-        got = dict(await asyncio.gather(*(one(r) for r in range(7) if r != target)))
+        tasks = [asyncio.create_task(one(r)) for r in range(7) if r != target]
+        try:
+            got = dict(await asyncio.gather(*tasks))
+        finally:
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
         require(all(v is not None for v in got.values()), "six helper halves required")
+        return got
+
+    async def repair_msr(self, layout, holders, target) -> bytes:
+        """Single-fragment repair from six helper halves of the other regions in parallel."""
+        got = await self._collect_helpers(
+            holders, target, lambda conn, region: self.fetch_half(conn, layout, region, target),
+        )
         return await asyncio.to_thread(ec.fast, layout["code"], target, got)
 
     async def fetch_five(self, layout, holders: dict, exclude: set = frozenset(), *, directory=None) -> dict:
@@ -1193,6 +1221,18 @@ class HealService:
             await _complete_file_operation(stream.rebuild_fragment_file, layout["code"], good, region, target)
             await _complete_file_operation(self.store.store_fragment_file, layout, region, target)
 
+    async def _repair_msr_file(self, layout, region, holders):
+        with tempfile.TemporaryDirectory(dir=self.store.root / "staging") as tmp:
+            directory = Path(tmp)
+
+            async def fetch(conn, helper):
+                return await self.fetch_half_file(conn, layout, helper, region, directory / f"{helper}.half")
+
+            helpers = await self._collect_helpers(holders, region, fetch)
+            target = directory / "repair.part"
+            await _complete_file_operation(stream.rebuild_msr_file, layout["code"], helpers, region, target)
+            await _complete_file_operation(self.store.store_fragment_file, layout, region, target)
+
     async def audit(self):
         """Real integrity check of own fragment of the latest release; repair
         from the region (full copy), else from six helpers (40 % less data),
@@ -1221,12 +1261,11 @@ class HealService:
             method = "region-copy"
         else:
             try:
-                data = await self.repair_msr(layout, holders, r)
-            except (Reject, ValueError, asyncio.TimeoutError, OSError):
+                await self._repair_msr_file(layout, r, holders)
+            except (Reject, ValueError, asyncio.TimeoutError):
                 await self._rebuild_region_fragment(layout, r, holders)
                 method = "rs-five"
             else:
-                await _complete_file_operation(self.store.store_fragment, layout, r, data)
                 method = "msr-halves"
         self.stats["last_repair"] = {"method": method, "bytes": self.stats["fetched_bytes"] - before,
                                      "step": b["body"]["step"], "region": r, "at": time.time()}

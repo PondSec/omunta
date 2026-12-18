@@ -219,3 +219,9 @@ Dateien. Er prüft ihre Digests und rekonstruiert ausschließlich das
 fehlende Zielfragment. Der Dateicodec verarbeitet dazu schmale Streifen
 und prüft vor der Installation den erwarteten Digest. Tests prüfen
 Daten- und Paritätsfragmente für beide Codes.
+
+Die schnelle MSR-Reparatur empfängt aus sechs Regionen je ein
+Halbfragment und prüft Zielzuordnung, Länge und Digest der Dateien.
+Der Codec baut nur das Zielfragment in Streifen auf. Bei einer
+beschädigten Hilfsdatei bleibt die bisherige Zieldatei erhalten. Die
+Tests vergleichen die Ausgabe bytegenau mit dem Referenzcodec.

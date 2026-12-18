@@ -108,15 +108,19 @@ def fast(m, i, received):
         if len(b) != 64 * w or digest(b) != m["halves"][str(i)][str(j)]:
             raise ValueError("bad helper")
     known = {j: unpack(b, w) for j, b in received.items()}
+    b = pack(repair_half_rows(i, known), w)
+    verify(m, i, b)
+    return b
+
+
+def repair_half_rows(i, known):
     idx = [r for r in range(128) if not r & (1 << i)]
     a = dict.fromkeys(range(128), 0)
     for j, col in known.items():
         for r, v, y in zip(idx, col, scale(col, mul(j + 1, inv[i + 1]))):
             a[r] ^= v
             a[r ^ (1 << j) ^ (1 << i)] ^= y
-    b = pack(tuple(a.values()), w)
-    verify(m, i, b)
-    return b
+    return tuple(a.values())
 
 
 def rebuild(m, available):
