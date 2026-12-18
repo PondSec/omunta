@@ -375,7 +375,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Konsens
 - Abhängigkeiten: SCALE-001a
 - Abnahme: Messung, ob `MAX_BUFFER_PER_INSTANCE = 64` bei mehr Sitzen früh eintreffende Stimmen verwirft und den Fortschritt verzögert; ggf. Grenze an die Geometrie binden.
-- Stand: Gültig signierte frühe Stimmen am AQ7-Collector mit 56, 84 und 112 Sitzen gemessen. 84 Sitze verlieren 20 Stimmen und zertifizieren im gemessenen Ablauf. 112 Sitze verlieren 48 Stimmen und brauchen erneut zugestellte Stimmen für das Quorum. Bei global vollem Puffer entstehen keine leeren Instanzen mehr. API und Prozessprobe erfassen Pufferhöchststand und verworfene Nachrichten.
+- Stand: Der alte Puffer verwarf im Collectortest 20 frühe Stimmen bei 84 Sitzen und 48 bei 112. Authentifizierte frühe AQ7-Registry-COMMIT-Stimmen belegen jetzt je Instanz höchstens einen Eintrag pro Sitz. Der Collector zertifiziert bei 56, 84 und 112 Sitzen nach Leeren des Puffers ohne erneute Zustellung. Andere Nachrichten bleiben im allgemeinen Puffer; Gesamtgrenze und Quorum bleiben wirksam.
 - Beleg: [Collectortest](tests/v32/test_future_votes.py), [Messumfang](docs/v32/SKALIERUNG.md)
 - Restarbeit: 84 Guardians und ein Full Node starteten mit der neuen Genesis-Datei, zertifizierten aber im gemeinsamen Vier-CPU-Labor bis zur Startfrist keinen Schritt. Weitere Puffer- und Latenzmessungen mit kontrollierter Last, danach die Puffergrenzen für AQ7 prüfen.
 - Verantwortlich: Entwicklung
@@ -1323,3 +1323,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | SCALE-001f | IN_ARBEIT | Reproduzierbare Mehrprozessprobe mit automatischer Sammlung vergütet zwei Lieferungen. 19 Bestätigungen, 139.591 Byte, übereinstimmende Historie und atomgenaue Geldmenge. | Fallback, Neustart und Teilnachrichten |
 | 2026-12-18 | ROT-001e | OFFEN → IN_PRUEFUNG | Eigene Genesis-Kohorte im Simulator und im Profil v32-pocc; gegen F mit identischen Kriterien verglichen: früher Bewerber wartet 0 Wahlen, 308 Sitze längste offene Wartezeit 503 statt 32.255 Wahlen. | Eigentümerentscheidung |
 | 2026-12-18 | SCALE-001f | IN_ARBEIT | Im Stapelprofil verlangt die erste rechtzeitige Fragmentlieferung keine Einzelbestätigung. Der Wiederholungsversuch aktiviert den Altpfad. Tests prüfen beide Nachrichtenformen und tatsächlichen Fragmentbesitz. | Mehrprozess-Fallback messen und Teilnachrichten anbinden |
+| 2026-12-18 | SCALE-001i | IN_ARBEIT | AQ7-Collector reserviert pro Instanz und berechtigtem Sitz höchstens einen Eintrag für gültige Registry-COMMIT-Stimmen. Bei 56, 84 und 112 Sitzen entstehen Zertifikate ohne Neuzustellung. | Mehrprozessmessung unter kontrollierter Last |

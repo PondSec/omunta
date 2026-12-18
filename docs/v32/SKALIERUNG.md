@@ -250,10 +250,16 @@ bevor sein lokaler Kontext für die Instanz verfügbar wird. Bei 56 Sitzen
 gehen alle Stimmen in den Puffer und das Zertifikat entsteht beim Leeren
 des Puffers. Bei 84 Sitzen bleiben nur 64 Stimmen im Puffer, reichen im
 gemessenen Eingangsablauf jedoch aus. Bei 112 Sitzen bleiben ebenfalls
-64 Stimmen, unter der flachen Schwelle von 75. Ein Zertifikat entsteht
-erst nach erneuter Zustellung weiterer Stimmen.
+64 Stimmen, unter der flachen Schwelle von 75. Ein Zertifikat entstand
+erst nach erneuter Zustellung weiterer Stimmen. Dies war der Ausgangszustand
+vor dem sitzgebundenen Puffer für frühe AQ7-Registry-COMMIT-Stimmen.
+
+Der Collector speichert nun je berechtigtem Sitz höchstens eine früh
+eingegangene, gültig signierte COMMIT-Stimme in der aktuellen Konfiguration.
+Identische Wiederholungen benötigen keinen Platz. Der simulierte Host
+finalisiert nach Freigabe des Kontexts bei 56, 84 und 112 Sitzen. Die
+8.192-Gesamtgrenze und das reguläre Quorum gelten weiter.
 
 `python -m pytest -q tests/v32/test_future_votes.py` führt diese Fälle
-mit der echten Konsensmaschine und einem simulierten Host aus. Die Messung
-erfasst die nötige erneute Zustellung. Latenz und Fortschritt im Netz sind
-abhängig von Zustellung und Wiederholung durch die Peers.
+mit der echten Konsensmaschine und einem simulierten Host aus. Die
+Ende-zu-Ende-Latenz hängt zusätzlich von der Zustellung zwischen Peers ab.

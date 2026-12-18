@@ -13,12 +13,8 @@ from omunta.core.codec import H
 from omunta.core.registry import REGISTRY
 
 
-@pytest.mark.parametrize(("per_region", "early_retained", "needs_later_votes"), [
-    (8, 56, False),
-    (12, 64, False),
-    (16, 64, True),
-])
-def test_early_commit_votes_at_aq7_collector(tmp_path, per_region, early_retained, needs_later_votes):
+@pytest.mark.parametrize("per_region", [8, 12, 16])
+def test_early_commit_votes_at_aq7_collector(tmp_path, per_region):
     cfg = Lab(n0=per_region, max_candidates_per_region=per_region, workdir=str(tmp_path)).genesis
     context = Ctx(REGISTRY, 1, H(["parent"]), cfg.view, "registry")
     key = context.obj, context.step
@@ -51,24 +47,21 @@ def test_early_commit_votes_at_aq7_collector(tmp_path, per_region, early_retaine
         for seat, holder in seats.items():
             vote = dict(fields, seat=seat, sig=pq.sign(seed_of(holder), message_to_sign))
             messages.append({"t": "vote", "vote": vote})
+        invalid = {"t": "vote", "vote": dict(messages[0]["vote"], sig=messages[1]["vote"]["sig"])}
+        assert engine.handle(invalid, now=0) == []
         for message in messages:
             assert engine.handle(message, now=0) == []
-        assert engine.buffered == early_retained
-        assert engine.stats["future_buffer_peak"] == early_retained
-        assert engine.stats["future_buffer_dropped"] == len(messages) - early_retained
+            assert engine.handle(message, now=0) == []
+        assert engine.buffered == len(messages) + 1
+        assert engine.buffer[key] == [invalid]
+        assert engine.stats["future_buffer_peak"] == len(messages) + 1
+        assert engine.stats["future_buffer_dropped"] == 0
 
         ready = True
         instance = engine._get(*key)
         instance.proposals[0] = (body, None, value)
         engine.start(*key, now=1)
         assert engine.buffered == 0
-        assert bool(decisions) == (not needs_later_votes)
-        if needs_later_votes:
-            assert early_retained < cfg.view.geometry.flat
-            for message in messages[early_retained:]:
-                engine.handle(message, now=2)
-                if decisions:
-                    break
         [(obj, step, decided, _, qc)] = decisions
         assert (obj, step, decided) == (*key, body)
         assert cfg.view.geometry.satisfied(seat for seat, _ in qc["sigs"])

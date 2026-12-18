@@ -218,9 +218,15 @@ the wallet cache measured 2,681,011 bytes.
 
 In the test the AQ7 collector receives all validly signed commit votes before its local context for the instance
 becomes available. At 56 seats all votes go into the buffer and the certificate arises when the buffer is flushed. At
-84 seats only 64 votes stay in the buffer, but in the measured arrival sequence they suffice. At 112 seats 64 votes
-also stay, below the flat threshold of 75. A certificate only arises after further votes are delivered again.
+84 seats only 64 votes stayed in the old buffer, but in the measured arrival sequence they sufficed. At 112 seats 64 votes
+stayed, below the flat threshold of 75. A certificate required additional
+votes to be delivered again.
+
+The collector now holds at most one authenticated early registry COMMIT
+vote per eligible seat of the current AQ7 configuration. Identical retries
+reuse the same entry. Once the simulated host makes the context available,
+the collector certifies at 56, 84 and 112 seats without redelivery. The
+global budget of 8,192 messages and the regular quorum remain in force.
 
 `python -m pytest -q tests/v32/test_future_votes.py` runs these cases with the real consensus machine and a simulated
-host. The measurement captures the necessary re-delivery. Latency and progress in the network depend on delivery and
-repetition by the peers.
+host. End-to-end latency additionally depends on delivery between peers.

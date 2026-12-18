@@ -188,6 +188,11 @@ quarantine. Voting and finalization continue to use the configured quorum.
 The future-message buffer creates an instance bucket only when a message
 fits both the global and per-instance limits. The node status reports its
 peak message count and cumulative number of messages dropped at either limit.
+For AQ7, a future registry instance can also hold one early, authenticated
+COMMIT vote per eligible seat of the current configuration. Identical
+retransmissions share that entry. These votes use the same global message
+budget and still go through normal consensus verification when the registry
+instance becomes available.
 
 **Fresh-value checks** (only for values without a prepare certificate):
 local slot window and clock skew for rounds, and no censorship of pending

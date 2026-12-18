@@ -29,6 +29,8 @@ from dataclasses import dataclass, field
 from ..core import evidence as ev, messages as M, pq
 from ..core.certs import MAX_VIEW, ConfigView, check_qc, check_sigs, qc_message
 from ..core.codec import H, Reject, fields, hexstr, integer, require
+from ..core.quorum import AQ7
+from ..core.registry import REGISTRY
 from .signer import Signer, SignOnceViolation
 
 MAX_BUFFER_PER_INSTANCE = 64
@@ -118,6 +120,7 @@ class Engine:
         self.clock = clock
         self.inst: dict = {}
         self.buffer: dict = {}
+        self.early_registry_commits: dict[tuple[str, int], dict[str, dict]] = {}
         self.buffered = 0
         self.seen_votes: dict = {}    # (obj, step, key, view, phase) -> vote record
         self.seen_commits: dict = {}  # (obj, step, key) -> vote record
@@ -189,12 +192,44 @@ class Engine:
         return i
 
     def _buffer(self, key, msg):
-        if self.buffered >= MAX_BUFFER or len(self.buffer.get(key, ())) >= MAX_BUFFER_PER_INSTANCE:
+        commits = self.early_registry_commits.get(key, {})
+        prior_seat = msg["vote"].get("seat") if commits and msg["t"] == "vote" else None
+        if type(prior_seat) is str and commits.get(prior_seat) == msg:
+            return  # discard an identical retransmission without using a slot
+        if self.buffered >= MAX_BUFFER:
             self.stats["future_buffer_dropped"] += 1
             return
-        self.buffer.setdefault(key, []).append(msg)
+        seat = self._early_commit_seat(key, msg)
+        if seat is not None and seat not in commits:
+            self.early_registry_commits.setdefault(key, {})[seat] = msg
+        elif len(self.buffer.get(key, ())) < MAX_BUFFER_PER_INSTANCE:
+            self.buffer.setdefault(key, []).append(msg)
+        else:
+            self.stats["future_buffer_dropped"] += 1
+            return
         self.buffered += 1
         self.stats["future_buffer_peak"] = max(self.stats["future_buffer_peak"], self.buffered)
+
+    def _early_commit_seat(self, key, msg):
+        if key[0] != REGISTRY or msg["t"] != "vote":
+            return None
+        vote = msg["vote"]
+        if (not fields(vote, "chain obj step parent version config view phase value seat sig")
+                or vote["phase"] != "commit" or vote["chain"] != self.chain):
+            return None
+        try:
+            cfg = self.host.config(None)
+        except (AttributeError, LookupError):
+            return None
+        if cfg is None or cfg.geometry.rule != AQ7:
+            return None
+        seat = vote["seat"]
+        if (vote["config"] == cfg.digest and integer(vote["version"], cfg.version, cfg.version)
+                and type(seat) is str and seat in cfg.eligible and integer(vote["view"], 0, MAX_VIEW)
+                and hexstr(vote["parent"], 32) and hexstr(vote["value"], 32)
+                and pq.verify(cfg.key_of[seat], ev.message(vote), vote["sig"])):
+            return seat
+        return None
 
     # --------------------------------------------------------------- start
     def start(self, obj: str, step: int, now: float | None = None) -> list:
@@ -221,6 +256,7 @@ class Engine:
     def _drain(self, obj, step, now):
         out = []
         msgs = self.buffer.pop((obj, step), [])
+        msgs.extend(self.early_registry_commits.pop((obj, step), {}).values())
         self.buffered -= len(msgs)
         for m in msgs:
             out += self.handle(m, now)
@@ -263,7 +299,7 @@ class Engine:
         out = []
         for obj, step in list(self.host.wanted(now)):
             out += self.start(obj, step, now)
-        for key in list(self.buffer):
+        for key in self.buffer.keys() | self.early_registry_commits.keys():
             if self._get(*key) is not None:
                 out += self._drain(*key, now)
         for key, i in list(self.inst.items()):
