@@ -56,7 +56,7 @@ from omunta.core import genesis as G  # noqa: E402
 
 
 class Net:
-    def __init__(self, root, profile, base, round_seconds, n=4):
+    def __init__(self, root, profile, base, round_seconds, n=4, *, p2p_listen_offset=0):
         self.root, self.base = root, base
         sizes = [n] * 7
         layout = devnet.layout(sizes)
@@ -100,11 +100,12 @@ name = "{n}"
 
 [p2p]
 listen_host = "{ip}"
-listen_port = {p2p}
+listen_port = {p2p + p2p_listen_offset}
 bootstrap = {boot if n == "full0" else "[]"}
 allow_private = true
 allow_loopback = true
 advertise_host = "{ip}"
+advertise_port = {p2p}
 source_host = "{ip}"
 
 [api]

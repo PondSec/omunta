@@ -535,7 +535,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Nach Halt durch h + 1 Ausfälle und Neustart eines Sitzes läuft das Netz in reproduzierbar begrenzter Zeit weiter; Ursache dokumentiert und getestet.
 - Stand: Im AQ7-Mehrprozesslauf hatte der zurückgekehrte Sitz dieselbe View und 20 frische Sitzmeldungen, blieb aber durch das unabhängige Startquorum gesperrt. Die 20 anderen Sitze scheitern am regionalen Quorum, das mit dem zurückgekehrten Sitz wieder erreichbar ist. Q7/AQ7 dürfen den eigenen berechtigten Sitz beim Start mit intaktem Ledger mitzählen. Die Aufholhöhe kommt weiter von authentifizierten Peers. Signaturjournalprüfung, Restore-Sperren und Konsensquorum bleiben wirksam.
 - Beleg: [AQ7-Basislauf](research/v32/scaling/process-aq7-28.json), [Regressionstest für beide Profile](tests/heal/test_operational.py), [Startfreigabe](docs/v19/PROTOCOL.md#8-consensus)
-- Restarbeit: Beide Profile mit getrennten Prozessen nachmessen. [Prozessprobe](tools/v32/process_aq7.py) unterstützt Wiederholungen und wertet die vom Halt aus gemessene Zeit sowie den lückenlosen gemeinsamen Verlauf aller erreichbaren Prozesse aus. Protokollierte Wiederanläufe, Partitionen und Wiedervereinigung auswerten.
+- Restarbeit: Beide Profile mit getrennten Prozessen nachmessen. [Neustartprobe](tools/v32/process_aq7.py) misst Wiederholungen vom Halteschritt aus. [Partitionsprobe](tools/v32/process_partition.py) trennt die TLS-Streams zweier Gruppen mit je 14 Guardians und vergleicht den zertifizierten Verlauf vor und nach der Wiedervereinigung. Messreihen auswerten.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1144,6 +1144,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | ROT-001b | IN_ARBEIT | Kapazitätsgewichtung und zwei Auslosungsvarianten mit globalem Kohorten-Cap zum Simulator hinzugefügt und getestet. | Gepaarter Vergleich |
 | 2026-12-18 | Q7-003b | IN_ARBEIT | Startquorum als Sperre im AQ7-Prozessnetz beobachtet, Regression für Q7 und AQ7 und gezielte Korrektur bei intaktem Ledger. | Prozessvergleiche, Wiederholungen und Partitionen |
 | 2026-12-18 | Q7-003b | IN_ARBEIT | Prozessprobe misst wiederholte Starts vom Halteschritt, verlangt alle Endpunkte und paginiert die gemeinsame zertifizierte Historie. | Messreihen und Auswertung |
+| 2026-12-18 | Q7-003b | IN_ARBEIT | Loopback-Probe trennt erreichbare TLS-Pfade zweier laufender Guardian-Gruppen und prüft nach Zusammenschaltung den zertifizierten Verlauf aller Prozesse. | Partition und Wiedervereinigung für beide Profile messen |
 | 2026-12-18 | ROT-001a | IN_PRUEFUNG | Kohortenrechnung mit den modellierten AQ7-Blockadegrenzen verbunden. Voraussetzung der 308-Wochen-Grenze präzisiert. | Beobachtete Wartezeiten |
 | 2026-12-18 | ROT-001b | IN_ARBEIT | Reproduzierbaren Vergleichslauf und Tests für gemeinsame Bewerbungen, Aufnahmerückstand und offene Wartezeiten ergänzt. | Referenzdaten und Auswertung |
 | 2026-12-18 | ROT-001a, ROT-001b | ERLEDIGT | 16 gepaarte Regelläufe und fünf 308-Sitze-Läufe dokumentiert. Basis-Cap nach 307,34 Wochen erstmals eingehalten. | – |
