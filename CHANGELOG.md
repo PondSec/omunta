@@ -9,6 +9,10 @@
 
 - RELEASE-001f: Omunta is released under the Apache License 2.0 (`LICENSE`, `NOTICE`) with its explicit patent grant; `pyproject.toml` declares `license = "Apache-2.0"` and now requires setuptools>=77 to build.
 
+# v0.32 PoCC in the consensus path on dev
+
+- POCC-002: opt-in genesis profile `v32-pocc` (Adaptive Q7, cohort cap) with Proof of Continuous Capacity in the registry: changes `pocc_ticket` (ticket key, ticket-bound chiapos plots, uplink group; guardian and ticket signatures) and `pocc_epoch` (chiapos proofs verified by every replica within `pocc_response_rounds` of the epoch beacon; bandwidth attestations only from the beacon-assigned guardian seat, complete groups, 30 permille group tolerance). Units are `min(pocc_unit_cap, C(S, B))`; qualification needs sustained units over the probation; successors are drawn by a unit-weighted lottery under the cohort cap; genesis credentials form their own cohort (ROT-001e). S0 defaults to one k = 32 plot. No other profile changes. See [protocol](docs/v32/PROTOCOL.md#pocc-002--v32-pocc).
+
 # v0.32 vault, PoCC, rotation and money lab work on dev
 
 - POCC-001: `pocc.Registry.register` accepts an optional ticket key; with it, a space record counts only if its plot id equals `space_tickets.plot_id(ticket_pub, index)`, and a foreign plot id no longer claims ownership. Lab profile only, no genesis or consensus change.

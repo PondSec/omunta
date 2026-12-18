@@ -48,3 +48,68 @@ bleibt erhalten. Die ungleiche Aufgabenzahl wird unter PAY-001d bearbeitet.
 Der Vergleich mit `5b70f2c` umfasst je drei Parametersätze für die sieben
 bisherigen kooperativen Profile. Die Sätze variieren Rundendauer, Aufgabenzahl
 und Guardian-Gewicht.
+
+# POCC-002 · v32-pocc
+
+Isoliertes, über die Genesis gewähltes Forschungsprofil auf Basis von
+`v32-adaptive-q7` (aq7-Regel, Kohorten-Cap, Pflichtreserve). Es bringt Proof of
+Continuous Capacity (PoCC) in den Registry-Zustand `s["ocgp"]["pocc"]`
+([ocgp/pocc.py](../../src/omunta/ocgp/pocc.py)). Die Geldmenge, Belohnungen und
+alle anderen Profile bleiben unverändert. Ohne chiapos startet das Profil nicht.
+
+**Genesis-Felder** (`POCC_FIELDS`, Standard in Klammern): Epochenlänge
+`pocc_epoch_rounds` (288 Runden), Antwortfrist `pocc_response_rounds` (1),
+Probezeit `pocc_probation_epochs` (180), Verfügbarkeit
+`pocc_availability_permille` (980), Gültigkeit `pocc_validity_epochs` (2),
+S0 `pocc_s0_bytes` (ein k32-Plot, 0,762 · 32 · 2³² Byte ≈ 97,5 GiB),
+B0 `pocc_b0_bps` (5 Mbit/s), `pocc_min_k` (32), `pocc_challenges` (16),
+`pocc_min_proofs` (4), Haushaltsdeckel `pocc_unit_cap` (10 Einheiten),
+Probe `pocc_probe_lead_seconds`/`pocc_probe_seconds` (4 s/20 s),
+`pocc_probe_tolerance_permille` (30) und `pocc_genesis_cohort` (1).
+
+**Ticket** (`pocc_ticket`): Ein aufgenommenes Mitglied bindet einen
+ML-DSA-Ticketschlüssel, seine Plots `[[Index, k], …]` (k ≥ `pocc_min_k`,
+höchstens 64) und eine Uplink-Gruppe. Jede Plot-ID ist
+`space_tickets.plot_id(Ticket, Index)` und gehört höchstens einem Mitglied.
+Guardian-Schlüssel und Ticketschlüssel signieren
+`[Domäne, Chain, Mitglied, Registry-Kopf, Ticket, Plots, Gruppe]`. Ein
+Ticketschlüssel darf kein Guardian-Schlüssel und keinem anderen Mitglied
+zugeordnet sein. Eine neue Registrierung ersetzt das Ticket und löscht die
+Einheitenhistorie. Plots zählen erst ab der nächsten Epoche, also nie für einen
+bereits bekannten Beacon.
+
+**Epoche:** Erreicht die zertifizierte Rundenzahl ein Vielfaches von
+`pocc_epoch_rounds`, wird die laufende Epoche abgeschlossen und die nächste mit
+`Beacon = H(Domäne, Chain, Elternkopf, Epoche)` geöffnet. Je Ticket gilt beim
+Abschluss `Einheiten = min(pocc_unit_cap, min(⌊S/S0⌋, ⌊B/B0⌋))`.
+
+**Belege** (`pocc_epoch`, nur für die offene Epoche):
+
+* *Speicher:* Für jeden registrierten Plot chiapos-Beweise zu den
+  `pocc_challenges` Beacon-Herausforderungen. Jede Replik prüft sie. Der Plot zählt
+  `plot_bytes(k)`, wenn mindestens `pocc_min_proofs` verschiedene Beweise gültig
+  sind. Speicherbelege werden nur bis `pocc_response_rounds` Runden nach dem Beacon
+  angenommen. Jeder Plot hat je Epoche genau einen Versuch.
+* *Bandbreite:* Je Uplink-Gruppe und Epoche genau eine Bescheinigung, signiert vom
+  Sitz `sortiert(berechtigte Sitze)[H(Domäne, Chain, Beacon, Gruppe) mod n]`. Sie
+  nennt alle zählenden Mitglieder der Gruppe. Alle Gruppen einer Epoche werden im
+  selben globalen Fenster gemessen (4 s Vorlauf, 20 s Fenster). Die gutgeschriebene
+  Summe ist höchstens Gesamtwert · 1000/970, sonst wird anteilig gekürzt.
+
+**Qualifikation:** Zusätzlich zu den v32-adaptive-q7-Bedingungen braucht ein
+Mitglied mindestens eine qualifizierte Einheit (`qualified_from_history`): die
+größte Zahl c, die in mindestens 98 % der letzten 180 Epochen erreicht wurde,
+begrenzt durch die beste der letzten zwei Epochen.
+
+**Verlosung:** Der Qualifikations-Snapshot speichert die Einheiten jedes Kandidaten.
+Je Region werden die Kandidaten durch eine gewichtete Ziehung ohne Zurücklegen
+geordnet (nur Ganzzahlen, `r = H(Domäne, Chain, Snapshot-Wurzel, Wahl, Region, i) mod W`).
+Der Kohorten-Cap nimmt in dieser Reihenfolge den ersten zulässigen Kandidaten.
+
+**Genesis-Kohorte (ROT-001e):** Mit `pocc_genesis_cohort = 1` bilden die
+Genesis-Mitglieder eine eigene Kohorte. Ein im ersten Kohortenfenster aufgenommenes
+Mitglied wird dadurch nicht von Gründern in Übergangsmandaten blockiert.
+
+Reproduktion: `python -m pytest -q tests/v32/test_pocc_protocol.py`. Was die
+Regeln gegen Sybil-Angriffe leisten und was nicht, steht in
+[aq7/SYBIL_RESISTANCE.md](aq7/SYBIL_RESISTANCE.md).

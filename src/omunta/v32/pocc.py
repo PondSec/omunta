@@ -119,6 +119,27 @@ def capacity(S: int, B: int, p: PoCCParams) -> int:
     return min(S // p.s0_bytes, B // p.b0_bps)
 
 
+def qualified_from_history(hist: list, probation: int, permille: int, validity: int) -> int:
+    """Continuous capacity: the largest c such that at least ``ceil(probation *
+    permille / 1000)`` of the last ``probation`` epochs had >= c units, capped by
+    the best unit count of the last ``validity`` epochs (current proofs). 0 if the
+    history is shorter than the probation period or all current proofs lapsed.
+    Shared by the lab registry and the consensus path (``ocgp/pocc.py``)."""
+    if len(hist) < probation:
+        return 0
+    window = hist[-probation:]
+    recent = hist[-validity:]
+    if all(u == 0 for u in recent):
+        return 0                                       # proofs expired
+    need = -(-probation * permille // 1000)            # ceil
+    best = 0
+    for c in sorted(set(window), reverse=True):
+        if c > 0 and sum(u >= c for u in window) >= need:
+            best = c
+            break
+    return min(best, max(recent))
+
+
 # ------------------------------------------------------------------ registry
 KINDS = ("space", "vault", "service")
 
@@ -209,25 +230,10 @@ class Registry:
         return units
 
     def qualified_units(self, pid: str) -> int:
-        """Units for which the participant is qualified now: the minimum capacity it
-        sustained in at least availability_permille of the last probation_epochs
-        epochs (continuous capacity), and only if current proofs are valid."""
-        d = self.participants[pid]
-        hist = d["history"]
-        P = self.p.probation_epochs
-        if len(hist) < P:
-            return 0
-        window = hist[-P:]
-        if all(u == 0 for u in hist[-self.p.validity_epochs:]):
-            return 0                                       # proofs expired
-        need = -(-P * self.p.availability_permille // 1000)   # ceil
-        # largest c such that at least `need` epochs had >= c units
-        best = 0
-        for c in sorted(set(window), reverse=True):
-            if c > 0 and sum(u >= c for u in window) >= need:
-                best = c
-                break
-        return min(best, max(hist[-self.p.validity_epochs:]))
+        """Units for which the participant is qualified now (see ``qualified_from_history``)."""
+        p = self.p
+        return qualified_from_history(self.participants[pid]["history"], p.probation_epochs,
+                                      p.availability_permille, p.validity_epochs)
 
     def qualified_per_region(self, regions: list) -> list:
         out = {r: 0 for r in regions}

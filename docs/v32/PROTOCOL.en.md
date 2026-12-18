@@ -37,3 +37,54 @@ count is being worked on under PAY-001d.
 
 The comparison with `5b70f2c` covers three parameter sets each for the seven previous cooperative profiles.
 The sets vary round duration, task count and guardian weight.
+
+# POCC-002 · v32-pocc
+
+An isolated research profile, selected via the genesis, based on `v32-adaptive-q7` (aq7 rule, cohort cap,
+reserve obligations). It brings Proof of Continuous Capacity (PoCC) into the registry state
+`s["ocgp"]["pocc"]` ([ocgp/pocc.py](../../src/omunta/ocgp/pocc.py)). Money supply, rewards and all other
+profiles are unchanged. Without chiapos the profile does not start.
+
+**Genesis fields** (`POCC_FIELDS`, default in brackets): epoch length `pocc_epoch_rounds` (288 rounds),
+response deadline `pocc_response_rounds` (1), probation `pocc_probation_epochs` (180), availability
+`pocc_availability_permille` (980), validity `pocc_validity_epochs` (2), S0 `pocc_s0_bytes` (one k32 plot,
+0.762 · 32 · 2³² bytes ≈ 97.5 GiB), B0 `pocc_b0_bps` (5 Mbit/s), `pocc_min_k` (32), `pocc_challenges` (16),
+`pocc_min_proofs` (4), household cap `pocc_unit_cap` (10 units), probe `pocc_probe_lead_seconds`/
+`pocc_probe_seconds` (4 s/20 s), `pocc_probe_tolerance_permille` (30) and `pocc_genesis_cohort` (1).
+
+**Ticket** (`pocc_ticket`): an admitted member binds an ML-DSA ticket key, its plots `[[index, k], …]`
+(k ≥ `pocc_min_k`, at most 64) and an uplink group. Every plot id is `space_tickets.plot_id(ticket, index)`
+and belongs to at most one member. The guardian key and the ticket key sign
+`[domain, chain, member, registry head, ticket, plots, group]`. A ticket key may not be a guardian key and
+may not belong to another member. Re-registration replaces the ticket and clears the unit history. Plots
+count only from the next epoch, never for a beacon that is already known.
+
+**Epoch:** when the certified round count reaches a multiple of `pocc_epoch_rounds`, the running epoch
+closes and the next opens with `beacon = H(domain, chain, parent head, epoch)`. At closing each ticket gets
+`units = min(pocc_unit_cap, min(⌊S/S0⌋, ⌊B/B0⌋))`.
+
+**Evidence** (`pocc_epoch`, open epoch only):
+
+* *Space:* chiapos proofs for the `pocc_challenges` beacon challenges of every registered plot. Every replica
+  verifies them. The plot counts `plot_bytes(k)` if at least `pocc_min_proofs` distinct proofs are valid.
+  Space evidence is accepted only up to `pocc_response_rounds` rounds after the beacon. Each plot gets
+  exactly one attempt per epoch.
+* *Bandwidth:* exactly one attestation per uplink group and epoch, signed by the seat
+  `sorted(eligible seats)[H(domain, chain, beacon, group) mod n]`. It lists every counting member of the
+  group. All groups of an epoch are measured in the same global window (4 s lead-in, 20 s window). The
+  credited sum is at most total · 1000/970, otherwise it is scaled down proportionally.
+
+**Qualification:** in addition to the v32-adaptive-q7 conditions a member needs at least one qualified unit
+(`qualified_from_history`): the largest count c reached in at least 98 % of the last 180 epochs, capped by
+the best of the last two epochs.
+
+**Lottery:** the qualification snapshot records each candidate's units. Per region the candidates are
+ordered by a weighted draw without replacement (integers only,
+`r = H(domain, chain, snapshot root, election, region, i) mod W`). The cohort cap takes the first admissible
+candidate in that order.
+
+**Genesis cohort (ROT-001e):** with `pocc_genesis_cohort = 1` the genesis members form their own cohort. A
+member admitted in the first cohort window is therefore not blocked by founders in transitional mandates.
+
+Reproduction: `python -m pytest -q tests/v32/test_pocc_protocol.py`. What the rules achieve against Sybil
+attacks, and what they do not, is in [aq7/SYBIL_RESISTANCE.en.md](aq7/SYBIL_RESISTANCE.en.md).
