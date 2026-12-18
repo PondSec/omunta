@@ -56,6 +56,35 @@ def test_missing_assignment_is_not_a_miss_and_misses_evict():
     assert all(r["misses"] == 0 for m, r in p.rec.items() if m != bad)
 
 
+def test_task_based_rotation_with_the_saturated_pool_outages():
+    pool = RotatingPool(active_max=2, width=1, term_tasks=3, queue_max=2)
+    run(pool, 3)
+    assert pool.register("founder-a")
+    for _ in range(3):
+        pool.run_round(BUDGET, always)
+    assert pool.register("founder-b")
+    entrants = ("entrant-a", "entrant-b")
+    for entrant in entrants:
+        assert pool.register(entrant)
+
+    before = {name: record["assigned"] for name, record in pool.rec.items()}
+    outages = {12, 13, 26}
+    first_admitted, first_paid = {}, {}
+    for offset in range(48):
+        result = pool.run_round(BUDGET, lambda member, round_no: offset not in outages)
+        assert len(result["assigned"]) == 1
+        assert sum(result["paid"].values()) == (0 if offset in outages else BUDGET)
+        for entrant in entrants:
+            if entrant in pool.active:
+                first_admitted.setdefault(entrant, offset + 1)
+            if entrant in result["paid"]:
+                first_paid.setdefault(entrant, offset + 1)
+    pool.check(BUDGET * 54)
+    assert sorted(record["assigned"] - before[name] for name, record in pool.rec.items()) == [11, 12, 12, 13]
+    assert [first_admitted[name] for name in entrants] == [1, 6]
+    assert [first_paid[name] for name in entrants] == [3, 8]
+
+
 def test_no_demand_and_exit_conserve_atoms():
     p = RotatingPool(active_max=5, width=4, term_tasks=3)
     run(p, 5)                                                # empty pool: all unissued

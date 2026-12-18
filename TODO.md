@@ -53,7 +53,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 1. **HEAL-001d** – [AQ7-Checkpoint-Beleg](docs/v32/HEAL_BATCH.md) transportieren und dauerhaft atomar übernehmen. Größenvergleich mit vollständigem Checkpoint durchführen.
 2. **SCALE-001f / SCALE-001h** – [Labor](docs/v32/SKALIERUNG.md) an Genesis, Registry und Peer-Nachrichten anbinden. Belegverfügbarkeit bei Ausfall und Wiederanlauf über Prozesse prüfen.
-3. **PAY-001d** – [Gemessene Zuteilungsunwucht](docs/v32/PROTOCOL.md) bei ungeradem Aufnahmeintervall mit der aufgabenbasierten Rotation vergleichen.
+3. **PAY-001d** – [Aufgabenbasierte Rotation](docs/v32/VERGUETUNG.md) mit Neustart und verspäteter Zustellung prüfen.
 4. **HEAL-001b** – [dateibasierten Codec](docs/v32/SKALIERUNG.md) in Snapshot-Erzeugung, Fragmentabruf und atomaren Ledger-Import übernehmen.
 5. **ECON-001c** – [30-Jahre-Kostenmodell](docs/v32/aq7/ECONOMIC_SECURITY.md) fachlich gegen Preisannahmen und Grenzen der Durchsetzbarkeit prüfen.
 
@@ -422,9 +422,9 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Full-Node-Vergütung
 - Abhängigkeiten: PAY-001c
 - Abnahme: Prototyp mit fairer Warteschlange, beweisbarer Maximalwartezeit unter Annahmen, atomgenauer Verteilung, Rundungsresten, begrenztem Nachrichtenaufwand; Tests zu fehlender Nachfrage, Verspätung, Austritt, Wiederaufnahme, Neustart; keine Emission für Online-Sein.
-- Stand: Forschungsprototyp mit Rotation nach `term_tasks`, FIFO, Round-Robin, Inaktivität nur für zugewiesene Fehlrunden und atomgenauer Aufteilung; 7 Tests: ohne Rotation Aushungern reproduziert, mit Rotation beschränkte Wartezeit und Fairness, Erhaltung bei fehlender Nachfrage, Austritt und Wiedereintritt. Nicht im Konsens.
+- Stand: Forschungsprototyp mit FIFO, Rotation nach `term_tasks` und atomgenauer Aufteilung. Im 48-Runden-Vergleich mit gleicher Aufgabenzahl und drei ausgefallenen Lieferungen sinkt die Spanne der Zuteilung von 8–16 auf 11–13. Wartezeitschranke für vollständige Lieferungen hergeleitet.
 - Beleg: [src/omunta/research/service_rotation.py](src/omunta/research/service_rotation.py), [tests/v32/test_service_rotation.py](tests/v32/test_service_rotation.py), [docs/v32/VERGUETUNG.md](docs/v32/VERGUETUNG.md)
-- Restarbeit: Wartezeitschranke formal beweisen. Neustart und verspätete Bestätigung im Prototyp prüfen. Im bestehenden Aufnahmeprofil wurden bei ungeradem Intervall 8, 12, 12 und 16 Aufgaben in 48 Runden zugeteilt. Aufgabenbasierte Rotation dagegen vergleichen.
+- Restarbeit: Neustart und verspätete Bestätigung prüfen. Wirkung wiederholter Ausfälle auf Wartezeit und Eignung für ein eigenes Genesis-Profil untersuchen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1127,3 +1127,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | HEAL-001d | IN_ARBEIT | Signierter AQ7-Checkpoint bindet Payouts und Zustand. Laborreplik prüft den vollständigen Beleg und übernimmt den nächsten zertifizierten Block. | Persistenz, Transport und vollständige Größenmessung |
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Node prüft staged Fragmente dateibasiert vor dem Austausch und liest beim MSR-Versand nur den angeforderten Chunk. | Dateibasierte Snapshot-Erzeugung, Abruf und Ledger-Import |
 | 2026-12-18 | PAY-001g, PAY-001d | PAY-001g ERLEDIGT | Aufnahmefrist von 3/6 Runden mit neun übersprungenen Slots und drei Lieferausfällen bestätigt. Bei ungeradem Takt 8/12/12/16 Aufgaben beobachtet. | Zuteilungsfairness in PAY-001d |
+| 2026-12-18 | PAY-001d | IN_PRUEFUNG | Aufgabenbasierter Prototyp teilt im Vergleich 11/12/12/13 Aufgaben zu. Konservative Wartezeitschranke für vollständige Lieferungen dokumentiert. | Neustart, verspätete Zustellung und wiederholte Ausfälle |

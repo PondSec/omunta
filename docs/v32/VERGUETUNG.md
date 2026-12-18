@@ -76,7 +76,7 @@ Fluktuation“ ist jetzt hier analytisch dokumentiert.
 4. **Sammelabrechnung:** Bestätigung mehrerer Lieferungen in einem Beleg (SCALE-001e, Variante B/D),
    atomgenaue Verteilung mit dem vorhandenen `shares`/`remainder_offset`-Mechanismus.
 
-Diese Punkte sind Entwurf, nicht implementiert. Status in TODO.md: PAY-001d OFFEN.
+Die aufgabenbasierte Planung ist im folgenden Forschungsprototyp umgesetzt.
 
 ## 5. Prototyp einer rotierenden Dienstplanung (PAY-001d) und Skalierung (PAY-001f)
 
@@ -92,6 +92,25 @@ mit Rotation kommt jedes Mitglied zum Zug, die gemessene größte Wartezeit lieg
 höchstens eine Amtszeit plus eine Aufgabe; `bezahlt + nicht emittiert = Budget` in jeder Runde, auch
 ohne Nachfrage, bei Austritt und Wiedereintritt; die Anzeige liefert „unbekannt“, solange der nächste
 Einsatz nicht berechenbar ist.
+
+Für dieselben zwei aktiven Plätze, eine Aufgabe pro Runde, 48 Runden und
+Ausfälle in den Messrunden 13, 14 und 27 wurde der Prototyp mit dem
+[Aufnahmeprofil](PROTOCOL.md) verglichen. Das Aufnahmeprofil teilt 8, 12,
+12 und 16 Aufgaben zu. Der Prototyp mit drei erfolgreichen Lieferungen
+je Amtszeit teilt 11, 12, 12 und 13 Aufgaben zu. Im Prototyp erfolgen die
+Aufnahmen nach einer und sechs Runden und die ersten Zahlungen nach drei
+und acht Runden ab Registrierung. Die Messung gilt für diesen Ablauf.
+
+Für vollständige Lieferungen gibt es eine konservative Wartezeitschranke.
+Bei `A` aktiven Mitgliedern erhält ein aktives Mitglied innerhalb von
+`⌈A/W⌉` Runden eine Zuweisung. Bei einem Wechsel tritt das neue Mitglied
+hinter die noch wartenden aktiven Mitglieder, und die Reihenfolge der
+verbleibenden Mitglieder bleibt erhalten. Bei einer Amtszeit von `T`
+Lieferungen entsteht innerhalb von `T · ⌈A/W⌉` Runden eine freie Position,
+solange eine Warteschlange vorhanden ist. Bei `q` Vorgängern dauert die
+Aufnahme damit höchstens `(q + 1) · T · ⌈A/W⌉` Runden. Die Schranke setzt
+einen gesättigten Pool, vollständige Lieferungen und fortlaufende
+Abrechnung voraus.
 
 Skalierung ([tools/v32/pay_rotation_scale.py](../../tools/v32/pay_rotation_scale.py),
 [research/v32/pay_rotation_scale.json](../../research/v32/pay_rotation_scale.json); A = 1.024, W = 4, term = 100):
