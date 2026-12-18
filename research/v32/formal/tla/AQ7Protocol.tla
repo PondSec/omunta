@@ -1565,6 +1565,9 @@ Sides == side_1 \in 0..2 /\ side_2 \in 0..2 /\ side_3 \in 0..2 /\ side_4 \in 0..
 
 IndInv == Conservation /\ Sides /\ CertsSound /\ GuardsHeld /\ Safety
 
+\* the same as one formula, so that Apalache checks one verification condition
+IndInvOne == IndInv = TRUE
+
 \* arbitrary state of the right shape, for the inductiveness check
 IndInit ==
     /\ oI_1 \in 0..N0

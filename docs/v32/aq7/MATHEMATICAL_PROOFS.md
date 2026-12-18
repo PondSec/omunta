@@ -7,7 +7,9 @@ L(A) = Summe der fünf größten m_i („Last“). A ist ein Quorum ⇔ Σ x_i �
 Kennzeichnung: **Bewiesen** heißt, der Beweis steht unten und gilt für jedes zulässige n.
 **Geprüft** heißt, die Aussage wurde für alle zulässigen n (4 … 804) oder erschöpfend bis
 n = 20 maschinell nachgerechnet (`tools/v32/aq7_math.py`, `tests/v32/test_aq7_math.py`),
-ohne allgemeinen Beweis. Kein Beweis ist maschinell formalisiert (TODO Q7-001a).
+ohne allgemeinen Beweis. Seit Q7-001a sind die Sätze 1, 3 (mit Schärfe), 5, 6, 7 und 9 sowie die
+Parameterlage aus Satz 4 für n = 4 und alle n ≥ 8 mit Z3 maschinell bewiesen, siehe
+[FORMAL_VERIFICATION.md](FORMAL_VERIFICATION.md).
 
 ## Satz 1 – Monotonie (bewiesen)
 
