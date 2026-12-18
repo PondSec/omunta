@@ -136,6 +136,30 @@ def test_spool_writes_only_the_new_fragment_and_rechecks_prior_data(small_budget
     assert result == raw
 
 
+@pytest.mark.parametrize("receive_page", [True, False])
+def test_stale_spool_is_removed_after_registry_advances(small_budget, tmp_path, receive_page):
+    chain = small_budget
+    database = str(tmp_path / "ledger.sqlite3")
+    late = NodeLogic(chain.genesis, db_path=database)
+    record = chain.ledger.records[0]
+    raw = encode(record)
+    m = CH.manifest("registry", 0, raw)
+    late.handle(CH.fragment(raw, m, 0))
+    assert late.chunks.wanted("registry", 0) and os.listdir(tmp_path / "partial")
+    if receive_page:
+        late.handle({"t": "registry_records", "from": 0, "records": [record]})
+        assert not late.chunks.parts and not os.listdir(tmp_path / "partial")
+    else:
+        # A previous process may have advanced without pruning its spool.
+        late.ledger._apply_registry(record)
+    assert late.ledger.reg.step == 1
+    late.ledger.close()
+    reopened = NodeLogic(chain.genesis, db_path=database)
+    assert reopened.ledger.reg.step == 1 and not reopened.chunks.parts
+    assert not os.listdir(tmp_path / "partial")
+    reopened.ledger.close()
+
+
 @pytest.mark.parametrize("delta,verdict", [(-1, "ok"), (0, "ok"), (1, "protocol-invalid")])
 def test_manifest_size_limits(delta, verdict):
     size = MAX_WIRE + delta

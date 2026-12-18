@@ -391,7 +391,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Messung, ob `MAX_BUFFER_PER_INSTANCE = 64` bei mehr Sitzen früh eintreffende Stimmen verwirft und den Fortschritt verzögert; ggf. Grenze an die Geometrie binden.
 - Stand: Der alte Puffer verwarf im Collectortest 20 frühe Stimmen bei 84 Sitzen und 48 bei 112. Authentifizierte frühe AQ7-Registry-COMMIT-Stimmen belegen jetzt je Instanz höchstens einen Eintrag pro Sitz. Der Collector zertifiziert bei 56, 84 und 112 Sitzen nach Leeren des Puffers ohne erneute Zustellung. Andere Nachrichten bleiben im allgemeinen Puffer; Gesamtgrenze und Quorum bleiben wirksam.
 - Beleg: [Collectortest](tests/v32/test_future_votes.py), [Messumfang](docs/v32/SKALIERUNG.md)
-- Restarbeit: Die Vier-CPU-Probe mit 56 Guardians und einem Full Node zertifizierte auf allen 57 Ledgern einen Schritt, erreichte aber nicht das Kriterium von drei Schritten innerhalb der Startfrist. Die 84-Sitze-Probe zertifizierte keinen Schritt. Beide Pufferbereiche geben den Speicher überholter Instanzen frei. Weitere Messungen mit kontrollierter Last durchführen.
+- Restarbeit: Registry-Abruf verwirft veraltete Fragmentpuffer bei neuen Schritten und vor dem Laden beim Neustart. Die Vier-CPU-Probe mit 56 Guardians und einem Full Node zertifizierte auf allen 57 Ledgern einen Schritt, erreichte aber nicht das Kriterium von drei Schritten innerhalb der Startfrist. Die 84-Sitze-Probe zertifizierte keinen Schritt. Beide Pufferbereiche geben den Speicher überholter Instanzen frei. Weitere Messungen mit kontrollierter Last durchführen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1414,3 +1414,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Beim Neustart entfernt der Node verwaiste Upload-Dateien anhand ihres festen Namensformats. Prüfbare Recovery-Downloads bleiben auf der Platte. | Teilnachweise und begrenzte Snapshot-Dekodierung |
 | 2026-12-18 | POCC-002a | IN_PRUEFUNG | Mehrere Prüfer je Gruppe mit Mehrheitswert in Registry und Mehrprozesslauf; ein bösartiger Prüfer von drei wirkungslos | Prüfermehrheit bleibt Annahme; WAN offen |
 | 2026-12-18 | SCALE-001h | IN_ARBEIT | Nativer Registry-Abruf schreibt je Teil nur neue Nutzdaten. Rechnerischer Schreibaufwand am 2-MiB-Limit 14 auf 1,75 MiB zuzüglich Metadaten. Test prüft Wiederaufnahme mit beschädigtem Teil. | Geteilte native Zertifikate oberhalb des Rahmenlimits |
+| 2026-12-18 | SCALE-001i | IN_ARBEIT | Node räumt Fragmentpuffer bei Wechsel auf reguläre Registry-Seiten und vor dem Wiederanlauf anhand des zertifizierten Cursors auf. | Weitere Mehrprozessmessungen |

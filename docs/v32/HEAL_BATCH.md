@@ -187,3 +187,9 @@ Ein Test verändert nach dem ersten Schreibvorgang die Datei auf der
 Platte. Der nächste Schreibvorgang berührt das vorangehende Stück
 nicht. Nach Neustart fordert der Empfänger das beschädigte Stück
 erneut an und rekonstruiert den vollständigen Datensatz.
+
+Sobald die Registry über einen Datensatz hinauskommt, gibt der Node
+offene Teilübertragungen zu diesem Schritt samt Dateien frei. Beim
+Neustart prüft er den gespeicherten Registry-Cursor, bevor er verbliebene
+Fragmente in den Speicher lädt. Diese Bereinigung betrifft auch einen
+Wechsel von fragmentiertem Abruf zu regulären Registry-Seiten.

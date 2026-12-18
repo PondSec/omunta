@@ -61,7 +61,7 @@ def classify(m: object) -> str:
 class Assembler:
     """Collect fragments for objects the local cursor needs."""
 
-    def __init__(self, directory: str | None):
+    def __init__(self, directory: str | None, *, needed=None):
         self.dir = directory
         if directory:
             os.makedirs(directory, mode=0o700, exist_ok=True)
@@ -70,13 +70,13 @@ class Assembler:
         self.stats = {"fragments": 0, "duplicates": 0, "rejected": 0, "protocol_invalid": 0,
                       "completed": 0, "failed_final": 0, "resumed": 0}
         if directory:
-            self._resume()
+            self._resume(needed)
 
     # ---------------------------------------------------------- persistence
     def _paths(self, digest):
         return os.path.join(self.dir, digest + ".part"), os.path.join(self.dir, digest + ".json")
 
-    def _resume(self):
+    def _resume(self, needed):
         for name in sorted(os.listdir(self.dir)):
             if not name.endswith(".json"):
                 continue
@@ -86,6 +86,9 @@ class Assembler:
                 with open(meta) as f:
                     state = json.load(f)
                 require(classify(state["m"]) == "ok" and state["m"]["digest"] == digest, "spool manifest")
+                if needed is not None and not needed(state["m"]["kind"], state["m"]["index"]):
+                    self._drop(digest)
+                    continue
                 have = set(state["have"])
                 with open(part, "rb") as f:
                     buf = bytearray(f.read())
@@ -135,6 +138,12 @@ class Assembler:
                 out += [(m, i) for i in range(len(m["hashes"])) if i not in p["have"]]
         return out
 
+    def discard_obsolete(self, needed) -> None:
+        for digest, pending in list(self.parts.items()):
+            m = pending["m"]
+            if not needed(m["kind"], m["index"]):
+                self._drop(digest)
+
     def add(self, msg: dict, need) -> bytes | None:
         """Accept one fragment. ``need(kind, index)`` says whether the cursor
         currently needs this object. Returns the complete raw object once."""
@@ -157,6 +166,7 @@ class Assembler:
             raise Reject("fragment does not match its manifest")
         p = self.parts.get(digest)
         if p is None:
+            self.discard_obsolete(need)
             same = [d for d, q in self.parts.items() if (q["m"]["kind"], q["m"]["index"]) == (m["kind"], m["index"])]
             require(len(same) < MAX_MANIFESTS_PER_OBJECT, "too many competing manifests")
             p = self.parts[digest] = {"m": m, "have": set(), "buf": bytearray(m["size"])}

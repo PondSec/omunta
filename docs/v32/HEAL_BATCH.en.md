@@ -160,3 +160,8 @@ protocol limit still apply.
 A test alters the disk file after the first write. The next write leaves
 the earlier piece untouched. After restarting, the receiver requests the
 damaged piece again and reconstructs the complete record.
+
+As soon as the registry advances beyond a record, the node releases the
+open fragment transfers and files for that step. On restart it checks
+the stored registry cursor before loading any leftover fragments into
+memory. This also covers a switch from fragments to ordinary registry pages.

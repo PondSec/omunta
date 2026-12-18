@@ -73,7 +73,7 @@ class NodeLogic:
         self.last_ocgp_pull = float("-inf")
         self.ocgp_pull_interval = min(max(1.0, self.ledger.params.round_seconds / 2), 10.0)
         spool = None if not db_path or db_path == ":memory:" else os.path.join(os.path.dirname(os.path.abspath(db_path)), "partial")
-        self.chunks = CH.Assembler(spool)
+        self.chunks = CH.Assembler(spool, needed=self._needs_registry_chunk)
         self.pending_coins = {}
         self.pending_coin_bytes = 0
         self.coin_cursors = {}
@@ -127,6 +127,7 @@ class NodeLogic:
             if self.worker.batch_receipts:
                 out += self.worker.offer_batch(now, self.seat(), self.signer)
             out += self.engine.tick(now)
+            self.chunks.discard_obsolete(self._needs_registry_chunk)
             while self.ledger.outbox:
                 out.append(("all", self.ledger.outbox.pop(0)))
             out += self._ocgp_pull(now)
@@ -422,6 +423,9 @@ class NodeLogic:
             return [(dest, {"t": "get_chunk", "kind": "registry", "index": step, "i": 0})]
         return [(dest, {"t": "get_chunk", "kind": "registry", "index": step, "i": i}) for _, i in missing[:limit]]
 
+    def _needs_registry_chunk(self, kind, index):
+        return kind == "registry" and index == self.ledger.reg.step
+
     def _app_get_chunk(self, msg, now):
         require(fields(msg, "t kind index i") and msg["kind"] in CH.KINDS and integer(msg["index"])
                 and integer(msg["i"], 0, 64), "chunk request")
@@ -436,7 +440,7 @@ class NodeLogic:
 
     def _app_chunk(self, msg, now):
         led = self.ledger
-        raw = self.chunks.add(msg, lambda kind, index: kind == "registry" and index == led.reg.step)
+        raw = self.chunks.add(msg, self._needs_registry_chunk)
         if raw is None:
             return self._chunk_requests("reply", 2)
         digest = msg["manifest"]["digest"]
@@ -473,6 +477,7 @@ class NodeLogic:
         for i, rec in enumerate(msg["records"]):
             require(rec["body"]["step"] == k + i, "registry page order")
             self._apply_synced_registry(rec)
+        self.chunks.discard_obsolete(self._needs_registry_chunk)
         self._drain_pending_coins()
         for key, proof in list(self.deferred_evidence.items()):
             if not self._needs_evidence_context(proof):
