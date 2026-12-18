@@ -11,8 +11,9 @@ Plain HTML and CSS, no build step, no external requests, no cookies, no tracking
 | `assets/` | styles, theme switch, logos, KaTeX fonts (MIT, see `assets/katex/LICENSE`) |
 | `_headers` | security headers for Cloudflare Pages (ignored by other hosts) |
 
-The whitepaper source is [`docs/whitepaper/omunta-whitepaper.md`](../docs/whitepaper/omunta-whitepaper.md).
-After editing it, run `make whitepaper` (pandoc ≥ 3, Node with Playwright/Chromium).
+The whitepaper sources are [`docs/whitepaper/omunta-whitepaper.md`](../docs/whitepaper/omunta-whitepaper.md) (web)
+and [`docs/whitepaper/omunta-whitepaper.tex`](../docs/whitepaper/omunta-whitepaper.tex) (PDF). After editing,
+run `make whitepaper` (pandoc ≥ 3, Node, latexmk with a TeX Live that has tikz, booktabs and orcidlink).
 
 ## Preview
 

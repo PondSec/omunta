@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
-"""Build the Omunta whitepaper: Markdown -> site/whitepaper/index.html -> PDF.
+"""Build the Omunta whitepaper.
 
-Requires pandoc (>= 3) and Node. Formulas are prerendered with the vendored KaTeX
-(MIT, tools/whitepaper/vendor); the PDF needs Playwright/Chromium.
-Usage: python3 tools/whitepaper/build.py [--no-pdf]
+Web edition: docs/whitepaper/omunta-whitepaper.md -> site/whitepaper/index.html
+(pandoc >= 3 and Node; formulas prerendered with the vendored KaTeX, MIT).
+PDF edition: docs/whitepaper/omunta-whitepaper.tex -> site/whitepaper/omunta-whitepaper.pdf
+(latexmk/pdflatex with lmodern, tikz, booktabs, cleveref, orcidlink).
+Usage: python3 tools/whitepaper/build.py [--no-pdf] [--html-pdf]
+  --html-pdf  print the web edition with Chromium instead of LaTeX (fallback)
 """
+import shutil
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -24,8 +29,18 @@ def main():
                     '--output', str(OUT)], check=True)
     subprocess.run(['node', str(ROOT / 'tools/whitepaper/math.cjs'), str(OUT)], check=True)
     print('wrote', OUT.relative_to(ROOT))
-    if '--no-pdf' not in sys.argv:
+    if '--no-pdf' in sys.argv:
+        return
+    if '--html-pdf' in sys.argv:
         subprocess.run(['node', str(ROOT / 'tools/whitepaper/pdf.cjs'), str(SITE), str(PDF)], check=True)
+        return
+    tex = ROOT / 'docs/whitepaper/omunta-whitepaper.tex'
+    with tempfile.TemporaryDirectory() as out:
+        subprocess.run(['latexmk', '-pdf', '-interaction=nonstopmode', '-halt-on-error',
+                        f'-outdir={out}', tex.name], cwd=tex.parent, check=True,
+                       stdout=subprocess.DEVNULL)
+        shutil.copyfile(Path(out) / 'omunta-whitepaper.pdf', PDF)
+    print('wrote', PDF.relative_to(ROOT))
 
 
 if __name__ == '__main__':

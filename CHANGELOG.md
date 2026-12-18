@@ -1,7 +1,7 @@
 # Publication preparation
 
 - RELEASE-001g: README rewritten as an entry point (status, disclaimer, quick start, layout, AI disclosure); new documentation index `docs/README.md`; `CITATION.cff`; project URLs and author in `pyproject.toml`; KNOWN_LIMITATIONS no. 18 updated to Apache-2.0; secret scan of the full history documented in `research/release/`. No code, protocol or consensus change.
-- DOC-002: English whitepaper `docs/whitepaper/omunta-whitepaper.md` with reproducible web and PDF build (`make whitepaper`, `tools/whitepaper/`, vendored KaTeX under MIT).
+- DOC-002: English whitepaper: web edition from `docs/whitepaper/omunta-whitepaper.md` (vendored KaTeX, MIT), PDF edition typeset with LaTeX from `docs/whitepaper/omunta-whitepaper.tex`; `make whitepaper` builds both.
 - WEB-001: static website for omunta.org in `site/` (German and English, no cookies, no tracking, no third-party resources, security headers in `_headers`).
 
 # License
