@@ -515,6 +515,8 @@ def build_parser():
         x.set_defaults(fn=fn)
 
     from .ocgp import messages as OM
+    from .pocc_cli import add_commands
+    add_commands(sub)
     governance = sub.add_parser("ocgp", help="experimental cooperative admission").add_subparsers(required=True)
     app = governance.add_parser("sign-application", help="sign an application offline with existing keys")
     for option in ("keys", "chain", "confirm-chain", "head", "region", "label"):

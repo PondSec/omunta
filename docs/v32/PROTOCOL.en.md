@@ -111,3 +111,25 @@ member admitted in the first cohort window is therefore not blocked by founders 
 
 Reproduction: `python -m pytest -q tests/v32/test_pocc_protocol.py`. What the rules achieve against Sybil
 attacks, and what they do not, is in [aq7/SYBIL_RESISTANCE.en.md](aq7/SYBIL_RESISTANCE.en.md).
+
+## Local PoCC operations (POCC-002)
+
+Use disposable lab keys and a trusted local node. Save a fresh
+`GET /v1/pocc?cred=ID` response as work.json before each operation. Verify
+the chain, credential and head independently. Private files stay local.
+The following example assumes an existing plot directory, admitted member
+and a k18 test genesis. Standard PoCC requires k32 and adequate plot storage.
+
+```sh
+omunta pocc keygen --ticket-key ticket.key
+omunta pocc plot --ticket-key ticket.key --directory plots --index 0 --k 18
+omunta pocc register --chain "$CHAIN" --cred "$ID" --work work.json --ticket-key ticket.key --guardian-key guardian.key --group home --plot "0=$PLOT"
+omunta pocc prove --chain "$CHAIN" --cred "$ID" --work work.json --beacon "$BEACON" --plot "0=$PLOT"
+```
+
+Set PLOT to the returned path. Repeat --plot for more indices. Submit each
+registration or proof envelope separately via POST /v1/submit. Registration
+binds the current head. Replacement requires --replace and resets probation.
+Wait until the ticket counts and refresh work before proving. Confirm the
+epoch beacon independently. Offline deadline checks use the saved round.
+The registry decides timeliness on inclusion.

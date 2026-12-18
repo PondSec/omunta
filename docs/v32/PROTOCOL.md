@@ -143,3 +143,27 @@ Mitglied wird dadurch nicht von Gründern in Übergangsmandaten blockiert.
 Reproduktion: `python -m pytest -q tests/v32/test_pocc_protocol.py`. Was die
 Regeln gegen Sybil-Angriffe leisten und was nicht, steht in
 [aq7/SYBIL_RESISTANCE.md](aq7/SYBIL_RESISTANCE.md).
+
+## Lokaler PoCC-Betrieb (POCC-002)
+
+Nur Laborschlüssel und einen vertrauenswürdigen lokalen Node verwenden.
+Vor jedem Vorgang die aktuelle Antwort von `GET /v1/pocc?cred=ID` als
+work.json speichern. Chain, Zulassung und Ledger-Kopf unabhängig prüfen.
+Private Dateien bleiben lokal. Das Beispiel setzt ein Plotverzeichnis, eine
+Zulassung und eine k18-Testgenesis voraus. Standard-PoCC benötigt k32 und
+entsprechend Platz für die Erstellung.
+
+```sh
+omunta pocc keygen --ticket-key ticket.key
+omunta pocc plot --ticket-key ticket.key --directory plots --index 0 --k 18
+omunta pocc register --chain "$CHAIN" --cred "$ID" --work work.json --ticket-key ticket.key --guardian-key guardian.key --group home --plot "0=$PLOT"
+omunta pocc prove --chain "$CHAIN" --cred "$ID" --work work.json --beacon "$BEACON" --plot "0=$PLOT"
+```
+
+PLOT auf den ausgegebenen Pfad setzen. Für weitere Indizes --plot wiederholen.
+Registrierung und Belege getrennt über POST /v1/submit einreichen. Die
+Registrierung bindet den aktuellen Kopf. Eine Ersetzung erfordert --replace
+und startet die Probezeit neu. Bis zur Zählung des Tickets warten und vor dem
+Beweis work.json aktualisieren. Epochen-Beacon unabhängig bestätigen.
+Offline zählt die gespeicherte Runde. Die Registry prüft die tatsächliche
+Frist bei Aufnahme.
