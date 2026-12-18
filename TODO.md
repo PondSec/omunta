@@ -19,10 +19,10 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 4 | 12 | 10 | 0 | 0 | 18 | 0 | 0 | 44 |
-| P1 | 13 | 4 | 9 | 0 | 6 | 6 | 0 | 0 | 38 |
+| P1 | 12 | 4 | 10 | 0 | 6 | 6 | 0 | 0 | 38 |
 | P2 | 4 | 1 | 3 | 0 | 1 | 1 | 0 | 0 | 10 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **22** | **17** | **23** | **0** | **7** | **25** | **1** | **0** | **95** |
+| **Summe** | **21** | **17** | **24** | **0** | **7** | **25** | **1** | **0** | **95** |
 
 Offene P0-Einträge (26): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
@@ -593,14 +593,14 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-18
 
 ### POCC-002a – Bandbreite von mehreren Prüfern je Gruppe
-- Status: OFFEN
+- Status: IN_PRUEFUNG
 - Priorität: P1
 - Bereich: Zulassung, Sybil
 - Abhängigkeiten: POCC-002
 - Abnahme: Mehrere per Beacon gewählte Prüfer-Sitze je Gruppe, Median- oder Mehrheitsregel in der Registry, Test mit einem bösartigen Prüfer.
-- Stand: Heute bescheinigt genau ein zugewiesener Sitz; ein bösartiger Sitz kann einer Gruppe Bandbreite zusprechen (SYBIL_RESISTANCE §5.2).
-- Beleg: [docs/v32/aq7/SYBIL_RESISTANCE.md](docs/v32/aq7/SYBIL_RESISTANCE.md)
-- Restarbeit: Regel entwerfen, Mehrprozesslauf mit mehreren Prüfern.
+- Stand: Umgesetzt im Profil v32-pocc: Genesis-Feld pocc_probers (3, ungerade, 1–15); prober_seats wählt k verschiedene Sitze per H(Domäne, Chain, Beacon, Gruppe, j); Eintrag {group, members, reports}, jeder Bericht von einem zugewiesenen Sitz, höchstens einmal; mindestens m = ⌊k/2⌋+1 Berichte; gezählt wird der m-größte Wert (majority_total). Ein Lügner oder Schweiger von drei ändert nichts (Registry-Tests zu hoch/zu niedrig/fehlend, Mehrprozesslauf mit 3 Prüferprozessen, 17 Prozesse, ein Prüfer bläht Sybil-Gruppen ×20 auf oder meldet ehrliche mit 0: Einheiten unverändert). Zwei von drei Lügnern setzen sich durch; je Gruppe bei Sitzanteil q etwa 3q²−2q³ (25 %: 15,6 %).
+- Beleg: [tests/v32/test_pocc_protocol.py](tests/v32/test_pocc_protocol.py) (test_one_dishonest_prober_of_three_changes_nothing, test_two_dishonest_probers_of_three_win, test_majority_total_and_prober_assignment, test_pocc_probers_parameter_is_odd_and_bounded), [tests/v32/test_pocc_multiprocess.py](tests/v32/test_pocc_multiprocess.py), [research/v32/sybil/multiprocess.json](research/v32/sybil/multiprocess.json), [docs/v32/aq7/SYBIL_RESISTANCE.md](docs/v32/aq7/SYBIL_RESISTANCE.md) §4 und §5.2; Reproduktion: python -m pytest -q tests/v32/test_pocc_protocol.py tests/v32/test_pocc_multiprocess.py
+- Restarbeit: Ehrliche Prüfermehrheit bleibt Annahme; Gleichzeitigkeit und Korrektheit der Messung sind nicht beweisbar; Wahl von k (3 oder 5) gegen Messgenauigkeit je Prüfer abwägen; WAN-Messung mit verteilten Prüfern (Laborlauf schließt das nicht).
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -883,7 +883,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Kosten pro Identität ohne Kapital belegt oder Grenze dokumentiert; Schlüssel, Regionen, IPs oder Tickets nie als unabhängige Menschen gezählt.
 - Stand: Seit POCC-002 im Profil `v32-pocc` umgesetzt und getestet: Jede Identität braucht fortlaufend einen eigenen k32-Plot und B0 im globalen Messfenster; Aufteilen bringt keine zusätzlichen Sitze; Identitäten ohne Ressourcen, Eigenhandel und Wechselgruppen bekommen nichts. Grenze dokumentiert (Douceur): Sitze proportional zur Kapazität, ein Betreiber mit 15 % der Kapazität blockiert bei 28 Sitzen 3,2 % der Sitzverteilungen; Profi zahlt je Einheit rund 35 % (Annahme). Schlüssel, Regionen, IPs und Tickets werden nirgends als Menschen gezählt.
 - Beleg: [docs/v32/aq7/SYBIL_RESISTANCE.md](docs/v32/aq7/SYBIL_RESISTANCE.md), [research/v32/sybil/sybil.json](research/v32/sybil/sybil.json), [tests/v32/test_pocc_protocol.py](tests/v32/test_pocc_protocol.py)
-- Restarbeit: Externe Prüfung der Bewertung; Feldmessung der Kosten; POCC-002a bis POCC-002d. Ein Labortest schließt diese Sicherheitsaufgabe nicht.
+- Restarbeit: Externe Prüfung der Bewertung; Feldmessung der Kosten; POCC-002b bis POCC-002d; POCC-002a (Prüfermehrheit) im Review. Ein Labortest schließt diese Sicherheitsaufgabe nicht.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
@@ -1412,3 +1412,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Fragmentempfang prüft das Limit vor der Belegung. Ein abgelehnter Abruf verändert weder Puffer noch Dateisystem. Bereits begonnene Übertragungen laufen am Limit weiter. | Abgebrochene Übertragungen zuverlässig freigeben |
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Leerlaufbereinigung gibt nach 15 Minuten unvollständige Dateien und Abrufplätze frei. Regression schützt laufende und jüngst aktive Schreibvorgänge. | Verwaiste Dateien nach Neustart erkennen, Teilnachweise anbinden |
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Beim Neustart entfernt der Node verwaiste Upload-Dateien anhand ihres festen Namensformats. Prüfbare Recovery-Downloads bleiben auf der Platte. | Teilnachweise und begrenzte Snapshot-Dekodierung |
+| 2026-12-18 | POCC-002a | IN_PRUEFUNG | Mehrere Prüfer je Gruppe mit Mehrheitswert in Registry und Mehrprozesslauf; ein bösartiger Prüfer von drei wirkungslos | Prüfermehrheit bleibt Annahme; WAN offen |

@@ -160,14 +160,18 @@ def test_probe_needs_assigned_seat_and_complete_group(tickets):
     w.register(b, tickets["b"], "shared")
     w.to_epoch_open()
     cfg = w.reg.config()
-    right = PO.prober_seat(w.chain, w.book["beacon"], "shared", cfg.eligible)
-    wrong = next(x for x in sorted(cfg.eligible) if x != right)
+    right = w.assigned("shared")
+    assert len(right) == 3 and len(set(right)) == 3
+    wrong = next(x for x in sorted(cfg.eligible) if x not in right)
     with pytest.raises(Reject, match="assigned seat"):
-        w.evidence([], [w.probe("shared", 10 * MBIT, {a: 5 * MBIT, b: 5 * MBIT}, seat=wrong)])
+        w.evidence([], [w.probe("shared", 10 * MBIT, {a: 5 * MBIT, b: 5 * MBIT},
+                                reports={wrong: 10 * MBIT, right[0]: 10 * MBIT, right[1]: 10 * MBIT})])
+    with pytest.raises(Reject, match="majority"):
+        w.evidence([], [w.probe("shared", 10 * MBIT, {a: 5 * MBIT, b: 5 * MBIT}, reports={right[0]: 10 * MBIT})])
     with pytest.raises(Reject, match="every counting member"):
         w.evidence([], [w.probe("shared", 5 * MBIT, {a: 5 * MBIT})])
     good = w.probe("shared", 10 * MBIT, {a: 5 * MBIT, b: 5 * MBIT})
-    forged = dict(good, total_bps=20 * MBIT)
+    forged = dict(good, reports=[[good["reports"][0][0], 20 * MBIT, good["reports"][0][2]]] + good["reports"][1:])
     with pytest.raises(Reject, match="prober signature"):
         w.evidence([], [forged])
     w.evidence([], [good])
@@ -305,3 +309,68 @@ def test_replay_from_genesis_reproduces_pocc_state(tickets):
 
 def test_lab_defaults_are_consistent():
     assert LAB["pocc_s0_bytes"] == T.plot_bytes(18)
+
+
+# ------------------------------------------------------------- POCC-002a
+@pytest.mark.parametrize("lie", ["inflate", "deflate", "withhold"])
+def test_one_dishonest_prober_of_three_changes_nothing(tickets, lie):
+    """A Sybil group behind 6 Mbit/s claims 2 x B0. One of the three assigned
+    probers lies (attests 100 Mbit/s), sabotages an honest member (0) or
+    stays silent: the majority value decides."""
+    w = PoccWorld()
+    a, b, h = w.admit("r0"), w.admit("r1"), w.admit("r2")
+    w.register(a, tickets["a"], "sybil")
+    w.register(b, tickets["b"], "sybil")
+    w.register(h, tickets["c"], "honest")
+    w.to_epoch_open()
+    sy, ho = w.assigned("sybil"), w.assigned("honest")
+    rs = {sy[0]: 6 * MBIT, sy[1]: 6 * MBIT, sy[2]: 6 * MBIT}
+    rh = {ho[0]: 5 * MBIT, ho[1]: 5 * MBIT, ho[2]: 5 * MBIT}
+    if lie == "inflate":
+        rs[sy[2]] = 100 * MBIT
+    elif lie == "deflate":
+        rh[ho[2]] = 0
+    else:
+        del rs[sy[2]], rh[ho[2]]
+    space = w.space(a, tickets["a"]) + w.space(b, tickets["b"]) + w.space(h, tickets["c"])
+    w.evidence(space, [w.probe("sybil", 0, {a: 5 * MBIT, b: 5 * MBIT}, reports=rs),
+                       w.probe("honest", 0, {h: 5 * MBIT}, reports=rh)])
+    w.to_epoch_open()
+    assert w.book["history"][a] == w.book["history"][b] == [0]
+    assert w.book["history"][h] == [1]
+
+
+def test_two_dishonest_probers_of_three_win(tickets):
+    """The bound of POCC-002a: a majority of the assigned probers decides."""
+    w = PoccWorld()
+    a, b = w.admit("r0"), w.admit("r1")
+    w.register(a, tickets["a"], "sybil")
+    w.register(b, tickets["b"], "sybil")
+    w.to_epoch_open()
+    sy = w.assigned("sybil")
+    w.evidence(w.space(a, tickets["a"]) + w.space(b, tickets["b"]),
+               [w.probe("sybil", 0, {a: 5 * MBIT, b: 5 * MBIT},
+                        reports={sy[0]: 6 * MBIT, sy[1]: 100 * MBIT, sy[2]: 100 * MBIT})])
+    w.to_epoch_open()
+    assert w.book["history"][a] == w.book["history"][b] == [1]
+
+
+def test_majority_total_and_prober_assignment():
+    assert PO.majority_total([1, 5, 9], 3) == 5
+    assert PO.majority_total([5, 9], 3) == 5
+    assert PO.majority_total([0, 4, 5, 6, 100], 5) == 5
+    with pytest.raises(Reject, match="majority"):
+        PO.majority_total([5], 3)
+    seats = PO.prober_seats("c", "b", "g", {"s1", "s2"}, 3)
+    assert sorted(seats) == ["s1", "s2"]
+    assert PO.prober_seats("c", "b", "g", {f"s{i}" for i in range(28)}, 3) == \
+        PO.prober_seats("c", "b", "g", [f"s{i}" for i in reversed(range(28))], 3)
+
+
+def test_pocc_probers_parameter_is_odd_and_bounded():
+    """POCC-002a: default three probers; even or out-of-range counts are rejected at genesis."""
+    base = P.cooperative(300, profile="v32-pocc")
+    assert base.pocc_probers == 3
+    for bad in (0, 2, 4, 17):
+        with pytest.raises(Reject, match="probers"):
+            P.Params(**{**base.__dict__, "pocc_probers": bad})

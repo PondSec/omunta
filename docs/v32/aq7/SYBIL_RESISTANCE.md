@@ -22,8 +22,9 @@ bekommen“.
   mit 15 % der Kapazität die Lebendigkeit in rund 3 % der Sitzverteilungen, mit 25 % in rund 30 %.
   Die Sicherheit hängt deshalb daran, dass ehrliche Teilnehmer die große Mehrheit der Kapazität stellen.
   Die Netzgröße ändert den Anteil nicht, nur den Preis.
-* **Offene Punkte mit Gewicht:** Die Bandbreitenmessung ist eine Bescheinigung des zugewiesenen
-  Prüfer-Sitzes und kein Beweis. Ein globales Fenster begrenzt die Netzgröße auf die Download-Kapazität
+* **Offene Punkte mit Gewicht:** Die Bandbreitenmessung ist eine Bescheinigung von drei per Beacon
+  zugewiesenen Prüfer-Sitzen (Mehrheitswert, POCC-002a) und kein Beweis. Sie hält, solange die Mehrheit
+  der zugewiesenen Prüfer ehrlich ist. Ein globales Fenster begrenzt die Netzgröße auf die Download-Kapazität
   der Prüfer (28 × 1 Gbit/s: 5.600 Einheiten). Eine schnelle GPU kann in der Antwortfrist etwa sieben
   k32-Plots neu berechnen. WAN, komprimierte Plots und Beacon-Grinding sind nicht gemessen.
 
@@ -33,7 +34,7 @@ bekommen“.
 |---|---|---|
 | Plotbindung an den Ticketschlüssel | Plot-ID = `plot_id(Ticket, Index)`, exklusiv je Mitglied; Guardian- und Ticketsignatur; Ticket ≠ Guardian-Schlüssel; Neuregistrierung startet die Probezeit neu; Plots zählen erst ab der nächsten Epoche | `test_ticket_binding_rules`, `test_ticket_replay_on_another_head_is_rejected`, `test_qualification_needs_the_full_probation_and_restarts_on_new_ticket` |
 | Speicherbeweis in jeder Replik | chiapos-Beweise zu Beacon-Herausforderungen, ≥ 4 gültig, ein Versuch je Plot und Epoche, Antwortfrist 1 Runde | `test_response_deadline_and_beacon_binding`, `test_forged_and_truncated_proofs_do_not_count` |
-| Bandbreitenprobe | 4 s Vorlauf, 20 s Fenster, nur Bytes im Fenster; eine Bescheinigung je Gruppe vom per Beacon zugewiesenen Sitz; vollständige Gruppe; 30 ‰ Toleranz auf die Gruppensumme | `test_probe_needs_assigned_seat_and_complete_group`, `test_shared_uplink_is_split_never_multiplied`, Mehrprozesslauf |
+| Bandbreitenprobe | 4 s Vorlauf, 20 s Fenster, nur Bytes im Fenster; Berichte von k = 3 per Beacon zugewiesenen Sitzen, gezählt wird der Mehrheitswert (m-größter Wert, m = 2); vollständige Gruppe; 30 ‰ Toleranz auf die Gruppensumme | `test_probe_needs_assigned_seat_and_complete_group`, `test_shared_uplink_is_split_never_multiplied`, Mehrprozesslauf |
 | Haushaltsdeckel | höchstens `pocc_unit_cap` = 10 Einheiten je Mitglied | `test_household_cap_limits_units_per_credential` |
 | Fortlaufende Kapazität | 98 % von 180 Epochen, Gültigkeit 2 Epochen | `test_lapse_expires_qualification` |
 | Guardian-Verlosung | gewichtete Ziehung ohne Zurücklegen nach Snapshot-Einheiten, Kohorten-Cap danach | `test_lottery_order_is_deterministic_and_proportional`, `test_pocc_qualified_member_wins_seat_unqualified_never` |
@@ -54,7 +55,8 @@ Laborparameter) in [tests/v32/test_pocc_protocol.py](../../../tests/v32/test_poc
 | Ein Uplink zählt in einem Fenster höchstens einmal plus 3,1 % | **gemessen** (Mehrprozess, Loopback) und in der Registry **getestet** | Abschnitte 3.5, 4 |
 | Wechselgruppen über Epochen qualifizieren nicht | **berechnet** mit der Konsensfunktion | Abschnitt 3.6 |
 | Seat-Anteil ≈ Einheitenanteil, Blockadewahrscheinlichkeiten | **modelliert** (Monte Carlo, angenommene Haushaltsverteilung) | Abschnitt 3.2 |
-| Prüfer messen ehrlich und gleichzeitig | **angenommen** | Abschnitt 5 |
+| Ein lügender oder schweigender Prüfer von drei ändert nichts | **getestet** (Registry und Mehrprozesslauf) | Abschnitt 4, 5 |
+| Die Mehrheit der zugewiesenen Prüfer misst ehrlich und gleichzeitig | **angenommen** | Abschnitt 5 |
 | Kosten je Einheit, Faktor für Profis | **angenommen** (economics.py) | Abschnitt 3.7 |
 | Neuberechnung eines k32-Plots in 80–90 s auf einer GPU | **externe Quelle** | [chia.net, 21.01.2023](https://www.chia.net/2023/01/21/gpu-plotting-is-real-and-very-fast/) |
 
@@ -176,8 +178,9 @@ Leitung ohnehin vorhanden ist.
 [tools/v32/pocc_multiprocess.py](../../../tools/v32/pocc_multiprocess.py),
 [research/v32/sybil/multiprocess.json](../../../research/v32/sybil/multiprocess.json),
 [tests/v32/test_pocc_multiprocess.py](../../../tests/v32/test_pocc_multiprocess.py).
-Ein Prüferprozess, je physischem Uplink ein Relay-Prozess mit Token-Bucket und je Identität ein
-Prover-Prozess, also 15 Betriebssystemprozesse. Alle bekommen dieselbe Nonce, jeder Datenstrom ist
+Drei Prüferprozesse, je physischem Uplink ein Relay-Prozess mit Token-Bucket und je Identität ein
+Prover-Prozess, also 17 Betriebssystemprozesse. Jeder Prover teilt seinen Strom auf die drei Prüfer auf;
+jeder Prüfer bescheinigt seine eigene Messung, die Registry zählt den Mehrheitswert. Alle bekommen dieselbe Nonce, jeder Datenstrom ist
 SHAKE-256(Domäne | Nonce | Identität). Die Bescheinigungen gehen zusammen mit chiapos-Beweisen durch die
 echte Registry.
 
@@ -189,16 +192,27 @@ echte Registry.
 | Sybil, 2 · B0 | 3 in einer Gruppe | ≈ 0,67 · B0 | 0 |
 | Sybil, 2 · B0, **getrennte Fenster** | 4 in 4 Gruppen | ≈ 0,99 · B0 | wären 4 |
 
+Dasselbe Ergebnis gilt, wenn ein Prüfer lügt: Bläht er die Sybil-Gruppen um das Zwanzigfache auf oder
+meldet er für ehrliche Gruppen 0, bleiben die Einheiten unverändert
+(`test_registry_credits_the_measured_rates`, parametrisiert). Zwei von drei lügenden Prüfern setzen sich
+durch (`test_two_dishonest_probers_of_three_win`).
+
 Gemessen auf Loopback mit emulierten Uplinks, nicht im WAN.
 
 ## 5. Grenzen und offene Probleme
 
 1. **Douceur-Grenze (grundsätzlich):** Ohne Personenidentität ist Proportionalität das Beste, was
    erreichbar ist. Schlüssel, Regionen, IPs oder Tickets werden nie als unabhängige Menschen gezählt.
-2. **Prüfer sind eine Vertrauensannahme:** Die Registry prüft Signatur, Zuweisung und Vollständigkeit
-   der Gruppe, aber nicht, ob gleichzeitig und korrekt gemessen wurde. Ein bösartiger zugewiesener Sitz
-   kann einer Gruppe Bandbreite bescheinigen. Die Speicherbeweise sind dagegen vertrauenslos. Nächster
-   Schritt: mehrere Prüfer je Gruppe mit Median oder Mehrheitsregel.
+2. **Prüfer sind eine Mehrheitsannahme (POCC-002a):** Die Registry prüft Signaturen, Zuweisung und
+   Vollständigkeit der Gruppe und zählt den Mehrheitswert von drei zugewiesenen Sitzen. Ein einzelner
+   bösartiger Sitz kann weder anheben noch senken noch blockieren. Ob gleichzeitig und korrekt gemessen
+   wurde, prüft sie nicht. Kontrolliert ein Angreifer zwei der drei Sitze einer Gruppe, kann er ihr
+   Bandbreite bescheinigen. Bei einem Sitzanteil q geschieht das je Gruppe mit etwa 3q² − 2q³
+   (q = 15 %: 6,1 %; q = 25 %: 15,6 %). Da Sybil-Gruppen eigene Gruppen sind, kann ein Angreifer mit
+   vielen Gruppen dann viele Lose ziehen; solche Einheiten bringen aber nur etwas, wenn die Plots echt
+   sind, denn die Speicherbeweise bleiben vertrauenslos. Weitere Prüfer (k = 5) senken die Rate auf
+   q = 25 %: 10,4 %. Die Gesamtlast auf den Prüfern steigt nicht, weil jeder Prover seinen Strom aufteilt; jeder Prüfer
+   misst aber nur ein Drittel des Stroms, was die Messung je Prüfer ungenauer macht.
 3. **Prüferkapazität:** Ein globales Fenster misst höchstens Σ Download / B0 Einheiten, bei
    28 × 1 Gbit/s also 5.600 (≈ 2.700 Haushalte), bei 28 × 10 Gbit/s 56.000. Mehrere Fenster würden
    Wechselgruppen wieder möglich machen. Ungelöst.

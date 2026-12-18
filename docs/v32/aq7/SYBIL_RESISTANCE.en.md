@@ -22,8 +22,9 @@ splitting gains nothing". No in the sense that "a single operator cannot get man
   about 3 % of seat configurations, with 25 % in about 30 %. Security therefore depends on honest
   participants providing a large majority of the capacity. Network size does not change the share, only the
   price.
-* **Open points that matter:** the bandwidth measurement is an attestation by the assigned prober seat, not
-  a proof. One global window limits the network size to the probers' download capacity (28 × 1 Gbit/s:
+* **Open points that matter:** the bandwidth measurement is an attestation by three beacon-assigned prober
+  seats (majority value, POCC-002a), not a proof. It holds as long as a majority of the assigned probers
+  is honest. One global window limits the network size to the probers' download capacity (28 × 1 Gbit/s:
   5,600 units). A fast GPU can recompute about seven k32 plots inside the response deadline. WAN,
   compressed plots and beacon grinding are not measured.
 
@@ -33,7 +34,7 @@ splitting gains nothing". No in the sense that "a single operator cannot get man
 |---|---|---|
 | Plot binding to the ticket key | plot id = `plot_id(ticket, index)`, exclusive per member; guardian and ticket signature; ticket ≠ guardian key; re-registration restarts probation; plots count only from the next epoch | `test_ticket_binding_rules`, `test_ticket_replay_on_another_head_is_rejected`, `test_qualification_needs_the_full_probation_and_restarts_on_new_ticket` |
 | Space proof in every replica | chiapos proofs for beacon challenges, ≥ 4 valid, one attempt per plot and epoch, response deadline 1 round | `test_response_deadline_and_beacon_binding`, `test_forged_and_truncated_proofs_do_not_count` |
-| Bandwidth probe | 4 s lead-in, 20 s window, only bytes inside the window; one attestation per group by the beacon-assigned seat; complete group; 30 ‰ tolerance on the group total | `test_probe_needs_assigned_seat_and_complete_group`, `test_shared_uplink_is_split_never_multiplied`, multi-process run |
+| Bandwidth probe | 4 s lead-in, 20 s window, only bytes inside the window; reports from k = 3 beacon-assigned seats, the majority value counts (m-th largest, m = 2); complete group; 30 ‰ tolerance on the group total | `test_probe_needs_assigned_seat_and_complete_group`, `test_shared_uplink_is_split_never_multiplied`, multi-process run |
 | Household cap | at most `pocc_unit_cap` = 10 units per member | `test_household_cap_limits_units_per_credential` |
 | Continuous capacity | 98 % of 180 epochs, validity 2 epochs | `test_lapse_expires_qualification` |
 | Guardian lottery | weighted draw without replacement by snapshot units, cohort cap afterwards | `test_lottery_order_is_deterministic_and_proportional`, `test_pocc_qualified_member_wins_seat_unqualified_never` |
@@ -54,7 +55,8 @@ All registry tests run with real ML-DSA-65 signatures and real chiapos plots (k 
 | One uplink counts at most once plus 3.1 % in a window | **measured** (multi-process, loopback) and **tested** in the registry | sections 3.5, 4 |
 | Switching groups across epochs does not qualify | **computed** with the consensus function | section 3.6 |
 | Seat share ≈ unit share, blocking probabilities | **modelled** (Monte Carlo, assumed household mix) | section 3.2 |
-| Probers measure honestly and simultaneously | **assumed** | section 5 |
+| One lying or silent prober out of three changes nothing | **tested** (registry and multi-process run) | sections 4, 5 |
+| A majority of the assigned probers measures honestly and simultaneously | **assumed** | section 5 |
 | Cost per unit, professional factor | **assumed** (economics.py) | section 3.7 |
 | Recomputing a k32 plot in 80–90 s on a GPU | **external source** | [chia.net, 2023-01-21](https://www.chia.net/2023/01/21/gpu-plotting-is-real-and-very-fast/) |
 
@@ -173,8 +175,9 @@ operators, not a protocol bug. Only a large honest base, whose disk and line alr
 [tools/v32/pocc_multiprocess.py](../../../tools/v32/pocc_multiprocess.py),
 [research/v32/sybil/multiprocess.json](../../../research/v32/sybil/multiprocess.json),
 [tests/v32/test_pocc_multiprocess.py](../../../tests/v32/test_pocc_multiprocess.py).
-One prober process, one relay process with a token bucket per physical uplink and one prover process per
-identity, 15 operating-system processes in total. All receive the same nonce; every data stream is
+Three prober processes, one relay process with a token bucket per physical uplink and one prover process
+per identity, 17 operating-system processes in total. Each prover splits its stream over the three probers;
+each prober attests its own measurement, and the registry counts the majority value. All receive the same nonce; every data stream is
 SHAKE-256(domain | nonce | identity). The attestations go through the real registry together with chiapos
 proofs.
 
@@ -186,16 +189,25 @@ proofs.
 | Sybil, 2 · B0 | 3 in one group | ≈ 0.67 · B0 | 0 |
 | Sybil, 2 · B0, **separate windows** | 4 in 4 groups | ≈ 0.99 · B0 | would be 4 |
 
+The result is the same when one prober lies: if it inflates the Sybil groups twentyfold or reports 0 for
+the honest groups, the units stay unchanged (`test_registry_credits_the_measured_rates`, parametrized). Two
+lying probers out of three prevail (`test_two_dishonest_probers_of_three_win`).
+
 Measured on loopback with emulated uplinks, not over a WAN.
 
 ## 5. Limits and open problems
 
 1. **Douceur bound (fundamental):** without personal identity, proportionality is the best achievable.
    Keys, regions, IPs or tickets are never counted as independent people.
-2. **Probers are a trust assumption:** the registry checks signature, assignment and completeness of the
-   group, but not whether the measurement was simultaneous and correct. A malicious assigned seat can attest
-   bandwidth to a group. The space proofs, in contrast, are trustless. Next step: several probers per group
-   with a median or majority rule.
+2. **Probers are a majority assumption (POCC-002a):** the registry checks signatures, assignment and
+   completeness of the group and counts the majority value of three assigned seats. A single malicious seat
+   can neither raise nor lower nor block. Whether the measurement was simultaneous and correct is not
+   checked. An attacker controlling two of a group's three seats can attest bandwidth to it. With a seat
+   share q this happens per group with about 3q² − 2q³ (q = 15 %: 6.1 %; q = 25 %: 15.6 %). Since Sybil
+   groups are separate groups, an attacker with many groups then draws many lots; such units only pay off
+   if the plots are real, because the space proofs stay trustless. More probers (k = 5) lower the rate at
+   q = 25 % to 10.4 %. The total load on the probers does not grow, because each prover splits
+   its stream; but each prober measures only a third of the stream, which makes each measurement less precise.
 3. **Prober capacity:** one global window measures at most Σ download / B0 units, i.e. 5,600 at
    28 × 1 Gbit/s (≈ 2,700 households) and 56,000 at 28 × 10 Gbit/s. Several windows would make switching
    groups possible again. Unsolved.

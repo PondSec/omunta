@@ -29,11 +29,14 @@ def measured():
 
 
 def test_processes_and_content(measured):
-    assert measured["processes"] == 1 + 4 + 10
-    assert all(r["content_ok"] for r in measured["raw"].values())
+    assert measured["processes"] == 3 + 4 + 10 and measured["probers"] == 3
+    assert all(r["content_ok"] for rj in measured["raw"] for r in rj.values())
 
 
-def test_global_window_through_the_registry(measured, tmp_path):
+@pytest.mark.parametrize("liar", [None, "inflate-sybil", "deflate-honest"])
+def test_global_window_through_the_registry(measured, tmp_path, liar):
+    """Three prober processes; optionally one of them lies in its report
+    (POCC-002a): x20 for the Sybil groups or 0 for the honest ones."""
     w = PoccWorld(pocc_b0_bps=B0)
     plots = Plots(tmp_path)
     scen = MP.default_scenario()
@@ -46,8 +49,16 @@ def test_global_window_through_the_registry(measured, tmp_path):
         w.register(cid[n], tk[n], group[n])
     w.to_epoch_open()
     space = [e for n in names for e in w.space(cid[n], tk[n])]
-    probes = [w.probe(g, a["total_bps"], {cid[n]: b for n, b in a["members"].items()})
-              for g, a in measured["attestations"].items()]
+    probes = []
+    for g, a in measured["attestations"].items():
+        totals = list(a["reports"])
+        if liar == "inflate-sybil" and g.startswith(("gC", "gD")):
+            totals[0] *= 20
+        if liar == "deflate-honest" and g in ("gA", "gB"):
+            totals[0] = 0
+        seats = w.assigned(g)
+        probes.append(w.probe(g, 0, {cid[n]: b for n, b in a["members"].items()},
+                              reports=dict(zip(seats, totals))))
     w.evidence(space, probes)
     w.to_epoch_open()
     units = {n: w.book["history"][cid[n]][-1] for n in names}
@@ -63,5 +74,5 @@ def test_separate_windows_would_multiply_one_uplink():
     with all four credentials. This is why the profile requires one global
     window per epoch; the registry cannot check timing itself (attestation)."""
     r = MP.run({"sybil-c": MP.default_scenario()["sybil-c"]}, b0=B0, lead=0.5, window=2.0, sequential=True)
-    passed = sum(rate * 1000 // 970 >= B0 for rate in r["rates"].values())
+    passed = sum(rate * 1000 // 970 >= B0 for rate in r["rates"].values())     # median of 3 probers
     assert passed == 4

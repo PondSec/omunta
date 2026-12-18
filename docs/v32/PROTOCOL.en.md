@@ -50,7 +50,8 @@ response deadline `pocc_response_rounds` (1), probation `pocc_probation_epochs` 
 `pocc_availability_permille` (980), validity `pocc_validity_epochs` (2), S0 `pocc_s0_bytes` (one k32 plot,
 0.762 · 32 · 2³² bytes ≈ 97.5 GiB), B0 `pocc_b0_bps` (5 Mbit/s), `pocc_min_k` (32), `pocc_challenges` (16),
 `pocc_min_proofs` (4), household cap `pocc_unit_cap` (10 units), probe `pocc_probe_lead_seconds`/
-`pocc_probe_seconds` (4 s/20 s), `pocc_probe_tolerance_permille` (30) and `pocc_genesis_cohort` (1).
+`pocc_probe_seconds` (4 s/20 s), `pocc_probe_tolerance_permille` (30), `pocc_genesis_cohort` (1) and `pocc_probers` (3, odd, 1–15;
+POCC-002a).
 
 **Ticket** (`pocc_ticket`): an admitted member binds an ML-DSA ticket key, its plots `[[index, k], …]`
 (k ≥ `pocc_min_k`, at most 64) and an uplink group. Every plot id is `space_tickets.plot_id(ticket, index)`
@@ -69,10 +70,15 @@ closes and the next opens with `beacon = H(domain, chain, parent head, epoch)`. 
   verifies them. The plot counts `plot_bytes(k)` if at least `pocc_min_proofs` distinct proofs are valid.
   Space evidence is accepted only up to `pocc_response_rounds` rounds after the beacon. Each plot gets
   exactly one attempt per epoch.
-* *Bandwidth:* exactly one attestation per uplink group and epoch, signed by the seat
-  `sorted(eligible seats)[H(domain, chain, beacon, group) mod n]`. It lists every counting member of the
-  group. All groups of an epoch are measured in the same global window (4 s lead-in, 20 s window). The
-  credited sum is at most total · 1000/970, otherwise it is scaled down proportionally.
+* *Bandwidth:* exactly one entry `{group, members, reports}` per uplink group and epoch. It lists every
+  counting member of the group. k = `pocc_probers` distinct seats are assigned: for j = 0, 1, … the seat
+  `sorted(eligible seats)[H(domain, chain, beacon, group, j) mod n]` until k distinct seats are fixed (all
+  seats if n < k). Each report `[seat, total, signature]` comes from an assigned seat, each seat at most
+  once. At least m = ⌊k/2⌋ + 1 reports are needed. The m-th largest total counts (`majority_total`): a
+  value holds only if at least m probers reach or exceed it, so a minority can neither raise nor lower it,
+  nor block it by staying silent. All groups of an epoch are measured in the same global window (4 s
+  lead-in, 20 s window). The credited sum is at most majority value · 1000/970, otherwise it is scaled down
+  proportionally.
 
 **Qualification:** in addition to the v32-adaptive-q7 conditions a member needs at least one qualified unit
 (`qualified_from_history`): the largest count c reached in at least 98 % of the last 180 epochs, capped by

@@ -28,8 +28,11 @@ Pieces (docs/v32/aq7/SYBIL_RESISTANCE.md):
   are measured in the same global window (``pocc_probe_lead_seconds`` lead-in,
   ``pocc_probe_seconds`` window, only bytes that arrive inside the window
   count); the credited bandwidths never exceed the group total plus
-  ``pocc_probe_tolerance_permille``. The measurement itself is an attestation
-  (ASSUMED honest prober), not a proof.
+  ``pocc_probe_tolerance_permille``. Since POCC-002a ``pocc_probers`` (odd,
+  default 3) beacon-assigned seats measure each group, each over 1/k of the
+  stream, and the registry uses the value a majority attested
+  (``majority_total``). The measurement remains an attestation (ASSUMED
+  honest majority of the assigned probers), not a proof.
 * **Units** at epoch close: ``min(pocc_unit_cap, C(S, B))`` with
   ``C(S, B) = min(S // S0, B // B0)``. The cap is the per-credential
   household cap. Qualified units: ``v32.pocc.qualified_from_history``.
@@ -94,11 +97,29 @@ def probe_message(chain: str, epoch: int, beacon: str, group: str, total_bps: in
     return [D_PROBE, chain, epoch, beacon, group, total_bps, members]
 
 
-def prober_seat(chain: str, beacon: str, group: str, eligible) -> str:
-    """Guardian seat that measures ``group`` in this epoch (beacon-assigned)."""
+def prober_seats(chain: str, beacon: str, group: str, eligible, k: int) -> list:
+    """The ``k`` distinct guardian seats that measure ``group`` in this epoch
+    (beacon-assigned; all eligible seats if there are fewer). POCC-002a."""
     seats = sorted(eligible)
     require(seats, "no eligible prober")
-    return seats[int(H([D_PROBER, chain, beacon, group]), 16) % len(seats)]
+    k = min(k, len(seats))
+    out, j = [], 0
+    while len(out) < k:
+        s = seats[int(H([D_PROBER, chain, beacon, group, j]), 16) % len(seats)]
+        if s not in out:
+            out.append(s)
+        j += 1
+    return out
+
+
+def majority_total(totals: list, k: int) -> int:
+    """Value that at least a majority m = k // 2 + 1 of the assigned probers
+    attested (as a lower bound): the m-th largest report. With all k reports it
+    is the median. Fewer than m dishonest probers can neither raise it above
+    every honest report nor push it below the lowest honest one."""
+    m = k // 2 + 1
+    require(len(totals) >= m, "probe needs reports from a majority of the assigned probers")
+    return sorted(totals)[len(totals) - m]
 
 
 def order(chain: str, root: str, election: int, region: str, weights: dict, limit: int | None = None) -> list:
@@ -273,18 +294,26 @@ class PoCC:
                 failed += 1
         cfg = self.reg._config(s, s["version"])
         for ent in probes:
-            require(type(ent) is dict and set(ent) == {"group", "seat", "total_bps", "members", "sig"}, "probe entry")
-            g, mem = ent["group"], ent["members"]
+            require(type(ent) is dict and set(ent) == {"group", "members", "reports"}, "probe entry")
+            g, mem, reports = ent["group"], ent["members"], ent["reports"]
             require(type(g) is str and g not in cur["groups"], "one probe per uplink group and epoch")
-            require(integer(ent["total_bps"]) and type(mem) is list, "probe values")
-            require(ent["seat"] == prober_seat(self.chain, beacon, g, cfg.eligible), "probe by the assigned seat only")
+            require(type(mem) is list and type(reports) is list, "probe values")
             require([m[0] for m in mem if type(m) is list and len(m) == 2] == self.group_members(b, g)
                     and len(mem) > 0, "probe must list every counting member of the group, sorted")
             require(all(integer(m[1]) for m in mem), "member bandwidth")
-            require(pq.verify(cfg.key_of[ent["seat"]], probe_message(self.chain, e, beacon, g, ent["total_bps"], mem),
-                              ent["sig"]), "prober signature")
+            assigned = prober_seats(self.chain, beacon, g, cfg.eligible, self.p.pocc_probers)
+            seen, totals = set(), []
+            for rep in reports:
+                require(type(rep) is list and len(rep) == 3 and integer(rep[1]), "probe report [seat, total, sig]")
+                seat, t_bps, sig = rep
+                require(seat in assigned, "probe by an assigned seat only")
+                require(seat not in seen, "one report per prober")
+                require(pq.verify(cfg.key_of[seat], probe_message(self.chain, e, beacon, g, t_bps, mem), sig),
+                        "prober signature")
+                seen.add(seat)
+                totals.append(t_bps)
             claimed = sum(m[1] for m in mem)
-            total = LAB.tolerated_total(ent["total_bps"], self.lab)
+            total = LAB.tolerated_total(majority_total(totals, len(assigned)), self.lab)
             for cid, bps in mem:
                 require(cid not in cur["bw"], "credential probed twice in one epoch")
                 cur["bw"][cid] = bps if claimed <= total else bps * total // claimed

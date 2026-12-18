@@ -2,8 +2,11 @@
 """POCC-002 multi-process probe: one global window, separate OS processes.
 
 Processes (multiprocessing, spawn):
-* one **prober** (TCP server). After every expected prover is connected it
-  sends all of them a fresh nonce at the same moment t0. A prover's credited
+* ``probers`` (default 3, POCC-002a) **prober** processes (TCP servers). Each
+  receives 1/k of every prover's stream and attests k times its measured rate.
+  After every expected prover is connected a prober sends all of them a fresh
+  nonce at the same moment t0 (the probers start within milliseconds of each
+  other). A prover's credited
   rate counts only bytes that arrive in [t0 + L, t0 + L + T] (L = lead-in,
   T = window). Every received byte must equal SHAKE-256(domain | nonce | id),
   so nothing can be precomputed.
@@ -12,9 +15,9 @@ Processes (multiprocessing, spawn):
   provers behind the same relay share that uplink, whatever groups they declare.
 * one **prover** per credential.
 
-``run(scenario)`` returns per-credential measured rates and, per declared
-group, the attestation values (total, members) that a prober seat signs in
-a ``pocc_epoch`` change. ``tests/v32/test_pocc_multiprocess.py`` feeds them
+``run(scenario)`` returns per-prober and median rates and, per declared
+group, the claims and the k totals that the assigned prober seats sign in a
+``pocc_epoch`` change. ``tests/v32/test_pocc_multiprocess.py`` feeds them
 into the real registry. ``sequential=True`` probes every uplink group in its
 own window one after another (the design the protocol rejects).
 
@@ -41,14 +44,10 @@ def stream(nonce: bytes, cid: str, n: int) -> bytes:
 
 
 # ------------------------------------------------------------------ prover
-def prover(addr, cid, nbytes, ready, pace_bps=None):
-    """Streams ``nbytes``; with ``pace_bps`` never faster than that rate (a prover
-    claiming B0 has no reason to send faster, and pacing is the best strategy
-    for an attacker who probes its credentials in separate windows)."""
+def _prover_link(addr, j, cid, nbytes, pace_bps):
     s = socket.create_connection(addr)
     s.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-    s.sendall(cid.encode() + b"\n")
-    ready.set()
+    s.sendall(f"{j}\n{cid}\n".encode())
     buf = b""
     while len(buf) < 32:
         part = s.recv(32 - len(buf))
@@ -72,6 +71,22 @@ def prover(addr, cid, nbytes, ready, pace_bps=None):
         s.close()
 
 
+def prover(addr, cid, nbytes, ready, pace_bps=None, probers=1):
+    """Streams ``nbytes`` in total, split evenly over the ``probers`` assigned
+    probers (one TCP link each, POCC-002a); with ``pace_bps`` never faster than
+    that total rate (a prover claiming B0 has no reason to send faster, and
+    pacing is the best strategy for an attacker who probes its credentials in
+    separate windows)."""
+    links = [threading.Thread(target=_prover_link,
+                              args=(addr, j, cid, nbytes // probers, pace_bps and pace_bps / probers))
+             for j in range(probers)]
+    for t in links:
+        t.start()
+    ready.set()
+    for t in links:
+        t.join()
+
+
 # ------------------------------------------------------------------ relay
 class Bucket:
     def __init__(self, rate_bps):
@@ -93,7 +108,9 @@ class Bucket:
             time.sleep(min(wait, 0.005))
 
 
-def relay(listen_port, target, rate_bps, ready):
+def relay(listen_port, targets, rate_bps, ready):
+    """One physical uplink: every link of every prover behind it shares one
+    token bucket. The first line of a link names the prober index."""
     srv = socket.socket()
     srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     srv.bind(("127.0.0.1", listen_port))
@@ -125,7 +142,10 @@ def relay(listen_port, target, rate_bps, ready):
 
     while True:
         a, _ = srv.accept()
-        b = socket.create_connection(target)
+        line = b""
+        while not line.endswith(b"\n"):
+            line += a.recv(1)
+        b = socket.create_connection(targets[int(line)])
         for sk in (a, b):
             sk.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
         threading.Thread(target=pump_up, args=(a, b), daemon=True).start()
@@ -189,31 +209,36 @@ def free_port():
     return p
 
 
-def _window(uplinks, b0, lead, window, ctx):
-    """One global window for the given uplinks {name: {"rate": bps, "creds": [...]}}."""
-    port = free_port()
-    q = ctx.Queue()
+def _window(uplinks, b0, lead, window, ctx, probers):
+    """One global window for {name: {"rate": bps, "creds": [...]}} measured by
+    ``probers`` prober processes. Returns one result dict per prober."""
     creds = [c for u in uplinks.values() for c in u["creds"]]
-    ev = ctx.Event()
-    procs = [ctx.Process(target=prober, args=(port, creds, lead, window, q, ev), daemon=True)]
-    procs[0].start()
-    ev.wait(10)
+    ports, queues, procs = [], [], []
+    for _ in range(probers):
+        port, q, ev = free_port(), ctx.Queue(), ctx.Event()
+        p = ctx.Process(target=prober, args=(port, creds, lead, window, q, ev), daemon=True)
+        p.start()
+        ev.wait(10)
+        ports.append(port)
+        queues.append(q)
+        procs.append(p)
+    targets = [("127.0.0.1", port) for port in ports]
     nbytes = b0 * (lead + window) // 8
     for name, u in uplinks.items():
         rp = free_port()
         ev = ctx.Event()
-        p = ctx.Process(target=relay, args=(rp, ("127.0.0.1", port), u["rate"], ev), daemon=True)
+        p = ctx.Process(target=relay, args=(rp, targets, u["rate"], ev), daemon=True)
         p.start()
         procs.append(p)
         ev.wait(10)
         for cid in u["creds"]:
             ev2 = ctx.Event()
-            pp = ctx.Process(target=prover, args=(("127.0.0.1", rp), cid, int(nbytes), ev2, b0 * 1.02),
+            pp = ctx.Process(target=prover, args=(("127.0.0.1", rp), cid, int(nbytes), ev2, b0 * 1.02, probers),
                              daemon=True)
             pp.start()
             procs.append(pp)
             ev2.wait(10)
-    res = q.get(timeout=lead + window + 60)
+    res = [q.get(timeout=lead + window + 60) for q in queues]
     for p in procs:
         p.terminate()
     for p in procs:
@@ -221,33 +246,38 @@ def _window(uplinks, b0, lead, window, ctx):
     return res
 
 
-def run(scenario: dict, *, b0: int, lead: float, window: float, sequential=False) -> dict:
-    """``scenario``: {uplink: {"rate": bps, "creds": {cid: group}}}. Returns
-    measured rates per credential and attestation values per declared group."""
+def run(scenario: dict, *, b0: int, lead: float, window: float, sequential=False, probers=3) -> dict:
+    """``scenario``: {uplink: {"rate": bps, "creds": {cid: group}}}. Each of the
+    ``probers`` probers receives 1/k of every stream and attests k times its
+    measured rate. Returns per-prober rates, their median per credential and,
+    per declared group, the claims and the k attested totals (pocc_epoch)."""
     ctx = mp.get_context("spawn")
     ups = {n: {"rate": u["rate"], "creds": sorted(u["creds"])} for n, u in scenario.items()}
     if sequential:
-        res = {}
+        res = [dict() for _ in range(probers)]
         groups = sorted({g for u in scenario.values() for g in u["creds"].values()})
         for g in groups:                              # one window per declared group, one after another
             part = {n: {"rate": u["rate"], "creds": [c for c in sorted(u["creds"]) if u["creds"][c] == g]}
                     for n, u in scenario.items()}
             part = {n: u for n, u in part.items() if u["creds"]}
-            res.update(_window(part, b0, lead, window, ctx))
+            for j, r in enumerate(_window(part, b0, lead, window, ctx, probers)):
+                res[j].update(r)
     else:
-        res = _window(ups, b0, lead, window, ctx)
-    rates = {cid: int(r["bytes_in_window"] * 8 / window) for cid, r in res.items()}
-    # attestation as signed in pocc_epoch: measured group total, claimed rate per
-    # member (each credential claims one unit, B0); the registry scales claims
-    # down when they exceed total * 1000 / (1000 - tolerance)
-    groups, measured = {}, {}
+        res = _window(ups, b0, lead, window, ctx, probers)
+    per = [{cid: int(r["bytes_in_window"] * 8 * probers / window) for cid, r in rj.items()} for rj in res]
+    rates = {cid: sorted(pj[cid] for pj in per)[probers // 2] for cid in per[0]}
+    # attestation as signed in pocc_epoch: claimed rate per member (each
+    # credential claims one unit, B0) and one measured group total per prober;
+    # the registry takes the majority value and scales claims down when they
+    # exceed total * 1000 / (1000 - tolerance)
+    groups = {}
     for u in scenario.values():
         for cid, g in u["creds"].items():
             groups.setdefault(g, {})[cid] = b0
-            measured[g] = measured.get(g, 0) + rates[cid]
-    att = {g: {"total_bps": measured[g], "members": m} for g, m in sorted(groups.items())}
-    return {"rates": rates, "raw": res, "attestations": att, "sequential": sequential, "processes":
-            1 + len(scenario) + sum(len(u["creds"]) for u in scenario.values())}
+    att = {g: {"members": m, "reports": [sum(pj[c] for c in m) for pj in per]} for g, m in sorted(groups.items())}
+    return {"rates": rates, "per_prober": per, "raw": res, "attestations": att, "sequential": sequential,
+            "probers": probers,
+            "processes": probers + len(scenario) + sum(len(u["creds"]) for u in scenario.values())}
 
 
 SCENARIO_B0 = 4_000_000
@@ -275,7 +305,7 @@ def main(argv=None):
     for i in range(a.repeat):
         for seq in (False, True):
             r = run(default_scenario(), b0=SCENARIO_B0, lead=a.lead, window=a.window, sequential=seq)
-            runs.append({k: r[k] for k in ("rates", "attestations", "sequential", "processes")})
+            runs.append({k: r[k] for k in ("rates", "per_prober", "attestations", "sequential", "probers", "processes")})
             print(json.dumps({"run": i, "sequential": seq, "rates": r["rates"]}))
     out = {"label": "MEASURED (loopback, emulated uplinks via relay processes, separate OS processes)",
            "b0_bps": SCENARIO_B0, "lead_s": a.lead, "window_s": a.window, "scenario": default_scenario(), "runs": runs}

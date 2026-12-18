@@ -64,14 +64,24 @@ class PoccWorld(World):
         return ticket["prover"].space_entries(cid, beacon or b["beacon"], epoch or b["epoch"],
                                               self.reg.params.pocc_challenges, only)
 
-    def probe(self, group, total_bps, members, *, seat=None):
+    def assigned(self, group):
+        b = self.book
+        return PO.prober_seats(self.chain, b["beacon"], group, self.reg.config().eligible,
+                               self.reg.params.pocc_probers)
+
+    def probe(self, group, total_bps, members, *, reports=None):
+        """Probe entry; by default every assigned prober reports ``total_bps``.
+        ``reports``: {seat: total} to model missing, foreign or lying probers."""
         b = self.book
         cfg = self.reg.config()
-        seat = seat or PO.prober_seat(self.chain, b["beacon"], group, cfg.eligible)
+        seeds = self.seat_seeds(cfg)
         mem = [[c, bps] for c, bps in sorted(members.items())]
-        msg = PO.probe_message(self.chain, b["epoch"], b["beacon"], group, total_bps, mem)
-        return {"group": group, "seat": seat, "total_bps": total_bps, "members": mem,
-                "sig": pq.sign(self.seat_seeds(cfg)[seat], msg)}
+        reports = reports if reports is not None else {s: total_bps for s in self.assigned(group)}
+        out = []
+        for seat, t in reports.items():
+            msg = PO.probe_message(self.chain, b["epoch"], b["beacon"], group, t, mem)
+            out.append([seat, t, pq.sign(seeds[seat], msg)])
+        return {"group": group, "members": mem, "reports": out}
 
     def evidence(self, space=(), probes=()):
         return self.step({"kind": "pocc_epoch", "epoch": self.book["epoch"], "space": list(space),

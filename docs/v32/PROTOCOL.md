@@ -65,7 +65,8 @@ S0 `pocc_s0_bytes` (ein k32-Plot, 0,762 · 32 · 2³² Byte ≈ 97,5 GiB),
 B0 `pocc_b0_bps` (5 Mbit/s), `pocc_min_k` (32), `pocc_challenges` (16),
 `pocc_min_proofs` (4), Haushaltsdeckel `pocc_unit_cap` (10 Einheiten),
 Probe `pocc_probe_lead_seconds`/`pocc_probe_seconds` (4 s/20 s),
-`pocc_probe_tolerance_permille` (30) und `pocc_genesis_cohort` (1).
+`pocc_probe_tolerance_permille` (30), `pocc_genesis_cohort` (1) und
+`pocc_probers` (3, ungerade, 1–15; POCC-002a).
 
 **Ticket** (`pocc_ticket`): Ein aufgenommenes Mitglied bindet einen
 ML-DSA-Ticketschlüssel, seine Plots `[[Index, k], …]` (k ≥ `pocc_min_k`,
@@ -90,11 +91,18 @@ Abschluss `Einheiten = min(pocc_unit_cap, min(⌊S/S0⌋, ⌊B/B0⌋))`.
   `plot_bytes(k)`, wenn mindestens `pocc_min_proofs` verschiedene Beweise gültig
   sind. Speicherbelege werden nur bis `pocc_response_rounds` Runden nach dem Beacon
   angenommen. Jeder Plot hat je Epoche genau einen Versuch.
-* *Bandbreite:* Je Uplink-Gruppe und Epoche genau eine Bescheinigung, signiert vom
-  Sitz `sortiert(berechtigte Sitze)[H(Domäne, Chain, Beacon, Gruppe) mod n]`. Sie
-  nennt alle zählenden Mitglieder der Gruppe. Alle Gruppen einer Epoche werden im
-  selben globalen Fenster gemessen (4 s Vorlauf, 20 s Fenster). Die gutgeschriebene
-  Summe ist höchstens Gesamtwert · 1000/970, sonst wird anteilig gekürzt.
+* *Bandbreite:* Je Uplink-Gruppe und Epoche genau ein Eintrag `{group, members,
+  reports}`. Er nennt alle zählenden Mitglieder der Gruppe. Zugewiesen sind
+  k = `pocc_probers` verschiedene Sitze: für j = 0, 1, … der Sitz
+  `sortiert(berechtigte Sitze)[H(Domäne, Chain, Beacon, Gruppe, j) mod n]`, bis k
+  verschiedene feststehen (bei n < k alle). Jeder Bericht `[Sitz, Gesamtwert, Signatur]`
+  stammt von einem zugewiesenen Sitz, jeder Sitz höchstens einmal. Es braucht
+  mindestens m = ⌊k/2⌋ + 1 Berichte. Gezählt wird der m-größte Gesamtwert
+  (`majority_total`): Ein Wert gilt nur, wenn ihn mindestens m Prüfer erreichen oder
+  übertreffen. Eine Minderheit kann ihn also weder anheben noch senken, noch durch
+  Schweigen blockieren. Alle Gruppen einer Epoche werden im selben globalen Fenster
+  gemessen (4 s Vorlauf, 20 s Fenster). Die gutgeschriebene Summe ist höchstens
+  Mehrheitswert · 1000/970, sonst wird anteilig gekürzt.
 
 **Qualifikation:** Zusätzlich zu den v32-adaptive-q7-Bedingungen braucht ein
 Mitglied mindestens eine qualifizierte Einheit (`qualified_from_history`): die
