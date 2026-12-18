@@ -264,10 +264,63 @@ def test_insufficient_participants_are_reported_without_lowering_thresholds():
     w = world()
     geo = w.reg.geometry
     before = (geo.n, geo.flat, geo.regional, tuple(geo.local), geo.min_blocking_keys())
-    elections(w, 6)
+    genesis_seats = seated(w)
+    assert elections(w, 6) == [genesis_seats] * 6
     o = w.reg.s["ocgp"]
     assert o["halt"] is not None and o["halt"]["reason"] == "no qualified successor"
     assert o["halt"]["overdue"]
+    _, incumbent = o["halt"]["overdue"][0]
+    assert o["members"][incumbent]["overdue"] == 6
+    assert o["members"][incumbent]["mandate_since"] == 0
+    assert o["members"][incumbent]["mandates"] == 1
     geo = w.reg.geometry
     assert (geo.n, geo.flat, geo.regional, tuple(geo.local), geo.min_blocking_keys()) == before
     assert all(x is not None for x in seated(w))
+
+
+def test_late_application_waits_for_the_next_snapshot():
+    w = world()
+    w.until_round(w.reg.ocgp.cutoff(3))
+    snapshot = w.reg.s["ocgp"]["snapshot"]
+    late = admit_at(w)
+    assert w.reg.ocgp.qualified(w.reg.s, late)
+    assert all(row[0] != late for row in snapshot["pool"])
+
+    before = seated(w)
+    assert elections(w, 1) == [before]
+    o = w.reg.s["ocgp"]
+    assert o["plan"] is None
+    assert o["halt"]["reason"] == "no qualified successor"
+    assert o["members"][late]["mandates"] == 0
+
+    assert late in elections(w, 1)[0]
+    o = w.reg.s["ocgp"]
+    assert any(row[0] == late for row in o["snapshot"]["pool"])
+    assert o["members"][late]["mandates"] == 1
+    assert o["halt"] is None
+
+
+def test_regular_mandate_ends_on_turn_and_credential_must_cool():
+    w = world(W=20)
+    w.until_round(25)
+    first = admit_at(w)
+    assert first in elections(w, 1)[0]
+    first_handover = w.reg.s["ocgp"]["members"][first]["mandate_since"]
+    assert first_handover == w.reg.s["rounds"]
+
+    # One new qualified successor from a distinct cohort for each of the
+    # next four elections. A region with four seats serves one turn each.
+    for turn in range(1, 5):
+        admit_at(w)
+        occupied = elections(w, 1)[0]
+        assert (first in occupied) == (turn < 4)
+    assert w.reg.s["rounds"] - first_handover == 80
+
+    o = w.reg.s["ocgp"]
+    m = o["members"][first]
+    assert first not in seated(w)
+    assert m["mandate_since"] is None and m["mandates"] == 1
+    assert m["cooldown_until"] == o["election"] + 1
+    assert w.reg.ocgp.cooling(m, o["election"] + 1)
+    assert not w.reg.ocgp.cooling(m, o["election"] + 2)
+    assert first not in elections(w, 1)[0]

@@ -18,13 +18,13 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| P0 | 11 | 12 | 9 | 0 | 0 | 11 | 0 | 0 | 43 |
-| P1 | 15 | 2 | 1 | 0 | 7 | 2 | 0 | 0 | 27 |
-| P2 | 3 | 2 | 1 | 0 | 1 | 0 | 0 | 0 | 7 |
+| P0 | 4 | 13 | 9 | 0 | 0 | 17 | 0 | 0 | 43 |
+| P1 | 13 | 3 | 4 | 0 | 7 | 3 | 0 | 0 | 30 |
+| P2 | 3 | 1 | 2 | 0 | 1 | 1 | 0 | 0 | 8 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **30** | **16** | **12** | **0** | **8** | **13** | **1** | **0** | **80** |
+| **Summe** | **21** | **17** | **16** | **0** | **8** | **21** | **1** | **0** | **84** |
 
-Offene P0-Einträge (32): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [TODO-001b](#todo-001b--ci-job-für-pull-requests-und-pushes), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001b](#base-001b--ci-deckt-alle-aktuellen-suiten-ab), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [PAY-001g](#pay-001g--wartezeit-neuer-bei-vollem-service-pool-begrenzen), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [Q7-003b](#q7-003b--wiederaufnahme-nach-halt-im-28er-netz), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [ROT-001a](#rot-001a--diversitätshorizont-nachrechnen-307-wochen-bei-308-sitzen), [ROT-001b](#rot-001b--regelvergleich-mit-identischen-kriterien), [ROT-001c](#rot-001c--mandatsarten-und-sonderfälle-getrennt-testen), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit), [ECON-001b](#econ-001b--atomgenaue-geldmengenerhaltung-über-zustandswechsel)
+Offene P0-Einträge (26): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [Q7-003b](#q7-003b--wiederaufnahme-nach-halt-im-28er-netz), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
 Offene externe Abnahmen (8): [TODO-001e](#todo-001e--branchschutz-mit-verpflichtendem-statuscheck-aktivieren), [BASE-001e](#base-001e--gitlab-ci-und-arm64-images), [PERF-001b](#perf-001b--hardwaremessungen-pi-zero-2-w-pi-5-dell-i5-9500-proxmox), [PERF-001c](#perf-001c--privater-lauf-mit-zwei-dann-vier-unabhängigen-teilnehmern), [PERF-001d](#perf-001d--dauerläufe-7-und-30-tage), [RELEASE-001d](#release-001d--unabhängige-externe-sicherheitsprüfung), [RELEASE-001e](#release-001e--rechtliche-beurteilung-deutschlandeu-und-datenschutz), [RELEASE-001f](#release-001f--lizenzentscheidung)
 
@@ -37,16 +37,25 @@ Blockiert (0): keine
 - **SCALE-001:** Jede Geometrie über 64 Sitze scheitert an `MAX_SEATS`; ab 196 Sitzen passt keine Lieferbestätigung in die Rundengrenze (Standard: vier), ab ≈ 316 Sitzen kein vollständiges Zertifikat in einen 2-MiB-Rahmen (SCALE-001h). Formatentwurf liegt vor, Implementierung offen (SCALE-001f).
 - **HEAL-001d:** Jeder ausgegebene Coin steht mit eigenem Zertifikat im Snapshot; nach höchstens 532 (28 Sitze) bzw. 49 (308 Sitze) Coin-Entscheidungen verweigert der Proposer Checkpoints. Heal ist zudem fest auf 7 × 4 (HEAL-001e).
 - **PAY-001:** Qualifikation nur bis 2.073 (W = 4) bzw. 4.147 (W = 8) aktive Mitglieder erreichbar; bei vollem Pool unbeschränkte Wartezeit für Neue (PAY-001g). Rotationsprototyp belegt die Lösung im Modell; die Grenze bleibt das Arbeitsvolumen.
-- **Q7-001 … Q7-003, POCC-001:** im Thread „Build v0.32 Adaptive Q7 und PoCC“ (Branch `dev-adaptive-q7`, auf GitHub). Q7-002 in Prüfung; neu offen: Q7-001a (formales Modell), Q7-003a (Live-Rekonfiguration), Q7-003b (keine Wiederaufnahme nach Halt im 28er-Netz).
+- **Q7-001 … Q7-003, POCC-001:** in dev integriert, siehe [AQ7-Bericht](docs/v32/aq7/ABSCHLUSSBERICHT.md). Q7-002 in Prüfung; neu offen: Q7-001a (formales Modell), Q7-003a (Live-Rekonfiguration), Q7-003b (keine Wiederaufnahme nach Halt im 28er-Netz).
 - **ECON-001, ROT-001:** Teilbelege vorhanden, Abnahmen offen.
 
 ### Nächste fünf konkret ausführbaren Aufgaben
 
-1. **SCALE-001f** – getrennt übertragene, verifizierbare Lieferbelege mit einer Bestätigung je Runde als genesis-gebundenes Forschungsprofil (Entwurf: [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md) §5).
-2. **HEAL-001d** – Snapshotformat ohne ein Zertifikat je Coin entwerfen und messen (gemeinsam mit SCALE-001e Variante B).
-3. **PAY-001g** – Rotation aus [src/omunta/research/service_rotation.py](src/omunta/research/service_rotation.py) als Profil in `ocgp/service.py`, mit Test „Pool voll, keine Fluktuation“.
-4. **HEAL-001b** – streamende Kodierung mit Staging und atomarer Übernahme für Snapshots > 64 MiB.
-5. **ECON-001b** – Erhaltungstest um Guardian-Wechsel und Wiederherstellung aus Checkpoint erweitern.
+Wiederaufnahme ab dev nach 12a4527. Im vorhandenen Checkout `git fetch origin dev`,
+`git status -sb` und `git log -1 FETCH_HEAD` prüfen. Arbeitsbranch nur per Fast-Forward
+mit dev abgleichen. `source /workspace/venv/bin/activate`, dann die Prüfungen im
+[Regressionsbericht](research/v32/DEV_REGRESSION.md). Pro Schritt neue Tests, Eintrag
+und Protokollzeile, `make todo-update`, `make todo-check`, `python tools/heal/heal_sums.py write`, `python tools/v20/manifest.py write`,
+Indexprüfung mit `python tools/todo/todo_check.py diff --base HEAD --staged`.
+Im laufenden Auftrag jeden geprüften Commit mit `git push origin HEAD:dev` sichern.
+Kein Force-Push, kein Merge, main unberührt lassen.
+
+1. **Q7-003b** – Wiederaufnahme im 28-Guardian-Netz mit `v28-q7` und `v32-adaptive-q7` vergleichen. Peer-Erreichbarkeit, persistierte Views und Finalitätsjournal messen.
+2. **SCALE-001f / SCALE-001h** – [Labor](docs/v32/SKALIERUNG.md) an Genesis, Registry und Peer-Nachrichten anbinden. Belegverfügbarkeit bei Ausfall und Wiederanlauf über Prozesse prüfen.
+3. **PAY-001d** – [Aufgabenbasierte Rotation](docs/v32/VERGUETUNG.md) mit Neustart und verspäteter Zustellung prüfen.
+4. **HEAL-001b** – [dateibasierten Snapshot-Pfad](docs/v32/SKALIERUNG.md) auf größere Snapshots mit einem versionierten Peer-Format erweitern.
+5. **ECON-001c** – [30-Jahre-Kostenmodell](docs/v32/aq7/ECONOMIC_SECURITY.md) fachlich gegen Preisannahmen und Grenzen der Durchsetzbarkeit prüfen.
 
 ### Freigaben je Stufe
 
@@ -62,7 +71,7 @@ Blockiert (0): keine
 - **Stand 2026-12-17:** Branch `dev-todo` (Basis `dev` = `c8bac69`), nur lokal, kein Push (Vorgabe Masterprompt). Sicherung als Git-Bundle in den Projektdateien (`omunta/v32-todo/dev-todo.bundle`). Abschlussbericht: [docs/v32/ABSCHLUSSBERICHT.md](docs/v32/ABSCHLUSSBERICHT.md).
 - **Parallel:** Thread „Build v0.32 Adaptive Q7 und PoCC“ auf `dev-adaptive-q7` (Q7-001, Q7-002, Q7-003, POCC-001). Nicht anfassen; beim Zusammenführen dessen Ergebnisse in diese Einträge übernehmen. Konfliktgefahr: `core/params.py` (Profile), `core/quorum.py`, `heal/manifest.py` (HEAL-001e), Monotonietest der neuen Regel in `tests/v32/test_heal_planner_scale.py` ergänzen (SCALE-001c).
 - **Umgebung:** `python3 -m venv /tmp/ov && /tmp/ov/bin/pip install -e '.[test,research]' pytest-xdist`. Für das Legacy-Paket OpenSSL ≥ 3.5 als System-libcrypto: OpenSSL 3.5.4 aus https://github.com/openssl/openssl/releases (SHA-256 `967311f84955316969bdb1d8d4b983718ef42338639c621ec4c34fddef355e99`) nach `/tmp/openssl35` bauen und `LD_LIBRARY_PATH=/tmp/openssl35/lib` setzen.
-- **Letztes belegtes Ergebnis:** Abschlussregression siehe [research/v32/TEST_REPORT_V32.md](research/v32/TEST_REPORT_V32.md).
+- **Letztes belegtes Ergebnis:** [Integrationsregression auf dev](research/v32/DEV_REGRESSION.md).
 - **Nächster Befehl:** `make todo-check && LD_LIBRARY_PATH=/tmp/openssl35/lib /tmp/ov/bin/python -m pytest -q -n 4 tests`, danach Punkt 1 der nächsten fünf Aufgaben.
 
 ## Aufgaben
@@ -93,16 +102,17 @@ Blockiert (0): keine
 - Abnahmenachweis: `python -m pytest -q tests/todo`: 30 bestanden (2026-12-17), darunter Codeänderung ohne TODO scheitert, dokumentierte Änderung besteht, unbelegtes ERLEDIGT scheitert, Wiedereröffnung nach Regression besteht, verlorene ID scheitert, Datum/Leerzeichen allein scheitern, Umbenennung, Einführung, flacher Klon, neuer Branch, fehlende Basis.
 
 ### TODO-001b – CI-Job für Pull Requests und Pushes
-- Status: IN_PRUEFUNG
+- Status: ERLEDIGT
 - Priorität: P0
 - Bereich: CI
 - Abhängigkeiten: TODO-001a
 - Abnahme: Eigener Workflow-Job vergleicht bei PRs gegen die Merge-Base, bei Pushes gegen den Vorher-Stand, bei neuen Branches gegen die Merge-Base mit `origin/dev`; ohne Basis sichtbare Warnung statt Vollprüfung. Lauf auf GitHub belegt.
-- Stand: Nach Push von `dev-todo` (2026-12-17) lief der Workflow `todo` auf GitHub (Run 50156847272): Änderungsprüfung mit Merge-Base `c8bac69` korrekt erkannt (Einführung, Inhaltsprüfung OK); der Schritt Selbsttests scheiterte, weil `tests/conftest.py` das Paket `cryptography` importiert. Korrektur: `pytest --noconftest tests/todo`. Der Workflow `v0.21` läuft auf `dev-todo` nicht (nur dev, main und PRs).
-- Beleg: [.github/workflows/todo.yml](.github/workflows/todo.yml), [tests/todo/test_todo_check.py](tests/todo/test_todo_check.py)
-- Restarbeit: Push-Fall auf GitHub grün (Run nach Commit f692757). Offen: PR-Fall (Merge-Base gegen dev) auf GitHub beobachten, dann ERLEDIGT.
+- Stand: GitHub-Änderungsprüfung und Selbsttests in PR #8 und beim Push von b47f7d4 erfolgreich. Lokale Tests prüfen außerdem die Merge-Base- und Vorher-SHA-Auswahl sowie die sichtbare Warnung ohne belastbare Basis.
+- Beleg: [GitHub-Abnahmen](research/v32/DEV_REGRESSION.md), [Workflow](.github/workflows/todo.yml), [Tests](tests/todo/test_todo_check.py)
+- Restarbeit: Keine. Verpflichtender Branchschutz bleibt TODO-001e.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
+- Abnahmenachweis: GitHub-Läufe 50160090130 und 50271693526, beide mit erfolgreicher Änderungsprüfung und Selbsttests.
 
 ### TODO-001c – Optionaler Pre-Commit-Check auf dem Index
 - Status: ERLEDIGT
@@ -171,16 +181,17 @@ Blockiert (0): keine
 - Abnahmenachweis: Lauf auf `c8bac69` mit Umgebungsangaben dokumentiert; Ursachen je Fehlerklasse aus JUnit-XML ausgezählt.
 
 ### BASE-001b – CI deckt alle aktuellen Suiten ab
-- Status: IN_PRUEFUNG
+- Status: ERLEDIGT
 - Priorität: P0
 - Bereich: CI
 - Abhängigkeiten: BASE-001a
 - Abnahme: `.github/workflows/v19.yml` bzw. ein neuer Workflow führt v22–v31, heal, field und todo aus; Lauf auf GitHub grün oder Fehler als Einträge geführt.
-- Stand: `.github/workflows/v19.yml`: schneller Job führt zusätzlich v22–v31, heal und field aus; neuer Job `full` führt alle historischen Suiten mit libsodium und Forschungsabhängigkeiten parallel aus; TLA- und Interop-Schritte unverändert. Auf GitHub noch nicht gelaufen (kein Push erlaubt).
-- Beleg: [.github/workflows/v19.yml](.github/workflows/v19.yml)
-- Restarbeit: Lauf auf GitHub nach Push prüfen; ggf. Laufzeit des schnellen Jobs anpassen.
+- Stand: Der korrigierte GitHub-Lauf auf 07b4a61 ist in sämtlichen vier Jobs grün. Der schnelle und ausführliche Job decken gemeinsam alle Suite-Verzeichnisse und Legacy-Tests ab. Die fehlenden v31-Laborabhängigkeiten und der Füllblatttest sind im ursprünglichen Reparaturcommit korrigiert.
+- Beleg: [GitHub-Abnahme und Suite-Zuordnung](research/v32/DEV_REGRESSION.md), [Workflow](.github/workflows/v19.yml)
+- Restarbeit: Keine für die CI-Abdeckung. Regression des späteren Endstands bleibt BASE-001d.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
+- Abnahmenachweis: GitHub-Lauf 50266627477 auf 07b4a61 mit erfolgreichen Jobs `test`, `full`, `tla` und `image`.
 
 ### BASE-001c – Fehlschläge der Gesamtsuite klären
 - Status: ERLEDIGT
@@ -196,17 +207,16 @@ Blockiert (0): keine
 - Abnahmenachweis: Abschlussregression mit OpenSSL 3.5.4 und Forschungsabhängigkeiten ohne Fehlschlag; damit sind alle 431 Baseline-Ausfälle als Umgebung belegt. Der Einzelfall ist als BASE-001f getrennt geführt.
 
 ### BASE-001d – Abschlussregression auf dem Endstand
-- Status: ERLEDIGT
+- Status: IN_PRUEFUNG
 - Priorität: P0
 - Bereich: Tests
 - Abhängigkeiten: BASE-001a
 - Abnahme: Vollständige Regression, `make v19-e2e`, Manifestprüfung, TODO-Prüfung und `git diff --check` auf dem letzten Commit; Testzahlen beziehen sich genau auf diesen Stand.
-- Stand: Gesamtsuite, e2e, Quellmanifest, Heal-Prüfsummen, diff --check und TODO-Prüfung auf `32e839b`. Nicht gelaufen: TLA+ (kein Java), Docker-Interop und Images, GitHub-Actions.
-- Beleg: [research/v32/TEST_REPORT_V32.md](research/v32/TEST_REPORT_V32.md), [research/v32/e2e-acceptance.md](research/v32/e2e-acceptance.md)
-- Restarbeit: bei jedem neuen Endstand wiederholen; TLA+ und Interop in CI (BASE-001b).
+- Stand: Auf 12a4527 alle 1.874 Fälle gesammelt, 1.873 bestanden, ein tmpfs-Skip, keine Fehler. E2E 30/30, beide Manifeste und TODO-Prüfung bestanden. Ausgangsfehler im Profiltest, sieben veraltete Heal-Hashes und Dateilimit des Plotters korrigiert.
+- Beleg: [Ausgangslauf, Nachlauf, Endlauf und Reproduktion](research/v32/DEV_REGRESSION.md)
+- Restarbeit: ENOSPC auf isoliertem Linux mit tmpfs-Mount-Rechten nachholen, bei Codeänderungen wiederholen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
-- Abnahmenachweis: 1.775 bestanden, 0 fehlgeschlagen, 1 übersprungen (chiapos); e2e 30/30; Manifest 1.735 Dateien OK (2026-12-17).
 
 ### BASE-001e – GitLab-CI und arm64-Images
 - Status: EXTERN
@@ -224,16 +234,17 @@ Blockiert (0): keine
 - Erwarteter Beleg: Pipeline-Link bzw. Konsolenausgabe mit Architektur `aarch64`.
 
 ### BASE-001f – Sporadischer Fehlschlag im Speichermarkt-Test
-- Status: OFFEN
+- Status: ERLEDIGT
 - Priorität: P2
 - Bereich: Tests
 - Abhängigkeiten: keine
-- Abnahme: Ursache des einmaligen Fehlschlags von `test_checks_pass_and_forged_leaf_fails` (Antwort eines anderen Fragments wurde akzeptiert) gefunden; Test deterministisch (fester Seed) oder Fehler im Modell behoben.
-- Stand: Einmal im parallelen Lauf aufgetreten, danach nicht reproduzierbar. Vermutung: zufällige Testdaten mit identischen Blättern in Füllbereichen; nicht belegt.
-- Beleg: [research/v32/flaky_storage_market.log](research/v32/flaky_storage_market.log)
-- Restarbeit: Seed protokollieren, Füllbereich der Fragmente prüfen.
+- Abnahme: Ursache des sporadischen Fehlschlags von `test_checks_pass_and_forged_leaf_fails` nachweisen und sicherstellen, dass der Test das geprüfte Blatt bei jedem Lauf tatsächlich verändert.
+- Stand: Der frische CI-Nachbau reproduzierte den Fehlschlag. Das getestete Füllblatt bestand bereits aus Nullbytes, die der Test durch dieselben Nullbytes ersetzte. Der Test kippt nun ein Bit und prüft zusätzlich einen deterministischen Füllblatt-Fall.
+- Beleg: [v31-Regressionstest](tests/v31/test_storage_market.py), [historischer Fehlschlag](research/v32/flaky_storage_market.log)
+- Restarbeit: keine
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
+- Abnahmenachweis: `python -m pytest -q tests/v31/test_storage_market.py` prüft die Annahme eines intakten Füllblatts und die Ablehnung nach Bitänderung.
 
 ### SCALE-001 – Größenlimits vor jeder Skalierung auflösen
 - Status: IN_ARBEIT
@@ -292,9 +303,9 @@ Blockiert (0): keine
 - Bereich: Serialisierung, Registry, Snapshots, APIs, UI
 - Abhängigkeiten: keine
 - Abnahme: Tabelle aller Konstanten mit Fundstelle, Wirkung und Konflikt mit Zielgeometrien.
-- Stand: Inventar von 14 Grenzen mit Fundstelle und Konflikt (SKALIERUNG.md §3), per Codesuche erstellt.
+- Stand: Inventar der festen Grenzen in SKALIERUNG.md §3. Mit echten signierten Guardian-Deklarationen liegen 56 Sitze bei 1.782.539 Bytes und 84 Sitze bei 2.673.093 Bytes für den kanonischen Genesis-Fingerprint-Eingang. Die Genesis-Erzeugung scheitert im zweiten Fall am Nachrichtenlimit.
 - Beleg: [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md)
-- Restarbeit: Wallet-, Explorer- und Operator-UI-Listen auf große Größen testen; Wirkung von MAX_BUFFER_PER_INSTANCE messen (SCALE-001i).
+- Restarbeit: AQ7 berechnet den Fingerprint über dieselben kanonischen Bytes je Deklaration. Die Dateikodierung und Übernahme beim Node-Start vom Nachrichtencodec entkoppeln. Wallet-, Explorer- und Operator-UI-Listen auf große Größen testen; Wirkung von MAX_BUFFER_PER_INSTANCE messen (SCALE-001i).
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
@@ -311,16 +322,16 @@ Blockiert (0): keine
 - Aktualisiert: 2026-12-17
 
 ### SCALE-001f – Belegformat als Forschungsprofil implementieren
-- Status: OFFEN
+- Status: IN_ARBEIT
 - Priorität: P0
 - Bereich: Protokoll
 - Abhängigkeiten: SCALE-001e
 - Abnahme: Opt-in-Profil, genesis-gebunden; Tests zu Vollständigkeit, deterministischer Rekonstruktion, Duplikaten, Reihenfolge, Wiederanlauf und Speichergrenzen; Vergütungssemantik unverändert.
-- Stand: nicht begonnen
-- Beleg: ausstehend
-- Restarbeit: Implementierung.
+- Stand: Separater AQ7-Laborstapel mit ursprünglichen Custody-Signaturen und gemeinsamer Bestätigung. Für dieselbe zertifizierte Zuteilung ergibt die Laboreinspeisung in die Registry bei voller und teilweiser Lieferung denselben Zahlungszustand wie Einzelquittungen. Für die spätere Profilintegration gibt es eine eigene Signaturdomäne für die an Genesis und Registry-Konfiguration gebundene Stapelbestätigung. Der Prüfer nutzt die native Konfigurationssicht und verlangt AQ7.
+- Beleg: [Versuch](docs/v32/SKALIERUNG.md), [Test](tests/v32/test_delivery_batch.py)
+- Restarbeit: Fertiger Beleg über einen von zwei Full Nodes eingereicht und mit 28 Guardian-Prozessen zertifiziert. Zwei Lieferungen vergütet und Geldmenge erhalten. [Prozessbeleg](research/v32/scaling/process-delivery-batch.json). Automatische Unterschriftensammlung und Teilnachrichten über den Mehrprozesspfad prüfen.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### SCALE-001g – Freigabe neuer Geometrien
 - Status: OFFEN
@@ -335,28 +346,28 @@ Blockiert (0): keine
 - Aktualisiert: 2026-12-17
 
 ### SCALE-001h – Zertifikatstransport ab etwa 316 Sitzen
-- Status: OFFEN
+- Status: IN_ARBEIT
 - Priorität: P0
 - Bereich: Protokoll, Transport
 - Abhängigkeiten: SCALE-001e
 - Abnahme: Zertifikate mit mehr Signaturen als ein Rahmen fasst werden in begrenzten Teilnachrichten übertragen, vollständig rekonstruiert und geprüft; Tests zu Duplikaten, fremden Teilen, Reihenfolge, Abbruch und Speichergrenze.
-- Stand: Gemessen: Signaturliste mit 308 Einträgen 2.042.965 Byte (97,4 % von 2 MiB); ab ≈ 316 passt sie nicht.
-- Beleg: [research/v32/scale_limits.json](research/v32/scale_limits.json)
-- Restarbeit: Implementierung im Forschungsprofil.
+- Stand: Ab ca. 316 Signaturen reicht ein Rahmen nicht. AQ7-Labor rekonstruiert über die TCP-Peer-Rahmen 336 Signaturen aus elf Teilen. Signierte Ankündigungen binden Quelle, Runde, Aussage, Anzahl und Digest. Abbruch gibt den Puffer frei. Neuverbindung und erneuter Abruf sind über Loopback geprüft.
+- Beleg: [Transportversuch](docs/v32/HEAL_BATCH.md), [Test](tests/v32/test_cert_parts.py), [Ausgangswerte](research/v32/scale_limits.json)
+- Restarbeit: Protokoll an den authentifizierten omuntad-Nachrichtenpfad anbinden und Verhalten über mehrere Prozesse prüfen.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### SCALE-001i – Nachrichtenpuffer der Konsensmaschine bei mehr als 64 Sitzen
-- Status: OFFEN
+- Status: IN_ARBEIT
 - Priorität: P1
 - Bereich: Konsens
 - Abhängigkeiten: SCALE-001a
 - Abnahme: Messung, ob `MAX_BUFFER_PER_INSTANCE = 64` bei mehr Sitzen früh eintreffende Stimmen verwirft und den Fortschritt verzögert; ggf. Grenze an die Geometrie binden.
-- Stand: im Inventar gefunden, nicht gemessen
-- Beleg: ausstehend
-- Restarbeit: Simulation mit > 64 Sitzen nach Q7-003.
+- Stand: Gültig signierte frühe Stimmen am AQ7-Collector mit 56, 84 und 112 Sitzen gemessen. 84 Sitze verlieren 20 Stimmen und zertifizieren im gemessenen Ablauf. 112 Sitze verlieren 48 Stimmen und brauchen erneut zugestellte Stimmen für das Quorum. Bei global vollem Puffer entstehen keine leeren Instanzen mehr. API und Prozessprobe erfassen Pufferhöchststand und verworfene Nachrichten.
+- Beleg: [Collectortest](tests/v32/test_future_votes.py), [Messumfang](docs/v32/SKALIERUNG.md)
+- Restarbeit: Latenz und Wiederholung im Mehrprozessnetz messen und je nach Ergebnis Puffergrenzen für AQ7 anpassen. Die Prozessprobe plant getrennte Adress- und Portbereiche für 112 Guardians und zwei Full Nodes. Die aktuelle Genesis-Serialisierung blockiert bereits den Prozessstart mit 84 Sitzen; siehe SCALE-001d.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### PAY-001 – Faire, tatsächlich abrufbare Full-Node-Vergütung
 - Status: IN_ARBEIT
@@ -413,11 +424,11 @@ Blockiert (0): keine
 - Bereich: Full-Node-Vergütung
 - Abhängigkeiten: PAY-001c
 - Abnahme: Prototyp mit fairer Warteschlange, beweisbarer Maximalwartezeit unter Annahmen, atomgenauer Verteilung, Rundungsresten, begrenztem Nachrichtenaufwand; Tests zu fehlender Nachfrage, Verspätung, Austritt, Wiederaufnahme, Neustart; keine Emission für Online-Sein.
-- Stand: Forschungsprototyp mit Rotation nach `term_tasks`, FIFO, Round-Robin, Inaktivität nur für zugewiesene Fehlrunden und atomgenauer Aufteilung; 7 Tests: ohne Rotation Aushungern reproduziert, mit Rotation beschränkte Wartezeit und Fairness, Erhaltung bei fehlender Nachfrage, Austritt und Wiedereintritt. Nicht im Konsens.
+- Stand: Forschungsprototyp mit FIFO, Rotation nach `term_tasks` und atomgenauer Aufteilung. Im 48-Runden-Vergleich mit gleicher Aufgabenzahl und drei ausgefallenen Lieferungen sinkt die Spanne der Zuteilung von 8–16 auf 11–13. Wartezeitschranke für vollständige Lieferungen hergeleitet.
 - Beleg: [src/omunta/research/service_rotation.py](src/omunta/research/service_rotation.py), [tests/v32/test_service_rotation.py](tests/v32/test_service_rotation.py), [docs/v32/VERGUETUNG.md](docs/v32/VERGUETUNG.md)
-- Restarbeit: Wartezeitschranke formal beweisen; Neustart/verspätete Bestätigung im Prototyp; Integration als Profil über PAY-001g.
+- Restarbeit: Neustart und verspätete Bestätigung prüfen. Wirkung wiederholter Ausfälle auf Wartezeit und Eignung für ein eigenes Genesis-Profil untersuchen.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### PAY-001e – Vergütungsanzeige im UI
 - Status: OFFEN
@@ -444,40 +455,43 @@ Blockiert (0): keine
 - Aktualisiert: 2026-12-17
 
 ### PAY-001g – Wartezeit Neuer bei vollem Service-Pool begrenzen
-- Status: OFFEN
+- Status: ERLEDIGT
 - Priorität: P0
 - Bereich: Full-Node-Vergütung
 - Abhängigkeiten: PAY-001c
 - Abnahme: Neues, genesis-gebundenes Profil mit Rotation im Service-Pool; Test zeigt beschränkte Wartezeit eines Neuankömmlings bei vollem Pool ohne Fluktuation; Altprofile byte-identisch.
-- Stand: Befund: aktive Mitglieder verlassen den Pool nur durch Austritt oder 8 verpasste zugewiesene Aufgaben; Wartende verfallen nach ≤ 200 Runden; Wartezeit bei vollem Pool unbeschränkt.
-- Beleg: [docs/v32/VERGUETUNG.md](docs/v32/VERGUETUNG.md)
-- Restarbeit: Regel entwerfen, Test, PROTOCOL.md, CHANGELOG.
+- Stand: Genesis-Profil v32-service-rotation mit FIFO bei vollem Pool. Nach zwei bzw. vier Runden aufgenommen. Bei ungeradem Intervall auch mit neun übersprungenen Slots und drei Lieferausfällen nach drei bzw. sechs zertifizierten Runden aufgenommen. Drei Parametersätze der sieben Altprofile bytegenau mit 5b70f2c verglichen.
+- Beleg: [Protokoll](docs/v32/PROTOCOL.md), [Tests](tests/v32/test_pool_rotation.py)
+- Restarbeit: Keine für die Aufnahmefrist. Aufgabengerechtigkeit ist unter PAY-001d offen.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
+- Abnahmenachweis: `python -m pytest -q tests/v32/test_pool_rotation.py` prüft die Aufnahmefrist im gesättigten Pool bei mehreren Takten, übersprungenen Slots, Lieferausfällen und unveränderten historischen Parameterbytes.
 
 ### Q7-001 – Adaptive Q7 mathematisch unabhängig prüfen
-- Status: IN_ARBEIT
+- Status: IN_PRUEFUNG
 - Priorität: P0
 - Bereich: Konsens
 - Abhängigkeiten: keine
 - Abnahme: Wie im Gesamtauftrag §4 Q7-001 (Referenz- und effiziente Variante, Monotonie, Symmetrie, Quorumsgröße, Schnittgarantien, n = 4 gegen bestehende Konsensfunktion, Maximalität, formales Modell).
-- Stand: Regel `aq7` (7 × n, n Vielfaches von 4, 4 … 804) in [src/omunta/core/aq7.py](src/omunta/core/aq7.py) und unabhängige 21-Gruppen-Referenz mit Bruchrechnung in [tests/v32/aq7_reference.py](tests/v32/aq7_reference.py). Erschöpfend geprüft für n = 4 … 20 (alle Zählvektoren) und geordnet für n = 4 und 8 (4.782.969 Vektoren): 0 Abweichungen, 0 Monotonie- und 0 Permutationsverletzungen; n = 4 identisch zur v0.28-Q7-Regel (78.125 Vektoren). Bewiesen und geprüft: Toleranz = h ≥ F für n ≥ 8 (bei n = 4 nur 7 < F = 8), globale Überlappung genau 2T − N, regionale Überlappung ≥ r = n − d + 1 in mindestens 3 Regionen (scharf), zwei ganze Regionen toleriert. Maximalität: AQ7 ist genau dann eindeutig maximal, wenn d ungerade ist; bei geradem d (z. B. n = 16, 28, 80, 804) gibt es größere kompatible Familien (n = 16: 1.537 Profile). Q7-Maximalität per Brute Force bestätigt.
-- Beleg: [docs/v32/aq7/MATHEMATICAL_PROOFS.md](docs/v32/aq7/MATHEMATICAL_PROOFS.md), [docs/v32/aq7/MAXIMALITY.md](docs/v32/aq7/MAXIMALITY.md), [tests/v32/test_aq7_math.py](tests/v32/test_aq7_math.py), [tools/v32/aq7_math.py](tools/v32/aq7_math.py), [research/v32/math/aq7_math.json](research/v32/math/aq7_math.json), [research/v32/TABLES.md](research/v32/TABLES.md)
-- Restarbeit: Prüfung der Beweise durch eine zweite Person; formales Modell als Q7-001a; offen, ob es bei geradem d eine größere nicht budgetförmige paarweise zulässige Familie gibt.
-- Verantwortlich: Thread „Build v0.32 Adaptive Q7 und PoCC“
-- Aktualisiert: 2026-12-17
+- Stand: Regel `aq7` (7 × n, n Vielfaches von 4, 4 … 804) in [src/omunta/core/aq7.py](src/omunta/core/aq7.py) und unabhängige 21-Gruppen-Referenz mit Bruchrechnung in [tests/v32/aq7_reference.py](tests/v32/aq7_reference.py). Erschöpfend geprüft für n = 4 … 20 (alle Zählvektoren) und geordnet für n = 4 und 8 (4.782.969 Vektoren): 0 Abweichungen, 0 Monotonie- und 0 Permutationsverletzungen; n = 4 identisch zur v0.28-Q7-Regel (78.125 Vektoren). Bewiesen und geprüft: Toleranz = h ≥ F für n ≥ 8 (bei n = 4 nur 7 < F = 8), globale Überlappung genau 2T − N, regionale Überlappung ≥ r = n − d + 1 in mindestens 3 Regionen (scharf), zwei ganze Regionen toleriert. Maximalität: AQ7 ist genau dann eindeutig maximal, wenn d ungerade ist; bei geradem d (z. B. n = 16, 28, 80, 804) gibt es größere kompatible Familien (n = 16: 1.537 Profile). Q7-Maximalität per Brute Force bestätigt. **Fehlerbudget der geplanten Geometrien (28 … 840):** b byzantinische und c ausgefallene Sitze sind für jede Verteilung sicher und lebendig, wenn b ≤ 2T − N − 1 und b + c ≤ τ (Z3 für alle n). Mit k ganzen ausgefallenen Regionen bleiben g_k = min(N − T − kn, h − kd) weitere beliebige Ausfälle tragbar, exakt (Z3 je Geometrie, Aufzählung für n = 4, 8): bei 840 Sitzen g₁ = 151, g₂ = 39. Byzantinisch kontrollierte ganze Regionen: außerhalb von k vollständig byzantinischen Regionen reichen B_k = 2T − N − kn weitere byzantinische Sitze für widersprüchliche Zertifikate (840 Sitze: B₁ = 162, B₂ = 42). Regionale Bündelung bringt also über die globale Schranke hinaus nur dann Sicherheit, wenn außerhalb der zwei Regionen kein byzantinischer Sitz liegt.
+- Beleg: [docs/v32/aq7/MATHEMATICAL_PROOFS.md](docs/v32/aq7/MATHEMATICAL_PROOFS.md), [docs/v32/aq7/MAXIMALITY.md](docs/v32/aq7/MAXIMALITY.md), [tests/v32/test_aq7_math.py](tests/v32/test_aq7_math.py), [tools/v32/aq7_math.py](tools/v32/aq7_math.py), [research/v32/math/aq7_math.json](research/v32/math/aq7_math.json), [research/v32/TABLES.md](research/v32/TABLES.md), [tools/v32/aq7_budget.py](tools/v32/aq7_budget.py), [research/v32/formal/aq7_budget.json](research/v32/formal/aq7_budget.json), [tests/v32/test_aq7_budget.py](tests/v32/test_aq7_budget.py)
+- Restarbeit: Prüfung der Beweise und der Z3-Kodierung durch eine zweite Person; offen, ob es bei geradem d eine größere nicht budgetförmige paarweise zulässige Familie gibt; Schärfe von Satz 5/6 für allgemeines n (für alle geplanten Geometrien gezeigt). Statusmatrix bewiesen/geprüft/offen: [FORMAL_VERIFICATION.md](docs/v32/aq7/FORMAL_VERIFICATION.md).
+- Verantwortlich: Thread „Prüfe Adaptive Q7 formal und mathematisch“
+- Aktualisiert: 2026-12-18
+- Abnahmenachweis: `python3 tools/v32/aq7_smt.py`, `python3 tools/v32/aq7_budget.py`, `python3 -m pytest -q tests/v32/test_aq7_math.py tests/v32/test_aq7_smt.py tests/v32/test_aq7_budget.py`.
 
 ### Q7-001a – Formales Modell der AQ7-Regel
-- Status: OFFEN
+- Status: IN_PRUEFUNG
 - Priorität: P1
 - Bereich: Konsens, formale Verifikation
 - Abhängigkeiten: Q7-001
-- Abnahme: Maschinengeprüfter Beweis (z. B. Lean oder TLA+/Apalache) für Monotonie, globale Überlappung 2T − N und regionale Überlappung in ≥ 3 Regionen für allgemeines n.
-- Stand: nicht begonnen; bisher erschöpfende Prüfung bis n = 20 und Papierbeweise.
-- Beleg: ausstehend
-- Restarbeit: Werkzeug wählen, Modell schreiben.
-- Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Abnahme: Maschinengeprüfter Beweis (z. B. Lean oder TLA+/Apalache) für Monotonie, globale Überlappung 2T − N und regionale Überlappung in ≥ 3 Regionen für allgemeines n. Zusätzlich Modellprüfung (TLA+/TLC) des Finalisierungsprotokolls: keine widersprüchlichen Finalisierungen, sicherer Stillstand ohne Quorum, regionale Ausfälle, Wiedervereinigung und gleichzeitige Guardian-Wechsel.
+- Stand: Werkzeuge: Z3 (SMT, lineare Ganzzahlarithmetik mit Division durch Konstanten, entscheidbar) für Aussagen über alle n und TLA+/TLC 1.8.0 für das Protokollmodell. **Z3-Teil fertig:** Für n = 4 und für alle n ≥ 8 mit n ≡ 0 (mod 4) ohne obere Schranke maschinell bewiesen: Parameterlage (d ≤ n, r ≥ 1, 5d ≥ h + 1, h ≥ 2d, N − T ≥ 2n), h ≤ N − T, h ≥ F (n ≥ 8; bei n = 4 Gegenbeispiel h = 7, F = 8 wie dokumentiert), Monotonie, Gleichwertigkeit Produktion/21 Gruppen, globale Überlappung ≥ 2T − N, regionale Überlappung ≥ r in ≥ 3 Regionen, Toleranz τ und ihre Schärfe, zwei ganze Regionen, Sicherheit bei ≤ 2T − N − 1 byzantinischen Sitzen und bei byzantinischen Sitzen in höchstens zwei Regionen. Fünf Mutationen (2T − N + 1, vier Regionen, r + 1, byzantinisch in drei Regionen, keine zwei Quoren) werden widerlegt, auch einzeln für jede geplante Geometrie 28 … 840. Laufzeit ≈ 2 s. **TLA+-Teil fertig:** [AQ7Protocol.tla](research/v32/formal/tla/AQ7Protocol.tla) (Finalisierung, Epochenwechsel mit zwei konkurrierenden Nachfolgekonfigurationen, Partitionen, Regionsausfälle, Wiedervereinigung) mit induktiver Invariante in Apalache 0.63.0: Init und Induktionsschritt halten für 28 → 56, 56 → 28 und 560 → 840 bei jeder Byzantinerverteilung ≤ 2T − N − 1 je Konfiguration, Induktionsschritt auch für beliebig viele byzantinische Sitze in zwei Regionen (28 → 56, 560 → 840): keine widersprüchliche Finalisierung, keine Finalität nach COMMIT, höchstens ein COMMIT und ein Übergangszertifikat, für alle erreichbaren Zustände. Gegenproben (2T − N byzantinisch, drei byzantinische Regionen) finden Konflikte. [AQ7Liveness.tla](research/v32/formal/tla/AQ7Liveness.tla) mit TLC, 28 Sitze: sicherer Stillstand ohne Quorum (3 Läufe), Fortsetzung nach Wiedervereinigung mit Quorum (4 Läufe), bis 2,1 Mio. Zustände.
+- Beleg: [docs/v32/aq7/FORMAL_VERIFICATION.md](docs/v32/aq7/FORMAL_VERIFICATION.md), [tools/v32/aq7_smt.py](tools/v32/aq7_smt.py), [research/v32/formal/aq7_smt.json](research/v32/formal/aq7_smt.json), [tests/v32/test_aq7_smt.py](tests/v32/test_aq7_smt.py), [tools/v32/aq7_tla.py](tools/v32/aq7_tla.py), [research/v32/formal/aq7_tla.json](research/v32/formal/aq7_tla.json), [research/v32/formal/aq7_tlc.json](research/v32/formal/aq7_tlc.json)
+- Restarbeit: Zweitprüfung von Kodierung und Abstraktion; Induktionsschritte für die übrigen Geometriepaare (56 → 84 … 420 → 560, 840 → 560); Gegenprobe in der Nachfolgekonfiguration (Tiefe 8, abgebrochen); Erweiterungen als Q7-001b.
+- Verantwortlich: Thread „Prüfe Adaptive Q7 formal und mathematisch“
+- Aktualisiert: 2026-12-18
+- Abnahmenachweis: `python3 tools/v32/aq7_smt.py` (alle Aussagen „proved“, Mutationen widerlegt), `python3 -m pytest -q tests/v32/test_aq7_smt.py`, `python3 tools/v32/aq7_tla.py check --only 'init_.*|step_bound_28_56|step_bound_56_28|step_bound_560_840|step_two_regions_(28_56|560_840)|bmc_(over_old|three_regions)_28_56'` und `python3 tools/v32/aq7_tla.py tlc` mit den Ergebnissen in research/v32/formal/.
 
 ### Q7-002 – Risikomodell und Dimensionierung
 - Status: IN_PRUEFUNG
@@ -485,11 +499,11 @@ Blockiert (0): keine
 - Bereich: Konsens, Risiko
 - Abhängigkeiten: Q7-001
 - Abnahme: Wie im Gesamtauftrag §4 Q7-002 (30 Jahre, Zielwerte, p-Reihe, Kandidaten, Schranke, exakte und stabile Numerik, Sensitivität).
-- Stand: Faktor 20 verworfen. 157.788 Wahlen, Union-Bound je Wahl (gilt bei beliebiger Abhängigkeit zwischen Wahlen), Schranken 1 % … 0,001 %, f = 1 … 33 %. Binomial, hypergeometrisch, Beta-Binomial, Betreiberblöcke, gewichtete Auswahl (Monte Carlo), Regionsausfall, Sensitivität. Hypothesentabelle bei ε = 1 %: 10 % → 84, 15 % → 140, 20 % → 308 exakt minimal; 25 % → 812 minimal (840 reicht), 30 % → 5.404 (5.628 reicht). 30 % bei ε = 0,1 % braucht ≈ 6.216 Sitze; 33 % ist praktisch unerreichbar. Korrelation ρ = 0,01 bei 25 % ist mit keiner Größe erreichbar. Numerik: exakt, scipy, Log-Raum und mpmath stimmen auf 6e−13 (log10) überein.
-- Beleg: [tools/v32/sizing.py](tools/v32/sizing.py), [research/v32/sizing/sizing.json](research/v32/sizing/sizing.json), [research/v32/TABLES.md](research/v32/TABLES.md)
-- Restarbeit: Prüfung durch eine zweite Person (Dokumentation: docs/v32/aq7/THIRTY_YEAR_MODEL.md).
-- Verantwortlich: Thread „Build v0.32 Adaptive Q7 und PoCC“
-- Aktualisiert: 2026-12-17
+- Stand: Faktor 20 verworfen. 157.788 Wahlen, Union-Bound je Wahl (gilt bei beliebiger Abhängigkeit zwischen Wahlen), Schranken 1 % … 0,001 %, f = 1 … 33 %. Binomial, hypergeometrisch, Beta-Binomial, Betreiberblöcke, gewichtete Auswahl (Monte Carlo), Regionsausfall, Sensitivität. Hypothesentabelle bei ε = 1 %: 10 % → 84, 15 % → 140, 20 % → 308 exakt minimal; 25 % → 812 minimal (840 reicht), 30 % → 5.404 (5.628 reicht). 30 % bei ε = 0,1 % braucht ≈ 6.216 Sitze; 33 % ist praktisch unerreichbar. Korrelation ρ = 0,01 bei 25 % ist mit keiner Größe erreichbar. Numerik: exakt, scipy, Log-Raum und mpmath stimmen auf 6e−13 (log10) überein. **Korrelierte Ausfälle (2026-12-18):** hierarchisches Modell aus Zonen (3/2/2 Regionen), Regionen, sechs Infrastrukturanbietern, Betreiberblöcken und Sitzen für alle Geometrien 28 … 840, Monte Carlo (200.000 je Punkt, gegen exakte Aufzählung geprüft) und exakte Sicherheitsschranke. Ergebnis: Verfügbarkeit je Beobachtung liegt bei der Basis um 10⁻³ und wird vom größten Anbieter bestimmt, sobald dessen Anteil die Grenze für gleichmäßigen Verlust übersteigt (25 % bis 84 Sitze, 32,5 % bei 840); drei ganze Regionen blockieren immer, eine Dreierzone setzt q_zone als Untergrenze. Mehr Sitze helfen gegen unabhängige Fehler, kaum gegen korrelierte. Sicherheit: kompromittierte Infrastruktur über dem Überlappungsanteil macht das Risiko gleich p_provider, unabhängig von N; Betreiberblöcke der Größe k wirken wie eine k-fach kleinere Geometrie.
+- Beleg: [tools/v32/sizing.py](tools/v32/sizing.py), [research/v32/sizing/sizing.json](research/v32/sizing/sizing.json), [research/v32/TABLES.md](research/v32/TABLES.md), [docs/v32/aq7/CORRELATED_RISK.md](docs/v32/aq7/CORRELATED_RISK.md), [tools/v32/correlated_risk.py](tools/v32/correlated_risk.py), [research/v32/risk/correlated.json](research/v32/risk/correlated.json), [tests/v32/test_correlated_risk.py](tests/v32/test_correlated_risk.py)
+- Restarbeit: Prüfung durch eine zweite Person (THIRTY_YEAR_MODEL.md, CORRELATED_RISK.md); Parameter durch Messungen oder begründete Quellen ersetzen; Anbieter- und Zonenobergrenzen im Protokoll durchsetzen oder als Betriebsannahme festschreiben (neue Aufgabe nötig).
+- Verantwortlich: Thread „Prüfe Adaptive Q7 formal und mathematisch“
+- Aktualisiert: 2026-12-18
 
 ### Q7-003 – Aktivierung, Rekonfiguration und Mandate
 - Status: IN_ARBEIT
@@ -516,16 +530,16 @@ Blockiert (0): keine
 - Aktualisiert: 2026-12-17
 
 ### Q7-003b – Wiederaufnahme nach Halt im 28er-Netz
-- Status: OFFEN
+- Status: IN_ARBEIT
 - Priorität: P0
 - Bereich: Konsens, Lebendigkeit
 - Abhängigkeiten: keine
 - Abnahme: Nach Halt durch h + 1 Ausfälle und Neustart eines Sitzes läuft das Netz in reproduzierbar begrenzter Zeit weiter; Ursache dokumentiert und getestet.
-- Stand: Gemessen mit `v32-adaptive-q7`, 7 × 4: nach Neustart 7 fehlende Sitze (akzeptiertes Muster), trotzdem kein Fortschritt in 360 s + 90 s. Verdacht: Peer-Backoff (bootstrap.BACKOFF_MAX = 300 s) oder View-Timeouts; nicht belegt.
-- Beleg: [research/v32/scaling/process-aq7-28.json](research/v32/scaling/process-aq7-28.json)
-- Restarbeit: Knotenlogs auswerten, gleiche Messung mit Profil `v28-q7` als Vergleich.
+- Stand: Im AQ7-Mehrprozesslauf hatte der zurückgekehrte Sitz dieselbe View und 20 frische Sitzmeldungen, blieb aber durch das unabhängige Startquorum gesperrt. Die 20 anderen Sitze scheitern am regionalen Quorum, das mit dem zurückgekehrten Sitz wieder erreichbar ist. Q7/AQ7 dürfen den eigenen berechtigten Sitz beim Start mit intaktem Ledger mitzählen. Die Aufholhöhe kommt weiter von authentifizierten Peers. Signaturjournalprüfung, Restore-Sperren und Konsensquorum bleiben wirksam.
+- Beleg: [Prozessmessungen für Q7 und AQ7](docs/v32/aq7/TEST_REPORT.md#q7-003b--wiederanlauf-und-partition-mit-28-guardians), [Regressionstest für beide Profile](tests/heal/test_operational.py), [Startfreigabe](docs/v19/PROTOCOL.md#8-consensus)
+- Restarbeit: Die Basisläufe stehen für beide Profile. AQ7 hat im Pilot nach dem Neustart wieder zertifiziert und nach einer 14/14-Partition in 21,74 s fortgesetzt. Die Übergangsdiagnose erklärt den regionalen Defizitwert für 28 und 56 AQ7-Sitze. Wiederholte Neustarts und Wiederanlaufzeiten beider Profile auswerten sowie die Q7-Partition dokumentieren.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### POCC-001 – Proof of Continuous Capacity (Ressourcenmodell)
 - Status: IN_ARBEIT
@@ -533,11 +547,11 @@ Blockiert (0): keine
 - Bereich: Zulassung, Ressourcen
 - Abhängigkeiten: keine
 - Abnahme: Wie im Gesamtauftrag §5 POCC-001 (Forschungsprofil, Mindestgrößen, k=32-Widerspruch, Superadditivität von C, Prototypen für Speicher- und Bandbreitenbelege, 1,75-MiB-Probe, Auswahl ohne Identitätsannahme).
-- Stand: Isoliertes Laborprofil `v32-pocc-lab` (kein Genesis-Profil) in [src/omunta/v32/pocc.py](src/omunta/v32/pocc.py): C(S,B) = min(⌊S/S0⌋, ⌊B/B0⌋), Superadditivität (Aufteilen bringt nie mehr Einheiten) per Hypothesis geprüft; chiapos-Plots an v0.31-Ticketschlüssel gebunden, exklusive Plotbindung, gleichzeitige Bandbreitenproben je Gruppe, Probezeit 180 Epochen, 98 % Verfügbarkeit, Ablauf, kein OMT-Pfand; Tresorspeicher zählt nicht. Befund: k=32-Plot ≈ 97,5 GiB > S0 = 64 GiB, also ist 64 GiB mit echtem Proof-of-Space k ≥ 32 nicht vereinbar. Auswahlvergleich A–F simuliert.
-- Beleg: [docs/v32/aq7/POCC.md](docs/v32/aq7/POCC.md), [docs/v32/aq7/ECONOMIC_SECURITY.md](docs/v32/aq7/ECONOMIC_SECURITY.md), [tests/v32/test_pocc.py](tests/v32/test_pocc.py), [tools/v32/selection.py](tools/v32/selection.py), [research/v32/selection/selection.json](research/v32/selection/selection.json), [research/v32/economics/economics.json](research/v32/economics/economics.json)
-- Restarbeit: 1,75-MiB-Probe gesondert messen; Bandbreitenbeweis ohne vertrauenswürdige Prüfer bleibt offenes Forschungsproblem; Entscheidung S0 ≥ 97,5 GiB oder kleinere k (Eigentümer).
-- Verantwortlich: Thread „Build v0.32 Adaptive Q7 und PoCC“
-- Aktualisiert: 2026-12-17
+- Stand: Isoliertes Laborprofil `v32-pocc-lab` (kein Genesis-Profil) in [src/omunta/v32/pocc.py](src/omunta/v32/pocc.py): C(S,B) = min(⌊S/S0⌋, ⌊B/B0⌋), Superadditivität (Aufteilen bringt nie mehr Einheiten) per Hypothesis geprüft; chiapos-Plots an v0.31-Ticketschlüssel gebunden, exklusive Plotbindung, gleichzeitige Bandbreitenproben je Gruppe, Probezeit 180 Epochen, 98 % Verfügbarkeit, Ablauf, kein OMT-Pfand; Tresorspeicher zählt nicht. Befund: k=32-Plot ≈ 97,5 GiB > S0 = 64 GiB, also ist 64 GiB mit echtem Proof-of-Space k ≥ 32 nicht vereinbar. Auswahlvergleich A–F simuliert. Register bindet Plot-IDs an den registrierten Ticket-Schlüssel: fremde Plot-IDs zählen nicht und können nicht mehr durch frühere Meldung blockiert werden. Ohne chiapos überspringt die Testdatei nur noch den Plot-Test statt aller Tests. 1,75-MiB-Probe über TCP mit emuliertem gemeinsamem Uplink gemessen: gleichzeitig nie mehr Bestehende als `⌊U·T/(8·Bytes)⌋`, nacheinander alle. Genau an der Grenze scheitern ehrliche Prover (6 von 10), daher ist eine Toleranz nötig. 1,75 MiB in 5 s belegen nur 2,94 Mbit/s statt B0 = 5 Mbit/s. Für B0 braucht die Probe 12,5 MB je Einheit und Tag. Auf Wunsch des Eigentümers wurde die beste Probe gesucht und gewählt: 4 s Vorlauf, 20 s Messfenster, nur dort ankommende Bytes zählen, 30 ‰ Toleranz auf die Gruppensumme, 15 MB je Einheit. Überanspruch höchstens 3,1 % statt 17 % mit Frist ab Nonce. Ehrliche Gruppen erreichten mindestens 97,9 %, Sybil- und Wechselgruppen bekamen keine Einheit.
+- Beleg: [docs/v32/aq7/POCC.md](docs/v32/aq7/POCC.md), [docs/v32/aq7/ECONOMIC_SECURITY.md](docs/v32/aq7/ECONOMIC_SECURITY.md), [tests/v32/test_pocc.py](tests/v32/test_pocc.py), [Probenmessung](tools/v32/pocc_probe.py), [Probendaten](research/v32/pocc_probe.json), [Probentests](tests/v32/test_pocc_probe.py), [Fristmessung](research/v32/pocc_probe_tolerance.json), [Fenstermessung](research/v32/pocc_probe_window.json), [Fensterwerkzeug](tools/v32/pocc_probe_window.py), [tools/v32/selection.py](tools/v32/selection.py), [research/v32/selection/selection.json](research/v32/selection/selection.json), [research/v32/economics/economics.json](research/v32/economics/economics.json)
+- Restarbeit: WAN-Messung der gewählten Probe mit echter Staukontrolle; Bandbreitenbeweis ohne vertrauenswürdige Prüfer bleibt offenes Forschungsproblem; Entscheidung S0 ≥ 97,5 GiB oder kleinere k (Eigentümer).
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
 
 ### Q7-004 – Forschungspapier Adaptive Regional Byzantine Quorums
 - Status: OFFEN
@@ -551,53 +565,80 @@ Blockiert (0): keine
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
+### Q7-005 – Obergrenzen für Infrastrukturanbieter und Zonen
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Konsens, Risiko, Betrieb
+- Abhängigkeiten: Q7-002
+- Abnahme: Entscheidung, ob Anbieter- und Zonenobergrenzen im Protokoll (Registrierung, Sitzvergabe) durchgesetzt oder als Betriebsannahme festgeschrieben werden; bei Durchsetzung Test, dass kein Anbieter über der Grenze für gleichmäßigen Verlust (25 % bis 84 Sitze, 30 % ab 140) und keine Zone mit drei Regionen zugelassen wird.
+- Stand: Befund aus Q7-002 ([CORRELATED_RISK.md](docs/v32/aq7/CORRELATED_RISK.md)): Ein Anbieter mit größerem Anteil ist ein einzelner Ausfallpunkt unabhängig von der Sitzzahl; eine Zone mit drei Regionen setzt q_zone als Untergrenze der Nichtverfügbarkeit; kompromittierte Infrastruktur über dem Überlappungsanteil macht das Sicherheitsrisiko gleich p_provider. Anbieter werden heute nicht erfasst.
+- Beleg: [research/v32/risk/correlated.json](research/v32/risk/correlated.json)
+- Restarbeit: Erfassung des Anbieters (Selbstauskunft reicht nicht), Grenze wählen, Durchsetzung oder Annahme dokumentieren.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
+
+### Q7-001b – Protokollmodell erweitern
+- Status: OFFEN
+- Priorität: P2
+- Bereich: Konsens, formale Verifikation
+- Abhängigkeiten: Q7-001a
+- Abnahme: TLA+-Modell mit mehreren Höhen, zwei aufeinanderfolgenden Epochenwechseln, View-Wechsel mit wechselnden Leitern und Lebendigkeit für mindestens 56 Sitze, geprüft mit TLC oder Apalache; Abgleich mit omuntad statt nur mit der Laborengine.
+- Stand: Q7-001a deckt eine Höhe, einen Epochenwechsel mit zwei konkurrierenden Nachfolgern, Partitionen und Regionsausfälle (Sicherheit) sowie Lebendigkeit mit korrektem Leiter bei 28 Sitzen ab ([FORMAL_VERIFICATION.md](docs/v32/aq7/FORMAL_VERIFICATION.md) §4).
+- Beleg: ausstehend
+- Restarbeit: Modell erweitern, Zustandsraum begrenzen (Zählabstraktion), Läufe dokumentieren.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
+
 ### ROT-001 – Faire Zulassung und Ablösung der Gründer
 - Status: IN_ARBEIT
 - Priorität: P0
 - Bereich: Rotation
 - Abhängigkeiten: keine
 - Abnahme: FIFO, Kohorten-Cap, Auslosung, Kapazitätsgewichtung und Kombinationen mit identischen Kriterien verglichen (Gini, Amtszeiten, längste Wartezeit, ersetzte Gründersitze, Folgegenerationen); Mandatsarten getrennt getestet; frischer Node verifiziert Stand unabhängig.
-- Stand: v0.26 liefert FIFO + Kohorten-Cap mit Satz K1 ([docs/v26/DECENTRALIZATION.md](docs/v26/DECENTRALIZATION.md)); Vergleich mit Auslosung und Kapazität fehlt.
-- Beleg: [docs/v26/ROTATION_DECISION.md](docs/v26/ROTATION_DECISION.md)
-- Restarbeit: Unterpunkte a–d.
+- Stand: v0.26 liefert FIFO + Kohorten-Cap mit Satz K1 ([docs/v26/DECENTRALIZATION.md](docs/v26/DECENTRALIZATION.md)); Der gepaarte Vergleich von acht Regeln, die 308-Sitze-Simulation und die getrennten Mandatstests sind abgeschlossen.
+- Beleg: [Regelvergleich](docs/v32/aq7/ROTATION.md#gepaarter-vergleich-rot-001b) und [Mandatstests](tests/v26/test_rotation_registry.py)
+- Restarbeit: ROT-001d (vorwärtssichere Signaturen) und ROT-001e (Genesis-Kohorte); Prüfung, dass ein frischer Node den Stand unabhängig verifiziert.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### ROT-001a – Diversitätshorizont nachrechnen (307 Wochen bei 308 Sitzen)
-- Status: IN_PRUEFUNG
+- Status: ERLEDIGT
 - Priorität: P0
 - Bereich: Rotation
 - Abhängigkeiten: keine
 - Abnahme: Rechnung 2.016 Runden × 300 s × 307 Kohorten reproduziert, Alternativen (Cap > 1, kürzere Kohorten) mit Wirkung auf Wartezeit und Konzentration tabelliert.
-- Stand: 307 Wochen bei 308 Sitzen (cap 1, 7-Tage-Kohorte) bestätigt, 63 Wochen bei 64; Alternativen mit Cap 1–8 und Kohorten 1–7 Tage samt K1-Schranke tabelliert.
+- Stand: 307 Wochen bei 308 Sitzen (cap 1, 7-Tage-Kohorte) bestätigt, 63 Wochen bei 64; Alternativen mit Cap 1–8 und Kohorten 1–7 Tage samt K1-Schranke tabelliert. AQ7-Blockadegrenze für 7 × 44 beträgt 93 Sitze, die vollständige Gründerablösung nach 308 neuen Kohorten setzt eine reine Gründerkohorte voraus.
 - Beleg: [docs/v32/ROTATION_HORIZONT.md](docs/v32/ROTATION_HORIZONT.md), [tools/v32/rot_horizon.py](tools/v32/rot_horizon.py), [research/v32/rot_horizon.json](research/v32/rot_horizon.json)
-- Restarbeit: Wartezeiten mit Simulator (ROT-001b) statt Untergrenze messen; Blockadegrenzen aus Q7-001 einsetzen.
+- Restarbeit: keine. Im Referenzlauf erreicht das Basis-Cap nach 307,34 Wochen den ersten global cap-konformen Sitzstand. Fünf Cap-Fenster-Paare und beobachtete Wartezeiten sind tabelliert.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
+- Abnahmenachweis: `python tools/v32/rot_compare.py` reproduziert die [Referenzdaten](research/v32/rotation_comparison.json). `python -m pytest -q tests/v32/test_rotation_comparison.py` prüft Horizont und Vergleichsmetriken.
 
 ### ROT-001b – Regelvergleich mit identischen Kriterien
-- Status: OFFEN
+- Status: ERLEDIGT
 - Priorität: P0
 - Bereich: Rotation
 - Abhängigkeiten: ROT-001a
 - Abnahme: Simulator vergleicht alle Regeln mit gleicher Ankunftsfolge und Seeds; keine neue aktive Regel ohne Vergleich.
-- Stand: nicht begonnen
-- Beleg: ausstehend
-- Restarbeit: Simulator erweitern (`research/rotation26.py`).
+- Stand: Simulator bietet gewichtete Auslosung sowie gleichverteilte und gewichtete Auslosung mit festem globalem Kohorten-Cap. Das Vergleichswerkzeug speist acht Regeln pro Seed mit derselben Bewerbungsfolge. Es misst Wartezeit ab Bewerbung und weist offene Wartezeiten gesondert aus.
+- Beleg: [Simulator](tests/v26/test_simulator.py), [Vergleich](tools/v32/rot_compare.py) und [Metriktests](tests/v32/test_rotation_comparison.py)
+- Restarbeit: keine. Die acht Regeln sind je Seed nach Amtszeit-Gini, Mandaten, längster Wartezeit, Gründerablösung und Folgegenerationen verglichen.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
+- Abnahmenachweis: `python tools/v32/rot_compare.py` reproduziert die [Referenzdaten](research/v32/rotation_comparison.json). `python -m pytest -q tests/v32/test_rotation_comparison.py` prüft Horizont und Vergleichsmetriken.
 
 ### ROT-001c – Mandatsarten und Sonderfälle getrennt testen
-- Status: OFFEN
+- Status: ERLEDIGT
 - Priorität: P0
 - Bereich: Rotation
 - Abhängigkeiten: keine
 - Abnahme: Tests für Gründungsrechte, Übergangsmandate, reguläre Amtszeiten, Sperrfristen, leere Warteschlange, verspätete Bewerbung und fehlenden Nachfolger; keine dauerhafte Privilegierung.
-- Stand: Teilweise in tests/v26 abgedeckt, nicht einzeln zugeordnet.
-- Beleg: ausstehend
-- Restarbeit: Zuordnung und Lückentests.
+- Stand: Registry-Tests bestätigen Gründerablösung und fehlendes Dauerprivileg, Überbrückung bei leerer oder durch das Cap blockierter Warteschlange, exakt vier Wahlintervalle im regulären Vier-Sitze-Fall, Sperrwahl und Aufnahme nach verpasstem Snapshot.
+- Beleg: [Mandatstests im Registry-Labor](tests/v26/test_rotation_registry.py) und [Genesis-Kohorte ohne Gründerflag](tests/v26/test_profile.py)
+- Restarbeit: keine.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
+- Abnahmenachweis: `python -m pytest -q tests/v26/test_rotation_registry.py tests/v26/test_profile.py` prüft die Mandatsarten und Sonderfälle des v26-Profils.
 
 ### ROT-001d – Langfristige Vertrauensanker und vorwärtssichere Signaturen
 - Status: OFFEN
@@ -610,6 +651,18 @@ Blockiert (0): keine
 - Restarbeit: Forschung.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
+
+### ROT-001e – Bewerber der Genesis-Kohorte bei Übergangsmandaten
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Rotation
+- Abhängigkeiten: ROT-001b
+- Abnahme: Regelvorschlag (eigene Kohorte für Bewerber vor Ablauf der Genesis-Kohorte oder Gründer nach dem Übergang nicht mitzählen) mit identischen Kriterien gegen F verglichen; Wartezeit früher Bewerber beschränkt oder Grenze dokumentiert; Entscheidung des Eigentümers; nur in einem neuen, an die Genesis gebundenen Profil.
+- Stand: Befund mit Test belegt: Unter F mit Cap 1 bekommt ein in Runde 0 aufgenommener Bewerber kein Mandat, solange ein Gründer in einer anderen Region mangels Nachfolger im Übergangsmandat bleibt. Im Test sind es 399 Wahlen ohne Mandat, obwohl seine Region vollständig erneuert wird. Erst nach Bewerbungen in der Gründerregion endet die Wartezeit nach mehr als 300 Wahlen. Das erklärt die im 308-Sitze-Lauf von ROT-001a seit rund 320 Wochen offenen Bewerbungen. Keine Regel geändert.
+- Beleg: [Test](tests/v32/test_rot_genesis_cohort.py), [Horizontmessung](docs/v32/ROTATION_HORIZONT.md)
+- Restarbeit: Regelvarianten im Vergleichswerkzeug ergänzen und vergleichen; Eigentümerentscheidung.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
 
 ### HEAL-001 – Gemeinsame Wiederherstellung
 - Status: IN_ARBEIT
@@ -642,11 +695,11 @@ Blockiert (0): keine
 - Bereich: Snapshots
 - Abhängigkeiten: HEAL-001a
 - Abnahme: Begrenzte, verifizierbare Stückelung mit atomarer Übernahme; Tests zu Abbruch, Wiederaufnahme, falschen Stücken und Rückwärtskompatibilität.
-- Stand: Analyse: Die Übertragung ist bereits gestückelt (256-KiB-Stücke mit Digest je Fragment im Layout); die Grenze ist die Gesamtgröße im Speicher (`snapshot_bytes`, MSR-Kodierung im RAM). Das Layout wächst linear (≈ 380 KB bei 1 GiB) und passt bis etwa 5 GiB in einen Rahmen. Hauptursache des Wachstums ist HEAL-001d.
-- Beleg: [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md)
-- Restarbeit: Streamende Kodierung mit Stück-Merkle-Wurzel, Staging-Verzeichnis und atomarer Übernahme per Umbenennung; Tests zu Abbruch, Wiederaufnahme, falschen Stücken, Rückwärtskompatibilität (Format-Kennung).
+- Stand: Der Node erzeugt die bisherige Snapshot-Datei und die sieben Fragmente byte-identisch mit dateibasiertem Codec. Er versendet einzelne Chunks und verwendet geprüfte Stücke bei einem Neuversuch wieder. Acht Guardians übernahmen im 29-Prozess-Lauf auf 17d7e4f einen rekonstruierten Ledger und erreichten denselben Zustand. Die Prüfsumme von `tests/heal/test_operational.py` in `HEAL-SHA256SUMS` war nach c66b3a3 veraltet und ist korrigiert; `test_heal_manifest_matches_release` und `sha256sum -c HEAL-SHA256SUMS` sind wieder grün. Weil 33cbeb5 `src/omunta/ledger.py` erneut ohne Prüfsumme änderte, aktualisiert `tools/heal/heal_sums.py write` jetzt alle gelisteten Prüfsummen; der Schritt steht in der Commit-Reihenfolge unter „Nächste fünf“.
+- Beleg: [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md), [Dateicodec-Tests](tests/heal/test_stream.py), [Abruf und Import](tests/heal/test_operational.py)
+- Restarbeit: Begrenzte JSON-Dekodierung und versioniertes Stück-Merkle-Layout für mehr als 64 MiB. Prozessabnahme für Wiederaufnahme nach einem Abrufabbruch.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### HEAL-001c – 21-Paar-Prozessmatrix auf dem Endstand wiederholen
 - Status: OFFEN
@@ -661,16 +714,16 @@ Blockiert (0): keine
 - Aktualisiert: 2026-12-17
 
 ### HEAL-001d – Snapshot-Wachstum durch ein Zertifikat je ausgegebenem Coin
-- Status: OFFEN
+- Status: IN_ARBEIT
 - Priorität: P0
 - Bereich: Snapshots, Skalierung
 - Abhängigkeiten: SCALE-001e
 - Abnahme: Snapshotgröße wächst nicht mehr um ein vollständiges Commit-Zertifikat je Coin-Entscheidung (z. B. Zertifikate über Stapel von Entscheidungen oder Verweis auf zertifizierte Registry-Schritte); weiterhin jede Entscheidung beim Import prüfbar; Größenmessung vorher/nachher.
-- Stand: Gemessen über die Signaturliste: höchstens 532 (28 Sitze) bzw. 49 (308 Sitze) Coin-Entscheidungen passen in 64 MiB; danach verweigert der Proposer Checkpoints.
-- Beleg: [research/v32/scale_limits.json](research/v32/scale_limits.json), [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md)
-- Restarbeit: Format entwerfen (gemeinsam mit SCALE-001e Variante B), Forschungsprofil, Tests.
+- Stand: Bisher höchstens 532 bzw. 49 Entscheidungen in 64 MiB. Im AQ7-Labor benötigen acht gemeinsam signierte Entscheidungen bei 308 Sitzen 2.043.679 statt 16.341.816 Byte. Der signierte Laborcheckpoint wird atomar in SQLite installiert und beim Neustart erneut geprüft. Aus dem geprüften Zahlungspräfix und späteren Blöcken entsteht derselbe Folge-Checkpoint wie beim Replay der gesamten Historie.
+- Beleg: [Messung und Grenzen](docs/v32/HEAL_BATCH.md), [Manifesttest](tests/v32/test_decision_batch.py), [Ausgangswerte](research/v32/scale_limits.json)
+- Restarbeit: Netzwerkweiterleitung vollständiger AQ7-Checkpoint-Belege und Import in `omuntad` anbinden. Snapshotgröße einschließlich aller Belege messen.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### HEAL-001e – Heal-Manifeste für andere Geometrien als 7 × 4
 - Status: OFFEN
@@ -685,16 +738,16 @@ Blockiert (0): keine
 - Aktualisiert: 2026-12-17
 
 ### ECON-001 – Vergütung, Geldmenge und wirtschaftliche Tragfähigkeit
-- Status: IN_ARBEIT
+- Status: IN_PRUEFUNG
 - Priorität: P0
 - Bereich: Geldmodell
 - Abhängigkeiten: keine
 - Abnahme: Standardwerte am Code geprüft; atomgenaue Geldmengenerhaltung über Wechsel, Halvings, Neustarts und Wiederherstellung; Szenarien 100 … 1.000.000 Teilnehmer über 30 Jahre mit getrennten Kostenarten; ESI_GUARANTEED konservativ.
-- Stand: Standardwerte per Test bestätigt; Erhaltung über Halving und Replay-Neustart getestet.
-- Beleg: ausstehend
-- Restarbeit: Unterpunkte a–c.
+- Stand: Unterpunkte a–c erledigt. Neu: alle 31 Halbierungsgrenzen und das Emissionsende exakt geprüft. Nach 30 Jahren sind 99,42 % der Obergrenze geplant. Die 46-%-Reserve mit kumulativer Rundung bleibt über alle Ären bis zu 1-Atom-Belohnungen atomgenau. Das zertifizierte Register hält Emission, Geldmengenidentität und `burned = 0` über die zweite Halbierung und das Emissionsende, und ein Replay stellt denselben Zustand her. `ESI_GUARANTEED` wird nur mit verifizierten Annahmen grün.
+- Beleg: [Halving- und Reservetests](tests/v32/test_econ_halving_reserve.py), [Erhaltungstest](tests/v32/test_econ_conservation.py), [Standardwerte und Kostenmodell](tests/v32/test_econ_defaults.py), [ESI-Statusregeln](tests/v25/test_esi.py), [Bericht](docs/v32/aq7/ECONOMIC_SECURITY.md)
+- Restarbeit: Fachreview der Gesamtabnahme. Gemessene Tarife und ein realisierter durchsetzbarer Reserveverlust bleiben offene Feldeingaben. Der gemeinsame Auszahlungspfad liegt bei PAY.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### ECON-001a – Standardwerte am Code prüfen
 - Status: ERLEDIGT
@@ -710,28 +763,30 @@ Blockiert (0): keine
 - Abnahmenachweis: 5 Tests grün (2026-12-17) gegen `core/params.py` und das Profil `v24-open`.
 
 ### ECON-001b – Atomgenaue Geldmengenerhaltung über Zustandswechsel
-- Status: IN_ARBEIT
+- Status: ERLEDIGT
 - Priorität: P0
 - Bereich: Geldmodell
 - Abhängigkeiten: ECON-001a
 - Abnahme: Test summiert verfügbare, gesperrte, abrufbare, ausgezahlte, nicht emittierte und recycelte Beträge über Wechsel, Halving, Neustart und Wiederherstellung; kein Burn, kein zusätzlicher Mint.
-- Stand: Test über die erste Halving-Grenze mit verpassten Diensten: scheduled = Summe der Belohnungen zertifizierter Runden, issued + unissued = scheduled, Geldidentität der Registry, vollständige Invarianten, Neustart per Replay ergibt identischen Zustand. Nicht verdiente Anteile bleiben unissued (kein Burn).
+- Stand: Zertifizierter Test über Halving, verpassten Dienst, Auszahlung, Guardian-Austausch, Konfiskation und Recycling. Registry-Identität und Ledger-Summe stimmen bei jedem Schritt auf den Atom genau. Neustart aus Replay und aus attestiertem Checkpoint reproduziert Zustand, UTXOs und Geldmenge.
 - Beleg: [tests/v32/test_econ_conservation.py](tests/v32/test_econ_conservation.py)
-- Restarbeit: Guardian-Wechsel und Wiederherstellung aus Checkpoint in denselben Test aufnehmen.
+- Restarbeit: keine
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
+- Abnahmenachweis: `python -m pytest -q tests/v32/test_econ_conservation.py` prüft den vollständigen zertifizierten Verlauf und beide SQLite-Neustarts.
 
 ### ECON-001c – Szenarien und Kostenmodell über 30 Jahre
-- Status: OFFEN
+- Status: ERLEDIGT
 - Priorität: P1
 - Bereich: Geldmodell
 - Abhängigkeiten: ECON-001a
 - Abnahme: Tabellen für 100 … 1.000.000 Teilnehmer; Kostenarten getrennt; kein erfundener OMT-Kurs; nominelle Reserve vs. durchsetzbarer Verlust.
-- Stand: nicht begonnen
-- Beleg: ausstehend
-- Restarbeit: Modell.
+- Stand: Fachreview trennt atomgenaue Planemission von der modellierten 60/40-Zuteilung und nominellen Reserve. 81 Betriebskostenszenarien mit drei getrennten Kostenarten, fester Last und undiskontierten Tarifen. PoCC-Plotgrenze und unbekannter durchsetzbarer Verlust sind ausgewiesen.
+- Beleg: [Modell und Tabellen](docs/v32/aq7/ECONOMIC_SECURITY.md), [Rohdaten](research/v32/economics/economics.json), [Test](tests/v32/test_econ_defaults.py)
+- Restarbeit: keine für diese Modellprüfung. Gemessene Tarife, PoCC-Plotkompatibilität und ein realisierter Reserveverlust bleiben offene Eingaben für Feld- und Protokollaufgaben.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
+- Abnahmenachweis: `python -m pytest -q tests/v32/test_econ_defaults.py` und `python tools/v32/economics.py` prüfen und reproduzieren Planemission, Kostenkategorien, vollständige Szenarien und die getrennten Reservenaussagen.
 
 ### SYBIL-001 – Wirtschaftlich belastbare Sybil-Resistenz
 - Status: OFFEN
@@ -751,11 +806,11 @@ Blockiert (0): keine
 - Bereich: Tresor
 - Abhängigkeiten: keine
 - Abnahme: Vorhandene Funktionen mit Tests bestätigt; Node-Dienst mit Upload, verschlüsselter Speicherung in getrennten Prozessen, Auflistung, Abruf, Integritätsprüfung, Fehleranzeige und Wiederaufnahme; Wallet-Integration; Fragmentvarianten verglichen; Vergütung ohne Burn mit Testledger.
-- Stand: Vorhandene Funktionen mit Tests bestätigt; Node-Dienst, Wallet-Speichern/Abrufen und Vergleich der Fragmentvarianten fehlen.
+- Stand: Vorhandene Funktionen mit Tests bestätigt. Mehrprozess-Labordienst mit Wallet-seitigem Speichern und Abrufen (VAULT-001b) und Variantenvergleich (VAULT-001c) liegen vor. Einbindung in `omuntad` (VAULT-001f) und Vergütung mit Testledger (VAULT-001d) fehlen.
 - Beleg: [docs/v32/HEAL_UND_TRESOR_BESTAND.md](docs/v32/HEAL_UND_TRESOR_BESTAND.md)
-- Restarbeit: Unterpunkte a–d.
+- Restarbeit: Unterpunkte b–d und f.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### VAULT-001a – Vorhandene Tresorfunktionen verifizieren
 - Status: ERLEDIGT
@@ -771,28 +826,28 @@ Blockiert (0): keine
 - Abnahmenachweis: Nachlauf 2026-12-17 mit OpenSSL 3.5.4 und numpy: tests/v31/test_vault.py 16/16 und test_wallet_vault.py 2/2 grün.
 
 ### VAULT-001b – Tresordienst im Node (Mehrprozess)
-- Status: OFFEN
+- Status: IN_PRUEFUNG
 - Priorität: P1
 - Bereich: Tresor
 - Abhängigkeiten: VAULT-001a
 - Abnahme: Upload, Speicherung auf getrennten Prozessen, Liste, Abruf, Integrität, Wiederaufnahme; kein Klartext oder Schlüssel in Logs.
-- Stand: nicht begonnen
-- Beleg: ausstehend
-- Restarbeit: Implementierung.
+- Stand: Labordienst mit sieben Halterprozessen auf Loopback. Halter speichern atomar und prüfen jedes Fragment gegen die Merkle-Wurzel. Der Client führt Katalog, Upload-Journal und Chiffretext-Staging. Upload, Liste, Abruf aus k Fragmenten, Fehleranzeige, Erkennung beschädigter Fragmente, Speicherproben und Wiederaufnahme nach Neustart sind getestet. Klartext, Dateiname, Schlüssel und Papiercode erscheinen weder in Halterdateien noch in Logs. Der Dienst läuft neben `omuntad`, nicht darin.
+- Beleg: [Bericht](docs/v32/TRESOR_DIENST.md), [Dienst](src/omunta/v32/vault_service.py), [Mehrprozesstests](tests/v32/test_vault_service.py)
+- Restarbeit: Einbindung in `omuntad` mit Ledger-Anker und Beacon (VAULT-001f, nach Abstimmung); Review.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### VAULT-001c – Fragmentvarianten 5/7, 8/14, 20/50, 34/85
-- Status: OFFEN
+- Status: IN_PRUEFUNG
 - Priorität: P1
 - Bereich: Tresor
 - Abhängigkeiten: keine
 - Abnahme: Speicherfaktor, Nichterreichbarkeit, Datenverlust, Reparaturdauer und -bandbreite, Regionszuordnung bei mehr Fragmenten als Regionen mit gemeinsamem Ausfallrisiko.
-- Stand: nicht begonnen
-- Beleg: ausstehend
-- Restarbeit: Modell.
+- Stand: Modell und lokaler Codec-Lauf für alle vier Varianten. Speicherfaktor 1,4/1,75/2,5/2,5. Bei sieben Regionen überstehen 20/50 und 34/85 nur vier ganze Regionen. Ab 20/50 dominieren Regions- und Betreiberausfälle (≈ 10⁻⁸ statt < 10⁻³⁹ unabhängig). Jede Reparatur lädt unabhängig von der Variante die ganze Datei. Der Codec rekonstruiert nach genau n−k Verlusten byte-identisch.
+- Beleg: [Bericht](docs/v32/TRESOR_VARIANTEN.md), [Modell](src/omunta/research/vault_variants.py), [Werkzeug](tools/v32/vault_variants.py), [Daten](research/v32/vault_variants.json), [Tests](tests/v32/test_vault_variants.py)
+- Restarbeit: Fachreview der Annahmen (Abgangsrate, Regions- und Betreiberanteil); Prüfkosten je Fragment und Epoche bewerten; Wahl der Standardvariante durch den Eigentümer.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### VAULT-001d – Tresorvergütung mit privatem Testledger
 - Status: OFFEN
@@ -805,6 +860,18 @@ Blockiert (0): keine
 - Restarbeit: Integration.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
+
+### VAULT-001f – Tresordienst in omuntad einbinden
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Tresor, Node
+- Abhängigkeiten: VAULT-001b
+- Abnahme: `omuntad` startet den Halterdienst, Anker liegen im privaten Testledger, Platzierung über den Konsens-Beacon, Halter authentisieren sich; Mehrprozesstest mit synthetischen Dateien über Neustart; `make v19-e2e` grün.
+- Stand: Labordienst aus VAULT-001b läuft neben dem Node. Gemeinsame Änderungen an `omuntad` sind mit den parallelen Arbeiten abzustimmen.
+- Beleg: ausstehend
+- Restarbeit: Schnittstelle abstimmen, implementieren, testen.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
 
 ### VAULT-001e – Namenskollision `Vault` auflösen
 - Status: OFFEN
@@ -924,16 +991,16 @@ Blockiert (0): keine
 - Aktualisiert: 2026-12-17
 
 ### DOC-001a – Berichte unter docs/v32
-- Status: IN_ARBEIT
+- Status: IN_PRUEFUNG
 - Priorität: P2
 - Bereich: Dokumentation
 - Abhängigkeiten: keine
 - Abnahme: Berichte zu Skalierung, Vergütung, Geldmodell, Heal, Vault, Grenzen, Testbericht, Abnahmematrix und Abschluss (Q7, PoCC, Rotation-Mathematik liefert der parallele Thread).
-- Stand: Vorhanden: SKALIERUNG, VERGUETUNG, ROTATION_HORIZONT, HEAL_UND_TRESOR_BESTAND, FREIGABE, ECASH_SCHNITTSTELLEN, OMUNTA_ORG_STATUS_ENTWURF, ABSCHLUSSBERICHT; Testbericht unter research/v32. Fehlen: Geldmodell-Langfristbericht (ECON-001c), Abnahmematrix, Q7/PoCC-Berichte (paralleler Thread).
-- Beleg: [docs/v32/ABSCHLUSSBERICHT.md](docs/v32/ABSCHLUSSBERICHT.md), [research/v32/TEST_REPORT_V32.md](research/v32/TEST_REPORT_V32.md)
-- Restarbeit: Abnahmematrix und Geldmodellbericht ergänzen; nach Zusammenführung Q7/PoCC verlinken.
+- Stand: Vorhanden: SKALIERUNG, VERGUETUNG, ROTATION_HORIZONT, HEAL_UND_TRESOR_BESTAND, HEAL_BATCH, TRESOR_DIENST, TRESOR_VARIANTEN, FREIGABE, ECASH_SCHNITTSTELLEN, OMUNTA_ORG_STATUS_ENTWURF, ABSCHLUSSBERICHT; Geldmodell in aq7/ECONOMIC_SECURITY; Q7 und PoCC unter docs/v32/aq7; Testbericht unter research/v32. Neu: aus TODO.md erzeugte Abnahmematrix mit Generator und Test; Abschlussbericht um belegte Ergebnisse vom 2026-12-18 ergänzt (ECON, ROT, POCC, VAULT).
+- Beleg: [Abnahmematrix](docs/v32/ABNAHMEMATRIX.md), [Generator](tools/v32/acceptance_matrix.py), [Test](tests/v32/test_acceptance_matrix.py), [Abschlussbericht](docs/v32/ABSCHLUSSBERICHT.md), [Testbericht](research/v32/TEST_REPORT_V32.md)
+- Restarbeit: Testbericht nach der nächsten Gesamtregression erneuern; Q7-Wiederanlaufbericht (eigener Thread) verlinken; Review.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### DOC-001b – Englischer LaTeX-Forschungsentwurf
 - Status: OFFEN
@@ -1093,3 +1160,73 @@ Blockiert (0): keine
 | 2026-12-17 | TODO-001b | IN_PRUEFUNG | Erster GitHub-Lauf: Änderungsprüfung OK, Selbsttests scheiterten an tests/conftest.py (cryptography fehlt); auf --noconftest umgestellt | Lauf nach Korrektur |
 | 2026-12-17 | TODO-001b | IN_PRUEFUNG | Workflow `todo` nach Korrektur auf GitHub grün (Push von dev-todo) | PR-Fall |
 | 2026-12-17 | Q7-001, Q7-003, POCC-001, Q7-004 | Q7-004 neu: OFFEN | Doku docs/v32/aq7 vollständig (19 Dateien außer Paper); dev-todo 28eab1e nachgemergt | Paper (Q7-004), Q7-003a/b |
+| 2026-12-17 | BASE-001d | IN_ARBEIT | Regression auf dev, sieben Heal-Hashes abgeglichen, Manifesttest ergänzt | v28-Profiltest, Endlauf |
+| 2026-12-17 | BASE-001d | IN_ARBEIT | Alle kooperativen Profile nach Name statt Listenposition geprüft, 32 Profiltests grün | Endlauf |
+| 2026-12-17 | HEAL-001d | IN_ARBEIT | Signierter Entscheidungsstapel mit Manipulations- und Größenprüfung | Manifestbindung, Transaktionsprüfung, Refund und Node-Import. |
+| 2026-12-17 | SCALE-001h | IN_ARBEIT | Begrenzte Zertifikatsteile mit AQ7-Prüfung | Digest-Ankündigung und Lebenszyklus pro Quelle und Runde in omuntad integrieren. |
+| 2026-12-17 | SCALE-001f | IN_ARBEIT | Getrennte Custody-Belege mit gemeinsamer Bestätigung | Eigenes Genesis-Profil, Belegverfügbarkeit, Neustart und Zahlungsäquivalenz. |
+| 2026-12-17 | BASE-001d | IN_ARBEIT | Worker-Ausfall bei 600 offenen Dateien reproduziert, Plotter in Kindprozess isoliert, Dateilimit geprüft | Erneuter Gesamtlauf |
+| 2026-12-17 | PAY-001g | IN_ARBEIT | Genesis-gebundene FIFO-Rotation mit garantierter Frist ab akzeptierter Registrierung | Langlauf mit echten Lieferungen, vollständige Altprofilvergleiche und Review der Aufgabengerechtigkeit. |
+| 2026-12-17 | BASE-001d | IN_PRUEFUNG | 1.873 bestanden, 0 Fehler, 1 Skip, E2E 30/30 auf 12a4527. Wiederaufnahme aktualisiert | ENOSPC mit tmpfs-Mount-Rechten |
+| 2026-12-18 | HEAL-001d | IN_ARBEIT | AQ7-Manifest aus einer finalisierten Zahlung mit zwei Eingängen geprüft. Quorum bindet alle Stapel an einen Kopf. | Transaktionskörper, Eingangsabhängigkeiten, Refund und Node-Import |
+| 2026-12-18 | HEAL-001d | IN_ARBEIT | Zahlungskörper und Eingangsabhängigkeiten gegen dasselbe Manifest geprüft. Labortest mit Folgezahlung, fehlenden oder doppelten Körpern und Refund-Eingang. | Zertifizierte Payouts, atomarer Node-Import und Belegweiterleitung |
+| 2026-12-18 | ECON-001b | ERLEDIGT | Geldmengenerhaltung über Halving, Auszahlung, Guardian-Austausch, Recycling, Replay und Checkpoint-Wiederherstellung atomgenau geprüft. | – |
+| 2026-12-18 | PAY-001g | IN_PRUEFUNG | 48 gesättigte Runden mit signierten Lieferbelegen. Aufnahme nach 2/4 Runden, erste Zahlung nach 3/5 Runden, je 24 vergütete Aufgaben. | Knappheit, Ausfälle, weitere Altprofilkonfigurationen |
+| 2026-12-18 | SCALE-001h | IN_ARBEIT | Signierte Digest-Ankündigung und begrenzte Rekonstruktion je Quelle und Runde geprüft, mit Neuabruf nach Abbruch. | Peer-Nachrichten und Prozessprüfung |
+| 2026-12-18 | HEAL-001b | IN_ARBEIT | Dateicodec mit byte-identischen MSR- und RS-Fragmenten, Restore über 64 MiB, atomarer Dateiübernahme und geprüftem Neuversuch. | Signierte Layouts, Abruf und Ledger-Import |
+| 2026-12-18 | SCALE-001f | IN_ARBEIT | Registry-Labor vergleicht identische Abrechnung für Einzelbelege und bestätigten AQ7-Stapel, auch bei Teillieferung. | Genesis-Profil, Belegabruf, Wiederanlauf und Multiprozess-Abnahme |
+| 2026-12-18 | ECON-001c | IN_PRUEFUNG | Kostenarten und Preisrückgänge für 100 bis 1.000.000 Teilnehmer modelliert. Nominelle Reserve und durchsetzbaren Verlust separat ausgewiesen. | Fachreview |
+| 2026-12-18 | PAY-001g | IN_PRUEFUNG | Knappe Aufgaben und einzelner Lieferausfall über 48 Runden geprüft, drei Parametersätze der sieben Altprofile gegen 5b70f2c verglichen. | Fachreview ungleichmäßiger Takte und Ausfälle |
+| 2026-12-18 | BASE-001b | IN_PRUEFUNG | Sammelfehler des schnellen CI-Jobs mit fehlendem NumPy reproduziert. v31-Laborabhängigkeiten in beiden Jobs explizit aktiviert. | Korrigierten GitHub-Lauf auswerten |
+| 2026-12-18 | BASE-001f | ERLEDIGT | Flaky-Test reproduziert. Nullbytes waren auf dem Füllblatt bereits der gültige Inhalt. Garantierte Bitänderung und deterministischer Füllblatt-Test hinzugefügt. | – |
+| 2026-12-18 | SCALE-001i | IN_ARBEIT | Collectortest mit 56, 84 und 112 Sitzen. Bei 112 Sitzen braucht das Quorum nach Pufferverlust erneut zugestellte Stimmen. | Mehrprozessmessung und Pufferanpassung |
+| 2026-12-18 | HEAL-001d | IN_ARBEIT | Signierter AQ7-Checkpoint bindet Payouts und Zustand. Laborreplik prüft den vollständigen Beleg und übernimmt den nächsten zertifizierten Block. | Persistenz, Transport und vollständige Größenmessung |
+| 2026-12-18 | HEAL-001b | IN_ARBEIT | Node prüft staged Fragmente dateibasiert vor dem Austausch und liest beim MSR-Versand nur den angeforderten Chunk. | Dateibasierte Snapshot-Erzeugung, Abruf und Ledger-Import |
+| 2026-12-18 | PAY-001g, PAY-001d | PAY-001g ERLEDIGT | Aufnahmefrist von 3/6 Runden mit neun übersprungenen Slots und drei Lieferausfällen bestätigt. Bei ungeradem Takt 8/12/12/16 Aufgaben beobachtet. | Zuteilungsfairness in PAY-001d |
+| 2026-12-18 | PAY-001d | IN_PRUEFUNG | Aufgabenbasierter Prototyp teilt im Vergleich 11/12/12/13 Aufgaben zu. Konservative Wartezeitschranke für vollständige Lieferungen dokumentiert. | Neustart, verspätete Zustellung und wiederholte Ausfälle |
+| 2026-12-18 | SCALE-001h | IN_ARBEIT | 336 Signaturen über den TCP-Peer-Rahmencodec übertragen. Abbruch nach erstem Teil und vollständiger Neuabruf geprüft. | omuntad-Integration und Prozessprüfung |
+| 2026-12-18 | HEAL-001d | IN_ARBEIT | Verifizierten AQ7-Checkpoint atomar in SQLite installiert, Neustart mit Folgeblock geprüft und identischen Folge-Checkpoint erzeugt. | Peer-Transport, omuntad-Import und Größenvergleich |
+| 2026-12-18 | HEAL-001b | IN_ARBEIT | Dateibasierter Abruf und Rekonstruktion im Node-Staging. Neue Serviceinstanz verwendet geprüfte Stücke und fordert beschädigte Stücke erneut an. | Dateibasierter Export und größeres Peer-Format |
+| 2026-12-18 | HEAL-001b | IN_ARBEIT | Dateibasierter Export liefert identische Fragmente. 29-Prozess-Test auf 17d7e4f stellt acht verlorene Ledger wieder her und bestätigt Übereinstimmung. | Größeres Peer-Format und begrenzte Dekodierung |
+| 2026-12-18 | BASE-001b, TODO-001b | ERLEDIGT | Vier grüne GitHub-Jobs auf 07b4a61 und vollständige Suite-Zuordnung bestätigt. TODO-Workflow auf PR #8 und dev-Push grün. | Branchschutz und spätere Endregression bleiben separate Aufgaben |
+| 2026-12-18 | ECON-001c | ERLEDIGT | Fachreview dokumentiert die Kostenbasis und trennt atomgenaue Planemission, modellierte Reserve und unbekannten Verlust. | – |
+| 2026-12-18 | ROT-001c | ERLEDIGT | Reguläre Amtszeit, Sperrwahl, verspätete Bewerbung und verlängertes Mandat ohne Nachfolger im Registry-Labor geprüft. | – |
+| 2026-12-18 | ROT-001b | IN_ARBEIT | Kapazitätsgewichtung und zwei Auslosungsvarianten mit globalem Kohorten-Cap zum Simulator hinzugefügt und getestet. | Gepaarter Vergleich |
+| 2026-12-18 | Q7-003b | IN_ARBEIT | Startquorum als Sperre im AQ7-Prozessnetz beobachtet, Regression für Q7 und AQ7 und gezielte Korrektur bei intaktem Ledger. | Prozessvergleiche, Wiederholungen und Partitionen |
+| 2026-12-18 | Q7-003b | IN_ARBEIT | Prozessprobe misst wiederholte Starts vom Halteschritt, verlangt alle Endpunkte und paginiert die gemeinsame zertifizierte Historie. | Messreihen und Auswertung |
+| 2026-12-18 | Q7-003b | IN_ARBEIT | Loopback-Probe trennt erreichbare TLS-Pfade zweier laufender Guardian-Gruppen und prüft nach Zusammenschaltung den zertifizierten Verlauf aller Prozesse. | Partition und Wiedervereinigung für beide Profile messen |
+| 2026-12-18 | ROT-001a | IN_PRUEFUNG | Kohortenrechnung mit den modellierten AQ7-Blockadegrenzen verbunden. Voraussetzung der 308-Wochen-Grenze präzisiert. | Beobachtete Wartezeiten |
+| 2026-12-18 | ROT-001b | IN_ARBEIT | Reproduzierbaren Vergleichslauf und Tests für gemeinsame Bewerbungen, Aufnahmerückstand und offene Wartezeiten ergänzt. | Referenzdaten und Auswertung |
+| 2026-12-18 | ROT-001a, ROT-001b | ERLEDIGT | 16 gepaarte Regelläufe und fünf 308-Sitze-Läufe dokumentiert. Basis-Cap nach 307,34 Wochen erstmals eingehalten. | – |
+| 2026-12-18 | VAULT-001c | OFFEN → IN_PRUEFUNG | Vier Fragmentvarianten modelliert und mit dem v0.31-Codec rekonstruiert. Breite Codes überstehen bei sieben Regionen nur vier Regionsausfälle; korrelierte Ausfälle dominieren. | Fachreview, Prüfkosten, Standardwahl |
+| 2026-12-18 | Q7-001a | OFFEN → IN_ARBEIT | Abnahme um Protokollmodellprüfung erweitert, Z3 für allgemeines n und TLA+/TLC für das Protokoll gewählt. | Z3-Beweise, TLA+-Modell |
+| 2026-12-18 | VAULT-001, VAULT-001b, VAULT-001f | VAULT-001b OFFEN → IN_PRUEFUNG; VAULT-001f neu: OFFEN | Tresordienst mit sieben Halterprozessen: Upload, Liste, Abruf, Integrität, Fehleranzeige, Wiederaufnahme, keine Geheimnisse in Logs. | Einbindung in omuntad (VAULT-001f) |
+| 2026-12-18 | POCC-001 | IN_ARBEIT | Plot-IDs im Register an den Ticket-Schlüssel gebunden; Blockade durch frühere Meldung eines fremden Plots verhindert. Testmodul lief ohne chiapos komplett nicht, jetzt nur der Plot-Test übersprungen. | 1,75-MiB-Probe, Kostenannahmen, vertrauensloser Bandbreitenbeweis, S0-Entscheidung |
+| 2026-12-18 | Q7-001a | IN_ARBEIT | Z3-Beweise der AQ7-Sätze für n = 4 und alle n ≥ 8 (unbeschränkt), Mutationen je Geometrie widerlegt, Kodierung gegen Produktion getestet. | TLA+-Protokollmodell |
+| 2026-12-18 | SCALE-001i | IN_ARBEIT | Globaler Puffer legt bei verworfenen Nachrichten keine leeren Instanzen mehr an. Pufferhöchststand und Verwürfe sind messbar. | Messung im Mehrprozessnetz und Anpassung der AQ7-Geometrie |
+| 2026-12-18 | Q7-003b | IN_ARBEIT | Ein Wiederholungslauf verlor unter gleichzeitiger CPU-Last mehrere API-Stichproben. Parallele Abfragen und kurze Wiederholungen halten die Prüfung aller Knoten aufrecht. Ein Sample nach der Frist zählt nicht als rechtzeitige Wiederaufnahme. | Neue Messreihe unter geringerer Fremdlast |
+| 2026-12-18 | POCC-001 | IN_ARBEIT | 1,75-MiB-Probe über TCP gemessen: Gleichzeitigkeit begrenzt einen Uplink, nacheinander bestehen alle. An der Grenze scheitern ehrliche Prover. Die v0.31-Probe belegt nur 2,94 statt 5 Mbit/s. | Toleranz, Probengröße, WAN-Messung, S0-Entscheidung |
+| 2026-12-18 | Q7-003b | IN_ARBEIT | Vor dem Fix hielten beide Profile nach Neustart auf Schritt 13. AQ7-Pilot nach Fix öffnet den Signierer nach 8,573 s und zertifiziert weiter. Die Wiedervereinigung der AQ7-Partition gelang in 21,74 s mit übereinstimmenden Zertifikaten. | Wiederholungsmessung und Q7-Partition |
+| 2026-12-18 | ECON-001 | IN_ARBEIT → IN_PRUEFUNG | Alle Halbierungsgrenzen, Emissionsende und 46-%-Reserve-Rundung atomgenau geprüft; Register über zweite Halbierung und Emissionsende mit Replay. | Fachreview, Feldeingaben |
+| 2026-12-18 | SCALE-001f | IN_ARBEIT | Native AQ7-Stapelbestätigung bindet Genesis, Registry-Konfiguration und Zuteilung. Test weist Laborsignaturen, falsche Chain und zu kleines Quorum ab. | Opt-in-Profil, Ledger und P2P |
+| 2026-12-18 | DOC-001a | IN_ARBEIT → IN_PRUEFUNG | Abnahmematrix aus TODO.md erzeugt; Abschlussbericht um belegte Ergebnisse zu ECON, ROT, POCC und VAULT ergänzt. | Testbericht nach Gesamtregression, Q7-Wiederanlaufbericht verlinken |
+| 2026-12-18 | ROT-001e | neu: OFFEN | Bewerber aus der Genesis-Kohorte wartet unter F unbeschränkt, solange anderswo ein Gründer im Übergangsmandat sitzt; Test ergänzt. | Regelvergleich, Eigentümerentscheidung |
+| 2026-12-18 | SCALE-001f | IN_ARBEIT | Genesis-Profil aktiviert Stapelprüfung in der Registry. Vergütungs- und Reserveabrechnung stimmen bei voller und teilweiser Lieferung mit Einzelbelegen überein. | Erzeugung, Peer-Abruf und Prozessabnahme |
+| 2026-12-18 | POCC-001, VAULT-001b, VAULT-001c, ROT-001 | unverändert | CHANGELOG-Einträge für die Laborarbeiten nachgetragen; ROT-001 verweist auf ROT-001e. | – |
+| 2026-12-18 | SCALE-001f | IN_ARBEIT | Node nimmt vollständig signierte Lieferstapel über den bestehenden Nachrichtenpfad an. SQLite-Neustart, Vorschlag, Scope-Löschung und verifizierte Abrechnung geprüft. | Automatische Sammlung, Teilnachrichten und Prozessprüfung |
+| 2026-12-18 | HEAL-001b | IN_ARBEIT | Veraltete Prüfsumme von tests/heal/test_operational.py in HEAL-SHA256SUMS korrigiert; Manifesttest wieder grün. | – |
+| 2026-12-18 | HEAL-001b | IN_ARBEIT | Werkzeug tools/heal/heal_sums.py (write/check) für HEAL-SHA256SUMS; ledger.py-Prüfsumme nach 33cbeb5 korrigiert; Schritt in die Commit-Reihenfolge aufgenommen. | – |
+| 2026-12-18 | Q7-003b | IN_ARBEIT | Die durch AQ7-Partitionssimulation reproduzierte Ausnahme in der Übergangsdiagnose behoben. Regionale Defizitwerte und Rückkehr eines Sitzes für 28 und 56 Sitze geprüft. | Wiederanlaufmessreihen auswerten |
+| 2026-12-18 | SCALE-001i, SCALE-001d | IN_ARBEIT | Adress- und Portplanung für 112 Guardians und zwei Full Nodes geprüft. Mit echten Deklarationen überschreitet der kanonische Genesis-Fingerprint-Eingang ab 84 der geprüften Sitze das 2-MiB-Limit. | Genesis-Datenpfad, Mehrprozessmessung und Pufferanpassung |
+| 2026-12-18 | SCALE-001f | IN_ARBEIT | 30 Prozesse zertifizierten und vergüteten zwei Lieferungen aus einem an genau einen Full Node eingereichten Stapel. 199.270 statt 384.945 Byte. | Automatische Unterschriftensammlung und Teilnachrichten |
+| 2026-12-18 | SCALE-001d | IN_PRUEFUNG | AQ7-Genesis-Fingerprint inkrementell je Deklaration berechnet. Kanonischer Hash bei 28 und 84 Sitzen verglichen; Nachrichtengröße weiterhin begrenzt. | Große Genesis-Dateien laden und transportieren |
+| 2026-12-18 | Q7-001 | IN_ARBEIT | Fehlerbudget je geplanter Geometrie 28 … 840 exakt hergeleitet: kombiniertes Budget, Restbudget g_k nach k Regionsausfällen, byzantinische Regionen B_k = 2T − N − kn. | Statusmatrix bewiesen/geprüft/offen, Bericht |
+| 2026-12-18 | POCC-001 | IN_ARBEIT | Probe gewählt: 4 s Vorlauf, 20 s Messfenster, 30 ‰ Gruppentoleranz, 15 MB je Einheit; Überanspruch 3,1 % statt 17 %. research/v32/SHA256SUMS für economics.json und rot_horizon.json nachgezogen. | WAN-Messung, S0-Entscheidung |
+| 2026-12-18 | Q7-001a | IN_ARBEIT | TLA+-Modelle angelegt: Protokoll mit Epochenwechsel, konkurrierenden Nachfolgern und Partitionen (Apalache, induktive Invariante) und Stillstand/Wiederanlauf (TLC, erster Lauf ohne Verletzung). Erster Apalache-Entwurf war zu langsam und wurde umgebaut. | Induktionsschritte, Gegenproben, TLC-Konfigurationen |
+| 2026-12-18 | Q7-002 | IN_PRUEFUNG | Korrelierte Ausfälle nach Zone, Region, Anbieter und Betreiber für 28 … 840 Sitze modelliert; Empfindlichkeitstabellen für Verfügbarkeit und Sicherheit. Infrastrukturkonzentration und Dreierzonen begrenzen, nicht die Sitzzahl. | Zweitprüfung, Messwerte, Durchsetzung der Obergrenzen |
+| 2026-12-18 | Q7-001a | IN_ARBEIT | Protokollmodell auf skalare Variablen je Region umgestellt (funktionswertiger Entwurf: Apalache-Typprüfung und SMT zu langsam), Z3-Satz „drei ganze Regionen blockieren“ ergänzt, TLC-Läufer für Stillstand und Wiederanlauf. Manifest des vorigen Commits enthielt eine ungestagte Datei, hier korrigiert. | Induktionsschritte je Geometriepaar, TLC-Läufe |
+| 2026-12-18 | Q7-001a | IN_ARBEIT | Apalache: Invariante nur nach dem Schritt und als eine Bedingung prüfen (303 Teilbedingungen je Übergang waren zu langsam); TLC-Auswertung erkennt Lebendigkeitsverletzungen der aktuellen TLC-Ausgabe. MATHEMATICAL_PROOFS.md verweist auf die Z3-Beweise. | Induktionsschritte, Bericht |
+| 2026-12-18 | Q7-001a | IN_ARBEIT | TLC für 28 Sitze: vier Ausfallvektoren mit Quorum werden nach Wiedervereinigung final, drei ohne Quorum stehen sicher (Invariante hält, Lebendigkeit wie erwartet verletzt). Bericht FORMAL_VERIFICATION.md angelegt. | Apalache-Induktionsschritte |
+| 2026-12-18 | Q7-005, Q7-001b | neu: OFFEN | Befunde aus Q7-002 (Anbieter- und Zonenobergrenzen) und Grenzen des Protokollmodells aus Q7-001a als eigene Aufgaben angelegt. | Entscheidung zu Obergrenzen, Modellerweiterung |
+| 2026-12-18 | Q7-001a | IN_ARBEIT | Apalache: Gegenproben mit 2T − N byzantinischen Sitzen (alte Konfiguration) und mit drei byzantinischen Regionen finden Konflikte; Induktionsschritt „byzantinisch in zwei Regionen“ 28 → 56 hielt. Erhaltung und Nichtnegativität als je eine Prüfbedingung gruppiert, weil 300 triviale Bedingungen je Übergang die Laufzeit bestimmten; Läufe mit dem neuen Stand wiederholt. | Induktionsschritte 28 → 56, 560 → 840 |
+| 2026-12-18 | Q7-001, Q7-001a | IN_ARBEIT → IN_PRUEFUNG | Apalache-Induktion für 28 → 56, 56 → 28, 560 → 840 (Byzantinerschranke und zwei Regionen) hält, Gegenproben finden Konflikte; Bericht FORMAL_VERIFICATION.md mit Statusmatrix bewiesen/begrenzt geprüft/offen. | Zweitprüfung, weitere Geometriepaare, Q7-001b |

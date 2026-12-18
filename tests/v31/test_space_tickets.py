@@ -15,10 +15,10 @@ GiB = 1 << 30
 
 
 @pytest.fixture(scope="module")
-def plotted(tmp_path_factory):
+def plotted(tmp_path_factory, create_ticket_plot):
     d = str(tmp_path_factory.mktemp("plots"))
     pub, _ = pq.keypair()
-    chiapos.DiskPlotter().create_plot_disk(d, d, d, "a.plot", 18, bytes(48), P.plot_id(pub, 0), 200, 32, 2000, 2, False)
+    create_ticket_plot(d, P.plot_id(pub, 0))
     return pub, chiapos.DiskProver(os.path.join(d, "a.plot"))
 
 

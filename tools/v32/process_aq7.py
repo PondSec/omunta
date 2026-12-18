@@ -4,6 +4,9 @@
 the guaranteed tolerance (h seats: progress expected); one more seat in the
 same five regions (load h+1: safe halt expected); restart one seat (resume).
 Records per-process CPU seconds and RSS from /proc.
+Use ``--trials`` to repeat the halt and restart with the same keys and disks.
+Each sample measures from process start until all live nodes have advanced
+beyond the common halted step, polling at one-second intervals.
 
     PYTHONPATH=src python tools/v32/process_aq7.py --n 8 --round-seconds 30 --out research/v32/scaling/process-aq7-56.json
 
@@ -39,6 +42,8 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
+from statistics import median
 from urllib.request import urlopen
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -51,29 +56,44 @@ from omunta.core.codec import encode  # noqa: E402
 from omunta.core import genesis as G  # noqa: E402
 
 
+def loopback_addresses(layout, full_nodes, base, p2p_listen_offset=0):
+    first_full_port = max(95, len(layout))
+    api_offset = max(100, first_full_port + len(full_nodes))
+    last_port = base + max(p2p_listen_offset, api_offset) + first_full_port + len(full_nodes) - 1
+    if base < 1 or last_port > 65535:
+        raise ValueError("process probe ports outside the TCP port range")
+    ips, ports = {}, {}
+    for i, (_, seat) in enumerate(layout):
+        group, host = divmod(i, 240)
+        ips[seat] = f"127.{10 + host}.{group}.1"
+        ports[seat] = (base + i, base + api_offset + i)
+    for i, node in enumerate(full_nodes):
+        port = base + first_full_port + i
+        ips[node], ports[node] = f"127.250.{i}.1", (port, port + api_offset)
+    return ips, ports
+
+
 class Net:
-    def __init__(self, root, profile, base, round_seconds, n=4):
+    def __init__(self, root, profile, base, round_seconds, n=4, *, p2p_listen_offset=0, full_nodes=1):
         self.root, self.base = root, base
         sizes = [n] * 7
         layout = devnet.layout(sizes)
-        self.ips, self.ports = {}, {}
-        endpoints = {}
-        for i, (_, seat) in enumerate(layout):
-            self.ips[seat] = f"127.{10 + i}.0.1"
-            self.ports[seat] = (base + i, base + 100 + i)
-            endpoints[seat] = {"host": self.ips[seat], "port": base + i}
+        self.full_nodes = [f"full{i}" for i in range(full_nodes)]
+        self.ips, self.ports = loopback_addresses(layout, self.full_nodes, base, p2p_listen_offset)
+        endpoints = {seat: {"host": self.ips[seat], "port": self.ports[seat][0]} for _, seat in layout}
         ops = devnet.make_operators(sizes, endpoints=endpoints)
         from omunta.core.rewards import delivery_task_bound
         tasks = min(4, delivery_task_bound(7 * n))
         params = P.cooperative(round_seconds, profile=profile, qualification_min_rounds=0, qualification_min_tasks=0,
                                tasks=tasks)
-        roster = [{k + "_key": K.write_key(os.path.join(root, "full0", "keys", k + ".key"), k, pq.new_seed())
-                   for k in ("service", "payout")}]
+        roster = []
+        for node in self.full_nodes:
+            roster.append({kind + "_key": K.write_key(os.path.join(root, node, "keys", kind + ".key"), kind, pq.new_seed())
+                           for kind in ("service", "payout")})
         g = devnet.make_genesis(ops, network="omunta-aq7-lab", params=params, start_unix=int(time.time()) + 20,
                                 full_rewards=roster)
         self.chain = G.fingerprint(g)
-        self.nodes = [o.seat for o in ops] + ["full0"]
-        self.ips["full0"], self.ports["full0"] = "127.250.0.1", (base + 95, base + 195)
+        self.nodes = [o.seat for o in ops] + self.full_nodes
         for o in ops:
             d = os.path.join(root, o.seat)
             os.makedirs(os.path.join(d, "keys"), mode=0o700, exist_ok=True)
@@ -96,11 +116,12 @@ name = "{n}"
 
 [p2p]
 listen_host = "{ip}"
-listen_port = {p2p}
-bootstrap = {boot if n == "full0" else "[]"}
+listen_port = {p2p + p2p_listen_offset}
+bootstrap = {boot if n in self.full_nodes else "[]"}
 allow_private = true
 allow_loopback = true
 advertise_host = "{ip}"
+advertise_port = {p2p}
 source_host = "{ip}"
 
 [api]
@@ -108,6 +129,7 @@ listen_host = "127.0.0.1"
 listen_port = {api}
 ''')
         self.procs = {}
+        self.engine_stats = {}
 
     def start(self, n):
         log = open(os.path.join(self.root, n + ".log"), "a")
@@ -129,20 +151,35 @@ listen_port = {api}
         with urlopen(f"http://127.0.0.1:{self.ports[n][1]}/v1/status", timeout=5) as f:
             return json.load(f)
 
+    def signer_gate(self, n):
+        with urlopen(f"http://127.0.0.1:{self.ports[n][1]}/v1/heal", timeout=5) as f:
+            state = json.load(f)
+        return {key: state[key] for key in ("gate", "signer_locked")}
+
     def steps(self):
-        out = {}
-        for n in self.procs:
+        def sample(n):
             try:
                 s = self.status(n)
-                out[n] = (s["step"], s.get("head"))
+                return (s["step"], s.get("head")), s.get("engine", {})
             except (OSError, ValueError, KeyError):
-                out[n] = None
-        return out
+                return None, {}
+
+        with ThreadPoolExecutor(max_workers=16) as pool:
+            measured = dict(zip(self.procs, pool.map(sample, self.procs)))
+        self.engine_stats = {node: stats for node, (_, stats) in measured.items()}
+        return {node: step for node, (step, _) in measured.items()}
 
     def heads(self, n, start, end):
-        with urlopen(f"http://127.0.0.1:{self.ports[n][1]}/v1/registry/steps?from={start}&limit={end - start}",
-                     timeout=10) as f:
-            return [r["value"] for r in json.load(f)["records"]]
+        history = []
+        for offset in range(start, end, 50):
+            count = min(50, end - offset)
+            with urlopen(f"http://127.0.0.1:{self.ports[n][1]}/v1/registry/steps?from={offset}&limit={count}",
+                         timeout=10) as f:
+                records = json.load(f)["records"]
+            if [r["step"] for r in records] != list(range(offset, offset + count)):
+                raise ValueError(f"{n}: incomplete certified history at {offset}")
+            history.extend(r["value"] for r in records)
+        return history
 
 
 def proc_usage(net):
@@ -164,17 +201,20 @@ def proc_usage(net):
 
 def observe(net, seconds, label, log):
     t0 = time.monotonic()
-    first = net.steps()
+    first = active_steps(net, label)
     u0 = proc_usage(net)
     time.sleep(seconds)
-    last = net.steps()
+    last = active_steps(net, label)
     u1 = proc_usage(net)
-    live = [n for n in last if last[n] is not None and first.get(n) is not None]
-    adv = {n: last[n][0] - first[n][0] for n in live}
+    adv = {n: last[n][0] - first[n][0] for n in last}
     row = {"phase": label, "seconds": round(time.monotonic() - t0, 1), "live": len(net.procs),
-           "min_step": min(last[n][0] for n in live), "max_step": max(last[n][0] for n in live),
+           "min_step": min(s[0] for s in last.values()), "max_step": max(s[0] for s in last.values()),
            "advanced_min": min(adv.values()), "advanced_max": max(adv.values())}
-    common = [n for n in u1 if n in u0 and n != "full0"]
+    guardian_stats = [stats for n, stats in net.engine_stats.items() if n not in net.full_nodes]
+    if guardian_stats and all("future_buffer_peak" in stats for stats in guardian_stats):
+        row["guardian_future_buffer_peak_max"] = max(stats["future_buffer_peak"] for stats in guardian_stats)
+        row["guardian_future_buffer_dropped_total"] = sum(stats["future_buffer_dropped"] for stats in guardian_stats)
+    common = [n for n in u1 if n in u0 and n not in net.full_nodes]
     if common:
         el = time.monotonic() - t0
         cpu = [(u1[n][0] - u0[n][0]) / el for n in common]
@@ -188,17 +228,43 @@ def observe(net, seconds, label, log):
 
 
 def agree(net, upto):
+    if not net.procs or upto <= 0:
+        return False
     ref = None
     for n in net.procs:
         try:
             h = net.heads(n, 0, upto)
-        except OSError:
-            continue
+        except (OSError, ValueError, KeyError):
+            return False
         if ref is None:
             ref = h
-        elif h[: len(ref)] != ref[: len(h)]:
+        elif h != ref:
             return False
-    return ref is not None
+    return True
+
+
+def active_steps(net, label, timeout=20):
+    deadline = time.monotonic() + timeout
+    while True:
+        samples = net.steps()
+        missing = [n for n in net.procs if samples.get(n) is None]
+        if not missing:
+            return samples
+        if time.monotonic() >= deadline:
+            raise RuntimeError(f"{label}: missing API samples from {sorted(missing)}")
+        time.sleep(1)
+
+
+def wait_for_resume(net, halted_step, deadline):
+    while time.monotonic() < deadline:
+        cur = net.steps()
+        observed_at = time.monotonic()
+        if observed_at > deadline:
+            break
+        if cur and all(sample is not None and sample[0] > halted_step for sample in cur.values()):
+            return observed_at
+        time.sleep(1)
+    return None
 
 
 def pattern(n):
@@ -225,9 +291,13 @@ def main():
     ap.add_argument("--round-seconds", type=int, default=15)
     ap.add_argument("--base", type=int, default=32000)
     ap.add_argument("--observe", type=int, default=90)
+    ap.add_argument("--trials", type=int, default=1)
+    ap.add_argument("--resume-deadline", type=int, help="maximum observation time per restart, in seconds")
     ap.add_argument("--out")
     ap.add_argument("--keep-logs", help="copy node logs here before the temp dir is removed")
     a = ap.parse_args()
+    if a.trials < 1 or a.observe < 1 or (a.resume_deadline is not None and a.resume_deadline < 1):
+        ap.error("trials and observation durations must be positive")
     t0 = time.time()
     log = []
     n = a.n
@@ -253,32 +323,37 @@ def main():
             observe(net, 2 * a.round_seconds, f"settle tolerance h={sum(m)}", log)
             r1 = observe(net, a.observe, f"{sum(m)} down {m}", log)
             extra = f"r{j}-g{m[j]}"
-            net.stop(extra)
-            observe(net, 2 * a.round_seconds, "settle h+1", log)
-            r2 = observe(net, a.observe, f"{sum(beyond)} down {beyond}", log)
-            net.start(extra)
-            # resume is measured, not assumed: poll until every live node advances or the
-            # peer-backoff cap (bootstrap.BACKOFF_MAX = 300 s) plus two rounds has passed
-            t_restart = time.monotonic()
-            base_steps = net.steps()
-            resume_s = None
-            while time.monotonic() - t_restart < 300 + 4 * a.round_seconds:
-                time.sleep(5)
-                cur = net.steps()
-                if all(cur.get(k) is not None and base_steps.get(k) is not None and cur[k][0] > base_steps[k][0]
-                       for k in cur if cur.get(k) is not None):
-                    resume_s = round(time.monotonic() - t_restart, 1)
-                    break
-            log.append({"phase": "restart: wait for resume", "seconds_to_resume": resume_s})
-            r3 = observe(net, a.observe, "one seat back", log)
-            final = net.steps()
-            upto = min(v[0] for v in final.values() if v is not None)
+            trials = []
+            for trial in range(1, a.trials + 1):
+                net.stop(extra)
+                observe(net, 2 * a.round_seconds, "settle h+1", log)
+                halted = observe(net, a.observe, f"{sum(beyond)} down {beyond}", log)
+                halted_step = halted["max_step"]
+                halt_ok = (halted["advanced_max"] == 0 and halted["min_step"] == halted_step
+                           and agree(net, halted_step))
+                t_restart = time.monotonic()
+                net.start(extra)
+                deadline = t_restart + (a.resume_deadline or 300 + 4 * a.round_seconds)
+                resumed_at = wait_for_resume(net, halted_step, deadline)
+                latency = None if resumed_at is None else round(resumed_at - t_restart, 1)
+                continued = observe(net, a.observe, "one seat back", log)
+                upto = continued["min_step"]
+                result = {"trial": trial, "halted": halt_ok, "halted_step": halted_step,
+                          "seconds_to_resume": latency, "progress_after_restart": continued["advanced_min"] > 0,
+                          "agree_on_all_steps": agree(net, upto), "checked_steps": upto,
+                          "restart_signer": net.signer_gate(extra)}
+                trials.append(result)
+                print(json.dumps(result), flush=True)
+            samples = [r["seconds_to_resume"] for r in trials if r["seconds_to_resume"] is not None]
             res = {"profile": a.profile, "n": n, "guardians": 7 * n, "round_seconds": a.round_seconds,
                    "processes": len(net.nodes), "boot_ok": boot_ok, "seconds_to_step3": start_s,
-                   "phases": log, "agree_on_all_steps": agree(net, upto), "checked_steps": upto,
+                   "phases": log, "trials": trials, "checked_steps": trials[-1]["checked_steps"],
+                   "agree_on_all_steps": all(r["agree_on_all_steps"] for r in trials),
                    "progress_all_up": r0["advanced_min"] > 0, "progress_at_tolerance": r1["advanced_min"] > 0,
-                   "halt_beyond_tolerance": r2["advanced_max"] == 0 and r2["min_step"] == r2["max_step"],
-                   "resumed": r3["advanced_min"] > 0, "seconds_to_resume": resume_s, "wall_seconds": round(time.time() - t0, 1),
+                   "halt_beyond_tolerance": all(r["halted"] for r in trials),
+                   "resumed": all(r["seconds_to_resume"] is not None and r["progress_after_restart"] for r in trials),
+                   "seconds_to_resume": trials[0]["seconds_to_resume"], "median_resume_seconds": median(samples) if samples else None,
+                   "wall_seconds": round(time.time() - t0, 1),
                    "cpus": os.cpu_count()}
         finally:
             net.stop(*list(net.procs))

@@ -139,7 +139,7 @@ class DynamicAccounts(Accounts):
             self.pool -= paid
             self.recycle[seat] -= paid
         if count:
-            delivered = {v["op"] for v in rnd["full_service"]}
+            delivered = self.delivered_operators(rnd)
             offset = slot
             if self.p["reward_model"] in ("weighted-cursor", "split-cursor"):
                 period = next(i for i in range(1, len(full) + 1) if i * count % len(full) == 0)

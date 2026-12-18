@@ -29,7 +29,9 @@ Q7-003, Q7-003a, Q7-003b und POCC-001.
 | [ADAPTIVE_Q7.md](ADAPTIVE_Q7.md) | Regel, Parameter, Implementierungen |
 | [MATHEMATICAL_PROOFS.md](MATHEMATICAL_PROOFS.md) | Beweise und widerlegte Vermutungen |
 | [MAXIMALITY.md](MAXIMALITY.md) | Maximalität von Q7 und AQ7 |
+| [FORMAL_VERIFICATION.md](FORMAL_VERIFICATION.md) | Z3-Beweise für alle n, Fehlerbudget je Geometrie, TLA+-Modelle; bewiesen / begrenzt geprüft / offen |
 | [THIRTY_YEAR_MODEL.md](THIRTY_YEAR_MODEL.md) | Risikomodell, Dimensionierung |
+| [CORRELATED_RISK.md](CORRELATED_RISK.md) | Korrelierte Ausfälle nach Zone, Region, Anbieter, Betreiber |
 | [RECONFIGURATION.md](RECONFIGURATION.md) | Übergänge, Zertifikate, Regler |
 | [ROTATION.md](ROTATION.md) | Auswahlverfahren A–F |
 | [POCC.md](POCC.md) | Proof of Continuous Capacity |

@@ -1,0 +1,112 @@
+{
+  "not_run": {
+    "bmc_over_new_28_56": "Gegenprobe in der Nachfolgekonfiguration braucht Tiefe 8; nach 20 min bei Tiefe 6 abgebrochen. Ersatz: Z3-Mutationen je Geometrie (aq7_smt.json).",
+    "other_pairs": "56 -> 84 ... 420 -> 560 und 840 -> 560 nicht ausgef\u00fchrt (Laufzeit)."
+  },
+  "runs": {
+    "bmc_over_old_28_56": {
+      "N0": 28,
+      "N1": 56,
+      "cinit": "CInitOverOld",
+      "expected": "violated",
+      "kind": "bmc",
+      "length": 8,
+      "note": "State 4: state invariant 0 violated",
+      "result": "violated",
+      "seconds": 43.7
+    },
+    "bmc_three_regions_28_56": {
+      "N0": 28,
+      "N1": 56,
+      "cinit": "CInitThreeRegions",
+      "expected": "violated",
+      "kind": "bmc",
+      "length": 4,
+      "note": "State 4: state invariant 0 violated",
+      "result": "violated",
+      "seconds": 34.8
+    },
+    "init_28_56": {
+      "N0": 28,
+      "N1": 56,
+      "cinit": "CInitBound",
+      "expected": "holds",
+      "kind": "init",
+      "length": 0,
+      "result": "holds",
+      "seconds": 29.7
+    },
+    "init_560_840": {
+      "N0": 560,
+      "N1": 840,
+      "cinit": "CInitBound",
+      "expected": "holds",
+      "kind": "init",
+      "length": 0,
+      "result": "holds",
+      "seconds": 26.8
+    },
+    "init_56_28": {
+      "N0": 56,
+      "N1": 28,
+      "cinit": "CInitBound",
+      "expected": "holds",
+      "kind": "init",
+      "length": 0,
+      "result": "holds",
+      "seconds": 14.7
+    },
+    "step_bound_28_56": {
+      "N0": 28,
+      "N1": 56,
+      "cinit": "CInitBound",
+      "expected": "holds",
+      "kind": "step",
+      "length": 1,
+      "result": "holds",
+      "seconds": 2428.5
+    },
+    "step_bound_560_840": {
+      "N0": 560,
+      "N1": 840,
+      "cinit": "CInitBound",
+      "expected": "holds",
+      "kind": "step",
+      "length": 1,
+      "result": "holds",
+      "seconds": 3029.5
+    },
+    "step_bound_56_28": {
+      "N0": 56,
+      "N1": 28,
+      "cinit": "CInitBound",
+      "expected": "holds",
+      "kind": "step",
+      "length": 1,
+      "result": "holds",
+      "seconds": 1165.6
+    },
+    "step_two_regions_28_56": {
+      "N0": 28,
+      "N1": 56,
+      "cinit": "CInitTwoRegions",
+      "expected": "holds",
+      "kind": "step",
+      "length": 1,
+      "result": "holds",
+      "seconds": 602.8
+    },
+    "step_two_regions_560_840": {
+      "N0": 560,
+      "N1": 840,
+      "cinit": "CInitTwoRegions",
+      "expected": "holds",
+      "kind": "step",
+      "length": 1,
+      "result": "holds",
+      "seconds": 859.9
+    }
+  },
+  "spec": "research/v32/formal/tla/AQ7Protocol.tla",
+  "tool": "apalache 0.63.0"
+}

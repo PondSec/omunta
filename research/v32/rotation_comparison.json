@@ -1,0 +1,1141 @@
+{
+  "election_interval_rounds": 20,
+  "rule_comparison": [
+    {
+      "model": "A",
+      "seed": 11,
+      "weeks": 52,
+      "regions": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "arrival_sha256": "bce1cd3c3270b854260971aeff159ee656ca5ac8036bb81da22719bcd92580db",
+      "submitted": 468,
+      "admitted": 468,
+      "served": 463,
+      "unelected": 5,
+      "longest_observed_completed_wait_elections": 71,
+      "longest_pending_wait_elections": 61,
+      "tenure_gini": 0.458511,
+      "completed_mandates": 36204,
+      "mean_completed_mandate_elections": 4.05,
+      "max_completed_mandate_elections": 83,
+      "max_open_mandate_elections_at_end": 3,
+      "founders_replaced_once": 28,
+      "founders_at_end": 0,
+      "first_no_founders_election": 1567,
+      "first_within_cohort_cap_election": null,
+      "peak_non_genesis_cohort_seats": 8,
+      "first_time_non_founders_seated": 463,
+      "subsequent_non_founder_mandates": 29894,
+      "distinct_new_generations_of_n_seats": 16,
+      "handovers": 36204,
+      "admitted_and_served_by_capacity": {
+        "4": {
+          "admitted": 125,
+          "served": 122
+        },
+        "1": {
+          "admitted": 231,
+          "served": 230
+        },
+        "2": {
+          "admitted": 112,
+          "served": 111
+        }
+      },
+      "cohort_rounds": 2016,
+      "cap": null,
+      "aq7_min_blocking": 8,
+      "one_week_k1_bound": null,
+      "one_week_k1_below_aq7_min_blocking": null
+    },
+    {
+      "model": "B",
+      "seed": 11,
+      "weeks": 52,
+      "regions": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "arrival_sha256": "bce1cd3c3270b854260971aeff159ee656ca5ac8036bb81da22719bcd92580db",
+      "submitted": 468,
+      "admitted": 468,
+      "served": 462,
+      "unelected": 6,
+      "longest_observed_completed_wait_elections": 254,
+      "longest_pending_wait_elections": 100,
+      "tenure_gini": 0.460491,
+      "completed_mandates": 36204,
+      "mean_completed_mandate_elections": 4.05,
+      "max_completed_mandate_elections": 83,
+      "max_open_mandate_elections_at_end": 3,
+      "founders_replaced_once": 28,
+      "founders_at_end": 2,
+      "first_no_founders_election": 1335,
+      "first_within_cohort_cap_election": null,
+      "peak_non_genesis_cohort_seats": 8,
+      "first_time_non_founders_seated": 462,
+      "subsequent_non_founder_mandates": 29929,
+      "distinct_new_generations_of_n_seats": 16,
+      "handovers": 36204,
+      "admitted_and_served_by_capacity": {
+        "4": {
+          "admitted": 125,
+          "served": 122
+        },
+        "1": {
+          "admitted": 231,
+          "served": 230
+        },
+        "2": {
+          "admitted": 112,
+          "served": 110
+        }
+      },
+      "cohort_rounds": 2016,
+      "cap": null,
+      "aq7_min_blocking": 8,
+      "one_week_k1_bound": null,
+      "one_week_k1_below_aq7_min_blocking": null
+    },
+    {
+      "model": "C",
+      "seed": 11,
+      "weeks": 52,
+      "regions": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "arrival_sha256": "bce1cd3c3270b854260971aeff159ee656ca5ac8036bb81da22719bcd92580db",
+      "submitted": 468,
+      "admitted": 468,
+      "served": 465,
+      "unelected": 3,
+      "longest_observed_completed_wait_elections": 271,
+      "longest_pending_wait_elections": 85,
+      "tenure_gini": 0.458073,
+      "completed_mandates": 36204,
+      "mean_completed_mandate_elections": 4.05,
+      "max_completed_mandate_elections": 83,
+      "max_open_mandate_elections_at_end": 3,
+      "founders_replaced_once": 28,
+      "founders_at_end": 4,
+      "first_no_founders_election": 1680,
+      "first_within_cohort_cap_election": null,
+      "peak_non_genesis_cohort_seats": 8,
+      "first_time_non_founders_seated": 465,
+      "subsequent_non_founder_mandates": 29832,
+      "distinct_new_generations_of_n_seats": 16,
+      "handovers": 36204,
+      "admitted_and_served_by_capacity": {
+        "4": {
+          "admitted": 125,
+          "served": 124
+        },
+        "1": {
+          "admitted": 231,
+          "served": 231
+        },
+        "2": {
+          "admitted": 112,
+          "served": 110
+        }
+      },
+      "cohort_rounds": 2016,
+      "cap": null,
+      "aq7_min_blocking": 8,
+      "one_week_k1_bound": null,
+      "one_week_k1_below_aq7_min_blocking": null
+    },
+    {
+      "model": "D",
+      "seed": 11,
+      "weeks": 52,
+      "regions": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "arrival_sha256": "bce1cd3c3270b854260971aeff159ee656ca5ac8036bb81da22719bcd92580db",
+      "submitted": 468,
+      "admitted": 468,
+      "served": 463,
+      "unelected": 5,
+      "longest_observed_completed_wait_elections": 176,
+      "longest_pending_wait_elections": 61,
+      "tenure_gini": 0.473152,
+      "completed_mandates": 30824,
+      "mean_completed_mandate_elections": 4.76,
+      "max_completed_mandate_elections": 215,
+      "max_open_mandate_elections_at_end": 3,
+      "founders_replaced_once": 28,
+      "founders_at_end": 0,
+      "first_no_founders_election": 784,
+      "first_within_cohort_cap_election": null,
+      "peak_non_genesis_cohort_seats": 9,
+      "first_time_non_founders_seated": 463,
+      "subsequent_non_founder_mandates": 28813,
+      "distinct_new_generations_of_n_seats": 16,
+      "handovers": 30824,
+      "admitted_and_served_by_capacity": {
+        "4": {
+          "admitted": 125,
+          "served": 122
+        },
+        "1": {
+          "admitted": 231,
+          "served": 230
+        },
+        "2": {
+          "admitted": 112,
+          "served": 111
+        }
+      },
+      "cohort_rounds": 2016,
+      "cap": null,
+      "aq7_min_blocking": 8,
+      "one_week_k1_bound": null,
+      "one_week_k1_below_aq7_min_blocking": null
+    },
+    {
+      "model": "F",
+      "seed": 11,
+      "weeks": 52,
+      "regions": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "arrival_sha256": "bce1cd3c3270b854260971aeff159ee656ca5ac8036bb81da22719bcd92580db",
+      "submitted": 468,
+      "admitted": 468,
+      "served": 463,
+      "unelected": 5,
+      "longest_observed_completed_wait_elections": 2903,
+      "longest_pending_wait_elections": 61,
+      "tenure_gini": 0.477159,
+      "completed_mandates": 17820,
+      "mean_completed_mandate_elections": 8.23,
+      "max_completed_mandate_elections": 2724,
+      "max_open_mandate_elections_at_end": 3,
+      "founders_replaced_once": 28,
+      "founders_at_end": 0,
+      "first_no_founders_election": 2724,
+      "first_within_cohort_cap_election": 2723,
+      "peak_non_genesis_cohort_seats": 1,
+      "first_time_non_founders_seated": 463,
+      "subsequent_non_founder_mandates": 16928,
+      "distinct_new_generations_of_n_seats": 16,
+      "handovers": 17820,
+      "admitted_and_served_by_capacity": {
+        "4": {
+          "admitted": 125,
+          "served": 122
+        },
+        "1": {
+          "admitted": 231,
+          "served": 230
+        },
+        "2": {
+          "admitted": 112,
+          "served": 111
+        }
+      },
+      "cohort_rounds": 2016,
+      "cap": 1,
+      "aq7_min_blocking": 8,
+      "one_week_k1_bound": 2,
+      "one_week_k1_below_aq7_min_blocking": true
+    },
+    {
+      "model": "weighted",
+      "seed": 11,
+      "weeks": 52,
+      "regions": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "arrival_sha256": "bce1cd3c3270b854260971aeff159ee656ca5ac8036bb81da22719bcd92580db",
+      "submitted": 468,
+      "admitted": 468,
+      "served": 460,
+      "unelected": 8,
+      "longest_observed_completed_wait_elections": 596,
+      "longest_pending_wait_elections": 624,
+      "tenure_gini": 0.526665,
+      "completed_mandates": 36204,
+      "mean_completed_mandate_elections": 4.05,
+      "max_completed_mandate_elections": 83,
+      "max_open_mandate_elections_at_end": 3,
+      "founders_replaced_once": 28,
+      "founders_at_end": 2,
+      "first_no_founders_election": 1225,
+      "first_within_cohort_cap_election": null,
+      "peak_non_genesis_cohort_seats": 9,
+      "first_time_non_founders_seated": 460,
+      "subsequent_non_founder_mandates": 31411,
+      "distinct_new_generations_of_n_seats": 16,
+      "handovers": 36204,
+      "admitted_and_served_by_capacity": {
+        "4": {
+          "admitted": 125,
+          "served": 123
+        },
+        "1": {
+          "admitted": 231,
+          "served": 228
+        },
+        "2": {
+          "admitted": 112,
+          "served": 109
+        }
+      },
+      "cohort_rounds": 2016,
+      "cap": null,
+      "aq7_min_blocking": 8,
+      "one_week_k1_bound": null,
+      "one_week_k1_below_aq7_min_blocking": null
+    },
+    {
+      "model": "capped-sortition",
+      "seed": 11,
+      "weeks": 52,
+      "regions": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "arrival_sha256": "bce1cd3c3270b854260971aeff159ee656ca5ac8036bb81da22719bcd92580db",
+      "submitted": 468,
+      "admitted": 468,
+      "served": 461,
+      "unelected": 7,
+      "longest_observed_completed_wait_elections": 3079,
+      "longest_pending_wait_elections": 136,
+      "tenure_gini": 0.485136,
+      "completed_mandates": 17745,
+      "mean_completed_mandate_elections": 8.27,
+      "max_completed_mandate_elections": 2724,
+      "max_open_mandate_elections_at_end": 3,
+      "founders_replaced_once": 28,
+      "founders_at_end": 1,
+      "first_no_founders_election": 2724,
+      "first_within_cohort_cap_election": 2723,
+      "peak_non_genesis_cohort_seats": 1,
+      "first_time_non_founders_seated": 461,
+      "subsequent_non_founder_mandates": 16888,
+      "distinct_new_generations_of_n_seats": 16,
+      "handovers": 17745,
+      "admitted_and_served_by_capacity": {
+        "4": {
+          "admitted": 125,
+          "served": 123
+        },
+        "1": {
+          "admitted": 231,
+          "served": 230
+        },
+        "2": {
+          "admitted": 112,
+          "served": 108
+        }
+      },
+      "cohort_rounds": 2016,
+      "cap": 1,
+      "aq7_min_blocking": 8,
+      "one_week_k1_bound": 2,
+      "one_week_k1_below_aq7_min_blocking": true
+    },
+    {
+      "model": "capped-weighted",
+      "seed": 11,
+      "weeks": 52,
+      "regions": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "arrival_sha256": "bce1cd3c3270b854260971aeff159ee656ca5ac8036bb81da22719bcd92580db",
+      "submitted": 468,
+      "admitted": 468,
+      "served": 461,
+      "unelected": 7,
+      "longest_observed_completed_wait_elections": 3491,
+      "longest_pending_wait_elections": 369,
+      "tenure_gini": 0.525989,
+      "completed_mandates": 17968,
+      "mean_completed_mandate_elections": 8.16,
+      "max_completed_mandate_elections": 2724,
+      "max_open_mandate_elections_at_end": 3,
+      "founders_replaced_once": 28,
+      "founders_at_end": 0,
+      "first_no_founders_election": 2836,
+      "first_within_cohort_cap_election": 2723,
+      "peak_non_genesis_cohort_seats": 1,
+      "first_time_non_founders_seated": 461,
+      "subsequent_non_founder_mandates": 17250,
+      "distinct_new_generations_of_n_seats": 16,
+      "handovers": 17968,
+      "admitted_and_served_by_capacity": {
+        "4": {
+          "admitted": 125,
+          "served": 124
+        },
+        "1": {
+          "admitted": 231,
+          "served": 227
+        },
+        "2": {
+          "admitted": 112,
+          "served": 110
+        }
+      },
+      "cohort_rounds": 2016,
+      "cap": 1,
+      "aq7_min_blocking": 8,
+      "one_week_k1_bound": 2,
+      "one_week_k1_below_aq7_min_blocking": true
+    },
+    {
+      "model": "A",
+      "seed": 29,
+      "weeks": 52,
+      "regions": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "arrival_sha256": "17a9efaa47bed12640bd2708226de7b19357d5ce693956f8ac3326fddd9ac870",
+      "submitted": 468,
+      "admitted": 468,
+      "served": 463,
+      "unelected": 5,
+      "longest_observed_completed_wait_elections": 70,
+      "longest_pending_wait_elections": 65,
+      "tenure_gini": 0.457966,
+      "completed_mandates": 36160,
+      "mean_completed_mandate_elections": 4.06,
+      "max_completed_mandate_elections": 80,
+      "max_open_mandate_elections_at_end": 3,
+      "founders_replaced_once": 28,
+      "founders_at_end": 2,
+      "first_no_founders_election": 1745,
+      "first_within_cohort_cap_election": null,
+      "peak_non_genesis_cohort_seats": 8,
+      "first_time_non_founders_seated": 463,
+      "subsequent_non_founder_mandates": 29868,
+      "distinct_new_generations_of_n_seats": 16,
+      "handovers": 36160,
+      "admitted_and_served_by_capacity": {
+        "4": {
+          "admitted": 114,
+          "served": 114
+        },
+        "1": {
+          "admitted": 226,
+          "served": 221
+        },
+        "2": {
+          "admitted": 128,
+          "served": 128
+        }
+      },
+      "cohort_rounds": 2016,
+      "cap": null,
+      "aq7_min_blocking": 8,
+      "one_week_k1_bound": null,
+      "one_week_k1_below_aq7_min_blocking": null
+    },
+    {
+      "model": "B",
+      "seed": 29,
+      "weeks": 52,
+      "regions": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "arrival_sha256": "17a9efaa47bed12640bd2708226de7b19357d5ce693956f8ac3326fddd9ac870",
+      "submitted": 468,
+      "admitted": 468,
+      "served": 461,
+      "unelected": 7,
+      "longest_observed_completed_wait_elections": 212,
+      "longest_pending_wait_elections": 200,
+      "tenure_gini": 0.460678,
+      "completed_mandates": 36160,
+      "mean_completed_mandate_elections": 4.06,
+      "max_completed_mandate_elections": 80,
+      "max_open_mandate_elections_at_end": 3,
+      "founders_replaced_once": 28,
+      "founders_at_end": 2,
+      "first_no_founders_election": 997,
+      "first_within_cohort_cap_election": null,
+      "peak_non_genesis_cohort_seats": 8,
+      "first_time_non_founders_seated": 461,
+      "subsequent_non_founder_mandates": 29856,
+      "distinct_new_generations_of_n_seats": 16,
+      "handovers": 36160,
+      "admitted_and_served_by_capacity": {
+        "4": {
+          "admitted": 114,
+          "served": 113
+        },
+        "1": {
+          "admitted": 226,
+          "served": 220
+        },
+        "2": {
+          "admitted": 128,
+          "served": 128
+        }
+      },
+      "cohort_rounds": 2016,
+      "cap": null,
+      "aq7_min_blocking": 8,
+      "one_week_k1_bound": null,
+      "one_week_k1_below_aq7_min_blocking": null
+    },
+    {
+      "model": "C",
+      "seed": 29,
+      "weeks": 52,
+      "regions": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "arrival_sha256": "17a9efaa47bed12640bd2708226de7b19357d5ce693956f8ac3326fddd9ac870",
+      "submitted": 468,
+      "admitted": 468,
+      "served": 462,
+      "unelected": 6,
+      "longest_observed_completed_wait_elections": 234,
+      "longest_pending_wait_elections": 262,
+      "tenure_gini": 0.456071,
+      "completed_mandates": 36160,
+      "mean_completed_mandate_elections": 4.06,
+      "max_completed_mandate_elections": 80,
+      "max_open_mandate_elections_at_end": 3,
+      "founders_replaced_once": 28,
+      "founders_at_end": 0,
+      "first_no_founders_election": 1555,
+      "first_within_cohort_cap_election": null,
+      "peak_non_genesis_cohort_seats": 8,
+      "first_time_non_founders_seated": 462,
+      "subsequent_non_founder_mandates": 29893,
+      "distinct_new_generations_of_n_seats": 16,
+      "handovers": 36160,
+      "admitted_and_served_by_capacity": {
+        "4": {
+          "admitted": 114,
+          "served": 114
+        },
+        "1": {
+          "admitted": 226,
+          "served": 222
+        },
+        "2": {
+          "admitted": 128,
+          "served": 126
+        }
+      },
+      "cohort_rounds": 2016,
+      "cap": null,
+      "aq7_min_blocking": 8,
+      "one_week_k1_bound": null,
+      "one_week_k1_below_aq7_min_blocking": null
+    },
+    {
+      "model": "D",
+      "seed": 29,
+      "weeks": 52,
+      "regions": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "arrival_sha256": "17a9efaa47bed12640bd2708226de7b19357d5ce693956f8ac3326fddd9ac870",
+      "submitted": 468,
+      "admitted": 468,
+      "served": 463,
+      "unelected": 5,
+      "longest_observed_completed_wait_elections": 135,
+      "longest_pending_wait_elections": 65,
+      "tenure_gini": 0.472235,
+      "completed_mandates": 30905,
+      "mean_completed_mandate_elections": 4.75,
+      "max_completed_mandate_elections": 207,
+      "max_open_mandate_elections_at_end": 3,
+      "founders_replaced_once": 28,
+      "founders_at_end": 1,
+      "first_no_founders_election": 1022,
+      "first_within_cohort_cap_election": null,
+      "peak_non_genesis_cohort_seats": 9,
+      "first_time_non_founders_seated": 463,
+      "subsequent_non_founder_mandates": 28848,
+      "distinct_new_generations_of_n_seats": 16,
+      "handovers": 30905,
+      "admitted_and_served_by_capacity": {
+        "4": {
+          "admitted": 114,
+          "served": 114
+        },
+        "1": {
+          "admitted": 226,
+          "served": 221
+        },
+        "2": {
+          "admitted": 128,
+          "served": 128
+        }
+      },
+      "cohort_rounds": 2016,
+      "cap": null,
+      "aq7_min_blocking": 8,
+      "one_week_k1_bound": null,
+      "one_week_k1_below_aq7_min_blocking": null
+    },
+    {
+      "model": "F",
+      "seed": 29,
+      "weeks": 52,
+      "regions": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "arrival_sha256": "17a9efaa47bed12640bd2708226de7b19357d5ce693956f8ac3326fddd9ac870",
+      "submitted": 468,
+      "admitted": 468,
+      "served": 464,
+      "unelected": 4,
+      "longest_observed_completed_wait_elections": 2886,
+      "longest_pending_wait_elections": 46,
+      "tenure_gini": 0.47005,
+      "completed_mandates": 18000,
+      "mean_completed_mandate_elections": 8.15,
+      "max_completed_mandate_elections": 2737,
+      "max_open_mandate_elections_at_end": 3,
+      "founders_replaced_once": 28,
+      "founders_at_end": 1,
+      "first_no_founders_election": 2737,
+      "first_within_cohort_cap_election": 2736,
+      "peak_non_genesis_cohort_seats": 1,
+      "first_time_non_founders_seated": 464,
+      "subsequent_non_founder_mandates": 17109,
+      "distinct_new_generations_of_n_seats": 16,
+      "handovers": 18000,
+      "admitted_and_served_by_capacity": {
+        "4": {
+          "admitted": 114,
+          "served": 114
+        },
+        "1": {
+          "admitted": 226,
+          "served": 222
+        },
+        "2": {
+          "admitted": 128,
+          "served": 128
+        }
+      },
+      "cohort_rounds": 2016,
+      "cap": 1,
+      "aq7_min_blocking": 8,
+      "one_week_k1_bound": 2,
+      "one_week_k1_below_aq7_min_blocking": true
+    },
+    {
+      "model": "weighted",
+      "seed": 29,
+      "weeks": 52,
+      "regions": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "arrival_sha256": "17a9efaa47bed12640bd2708226de7b19357d5ce693956f8ac3326fddd9ac870",
+      "submitted": 468,
+      "admitted": 468,
+      "served": 461,
+      "unelected": 7,
+      "longest_observed_completed_wait_elections": 431,
+      "longest_pending_wait_elections": 200,
+      "tenure_gini": 0.516665,
+      "completed_mandates": 36160,
+      "mean_completed_mandate_elections": 4.06,
+      "max_completed_mandate_elections": 80,
+      "max_open_mandate_elections_at_end": 3,
+      "founders_replaced_once": 28,
+      "founders_at_end": 0,
+      "first_no_founders_election": 893,
+      "first_within_cohort_cap_election": null,
+      "peak_non_genesis_cohort_seats": 8,
+      "first_time_non_founders_seated": 461,
+      "subsequent_non_founder_mandates": 31434,
+      "distinct_new_generations_of_n_seats": 16,
+      "handovers": 36160,
+      "admitted_and_served_by_capacity": {
+        "4": {
+          "admitted": 114,
+          "served": 114
+        },
+        "1": {
+          "admitted": 226,
+          "served": 220
+        },
+        "2": {
+          "admitted": 128,
+          "served": 127
+        }
+      },
+      "cohort_rounds": 2016,
+      "cap": null,
+      "aq7_min_blocking": 8,
+      "one_week_k1_bound": null,
+      "one_week_k1_below_aq7_min_blocking": null
+    },
+    {
+      "model": "capped-sortition",
+      "seed": 29,
+      "weeks": 52,
+      "regions": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "arrival_sha256": "17a9efaa47bed12640bd2708226de7b19357d5ce693956f8ac3326fddd9ac870",
+      "submitted": 468,
+      "admitted": 468,
+      "served": 467,
+      "unelected": 1,
+      "longest_observed_completed_wait_elections": 3122,
+      "longest_pending_wait_elections": 83,
+      "tenure_gini": 0.477102,
+      "completed_mandates": 18189,
+      "mean_completed_mandate_elections": 8.07,
+      "max_completed_mandate_elections": 2737,
+      "max_open_mandate_elections_at_end": 3,
+      "founders_replaced_once": 28,
+      "founders_at_end": 1,
+      "first_no_founders_election": 2836,
+      "first_within_cohort_cap_election": 2736,
+      "peak_non_genesis_cohort_seats": 1,
+      "first_time_non_founders_seated": 467,
+      "subsequent_non_founder_mandates": 17332,
+      "distinct_new_generations_of_n_seats": 16,
+      "handovers": 18189,
+      "admitted_and_served_by_capacity": {
+        "4": {
+          "admitted": 114,
+          "served": 113
+        },
+        "1": {
+          "admitted": 226,
+          "served": 226
+        },
+        "2": {
+          "admitted": 128,
+          "served": 128
+        }
+      },
+      "cohort_rounds": 2016,
+      "cap": 1,
+      "aq7_min_blocking": 8,
+      "one_week_k1_bound": 2,
+      "one_week_k1_below_aq7_min_blocking": true
+    },
+    {
+      "model": "capped-weighted",
+      "seed": 29,
+      "weeks": 52,
+      "regions": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "arrival_sha256": "17a9efaa47bed12640bd2708226de7b19357d5ce693956f8ac3326fddd9ac870",
+      "submitted": 468,
+      "admitted": 468,
+      "served": 459,
+      "unelected": 9,
+      "longest_observed_completed_wait_elections": 3182,
+      "longest_pending_wait_elections": 314,
+      "tenure_gini": 0.508434,
+      "completed_mandates": 17991,
+      "mean_completed_mandate_elections": 8.15,
+      "max_completed_mandate_elections": 2737,
+      "max_open_mandate_elections_at_end": 3,
+      "founders_replaced_once": 28,
+      "founders_at_end": 1,
+      "first_no_founders_election": 2737,
+      "first_within_cohort_cap_election": 2736,
+      "peak_non_genesis_cohort_seats": 1,
+      "first_time_non_founders_seated": 459,
+      "subsequent_non_founder_mandates": 17238,
+      "distinct_new_generations_of_n_seats": 16,
+      "handovers": 17991,
+      "admitted_and_served_by_capacity": {
+        "4": {
+          "admitted": 114,
+          "served": 114
+        },
+        "1": {
+          "admitted": 226,
+          "served": 217
+        },
+        "2": {
+          "admitted": 128,
+          "served": 128
+        }
+      },
+      "cohort_rounds": 2016,
+      "cap": 1,
+      "aq7_min_blocking": 8,
+      "one_week_k1_bound": 2,
+      "one_week_k1_below_aq7_min_blocking": true
+    }
+  ],
+  "horizon_comparison": [
+    {
+      "model": "F",
+      "seed": 11,
+      "weeks": 320,
+      "regions": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+      ],
+      "arrival_sha256": "ccb4aacb52f4fc788219cbd7784ca49ef62b719037f97e5e599e95c23aa4180b",
+      "submitted": 2880,
+      "admitted": 2880,
+      "served": 2840,
+      "unelected": 40,
+      "longest_observed_completed_wait_elections": 31155,
+      "longest_pending_wait_elections": 32255,
+      "tenure_gini": 0.729956,
+      "completed_mandates": 25257,
+      "mean_completed_mandate_elections": 393.09,
+      "max_completed_mandate_elections": 30981,
+      "max_open_mandate_elections_at_end": 43,
+      "founders_replaced_once": 308,
+      "founders_at_end": 1,
+      "first_no_founders_election": 30981,
+      "first_within_cohort_cap_election": 30980,
+      "peak_non_genesis_cohort_seats": 1,
+      "first_time_non_founders_seated": 2840,
+      "subsequent_non_founder_mandates": 22393,
+      "distinct_new_generations_of_n_seats": 9,
+      "handovers": 25257,
+      "admitted_and_served_by_capacity": {
+        "4": {
+          "admitted": 757,
+          "served": 745
+        },
+        "1": {
+          "admitted": 1357,
+          "served": 1341
+        },
+        "2": {
+          "admitted": 766,
+          "served": 754
+        }
+      },
+      "cohort_rounds": 2016,
+      "cap": 1,
+      "aq7_min_blocking": 93,
+      "one_week_k1_bound": 2,
+      "one_week_k1_below_aq7_min_blocking": true
+    },
+    {
+      "model": "F",
+      "seed": 11,
+      "weeks": 320,
+      "regions": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+      ],
+      "arrival_sha256": "ccb4aacb52f4fc788219cbd7784ca49ef62b719037f97e5e599e95c23aa4180b",
+      "submitted": 2880,
+      "admitted": 2880,
+      "served": 2837,
+      "unelected": 43,
+      "longest_observed_completed_wait_elections": 15650,
+      "longest_pending_wait_elections": 32255,
+      "tenure_gini": 0.446604,
+      "completed_mandates": 118467,
+      "mean_completed_mandate_elections": 83.81,
+      "max_completed_mandate_elections": 15450,
+      "max_open_mandate_elections_at_end": 43,
+      "founders_replaced_once": 308,
+      "founders_at_end": 2,
+      "first_no_founders_election": 15450,
+      "first_within_cohort_cap_election": 15448,
+      "peak_non_genesis_cohort_seats": 2,
+      "first_time_non_founders_seated": 2837,
+      "subsequent_non_founder_mandates": 114895,
+      "distinct_new_generations_of_n_seats": 9,
+      "handovers": 118467,
+      "admitted_and_served_by_capacity": {
+        "4": {
+          "admitted": 757,
+          "served": 741
+        },
+        "1": {
+          "admitted": 1357,
+          "served": 1342
+        },
+        "2": {
+          "admitted": 766,
+          "served": 754
+        }
+      },
+      "cohort_rounds": 2016,
+      "cap": 2,
+      "aq7_min_blocking": 93,
+      "one_week_k1_bound": 4,
+      "one_week_k1_below_aq7_min_blocking": true
+    },
+    {
+      "model": "F",
+      "seed": 11,
+      "weeks": 320,
+      "regions": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+      ],
+      "arrival_sha256": "ccb4aacb52f4fc788219cbd7784ca49ef62b719037f97e5e599e95c23aa4180b",
+      "submitted": 2880,
+      "admitted": 2880,
+      "served": 2840,
+      "unelected": 40,
+      "longest_observed_completed_wait_elections": 7809,
+      "longest_pending_wait_elections": 32255,
+      "tenure_gini": 0.455342,
+      "completed_mandates": 172085,
+      "mean_completed_mandate_elections": 57.69,
+      "max_completed_mandate_elections": 7717,
+      "max_open_mandate_elections_at_end": 43,
+      "founders_replaced_once": 308,
+      "founders_at_end": 4,
+      "first_no_founders_election": null,
+      "first_within_cohort_cap_election": 7713,
+      "peak_non_genesis_cohort_seats": 4,
+      "first_time_non_founders_seated": 2840,
+      "subsequent_non_founder_mandates": 167092,
+      "distinct_new_generations_of_n_seats": 9,
+      "handovers": 172085,
+      "admitted_and_served_by_capacity": {
+        "4": {
+          "admitted": 757,
+          "served": 743
+        },
+        "1": {
+          "admitted": 1357,
+          "served": 1342
+        },
+        "2": {
+          "admitted": 766,
+          "served": 755
+        }
+      },
+      "cohort_rounds": 2016,
+      "cap": 4,
+      "aq7_min_blocking": 93,
+      "one_week_k1_bound": 8,
+      "one_week_k1_below_aq7_min_blocking": true
+    },
+    {
+      "model": "F",
+      "seed": 11,
+      "weeks": 320,
+      "regions": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+      ],
+      "arrival_sha256": "ccb4aacb52f4fc788219cbd7784ca49ef62b719037f97e5e599e95c23aa4180b",
+      "submitted": 2880,
+      "admitted": 2880,
+      "served": 2845,
+      "unelected": 35,
+      "longest_observed_completed_wait_elections": 6474,
+      "longest_pending_wait_elections": 32255,
+      "tenure_gini": 0.47276,
+      "completed_mandates": 190890,
+      "mean_completed_mandate_elections": 52.01,
+      "max_completed_mandate_elections": 4708,
+      "max_open_mandate_elections_at_end": 43,
+      "founders_replaced_once": 308,
+      "founders_at_end": 1,
+      "first_no_founders_election": 4708,
+      "first_within_cohort_cap_election": 4707,
+      "peak_non_genesis_cohort_seats": 1,
+      "first_time_non_founders_seated": 2845,
+      "subsequent_non_founder_mandates": 187447,
+      "distinct_new_generations_of_n_seats": 9,
+      "handovers": 190890,
+      "admitted_and_served_by_capacity": {
+        "4": {
+          "admitted": 757,
+          "served": 745
+        },
+        "1": {
+          "admitted": 1357,
+          "served": 1345
+        },
+        "2": {
+          "admitted": 766,
+          "served": 755
+        }
+      },
+      "cohort_rounds": 288,
+      "cap": 1,
+      "aq7_min_blocking": 93,
+      "one_week_k1_bound": 8,
+      "one_week_k1_below_aq7_min_blocking": true
+    },
+    {
+      "model": "F",
+      "seed": 11,
+      "weeks": 320,
+      "regions": [
+        44,
+        44,
+        44,
+        44,
+        44,
+        44,
+        44
+      ],
+      "arrival_sha256": "ccb4aacb52f4fc788219cbd7784ca49ef62b719037f97e5e599e95c23aa4180b",
+      "submitted": 2880,
+      "admitted": 2880,
+      "served": 2847,
+      "unelected": 33,
+      "longest_observed_completed_wait_elections": 3434,
+      "longest_pending_wait_elections": 32255,
+      "tenure_gini": 0.477555,
+      "completed_mandates": 201790,
+      "mean_completed_mandate_elections": 49.2,
+      "max_completed_mandate_elections": 3440,
+      "max_open_mandate_elections_at_end": 43,
+      "founders_replaced_once": 308,
+      "founders_at_end": 8,
+      "first_no_founders_election": null,
+      "first_within_cohort_cap_election": 3435,
+      "peak_non_genesis_cohort_seats": 4,
+      "first_time_non_founders_seated": 2847,
+      "subsequent_non_founder_mandates": 193835,
+      "distinct_new_generations_of_n_seats": 9,
+      "handovers": 201790,
+      "admitted_and_served_by_capacity": {
+        "4": {
+          "admitted": 757,
+          "served": 747
+        },
+        "1": {
+          "admitted": 1357,
+          "served": 1345
+        },
+        "2": {
+          "admitted": 766,
+          "served": 755
+        }
+      },
+      "cohort_rounds": 288,
+      "cap": 8,
+      "aq7_min_blocking": 93,
+      "one_week_k1_bound": 64,
+      "one_week_k1_below_aq7_min_blocking": true
+    }
+  ]
+}

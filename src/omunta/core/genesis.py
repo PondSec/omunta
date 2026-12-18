@@ -12,10 +12,11 @@ There is no premine, no founder allocation and no administrative key.
 from __future__ import annotations
 
 import re
+from hashlib import sha3_256
 
 from . import pq
-from .codec import H, encode, fields, hexstr, integer, require
-from .params import Params, parse as parse_params
+from .codec import H, MAX_ITEMS, encode, fields, hexstr, integer, require
+from .params import AQ7_PROFILES, Params, parse as parse_params
 from .quorum import Geometry, NAME, geometry
 from .rewards import MAX_ROSTER, delivery_task_bound
 
@@ -95,7 +96,35 @@ def assemble(network: str, params: Params, start_unix: int, declarations: list, 
 
 
 def fingerprint(g: dict) -> str:
-    return H([PROTOCOL, "genesis", g])
+    if g.get("params", {}).get("profile") not in AQ7_PROFILES:
+        return H([PROTOCOL, "genesis", g])
+    digest = sha3_256()
+    digest.update(encode([PROTOCOL, "genesis"])[:-1] + b",")
+    for part in _aq7_document(g):
+        digest.update(part)
+    digest.update(b"]")
+    return digest.hexdigest()
+
+
+def _aq7_document(g: dict):
+    """Yield the existing canonical genesis bytes, one declaration at a time."""
+    yield b"{"
+    for i, key in enumerate(sorted(g)):
+        if i:
+            yield b","
+        yield encode(key) + b":"
+        value = g[key]
+        if key != "operators":
+            yield encode(value)
+            continue
+        require(type(value) in (list, tuple) and len(value) <= MAX_ITEMS, "genesis operator array")
+        yield b"["
+        for index, declaration in enumerate(value):
+            if index:
+                yield b","
+            yield encode(declaration)
+        yield b"]"
+    yield b"}"
 
 
 def validate(g: object) -> dict:
@@ -131,6 +160,8 @@ def validate(g: object) -> dict:
     require([d["seat"] for d in ops] == sorted(geo.seats), "declarations sorted by seat, all seats")
     roster = g.get("full_rewards", [])
     require(type(roster) is list and len(roster) <= MAX_ROSTER, "full reward roster bound")
+    if params.profile == "v32-service-rotation":
+        require(len(roster) <= params.service_pool_max, "rotation genesis capacity")
     services = []
     for member in roster:
         require(fields(member, "service_key payout_key"), "full operator fields")

@@ -1,6 +1,7 @@
 """v0.32 profile ``v32-adaptive-q7``: rule binding, isolation from v28-q7 and
 all other profiles, certificates with real ML-DSA signatures."""
 import json
+from hashlib import sha3_256
 
 import pytest
 
@@ -8,18 +9,19 @@ from ocgp_world import World
 from omunta import devnet, snapshot
 from omunta.core import genesis as G, params as P, pq
 from omunta.core.certs import ConfigView, check_qc, qc_message
-from omunta.core.codec import Reject
+from omunta.core.codec import H, Reject, encode
 from omunta.core.quorum import AQ7, DUAL, Q7, Geometry, geometry
 from omunta.core.registry import REGISTRY, Registry
+from omunta.ocgp.transition import capacity_diagnosis
 
 
-def aq7_world(n=4, **kw):
+def aq7_world(n=4, *, profile="v32-adaptive-q7", **kw):
     kw.setdefault("cohort_rounds", 40)
     # delivery receipts carry up to N+1 ML-DSA signatures; the 2 MiB frame allows
     # delivery_task_bound(56) = 2 tasks per round (scaling finding, docs/v32/aq7/SCALING.md)
     if n >= 8:
         kw.setdefault("tasks", 1)
-    return World((n,) * 7, full=0, profile="v32-adaptive-q7", **kw)
+    return World((n,) * 7, full=0, profile=profile, **kw)
 
 
 def test_profile_equals_v28_except_rule():
@@ -30,7 +32,7 @@ def test_profile_equals_v28_except_rule():
     p = P.cooperative(15, profile="v32-adaptive-q7")
     assert p.quorum_rule == AQ7 and p.cohort_cap and p.reserve_obligations
     assert P.parse(p.wire()) == p
-    assert P.AQ7_PROFILES == ("v32-adaptive-q7",)
+    assert P.AQ7_PROFILES == ("v32-adaptive-q7", P.AQ7_BATCH_PROFILE)
     assert not set(P.AQ7_PROFILES) & set(P.Q7_PROFILES)
 
 
@@ -56,6 +58,17 @@ def test_rule_bound_into_genesis_config_and_digest_domain():
     assert parsed["chain"] != w.reg.chain and parsed["geometry"].rule == Q7
 
 
+def test_aq7_genesis_fingerprint_uses_the_same_canonical_bytes():
+    small = aq7_world().genesis
+    assert G.fingerprint(small) == H([G.PROTOCOL, "genesis", small])
+    large = aq7_world(12).genesis
+    expected = json.dumps([G.PROTOCOL, "genesis", large], sort_keys=True, separators=(",", ":"),
+                          ensure_ascii=True).encode("ascii")
+    assert G.fingerprint(large) == sha3_256(expected).hexdigest()
+    with pytest.raises(Reject, match="message too large"):
+        encode(large)
+
+
 def test_delivery_receipt_bound_is_a_scaling_limit():
     from omunta.core.rewards import delivery_task_bound
     assert [delivery_task_bound(N) for N in (28, 56, 84, 140, 196)] == [5, 2, 1, 1, 0]
@@ -71,6 +84,20 @@ def test_56_guardian_genesis_and_registry():
     assert reg.geometry.n == 56 and reg.geometry.flat == 38
     a = reg.geometry.analysis()
     assert a["min_blocking"] == 18 and a["global_overlap"] == 20 and a["regional_overlap"]["seats"] == 2
+
+
+@pytest.mark.parametrize("n, absent_over_budget", [(4, (3, 3, 2)), (8, (7, 7, 4))])
+def test_aq7_capacity_diagnosis_explains_regional_halt(n, absent_over_budget):
+    cfg = aq7_world(n).reg.config()
+    missing = {f"r{r}-g{i}" for r, count in enumerate(absent_over_budget) for i in range(count)}
+    reachable = cfg.eligible - missing
+    halted = capacity_diagnosis(cfg, reachable | {"unregistered"})
+    assert len(reachable) >= cfg.geometry.flat
+    assert not halted["capacity"] and halted["ignored"] == 1
+    assert halted["deficit_load"] == halted["deficit_budget"] + 1
+    assert "aq7 deficit load" in halted["missing"][0]
+    recovered = capacity_diagnosis(cfg, reachable | {min(missing)})
+    assert recovered["capacity"] and recovered["missing"] == []
 
 
 def _qc(w, cfg, seats, value="ab" * 32):

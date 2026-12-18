@@ -40,3 +40,25 @@ def lab(tmp_path):
     l=Lab(tmp_path)
     try: yield l
     finally: l.close()
+
+
+@pytest.fixture(scope="module")
+def create_ticket_plot():
+    """Isolate chiapos, which changes both RLIMIT_NOFILE limits on Linux."""
+    import subprocess
+
+    def create(directory, plot_id):
+        if sys.platform == "linux":
+            import resource
+            limits = resource.getrlimit(resource.RLIMIT_NOFILE)
+        subprocess.run([sys.executable, "-c", """
+import sys
+import chiapos
+d, plot_id = sys.argv[1:]
+chiapos.DiskPlotter().create_plot_disk(
+    d, d, d, "a.plot", 18, bytes(48), bytes.fromhex(plot_id), 200, 32, 2000, 2, False)
+""", directory, plot_id.hex()], check=True)
+        if sys.platform == "linux":
+            assert resource.getrlimit(resource.RLIMIT_NOFILE) == limits
+
+    return create

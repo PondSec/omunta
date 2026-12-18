@@ -1,0 +1,10 @@
+{
+  "profile": "v32-aq7-delivery-batch",
+  "processes": 30,
+  "verified_step": 1,
+  "deliveries_paid": 2,
+  "agreed_history": true,
+  "conserved": true,
+  "batch_bytes": 199270,
+  "separate_bytes": 384945
+}

@@ -8,6 +8,7 @@ import os
 import sqlite3
 import sys
 import time
+from contextlib import closing
 from pathlib import Path
 
 import pytest
@@ -16,6 +17,7 @@ from omunta import devnet, snapshot
 from omunta.consensus.signer import Signer, SignerLocked, SignerPaused, SignOnceViolation
 from omunta.core import messages as M, pq
 from omunta.core.codec import Reject
+from omunta.core.params import cooperative
 from omunta.core.registry import REGISTRY
 from omunta.heal import coding as ec, manifest as HM, node as HN, resume as RS
 from omunta.ledger import Ledger
@@ -218,7 +220,50 @@ def test_chunks_and_fragments(world):
     assert ec.restore(layout["code"], {r: parts[r] for r in (0, 2, 3, 5, 6)}) == data
 
 
+def test_file_layout_matches_released_format_and_stores_fragment(world, tmp_path):
+    facts = HM.local_facts(world.ledger, None, 0)
+    snap = snapshot.export(world.ledger)
+    data = HM.snapshot_bytes(snap)
+    old_layout, old_parts = HM.make_layout(facts, data)
+    layout, parts = HM.make_layout_files(facts, snap, tmp_path)
+    assert (tmp_path / "snapshot.json").read_bytes() == data
+    assert layout == old_layout
+    assert {r: path.read_bytes() for r, path in parts.items()} == old_parts
+    store = HN.Store(str(tmp_path / "heal"))
+    assert store.store_fragment_file(layout, 3, parts[3]) == layout["code"]["full"][3]
+    with parts[3].open("r+b") as output:
+        first = output.read(1)
+        output.seek(0)
+        output.write(bytes([first[0] ^ 1]))
+    with pytest.raises(ValueError, match="bad fragment"):
+        store.store_fragment_file(layout, 3, parts[3])
+    assert store.read_fragment(layout, 3) == old_parts[3]
+
+
 # --------------------------------------------------------------------- store
+def test_staged_fragment_preserves_installed_copy_on_verification_failure(tmp_path, world, monkeypatch):
+    monkeypatch.setattr(HM, "CHUNK", 71)
+    facts = HM.local_facts(world.ledger, None, 0)
+    layout, parts = HM.make_layout(facts, bytes(range(256)) * 51)
+    store = HN.Store(str(tmp_path / "heal"))
+    pin, lid, region = layout["pin"], HM.layout_id(layout), 2
+    expected = parts[region]
+    store.store_fragment(layout, region, expected)
+    store.write_chunk(pin, lid, region, 0, len(expected), b"wrong")
+    with pytest.raises(ValueError, match="bad fragment"):
+        store.finish_fragment(layout, region)
+    assert store.read_fragment(layout, region) == expected
+
+    for i, start in enumerate(range(0, len(expected), HM.CHUNK)):
+        store.write_chunk(pin, lid, region, i, len(expected), expected[start:start + HM.CHUNK])
+    assert store.finish_fragment(layout, region) == layout["code"]["full"][region]
+    assert store.read_fragment(layout, region) == expected
+    for target in (0, 3, 6):
+        half = ec.half(expected, target, layout["code"]["w"])
+        for i, start in enumerate(range(0, len(half), HM.CHUNK)):
+            assert store.read_half_chunk(pin, lid, region, target, i) == half[start:start + HM.CHUNK]
+
+
 def test_store_index_is_a_cache_and_gc_keeps_recovery_path(tmp_path, world):
     c = world
     store = HN.Store(str(tmp_path / "heal"))
@@ -345,6 +390,37 @@ def test_gate_needs_fresh_quorum_fence_and_catch_up(tmp_path, world):
     s.close()
 
 
+@pytest.mark.parametrize("profile", ["v28-q7", "v32-adaptive-q7"])
+def test_gate_restarts_pivotal_seat_only_with_intact_ledger(profile, tmp_path):
+    seats = devnet.make_operators([4] * 7)
+    me = next(op for op in seats if op.seat == "r2-g1")
+    key = pq.public_key(me.guardian_seed)
+    unavailable = {f"r{r}-g{i}" for r in (0, 1) for i in range(3)} | {"r2-g0"}
+    genesis = devnet.make_genesis(seats, params=cooperative(profile=profile))
+    with closing(Ledger(genesis)) as ledger, closing(Signer(
+        str(tmp_path / "journal.sqlite3"), me.guardian_seed, ledger.chain, create=True, locked="pending"
+    )) as signer:
+        remote = sorted(ledger.config().eligible - unavailable - {me.seat})
+        geometry = ledger.config().geometry
+        assert len(remote) == 20 and not geometry.satisfied(set(remote))
+        assert geometry.satisfied(set(remote) | {me.seat})
+        node = FakeNode(ledger, signer)
+        intact = RS.Gate(node, seat_key=key, lost_ledger=False, fenced=False)
+        restored = RS.Gate(node, seat_key=key, lost_ledger=True, fenced=True)
+        now = time.time()
+        for gate in (intact, restored):
+            for seat in remote[:-1]:
+                gate.observe(seat, {"step": ledger.reg.step}, now)
+            assert gate.poll(now) == "waiting-for-fresh-quorum"
+            gate.observe(remote[-1], {"step": ledger.reg.step}, now)
+        assert restored.poll(now) == "waiting-for-fresh-quorum"
+        ahead = RS.Gate(node, seat_key=key, lost_ledger=False, fenced=False)
+        for seat in remote:
+            ahead.observe(seat, {"step": ledger.reg.step + 1}, now)
+        assert ahead.poll(now) == "catching-up" and signer.locked == "pending"
+        assert intact.poll(now) == "open" and signer.locked is None
+
+
 def test_init_marker_written_with_guardian_key(tmp_path):
     from omunta import keys as K
     seed = pq.new_seed()
@@ -401,6 +477,60 @@ def test_parallel_fetch_failover_and_floor(world):
     only4 = {r: [FakeConn(f"x{r}")] for r in range(4)}
     with pytest.raises(Reject):
         asyncio.run(svc.fetch_five(layout, only4))                  # < 5 fragment types: no release
+
+
+def test_file_fetch_resumes_and_stages_verified_ledger(world, tmp_path, monkeypatch):
+    monkeypatch.setattr(HM, "CHUNK", 16 * 1024)
+    facts = HM.local_facts(world.ledger, None, 0)
+    data = HM.snapshot_bytes(snapshot.export(world.ledger))
+    bundle, parts = bundle_for(world, facts, data)
+    layout = bundle["layout"]
+
+    class FileFetcher(HN.HealService):
+        def __init__(self):
+            self.rtt, self.waiters, self.timeout = {}, {}, 1
+            self.stats = {"fetched_bytes": 0}
+            self.requests = []
+
+        def send(self, conn, msg):
+            r, i = msg["r"], msg["i"]
+            self.requests.append((r, i))
+            key = ("part", conn.peer_key, msg["pin"], msg["lid"], r, i, None)
+            if conn.mode == "drop" and i == 1:
+                self.waiters[key].set_exception(OSError("connection reset"))
+            else:
+                self.waiters[key].set_result(parts[r][i * HM.CHUNK:(i + 1) * HM.CHUNK].hex())
+            return True
+
+    assert len(layout["chunks"][0]) > 1
+    directory = tmp_path / "recovery"
+    directory.mkdir()
+    fragment = directory / "0.part"
+    first = FileFetcher()
+    with pytest.raises(OSError, match="connection reset"):
+        asyncio.run(first.fetch_fragment_file(FakeConn("first", "drop"), layout, 0, fragment))
+    assert first.requests == [(0, 0), (0, 1)]
+
+    # A new service instance has no in-memory state from the interrupted run.
+    resumed = FileFetcher()
+    holders = {r: [FakeConn(f"peer-{r}")] for r in range(5)}
+    files = asyncio.run(resumed.fetch_five(layout, holders, directory=directory))
+    assert (0, 0) not in resumed.requests
+    assert (0, 1) in resumed.requests
+    with fragment.open("r+b") as output:
+        byte = output.read(1)
+        output.seek(0)
+        output.write(bytes([byte[0] ^ 1]))
+    retry = FileFetcher()
+    asyncio.run(retry.fetch_fragment_file(FakeConn("later"), layout, 0, fragment))
+    assert retry.requests == [(0, 0)]
+
+    snapshot_file = directory / "snapshot.json"
+    HN.stream.restore_file(layout["code"], files, snapshot_file)
+    path = tmp_path / "recovered.sqlite"
+    HN.stage_restore(world.genesis, world.cfg, facts, snapshot_file, path, bundle["attestations"])
+    with closing(Ledger(world.genesis, str(path))) as recovered:
+        assert HN.ledger_view(recovered) == HN.ledger_view(world.ledger)
 
 
 def test_freshness_rule_rejects_isolated_old_pin(world):

@@ -8,7 +8,7 @@ Maßgeblich ist TODO.md. Diese Liste fasst den Stand dieses Arbeitspakets zusamm
 3. **Kein formales Modell** (Q7-001a). Beweise auf Papier, Prüfungen bis n = 20 erschöpfend.
 4. **Rekonfiguration nur in der Laborengine** (Q7-003a). omuntad kann die Größe nicht live
    ändern. Die Benutzeroberfläche sagt das ausdrücklich.
-5. **Keine Wiederaufnahme nach Halt** im 28er-Mehrprozess-Netz binnen 7,5 Minuten (Q7-003b).
+5. **Wiederaufnahme nach Halt** im 28er-Netz mit AQ7 nach Korrektur im Pilotlauf bestätigt. Verteilung der Wiederanlaufzeiten und Prozessvergleich mit Q7 stehen aus ([Testbericht](TEST_REPORT.md#q7-003b--wiederanlauf-und-partition-mit-28-guardians)).
 6. **Lieferbelege ab 196 Sitzen**: Genesis wird abgelehnt (SCALE-001b/f). Damit sind
    Leiterstufen ab 196 im Node derzeit nicht startbar.
 7. **2-MiB-Rahmen** ab ≈ 316 Signaturen (SCALE-001h): Zertifikate und Konfigurationen ab

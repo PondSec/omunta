@@ -47,18 +47,19 @@ MAX_SUPPLY_ATOMS = 1_681_679_994_534_540
 MIN_RESERVE_ATOMS = ATOMS
 MATURITY_PERCENT = 80          # candidate must hold 80 % of the nominal reserve
 SERVICE_PERCENT = 90           # and have served 90 % of probation rounds
+AQ7_BATCH_PROFILE = "v32-aq7-delivery-batch"
 PROFILES = ("testnet", "accelerated-test", "v20-conservative", "v20-experiment", "v20-weighted-experiment", "v21-custody",
-            "v23-cooperative", "v24-open", "v24-objective", "v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7")
+            "v23-cooperative", "v24-open", "v24-objective", "v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE)
 # v0.24: cooperative profiles. "v24-open" adds the certified open service pool and
 # binding mandate terms; "v24-objective" (experimental) additionally replaces
 # discretionary endorsement by objective, capacity-limited admission.
-COOP_PROFILES = ("v23-cooperative", "v24-open", "v24-objective", "v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7")
-V24_PROFILES = ("v24-open", "v24-objective", "v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7")
+COOP_PROFILES = ("v23-cooperative", "v24-open", "v24-objective", "v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE)
+V24_PROFILES = ("v24-open", "v24-objective", "v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE)
 # v0.25: "v25-secure" = v24-open plus exclusive reserve obligations (core/reserve.py).
-V25_PROFILES = ("v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7")
+V25_PROFILES = ("v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE)
 # v0.26: "v26-decentralized" = v25-secure plus cohort-capped successor selection
 # (ocgp/selection.py). Both parameters are genesis-pinned like every other field.
-V26_PROFILES = ("v26-decentralized", "v28-q7", "v32-adaptive-q7")
+V26_PROFILES = ("v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE)
 # v0.28: "v28-q7" = v26-decentralized (same economics, admission, cohort cap and
 # election policy) with the Q7 certificate rule for exactly 7 regions x 4 seats
 # (core/quorum.py, docs/v028/Q7.md). Only for new private test networks; no
@@ -68,7 +69,7 @@ Q7_PROFILES = ("v28-q7",)
 # the adaptive rule aq7 for 7 regions x n seats (n = 4, 8, 12, ...; core/aq7.py,
 # docs/v32/ADAPTIVE_Q7.md). Geometry changes only through certified
 # reconfiguration (omunta.v32.reconfig). Lab profile, not for public networks.
-AQ7_PROFILES = ("v32-adaptive-q7",)
+AQ7_PROFILES = ("v32-adaptive-q7", AQ7_BATCH_PROFILE)
 V26_FIELDS = ("cohort_rounds", "cohort_seat_cap")
 # One admission cohort = 7 days at 300 s rounds; at most one seat per cohort.
 V26_DEFAULTS = dict(cohort_rounds=2016, cohort_seat_cap=1)

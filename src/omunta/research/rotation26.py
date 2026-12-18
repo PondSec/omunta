@@ -12,6 +12,10 @@ Compares successor-selection rules on the same synthetic populations:
   among active seats and waiting candidates, FIFO inside the cap.
 * ``F`` – the v26 rule: FIFO under a fixed global cohort cap (identical
   semantics to ``omunta.ocgp.selection.select``; equivalence is tested).
+* ``weighted`` – sortition without replacement, proportional to assumed
+  capacity units at each draw.
+* ``capped-sortition`` and ``capped-weighted`` – the same global cap as F,
+  with uniform or capacity-weighted random candidate order.
 
 Model E (bounded trust capacity) is analysed separately in ``trustcap26``.
 
@@ -57,6 +61,7 @@ class Member:
     cooldown_until: int = -1
     gone: bool = False       # withdrew (no longer a candidate)
     depart: int = 1 << 62    # election from which the member is no longer a candidate
+    capacity_units: int = 1  # synthetic input for the weighted research rules
 
 
 @dataclass
@@ -119,9 +124,10 @@ class Simulator:
         self.region_seats = [[i for i, (rr, _) in enumerate(self.seats) if rr == r] for r in range(len(self.sizes))]
 
     # ----------------------------------------------------------- helpers
-    def _new(self, region, rnd, operator, adversary, qualified=False):
+    def _new(self, region, rnd, operator, adversary, qualified=False, capacity_units=1):
         m = Member(cid=len(self.members), region=region, admitted=rnd, qualified_at=rnd if qualified else rnd + self.q,
-                   operator=operator, adversary=adversary, queue_since=rnd, admitted_election=self.e)
+                   operator=operator, adversary=adversary, queue_since=rnd, admitted_election=self.e,
+                   capacity_units=capacity_units)
         self.members.append(m)
         return m
 
@@ -136,8 +142,10 @@ class Simulator:
         else:
             self.cohort_count.pop(c, None)
 
-    def arrive(self, region, adversary=0, operator=None, stay=None):
-        self.waiting[region].append((int(adversary), operator, stay))
+    def arrive(self, region, adversary=0, operator=None, stay=None, *, capacity_units=1):
+        if type(capacity_units) is not int or capacity_units < 1:
+            raise ValueError("capacity_units must be a positive integer")
+        self.waiting[region].append((int(adversary), operator, stay, capacity_units))
 
     # ----------------------------------------------------------- election
     def admissible(self, m: Member, rnd: int) -> bool:
@@ -160,8 +168,9 @@ class Simulator:
         adm_round = rnd - self.interval
         for r in range(len(self.sizes)):
             for _ in range(min(self.admissions, len(self.waiting[r]))):
-                adv, op, stay = self.waiting[r].popleft()
-                m = self._new(r, adm_round, op if op is not None else len(self.members) + 10**9, adv)
+                adv, op, stay, capacity_units = self.waiting[r].popleft()
+                m = self._new(r, adm_round, op if op is not None else len(self.members) + 10**9, adv,
+                              capacity_units=capacity_units)
                 if stay is not None:
                     m.depart = self.e + stay
                 self._enqueue(r, m)
@@ -350,6 +359,18 @@ class Simulator:
                     best = (score, draw)
             out = best[1]
             return out + [None] * (want - len(out))
+        if model in ("weighted", "capped-sortition", "capped-weighted"):
+            if model == "capped-sortition":
+                self.rng.shuffle(cands)
+            else:
+                # Independent exponential clocks give a weighted ordering
+                # without replacement, including candidates behind a blocked cohort.
+                cands.sort(key=lambda c: self.rng.expovariate(self.members[c].capacity_units))
+            if model == "weighted":
+                return cands[:want] + [None] * max(0, want - len(cands))
+            changes, _ = SEL.select(slots, cands, self.cohort, self._work, self.cap)
+            by_seat = {seat: cid for seat, _, cid in changes}
+            return [by_seat.get(seat) for seat, _ in slots]
         raise ValueError(model)
 
     def select_capped(self, region, slots, rnd, cap):

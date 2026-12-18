@@ -175,6 +175,20 @@ Per (object, step) and view v:
 `n − F + 1` seats are seen in a higher view. Below a quorum of live guardians
 there is no progress; no timeout lowers any threshold.
 
+An intact signer restart on `v28-q7` or `v32-adaptive-q7` can include its
+own eligible seat when testing the startup quorum. Without it, that check
+would require an external quorum even when the network needs exactly this
+guardian to resume. The freshness target still uses only authenticated
+peer steps at rank `n − flat + 1` from the highest (rank 10 at 28 seats).
+The signer remains locked until the certified ledger has reached that target
+and its signing journal agrees with certified history. A lost-ledger restore
+still requires the independent peer quorum, fence, registry floor and coin
+quarantine. Voting and finalization continue to use the configured quorum.
+
+The future-message buffer creates an instance bucket only when a message
+fits both the global and per-instance limits. The node status reports its
+peak message count and cumulative number of messages dropped at either limit.
+
 **Fresh-value checks** (only for values without a prepare certificate):
 local slot window and clock skew for rounds, and no censorship of pending
 valid evidence/claims the guardian knows about. Certified values are
@@ -187,6 +201,19 @@ claims[], change}`; `value = H(["C3T/v0.19", "registry-step", body])`, new head
 `H(["C3T/v0.19", "registry-head", chain, step, parent, value])`.
 Application order: evidence → round → fees → claims → change. Any failing rule
 rejects the whole body.
+
+The opt-in `v32-aq7-delivery-batch` profile also accepts a `full_service`
+object with `receipts` and `acknowledgments` in a round. Each receipt carries
+the assigned operator's custody signature. The AQ7 acknowledgments sign a
+single digest of the sorted receipts, bound to the genesis fingerprint and
+the current configuration and assignment. The normal reward path credits
+only the operators whose receipts the batch proves. A round can carry the
+historical receipt list or one batch. The existing `full_delivery` message
+can deliver an already signed `{slot, batch}` envelope on the opt-in profile.
+The node keeps at most one candidate for each of the two intake slots. It
+rechecks persisted candidates at startup and removes them when the registry
+head changes. The proposer uses a batch when it covers all individual
+receipts it would otherwise include for that slot.
 
 ### 9.1 Emission round and time model
 

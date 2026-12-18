@@ -24,10 +24,13 @@ the release certificate picks exactly one layout.
 """
 from __future__ import annotations
 
+from pathlib import Path
+
 from ..core.codec import H, fields, hexstr, integer, require
 from ..core.certs import ConfigView, check_sigs
 from ..core import pq
 from . import coding as ec
+from . import stream
 
 DOMAIN = "OMUNTA/HEAL/2"
 CAP = "heal/2"
@@ -131,6 +134,29 @@ def make_layout(body: dict, data: bytes) -> tuple[dict, dict]:
     chunks = [[ec.digest(parts[r][i:i + CHUNK]) for i in range(0, len(parts[r]), CHUNK)] for r in range(7)]
     layout = {"pin": pin(body), "code": code, "chunks": chunks, "chunk": CHUNK}
     return layout, parts
+
+
+def make_layout_files(body: dict, snap: dict, directory: Path) -> tuple[dict, dict[int, Path]]:
+    """Serialize and encode the existing MSR layout into temporary files."""
+    import json
+
+    snapshot = directory / "snapshot.json"
+    size = 0
+    encoder = json.JSONEncoder(sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
+    with snapshot.open("wb") as file:
+        for token in encoder.iterencode(canonical_snapshot(snap)):
+            data = token.encode("ascii")
+            size += len(data)
+            require(size <= MAX_SNAPSHOT, "checkpoint size")
+            file.write(data)
+    fragments = directory / "fragments"
+    code = stream.encode_file(snapshot, fragments)
+    parts = {r: fragments / str(r) for r in range(7)}
+    chunks = []
+    for path in parts.values():
+        with path.open("rb") as file:
+            chunks.append([ec.digest(chunk) for chunk in iter(lambda: file.read(CHUNK), b"")])
+    return {"pin": pin(body), "code": code, "chunks": chunks, "chunk": CHUNK}, parts
 
 
 def layout_id(layout: dict) -> str:

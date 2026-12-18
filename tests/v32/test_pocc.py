@@ -141,13 +141,41 @@ def test_controller_measurement_from_pocc_registry():
     assert len(r.candidates(keys)) == 70
 
 
-chiapos = pytest.importorskip("chiapos")
+def test_registered_ticket_key_binds_plot_ids_and_prevents_squatting():
+    """POCC-001 plot binding: with a registered ticket key a plot id counts only
+    if it is derived from that key. A participant who submits another
+    participant's plot id first gets nothing and does not lock the owner out."""
+    r = _reg(1)
+    pub_a, pub_b = "aa" * 40, "bb" * 40
+    r.register("a", "r0", ticket_pub=pub_a)
+    r.register("b", "r0", ticket_pub=pub_b)
+    plot_a = T.plot_id(pub_a, 0).hex()
+    probes = [{"group": "a", "total_bps": 5 * MBIT, "members": {"a": 5 * MBIT}},
+              {"group": "b", "total_bps": 5 * MBIT, "members": {"b": 5 * MBIT}}]
+    # b front-runs with a's plot id (same epoch, listed first)
+    u = r.close_epoch([{"pid": "b", "plot_id": plot_a, "k": 18, "index": 0},
+                       {"pid": "a", "plot_id": plot_a, "k": 18, "index": 0}], probes)
+    assert u == {"a": 1, "b": 0} and r.plot_owner[plot_a] == "a"
+    # wrong index or missing index: not counted
+    u = r.close_epoch([{"pid": "a", "plot_id": plot_a, "k": 18, "index": 1}], probes)
+    assert u["a"] == 0
+    u = r.close_epoch([{"pid": "a", "plot_id": plot_a, "k": 18}], probes)
+    assert u["a"] == 0
+    # an arbitrary id with no derivation is never owned by anyone
+    r.close_epoch([{"pid": "b", "plot_id": "cd" * 32, "k": 18, "index": 0}], probes)
+    assert "cd" * 32 not in r.plot_owner
+    # participants without a ticket key keep the previous (upstream-checked) behaviour
+    r.register("legacy", "r0")
+    u = r.close_epoch([{"pid": "legacy", "plot_id": "ef" * 32, "k": 18}],
+                      [{"group": "l", "total_bps": 5 * MBIT, "members": {"legacy": 5 * MBIT}}])
+    assert u["legacy"] == 1
 
 
-def test_real_plots_bound_to_ticket_feed_pocc(tmp_path):
+def test_real_plots_bound_to_ticket_feed_pocc(tmp_path, create_ticket_plot):
+    chiapos = pytest.importorskip("chiapos")      # only this test needs chiapos, not the whole module
     d = str(tmp_path)
     pub, _ = pq.keypair()
-    chiapos.DiskPlotter().create_plot_disk(d, d, d, "a.plot", 18, bytes(48), T.plot_id(pub, 0), 200, 32, 2000, 2, False)
+    create_ticket_plot(d, T.plot_id(pub, 0))
     prover = chiapos.DiskProver(os.path.join(d, "a.plot"))
     proofs = T.Ticket(pub, {0: prover}).prove_epoch("beacon-1", 1, 32)
     ok = T.verify_epoch("beacon-1", 1, pub, {0: 18}, proofs, 32, min_k=18)
@@ -168,3 +196,25 @@ def test_honest_qualification_probability_model():
     assert pf < 1e-3
     assert P.honest_qualification_probability(pf, 180, 980) > 0.99
     assert P.honest_qualification_probability(0.05, 180, 980) < 0.05     # 5 % daily outages: rarely qualifies
+
+
+def test_windowed_probe_parameters_and_group_tolerance():
+    """POCC-001: lead-in 4 s, window 20 s, 30 permille group tolerance
+    (measured in tools/v32/pocc_probe_window.py and pocc_probe_tolerance.py)."""
+    p = P.PoCCParams()
+    assert (p.probe_lead_seconds, p.probe_seconds, p.probe_tolerance_permille) == (4, 20, 30)
+    assert P.probe_bytes(p) == 15_000_000
+    assert P.window_bps(12_500_000, p) == 5 * MBIT
+    r = _reg()
+    for pid in ("a", "b", "c", "d"):
+        r.register(pid, "r0")
+    plots = [(pid, f"{i + 1:02x}" * 32, 18) for i, pid in enumerate("abcd")]
+    claims = {pid: 5 * MBIT for pid in "abcd"}
+    # measured worst honest group total: 97.9 % of 4 * B0 -> all four units pass
+    u = _epoch(r, plots, [{"group": "g", "total_bps": 20 * MBIT * 979 // 1000, "members": claims}])
+    assert sum(u.values()) == 4
+    # 96.9 % is outside the tolerance -> every member is scaled below B0
+    u = _epoch(r, plots, [{"group": "g", "total_bps": 20 * MBIT * 969 // 1000, "members": claims}])
+    assert sum(u.values()) == 0
+    # over-claim bound of the tolerance: at most 1000 / 970 of the measured total
+    assert P.tolerated_total(970, p) == 1000 and P.tolerated_total(10**9, p) * 970 <= 10**9 * 1000

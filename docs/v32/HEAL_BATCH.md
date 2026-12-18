@@ -1,0 +1,80 @@
+# HEAL-001d · Entscheidungsstapel im AQ7-Labor
+
+Unter derselben vertrauenswürdigen Genesis und geprüften Epochensicht signieren
+alle Sitze die kanonisch nach Coin sortierte Liste von einem bis 4096 Paaren
+(Coin-ID, Transaktions-ID) über ihren Digest. Domäne, Chain, Konfiguration,
+Epoche, Höhe, Kopf und Anzahl gehören zur Aussage. Der Import prüft jedes Paar,
+jede Signatur und AQ7. Eine Teilmenge passt nicht zur ursprünglichen Signatur.
+
+`python -m pytest -qs tests/v32/test_decision_batch.py` misst acht einzeln
+signierte Listen gegenüber einer gemeinsamen Liste mit jeweils allen Signaturen.
+Kanonische Bytes für Entscheidungen und Signaturen, ohne Transaktionskörper,
+Transport und andere Snapshotdaten.
+
+| Sitze | einzeln | gemeinsam |
+|---:|---:|---:|
+| 28 | 1.486.472 | 186.761 |
+| 308 | 16.341.816 | 2.043.679 |
+
+## Manifest aus finalisiertem AQ7-Zustand
+
+`finalized_manifest` liest die verbrauchten Coins und ihre Transaktions-IDs
+aus dem Zustand des AQ7-Laborknotens, nachdem dieser die Blöcke und Zahlungen
+verifiziert hat. Ein AQ7-Zertifikat bindet Genesis, Konfiguration, Epoche, Höhe, Kopf,
+Anzahl und geordnete Digests aller Stapel. Der Prüfer gibt die vollständige
+Liste erst nach Prüfung des Quorums aus. Fehlende, doppelte, umsortierte und
+veränderte Stapel werden abgewiesen. Ein Test finalisiert eine signierte
+Zahlung mit zwei Eingängen und prüft beide Stapel am selben Kopf.
+
+Die Aussage hängt davon ab, dass jeder Signierer das Manifest am gleichen
+finalisierten Kopf aus seinem eigenen Zustand ableitet. `verify_payments`
+prüft zusätzlich die Besitzersignaturen und den exakten Abgleich aller
+Transaktionseingänge mit dem Manifest. Jeder Eingang muss mit einem bereits
+geprüften Transaktionsausgang oder einem unabhängig zertifizierten Payout
+übereinstimmen. Der Aufrufer liefert diese Payouts für den Checkpoint.
+Ein Labortest führt eine Zahlung und die Weitergabe ihres Ausgangs aus.
+
+`finalized_checkpoint` erzeugt einen vollständigen Laborbeleg aus einem
+AQ7-Knoten mit verifizierter Blockhistorie. Die Signierer binden den
+Snapshot-Zustand, die zur Fortsetzung nötigen Messwerte und die bereits
+ausgegebenen Payouts an das Entscheidungsmanifest. `restore_checkpoint`
+prüft diesen Beleg mit explizit vorgegebener Chain und Genesis. Der
+Empfänger prüft die Epochennachweise, das Checkpoint-Quorum und die
+Zahlungskörper samt Payout-Herkunft. Erst danach erhält er eine neue
+Laborreplik. Mit einem Datenbankpfad installiert der Import den geprüften
+Checkpoint atomar in eine frische SQLite-Datei. Beim Neustart prüft der
+Knoten den Checkpoint erneut und spielt spätere zertifizierte Blöcke nach.
+Die wiederhergestellte Replik kann aus dem geprüften Zahlungspräfix und
+den neuen Blöcken einen Folge-Checkpoint bilden. Der Labortest vergleicht
+ihn mit dem Checkpoint eines Knotens, der die gesamte Historie verarbeitet
+hat. Ein ungültiger Beleg erzeugt keine Datenbank, und eine bestehende
+Datenbank bleibt erhalten.
+
+AQ7 finalisiert Mehrfacheingänge atomar, daher weist dieser Pfad Refund-Coins
+ab. Im bestehenden Node belegt eine Einzel-QC die Entscheidung für genau
+einen Eingang. Refunds und Belege für Wallets und Peers verwenden diese QCs
+weiterhin. Eine AQ7-Manifestunterschrift lässt sich nicht in die einzelnen
+Signaturen umwandeln. Für die Integration in `omuntad` bleiben der
+Transport vollständiger Belege und der Größenvergleich eines vollständigen
+Checkpoints offen.
+
+## SCALE-001h · Transportversuch
+
+`python -m pytest -q tests/v32/test_cert_parts.py` prüft 336 echte Signaturen.
+Ein Rahmen mit allen Signaturen scheitert am unveränderten 2-MiB-Limit.
+Elf Teile mit je bis zu 32 Einträgen passen einzeln in 256 KiB. Der Empfänger
+hält höchstens ceil(Sitze / 32) solcher Bytefolgen zuzüglich Verwaltungsdaten
+und temporär dekodierter Signaturen. Der erwartete Digest bindet Konfiguration,
+Aussage, Anzahl und alle Teile in Indexreihenfolge. Fremde Teile fallen bei
+Abschluss auf. Selbst bei passendem Digest bleibt jede Signatur prüfpflichtig.
+
+Im Labor wählt die aufrufende Schicht die erwartete Aussage und Runde lokal.
+Der anbietende Guardian signiert den Digest, die Anzahl und den Kontext der
+Übertragung. Je zugelassener Quelle bleibt höchstens eine Rekonstruktion mit
+`ceil(Sitze / 32)` Teilen offen. Abbruch und Rundenende geben den Puffer frei.
+Ein erneuter Abruf derselben Ankündigung beginnt mit leerem Puffer und prüft
+am Ende alle Signaturen des Zertifikats. Der TCP-Labortest verwendet den
+Peer-Rahmencodec, unterbricht einen Abruf nach dem ersten Teil und
+rekonstruiert 336 Signaturen nach dem Neuverbinden. Jede Antwort passt
+unter einen halben Standardrahmen. Die Einbindung in den Daemon und den
+vollständigen Ablauf der Peer-Authentifizierung bleibt offen.

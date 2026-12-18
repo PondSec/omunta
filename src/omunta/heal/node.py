@@ -34,11 +34,20 @@ from ..core.codec import H, Reject, decode, encode, hexstr, integer, require
 from ..core import pq
 from . import coding as ec
 from . import manifest as HM
+from . import stream
 
 log = logging.getLogger("omunta.heal")
 
 TYPES = frozenset(("heal_propose", "heal_sign", "heal_store", "heal_ack", "heal_stored", "heal_release",
                    "heal_get_latest", "heal_latest", "heal_get", "heal_part", "heal_links"))
+
+
+def _sync_directory(path: Path) -> None:
+    fd = os.open(path, os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
 
 
 def atomic_write(path: Path, data: bytes) -> None:
@@ -50,11 +59,7 @@ def atomic_write(path: Path, data: bytes) -> None:
             out.flush()
             os.fsync(out.fileno())
         os.replace(tmp, path)
-        dirfd = os.open(path.parent, os.O_RDONLY)
-        try:
-            os.fsync(dirfd)
-        finally:
-            os.close(dirfd)
+        _sync_directory(path.parent)
     finally:
         if os.path.exists(tmp):
             os.unlink(tmp)
@@ -63,6 +68,12 @@ def atomic_write(path: Path, data: bytes) -> None:
 # ===================================================================== store
 LEFTOVER_GRACE = 900               # seconds before an unreferenced fragment directory is removed
 HOLD_FILE = "hold-checkpoints"   # operator maintenance hold (also used by the process probe)
+
+
+def _read_fragment_chunk(path, index):
+    with path.open("rb") as source:
+        source.seek(index * HM.CHUNK)
+        return source.read(HM.CHUNK)
 
 
 class Store:
@@ -163,21 +174,35 @@ class Store:
             f.seek(i * HM.CHUNK)
             f.write(data)
 
-    def finish_fragment(self, layout: dict, r: int) -> bytes:
-        """fsync, atomic rename, read back and verify the whole fragment."""
+    def finish_fragment(self, layout: dict, r: int) -> str:
+        """Verify and sync the staged fragment before atomically installing it."""
         p, lid = layout["pin"], HM.layout_id(layout)
         tmp = self.root / "partial" / f"{p}.{lid}.{r}.tmp"
         with open(tmp, "r+b") as f:
-            f.flush()
+            digest = stream.verify_fragment(layout["code"], r, f)
             os.fsync(f.fileno())
         dest = self.frag_path(p, lid, r)
         dest.parent.mkdir(parents=True, exist_ok=True)
         os.replace(tmp, dest)
-        return self.read_fragment(layout, r)
+        return digest
 
     def store_fragment(self, layout: dict, r: int, data: bytes) -> None:
         ec.verify(layout["code"], r, data)
         atomic_write(self.frag_path(layout["pin"], HM.layout_id(layout), r), data)
+
+    def store_fragment_file(self, layout: dict, r: int, source: Path) -> str:
+        dest = self.frag_path(layout["pin"], HM.layout_id(layout), r)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
+            staged = Path(tmp) / "fragment"
+            with source.open("rb") as original, staged.open("w+b") as output:
+                shutil.copyfileobj(original, output, length=HM.CHUNK)
+                output.flush()
+                digest = stream.verify_fragment(layout["code"], r, output)
+                os.fsync(output.fileno())
+            os.replace(staged, dest)
+            _sync_directory(dest.parent)
+        return digest
 
     def read_fragment(self, layout: dict, r: int) -> bytes:
         size = 128 * layout["code"]["w"]
@@ -187,19 +212,29 @@ class Store:
         return data
 
     def read_chunk(self, p, lid, r, i) -> bytes:
-        with self.frag_path(p, lid, r).open("rb") as f:
-            f.seek(i * HM.CHUNK)
-            return f.read(HM.CHUNK)
+        return _read_fragment_chunk(self.frag_path(p, lid, r), i)
 
     def read_half_chunk(self, p, lid, r, target, i) -> bytes:
         """Chunk i of the MSR helper half (rows with bit ``target`` = 0)."""
         path = self.frag_path(p, lid, r)
-        size = path.stat().st_size
-        require(size % 128 == 0, "fragment size")
-        w = size // 128
         with path.open("rb") as f:
-            blob = f.read(size)
-        return ec.half(blob, target, w)[i * HM.CHUNK:(i + 1) * HM.CHUNK]
+            size = os.fstat(f.fileno()).st_size
+            require(size > 0 and size % 128 == 0, "fragment size")
+            w = size // 128
+            remaining = min(HM.CHUNK, 64 * w - i * HM.CHUNK)
+            row, offset = divmod(i * HM.CHUNK, w)
+            rows = [j for j in range(128) if not j & (1 << target)]
+            data = bytearray()
+            while remaining > 0:
+                n = min(remaining, w - offset)
+                f.seek(rows[row] * w + offset)
+                block = f.read(n)
+                require(len(block) == n, "short helper half")
+                data.extend(block)
+                remaining -= n
+                row += 1
+                offset = 0
+        return bytes(data)
 
     def gc(self, retain: int, protect: set = frozenset()) -> list[str]:
         """Keep the newest ``retain`` released bundles (never fewer than two:
@@ -321,11 +356,15 @@ def ledger_view(ledger) -> dict:
                 "supply": ledger.supply(), "halted": dict(ledger.halted)}
 
 
-def stage_restore(genesis: dict, cfg, body: dict, data: bytes, path: Path, attestations: list) -> dict:
+def stage_restore(genesis: dict, cfg, body: dict, data: bytes | Path, path: Path, attestations: list) -> dict:
     """Worker thread: decode, verify, build in an isolated new path, close,
     reopen (full replay and re-verification) and compare."""
     from ..ledger import Ledger
-    snap = json.loads(data)
+    if isinstance(data, Path):
+        with data.open("rb") as source:
+            snap = json.load(source)
+    else:
+        snap = json.loads(data)
     snap["attestations"] = attestations     # quorum state attestations travel in the bundle
     HM.body_matches_snapshot(body, snap, cfg)
     require(not path.exists(), "restore only into a fresh path")
@@ -343,6 +382,33 @@ def stage_restore(genesis: dict, cfg, body: dict, data: bytes, path: Path, attes
         again.close()
     require(a == b, "reopened staging ledger differs")
     return {"step": a["step"], "head": a["head"], "coins": len(a["spent"]), "conserved": a["supply"]["conserved"]}
+
+
+def _update_recovery_file(path: Path, offset: int, data: bytes, size: int) -> None:
+    """Keep already downloaded chunks while bounding the staging file's size."""
+    with path.open("r+b" if path.exists() else "w+b") as output:
+        output.truncate(size)
+        if data:
+            output.seek(offset)
+            output.write(data)
+
+
+async def _complete_file_operation(operation, *args, **kwargs):
+    task = asyncio.create_task(asyncio.to_thread(operation, *args, **kwargs))
+    try:
+        await asyncio.shield(task)
+    except asyncio.CancelledError:
+        await asyncio.gather(task, return_exceptions=True)
+        raise
+
+
+def _check_recovery_file(path, layout, region, index=None):
+    with path.open("rb") as fragment:
+        if index is None:
+            stream.verify_fragment(layout["code"], region, fragment)
+        else:
+            fragment.seek(index * HM.CHUNK)
+            HM.check_chunk(layout, region, index, fragment.read(HM.CHUNK))
 
 
 # ================================================================== service
@@ -549,10 +615,12 @@ class HealService:
             await asyncio.sleep(delay)
             if any(st == body["step"] for st, _ in self.store.pins()):
                 return
-        p = HM.pin(body)
-        data = await asyncio.to_thread(HM.snapshot_bytes, snap)
-        layout, parts = await asyncio.to_thread(HM.make_layout, body, data)
-        lid = HM.layout_id(layout)
+        with tempfile.TemporaryDirectory(dir=self.store.root / "staging") as tmp:
+            layout, parts = await _complete_file_operation(HM.make_layout_files, body, snap, Path(tmp))
+            await self._release_proposal(body, snap["anchor"], layout, parts)
+
+    async def _release_proposal(self, body, anchor, layout, parts):
+        p = layout["pin"]
         st = {"body": body, "sigs": {}, "atts": {}, "receipts": {}, "layout": layout, "acks": {}}
         self.pending[p] = st
         self.stats["proposed"] += 1
@@ -575,7 +643,7 @@ class HealService:
             for r, (_, group) in enumerate(cfg.geometry.regions):
                 for seat in group:
                     if seat == me:
-                        jobs.append(self._self_store(body, layout, parts[r], r, nonce, expires, st))
+                        jobs.append(self._self_store(layout, parts[r], r, nonce, expires, st))
                     elif seat in conns:
                         jobs.append(self._push(conns[seat], seat, body, sigs, layout, parts[r], r, nonce, expires, st))
             results = await asyncio.gather(*jobs, return_exceptions=True)
@@ -589,7 +657,7 @@ class HealService:
                 log.warning("checkpoint %d withheld: coverage %s", body["step"], counts)
                 return
             bundle = {"body": body, "sigs": sigs, "attestations": atts, "layout": layout, "receipts": receipts,
-                      "anchor": snap["anchor"]}
+                      "anchor": anchor}
             self.check(bundle)
             await asyncio.to_thread(self.store.save_bundle, bundle)
             self.stats["released"] += 1
@@ -601,31 +669,30 @@ class HealService:
         finally:
             self.pending.pop(p, None)
 
-    async def _self_store(self, body, layout, data, r, nonce, expires, st):
-        await asyncio.to_thread(self.store.store_fragment, layout, r, data)
-        back = await asyncio.to_thread(self.store.read_fragment, layout, r)
+    async def _self_store(self, layout, source, r, nonce, expires, st):
+        digest = await _complete_file_operation(self.store.store_fragment_file, layout, r, source)
         me = self.own_seat()
         sig = self.node.signer.sign_storage_receipt(layout["pin"], me, r, HM.layout_id(layout),
-                                                     ec.digest(back), nonce, expires)
+                                                     digest, nonce, expires)
         st["receipts"][me] = [me, r, nonce, expires, sig]
 
-    async def _push(self, conn, seat, body, sigs, layout, data, r, nonce, expires, st):
+    async def _push(self, conn, seat, body, sigs, layout, source, r, nonce, expires, st):
         lid = HM.layout_id(layout)
         n = len(layout["chunks"][r])
         skey = ("stored", layout["pin"], lid, seat)
         stored = asyncio.get_running_loop().create_future()
         self.waiters[skey] = stored      # registered first: the receipt can overtake the last ack
         try:
-            await self._push_chunks(conn, seat, body, sigs, layout, data, r, nonce, expires, lid, n)
+            await self._push_chunks(conn, seat, body, sigs, layout, source, r, nonce, expires, lid, n)
             st["receipts"][seat] = await asyncio.wait_for(stored, self.timeout * 2)
         except asyncio.TimeoutError:
             log.info("heal push to %s: no receipt", seat)
         finally:
             self.waiters.pop(skey, None)
 
-    async def _push_chunks(self, conn, seat, body, sigs, layout, data, r, nonce, expires, lid, n):
+    async def _push_chunks(self, conn, seat, body, sigs, layout, source, r, nonce, expires, lid, n):
         for i in range(n):
-            chunk = data[i * HM.CHUNK:(i + 1) * HM.CHUNK]
+            chunk = await _complete_file_operation(_read_fragment_chunk, source, i)
             key = ("ack", layout["pin"], lid, r, i, seat)
             fut = asyncio.get_running_loop().create_future()
             self.waiters[key] = fut
@@ -711,8 +778,8 @@ class HealService:
         self.send(conn, {"t": "heal_ack", "pin": p, "lid": lid, "r": r, "i": i, "seat": me})
         if len(part["have"]) == len(layout["chunks"][r]):
             self.partial.pop(key, None)
-            back = await asyncio.to_thread(self.store.finish_fragment, layout, r)
-            sig = self.node.signer.sign_storage_receipt(p, me, r, lid, ec.digest(back), msg["nonce"], msg["expires"])
+            digest = await asyncio.to_thread(self.store.finish_fragment, layout, r)
+            sig = self.node.signer.sign_storage_receipt(p, me, r, lid, digest, msg["nonce"], msg["expires"])
             self.stats["stored"] += 1
             self.send(conn, {"t": "heal_stored", "pin": p, "lid": lid, "seat": me,
                              "receipt": [me, r, msg["nonce"], msg["expires"], sig]})
@@ -802,30 +869,46 @@ class HealService:
         return   # link hints are measured locally in this stage (see docs); never affect membership
 
     # ----------------------------------------------------------- fetching
+    async def _fetch_full_chunk(self, conn, layout, lid, r, i):
+        p = layout["pin"]
+        key = ("part", conn.peer_key, p, lid, r, i, None)
+        fut = asyncio.get_running_loop().create_future()
+        self.waiters[key] = fut
+        t0 = time.monotonic()
+        try:
+            require(self.send(conn, {"t": "heal_get", "pin": p, "lid": lid, "r": r, "i": i}), "send queue full")
+            hexdata = await asyncio.wait_for(fut, self.timeout)
+        finally:
+            self.waiters.pop(key, None)
+        require(type(hexdata) is str and len(hexdata) <= 2 * HM.CHUNK, "holder has no data")
+        data = bytes.fromhex(hexdata)
+        HM.check_chunk(layout, r, i, data)
+        elapsed = time.monotonic() - t0
+        self.rtt[conn.peer_key] = 0.7 * self.rtt.get(conn.peer_key, elapsed) + 0.3 * elapsed
+        self.stats["fetched_bytes"] += len(data)
+        return data
+
     async def fetch_fragment(self, conn, layout, r) -> bytes:
         """Chunked, length-checked, digest-checked fetch from one holder."""
-        p, lid = layout["pin"], HM.layout_id(layout)
-        out = []
-        for i in range(len(layout["chunks"][r])):
-            key = ("part", conn.peer_key, p, lid, r, i, None)
-            fut = asyncio.get_running_loop().create_future()
-            self.waiters[key] = fut
-            t0 = time.monotonic()
-            try:
-                require(self.send(conn, {"t": "heal_get", "pin": p, "lid": lid, "r": r, "i": i}), "send queue full")
-                hexdata = await asyncio.wait_for(fut, self.timeout)
-            finally:
-                self.waiters.pop(key, None)
-            require(type(hexdata) is str and len(hexdata) <= 2 * HM.CHUNK, "holder has no data")
-            data = bytes.fromhex(hexdata)
-            HM.check_chunk(layout, r, i, data)
-            self.rtt[conn.peer_key] = 0.7 * self.rtt.get(conn.peer_key, time.monotonic() - t0) + \
-                0.3 * (time.monotonic() - t0)
-            self.stats["fetched_bytes"] += len(data)
-            out.append(data)
-        frag = b"".join(out)
+        lid = HM.layout_id(layout)
+        frag = b"".join([await self._fetch_full_chunk(conn, layout, lid, r, i)
+                         for i in range(len(layout["chunks"][r]))])
         ec.verify(layout["code"], r, frag)
         return frag
+
+    async def fetch_fragment_file(self, conn, layout, r, destination: Path) -> Path:
+        """Resume from disk, rechecking each cached chunk against this layout."""
+        lid = HM.layout_id(layout)
+        size = 128 * layout["code"]["w"]
+        await _complete_file_operation(_update_recovery_file, destination, 0, b"", size)
+        for i in range(len(layout["chunks"][r])):
+            try:
+                await asyncio.to_thread(_check_recovery_file, destination, layout, r, i)
+            except Reject:
+                data = await self._fetch_full_chunk(conn, layout, lid, r, i)
+                await _complete_file_operation(_update_recovery_file, destination, i * HM.CHUNK, data, size)
+        await asyncio.to_thread(_check_recovery_file, destination, layout, r)
+        return destination
 
     async def fetch_half(self, conn, layout, r, target) -> bytes:
         """Helper half of fragment r for repairing fragment ``target`` (MSR):
@@ -863,7 +946,7 @@ class HealService:
         require(all(v is not None for v in got.values()), "six helper halves required")
         return await asyncio.to_thread(ec.fast, layout["code"], target, got)
 
-    async def fetch_five(self, layout, holders: dict, exclude: set = frozenset()) -> dict:
+    async def fetch_five(self, layout, holders: dict, exclude: set = frozenset(), *, directory=None) -> dict:
         """One task per region in parallel, sorted by locally measured RTT;
         the first five verified regions win, the rest are cancelled."""
         good = {}
@@ -875,7 +958,10 @@ class HealService:
                 if done.is_set():
                     return
                 try:
-                    good[r] = await self.fetch_fragment(c, layout, r)
+                    if directory is None:
+                        good[r] = await self.fetch_fragment(c, layout, r)
+                    else:
+                        good[r] = await self.fetch_fragment_file(c, layout, r, directory / f"{r}.part")
                     if len(good) >= 5:
                         done.set()
                     return
@@ -883,8 +969,8 @@ class HealService:
                     continue     # next independent source; a timeout proves nothing about keys
 
         jobs = [asyncio.ensure_future(region(r)) for r in range(7) if r not in exclude and holders.get(r)]
+        waiter = asyncio.ensure_future(done.wait())
         try:
-            waiter = asyncio.ensure_future(done.wait())
             await asyncio.wait(jobs + [waiter], return_when=asyncio.FIRST_COMPLETED)
             while not done.is_set() and any(not j.done() for j in jobs):
                 await asyncio.wait([j for j in jobs if not j.done()] + [waiter], return_when=asyncio.FIRST_COMPLETED)
@@ -892,6 +978,7 @@ class HealService:
             for j in jobs:
                 j.cancel()
             waiter.cancel()
+            await asyncio.gather(*jobs, waiter, return_exceptions=True)
         require(len(good) >= 5, "less than five verified fragment types: no release from this set")
         return dict(list(good.items())[:5])
 
@@ -990,13 +1077,16 @@ class HealService:
             self.store.set_job(job)
             await asyncio.to_thread(self.store.save_bundle, bundle)
             t_fetch = time.time()
-            good = await self.fetch_five(layout, self.holders_for(layout, replies))
-            data = await asyncio.to_thread(ec.restore, layout["code"], good)
+            recovery = self.store.root / "staging" / "recovery"
+            await asyncio.to_thread(recovery.mkdir, parents=True, exist_ok=True)
+            good = await self.fetch_five(layout, self.holders_for(layout, replies), directory=recovery)
+            data = recovery / "snapshot.json"
+            await asyncio.to_thread(stream.restore_file, layout["code"], good, data)
             path = self.store.root / "staging" / HM.pin(body) / f"ledger-{secrets.token_hex(4)}.sqlite3"
             facts = await asyncio.to_thread(stage_restore, self.ledger.genesis, self.ledger.config(), body, data, path,
                                             bundle["attestations"])
             job.update(state="staged", path=str(path), regions=sorted(good), fetch_s=round(time.time() - t_fetch, 3),
-                       fetched_bytes=sum(len(v) for v in good.values()), staged=facts,
+                       fetched_bytes=len(good) * 128 * layout["code"]["w"], staged=facts,
                        staged_s=round(time.time() - t0, 3))
             self.store.set_job(job)
             log.warning("restore staged at step %d from regions %s; restarting to swap", body["step"], sorted(good))

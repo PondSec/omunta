@@ -13,7 +13,7 @@ from omunta import devnet, snapshot
 from omunta.core import genesis as G, messages as M, params as P, pq
 from omunta.core.certs import ConfigView, check_qc, check_ready, check_sigs, qc_message, ready_message
 from omunta.core.codec import H, Reject
-from omunta.core.quorum import DUAL, Q7, Geometry, geometry
+from omunta.core.quorum import AQ7, DUAL, Q7, Geometry, geometry
 from omunta.core.registry import REGISTRY, Registry
 
 SEVEN = (4,) * 7
@@ -38,8 +38,13 @@ def test_v28_q7_profile_equals_v26_except_rule():
             assert P.Params.__dataclass_fields__ and (prof in P.Q7_PROFILES) is False
 
 
-def test_all_other_profiles_keep_the_dual_rule():
-    for prof in P.COOP_PROFILES[:-1]:
+def test_cooperative_genesis_rules_by_profile():
+    special = {"v28-q7": Q7, "v32-adaptive-q7": AQ7}
+    assert special.keys() <= set(P.COOP_PROFILES)
+    for prof in P.COOP_PROFILES:
+        if prof in special:
+            assert World(SEVEN, full=0, profile=prof).reg.geometry.rule == special[prof]
+            continue
         w = World((4, 4, 4), full=0, profile=prof)
         assert w.reg.geometry.rule == DUAL
         assert "quorum" not in w.reg.config().wire()

@@ -25,6 +25,7 @@ from . import storage as S
 from .core import coins as C, evidence as ev, messages as M, pq
 from .core.certs import ConfigView, check_qc, check_ready
 from .core.codec import H, Reject, decode, encode, fields, hexstr, integer, require
+from .core.params import AQ7_BATCH_PROFILE
 from .core.registry import REGISTRY, Registry, step_value
 
 SCHEMA = """
@@ -82,6 +83,7 @@ class Ledger:
         self.mem_evidence: dict[str, dict] = {}
         self.mem_change: dict[str, dict] = {}
         self.full_receipts: dict[tuple[int, str], dict] = {}
+        self.delivery_batches: dict[int, dict] = {}
         self.genesis_accepts: dict[str, str] = {}
         self.probation: dict[int, dict] = {}   # step -> {op: sig}
         self.ready_sigs: dict[str, dict] = {}  # body value -> {seat: sig}
@@ -189,6 +191,18 @@ class Ledger:
                     self.full_receipts[slot, op] = receipt
                 except Reject:
                     self.db.execute("DELETE FROM deliveries WHERE slot=? AND op=?", (slot,op))
+        if self.params.profile == AQ7_BATCH_PROFILE:
+            self.db.execute("CREATE TABLE IF NOT EXISTS delivery_batches(slot INTEGER PRIMARY KEY, batch BLOB NOT NULL)")
+            local = max(self.slot(self.clock()), self.reg.s["last_slot"] + 1)
+            for slot, raw in list(self.db.execute("SELECT slot, batch FROM delivery_batches")):
+                try:
+                    require(local <= slot <= local + 1, "saved delivery batch slot")
+                    batch = S.load(raw)
+                    assignment = self.reg.full_assignment(self.reg.s, slot)
+                    self.reg.verify_delivery_batch(self.reg.s, assignment, batch)
+                    self.delivery_batches[slot] = batch
+                except Reject:
+                    self.db.execute("DELETE FROM delivery_batches WHERE slot=?", (slot,))
         if self.reg.step == 0:
             for seat, sig in self.db.execute("SELECT seat,sig FROM genesis_service"):
                 self.add_genesis_accept(seat, sig, persist=False)
@@ -500,11 +514,16 @@ class Ledger:
                              "probation": sorted([op, sig] for op, sig in self.probation.get(s["step"] - 1, {}).items()
                                                  if op in s["ops"] and s["ops"][op]["status"] == "candidate")}
             if self.params.weighted_rewards:
-                base["round"]["full_service"] = []
+                receipts = []
                 for (assigned_slot, _), receipt in sorted(self.full_receipts.items()):
                     if assigned_slot == slot:
                         self.reg.verify_delivery(s, slot, receipt)
-                        base["round"]["full_service"].append(receipt)
+                        receipts.append(receipt)
+                batch = self.delivery_batches.get(slot)
+                if batch and {r["op"] for r in receipts} <= {r["op"] for r in batch["receipts"]}:
+                    base["round"]["full_service"] = batch
+                else:
+                    base["round"]["full_service"] = receipts
         base["evidence"] = self._evidence_for_step()
         base["fees"] = self._fee_proofs()
         base["claims"] = self._claims_for_step()
@@ -673,6 +692,7 @@ class Ledger:
                 if persist:
                     self._drain_sealed_decisions()
             self.full_receipts.clear()  # every receipt commits to the preceding registry head
+            self.delivery_batches.clear()
             self.probation = {k: v for k, v in self.probation.items() if k >= b["step"]}
             self.events.append({"type": "registry", "step": b["step"], "effects": eff})
             del self.events[:-512]
@@ -809,6 +829,8 @@ class Ledger:
             self.db.execute("INSERT INTO registry VALUES(?,?)", (b["step"], S.pack(raw)))
             if self.params.weighted_rewards:
                 self.db.execute("DELETE FROM deliveries")
+            if self.params.profile == AQ7_BATCH_PROFILE:
+                self.db.execute("DELETE FROM delivery_batches")
             self.db.execute("DELETE FROM registry_service WHERE step < ?", (b["step"],))
             if b["step"] == 0:
                 self.db.execute("DELETE FROM genesis_service")
@@ -925,11 +947,14 @@ class Ledger:
             self.mem_claims[(c["op"], c["nonce"])] = c
 
     def submit_delivery(self, envelope, now):
-        require(fields(envelope, "slot receipt") and integer(envelope["slot"]), "delivery fields")
+        grouped = self.params.profile == AQ7_BATCH_PROFILE and fields(envelope, "slot batch")
+        require((grouped or fields(envelope, "slot receipt")) and integer(envelope["slot"]), "delivery fields")
         slot = envelope["slot"]
         with self.mu:
             local = max(self.slot(now), self.reg.s["last_slot"] + 1)
             require(local <= slot <= local + 1, "delivery slot outside the local intake window")
+            if grouped:
+                return self._submit_delivery_batch(slot, local, envelope["batch"])
             receipt = envelope["receipt"]
             # Only a previously verified and parent-bound entry may suppress work.
             if type(receipt) is dict and hexstr(receipt.get("op"), 32):
@@ -945,6 +970,25 @@ class Ledger:
                                 (slot, op, S.store(envelope["receipt"])))
             self.full_receipts[slot, op] = envelope["receipt"]
             return True
+
+    def _submit_delivery_batch(self, slot, local_slot, batch):
+        existing = self.delivery_batches.get(slot)
+        if existing == batch and existing is not None:
+            return False
+        assignment = self.reg.full_assignment(self.reg.s, slot)
+        operators = self.reg.verify_delivery_batch(self.reg.s, assignment, batch)
+        if existing:
+            old = existing["receipts"]
+            # Prefer more verified deliveries, then pick the same canonical
+            # receipt set regardless of the order the candidates arrived.
+            if (-len(old), H(old)) <= (-len(operators), H(batch["receipts"])):
+                return False
+        if self.db is not None:
+            self.db.execute("INSERT OR REPLACE INTO delivery_batches VALUES(?,?)", (slot, S.store(batch)))
+            self.db.execute("DELETE FROM delivery_batches WHERE slot < ?", (local_slot,))
+        self.delivery_batches = {k: v for k, v in self.delivery_batches.items() if k >= local_slot}
+        self.delivery_batches[slot] = batch
+        return True
 
     def add_evidence(self, proof: dict, persist: bool = True) -> str:
         with self.mu:

@@ -123,7 +123,8 @@ class Engine:
         self.seen_commits: dict = {}  # (obj, step, key) -> vote record
         self.commit_votes: dict = {}  # (obj, step) -> {seat: [view, sig, value]}
         self.reported: set = set()
-        self.stats = {"decided": 0, "views": 0, "rejected": 0, "evidence": 0}
+        self.stats = {"decided": 0, "views": 0, "rejected": 0, "evidence": 0,
+                      "future_buffer_peak": 0, "future_buffer_dropped": 0}
         # v0.24 dissemination policy (transport only; no signed data changes).
         # "v23": commit votes and certificates to every guardian (O(n^2) QCs).
         # "v24": commit votes to deterministic collectors, one certificate per
@@ -188,10 +189,12 @@ class Engine:
         return i
 
     def _buffer(self, key, msg):
-        q = self.buffer.setdefault(key, [])
-        if len(q) < MAX_BUFFER_PER_INSTANCE and self.buffered < MAX_BUFFER:
-            q.append(msg)
-            self.buffered += 1
+        if self.buffered >= MAX_BUFFER or len(self.buffer.get(key, ())) >= MAX_BUFFER_PER_INSTANCE:
+            self.stats["future_buffer_dropped"] += 1
+            return
+        self.buffer.setdefault(key, []).append(msg)
+        self.buffered += 1
+        self.stats["future_buffer_peak"] = max(self.stats["future_buffer_peak"], self.buffered)
 
     # --------------------------------------------------------------- start
     def start(self, obj: str, step: int, now: float | None = None) -> list:

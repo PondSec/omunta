@@ -6,6 +6,7 @@ fields and expected balance changes are recomputed by the reference accountant.
 from collections import Counter
 
 from ..core.codec import require
+from ..core.params import AQ7_BATCH_PROFILE
 from .accounting import Accounts
 from .dynamic import DynamicAccounts
 from ..ocgp.messages import application_hash
@@ -14,30 +15,31 @@ from ..ocgp.messages import application_hash
 class CooperativeAccounts(DynamicAccounts):
     def __init__(self, genesis):
         super().__init__(genesis)
-        require(self.p["profile"] in ("v23-cooperative", "v24-open", "v24-objective", "v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7"),
+        require(self.p["profile"] in ("v23-cooperative", "v24-open", "v24-objective", "v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE),
                 "requires cooperative history")
         self.previous_occupants = self.occupant.copy()
         self.application_keys = {}
         # v0.24 open service pool, replayed independently of ocgp/service.py
-        self.open = self.p["profile"] in ("v24-open", "v24-objective", "v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7")
+        self.open_service = self.p["profile"] in ("v24-open", "v24-objective", "v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE)
         # Which guardians are in a transitional mandate is a membership fact
         # (certified by the caller, like seat changes); the reduced amount is
         # recomputed here from the genesis-pinned percentage.
-        if self.open:
+        if self.open_service:
             self.svc_active = sorted(self.full)
+            self.svc_since = dict.fromkeys(self.full, 0)
             self.svc_queue = []           # [op, expires]
             self.svc_misses = {op: 0 for op in self.full}
             self.participants = lambda r: sorted(self.svc_active)
 
     def issue(self, rnd):
-        if not self.open:
+        if not self.open_service:
             return super().issue(rnd)
         r = self.round
         full = sorted(self.svc_active)
         count = min(self.p["full_task_limit"], len(full)) if self.step else 0
         selected = sorted(full[(r * count + i) % len(full)] for i in range(count)) if count else []
         super().issue(rnd)
-        delivered = {v["op"] for v in rnd["full_service"]}
+        delivered = self.delivered_operators(rnd)
         rounds = self.round                       # already incremented, as in the registry
         for op in selected:
             if op not in self.svc_misses:
@@ -46,16 +48,24 @@ class CooperativeAccounts(DynamicAccounts):
             if self.svc_misses[op] >= self.p["service_inactivity"]:
                 self._svc_leave(op)
         self.svc_queue = [q for q in self.svc_queue if q[1] >= rounds]
+        pace = self.p["service_admit_interval"]
+        if (self.p["profile"] == "v32-service-rotation" and rounds % pace == 0
+                and self.svc_queue and len(self.svc_active) == self.p["service_pool_max"]):
+            first = min(self.svc_active, key=lambda k: (self.svc_since[k], k))
+            self.svc_active.remove(first)
+            self.svc_queue.append([first, rounds + len(self.svc_queue) * pace])
         if rounds % self.p["service_admit_interval"] == 0 and self.svc_queue \
                 and len(self.svc_active) < self.p["service_pool_max"]:
             op = self.svc_queue.pop(0)[0]
             self.svc_active = sorted(self.svc_active + [op])
-            self.svc_misses[op] = 0
+            self.svc_since[op] = rounds
+            self.svc_misses.setdefault(op, 0)
 
     def _svc_leave(self, op):
         if op in self.svc_active:
             self.svc_active.remove(op)
         self.svc_queue = [q for q in self.svc_queue if q[0] != op]
+        self.svc_since.pop(op, None)
         self.svc_misses.pop(op, None)
 
     def evidence_operator(self, key):
@@ -90,7 +100,7 @@ class CooperativeAccounts(DynamicAccounts):
         kind = change["kind"]
         require(kind == effect["kind"], "incorrect membership effect")
         if kind == "service_register":
-            require(self.open, "service registration outside a v24 profile")
+            require(self.open_service, "service registration outside a v24 profile")
             from ..core import pq
             op = pq.key_id(change["registration"]["service_key"])
             require(op == effect["op"] and op not in self.balances, "service account replay")

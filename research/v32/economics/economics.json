@@ -1,4 +1,10 @@
 {
+ "assumed_cost_basis": {
+  "days_per_cost_month": 30.44,
+  "discount_rate": 0,
+  "network_sizes_are_honest_participants": true,
+  "storage_and_upload_exclude_energy": true
+ },
  "assumed_prices_eur": {
   "high": {
    "eur_per_kwh": 0.4,
@@ -20,6 +26,11 @@
   }
  },
  "assumed_pro_cost_factor": 0.35,
+ "assumed_reserve_basis": {
+  "guardian_percent": 60,
+  "lock_rounds": 51840,
+  "reserve_percent_of_guardian_allocation": 46
+ },
  "assumed_unit_mix": [
   [
    1,
@@ -582,237 +593,304 @@
  ],
  "emission": [
   {
+   "emission_atoms": 210384000000000,
    "emission_omt": 2103840.0,
    "guardian_omt": 1262304.0,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 580659.84,
    "year": 1
   },
   {
+   "emission_atoms": 210384000000000,
    "emission_omt": 2103840.0,
    "guardian_omt": 1262304.0,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 580659.84,
    "year": 2
   },
   {
+   "emission_atoms": 210384000000000,
    "emission_omt": 2103840.0,
    "guardian_omt": 1262304.0,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 580659.84,
    "year": 3
   },
   {
+   "emission_atoms": 210036000000000,
    "emission_omt": 2100360.0,
    "guardian_omt": 1260216.0,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 579699.36,
    "year": 4
   },
   {
+   "emission_atoms": 105192000000000,
    "emission_omt": 1051920.0,
    "guardian_omt": 631152.0,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 290329.92,
    "year": 5
   },
   {
+   "emission_atoms": 105192000000000,
    "emission_omt": 1051920.0,
    "guardian_omt": 631152.0,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 290329.92,
    "year": 6
   },
   {
+   "emission_atoms": 105192000000000,
    "emission_omt": 1051920.0,
    "guardian_omt": 631152.0,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 290329.92,
    "year": 7
   },
   {
+   "emission_atoms": 104844000000000,
    "emission_omt": 1048440.0,
    "guardian_omt": 629064.0,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 289369.44,
    "year": 8
   },
   {
+   "emission_atoms": 52596000000000,
    "emission_omt": 525960.0,
    "guardian_omt": 315576.0,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 145164.96,
    "year": 9
   },
   {
+   "emission_atoms": 52596000000000,
    "emission_omt": 525960.0,
    "guardian_omt": 315576.0,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 145164.96,
    "year": 10
   },
   {
+   "emission_atoms": 52596000000000,
    "emission_omt": 525960.0,
    "guardian_omt": 315576.0,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 145164.96,
    "year": 11
   },
   {
+   "emission_atoms": 52335000000000,
    "emission_omt": 523350.0,
    "guardian_omt": 314010.0,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 144444.6,
    "year": 12
   },
   {
+   "emission_atoms": 26298000000000,
    "emission_omt": 262980.0,
    "guardian_omt": 157788.0,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 72582.48,
    "year": 13
   },
   {
+   "emission_atoms": 26298000000000,
    "emission_omt": 262980.0,
    "guardian_omt": 157788.0,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 72582.48,
    "year": 14
   },
   {
+   "emission_atoms": 26298000000000,
    "emission_omt": 262980.0,
    "guardian_omt": 157788.0,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 72582.48,
    "year": 15
   },
   {
+   "emission_atoms": 26124000000000,
    "emission_omt": 261240.0,
    "guardian_omt": 156744.0,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 72102.24,
    "year": 16
   },
   {
+   "emission_atoms": 13149000000000,
    "emission_omt": 131490.0,
    "guardian_omt": 78894.0,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 36291.24,
    "year": 17
   },
   {
+   "emission_atoms": 13149000000000,
    "emission_omt": 131490.0,
    "guardian_omt": 78894.0,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 36291.24,
    "year": 18
   },
   {
+   "emission_atoms": 13149000000000,
    "emission_omt": 131490.0,
    "guardian_omt": 78894.0,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 36291.24,
    "year": 19
   },
   {
+   "emission_atoms": 13040250000000,
    "emission_omt": 130402.5,
    "guardian_omt": 78241.5,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 35991.09,
    "year": 20
   },
   {
+   "emission_atoms": 6574500000000,
    "emission_omt": 65745.0,
    "guardian_omt": 39447.0,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 18145.62,
    "year": 21
   },
   {
+   "emission_atoms": 6574500000000,
    "emission_omt": 65745.0,
    "guardian_omt": 39447.0,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 18145.62,
    "year": 22
   },
   {
+   "emission_atoms": 6574500000000,
    "emission_omt": 65745.0,
    "guardian_omt": 39447.0,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 18145.62,
    "year": 23
   },
   {
+   "emission_atoms": 6509250000000,
    "emission_omt": 65092.5,
    "guardian_omt": 39055.5,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 17965.53,
    "year": 24
   },
   {
+   "emission_atoms": 3287250000000,
    "emission_omt": 32872.5,
    "guardian_omt": 19723.5,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 9072.81,
    "year": 25
   },
   {
+   "emission_atoms": 3287250000000,
    "emission_omt": 32872.5,
    "guardian_omt": 19723.5,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 9072.81,
    "year": 26
   },
   {
+   "emission_atoms": 3287250000000,
    "emission_omt": 32872.5,
    "guardian_omt": 19723.5,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 9072.81,
    "year": 27
   },
   {
+   "emission_atoms": 3249187500000,
    "emission_omt": 32491.875,
    "guardian_omt": 19495.125,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 8967.7575,
    "year": 28
   },
   {
+   "emission_atoms": 1643625000000,
    "emission_omt": 16436.25,
    "guardian_omt": 9861.75,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 4536.405,
    "year": 29
   },
   {
+   "emission_atoms": 1643625000000,
    "emission_omt": 16436.25,
    "guardian_omt": 9861.75,
    "label": "PROVEN",
+   "label_allocation": "MODELLED",
    "reserve_locked_omt": 4536.405,
    "year": 30
   }
  ],
+ "emission_total_30y_atoms": 1671867187500000,
  "emission_total_30y_omt": 16718671.875,
+ "enforceable_reserve_loss": {
+  "label": "UNKNOWN",
+  "reason": "The nominal reserve is a modelled average. Confiscation applies only to proven misconduct and eligible bound reserve under the profile's deadlines. No OMT market value is assumed.",
+  "value_eur": null,
+  "value_omt": null
+ },
  "hardware_decline_P10000": [
   {
    "attacker_f_0.25_eur_year1": 505382.39999999997,
    "decline": 0.0,
-   "eur_30y_total": 15161471.999999998,
+   "eur_30y_total": 15161472.0,
    "eur_year30": 505382.39999999997,
    "label": "MODELLED"
   },
   {
    "attacker_f_0.25_eur_year1": 505382.39999999997,
    "decline": 0.1,
-   "eur_30y_total": 4839586.546920914,
-   "eur_year30": 23804.161453231824,
+   "eur_30y_total": 6368978.063625195,
+   "eur_year30": 95159.5040416451,
    "label": "MODELLED"
   },
   {
    "attacker_f_0.25_eur_year1": 505382.39999999997,
    "decline": 0.2,
-   "eur_30y_total": 2523783.8344594496,
-   "eur_year30": 782.0413851376759,
+   "eur_30y_total": 4396307.334065438,
+   "eur_year30": 75548.56648364043,
    "label": "MODELLED"
   }
  ],
@@ -826,14 +904,830 @@
  "notes": {
   "concentration": "A professional operator with PRO_COST_FACTOR pays a fraction of household cost per unit (ASSUMED) and so obtains proportionally more units per euro.",
   "low_load": "With few participants the pool supports only small committees; the studied adversary fraction that the risk target tolerates shrinks accordingly (MODELLED).",
-  "reserve": "The 46 % reserve is delayed remuneration and is confiscated on certified misconduct; it gives no vote, seat or selection weight (PROVEN by code: core/reserve.py is read only by release rules)."
+  "reserve": "The 46 % reserve is delayed remuneration and gives no vote, seat or selection weight. A certified conviction can confiscate eligible bound reserve under the profile's deadlines."
  },
  "omt": {
   "label": "UNKNOWN",
   "note": "No OMT market value is assumed; rewards appear in OMT only.",
   "value": null
  },
- "platform": "Linux-6.18.44-fc-v2771-x86_64-with-glibc2.39",
+ "operating_costs_by_category": {
+  "attacker_fraction": 0.25,
+  "label": "MODELLED",
+  "rows": [
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 5391.5328,
+     "storage": 2306.25,
+     "upload": 24600.0
+    },
+    "participants": 100
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 5391.5328,
+     "storage": 736.1617970759277,
+     "upload": 7852.392502143229
+    },
+    "participants": 100
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 5391.5328,
+     "storage": 383.89916679739974,
+     "upload": 4094.9244458389308
+    },
+    "participants": 100
+   },
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 22464.719999999998,
+     "storage": 6150.0,
+     "upload": 123000.0
+    },
+    "participants": 100
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 22464.719999999998,
+     "storage": 1963.0981255358072,
+     "upload": 39261.96251071615
+    },
+    "participants": 100
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 22464.719999999998,
+     "storage": 1023.7311114597327,
+     "upload": 20474.622229194654
+    },
+    "participants": 100
+   },
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 57509.6832,
+     "storage": 15375.0,
+     "upload": 492000.0
+    },
+    "participants": 100
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 57509.6832,
+     "storage": 4907.7453138395185,
+     "upload": 157047.8500428646
+    },
+    "participants": 100
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 57509.6832,
+     "storage": 2559.327778649332,
+     "upload": 81898.48891677862
+    },
+    "participants": 100
+   },
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 26957.664000000008,
+     "storage": 11531.25,
+     "upload": 123000.0
+    },
+    "participants": 500
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 26957.664000000008,
+     "storage": 3680.8089853796387,
+     "upload": 39261.96251071615
+    },
+    "participants": 500
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 26957.664000000008,
+     "storage": 1919.4958339869986,
+     "upload": 20474.622229194654
+    },
+    "participants": 500
+   },
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 112323.60000000002,
+     "storage": 30750.0,
+     "upload": 615000.0
+    },
+    "participants": 500
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 112323.60000000002,
+     "storage": 9815.490627679037,
+     "upload": 196309.81255358073
+    },
+    "participants": 500
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 112323.60000000002,
+     "storage": 5118.655557298664,
+     "upload": 102373.11114597326
+    },
+    "participants": 500
+   },
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 287548.4160000001,
+     "storage": 76875.0,
+     "upload": 2460000.0
+    },
+    "participants": 500
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 287548.4160000001,
+     "storage": 24538.72656919759,
+     "upload": 785239.2502143229
+    },
+    "participants": 500
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 287548.4160000001,
+     "storage": 12796.638893246658,
+     "upload": 409492.44458389306
+    },
+    "participants": 500
+   },
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 53915.328000000016,
+     "storage": 23062.5,
+     "upload": 246000.0
+    },
+    "participants": 1000
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 53915.328000000016,
+     "storage": 7361.617970759277,
+     "upload": 78523.9250214323
+    },
+    "participants": 1000
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 53915.328000000016,
+     "storage": 3838.991667973997,
+     "upload": 40949.24445838931
+    },
+    "participants": 1000
+   },
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 224647.20000000004,
+     "storage": 61500.0,
+     "upload": 1230000.0
+    },
+    "participants": 1000
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 224647.20000000004,
+     "storage": 19630.981255358074,
+     "upload": 392619.62510716147
+    },
+    "participants": 1000
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 224647.20000000004,
+     "storage": 10237.311114597327,
+     "upload": 204746.22229194653
+    },
+    "participants": 1000
+   },
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 575096.8320000002,
+     "storage": 153750.0,
+     "upload": 4920000.0
+    },
+    "participants": 1000
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 575096.8320000002,
+     "storage": 49077.45313839518,
+     "upload": 1570478.5004286459
+    },
+    "participants": 1000
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 575096.8320000002,
+     "storage": 25593.277786493316,
+     "upload": 818984.8891677861
+    },
+    "participants": 1000
+   },
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 269576.64,
+     "storage": 115312.5,
+     "upload": 1230000.0
+    },
+    "participants": 5000
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 269576.64,
+     "storage": 36808.08985379639,
+     "upload": 392619.62510716147
+    },
+    "participants": 5000
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 269576.64,
+     "storage": 19194.958339869987,
+     "upload": 204746.22229194653
+    },
+    "participants": 5000
+   },
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 1123236.0,
+     "storage": 307500.0,
+     "upload": 6150000.0
+    },
+    "participants": 5000
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 1123236.0,
+     "storage": 98154.90627679037,
+     "upload": 1963098.1255358073
+    },
+    "participants": 5000
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 1123236.0,
+     "storage": 51186.55557298663,
+     "upload": 1023731.1114597326
+    },
+    "participants": 5000
+   },
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 2875484.16,
+     "storage": 768750.0,
+     "upload": 24600000.0
+    },
+    "participants": 5000
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 2875484.16,
+     "storage": 245387.26569197592,
+     "upload": 7852392.502143229
+    },
+    "participants": 5000
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 2875484.16,
+     "storage": 127966.38893246658,
+     "upload": 4094924.4458389306
+    },
+    "participants": 5000
+   },
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 539153.28,
+     "storage": 230625.0,
+     "upload": 2460000.0
+    },
+    "participants": 10000
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 539153.28,
+     "storage": 73616.17970759278,
+     "upload": 785239.2502143229
+    },
+    "participants": 10000
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 539153.28,
+     "storage": 38389.916679739974,
+     "upload": 409492.44458389306
+    },
+    "participants": 10000
+   },
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 2246472.0,
+     "storage": 615000.0,
+     "upload": 12300000.0
+    },
+    "participants": 10000
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 2246472.0,
+     "storage": 196309.81255358073,
+     "upload": 3926196.2510716147
+    },
+    "participants": 10000
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 2246472.0,
+     "storage": 102373.11114597326,
+     "upload": 2047462.2229194653
+    },
+    "participants": 10000
+   },
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 5750968.32,
+     "storage": 1537500.0,
+     "upload": 49200000.0
+    },
+    "participants": 10000
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 5750968.32,
+     "storage": 490774.53138395183,
+     "upload": 15704785.004286459
+    },
+    "participants": 10000
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 5750968.32,
+     "storage": 255932.77786493316,
+     "upload": 8189848.891677861
+    },
+    "participants": 10000
+   },
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 2695766.4000000004,
+     "storage": 1153125.0,
+     "upload": 12300000.0
+    },
+    "participants": 50000
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 2695766.4000000004,
+     "storage": 368080.89853796386,
+     "upload": 3926196.2510716147
+    },
+    "participants": 50000
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 2695766.4000000004,
+     "storage": 191949.58339869988,
+     "upload": 2047462.2229194653
+    },
+    "participants": 50000
+   },
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 11232360.0,
+     "storage": 3075000.0,
+     "upload": 61499999.99999999
+    },
+    "participants": 50000
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 11232360.0,
+     "storage": 981549.0627679037,
+     "upload": 19630981.25535807
+    },
+    "participants": 50000
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 11232360.0,
+     "storage": 511865.5557298663,
+     "upload": 10237311.114597324
+    },
+    "participants": 50000
+   },
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 28754841.600000005,
+     "storage": 7687499.999999999,
+     "upload": 245999999.99999997
+    },
+    "participants": 50000
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 28754841.600000005,
+     "storage": 2453872.6569197588,
+     "upload": 78523925.02143228
+    },
+    "participants": 50000
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 28754841.600000005,
+     "storage": 1279663.8893246655,
+     "upload": 40949244.4583893
+    },
+    "participants": 50000
+   },
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 5391532.800000001,
+     "storage": 2306250.0,
+     "upload": 24600000.0
+    },
+    "participants": 100000
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 5391532.800000001,
+     "storage": 736161.7970759277,
+     "upload": 7852392.502143229
+    },
+    "participants": 100000
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 5391532.800000001,
+     "storage": 383899.16679739975,
+     "upload": 4094924.4458389306
+    },
+    "participants": 100000
+   },
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 22464720.0,
+     "storage": 6150000.0,
+     "upload": 122999999.99999999
+    },
+    "participants": 100000
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 22464720.0,
+     "storage": 1963098.1255358073,
+     "upload": 39261962.51071614
+    },
+    "participants": 100000
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 22464720.0,
+     "storage": 1023731.1114597326,
+     "upload": 20474622.22919465
+    },
+    "participants": 100000
+   },
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 57509683.20000001,
+     "storage": 15374999.999999998,
+     "upload": 491999999.99999994
+    },
+    "participants": 100000
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 57509683.20000001,
+     "storage": 4907745.3138395175,
+     "upload": 157047850.04286456
+    },
+    "participants": 100000
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 57509683.20000001,
+     "storage": 2559327.778649331,
+     "upload": 81898488.9167786
+    },
+    "participants": 100000
+   },
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 26957664.0,
+     "storage": 11531249.999999998,
+     "upload": 122999999.99999999
+    },
+    "participants": 500000
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 26957664.0,
+     "storage": 3680808.985379638,
+     "upload": 39261962.51071614
+    },
+    "participants": 500000
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 26957664.0,
+     "storage": 1919495.8339869983,
+     "upload": 20474622.22919465
+    },
+    "participants": 500000
+   },
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 112323599.99999997,
+     "storage": 30749999.999999996,
+     "upload": 614999999.9999999
+    },
+    "participants": 500000
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 112323599.99999997,
+     "storage": 9815490.627679035,
+     "upload": 196309812.5535807
+    },
+    "participants": 500000
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 112323599.99999997,
+     "storage": 5118655.557298662,
+     "upload": 102373111.14597325
+    },
+    "participants": 500000
+   },
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 287548416.0,
+     "storage": 76874999.99999999,
+     "upload": 2459999999.9999995
+    },
+    "participants": 500000
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 287548416.0,
+     "storage": 24538726.569197588,
+     "upload": 785239250.2143228
+    },
+    "participants": 500000
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 287548416.0,
+     "storage": 12796638.893246656,
+     "upload": 409492444.583893
+    },
+    "participants": 500000
+   },
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 53915328.0,
+     "storage": 23062499.999999996,
+     "upload": 245999999.99999997
+    },
+    "participants": 1000000
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 53915328.0,
+     "storage": 7361617.970759276,
+     "upload": 78523925.02143228
+    },
+    "participants": 1000000
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "low",
+    "cost_30y_eur": {
+     "energy": 53915328.0,
+     "storage": 3838991.6679739966,
+     "upload": 40949244.4583893
+    },
+    "participants": 1000000
+   },
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 224647199.99999994,
+     "storage": 61499999.99999999,
+     "upload": 1229999999.9999998
+    },
+    "participants": 1000000
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 224647199.99999994,
+     "storage": 19630981.25535807,
+     "upload": 392619625.1071614
+    },
+    "participants": 1000000
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "mid",
+    "cost_30y_eur": {
+     "energy": 224647199.99999994,
+     "storage": 10237311.114597324,
+     "upload": 204746222.2919465
+    },
+    "participants": 1000000
+   },
+   {
+    "annual_decline": 0.0,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 575096832.0,
+     "storage": 153749999.99999997,
+     "upload": 4919999999.999999
+    },
+    "participants": 1000000
+   },
+   {
+    "annual_decline": 0.1,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 575096832.0,
+     "storage": 49077453.138395175,
+     "upload": 1570478500.4286456
+    },
+    "participants": 1000000
+   },
+   {
+    "annual_decline": 0.2,
+    "assumed_prices": "high",
+    "cost_30y_eur": {
+     "energy": 575096832.0,
+     "storage": 25593277.786493313,
+     "upload": 818984889.167786
+    },
+    "participants": 1000000
+   }
+  ],
+  "years": 30
+ },
  "pocc_compatibility": {
   "bound_bytes_per_unit": 0,
   "compatible": false,
@@ -850,23 +1744,24 @@
   "min_k": 32,
   "min_proofs_per_plot": 4,
   "probation_epochs": 180,
+  "probe_lead_seconds": 4,
   "probe_seconds": 20,
+  "probe_tolerance_permille": 30,
   "s0_bytes": 68719476736,
   "validity_epochs": 2
  },
  "proven_monetary_bound": {
   "label": "PROVEN",
-  "reason": "The protocol fixes resource quantities (S0, B0, probation), not prices. An attacker who already owns idle storage and uplink pays no marginal cost; therefore no positive monetary lower bound follows from the rules. All euro figures below are MODELLED from ASSUMED prices.",
+  "reason": "Resource and probation requirements do not fix purchase prices, opportunity costs or energy tariffs. No positive euro minimum follows from the rules. All euro costs are MODELLED from ASSUMED prices.",
   "value_eur": 0
  },
- "python": "3.13.18",
  "reserve_per_seat_omt": [
   {
    "28": 10219.885714285714,
    "308": 929.0805194805195,
    "84": 3406.6285714285714,
    "840": 340.66285714285715,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 1
   },
   {
@@ -874,7 +1769,7 @@
    "308": 929.0805194805195,
    "84": 3406.6285714285714,
    "840": 340.66285714285715,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 2
   },
   {
@@ -882,7 +1777,7 @@
    "308": 929.0805194805195,
    "84": 3406.6285714285714,
    "840": 340.66285714285715,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 3
   },
   {
@@ -890,7 +1785,7 @@
    "308": 927.5437104989467,
    "84": 3400.993605162804,
    "840": 340.0993605162804,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 4
   },
   {
@@ -898,7 +1793,7 @@
    "308": 464.5402597402597,
    "84": 1703.3142857142857,
    "840": 170.33142857142857,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 5
   },
   {
@@ -906,7 +1801,7 @@
    "308": 464.5402597402597,
    "84": 1703.3142857142857,
    "840": 170.33142857142857,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 6
   },
   {
@@ -914,7 +1809,7 @@
    "308": 464.5402597402597,
    "84": 1703.3142857142857,
    "840": 170.33142857142857,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 7
   },
   {
@@ -922,7 +1817,7 @@
    "308": 463.0034507586869,
    "84": 1697.6793194485185,
    "840": 169.76793194485185,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 8
   },
   {
@@ -930,7 +1825,7 @@
    "308": 232.27012987012986,
    "84": 851.6571428571428,
    "840": 85.16571428571429,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 9
   },
   {
@@ -938,7 +1833,7 @@
    "308": 232.27012987012986,
    "84": 851.6571428571428,
    "840": 85.16571428571429,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 10
   },
   {
@@ -946,7 +1841,7 @@
    "308": 232.27012987012986,
    "84": 851.6571428571428,
    "840": 85.16571428571429,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 11
   },
   {
@@ -954,7 +1849,7 @@
    "308": 231.11752313395024,
    "84": 847.4309181578176,
    "840": 84.74309181578175,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 12
   },
   {
@@ -962,7 +1857,7 @@
    "308": 116.13506493506493,
    "84": 425.8285714285714,
    "840": 42.582857142857144,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 13
   },
   {
@@ -970,7 +1865,7 @@
    "308": 116.13506493506493,
    "84": 425.8285714285714,
    "840": 42.582857142857144,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 14
   },
   {
@@ -978,7 +1873,7 @@
    "308": 116.13506493506493,
    "84": 425.8285714285714,
    "840": 42.582857142857144,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 15
   },
   {
@@ -986,7 +1881,7 @@
    "308": 115.36666044427851,
    "84": 423.0110882956879,
    "840": 42.30110882956879,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 16
   },
   {
@@ -994,7 +1889,7 @@
    "308": 58.067532467532466,
    "84": 212.9142857142857,
    "840": 21.291428571428572,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 17
   },
   {
@@ -1002,7 +1897,7 @@
    "308": 58.067532467532466,
    "84": 212.9142857142857,
    "840": 21.291428571428572,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 18
   },
   {
@@ -1010,7 +1905,7 @@
    "308": 58.067532467532466,
    "84": 212.9142857142857,
    "840": 21.291428571428572,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 19
   },
   {
@@ -1018,7 +1913,7 @@
    "308": 57.58727966079094,
    "84": 211.15335875623344,
    "840": 21.115335875623344,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 20
   },
   {
@@ -1026,7 +1921,7 @@
    "308": 29.033766233766233,
    "84": 106.45714285714286,
    "840": 10.645714285714286,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 21
   },
   {
@@ -1034,7 +1929,7 @@
    "308": 29.033766233766233,
    "84": 106.45714285714286,
    "840": 10.645714285714286,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 22
   },
   {
@@ -1042,7 +1937,7 @@
    "308": 29.033766233766233,
    "84": 106.45714285714286,
    "840": 10.645714285714286,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 23
   },
   {
@@ -1050,7 +1945,7 @@
    "308": 28.74561454972132,
    "84": 105.40058668231151,
    "840": 10.54005866823115,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 24
   },
   {
@@ -1058,7 +1953,7 @@
    "308": 14.516883116883117,
    "84": 53.22857142857143,
    "840": 5.322857142857143,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 25
   },
   {
@@ -1066,7 +1961,7 @@
    "308": 14.516883116883117,
    "84": 53.22857142857143,
    "840": 5.322857142857143,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 26
   },
   {
@@ -1074,7 +1969,7 @@
    "308": 14.516883116883117,
    "84": 53.22857142857143,
    "840": 5.322857142857143,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 27
   },
   {
@@ -1082,7 +1977,7 @@
    "308": 14.348794634523586,
    "84": 52.612246993253144,
    "840": 5.2612246993253144,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 28
   },
   {
@@ -1090,7 +1985,7 @@
    "308": 7.258441558441558,
    "84": 26.614285714285714,
    "840": 2.6614285714285715,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 29
   },
   {
@@ -1098,10 +1993,9 @@
    "308": 7.258441558441558,
    "84": 26.614285714285714,
    "840": 2.6614285714285715,
-   "label": "PROVEN",
+   "label": "MODELLED",
    "year": 30
   }
  ],
- "seconds": 0.0,
  "tool": "tools/v32/economics.py"
 }

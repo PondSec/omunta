@@ -29,8 +29,9 @@ import copy
 from . import custody, coins, evidence as ev, genesis as G, messages as M, pq, rewards
 from .certs import ConfigView, check_ready, check_sigs
 from .codec import H, encode, fields, hexstr, integer, require
-from .params import (MATURITY_PERCENT, SERVICE_PERCENT, Params, reserve_part, reward, shares)
+from .params import (AQ7_BATCH_PROFILE, MATURITY_PERCENT, SERVICE_PERCENT, Params, reserve_part, reward, shares)
 from .quorum import DUAL, Geometry
+from ..v32.delivery_batch import registry_operators
 
 OCGP_KINDS = ("apply", "admit", "decline", "member", "revoke", "freeze", "seal", "handover")
 SERVICE_KINDS = ("service_register", "service_exit")
@@ -319,6 +320,12 @@ class Registry:
         eligible = {op: roster[op] for op in assignment["operators"]}
         return rewards.delivery(assignment, self.config(state["version"]), eligible, receipt)
 
+    def verify_delivery_batch(self, state, assignment, batch):
+        require(self.params.profile == AQ7_BATCH_PROFILE and fields(batch, "receipts acknowledgments"),
+                "full delivery batch fields or profile")
+        return registry_operators(self.chain, self.config(state["version"]), assignment, self.pool(state),
+                                  batch["receipts"], batch["acknowledgments"])
+
     def _round(self, s: dict, rnd: dict) -> dict:
         p = self.params
         expected = ROUND_FIELDS + (" full_service" if p.weighted_rewards else "")
@@ -331,11 +338,15 @@ class Registry:
         require(issued_at - slot <= p.catchup_window, "slot outside the bounded catch-up window")
         full_payers, full_recipients = [], set()
         if p.weighted_rewards:
-            full_payers = self.full_assignment(s, slot)["operators"]
+            assignment = self.full_assignment(s, slot)
+            full_payers = assignment["operators"]
             receipts = rnd["full_service"]
-            require(type(receipts) is list and len(receipts) <= len(full_payers), "full delivery list bounds")
-            earned = [self.verify_delivery(s, slot, receipt) for receipt in receipts]
-            require(earned == sorted(set(earned)), "unique sorted full delivery recipients")
+            if p.profile == AQ7_BATCH_PROFILE and type(receipts) is dict:
+                earned = self.verify_delivery_batch(s, assignment, receipts)
+            else:
+                require(type(receipts) is list and len(receipts) <= len(full_payers), "full delivery list bounds")
+                earned = [self.verify_delivery(s, slot, receipt) for receipt in receipts]
+                require(earned == sorted(set(earned)), "unique sorted full delivery recipients")
             full_recipients = set(earned)
         if issued_at == s["last_issued_at"]:
             require(s["per_issued_at"] < p.max_rounds_per_slot, "too many rounds in one slot (catch-up bound)")

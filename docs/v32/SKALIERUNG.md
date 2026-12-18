@@ -46,6 +46,7 @@ deshalb höchstens etwa 0,2 % und lösen das Problem nicht.
 | `MAX_SEATS`, `MAX_REGIONS` | `core/quorum.py` | 64, 16 | blockiert alles über 64 Sitze |
 | `Q7_SHAPE` | `core/quorum.py` | 7 × 4 | adaptive Q7 ist Aufgabe Q7-003 (paralleler Thread) |
 | `MAX_WIRE`, `MAX_FRAME`, `MAX_BODY` | `core/codec.py`, `node/transport.py`, `http.py` | 2 MiB | vollständiges Zertifikat ab ≈ 316 Sitzen zu groß |
+| Genesis im Nachrichtencodec | `core/genesis.py` | 2 MiB | Der kanonische Fingerprint-Eingang mit echten Deklarationen misst 1.782.539 Byte bei 56, 2.673.093 bei 84, 3.563.711 bei 112 und 4.454.335 bei 140 Sitzen. AQ7 hasht inzwischen dieselben Bytes je Deklaration. Schreiben und Lesen großer Genesis-Dateien bleiben zu integrieren. |
 | `MAX_ITEMS` | `core/codec.py` | 16.384 | unkritisch für Signaturlisten, aber Grenze für Registry-Listen |
 | `MAX_TASKS`, `MAX_ROSTER` | `core/rewards.py` | 8, 64 | Rosterliste der Genesis höchstens 64 |
 | `delivery_task_bound` | `core/rewards.py`, Prüfung in `core/genesis.py` | s. Tabelle | Standard 4 ab 56 Sitzen unzulässig |
@@ -122,3 +123,106 @@ zurückhält (Liveness, nicht Safety), und Messung der zusätzlichen Runden-Late
 PYTHONPATH=src python tools/v32/scale_limits.py --out research/v32/scale_limits.json
 python -m pytest -q tests/v32/test_scale_limits.py tests/v32/test_heal_planner_scale.py
 ```
+
+## 7. SCALE-001f · Getrennte Lieferbelege im AQ7-Labor
+
+`python -m pytest -q tests/v32/test_delivery_batch.py tests/v32/test_cert_parts.py`
+
+Die lokale Zuteilung aus zertifiziertem Zustand und die Betreiberliste sind
+vertrauenswürdige Eingaben. Jeder Betreiber signiert weiterhin die ursprüngliche
+Custody-Nachricht. Die Guardians prüfen alle Belege und bestätigen gemeinsam
+die sortierte Liste einschließlich Signaturen, Chain, Epochensicht und Zuteilung.
+Die Anzahl ist durch MAX_TASKS begrenzt. Das Labor prüft das vollständige
+Zertifikat mit dem Transport aus SCALE-001h. Nur bestätigte Betreiber werden
+zurückgegeben. Das Entfernen eines Eintrags erfordert eine neue Bestätigung.
+
+Die Liste allein garantiert keine Aufnahme aller rechtzeitig gelieferten
+Belege. Offen bleiben die Auswahl bei konkurrierenden Teilmengen, Datenabruf
+bei Ausfall und die Registrierung eines eigenen Genesis-Profils. Ein
+Labortest verwendet die Zuteilung aus zertifiziertem Registry-Zustand und
+vergleicht Einzelquittungen mit dem gemeinsamen AQ7-Zertifikat bei voller
+und teilweiser Lieferung. Die verifizierten Betreiber fließen über einen
+Testadapter in dieselbe Registry-Abrechnung. Konten, Budget und Zustand
+stimmen bytegenau überein. Ausgelassene Belege erhalten keine Zahlung.
+
+Die für die Registry vorbereitete Domäne `OMUNTA/v32/registry/custody-batch/1`
+bindet Genesis-Fingerabdruck, Digest der aktuellen AQ7-Konfiguration, Digest
+der zertifizierten Zuteilung, Anzahl und Digest der Custody-Belege in
+kanonischer Reihenfolge. Die Prüfung erwartet den Genesis-Fingerabdruck und
+die Konfiguration aus lokalem Zustand. Die bisherige Epochensicht bleibt
+eine eigene Labordomäne. Nur `v32-aq7-delivery-batch` akzeptiert das neue
+Format in zertifizierten Registry-Runden. Es verwendet den AQ7-Parametersatz
+und kann weiterhin Runden mit herkömmlichen Einzelbelegen verarbeiten.
+Der unabhängige Reserveprüfer spielt die Vergütung aus beiden Belegformen
+nach. Empfangene fertige Stapel können den bestehenden `full_delivery`-Pfad
+nutzen. Pro Slot wird höchstens ein geprüfter Kandidat gehalten, für den
+aktuellen und den unmittelbar nächsten Slot. SQLite speichert ihn bis zum
+nächsten zertifizierten Registry-Schritt. Der Proposer kann einen Stapel
+verwenden, wenn er alle lokal bekannten Einzelbelege des Slots abdeckt.
+Im [Prozesslauf mit 28 Guardians und zwei Full Nodes](../../research/v32/scaling/process-delivery-batch.json)
+wurden die zwei Fragmente und ihre gemeinsame Bestätigung aus der zertifizierten
+Zuteilung mit den Wegwerfschlüsseln der Probe erzeugt. Die Probe reicht den
+fertigen Beleg bei einem Full Node ein. Beide Lieferungen wurden in Schritt 1
+zertifiziert und vergütet. Alle Prozesse stimmten im geprüften Verlauf überein,
+die Geldmenge blieb erhalten. Der Stapel misst 199.270 Byte gegenüber
+384.945 Byte für zwei Einzelbelege mit je denselben 28 Signaturgebern.
+Automatische Erzeugung bleibt offen, ebenso die Teilnachrichten für größere
+Zertifikate. Reproduktion mit `python tools/v32/process_delivery_batch.py`.
+
+## 8. HEAL-001b · Dateibasierte Kodierung
+
+`omunta.heal.stream.encode_file` kodiert eine stabile Snapshot-Datei in
+ein neues Fragmentverzeichnis. Die Funktion verarbeitet je Zeile bis zu
+4 KiB auf einmal und erzeugt dasselbe MSR- oder RS-Layout samt Digests wie
+der bisherige speicherbasierte Codec. `restore_file` prüft fünf Dateien
+gegen ein zuvor authentifiziertes Manifest. Der rekonstruierte Snapshot
+ersetzt das Ziel per Umbenennung erst nach Prüfung des gesamten Digests.
+Bei einem Fehler bleibt das bisherige Ziel erhalten. Vorhandene Fragmente
+können beim erneuten Aufruf wiederverwendet werden.
+
+`python -m pytest -q tests/heal/test_stream.py` vergleicht die Fragmentbytes
+beider Codecs, rekonstruiert mehr als 64 MiB mit zwei fehlenden Regionen und
+prüft Abbruch und beschädigte Fragmente. Der Node prüft beim Empfang die
+Fragmentdatei gegen das attestierte Layout vor dem Austausch. Beim Versand
+eines MSR-Helferstücks liest er höchstens einen Chunk.
+
+Beim Wiederherstellen lädt der Node fünf Regionen in Dateien und berechnet
+daraus die Snapshot-Datei in Streifen. Bei einem Neuversuch prüft er jedes
+vorhandene Stück gegen das gewählte Layout und lädt nur fehlende oder
+beschädigte Stücke erneut. Die rekonstruierte Datei wird nach Prüfung des
+Gesamtdigests an den Staging-Import übergeben. Auf `17d7e4f` stellten acht
+Guardians nach Löschen ihrer Ledger im 29-Prozess-Lauf je fünf Fragmente
+wieder her. Die Teilnahme wurde 49,74 s nach dem Neustart freigegeben.
+Der gemeinsame Ledgerzustand war nach 80,72 s erreicht.
+
+Der Proposer serialisiert nun in eine Datei, kodiert die Fragmente in
+Streifen und versendet sie chunkweise. Ein Bytevergleich prüft die
+Snapshot-Datei, die sieben Fragmente und das signierte Layout gegen das
+bestehende Format. Snapshot-Zustand und JSON-Dekodierung benötigen
+weiterhin Speicher proportional zum Zustand. Für das bestehende
+Peer-Format gilt weiterhin das 64-MiB-Limit.
+
+## 9. SCALE-001i · Frühe Commit-Stimmen
+
+Die Status-API gibt `future_buffer_peak` als höchsten gemessenen Belegungsstand
+in Nachrichten und `future_buffer_dropped` als kumulierte Verwürfe seit
+Prozessstart aus. Die Prozessprobe fasst die Werte der jeweils laufenden
+Guardians je Phase zusammen. Ein voller Puffer legt für verworfene Nachrichten
+keine Instanzen an. Die Obergrenzen von 64 und 8.192 Nachrichten gelten weiter.
+Die Prozessprobe plant getrennte P2P- und API-Portbereiche auch für Netze
+mit mehr als 95 Guardians. Der Planungstest deckt 112 Guardians und zwei
+Full Nodes ab. Der Prozessstart in dieser Größe scheitert derzeit an der
+Dateikodierung der Genesis (§3).
+
+Der AQ7-Collector erhält im Test alle gültig signierten Commit-Stimmen,
+bevor sein lokaler Kontext für die Instanz verfügbar wird. Bei 56 Sitzen
+gehen alle Stimmen in den Puffer und das Zertifikat entsteht beim Leeren
+des Puffers. Bei 84 Sitzen bleiben nur 64 Stimmen im Puffer, reichen im
+gemessenen Eingangsablauf jedoch aus. Bei 112 Sitzen bleiben ebenfalls
+64 Stimmen, unter der flachen Schwelle von 75. Ein Zertifikat entsteht
+erst nach erneuter Zustellung weiterer Stimmen.
+
+`python -m pytest -q tests/v32/test_future_votes.py` führt diese Fälle
+mit der echten Konsensmaschine und einem simulierten Host aus. Die Messung
+erfasst die nötige erneute Zustellung. Latenz und Fortschritt im Netz sind
+abhängig von Zustellung und Wiederholung durch die Peers.

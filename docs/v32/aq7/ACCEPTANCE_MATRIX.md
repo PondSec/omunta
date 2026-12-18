@@ -9,7 +9,7 @@
 | 3 | formales Modell | offen | – | Q7-001a |
 | 4 | Risikobasierte Dimensionierung, Faktor 20 verworfen | erfüllt, Zweitprüfung offen | THIRTY_YEAR_MODEL.md | Q7-002 |
 | 5 | Adaptive Rekonfiguration | im Labor erfüllt, im Node offen | RECONFIGURATION.md | Q7-003, Q7-003a |
-| 5 | Wiederaufnahme nach Halt | **nicht erfüllt** im 28er-Netz | SCALING.md | Q7-003b |
+| 5 | Wiederaufnahme nach Halt | AQ7-Pilot mit 28 Guardians bestätigt, Wiederholungen und Vergleich mit Q7 ausstehend | TEST_REPORT.md | Q7-003b |
 | 6 | PoCC-Forschungsprofil | im Labor erfüllt; 64 GiB unvereinbar mit k = 32 | POCC.md | POCC-001 |
 | 7 | Auswahlvergleich A–F | erfüllt (Simulation) | ROTATION.md | POCC-001 / ROT-001b |
 | 8 | Ökonomisches Modell, Untergrenze 0 € | erfüllt | ECONOMIC_SECURITY.md | POCC-001 |

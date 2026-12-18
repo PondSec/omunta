@@ -1,5 +1,34 @@
+# v0.32 vault, PoCC, rotation and money lab work on dev
+
+- POCC-001: `pocc.Registry.register` accepts an optional ticket key; with it, a space record counts only if its plot id equals `space_tickets.plot_id(ticket_pub, index)`, and a foreign plot id no longer claims ownership. Lab profile only, no genesis or consensus change.
+- POCC-001: `tools/v32/pocc_probe.py` measures the concurrent 1.75 MiB upload probe over TCP with an emulated shared uplink.
+- VAULT-001b: lab vault service `omunta.v32.vault_service` with separate holder processes (atomic fragment files, Merkle check on upload, inventory, fetch, storage proofs) and a wallet-side client with catalogue, upload journal, resume and status. Runs next to `omuntad`, not inside it.
+- VAULT-001c: fragment variant model `omunta.research.vault_variants` and `tools/v32/vault_variants.py` (5/7, 8/14, 20/50, 34/85).
+- ECON-001, ROT-001e, DOC-001a: tests for all halving boundaries, the end of emission and reserve rounding; a test for the genesis-cohort wait under rule F; `tools/v32/acceptance_matrix.py`. No protocol change.
+
+# v0.32 service rotation research
+
+- PAY-001g adds the opt-in genesis profile `v32-service-rotation` with FIFO admission at capacity and independent accounting replay. See [protocol](docs/v32/PROTOCOL.md).
+
 # v0.32 Adaptive Q7 and PoCC research profiles on dev-adaptive-q7
 
+- Q7-001a: TLA+ models `research/v32/formal/tla` (finalisation and reconfiguration with two competing successors, partitions and regional outages; safe stall and resumption) checked with Apalache (inductive invariant, 28 → 56, 56 → 28, 560 → 840) and TLC (28 seats); report docs/v32/aq7/FORMAL_VERIFICATION.md.
+- Q7-002: `tools/v32/correlated_risk.py` models correlated outages and compromise by zone, region, infrastructure provider and operator for 28 … 840 seats; results in docs/v32/aq7/CORRELATED_RISK.md.
+- Q7-001: `tools/v32/aq7_budget.py` derives the exact fault budget of the planned geometries 28 … 840 (combined Byzantine and crash budget, remaining tolerance after whole-region outages, Byzantine seats needed outside fully Byzantine regions).
+- Q7-001a: `tools/v32/aq7_smt.py` proves the AQ7 statements (monotonicity, 2T − N and three-region overlap, tolerance and its sharpness, Byzantine safety bounds) with Z3 for n = 4 and every n ≥ 8, n ≡ 0 mod 4; optional dependency `z3-solver` in the `research` extra.
+- Q7-003b lets an eligible guardian with an intact ledger and verified journal count its own seat in the signer startup quorum for Q7 and Adaptive Q7. Authenticated peer heights still set the catch-up target, and lost-ledger recovery still requires an independent quorum.
+- The Q7-003b process probe measures repeated restarts from the last halted step and checks the complete common certified history of all live processes.
+- The Q7-003b partition probe interrupts the TLS paths between two groups of 14 running guardians and verifies certified histories during the split and after reconnection.
+- Q7-003b probes poll live control endpoints concurrently and count a restart as timely only if all responses arrive within the observation deadline.
+- Q7-003b records baseline stalls for both Q7 profiles and the first AQ7 recovery pilot after the startup gate fix. The AQ7 partition pilot resumed 21.74 seconds after reconnection.
+- The AQ7 transition diagnostics report the worst five-region deficit load and its budget at the quorum boundary.
+- SCALE-001i bounds the number of future-message buckets by allocating them only for accepted messages. The status API reports peak occupancy and dropped messages.
+- The process probe allocates distinct P2P and API ports for larger groups and multiple Full Nodes.
+- SCALE-001d computes the AQ7 genesis fingerprint incrementally from the canonical declaration bytes. Wire frame limits and the fingerprint format stay the same.
+- SCALE-001f defines a separate delivery-batch signing domain that binds the genesis fingerprint, certified assignment and current AQ7 registry configuration.
+- SCALE-001f adds `v32-aq7-delivery-batch` for private research. Certified registry rounds can carry a verified delivery batch, with the same settlement and independent reserve replay as individual receipts.
+- The SCALE-001f opt-in profile accepts signed batches through existing delivery messages, persists the best candidate per intake slot, and includes it in proposals that cover all locally verified deliveries.
+- A SCALE-001f loopback run with 30 processes verifies the complete submission, certification and reward path for a fixture-signed batch of two deliveries.
 - Added the genesis-bound research profile `v32-adaptive-q7` with the rule `aq7` for 7 regions × n seats (n = 4 … 804, multiple of 4): T = ⌊2N/3⌋+1, F = ⌊0.3N⌋, d = ⌊2F/5⌋+1 (3 for n = 4), h = ⌊(5d−1)/2⌋; accept iff sum ≥ T and the five largest capped deficits min(n−s, d) sum to ≤ h. Identical to Q7 at n = 4; own geometry digest domain `OMUNTA/v0.32/geometry`; seat limit lifted only for aq7. All other profiles unchanged (Q7-001).
 - Independent 21-group reference, exhaustive checks, proofs and maximality result; risk-based sizing over 30 years replaces factor 20 (Q7-002).
 - Lab epoch/reconfiguration engine (`omunta.v32.epochs`, `controller`) with COMMIT/READY certificates, lineage, sign-once journals, SafetyHalt, carried transactions and reserve without burn; not yet in omuntad (Q7-003).
