@@ -77,28 +77,39 @@ class Assembler:
         return os.path.join(self.dir, digest + ".part"), os.path.join(self.dir, digest + ".json")
 
     def _resume(self, needed):
+        max_parts = -(-MAX_WIRE // FRAGMENT)
+        # Allow the fixed envelope, a hexadecimal digest and an index per part.
+        metadata_limit = 1024 + 100 * max_parts
         for name in sorted(os.listdir(self.dir)):
             if not name.endswith(".json"):
                 continue
             digest = name[:-5]
             part, meta = self._paths(digest)
             try:
-                with open(meta) as f:
-                    state = json.load(f)
-                require(classify(state["m"]) == "ok" and state["m"]["digest"] == digest, "spool manifest")
-                if needed is not None and not needed(state["m"]["kind"], state["m"]["index"]):
+                with open(meta, "rb") as f:
+                    raw = f.read(metadata_limit + 1)
+                require(len(raw) <= metadata_limit, "spool metadata size")
+                state = json.loads(raw)
+                require(fields(state, "m have"), "spool fields")
+                m = state["m"]
+                require(classify(m) == "ok" and m["digest"] == digest, "spool manifest")
+                if needed is not None and not needed(m["kind"], m["index"]):
                     self._drop(digest)
                     continue
-                have = set(state["have"])
+                require(self._room_for(m), "too many competing spool manifests")
+                bits = state["have"]
+                require(type(bits) is list and len(bits) <= len(m["hashes"])
+                        and all(integer(i, 0, len(m["hashes"]) - 1) for i in bits), "spool bitmap")
+                have = set(bits)
                 with open(part, "rb") as f:
-                    buf = bytearray(f.read())
-                require(len(buf) == state["m"]["size"], "spool size")
+                    buf = bytearray(f.read(m["size"] + 1))
+                require(len(buf) == m["size"], "spool size")
                 for i in list(have):     # never trust a fragment on disk without its hash
-                    if sha3_256(bytes(buf[i * FRAGMENT:(i + 1) * FRAGMENT])).hexdigest() != state["m"]["hashes"][i]:
+                    if sha3_256(bytes(buf[i * FRAGMENT:(i + 1) * FRAGMENT])).hexdigest() != m["hashes"][i]:
                         have.discard(i)
-                self.parts[digest] = {"m": state["m"], "have": have, "buf": buf}
+                self.parts[digest] = {"m": m, "have": have, "buf": buf}
                 self.stats["resumed"] += 1
-            except (OSError, ValueError, KeyError, TypeError, Reject):
+            except (OSError, ValueError, KeyError, TypeError, RecursionError):
                 self._drop(digest)
 
     def _save(self, digest, index, data):
@@ -129,6 +140,11 @@ class Assembler:
                     pass
 
     # --------------------------------------------------------------- intake
+    def _room_for(self, m):
+        ident = (m["kind"], m["index"])
+        count = sum((p["m"]["kind"], p["m"]["index"]) == ident for p in self.parts.values())
+        return count < MAX_MANIFESTS_PER_OBJECT
+
     def wanted(self, kind: str, index: int) -> list:
         """Missing fragment numbers of every open manifest for this object."""
         out = []
@@ -167,8 +183,7 @@ class Assembler:
         p = self.parts.get(digest)
         if p is None:
             self.discard_obsolete(need)
-            same = [d for d, q in self.parts.items() if (q["m"]["kind"], q["m"]["index"]) == (m["kind"], m["index"])]
-            require(len(same) < MAX_MANIFESTS_PER_OBJECT, "too many competing manifests")
+            require(self._room_for(m), "too many competing manifests")
             p = self.parts[digest] = {"m": m, "have": set(), "buf": bytearray(m["size"])}
         if i in p["have"]:
             self.stats["duplicates"] += 1

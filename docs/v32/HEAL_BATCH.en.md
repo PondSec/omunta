@@ -165,3 +165,8 @@ As soon as the registry advances beyond a record, the node releases the
 open fragment transfers and files for that step. On restart it checks
 the stored registry cursor before loading any leftover fragments into
 memory. This also covers a switch from fragments to ordinary registry pages.
+
+When reopening the spool, the node bounds metadata and fragment reads
+by their expected sizes. It validates piece indexes before using them
+and retains at most four competing transfers per record. These bounds
+also apply after restarting.

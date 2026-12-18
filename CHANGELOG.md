@@ -32,6 +32,7 @@
 - HEAL-001d: Measured staging, validation and independent replay on one 32.4 MB snapshot. Median peak RSS fell from 108,356 to 90,824 KiB.
 - HEAL-001d: Staging recovery releases the decoded snapshot and first ledger before reopening SQLite for independent replay.
 - HEAL-001d: SQLite replay sorts only row IDs, decodes coin decisions one at a time and retains only records waiting for a missing input.
+- SCALE-001i: Bounds fragment spool reads and validates the stored piece bitmap on restart.
 - SCALE-001i: Registry catch-up removes fragment buffers and files for records behind the certified cursor, including on restart.
 - SCALE-001h: Native registry catch-up writes only the new staged fragment before updating its persistent piece list.
 - HEAL-001b: Heal startup removes interrupted upload staging files while retaining resumable recovery downloads.

@@ -193,3 +193,8 @@ offene Teilübertragungen zu diesem Schritt samt Dateien frei. Beim
 Neustart prüft er den gespeicherten Registry-Cursor, bevor er verbliebene
 Fragmente in den Speicher lädt. Diese Bereinigung betrifft auch einen
 Wechsel von fragmentiertem Abruf zu regulären Registry-Seiten.
+
+Beim Einlesen der Ablage begrenzt der Node Metadaten und Fragmentdateien
+anhand der erwarteten Größe. Er prüft die Stückindizes vor dem Zugriff
+und hält je Datensatz höchstens vier konkurrierende Übertragungen. Diese
+Grenzen gelten auch nach einem Neustart.

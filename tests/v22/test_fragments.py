@@ -1,4 +1,5 @@
 """v0.22: records too large for one page travel in authenticated fragments."""
+import json
 import os
 import sys
 
@@ -158,6 +159,27 @@ def test_stale_spool_is_removed_after_registry_advances(small_budget, tmp_path, 
     assert reopened.ledger.reg.step == 1 and not reopened.chunks.parts
     assert not os.listdir(tmp_path / "partial")
     reopened.ledger.close()
+
+
+@pytest.mark.parametrize("damage", ["bitmap", "metadata-size", "fragment-size"])
+def test_restart_rejects_invalid_spool_files(small_budget, tmp_path, damage):
+    raw = encode(small_budget.ledger.records[0])
+    m = CH.manifest("registry", 0, raw)
+    spool = CH.Assembler(str(tmp_path))
+    spool.add(CH.fragment(raw, m, 0), lambda kind, index: (kind, index) == ("registry", 0))
+    meta = tmp_path / (m["digest"] + ".json")
+    data = tmp_path / (m["digest"] + ".part")
+    if damage == "bitmap":
+        meta.write_text(json.dumps({"m": m, "have": [len(m["hashes"])]}))
+    elif damage == "metadata-size":
+        with meta.open("ab") as f:
+            f.truncate(MAX_WIRE)
+    else:
+        with data.open("ab") as f:
+            f.truncate(m["size"] + 1)
+
+    reopened = CH.Assembler(str(tmp_path))
+    assert not reopened.parts and not meta.exists() and not data.exists()
 
 
 @pytest.mark.parametrize("delta,verdict", [(-1, "ok"), (0, "ok"), (1, "protocol-invalid")])
