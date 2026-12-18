@@ -282,8 +282,11 @@ NoFinalityAfterFreeze ==
         for c in (1, 2):
             cons.append("    /\\ " + " + ".join(f"{nname(c, st)}_{i}" for st in new_states(c))
                         + f" = N1 - Z{CNAME[c]}[{i}]")
-    cons.append("    /\\ " + " /\\ ".join(f"{x} >= 0" for x in scal))
-    L.append("Conservation ==\n" + "\n".join(cons) + "\n")
+    L.append("ConservationEq ==\n" + "\n".join(cons) + "\n")
+    L.append("NonNegative == " + " /\\ ".join(f"{x} >= 0" for x in scal) + "\n")
+    L.append("\\* grouped with \"= TRUE\" so that Apalache checks each group as one condition")
+    L.append("\\* instead of 300 trivial ones per transition (which dominated the run time)")
+    L.append("Conservation == (ConservationEq = TRUE) /\\ (NonNegative = TRUE)\n")
 
     L.append("\\* ------------------------------------------------- inductive invariant")
     L.append("\\* a formed certificate had a quorum when it formed; signer sets only grow")
@@ -410,7 +413,7 @@ def check(length: int, only: str | None) -> int:
             enc = os.environ.get("AQ7_SMT_ENCODING", "oopsla19")
             # skip the invariant at state 0 (IndInit already assumes it); check it after
             # every transition of step 1 (one large check over all transitions stalled)
-            tune = ["--tuning-options=search.invariantFilter=1->.*"] if kind != "init" else []
+            tune = ["--tuning-options=search.invariantFilter=1->.*"] if kind == "step" else []
             rc, out, secs = apalache(["check", f"--smt-encoding={enc}", *tune, f"--cinit={cinit}", "--next=Next", *opts,
                                       "MC_AQ7Protocol.tla"], tmp)
         got = "holds" if rc == 0 else ("violated" if rc == 12 else f"error rc={rc}")
