@@ -18,13 +18,13 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| P0 | 7 | 14 | 10 | 0 | 0 | 12 | 0 | 0 | 43 |
+| P0 | 7 | 14 | 8 | 0 | 0 | 14 | 0 | 0 | 43 |
 | P1 | 13 | 3 | 2 | 0 | 7 | 2 | 0 | 0 | 27 |
 | P2 | 2 | 2 | 1 | 0 | 1 | 1 | 0 | 0 | 7 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **23** | **19** | **14** | **0** | **8** | **15** | **1** | **0** | **80** |
+| **Summe** | **23** | **19** | **12** | **0** | **8** | **17** | **1** | **0** | **80** |
 
-Offene P0-Einträge (31): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [TODO-001b](#todo-001b--ci-job-für-pull-requests-und-pushes), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001b](#base-001b--ci-deckt-alle-aktuellen-suiten-ab), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [Q7-003b](#q7-003b--wiederaufnahme-nach-halt-im-28er-netz), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [ROT-001a](#rot-001a--diversitätshorizont-nachrechnen-307-wochen-bei-308-sitzen), [ROT-001b](#rot-001b--regelvergleich-mit-identischen-kriterien), [ROT-001c](#rot-001c--mandatsarten-und-sonderfälle-getrennt-testen), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
+Offene P0-Einträge (29): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [Q7-003b](#q7-003b--wiederaufnahme-nach-halt-im-28er-netz), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [ROT-001a](#rot-001a--diversitätshorizont-nachrechnen-307-wochen-bei-308-sitzen), [ROT-001b](#rot-001b--regelvergleich-mit-identischen-kriterien), [ROT-001c](#rot-001c--mandatsarten-und-sonderfälle-getrennt-testen), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
 Offene externe Abnahmen (8): [TODO-001e](#todo-001e--branchschutz-mit-verpflichtendem-statuscheck-aktivieren), [BASE-001e](#base-001e--gitlab-ci-und-arm64-images), [PERF-001b](#perf-001b--hardwaremessungen-pi-zero-2-w-pi-5-dell-i5-9500-proxmox), [PERF-001c](#perf-001c--privater-lauf-mit-zwei-dann-vier-unabhängigen-teilnehmern), [PERF-001d](#perf-001d--dauerläufe-7-und-30-tage), [RELEASE-001d](#release-001d--unabhängige-externe-sicherheitsprüfung), [RELEASE-001e](#release-001e--rechtliche-beurteilung-deutschlandeu-und-datenschutz), [RELEASE-001f](#release-001f--lizenzentscheidung)
 
@@ -51,7 +51,7 @@ Indexprüfung mit `python tools/todo/todo_check.py diff --base HEAD --staged`.
 Im laufenden Auftrag jeden geprüften Commit mit `git push origin HEAD:dev` sichern.
 Kein Force-Push, kein Merge, main unberührt lassen.
 
-1. **HEAL-001d** – [AQ7-Checkpoint-Beleg](docs/v32/HEAL_BATCH.md) über authentifizierte Peers transportieren und vollständige Checkpoint-Größen vergleichen.
+1. **Q7-003b** – Wiederaufnahme im 28-Guardian-Netz mit `v28-q7` und `v32-adaptive-q7` vergleichen. Peer-Erreichbarkeit, persistierte Views und Finalitätsjournal messen.
 2. **SCALE-001f / SCALE-001h** – [Labor](docs/v32/SKALIERUNG.md) an Genesis, Registry und Peer-Nachrichten anbinden. Belegverfügbarkeit bei Ausfall und Wiederanlauf über Prozesse prüfen.
 3. **PAY-001d** – [Aufgabenbasierte Rotation](docs/v32/VERGUETUNG.md) mit Neustart und verspäteter Zustellung prüfen.
 4. **HEAL-001b** – [dateibasierten Snapshot-Pfad](docs/v32/SKALIERUNG.md) auf größere Snapshots mit einem versionierten Peer-Format erweitern.
@@ -102,16 +102,17 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahmenachweis: `python -m pytest -q tests/todo`: 30 bestanden (2026-12-17), darunter Codeänderung ohne TODO scheitert, dokumentierte Änderung besteht, unbelegtes ERLEDIGT scheitert, Wiedereröffnung nach Regression besteht, verlorene ID scheitert, Datum/Leerzeichen allein scheitern, Umbenennung, Einführung, flacher Klon, neuer Branch, fehlende Basis.
 
 ### TODO-001b – CI-Job für Pull Requests und Pushes
-- Status: IN_PRUEFUNG
+- Status: ERLEDIGT
 - Priorität: P0
 - Bereich: CI
 - Abhängigkeiten: TODO-001a
 - Abnahme: Eigener Workflow-Job vergleicht bei PRs gegen die Merge-Base, bei Pushes gegen den Vorher-Stand, bei neuen Branches gegen die Merge-Base mit `origin/dev`; ohne Basis sichtbare Warnung statt Vollprüfung. Lauf auf GitHub belegt.
-- Stand: Nach Push von `dev-todo` (2026-12-17) lief der Workflow `todo` auf GitHub (Run 50156847272): Änderungsprüfung mit Merge-Base `c8bac69` korrekt erkannt (Einführung, Inhaltsprüfung OK); der Schritt Selbsttests scheiterte, weil `tests/conftest.py` das Paket `cryptography` importiert. Korrektur: `pytest --noconftest tests/todo`. Der Workflow `v0.21` läuft auf `dev-todo` nicht (nur dev, main und PRs).
-- Beleg: [.github/workflows/todo.yml](.github/workflows/todo.yml), [tests/todo/test_todo_check.py](tests/todo/test_todo_check.py)
-- Restarbeit: Push-Fall auf GitHub grün (Run nach Commit f692757). Offen: PR-Fall (Merge-Base gegen dev) auf GitHub beobachten, dann ERLEDIGT.
+- Stand: GitHub-Änderungsprüfung und Selbsttests in PR #8 und beim Push von b47f7d4 erfolgreich. Lokale Tests prüfen außerdem die Merge-Base- und Vorher-SHA-Auswahl sowie die sichtbare Warnung ohne belastbare Basis.
+- Beleg: [GitHub-Abnahmen](research/v32/DEV_REGRESSION.md), [Workflow](.github/workflows/todo.yml), [Tests](tests/todo/test_todo_check.py)
+- Restarbeit: Keine. Verpflichtender Branchschutz bleibt TODO-001e.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
+- Abnahmenachweis: GitHub-Läufe 50160090130 und 50271693526, beide mit erfolgreicher Änderungsprüfung und Selbsttests.
 
 ### TODO-001c – Optionaler Pre-Commit-Check auf dem Index
 - Status: ERLEDIGT
@@ -180,16 +181,17 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahmenachweis: Lauf auf `c8bac69` mit Umgebungsangaben dokumentiert; Ursachen je Fehlerklasse aus JUnit-XML ausgezählt.
 
 ### BASE-001b – CI deckt alle aktuellen Suiten ab
-- Status: IN_PRUEFUNG
+- Status: ERLEDIGT
 - Priorität: P0
 - Bereich: CI
 - Abhängigkeiten: BASE-001a
 - Abnahme: `.github/workflows/v19.yml` bzw. ein neuer Workflow führt v22–v31, heal, field und todo aus; Lauf auf GitHub grün oder Fehler als Einträge geführt.
-- Stand: GitHub-Lauf 50265802903 stoppte im schnellen Job mit Exitcode 2. Die Installation nur mit `.[test]` reproduziert zwei Sammelfehler in den v31-Modulen durch fehlendes NumPy. Beide Jobs installieren jetzt `v31-lab`, damit auch die chiapos-Tests ausgeführt werden. CPython-3.13-Wheels für NumPy und chiapos sind verfügbar.
-- Beleg: [.github/workflows/v19.yml](.github/workflows/v19.yml)
-- Restarbeit: Korrigierten Lauf auf GitHub abnehmen und verbleibende Fehler oder Skips auswerten.
+- Stand: Der korrigierte GitHub-Lauf auf 07b4a61 ist in sämtlichen vier Jobs grün. Der schnelle und ausführliche Job decken gemeinsam alle Suite-Verzeichnisse und Legacy-Tests ab. Die fehlenden v31-Laborabhängigkeiten und der Füllblatttest sind im ursprünglichen Reparaturcommit korrigiert.
+- Beleg: [GitHub-Abnahme und Suite-Zuordnung](research/v32/DEV_REGRESSION.md), [Workflow](.github/workflows/v19.yml)
+- Restarbeit: Keine für die CI-Abdeckung. Regression des späteren Endstands bleibt BASE-001d.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
+- Abnahmenachweis: GitHub-Lauf 50266627477 auf 07b4a61 mit erfolgreichen Jobs `test`, `full`, `tla` und `image`.
 
 ### BASE-001c – Fehlschläge der Gesamtsuite klären
 - Status: ERLEDIGT
@@ -1132,3 +1134,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | HEAL-001d | IN_ARBEIT | Verifizierten AQ7-Checkpoint atomar in SQLite installiert, Neustart mit Folgeblock geprüft und identischen Folge-Checkpoint erzeugt. | Peer-Transport, omuntad-Import und Größenvergleich |
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Dateibasierter Abruf und Rekonstruktion im Node-Staging. Neue Serviceinstanz verwendet geprüfte Stücke und fordert beschädigte Stücke erneut an. | Dateibasierter Export und größeres Peer-Format |
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Dateibasierter Export liefert identische Fragmente. 29-Prozess-Test auf 17d7e4f stellt acht verlorene Ledger wieder her und bestätigt Übereinstimmung. | Größeres Peer-Format und begrenzte Dekodierung |
+| 2026-12-18 | BASE-001b, TODO-001b | ERLEDIGT | Vier grüne GitHub-Jobs auf 07b4a61 und vollständige Suite-Zuordnung bestätigt. TODO-Workflow auf PR #8 und dev-Push grün. | Branchschutz und spätere Endregression bleiben separate Aufgaben |

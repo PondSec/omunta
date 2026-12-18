@@ -49,3 +49,21 @@ python tools/v19/e2e_acceptance.py --report /tmp/final-e2e.md
 ~~~
 
 Die verbindliche Wiederaufnahme steht in [TODO.md](../../TODO.md).
+
+## GitHub-Abnahme · BASE-001b und TODO-001b
+
+Auf `07b4a61` hat GitHub die Jobs `test`, `full`, `image` und `tla`
+erfolgreich ausgeführt. Der schnelle Job umfasst v19–v26, v28, v31, Heal
+und Field sowie PQ-Interop und die v19-End-to-End-Abnahme. Der ausführliche
+Job sammelt unter `tests` die Legacy- und aktuellen Suiten einschließlich
+v32 und TODO. Sein Filter lässt ausschließlich v19, v20 und v21 aus, die
+im schnellen Job laufen. Beide Jobs installieren `v31-lab`.
+
+Der separate TODO-Workflow war in PR #8 von `dev` nach `main` und beim
+Push von `b47f7d4` auf `dev` erfolgreich. Die Selbsttests prüfen zusätzlich
+die Merge-Base- und Push-Basis-Auswahl sowie die sichtbare Warnung bei
+unbekannter Basis. Der Branchschutz bleibt eine externe Administration.
+
+- [GitHub-Testlauf auf 07b4a61](https://github.com/PondSec/omunta/actions/runs/50266627477)
+- [TODO-Workflow in PR #8](https://github.com/PondSec/omunta/actions/runs/50160090130)
+- [TODO-Workflow beim Push auf dev](https://github.com/PondSec/omunta/actions/runs/50271693526)
