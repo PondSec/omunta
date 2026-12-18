@@ -1,3 +1,7 @@
+# License
+
+- RELEASE-001f: Omunta is released under the Apache License 2.0 (`LICENSE`, `NOTICE`) with its explicit patent grant; `pyproject.toml` declares `license = "Apache-2.0"` and now requires setuptools>=77 to build.
+
 # v0.32 vault, PoCC, rotation and money lab work on dev
 
 - POCC-001: `pocc.Registry.register` accepts an optional ticket key; with it, a space record counts only if its plot id equals `space_tickets.plot_id(ticket_pub, index)`, and a foreign plot id no longer claims ownership. Lab profile only, no genesis or consensus change.

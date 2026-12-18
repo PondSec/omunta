@@ -19,14 +19,14 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 4 | 13 | 9 | 0 | 0 | 17 | 0 | 0 | 43 |
-| P1 | 13 | 3 | 4 | 0 | 7 | 3 | 0 | 0 | 30 |
+| P1 | 13 | 3 | 4 | 0 | 6 | 4 | 0 | 0 | 30 |
 | P2 | 3 | 1 | 2 | 0 | 1 | 1 | 0 | 0 | 8 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **21** | **17** | **16** | **0** | **8** | **21** | **1** | **0** | **84** |
+| **Summe** | **21** | **17** | **16** | **0** | **7** | **22** | **1** | **0** | **84** |
 
 Offene P0-Einträge (26): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [Q7-003b](#q7-003b--wiederaufnahme-nach-halt-im-28er-netz), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
-Offene externe Abnahmen (8): [TODO-001e](#todo-001e--branchschutz-mit-verpflichtendem-statuscheck-aktivieren), [BASE-001e](#base-001e--gitlab-ci-und-arm64-images), [PERF-001b](#perf-001b--hardwaremessungen-pi-zero-2-w-pi-5-dell-i5-9500-proxmox), [PERF-001c](#perf-001c--privater-lauf-mit-zwei-dann-vier-unabhängigen-teilnehmern), [PERF-001d](#perf-001d--dauerläufe-7-und-30-tage), [RELEASE-001d](#release-001d--unabhängige-externe-sicherheitsprüfung), [RELEASE-001e](#release-001e--rechtliche-beurteilung-deutschlandeu-und-datenschutz), [RELEASE-001f](#release-001f--lizenzentscheidung)
+Offene externe Abnahmen (7): [TODO-001e](#todo-001e--branchschutz-mit-verpflichtendem-statuscheck-aktivieren), [BASE-001e](#base-001e--gitlab-ci-und-arm64-images), [PERF-001b](#perf-001b--hardwaremessungen-pi-zero-2-w-pi-5-dell-i5-9500-proxmox), [PERF-001c](#perf-001c--privater-lauf-mit-zwei-dann-vier-unabhängigen-teilnehmern), [PERF-001d](#perf-001d--dauerläufe-7-und-30-tage), [RELEASE-001d](#release-001d--unabhängige-externe-sicherheitsprüfung), [RELEASE-001e](#release-001e--rechtliche-beurteilung-deutschlandeu-und-datenschutz)
 
 Blockiert (0): keine
 
@@ -1093,19 +1093,17 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Erwarteter Beleg: Gutachten bzw. schriftliche Stellungnahme.
 
 ### RELEASE-001f – Lizenzentscheidung
-- Status: EXTERN
+- Status: ERLEDIGT
 - Priorität: P1
 - Bereich: Recht
 - Abhängigkeiten: keine
 - Abnahme: Lizenz gewählt und in LICENSE eingetragen (ROADMAP G10, [LICENSE-DECISION.md](LICENSE-DECISION.md)).
-- Stand: offen
-- Beleg: ausstehend
-- Restarbeit: Eigentümerentscheidung.
+- Stand: Eigentümer hat am 2026-12-18 eine freie Lizenz mit Patentklausel gewählt: Apache-2.0 (ausdrückliche Patenterteilung und Patent-Vergeltung in Abschnitt 3, keine Markenrechte in Abschnitt 6). [LICENSE](LICENSE) enthält den unveränderten Apache-2.0-Text, [NOTICE](NOTICE) den Urhebervermerk. LICENSE-DECISION.md, README, CONTRIBUTING, ROADMAP G10, RELEASE_CHECKLIST, SBOM-Erzeugung `tools/v19/release.py` und `pyproject.toml` (`license = "Apache-2.0"`, `license-files`, Build-Anforderung setuptools>=77 für SPDX-Lizenzausdrücke) sind angepasst. MIT wurde wegen fehlender Patentklausel verworfen. Marken und Rechtslage sind weiterhin nicht geprüft.
+- Beleg: [LICENSE](LICENSE), [NOTICE](NOTICE), [LICENSE-DECISION.md](LICENSE-DECISION.md)
+- Abnahmenachweis: `python -m build --wheel` erzeugt ein Wheel mit `License-Expression: Apache-2.0` sowie `licenses/LICENSE` und `licenses/NOTICE`; `md5sum LICENSE` ergibt 86d3f3a95c324c9479bd8986968f4327, die Prüfsumme des offiziellen LICENSE-2.0.txt.
+- Restarbeit: keine für diese ID; die Prüfung von Name und Marken ist nicht Teil dieser Aufgabe.
 - Verantwortlich: Eigentümer
-- Aktualisiert: 2026-12-17
-- Rolle: Eigentümer
-- Verfahren: Optionen in LICENSE-DECISION.md abwägen, Entscheidung festhalten.
-- Erwarteter Beleg: LICENSE-Datei im Repository.
+- Aktualisiert: 2026-12-18
 
 ### FUTURE-001 – Omunta eCash
 - Status: VERSCHOBEN
@@ -1230,3 +1228,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | Q7-005, Q7-001b | neu: OFFEN | Befunde aus Q7-002 (Anbieter- und Zonenobergrenzen) und Grenzen des Protokollmodells aus Q7-001a als eigene Aufgaben angelegt. | Entscheidung zu Obergrenzen, Modellerweiterung |
 | 2026-12-18 | Q7-001a | IN_ARBEIT | Apalache: Gegenproben mit 2T − N byzantinischen Sitzen (alte Konfiguration) und mit drei byzantinischen Regionen finden Konflikte; Induktionsschritt „byzantinisch in zwei Regionen“ 28 → 56 hielt. Erhaltung und Nichtnegativität als je eine Prüfbedingung gruppiert, weil 300 triviale Bedingungen je Übergang die Laufzeit bestimmten; Läufe mit dem neuen Stand wiederholt. | Induktionsschritte 28 → 56, 560 → 840 |
 | 2026-12-18 | Q7-001, Q7-001a | IN_ARBEIT → IN_PRUEFUNG | Apalache-Induktion für 28 → 56, 56 → 28, 560 → 840 (Byzantinerschranke und zwei Regionen) hält, Gegenproben finden Konflikte; Bericht FORMAL_VERIFICATION.md mit Statusmatrix bewiesen/begrenzt geprüft/offen. | Zweitprüfung, weitere Geometriepaare, Q7-001b |
+| 2026-12-18 | RELEASE-001f | EXTERN → ERLEDIGT | Eigentümer wählt eine freie Lizenz mit Patentklausel: Apache-2.0. LICENSE und NOTICE angelegt; LICENSE-DECISION.md, README, CONTRIBUTING, ROADMAP G10, RELEASE_CHECKLIST und pyproject.toml angepasst; Wheel trägt License-Expression Apache-2.0. MIT wegen fehlender Patentklausel verworfen. | – |

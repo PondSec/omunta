@@ -10,7 +10,7 @@
 * Keep counterexamples. A failing research result is evidence, not something to delete to make CI green.
 * Run `make v19-test` (and `make v19-e2e` for node changes) before opening a pull request.
 * Historical code in `src/omunta_legacy/` is frozen research; change it only to keep it runnable.
-* The license is not decided yet (`LICENSE-DECISION.md`); contributions are accepted only from people who agree that the owner may license them once a license is chosen.
+* Omunta is licensed under the Apache License 2.0 (`LICENSE`, `NOTICE`). Contributions are accepted under the same license (section 5), including its patent grant (section 3).
 * Run `make todo-check` and `make todo-diff BASE=dev` before opening a pull request.
 
 ## TODO.md – Pflicht für jede Änderung

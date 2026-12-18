@@ -15,4 +15,4 @@ and [test report](docs/v23/TEST_REPORT.md).
 8. `make v19-release` → sdist, wheel, SBOM, `SHA256SUMS` in `release-artifacts/` (git-ignored). Inspect the wheel: no keys or state.
 9. `TEST_REPORT.md` and `KNOWN_LIMITATIONS.md` updated with what was actually run.
 10. Pull request `dev → main`, CI green, merge with a merge commit (keeps history). Tag `v0.19.x` only after the owner agrees. Never force-push.
-11. Do not publish images or packages publicly until the license is decided.
+11. Ship the `LICENSE` (Apache-2.0) and `NOTICE` files with every image and package.

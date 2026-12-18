@@ -16,7 +16,7 @@ evidence in the repository, before inviting outside operators.
 | G7 Pruning | registry snapshots with certificate chains for fast sync | open |
 | G8 Reproducible builds | pinned hashes, reproducible images, signed releases | SBOM and checksums only |
 | G9 CI on the hosting platform | GitHub/GitLab pipelines green on every merge | GitHub Actions green; GitLab not run |
-| G10 License | owner decision | open |
+| G10 License | owner decision | done: Apache-2.0 (`LICENSE`, `NOTICE`) |
 
 Explicitly not planned: PoW, PoS, stake, mandatory HSM/TPM or storage,
 smart contracts, tokens, NFTs, admin keys, founder privileges, premine.
