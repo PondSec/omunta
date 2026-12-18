@@ -432,3 +432,32 @@ include at least eight honest seats. These are static bounds. Include all
 other failures in the budget. The default three probers do not provide this
 guarantee. Even with 15, withholding can suppress qualification. No node
 activates this model or infers ownership from credentials.
+
+### Exact risk before drawing the roster
+
+Fix A controlled units among M before one uniform permutation. Each window
+samples 28 without replacement. For b controlled seats the probability is
+C(A,b) C(M−A,28−b) / C(M,28). Conditional on b, every b-subset is equally
+likely. The function `risk` in [unit_rotation.py](../../../src/omunta/v32/unit_rotation.py)
+weights each regional vector by the product of its seven binomial counts
+and tests the remaining signers with the registry AQ7 predicate. The event
+b ≥ 8 covers every static block and every possible dishonest majority of
+15. It need not cause either. Ten seats is a necessary overlap count for
+conflicting certificates, not proof of a conflict.
+
+| A of 700 | Static block per election | At least eight per election | Cycle upper bound for at least eight |
+|---:|---:|---:|---:|
+| 14 | 3.256e−9 | 5.811e−9 | 5.811e−7 |
+| 35 | 1.525e−5 | 2.614e−5 | 0.002615 |
+| 70 | 0.002543 | 0.004057 | 0.405745 |
+| 105 | 0.030486 | 0.045083 | 1 |
+
+The union bound counts min(elections, M/7) distinct windows, capped at one.
+For illustrative budgets 1%, 0.1%, 0.01%, 0.001%, the largest A meeting
+that bound is 41, 31, 23, 18 respectively. The tail increases monotonically
+by relabelling one additional unit as controlled. Verify both sides with
+`python -m pytest tests/v32/test_unit_rotation.py`. These budgets are examples.
+At 35 units, redrawing each of 157,788 elections instead gives a vacuous
+union bound of one. A predictable cycle also allows targeted disruption.
+Adaptive corruption, membership changes and seed choice invalidate the
+fixed-roster probability argument. No estimate here applies to live PoCC.

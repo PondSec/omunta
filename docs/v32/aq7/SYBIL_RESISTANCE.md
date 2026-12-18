@@ -450,3 +450,34 @@ zugewiesenen Prüfern sind mindestens acht ehrlich. Diese Grenzen sind statisch.
 Weitere Ausfälle zählen mit. Die üblichen drei Prüfer liefern diese Garantie
 nicht. Auch bei 15 kann Verweigerung die Qualifikation verhindern. Kein Node
 aktiviert das Modell oder leitet Eigentum aus Schlüsseln ab.
+
+### Exaktes Risiko vor der Auslosung
+
+A von M Einheiten stehen vor einer gleichverteilten Permutation unter
+gemeinsamer Kontrolle. Jedes Fenster zieht 28 ohne Zurücklegen. Für b
+kontrollierte Sitze gilt C(A,b) C(M−A,28−b) / C(M,28). Bedingt auf b ist
+jede b-Teilmenge gleich wahrscheinlich. Die Funktion `risk` in
+[unit_rotation.py](../../../src/omunta/v32/unit_rotation.py) gewichtet jeden
+Regionalvektor mit dem Produkt seiner sieben Binomialkoeffizienten und prüft
+die übrigen Unterzeichner mit der AQ7-Regel der Registry. Das Ereignis
+b ≥ 8 umfasst jede statische Blockade und jede mögliche unehrliche Mehrheit
+von 15, erzwingt aber keines von beiden. Zehn Sitze sind eine notwendige
+Überlappungszahl für widersprüchliche Zertifikate, kein Konfliktbeweis.
+
+| A von 700 | Statische Blockade je Wahl | Mindestens acht je Wahl | Zyklusobergrenze für mindestens acht |
+|---:|---:|---:|---:|
+| 14 | 3,256e−9 | 5,811e−9 | 5,811e−7 |
+| 35 | 1,525e−5 | 2,614e−5 | 0,002615 |
+| 70 | 0,002543 | 0,004057 | 0,405745 |
+| 105 | 0,030486 | 0,045083 | 1 |
+
+Die Vereinigungsgrenze zählt min(Wahlen, M/7) verschiedene Fenster und wird
+bei eins gedeckelt. Für Beispielbudgets 1 %, 0,1 %, 0,01 %, 0,001 % ist das
+größte A innerhalb dieser Grenze jeweils 41, 31, 23, 18. Eine zusätzliche
+kontrollierte Einheit kann die Zahl kontrollierter Sitze nur erhöhen oder
+gleich lassen. Beide Seiten prüft `python -m pytest tests/v32/test_unit_rotation.py`.
+Die Budgets sind Beispiele. Bei 35 Einheiten und Neuauslosung in jeder der
+157.788 Wahlen liefert die Vereinigungsgrenze nur eins. Ein vorhersehbarer
+Zyklus erleichtert gezielte Störungen. Adaptive Übernahme, wechselnde
+Teilnahme und Seed-Wahl verletzen die Modellannahmen. Die Zahlen gelten
+nicht für den laufenden PoCC-Wahlpfad.

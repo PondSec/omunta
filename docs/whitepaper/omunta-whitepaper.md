@@ -371,6 +371,15 @@ can therefore eliminate a candidate for an epoch. Active mandates continue.
 Splitting across admission cohorts can still increase concurrent
 seat holdings even when only one seat changes per election.
 
+A separate laboratory model fixes a permutation of capacity units before
+mapping them to keys. Four consecutive rows of seven units rotate by one
+row per election. Regrouping fixed units under different keys changes no
+seat. The experiment permits several seats under common control. With
+independently established control groups, the full cycle can be checked
+against a seven-seat fault budget. Neither ownership evidence nor a stable
+roster follows from PoCC. Predictable rotations allow targeted disruption.
+This model is outside consensus.
+
 ## 6.3 Limits that no formula removes
 
 Two results from the research notes frame what is achievable.

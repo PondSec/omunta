@@ -117,3 +117,15 @@ def test_audit_command(tmp_path):
         if expected != 2:
             result = json.loads(proc.stdout)
             assert result["worst"] == size and result["within_budget"] == (expected == 0)
+
+
+def test_frozen_horizon_budget_boundaries():
+    from fractions import Fraction
+    from omunta.v32.unit_rotation import risk
+
+    for denominator, last in [(100, 41), (1000, 31), (10000, 23), (100000, 18)]:
+        budget = Fraction(1, denominator)
+        assert risk(700, last)["horizon_bound"] <= budget
+        assert risk(700, last + 1)["horizon_bound"] > budget
+    assert risk(700, 35)["horizon_bound"] == risk(700, 35, 100)["horizon_bound"]
+    assert risk(700, 35)["eight_or_more"] * 157_788 > 1
