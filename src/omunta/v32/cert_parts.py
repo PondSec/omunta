@@ -9,6 +9,7 @@ from .epochs import check_quorum
 
 WIDTH = 32
 LIMIT = 256 * 1024
+MAX_ACTIVE_DOWNLOADS = 2
 DOMAIN = "OMUNTA/v32/lab/cert-parts/1"
 REGISTRY_DOMAIN = "OMUNTA/v32/registry/cert-parts/1"
 
@@ -112,6 +113,7 @@ class RoundDownloads:
         require(not self._closed, "download round closed")
         offer = announcement(self.cfg, self.message, self.round_number, source, count, pin)
         require(source not in self._active, "source already downloading")
+        require(len(self._active) < MAX_ACTIVE_DOWNLOADS, "certificate download slots full")
         require(pq.verify(config_view(self.cfg).key_of[source], offer, signature), "announcement signature")
         self._active[source] = Receiver(self.cfg, self.message, count, pin)
 

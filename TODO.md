@@ -365,7 +365,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Zertifikate mit mehr Signaturen als ein Rahmen fasst werden in begrenzten Teilnachrichten übertragen, vollständig rekonstruiert und geprüft; Tests zu Duplikaten, fremden Teilen, Reihenfolge, Abbruch und Speichergrenze.
 - Stand: Ab ca. 316 Signaturen reicht ein Rahmen nicht. Der Rahmenversuch rekonstruiert 336 Signaturen aus elf Teilen für Laborzertifikate und native Registry-COMMIT-Zertifikate. Die Domänen binden Quelle, Runde und Konfiguration getrennt. Abbruch und erneuter Abruf über Loopback geprüft.
 - Beleg: [Transportversuch](docs/v32/HEAL_BATCH.md), [Test](tests/v32/test_cert_parts.py), [Ausgangswerte](research/v32/scale_limits.json)
-- Restarbeit: Protokoll an den authentifizierten omuntad-Nachrichtenpfad anbinden und Verhalten über mehrere Prozesse prüfen.
+- Restarbeit: Höchstens zwei gleichzeitige Downloads pro Aussage und Runde belegen Speicher. Teilabruf nach Verbindungsabbruch fortsetzen und denselben Pfad an authentifizierte omuntad-Peers anbinden; Verhalten über mehrere Prozesse prüfen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1301,3 +1301,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | SCALE-001d | IN_PRUEFUNG | Wallet lädt 84 Deklarationen von einem echten lokalen Daemon, prüft Fingerprint vor atomarer Dateiübernahme und verwirft falsche Seiten oder abgebrochene Cache-Schreibvorgänge. | Mehrprozess-Konsens und UI bei großen Geometrien |
 | 2026-12-18 | SCALE-001h | IN_ARBEIT | Native AQ7-Registry-COMMIT-Zertifikate über begrenzte Teile rekonstruiert und vom eigentlichen Quorumprüfer verifiziert. Wiederverbindung nach Abbruch mit 336 Signaturen geprüft. | omuntad-Integration und Prozessprüfung |
 | 2026-12-18 | SCALE-001i | IN_ARBEIT | 84-Sitze-Probe dokumentiert Startgrenze im Vier-CPU-Labor. Probe stoppt jetzt nach verfehlter Startfrist und signalisiert alle Daemons vor der gemeinsamen Wartefrist. | Wiederholung mit kontrollierter Last und Pufferdiagnose |
+| 2026-12-18 | SCALE-001h | IN_ARBEIT | Je Aussage und Runde sind zwei parallele Zertifikatsabrufe erlaubt. Eine dritte Quelle wartet auf Abschluss oder Abbruch; Speicher wächst damit linear zur Zertifikatsgröße. | Teilabruf nach Abbruch und Daemon-Routing |

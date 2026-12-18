@@ -52,6 +52,10 @@ configuration and checks the result with `check_qc`. Native offers and their
 parts use a separate domain. The test uses the peer framing codec over loopback
 TCP. Integration with `omuntad` routing remains open.
 
+The receiver allows two active downloads per statement and round. A new
+source can start after one finishes or is aborted. The memory bound depends
+on the size of two certificates even when more guardians offer a copy.
+
 `python -m pytest -q tests/v32/test_cert_parts.py` checks 336 real signatures. A frame with all signatures fails at
 the unchanged 2 MiB limit. Eleven parts of up to 32 entries each fit individually into 256 KiB. The receiver holds at
 most ceil(seats / 32) such byte strings plus management data and temporarily decoded signatures. The expected digest

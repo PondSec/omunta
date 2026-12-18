@@ -66,6 +66,11 @@ und reicht das Ergebnis an `check_qc`. Eine native Ankündigung und ihre Teile
 verwenden eine eigene Domäne. Der Versuch läuft über Loopback-TCP mit dem
 Peer-Rahmencodec. Die Anbindung an das Routing von `omuntad` bleibt offen.
 
+Je Aussage und Runde hält der Empfänger höchstens zwei gleichzeitige
+Abrufe. Eine weitere Quelle erhält erst nach Abschluss oder Abbruch einen
+Platz. Die Obergrenze hängt von der Größe zweier Zertifikate ab, auch wenn
+mehr Guardians Quellen anbieten.
+
 `python -m pytest -q tests/v32/test_cert_parts.py` prüft 336 echte Signaturen.
 Ein Rahmen mit allen Signaturen scheitert am unveränderten 2-MiB-Limit.
 Elf Teile mit je bis zu 32 Einträgen passen einzeln in 256 KiB. Der Empfänger

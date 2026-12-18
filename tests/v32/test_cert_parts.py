@@ -55,12 +55,14 @@ def test_authenticated_source_and_round_bound_downloads(tmp_path):
     msg = decision_batch.statement(CHAIN, cfg, 10, H(["head"]), [[H([1]), H([2])]])
     sigs = sign(cfg, msg)
     pin, frames = parts.split(cfg, msg, sigs)
-    first, other = cfg.view.geometry.seats[:2]
+    first, other, spare = cfg.view.geometry.seats[:3]
     round_number = 22
     offer = parts.announcement(cfg, msg, round_number, first, len(sigs), pin)
     signature = pq.sign(seed_of(cfg.holders[0]), offer)
     other_offer = parts.announcement(cfg, msg, round_number, other, len(sigs), pin)
     other_signature = pq.sign(seed_of(cfg.holders[1]), other_offer)
+    spare_offer = parts.announcement(cfg, msg, round_number, spare, len(sigs), pin)
+    spare_signature = pq.sign(seed_of(cfg.holders[2]), spare_offer)
 
     downloads = parts.RoundDownloads(cfg, msg, round_number)
     with pytest.raises(Reject, match="announcement signature"):
@@ -74,6 +76,8 @@ def test_authenticated_source_and_round_bound_downloads(tmp_path):
     downloads.open(other, len(sigs), pin, other_signature)
     with pytest.raises(Reject, match="already downloading"):
         downloads.open(first, len(sigs), pin, signature)
+    with pytest.raises(Reject, match="download slots full"):
+        downloads.open(spare, len(sigs), pin, spare_signature)
     downloads.add(first, frames[0])
     assert downloads.buffered_bytes(first) == len(frames[0])
     assert downloads.buffered_bytes(other) == 0
@@ -81,6 +85,8 @@ def test_authenticated_source_and_round_bound_downloads(tmp_path):
         downloads.finish(first)
     with pytest.raises(Reject, match="no download"):
         downloads.add(first, frames[1])
+    downloads.open(spare, len(sigs), pin, spare_signature)
+    downloads.abort(spare)
 
     downloads.open(first, len(sigs), pin, signature)
     for frame in reversed(frames):
