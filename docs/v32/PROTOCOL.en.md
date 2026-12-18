@@ -148,3 +148,21 @@ omunta pocc combine --chain "$CHAIN" --cred "$ID" --work work.json --beacon "$BE
 
 Collect distinct reports from the same assignment. The example uses three.
 Submit only the verified combined envelope. Missing reports can reduce credit.
+
+### Beacon operations
+
+Use a fresh trusted work.json for each operation. In epoch E−2 create a
+commitment to target epoch E. Set JOURNAL to a new private path for this
+chain, seat and target. Keep the same file across retries and restarts.
+
+```sh
+omunta pocc commit --chain "$CHAIN" --cred "$ID" --work work.json --seat "$SEAT" --epoch "$E" --journal "$JOURNAL" --guardian-key guardian.key
+omunta pocc reveal --chain "$CHAIN" --cred "$ID" --work work.json --seat "$SEAT" --epoch "$E" --journal "$JOURNAL"
+```
+
+Submit the first envelope and confirm inclusion. Refresh work.json in the
+first half of E−1 before producing and submitting the second. The reveal
+publishes the one-time secret. Never share the journal. A stale or forged
+work file can misrepresent time. Check the current certified epoch before
+revealing. The node only accepts a matching commitment. These commands do
+not remove the advantage of withholding a reveal (POCC-002e).

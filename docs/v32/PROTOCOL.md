@@ -183,3 +183,22 @@ omunta pocc combine --chain "$CHAIN" --cred "$ID" --work work.json --beacon "$BE
 Verschiedene Berichte derselben Zuweisung sammeln, im Beispiel drei.
 Nur die geprüfte kombinierte Nachricht einreichen. Fehlende Meldungen
 können die Gutschrift senken.
+
+### Beacon-Betrieb
+
+Für jeden Vorgang eine frische vertrauenswürdige work.json verwenden.
+In Epoche E−2 ein Commitment für Epoche E erstellen. JOURNAL bezeichnet
+einen neuen privaten Pfad je Chain, Sitz und Ziel. Dieselbe Datei bei
+Wiederholungen und Neustarts beibehalten.
+
+```sh
+omunta pocc commit --chain "$CHAIN" --cred "$ID" --work work.json --seat "$SEAT" --epoch "$E" --journal "$JOURNAL" --guardian-key guardian.key
+omunta pocc reveal --chain "$CHAIN" --cred "$ID" --work work.json --seat "$SEAT" --epoch "$E" --journal "$JOURNAL"
+```
+
+Die erste Nachricht einreichen und Aufnahme bestätigen. In der ersten Hälfte
+von E−1 die work.json aktualisieren, dann die zweite Nachricht erzeugen und
+einreichen. Reveal veröffentlicht das einmalige Geheimnis. Das Journal privat
+halten. Veraltete oder gefälschte Aufgaben können den Zeitpunkt falsch angeben.
+Vor der Offenlegung die zertifizierte Epoche prüfen. Der Node akzeptiert nur
+passende Öffnungen. Der Zurückhaltevorteil bleibt bestehen (POCC-002e).

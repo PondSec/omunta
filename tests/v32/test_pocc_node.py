@@ -122,3 +122,42 @@ def test_signed_reports_and_combination(tmp_path, capsys):
     envelope = json.loads(capsys.readouterr().out)
     w.step(envelope["change"], with_round=False)
     assert w.book["cur"]["bw"][cid] == 5_000_000
+
+
+def test_beacon_restart_and_reveal_window(tmp_path, capsys):
+    from omunta import cli, keys
+
+    w = PoccWorld(profile=STRICT_POCC_PROFILE)
+    cid = w.ops[0].op_id
+    work, journal = tmp_path / "work", tmp_path / "secret"
+    key = tmp_path / "guardian.key"
+    keys.write_key(str(key), "guardian", w.seed[cid])
+    row = request(w, [cid])
+    work.write_text(json.dumps(row))
+    opts = ["--work", str(work), "--chain", w.chain, "--cred", cid,
+            "--epoch", "2", "--seat", row["guardian_seat"], "--journal", str(journal)]
+    commit = ["pocc", "commit", *opts, "--guardian-key", str(key)]
+    reveal = ["pocc", "reveal", *opts]
+    cli.main(commit)
+    output = capsys.readouterr().out
+    assert journal.stat().st_mode & 0o777 == 0o600
+    assert json.loads(journal.read_text())[4] not in output
+    change = json.loads(output)["change"]
+    cli.main(commit)
+    assert json.loads(capsys.readouterr().out)["change"]["commit"] == change["commit"]
+    w.step(change, with_round=False)
+    with pytest.raises(SystemExit, match="outside reveal"):
+        cli.main(reveal)
+    w.to_epoch_open()
+    work.write_text(json.dumps(request(w, [cid])))
+    journal.chmod(0o644)
+    with pytest.raises(SystemExit, match="permissions"):
+        cli.main(reveal)
+    journal.chmod(0o600)
+    cli.main(reveal)
+    w.step(json.loads(capsys.readouterr().out)["change"], with_round=False)
+    work.write_text(json.dumps(request(w, [cid])))
+    with pytest.raises(SystemExit, match="no matching"):
+        cli.main(reveal)
+    w.to_epoch_open()
+    assert w.book["rand"]["status"] == "ok" and not w.book["counters"]["withheld"]

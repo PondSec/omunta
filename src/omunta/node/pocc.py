@@ -17,6 +17,16 @@ def work(reg, cid):
         "pending": [], "members": [], "probers": {}, "deadline_round": None,
         "group_reported": False,
     }
+    seat = s["ops"][cid]["seat"]
+    rd, e = book["rand"], book["epoch"]
+    row["guardian_seat"] = seat
+    row["guardian_key"] = cfg.key_of.get(seat)
+    row["can_commit"] = (seat in cfg.eligible and rd["barred"].get(seat, -1) < e
+                         and seat not in rd["commits"].get(str(e + 2), {}))
+    row["reveal_open"] = (book["opened"] is not None and
+                          s["rounds"] - book["opened"] < max(1, p.pocc_epoch_rounds // 2))
+    row["reveal_commitments"] = {key: value for key, value in rd["commits"].get(str(e + 1), {}).items()
+                                 if key not in rd["reveals"].get(str(e + 1), {})}
     if not ticket or not book["beacon"] or ticket["since"] > book["epoch"]:
         return row
     group = ticket["group"]

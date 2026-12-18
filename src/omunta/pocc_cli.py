@@ -83,6 +83,50 @@ def probe(a, w):
     return {"t": "change", "change": dict(kind="pocc_epoch", epoch=w["epoch"], space=[], probes=[entry])}
 
 
+def beacon_change(a, w):
+    import os
+    import secrets
+
+    seat = a.seat
+    e = a.epoch
+    require(integer(e, 2), "invalid target epoch")
+    if a.action == "commit":
+        require(e == w["epoch"] + 2 and w["guardian_seat"] == seat and w["can_commit"],
+                "ineligible seat or wrong commit epoch")
+        key = keys.read_key(a.guardian_key, "guardian")
+        require(pq.public_key(key) == w["guardian_key"], "wrong guardian key")
+        secret = secrets.token_hex(32)
+        # Persist before producing anything that could be submitted. Retry
+        # with the same file reuses a single commitment, even after restart.
+        try:
+            fd = os.open(a.journal, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+        except FileExistsError:
+            pass
+        else:
+            with os.fdopen(fd, "wb") as f:
+                f.write(encode(["pocc-secret", a.chain, seat, e, secret]))
+                f.flush()
+                os.fsync(f.fileno())
+            directory = os.open(os.path.dirname(a.journal) or ".", os.O_DIRECTORY)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
+    else:
+        require(e == w["epoch"] + 1 and w["reveal_open"], "outside reveal window")
+    keys._check_private(a.journal)
+    record = load(a.journal)
+    require(type(record) is list and len(record) == 5 and record[:4] == ["pocc-secret", a.chain, seat, e]
+            and hexstr(record[4], 32), "wrong beacon journal")
+    secret = record[4]
+    commitment = po.commitment(a.chain, e, seat, secret)
+    if a.action == "commit":
+        sig = pq.sign(key, po.commit_message(a.chain, e, seat, commitment))
+        return dict(kind="pocc_commit", epoch=e, seat=seat, commit=commitment, sig=sig)
+    require(w["reveal_commitments"].get(seat) == commitment, "no matching commitment")
+    return dict(kind="pocc_reveal", epoch=e, seat=seat, secret=secret)
+
+
 def execute(a):
     if a.action == "keygen":
         return {"ticket": keys.write_key(a.ticket_key, "ticket", pq.new_seed())}
@@ -97,6 +141,8 @@ def execute(a):
     require(hexstr(a.chain, 32) and a.chain == w["chain"] and w["profile"] in POCC_PROFILES,
             "wrong chain or profile")
     require(hexstr(a.cred, 32) and a.cred == w["cred"], "wrong credential")
+    if a.action in ("commit", "reveal"):
+        return {"t": "change", "change": beacon_change(a, w)}
     if a.action == "register":
         change = register(a, w)
     else:
@@ -117,7 +163,7 @@ def run(a):
 def add_commands(sub):
     actions = sub.add_parser("pocc", help="offline research operators").add_subparsers(
         required=True, dest="action")
-    for action in ("keygen", "plot", "register", "prove", "report", "combine"):
+    for action in ("keygen", "plot", "register", "prove", "report", "combine", "commit", "reveal"):
         parser = actions.add_parser(action)
         parser.set_defaults(fn=run)
         if action in ("keygen", "plot", "register"):
@@ -131,6 +177,13 @@ def add_commands(sub):
             continue
         for field in ("work", "chain", "cred"):
             parser.add_argument("--" + field, required=True)
+        if action in ("commit", "reveal"):
+            parser.add_argument("--epoch", type=int, required=True)
+            parser.add_argument("--seat", required=True)
+            parser.add_argument("--journal", required=True)
+            if action == "commit":
+                parser.add_argument("--guardian-key", required=True)
+            continue
         if action in ("register", "prove"):
             parser.add_argument("--plot", action="append", required=True, metavar="INDEX=PATH")
         if action in ("report", "combine"):
