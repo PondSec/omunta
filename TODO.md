@@ -19,10 +19,10 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 4 | 15 | 7 | 0 | 0 | 17 | 0 | 0 | 43 |
-| P1 | 11 | 4 | 2 | 0 | 7 | 3 | 0 | 0 | 27 |
+| P1 | 11 | 4 | 3 | 0 | 7 | 3 | 0 | 0 | 28 |
 | P2 | 2 | 2 | 1 | 0 | 1 | 1 | 0 | 0 | 7 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **18** | **21** | **11** | **0** | **8** | **21** | **1** | **0** | **80** |
+| **Summe** | **18** | **21** | **12** | **0** | **8** | **21** | **1** | **0** | **81** |
 
 Offene P0-Einträge (26): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [Q7-003b](#q7-003b--wiederaufnahme-nach-halt-im-28er-netz), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
@@ -768,11 +768,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Tresor
 - Abhängigkeiten: keine
 - Abnahme: Vorhandene Funktionen mit Tests bestätigt; Node-Dienst mit Upload, verschlüsselter Speicherung in getrennten Prozessen, Auflistung, Abruf, Integritätsprüfung, Fehleranzeige und Wiederaufnahme; Wallet-Integration; Fragmentvarianten verglichen; Vergütung ohne Burn mit Testledger.
-- Stand: Vorhandene Funktionen mit Tests bestätigt; Node-Dienst, Wallet-Speichern/Abrufen und Vergleich der Fragmentvarianten fehlen.
+- Stand: Vorhandene Funktionen mit Tests bestätigt. Mehrprozess-Labordienst mit Wallet-seitigem Speichern und Abrufen (VAULT-001b) und Variantenvergleich (VAULT-001c) liegen vor. Einbindung in `omuntad` (VAULT-001f) und Vergütung mit Testledger (VAULT-001d) fehlen.
 - Beleg: [docs/v32/HEAL_UND_TRESOR_BESTAND.md](docs/v32/HEAL_UND_TRESOR_BESTAND.md)
-- Restarbeit: Unterpunkte a–d.
+- Restarbeit: Unterpunkte b–d und f.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### VAULT-001a – Vorhandene Tresorfunktionen verifizieren
 - Status: ERLEDIGT
@@ -788,16 +788,16 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahmenachweis: Nachlauf 2026-12-17 mit OpenSSL 3.5.4 und numpy: tests/v31/test_vault.py 16/16 und test_wallet_vault.py 2/2 grün.
 
 ### VAULT-001b – Tresordienst im Node (Mehrprozess)
-- Status: OFFEN
+- Status: IN_PRUEFUNG
 - Priorität: P1
 - Bereich: Tresor
 - Abhängigkeiten: VAULT-001a
 - Abnahme: Upload, Speicherung auf getrennten Prozessen, Liste, Abruf, Integrität, Wiederaufnahme; kein Klartext oder Schlüssel in Logs.
-- Stand: nicht begonnen
-- Beleg: ausstehend
-- Restarbeit: Implementierung.
+- Stand: Labordienst mit sieben Halterprozessen auf Loopback. Halter speichern atomar und prüfen jedes Fragment gegen die Merkle-Wurzel. Der Client führt Katalog, Upload-Journal und Chiffretext-Staging. Upload, Liste, Abruf aus k Fragmenten, Fehleranzeige, Erkennung beschädigter Fragmente, Speicherproben und Wiederaufnahme nach Neustart sind getestet. Klartext, Dateiname, Schlüssel und Papiercode erscheinen weder in Halterdateien noch in Logs. Der Dienst läuft neben `omuntad`, nicht darin.
+- Beleg: [Bericht](docs/v32/TRESOR_DIENST.md), [Dienst](src/omunta/v32/vault_service.py), [Mehrprozesstests](tests/v32/test_vault_service.py)
+- Restarbeit: Einbindung in `omuntad` mit Ledger-Anker und Beacon (VAULT-001f, nach Abstimmung); Review.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### VAULT-001c – Fragmentvarianten 5/7, 8/14, 20/50, 34/85
 - Status: IN_PRUEFUNG
@@ -822,6 +822,18 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Restarbeit: Integration.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
+
+### VAULT-001f – Tresordienst in omuntad einbinden
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Tresor, Node
+- Abhängigkeiten: VAULT-001b
+- Abnahme: `omuntad` startet den Halterdienst, Anker liegen im privaten Testledger, Platzierung über den Konsens-Beacon, Halter authentisieren sich; Mehrprozesstest mit synthetischen Dateien über Neustart; `make v19-e2e` grün.
+- Stand: Labordienst aus VAULT-001b läuft neben dem Node. Gemeinsame Änderungen an `omuntad` sind mit den parallelen Arbeiten abzustimmen.
+- Beleg: ausstehend
+- Restarbeit: Schnittstelle abstimmen, implementieren, testen.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
 
 ### VAULT-001e – Namenskollision `Vault` auflösen
 - Status: OFFEN
@@ -1150,3 +1162,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | ROT-001a, ROT-001b | ERLEDIGT | 16 gepaarte Regelläufe und fünf 308-Sitze-Läufe dokumentiert. Basis-Cap nach 307,34 Wochen erstmals eingehalten. | – |
 | 2026-12-18 | VAULT-001c | OFFEN → IN_PRUEFUNG | Vier Fragmentvarianten modelliert und mit dem v0.31-Codec rekonstruiert. Breite Codes überstehen bei sieben Regionen nur vier Regionsausfälle; korrelierte Ausfälle dominieren. | Fachreview, Prüfkosten, Standardwahl |
 | 2026-12-18 | Q7-001a | OFFEN → IN_ARBEIT | Abnahme um Protokollmodellprüfung erweitert, Z3 für allgemeines n und TLA+/TLC für das Protokoll gewählt. | Z3-Beweise, TLA+-Modell |
+| 2026-12-18 | VAULT-001, VAULT-001b, VAULT-001f | VAULT-001b OFFEN → IN_PRUEFUNG; VAULT-001f neu: OFFEN | Tresordienst mit sieben Halterprozessen: Upload, Liste, Abruf, Integrität, Fehleranzeige, Wiederaufnahme, keine Geheimnisse in Logs. | Einbindung in omuntad (VAULT-001f) |
