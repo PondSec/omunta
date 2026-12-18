@@ -262,7 +262,16 @@ def test_staged_fragment_preserves_installed_copy_on_verification_failure(tmp_pa
 
     for i, start in enumerate(range(0, len(expected), HM.CHUNK)):
         store.write_chunk(pin, lid, region, i, len(expected), expected[start:start + HM.CHUNK])
+    synced = []
+
+    def sync(path):
+        assert store.read_fragment(layout, region) == expected
+        synced.append(path)
+
+    monkeypatch.setattr(HN, "_sync_directory", sync)
     assert store.finish_fragment(layout, region) == layout["code"]["full"][region]
+    fragment_dir = store.frag_path(pin, lid, region).parent
+    assert synced == [fragment_dir, fragment_dir.parent]
     assert store.read_fragment(layout, region) == expected
     for target in (0, 3, 6):
         half = ec.half(expected, target, layout["code"]["w"])

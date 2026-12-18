@@ -195,3 +195,7 @@ checks the files against their target, length and digest. The codec
 rebuilds the target fragment stripe by stripe. A corrupt helper leaves
 the previous target intact. Tests compare the result byte for byte with
 the reference codec.
+
+Before issuing a storage receipt the holder synchronizes the verified
+fragment, installs it atomically, and synchronizes both destination
+directories. The same procedure covers local fragments and repaired copies.

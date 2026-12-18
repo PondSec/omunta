@@ -225,3 +225,7 @@ Halbfragment und prüft Zielzuordnung, Länge und Digest der Dateien.
 Der Codec baut nur das Zielfragment in Streifen auf. Bei einer
 beschädigten Hilfsdatei bleibt die bisherige Zieldatei erhalten. Die
 Tests vergleichen die Ausgabe bytegenau mit dem Referenzcodec.
+
+Vor der Empfangsbestätigung synchronisiert der Halter das verifizierte
+Fragment, installiert es atomar und synchronisiert beide Zielverzeichnisse.
+Dasselbe Verfahren gilt für lokal erzeugte Fragmente und Reparaturkopien.

@@ -66,6 +66,12 @@ def atomic_write(path: Path, data: bytes) -> None:
             os.unlink(tmp)
 
 
+def _install_verified_fragment(staged: Path, destination: Path) -> None:
+    os.replace(staged, destination)
+    _sync_directory(destination.parent)
+    _sync_directory(destination.parent.parent)
+
+
 # ===================================================================== store
 LEFTOVER_GRACE = 900               # seconds before an unreferenced fragment directory is removed
 MAX_PARTIAL_FRAGMENTS = 16
@@ -98,6 +104,8 @@ class Store:
         self.root = Path(root)
         for d in ("fragments", "bundles", "staging", "quarantine", "partial"):
             (self.root / d).mkdir(parents=True, exist_ok=True, mode=0o700)
+        _sync_directory(self.root)
+        _sync_directory(self.root.parent)
         self._discard_interrupted_uploads()
         self.index = self.root / "index.db"
         self.verified: set[str] = set()
@@ -213,7 +221,7 @@ class Store:
             os.fsync(f.fileno())
         dest = self.frag_path(p, lid, r)
         dest.parent.mkdir(parents=True, exist_ok=True)
-        os.replace(tmp, dest)
+        _install_verified_fragment(tmp, dest)
         return digest
 
     def store_fragment(self, layout: dict, r: int, data: bytes) -> None:
@@ -230,8 +238,7 @@ class Store:
                 output.flush()
                 digest = stream.verify_fragment(layout["code"], r, output)
                 os.fsync(output.fileno())
-            os.replace(staged, dest)
-            _sync_directory(dest.parent)
+            _install_verified_fragment(staged, dest)
         return digest
 
     def read_fragment(self, layout: dict, r: int) -> bytes:
