@@ -80,7 +80,8 @@ AQ7_PROFILES = ("v32-adaptive-q7", AQ7_BATCH_PROFILE, POCC_PROFILE)
 POCC_FIELDS = ("pocc_epoch_rounds", "pocc_response_rounds", "pocc_probation_epochs", "pocc_availability_permille",
                "pocc_validity_epochs", "pocc_s0_bytes", "pocc_b0_bps", "pocc_min_k", "pocc_challenges",
                "pocc_min_proofs", "pocc_unit_cap", "pocc_probe_seconds", "pocc_probe_lead_seconds",
-               "pocc_probe_tolerance_permille", "pocc_genesis_cohort", "pocc_probers")
+               "pocc_probe_tolerance_permille", "pocc_genesis_cohort", "pocc_probers",
+               "pocc_beacon_min_reveals")
 # S0 = one uncompressed k = 32 chiapos plot (0.762 * 32 * 2^32 bytes, about 97.5 GiB):
 # 64 GiB cannot hold a single admitted plot (POCC-001). Household cap 10 units,
 # about 1 TiB and 50 Mbit/s (v0.31 recommendation 1 to 4 TiB).
@@ -88,7 +89,7 @@ POCC_DEFAULTS = dict(pocc_epoch_rounds=288, pocc_response_rounds=1, pocc_probati
                      pocc_availability_permille=980, pocc_validity_epochs=2, pocc_s0_bytes=int(0.762 * 32 * (1 << 32)),
                      pocc_b0_bps=5_000_000, pocc_min_k=32, pocc_challenges=16, pocc_min_proofs=4, pocc_unit_cap=10,
                      pocc_probe_seconds=20, pocc_probe_lead_seconds=4, pocc_probe_tolerance_permille=30,
-                     pocc_genesis_cohort=1, pocc_probers=3)
+                     pocc_genesis_cohort=1, pocc_probers=3, pocc_beacon_min_reveals=1)
 V26_FIELDS = ("cohort_rounds", "cohort_seat_cap")
 # One admission cohort = 7 days at 300 s rounds; at most one seat per cohort.
 V26_DEFAULTS = dict(cohort_rounds=2016, cohort_seat_cap=1)
@@ -219,6 +220,7 @@ class Params:
     pocc_probe_tolerance_permille: int | None = None
     pocc_genesis_cohort: int | None = None
     pocc_probers: int | None = None
+    pocc_beacon_min_reveals: int | None = None
 
     def __post_init__(self):
         require(self.profile in PROFILES, "unknown parameter profile")
@@ -276,6 +278,7 @@ class Params:
                     and integer(self.pocc_probe_tolerance_permille, 0, 200), "PoCC probe window")
             require(self.pocc_genesis_cohort in (0, 1) and type(self.pocc_genesis_cohort) is int, "PoCC genesis cohort rule")
             require(integer(self.pocc_probers, 1, 15) and self.pocc_probers % 2 == 1, "PoCC probers per group (odd)")
+            require(integer(self.pocc_beacon_min_reveals, 1, 64), "PoCC beacon minimum reveals")
         else:
             require(all(getattr(self, field) is None for field in POCC_FIELDS), "PoCC parameters require v32-pocc")
         fixed = dict(initial_reward=INITIAL_REWARD, halving_interval=HALVING_INTERVAL,

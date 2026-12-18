@@ -20,9 +20,9 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 3 | 12 | 9 | 0 | 0 | 20 | 0 | 0 | 44 |
 | P1 | 12 | 4 | 11 | 0 | 6 | 6 | 0 | 0 | 39 |
-| P2 | 4 | 1 | 3 | 0 | 1 | 1 | 0 | 0 | 10 |
+| P2 | 4 | 1 | 4 | 0 | 1 | 1 | 0 | 0 | 11 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **20** | **17** | **24** | **0** | **7** | **27** | **1** | **0** | **96** |
+| **Summe** | **20** | **17** | **25** | **0** | **7** | **27** | **1** | **0** | **97** |
 
 Offene P0-Einträge (24): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
@@ -643,17 +643,29 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-18
 
 ### POCC-002d – Beacon ohne Leiter-Einfluss
-- Status: OFFEN
+- Status: IN_PRUEFUNG
 - Priorität: P2
 - Bereich: Zulassung, Sybil
 - Abhängigkeiten: POCC-002
 - Abnahme: Commit-Reveal oder VDF-Beacon für PoCC-Herausforderungen und Verlosung mit Test gegen Grinding.
-- Stand: Beacon = H(Elternkopf, Epoche), Verlosung nach Snapshot-Wurzel; der Leiter des Schritts kann begrenzt wählen.
-- Beleg: [docs/v32/aq7/SYBIL_RESISTANCE.md](docs/v32/aq7/SYBIL_RESISTANCE.md)
-- Restarbeit: Verfahren aus v0.30 übernehmen oder neu bewerten.
+- Stand: Umgesetzt im Profil v32-pocc: Änderungen pocc_commit (Sitz legt sich in Epoche e−2 signiert fest) und pocc_reveal (erste Hälfte von e−1, selbstprüfend); R_e = H(Geheimnisse) ab pocc_beacon_min_reveals (1), sonst sichtbarer Fallback aus R_{e−1}; kein Blockinhalt in R. Verlosung und Prüferzuweisung nutzen R_e, Herausforderungen H(R_e, Elternkopf) für Unvorhersagbarkeit. Verlosung mit einem Schlüssel je Kandidat (exaktes Efraimidis–Spirakis in Ganzzahlen). Tickets zählen ab e+2, damit Gruppen vor dem Aufdecken feststehen. Zurückhaltende Sitze werden gezählt und pocc_probation_epochs gesperrt. Gemessen (sybil.json, beacon): Best-of-N-Seeds bei 15 % Einheiten 0,61→0,96/1,29/1,94/2,47 Sitze von 4 für N=2/4/16/64 (vorher großes N für den Vorschlagenden); Teilmengen-Grinding alt 0,66→1,60, neu 0,58=0,58.
+- Beleg: [tests/v32/test_pocc_beacon.py](tests/v32/test_pocc_beacon.py), [tools/v32/sybil_attacks.py](tools/v32/sybil_attacks.py) Abschnitt beacon, [research/v32/sybil/sybil.json](research/v32/sybil/sybil.json), [docs/v32/aq7/SYBIL_RESISTANCE.md](docs/v32/aq7/SYBIL_RESISTANCE.md) §5.5, [docs/v32/PROTOCOL.md](docs/v32/PROTOCOL.md); Reproduktion: python -m pytest -q tests/v32/test_pocc_beacon.py; python tools/v32/sybil_attacks.py
+- Restarbeit: Zurückhalten bleibt ein Vorteil (2^t Werte für t verbündete Sitze), siehe POCC-002e; Herausforderungen bleiben über den Elternkopf begrenzt wählbar; externe Prüfung.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
+
+### POCC-002e – Zurückhalte-Vorteil im Commit-Reveal-Beacon beseitigen
+- Status: OFFEN
+- Priorität: P2
+- Bereich: Zulassung, Sybil
+- Abhängigkeiten: POCC-002d
+- Abnahme: Beacon, bei dem ein festgelegter Sitz durch Zurückhalten keinen zweiten Wert wählen kann (z. B. VDF oder Schwellensignatur aus einer geprüften Post-Quanten-Bibliothek), mit Test und Messung gegen sybil.json-Abschnitt beacon.
+- Stand: t verbündete festgelegte Sitze wählen unter 2^t Werten; ein Zurückhalter hebt bei 15 % Einheiten den Erwartungswert in einer Region von 0,61 auf 0,96 Sitze von 4. Sichtbar und mit Sperre, aber nicht verhindert.
+- Beleg: [docs/v32/aq7/SYBIL_RESISTANCE.md](docs/v32/aq7/SYBIL_RESISTANCE.md) §5.5, [research/v32/sybil/sybil.json](research/v32/sybil/sybil.json)
+- Restarbeit: Verfügbare geprüfte VDF- oder Schwellenverfahren bewerten (keine Eigenbau-Kryptografie); alternativ Wirkung durch mehrere Wahlen je Seed begrenzen.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
 ### Q7-004 – Forschungspapier Adaptive Regional Byzantine Quorums
 - Status: OFFEN
 - Priorität: P2
@@ -897,7 +909,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Kosten pro Identität ohne Kapital belegt oder Grenze dokumentiert; Schlüssel, Regionen, IPs oder Tickets nie als unabhängige Menschen gezählt.
 - Stand: Seit POCC-002 im Profil `v32-pocc` umgesetzt und getestet: Jede Identität braucht fortlaufend einen eigenen k32-Plot und B0 im globalen Messfenster; Aufteilen bringt keine zusätzlichen Sitze; Identitäten ohne Ressourcen, Eigenhandel und Wechselgruppen bekommen nichts. Grenze dokumentiert (Douceur): Sitze proportional zur Kapazität, ein Betreiber mit 15 % der Kapazität blockiert bei 28 Sitzen 3,2 % der Sitzverteilungen; Profi zahlt je Einheit rund 35 % (Annahme). Schlüssel, Regionen, IPs und Tickets werden nirgends als Menschen gezählt.
 - Beleg: [docs/v32/aq7/SYBIL_RESISTANCE.md](docs/v32/aq7/SYBIL_RESISTANCE.md), [research/v32/sybil/sybil.json](research/v32/sybil/sybil.json), [tests/v32/test_pocc_protocol.py](tests/v32/test_pocc_protocol.py)
-- Restarbeit: Externe Prüfung der Bewertung; Feldmessung der Kosten; POCC-002b bis POCC-002d; POCC-002a (Prüfermehrheit) im Review. Ein Labortest schließt diese Sicherheitsaufgabe nicht.
+- Restarbeit: Externe Prüfung der Bewertung; Feldmessung der Kosten; POCC-002b, POCC-002c, POCC-002e; POCC-002a und POCC-002d im Review. Ein Labortest schließt diese Sicherheitsaufgabe nicht.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
@@ -1444,3 +1456,5 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Node-Reparatur aus fünf Regionen rekonstruiert nur das Ziel in eine Datei. Tests prüfen Daten- und Paritätsfragmente, beide Codes und beschädigte Quellen. | Schnelle MSR-Reparatur ebenfalls dateibasiert machen |
 | 2026-12-18 | BASE-001d, BASE-001i | IN_PRUEFUNG | Gesamtlauf mit POCC-002a auf 50ed506: 2.079 bestanden, ein tmpfs-Skip, erneut PoCC-Abweichung bei inflate-sybil. E2E 30/30. | Einzelraten, Schwellabstand und Gesamtgrenze nachmessen |
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Datei-Rekonstruktion für die Fünf-Fragmente-Reparatur im Node abgeschlossen. 42 gezielte Tests und 30 v19-Abnahmeschritte bestanden. | Schnelle MSR-Reparatur und Wiederholung der Prozessmatrix |
+| 2026-12-18 | POCC-002d | IN_PRUEFUNG | Commit-Reveal-Wert für Verlosung und Prüfer, Schlüssel je Kandidat, Sperre für Zurückhalter; Grinding alt gegen neu gemessen | Zurückhalte-Vorteil (POCC-002e) |
+| 2026-12-18 | POCC-002e | OFFEN | Neue Aufgabe: Zurückhalte-Vorteil im Commit-Reveal-Beacon (gemessen in POCC-002d). | VDF/Schwellenverfahren bewerten |

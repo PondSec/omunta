@@ -37,7 +37,8 @@ MAX_DECISIONS = 64
 MAX_REPORT_CLAIMS = 4096
 MAX_CARRY = 4096
 PHASE_RANK = {"prepare": 0, "precommit": 1, "commit": 2}
-KINDS = ("apply", "admit", "decline", "member", "revoke", "freeze", "seal", "handover", "pocc_ticket", "pocc_epoch")
+KINDS = ("apply", "admit", "decline", "member", "revoke", "freeze", "seal", "handover", "pocc_ticket", "pocc_epoch",
+         "pocc_commit", "pocc_reveal")
 
 
 def initial(reg) -> dict:
@@ -219,9 +220,11 @@ class Cooperative:
                                 key=lambda c: (o["members"][c]["queue_since"], pos[c]))
             if self.pocc is not None:
                 # v32-pocc guardian lottery: weighted by the snapshot units, seeded
-                # by the snapshot root; the cohort cap below picks in this order
+                # by the commit-reveal value of the open epoch (POCC-002d: no
+                # proposer can steer it); the cohort cap below picks in this order
                 weight = {row[0]: row[4] for row in snap["pool"]}
-                candidates = PO.order(self.chain, snap["root"], e, region, {c: weight.get(c, 0) for c in candidates})
+                candidates = PO.order(self.chain, self.pocc.lottery_seed(s), e, region,
+                                      {c: weight.get(c, 0) for c in candidates})
             slots = [(seat, None) for seat in vacant] + forced + due[:k]
             if capped:
                 picked, unfilled = SEL.select(slots, candidates, cohort_of, counts, self.p.cohort_seat_cap)
@@ -313,7 +316,7 @@ class Cooperative:
         require(kind in KINDS, "OCGP change kind")
         if kind in PO.KINDS:
             require(self.pocc is not None, "PoCC changes require the v32-pocc profile")
-            return self.pocc.ticket(s, ch) if kind == "pocc_ticket" else self.pocc.epoch(s, ch)
+            return getattr(self.pocc, kind[len("pocc_"):])(s, ch)
         return getattr(self, "_" + kind)(s, ch, step)
 
     def _apply(self, s, ch, step):

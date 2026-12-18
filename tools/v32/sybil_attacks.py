@@ -16,6 +16,8 @@ Sections
 7. switching    - rotating one uplink between identity sets, several probe windows
 8. prober_cap   - how many units one global probe window can measure
 9. operator     - advantage of large operators: seat share per unit share, cost to block
+10. beacon      - POCC-002d: grinding the lottery seed (proposer choosing among parent heads, an
+                  operator choosing which credentials stand, withholding reveals) old vs new rule
 
 Run: python tools/v32/sybil_attacks.py [--quick] [--out research/v32/sybil/sybil.json]
 """
@@ -350,6 +352,73 @@ def section_operator(lottery):
                        "operator pays less per unit, so its seat share per euro is about 1/0.35 times a household's."}
 
 
+# ------------------------------------------------------------------ 10
+def _sequential_order(seed, weights, limit):
+    """The pre-POCC-002d draw (r = H(...) mod W over the remaining set), kept
+    here only to measure subset grinding against it."""
+    rest = sorted((c, w) for c, w in weights.items() if w > 0)
+    out, i = [], 0
+    while rest and i < limit:
+        r = int(PO.H([PO.D_DRAW, "chain", seed, 1, "r0", i]), 16) % sum(w for _, w in rest)
+        for j, (c, w) in enumerate(rest):
+            if r < w:
+                out.append(c)
+                del rest[j]
+                break
+            r -= w
+        i += 1
+    return out
+
+
+def section_beacon(trials, choices=(1, 2, 4, 16, 64, 256)):
+    """One region (4 seats), 100 modelled honest households, attacker with
+    about 15 % of the units in 8 credentials. The attacker gets to pick the
+    best of N seeds (proposer grinding the parent head: N = variants it can
+    try; withholding t reveals: N = 2^t) or the best of the 2^m subsets of its
+    m credentials that stand (old sequential draw vs new per-candidate keys).
+    CONSENSUS draws (order and the old rule), MODELLED population."""
+    rng = np.random.default_rng(10)
+    honest = {f"h{i}": int(u) for i, u in enumerate(households(100, rng))}
+    H = sum(honest.values())
+    atk_units = max(1, round(0.15 / 0.85 * H))
+    m = 8
+    atk = {f"a{i}": atk_units // m + (1 if i < atk_units % m else 0) for i in range(m)}
+    w = {**honest, **atk}
+    share = atk_units / (atk_units + H)
+
+    def seats(o):
+        return sum(c.startswith("a") for c in o)
+
+    rows = []
+    for n in choices:
+        tot = 0
+        for t in range(trials):
+            tot += max(seats(PO.order("chain", f"s{t}-{j}", 1, "r0", w, limit=SEATS)) for j in range(n))
+        rows.append({"seeds_to_choose_from": n, "withheld_reveals_equivalent": round(math.log2(n), 2),
+                     "attacker_seats_of_4": round(tot / trials, 3)})
+    subsets = []
+    for label, fn in (("old sequential draw", lambda seed, ww: _sequential_order(seed, ww, SEATS)),
+                      ("new per-candidate keys", lambda seed, ww: PO.order("chain", seed, 1, "r0", ww, limit=SEATS))):
+        base = best = 0
+        for t in range(trials // 4):
+            seed = f"x{t}"
+            base += seats(fn(seed, w))
+            b = 0
+            for mask in range(1, 1 << m):
+                ww = {**honest, **{c: u for j, (c, u) in enumerate(sorted(atk.items())) if mask >> j & 1}}
+                b = max(b, seats(fn(seed, ww)))
+            best += b
+        k = trials // 4
+        subsets.append({"rule": label, "all_stand": round(base / k, 3), "best_subset": round(best / k, 3)})
+    return {"label": "CONSENSUS draws over MODELLED population", "trials": trials, "attacker_unit_share": round(share, 4),
+            "fair_seats_of_4": round(SEATS * share, 3), "best_of_n_seeds": rows, "subset_grinding": subsets,
+            "finding": "Before POCC-002d the seed was the snapshot root, which contains the parent head: the "
+                       "proposer of that step can try many variants (best-of-N row with large N). Now the seed is "
+                       "the commit-reveal value; only withholding reveals is left (N = 2^t for t colluding "
+                       "committed seats, visible). With per-candidate keys, choosing which own credentials stand "
+                       "no longer helps."}
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--quick", action="store_true")
@@ -370,6 +439,7 @@ def main(argv=None):
         "uplink": section_uplink(),
         "switching": section_switching(),
         "prober_cap": section_prober_cap(),
+        "beacon": section_beacon(200 if q else 500, (1, 2, 4) if q else (1, 2, 4, 16, 64)),
     }
     res["operator"] = section_operator(lottery)
     shares_big = (0.1, 0.25) if q else (0.10, 0.15, 0.20, 0.25, 0.30)

@@ -1,4 +1,50 @@
 {
+ "beacon": {
+  "attacker_unit_share": 0.1515,
+  "best_of_n_seeds": [
+   {
+    "attacker_seats_of_4": 0.608,
+    "seeds_to_choose_from": 1,
+    "withheld_reveals_equivalent": 0.0
+   },
+   {
+    "attacker_seats_of_4": 0.956,
+    "seeds_to_choose_from": 2,
+    "withheld_reveals_equivalent": 1.0
+   },
+   {
+    "attacker_seats_of_4": 1.29,
+    "seeds_to_choose_from": 4,
+    "withheld_reveals_equivalent": 2.0
+   },
+   {
+    "attacker_seats_of_4": 1.94,
+    "seeds_to_choose_from": 16,
+    "withheld_reveals_equivalent": 4.0
+   },
+   {
+    "attacker_seats_of_4": 2.472,
+    "seeds_to_choose_from": 64,
+    "withheld_reveals_equivalent": 6.0
+   }
+  ],
+  "fair_seats_of_4": 0.606,
+  "finding": "Before POCC-002d the seed was the snapshot root, which contains the parent head: the proposer of that step can try many variants (best-of-N row with large N). Now the seed is the commit-reveal value; only withholding reveals is left (N = 2^t for t colluding committed seats, visible). With per-candidate keys, choosing which own credentials stand no longer helps.",
+  "label": "CONSENSUS draws over MODELLED population",
+  "subset_grinding": [
+   {
+    "all_stand": 0.656,
+    "best_subset": 1.6,
+    "rule": "old sequential draw"
+   },
+   {
+    "all_stand": 0.576,
+    "best_subset": 0.576,
+    "rule": "new per-candidate keys"
+   }
+  ],
+  "trials": 500
+ },
  "identities": {
   "finding": "Splitting never raises the expected seats above the unit share; a single credential above the household cap loses the units above the cap.",
   "honest_units": 211,
@@ -8,32 +54,32 @@
     "counted_units": 10,
     "expected_first_seat": 0.0452,
     "identities": 1,
-    "measured_first_seat": 0.0453,
-    "measured_seat_share_of_4": 0.043,
+    "measured_first_seat": 0.052,
+    "measured_seat_share_of_4": 0.0447,
     "split": "1 x 40 (capped to 10)"
    },
    {
     "counted_units": 40,
     "expected_first_seat": 0.1594,
     "identities": 4,
-    "measured_first_seat": 0.1573,
-    "measured_seat_share_of_4": 0.1498,
+    "measured_first_seat": 0.163,
+    "measured_seat_share_of_4": 0.1568,
     "split": "4 x 10"
    },
    {
     "counted_units": 40,
     "expected_first_seat": 0.1594,
     "identities": 8,
-    "measured_first_seat": 0.1573,
-    "measured_seat_share_of_4": 0.1568,
+    "measured_first_seat": 0.1717,
+    "measured_seat_share_of_4": 0.1603,
     "split": "8 x 5"
    },
    {
     "counted_units": 40,
     "expected_first_seat": 0.1594,
     "identities": 40,
-    "measured_first_seat": 0.1573,
-    "measured_seat_share_of_4": 0.1593,
+    "measured_first_seat": 0.1777,
+    "measured_seat_share_of_4": 0.1626,
     "split": "40 x 1"
    }
   ],
@@ -845,6 +891,7 @@
  "params": {
   "pocc_availability_permille": 980,
   "pocc_b0_bps": 5000000,
+  "pocc_beacon_min_reveals": 1,
   "pocc_challenges": 16,
   "pocc_epoch_rounds": 288,
   "pocc_genesis_cohort": 1,
@@ -854,6 +901,7 @@
   "pocc_probe_lead_seconds": 4,
   "pocc_probe_seconds": 20,
   "pocc_probe_tolerance_permille": 30,
+  "pocc_probers": 3,
   "pocc_response_rounds": 1,
   "pocc_s0_bytes": 104728482545,
   "pocc_unit_cap": 10,
@@ -909,29 +957,29 @@
    90
   ],
   "gpu_source": "https://www.chia.net/2023/01/21/gpu-plotting-is-real-and-very-fast/",
-  "k32_cpu_single_thread_seconds_extrapolated": 31261,
+  "k32_cpu_single_thread_seconds_extrapolated": 22282,
   "label": "MEASURED (k 18-20, chiapos 2.0.12, 1 thread) + MODELLED extrapolation + EXTERNAL GPU time",
   "rows": [
    {
     "k": 18,
-    "plot_bytes": 4009450,
-    "plot_seconds": 1.37,
-    "proofs": 12,
-    "prove_16_challenges_seconds": 0.1036
+    "plot_bytes": 3898626,
+    "plot_seconds": 0.87,
+    "proofs": 15,
+    "prove_16_challenges_seconds": 0.1102
    },
    {
     "k": 19,
-    "plot_bytes": 8822250,
-    "plot_seconds": 2.49,
-    "proofs": 17,
-    "prove_16_challenges_seconds": 0.121
+    "plot_bytes": 8399193,
+    "plot_seconds": 1.79,
+    "proofs": 18,
+    "prove_16_challenges_seconds": 0.0792
    },
    {
     "k": 20,
-    "plot_bytes": 17312124,
-    "plot_seconds": 4.77,
-    "proofs": 16,
-    "prove_16_challenges_seconds": 0.0924
+    "plot_bytes": 17163341,
+    "plot_seconds": 3.4,
+    "proofs": 21,
+    "prove_16_challenges_seconds": 0.0781
    }
   ]
  },
@@ -990,7 +1038,7 @@
   ],
   "weeks": 104
  },
- "seconds": 189.9,
+ "seconds": 248.6,
  "self_dealing": {
   "consensus_book_fields": [
    "beacon",
@@ -1000,6 +1048,7 @@
    "history",
    "opened",
    "plot_owner",
+   "rand",
    "tickets"
   ],
   "finding": "Self-dealt storage proofs and receipts give 0 units.",

@@ -97,13 +97,16 @@ def test_ticket_replay_on_another_head_is_rejected(tickets):
 
 
 # ------------------------------------------------------------- space proofs
-def test_units_need_space_and_bandwidth_and_count_from_next_epoch(tickets):
+def test_units_need_space_and_bandwidth_and_count_from_epoch_plus_two(tickets):
     w = PoccWorld()
     a = w.admit("r0")
     w.to_epoch_open()
-    w.register(a, tickets["a"], "ga")
+    w.register(a, tickets["a"], "ga", settle=False)
     with pytest.raises(Reject, match="without a counting ticket"):
-        w.evidence(w.space(a, tickets["a"]))           # registered after the beacon: next epoch only
+        w.evidence(w.space(a, tickets["a"]))           # registered after the beacon: epoch + 2 only
+    w.to_epoch_open()
+    with pytest.raises(Reject, match="without a counting ticket"):
+        w.evidence(w.space(a, tickets["a"]))           # group fixed before R_{e+2} is revealed (POCC-002d)
     w.to_epoch_open()
     w.evidence(w.space(a, tickets["a"]))               # space only
     w.to_epoch_open()
@@ -184,7 +187,7 @@ def test_shared_uplink_is_split_never_multiplied(tickets):
     measured total plus 30 permille is split, so neither reaches B0."""
     w = PoccWorld()
     a, b = w.admit("r0"), w.admit("r1")
-    w.register(a, tickets["a"], "home")
+    w.register(a, tickets["a"], "home", settle=False)
     w.register(b, tickets["b"], "home")
     w.to_epoch_open()
     w.evidence(w.space(a, tickets["a"]) + w.space(b, tickets["b"]),
@@ -319,8 +322,8 @@ def test_one_dishonest_prober_of_three_changes_nothing(tickets, lie):
     stays silent: the majority value decides."""
     w = PoccWorld()
     a, b, h = w.admit("r0"), w.admit("r1"), w.admit("r2")
-    w.register(a, tickets["a"], "sybil")
-    w.register(b, tickets["b"], "sybil")
+    w.register(a, tickets["a"], "sybil", settle=False)
+    w.register(b, tickets["b"], "sybil", settle=False)
     w.register(h, tickets["c"], "honest")
     w.to_epoch_open()
     sy, ho = w.assigned("sybil"), w.assigned("honest")
@@ -344,7 +347,7 @@ def test_two_dishonest_probers_of_three_win(tickets):
     """The bound of POCC-002a: a majority of the assigned probers decides."""
     w = PoccWorld()
     a, b = w.admit("r0"), w.admit("r1")
-    w.register(a, tickets["a"], "sybil")
+    w.register(a, tickets["a"], "sybil", settle=False)
     w.register(b, tickets["b"], "sybil")
     w.to_epoch_open()
     sy = w.assigned("sybil")

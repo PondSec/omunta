@@ -26,7 +26,8 @@ splitting gains nothing". No in the sense that "a single operator cannot get man
   seats (majority value, POCC-002a), not a proof. It holds as long as a majority of the assigned probers
   is honest. One global window limits the network size to the probers' download capacity (28 × 1 Gbit/s:
   5,600 units). A fast GPU can recompute about seven k32 plots inside the response deadline. WAN,
-  compressed plots and beacon grinding are not measured.
+  compressed plots are not measured. Since POCC-002d no proposer can steer the lottery seed; a committed
+  seat that withholds its secret can still choose once between two values and is barred for it.
 
 ## 1. What is implemented
 
@@ -37,7 +38,8 @@ splitting gains nothing". No in the sense that "a single operator cannot get man
 | Bandwidth probe | 4 s lead-in, 20 s window, only bytes inside the window; reports from k = 3 beacon-assigned seats, the majority value counts (m-th largest, m = 2); complete group; 30 ‰ tolerance on the group total | `test_probe_needs_assigned_seat_and_complete_group`, `test_shared_uplink_is_split_never_multiplied`, multi-process run |
 | Household cap | at most `pocc_unit_cap` = 10 units per member | `test_household_cap_limits_units_per_credential` |
 | Continuous capacity | 98 % of 180 epochs, validity 2 epochs | `test_lapse_expires_qualification` |
-| Guardian lottery | weighted draw without replacement by snapshot units, cohort cap afterwards | `test_lottery_order_is_deterministic_and_proportional`, `test_pocc_qualified_member_wins_seat_unqualified_never` |
+| Guardian lottery | weighted draw without replacement by snapshot units (one key per candidate), seed = commit-reveal value, cohort cap afterwards | `test_lottery_order_is_deterministic_and_proportional`, `test_pocc_qualified_member_wins_seat_unqualified_never`, `test_lottery_keys_are_per_candidate` |
+| Commit-reveal beacon (POCC-002d) | seats commit in e − 2, reveal in the first half of e − 1; R without block content; withholding visible and barred | [tests/v32/test_pocc_beacon.py](../../../tests/v32/test_pocc_beacon.py) |
 | Founder cohort (ROT-001e) | genesis members form their own cohort | `test_genesis_cohort_is_separate`, `test_separate_genesis_cohort_ends_the_wait` |
 | Determinism | replay from genesis gives the same state root | `test_replay_from_genesis_reproduces_pocc_state` |
 
@@ -73,10 +75,14 @@ function `order()`:
 
 | Split | counted units | expected first seat | measured first seat | share of 4 seats |
 |---|---:|---:|---:|---:|
-| 1 identity with 40 (cap 10) | 10 | 4.5 % | 4.5 % | 4.3 % |
-| 4 × 10 | 40 | 15.9 % | 15.7 % | 15.0 % |
-| 8 × 5 | 40 | 15.9 % | 15.7 % | 15.7 % |
-| 40 × 1 | 40 | 15.9 % | 15.7 % | 15.9 % |
+| 1 identity with 40 (cap 10) | 10 | 4.5 % | 5.2 % | 4.5 % |
+| 4 × 10 | 40 | 15.9 % | 16.3 % | 15.7 % |
+| 8 × 5 | 40 | 15.9 % | 17.2 % | 16.0 % |
+| 40 × 1 | 40 | 15.9 % | 17.8 % | 16.3 % |
+
+The standard error per cell is about 0.7 percentage points. Re-measuring 40 × 1 with 15,000 draws gave 15.6 %
+first seat (expected 15.9 %). Since POCC-002d `order()` uses one key per candidate (exact
+Efraimidis–Spirakis); the law of the draw is the same.
 
 More identities give nothing. The cap only removes the units above 10 from a single large identity. A large
 operator must therefore split and provide real resources for every identity.
@@ -214,8 +220,18 @@ Measured on loopback with emulated uplinks, not over a WAN.
 4. **Round-granular deadline:** with 300 s rounds the deadline is 300–600 s. A GPU then replaces about
    7 plots per epoch. Shorter deadlines need sub-round challenges, for example coupled to the probe.
    Compressed plots are not measured.
-5. **Beacon:** the leader of the step can bias `H(parent head, epoch)` to a limited extent (grinding), as
-   well as the lottery's snapshot root. Commit-reveal as in v0.30 is not implemented.
+5. **Beacon (POCC-002d):** the lottery and prober assignment depend only on the commit-reveal value R_e,
+   no longer on the parent head. Measured (`sybil.json`, section `beacon`; one region with 4 seats, attacker
+   with 15 % of the units, fair 0.61 seats): whoever can pick the best of N seeds gets on average
+   0.96/1.29/1.94/2.47 seats for N = 2/4/16/64. Before, the proposer of the snapshot step could try many
+   variants of the parent head, so N was large. Now only withholding is left: t colluding committed seats
+   choose among 2^t values. This is visible and the seat is barred for `pocc_probation_epochs` epochs, but it
+   remains a real advantage (one withholder: 0.96 instead of 0.61 seats in that election). Only a VDF or a
+   threshold signature would remove it; neither exists here as an audited post-quantum library. The old
+   sequential draw also had a second lever: an operator with 8 identities could choose which of them stand
+   and reached 1.60 instead of 0.66 seats. With one key per candidate this has no effect (0.58 = 0.58). The
+   challenges still mix in the parent head so that they stay secret until the epoch starts; the proposer can
+   choose there to a limited extent, which does not help without a real plot.
 6. **Admission:** membership still comes from guardian endorsement as in `v32-adaptive-q7`. PoCC decides
    qualification and lottery weight, not admission.
 7. **Regions are self-declared.** The simulation shows only a small gain from concentration.

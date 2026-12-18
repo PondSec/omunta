@@ -50,8 +50,14 @@ class PoccWorld(World):
         return {"kind": "pocc_ticket", "cred": cid, "ticket": ticket["pub"], "plots": plots, "group": group,
                 "sigs": {"guardian": pq.sign(g, msg), "ticket": pq.sign(ticket["seed"], msg)}}
 
-    def register(self, cid, ticket, group):
-        return self.step(self.ticket_change(cid, ticket, group), with_round=False)
+    def register(self, cid, ticket, group, *, settle=True):
+        """Register a ticket. It counts from epoch + 2 (POCC-002d); with ``settle``
+        one epoch boundary is passed, so the *next* opened epoch is the first
+        counting one (as before the commit-reveal beacon)."""
+        out = self.step(self.ticket_change(cid, ticket, group), with_round=False)
+        if settle:
+            self.to_epoch_open()
+        return out
 
     def to_epoch_open(self):
         """Advance to the round at which a new PoCC epoch (beacon) opens."""
@@ -66,7 +72,7 @@ class PoccWorld(World):
 
     def assigned(self, group):
         b = self.book
-        return PO.prober_seats(self.chain, b["beacon"], group, self.reg.config().eligible,
+        return PO.prober_seats(self.chain, b["rand"]["value"], group, self.reg.config().eligible,
                                self.reg.params.pocc_probers)
 
     def probe(self, group, total_bps, members, *, reports=None):

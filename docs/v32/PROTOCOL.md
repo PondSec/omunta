@@ -66,7 +66,7 @@ B0 `pocc_b0_bps` (5 Mbit/s), `pocc_min_k` (32), `pocc_challenges` (16),
 `pocc_min_proofs` (4), Haushaltsdeckel `pocc_unit_cap` (10 Einheiten),
 Probe `pocc_probe_lead_seconds`/`pocc_probe_seconds` (4 s/20 s),
 `pocc_probe_tolerance_permille` (30), `pocc_genesis_cohort` (1) und
-`pocc_probers` (3, ungerade, 1–15; POCC-002a).
+`pocc_probers` (3, ungerade, 1–15; POCC-002a) und `pocc_beacon_min_reveals` (1; POCC-002d).
 
 **Ticket** (`pocc_ticket`): Ein aufgenommenes Mitglied bindet einen
 ML-DSA-Ticketschlüssel, seine Plots `[[Index, k], …]` (k ≥ `pocc_min_k`,
@@ -76,12 +76,27 @@ Guardian-Schlüssel und Ticketschlüssel signieren
 `[Domäne, Chain, Mitglied, Registry-Kopf, Ticket, Plots, Gruppe]`. Ein
 Ticketschlüssel darf kein Guardian-Schlüssel und keinem anderen Mitglied
 zugeordnet sein. Eine neue Registrierung ersetzt das Ticket und löscht die
-Einheitenhistorie. Plots zählen erst ab der nächsten Epoche, also nie für einen
-bereits bekannten Beacon.
+Einheitenhistorie. Ein Ticket, das in Epoche e registriert wird, zählt erst ab
+Epoche e + 2: Gruppe und Plots stehen fest, bevor ein Geheimnis für R_{e+2}
+aufgedeckt ist, und nie für einen bereits bekannten Beacon (POCC-002d).
 
 **Epoche:** Erreicht die zertifizierte Rundenzahl ein Vielfaches von
-`pocc_epoch_rounds`, wird die laufende Epoche abgeschlossen und die nächste mit
-`Beacon = H(Domäne, Chain, Elternkopf, Epoche)` geöffnet. Je Ticket gilt beim
+`pocc_epoch_rounds`, wird die laufende Epoche e − 1 abgeschlossen und Epoche e geöffnet.
+
+*Commit-Reveal-Wert R_e (POCC-002d):* Ein berechtigter Guardian-Sitz legt sich in
+Epoche e − 2 mit `pocc_commit` auf ein 32-Byte-Geheimnis fest
+(`c = H(Domäne, Chain, e, Sitz, Geheimnis)`, signiert vom Sitz, je Sitz einmal). In der
+ersten Hälfte von Epoche e − 1 deckt er es mit `pocc_reveal` auf; das ist
+selbstprüfend, jeder Vorschlagende kann es aufnehmen. Beim Öffnen von e gilt
+`R_e = H(Domäne, Chain, e, Geheimnisse nach Sitz sortiert)`, wenn mindestens
+`pocc_beacon_min_reveals` aufgedeckt wurden, sonst sichtbar degradiert
+`R_e = H(Domäne, Chain, "fallback", R_{e−1}, e)`. Kein Blockinhalt geht in R ein.
+Ein Sitz, der festgelegt und nicht aufgedeckt hat, wird gezählt und darf
+`pocc_probation_epochs` Epochen lang nicht mehr festlegen.
+
+*Beacon der Herausforderungen:* `Beacon = H(Domäne, Chain, R_e, Elternkopf, e)`. Der
+Elternkopf hält die Herausforderungen bis zum Öffnen geheim; die Prüferzuweisung und
+die Verlosung nutzen R_e allein. Je Ticket gilt beim
 Abschluss `Einheiten = min(pocc_unit_cap, min(⌊S/S0⌋, ⌊B/B0⌋))`.
 
 **Belege** (`pocc_epoch`, nur für die offene Epoche):
@@ -94,7 +109,7 @@ Abschluss `Einheiten = min(pocc_unit_cap, min(⌊S/S0⌋, ⌊B/B0⌋))`.
 * *Bandbreite:* Je Uplink-Gruppe und Epoche genau ein Eintrag `{group, members,
   reports}`. Er nennt alle zählenden Mitglieder der Gruppe. Zugewiesen sind
   k = `pocc_probers` verschiedene Sitze: für j = 0, 1, … der Sitz
-  `sortiert(berechtigte Sitze)[H(Domäne, Chain, Beacon, Gruppe, j) mod n]`, bis k
+  `sortiert(berechtigte Sitze)[H(Domäne, Chain, R_e, Gruppe, j) mod n]`, bis k
   verschiedene feststehen (bei n < k alle). Jeder Bericht `[Sitz, Gesamtwert, Signatur]`
   stammt von einem zugewiesenen Sitz, jeder Sitz höchstens einmal. Es braucht
   mindestens m = ⌊k/2⌋ + 1 Berichte. Gezählt wird der m-größte Gesamtwert
@@ -111,7 +126,12 @@ begrenzt durch die beste der letzten zwei Epochen.
 
 **Verlosung:** Der Qualifikations-Snapshot speichert die Einheiten jedes Kandidaten.
 Je Region werden die Kandidaten durch eine gewichtete Ziehung ohne Zurücklegen
-geordnet (nur Ganzzahlen, `r = H(Domäne, Chain, Snapshot-Wurzel, Wahl, Region, i) mod W`).
+geordnet: Efraimidis–Spirakis mit einem eigenen Schlüssel je Kandidat,
+`U = H(Domäne, Chain, R, Wahl, Region, Kandidat)` (128 Bit), Ordnung nach
+U^(1/w), exakt in Ganzzahlen verglichen (`U_a^w_b · M^w_a > U_b^w_a · M^w_b`). R ist
+der Commit-Reveal-Wert der offenen Epoche. Weil jeder Schlüssel nur vom eigenen
+Kandidaten abhängt, ändert Hinzufügen oder Weglassen eines Kandidaten die
+Reihenfolge der anderen nicht (POCC-002d).
 Der Kohorten-Cap nimmt in dieser Reihenfolge den ersten zulässigen Kandidaten.
 
 **Genesis-Kohorte (ROT-001e):** Mit `pocc_genesis_cohort = 1` bilden die

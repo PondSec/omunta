@@ -26,7 +26,9 @@ bekommen“.
   zugewiesenen Prüfer-Sitzen (Mehrheitswert, POCC-002a) und kein Beweis. Sie hält, solange die Mehrheit
   der zugewiesenen Prüfer ehrlich ist. Ein globales Fenster begrenzt die Netzgröße auf die Download-Kapazität
   der Prüfer (28 × 1 Gbit/s: 5.600 Einheiten). Eine schnelle GPU kann in der Antwortfrist etwa sieben
-  k32-Plots neu berechnen. WAN, komprimierte Plots und Beacon-Grinding sind nicht gemessen.
+  k32-Plots neu berechnen. WAN und komprimierte Plots sind nicht gemessen. Den Seed der Verlosung kann seit POCC-002d kein
+  Vorschlagender mehr steuern; wer als festgelegter Sitz sein Geheimnis zurückhält, kann aber einmal zwischen
+  zwei Werten wählen und wird dafür gesperrt.
 
 ## 1. Was umgesetzt ist
 
@@ -37,7 +39,8 @@ bekommen“.
 | Bandbreitenprobe | 4 s Vorlauf, 20 s Fenster, nur Bytes im Fenster; Berichte von k = 3 per Beacon zugewiesenen Sitzen, gezählt wird der Mehrheitswert (m-größter Wert, m = 2); vollständige Gruppe; 30 ‰ Toleranz auf die Gruppensumme | `test_probe_needs_assigned_seat_and_complete_group`, `test_shared_uplink_is_split_never_multiplied`, Mehrprozesslauf |
 | Haushaltsdeckel | höchstens `pocc_unit_cap` = 10 Einheiten je Mitglied | `test_household_cap_limits_units_per_credential` |
 | Fortlaufende Kapazität | 98 % von 180 Epochen, Gültigkeit 2 Epochen | `test_lapse_expires_qualification` |
-| Guardian-Verlosung | gewichtete Ziehung ohne Zurücklegen nach Snapshot-Einheiten, Kohorten-Cap danach | `test_lottery_order_is_deterministic_and_proportional`, `test_pocc_qualified_member_wins_seat_unqualified_never` |
+| Guardian-Verlosung | gewichtete Ziehung ohne Zurücklegen nach Snapshot-Einheiten (ein Schlüssel je Kandidat), Seed = Commit-Reveal-Wert, Kohorten-Cap danach | `test_lottery_order_is_deterministic_and_proportional`, `test_pocc_qualified_member_wins_seat_unqualified_never`, `test_lottery_keys_are_per_candidate` |
+| Commit-Reveal-Beacon (POCC-002d) | Sitze legen sich in e − 2 fest, decken in der ersten Hälfte von e − 1 auf; R ohne Blockinhalt; Zurückhalten sichtbar und gesperrt | [tests/v32/test_pocc_beacon.py](../../../tests/v32/test_pocc_beacon.py) |
 | Gründerkohorte (ROT-001e) | Genesis-Mitglieder bilden eine eigene Kohorte | `test_genesis_cohort_is_separate`, `test_separate_genesis_cohort_ends_the_wait` |
 | Determinismus | Replay ab Genesis ergibt dieselbe Zustandswurzel | `test_replay_from_genesis_reproduces_pocc_state` |
 
@@ -73,10 +76,14 @@ Konsensfunktion `order()`:
 
 | Aufteilung | gezählte Einheiten | erwartet erster Sitz | gemessen erster Sitz | Anteil an 4 Sitzen |
 |---|---:|---:|---:|---:|
-| 1 Identität mit 40 (Deckel 10) | 10 | 4,5 % | 4,5 % | 4,3 % |
-| 4 × 10 | 40 | 15,9 % | 15,7 % | 15,0 % |
-| 8 × 5 | 40 | 15,9 % | 15,7 % | 15,7 % |
-| 40 × 1 | 40 | 15,9 % | 15,7 % | 15,9 % |
+| 1 Identität mit 40 (Deckel 10) | 10 | 4,5 % | 5,2 % | 4,5 % |
+| 4 × 10 | 40 | 15,9 % | 16,3 % | 15,7 % |
+| 8 × 5 | 40 | 15,9 % | 17,2 % | 16,0 % |
+| 40 × 1 | 40 | 15,9 % | 17,8 % | 16,3 % |
+
+Der Standardfehler je Zelle liegt bei etwa 0,7 Prozentpunkten. Eine Nachmessung von 40 × 1 mit 15.000
+Ziehungen ergab 15,6 % erster Sitz (erwartet 15,9 %). Seit POCC-002d nutzt `order()` einen eigenen Schlüssel
+je Kandidat (exaktes Efraimidis–Spirakis); das Gesetz der Ziehung ist dasselbe.
 
 Mehr Identitäten bringen nichts. Der Deckel nimmt nur der einzelnen großen Identität die Einheiten über
 10. Ein Großbetreiber muss also aufteilen und für jede Identität echte Ressourcen stellen.
@@ -219,8 +226,19 @@ Gemessen auf Loopback mit emulierten Uplinks, nicht im WAN.
 4. **Antwortfrist rundengenau:** Bei 300-s-Runden liegt die Frist bei 300–600 s. Eine GPU ersetzt dann
    etwa 7 Plots je Epoche. Kürzere Fristen brauchen Herausforderungen unterhalb der Runde, zum Beispiel
    gekoppelt an die Probe. Komprimierte Plots sind nicht gemessen.
-5. **Beacon:** `H(Elternkopf, Epoche)` kann der Leiter des Schritts begrenzt beeinflussen (Grinding),
-   ebenso die Snapshot-Wurzel der Verlosung. Commit-Reveal wie in v0.30 ist nicht umgesetzt.
+5. **Beacon (POCC-002d):** Verlosung und Prüferzuweisung hängen nur noch am Commit-Reveal-Wert R_e,
+   nicht mehr am Elternkopf. Gemessen (`sybil.json`, Abschnitt `beacon`; eine Region mit 4 Sitzen,
+   Angreifer mit 15 % der Einheiten, fair 0,61 Sitze): Wer unter N Seeds den besten wählen kann, bekommt
+   bei N = 2/4/16/64 im Mittel 0,96/1,29/1,94/2,47 Sitze. Vorher konnte der Vorschlagende des
+   Snapshot-Schritts viele Varianten des Elternkopfs durchprobieren, also großes N. Heute bleibt nur das
+   Zurückhalten: t verbündete festgelegte Sitze wählen unter 2^t Werten. Das ist sichtbar, der Sitz wird
+   `pocc_probation_epochs` Epochen gesperrt; es bleibt aber ein echter Vorteil (ein Zurückhalter: 0,96
+   statt 0,61 Sitze in dieser Wahl). Beseitigen würde ihn erst eine VDF oder eine Schwellensignatur; beides
+   gibt es hier nicht als geprüfte Post-Quanten-Bibliothek. Zusätzlich gab es mit der alten fortlaufenden
+   Ziehung einen zweiten Hebel: Ein Betreiber mit 8 Identitäten konnte wählen, welche antreten, und kam so
+   auf 1,60 statt 0,66 Sitze. Mit einem Schlüssel je Kandidat ist das wirkungslos (0,58 = 0,58). Die
+   Herausforderungen mischen den Elternkopf weiter ein, damit sie bis zum Epochenstart geheim bleiben;
+   der Vorschlagende kann dort begrenzt wählen, was ohne echten Plot nicht hilft.
 6. **Aufnahme:** Mitglied wird man weiter über die Bestätigung der Guardians wie in `v32-adaptive-q7`.
    PoCC entscheidet über Qualifikation und Losgewicht, nicht über die Aufnahme.
 7. **Regionen sind Selbstauskunft.** Die Simulation zeigt nur einen kleinen Vorteil durch Konzentration.

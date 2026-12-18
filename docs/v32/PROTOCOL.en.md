@@ -51,17 +51,29 @@ response deadline `pocc_response_rounds` (1), probation `pocc_probation_epochs` 
 0.762 · 32 · 2³² bytes ≈ 97.5 GiB), B0 `pocc_b0_bps` (5 Mbit/s), `pocc_min_k` (32), `pocc_challenges` (16),
 `pocc_min_proofs` (4), household cap `pocc_unit_cap` (10 units), probe `pocc_probe_lead_seconds`/
 `pocc_probe_seconds` (4 s/20 s), `pocc_probe_tolerance_permille` (30), `pocc_genesis_cohort` (1) and `pocc_probers` (3, odd, 1–15;
-POCC-002a).
+POCC-002a) and `pocc_beacon_min_reveals` (1; POCC-002d).
 
 **Ticket** (`pocc_ticket`): an admitted member binds an ML-DSA ticket key, its plots `[[index, k], …]`
 (k ≥ `pocc_min_k`, at most 64) and an uplink group. Every plot id is `space_tickets.plot_id(ticket, index)`
 and belongs to at most one member. The guardian key and the ticket key sign
 `[domain, chain, member, registry head, ticket, plots, group]`. A ticket key may not be a guardian key and
-may not belong to another member. Re-registration replaces the ticket and clears the unit history. Plots
-count only from the next epoch, never for a beacon that is already known.
+may not belong to another member. Re-registration replaces the ticket and clears the unit history. A ticket
+registered in epoch e counts from epoch e + 2: group and plots are fixed before any secret for R_{e+2} is
+revealed, and never for a beacon that is already known (POCC-002d).
 
 **Epoch:** when the certified round count reaches a multiple of `pocc_epoch_rounds`, the running epoch
-closes and the next opens with `beacon = H(domain, chain, parent head, epoch)`. At closing each ticket gets
+closes and epoch e opens.
+
+*Commit-reveal value R_e (POCC-002d):* an eligible guardian seat commits in epoch e − 2 with `pocc_commit` to
+a 32-byte secret (`c = H(domain, chain, e, seat, secret)`, signed by the seat, once per seat). In the first
+half of epoch e − 1 it reveals it with `pocc_reveal`; reveals are self-verifying, so any proposer can include
+them. When e opens, `R_e = H(domain, chain, e, secrets sorted by seat)` if at least
+`pocc_beacon_min_reveals` were revealed, otherwise, visibly degraded, `R_e = H(domain, chain, "fallback",
+R_{e−1}, e)`. No block content enters R. A seat that committed and did not reveal is counted and may not
+commit for `pocc_probation_epochs` epochs.
+
+*Challenge beacon:* `beacon = H(domain, chain, R_e, parent head, e)`. The parent head keeps challenges secret
+until the epoch opens; prober assignment and the lottery use R_e alone. At closing each ticket gets
 `units = min(pocc_unit_cap, min(⌊S/S0⌋, ⌊B/B0⌋))`.
 
 **Evidence** (`pocc_epoch`, open epoch only):
@@ -72,7 +84,7 @@ closes and the next opens with `beacon = H(domain, chain, parent head, epoch)`. 
   exactly one attempt per epoch.
 * *Bandwidth:* exactly one entry `{group, members, reports}` per uplink group and epoch. It lists every
   counting member of the group. k = `pocc_probers` distinct seats are assigned: for j = 0, 1, … the seat
-  `sorted(eligible seats)[H(domain, chain, beacon, group, j) mod n]` until k distinct seats are fixed (all
+  `sorted(eligible seats)[H(domain, chain, R_e, group, j) mod n]` until k distinct seats are fixed (all
   seats if n < k). Each report `[seat, total, signature]` comes from an assigned seat, each seat at most
   once. At least m = ⌊k/2⌋ + 1 reports are needed. The m-th largest total counts (`majority_total`): a
   value holds only if at least m probers reach or exceed it, so a minority can neither raise nor lower it,
@@ -85,8 +97,11 @@ closes and the next opens with `beacon = H(domain, chain, parent head, epoch)`. 
 the best of the last two epochs.
 
 **Lottery:** the qualification snapshot records each candidate's units. Per region the candidates are
-ordered by a weighted draw without replacement (integers only,
-`r = H(domain, chain, snapshot root, election, region, i) mod W`). The cohort cap takes the first admissible
+ordered by Efraimidis–Spirakis with one key per candidate, `U = H(domain, chain, R, election, region,
+candidate)` (128 bits), ordered by U^(1/w) and compared exactly in integers
+(`U_a^w_b · M^w_a > U_b^w_a · M^w_b`). R is the commit-reveal value of the open epoch. Because each key depends
+only on its own candidate, adding or removing a candidate never changes the order of the others
+(POCC-002d). The cohort cap takes the first admissible
 candidate in that order.
 
 **Genesis cohort (ROT-001e):** with `pocc_genesis_cohort = 1` the genesis members form their own cohort. A

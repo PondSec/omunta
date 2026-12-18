@@ -60,7 +60,7 @@ open work, with status and evidence for every item, is [TODO.md](TODO.md).
 | Ledger recovery from fragments | Operation by independent participants |
 | Supply conservation verified to the atom | External security audit and legal review |
 | Proofs of the quorum rule (Z3, TLA+) | Long runs of 7 and 30 days |
-| PoCC in the protocol path (`v32-pocc`): plots verified by every replica, attested bandwidth probe, unit-weighted guardian lottery | Trustless bandwidth proof, prober capacity above ~5,600 units, WAN measurement |
+| PoCC in the protocol path (`v32-pocc`): plots verified by every replica, bandwidth attested by a majority of three assigned probers, unit-weighted guardian lottery seeded by a commit-reveal beacon | Trustless bandwidth proof, prober capacity above ~5,600 units, WAN measurement |
 
 Large Adaptive Q7 genesis files store declarations individually and retain the same
 fingerprint. The node serves them in bounded API pages and the wallet verifies and caches
@@ -70,7 +70,9 @@ the complete genesis. The 84-seat tests and outstanding network checks are descr
 Sybil resistance in the research profile `v32-pocc`: every seat candidate must keep ticket-bound
 chiapos plots and measured upload for 180 epochs, and splitting resources over many keys yields no
 extra seats. A single operator still gets seats in proportion to the capacity it provides (Douceur
-bound); with 28 seats, 15 % of all capacity blocks liveness in about 3 % of seat configurations.
+bound); with 28 seats, 15 % of all capacity blocks liveness in about 3 % of seat configurations. A
+committed guardian seat that withholds its beacon secret can still choose once between two lottery
+seeds; it is visible and barred.
 Details, measurements and open problems: [Sybil resistance](docs/v32/aq7/SYBIL_RESISTANCE.en.md).
 
 ## Quick start: local devnet in Docker

@@ -46,8 +46,9 @@ def test_global_window_through_the_registry(measured, tmp_path, liar):
     for n in names:
         cid[n] = w.admit(f"r{len(cid) % 7}")
         tk[n] = plots.ticket(1)
-        w.register(cid[n], tk[n], group[n])
+        w.register(cid[n], tk[n], group[n], settle=False)
     w.to_epoch_open()
+    w.to_epoch_open()                       # tickets count from epoch + 2 (POCC-002d)
     space = [e for n in names for e in w.space(cid[n], tk[n])]
     probes = []
     for g, a in measured["attestations"].items():

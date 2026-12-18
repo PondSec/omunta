@@ -61,7 +61,11 @@ D_BEACON = VERSION + "/beacon"
 D_PROBER = VERSION + "/prober"
 D_PROBE = VERSION + "/probe"
 D_DRAW = VERSION + "/draw"
-KINDS = ("pocc_ticket", "pocc_epoch")
+D_COMMIT = VERSION + "/commit"
+D_SECRET = VERSION + "/secret"
+D_RAND = VERSION + "/rand"
+KINDS = ("pocc_ticket", "pocc_epoch", "pocc_commit", "pocc_reveal")
+KEY_BITS = 128                 # precision of the per-candidate lottery key
 MAX_PLOTS = 64                 # plots per ticket (64 k32 plots, about 6 TiB)
 MAX_SPACE_ENTRIES = 256        # plot entries per pocc_epoch step
 MAX_PROBES = 64                # probe attestations per pocc_epoch step
@@ -71,8 +75,9 @@ GENESIS_COHORT = -1
 
 def initial() -> dict:
     return {"epoch": 0, "beacon": None, "opened": None, "tickets": {}, "plot_owner": {}, "history": {},
-            "cur": _cur(), "counters": {"epochs": 0, "plots_ok": 0, "plots_failed": 0,
-                                        "probes": 0, "tickets": 0}}
+            "cur": _cur(), "rand": {"value": None, "status": None, "used": [], "commits": {}, "reveals": {}, "barred": {}},
+            "counters": {"epochs": 0, "plots_ok": 0, "plots_failed": 0, "probes": 0, "tickets": 0,
+                         "commits": 0, "reveals": 0, "degraded": 0, "withheld": 0}}
 
 
 def _cur() -> dict:
@@ -91,6 +96,27 @@ def lab_params(p) -> LAB.PoCCParams:
 
 def ticket_message(chain: str, cid: str, head: str, ticket: str, plots: list, group: str) -> list:
     return [D_TICKET, chain, cid, head, ticket, plots, group]
+
+
+def commit_message(chain: str, epoch: int, seat: str, commit: str) -> list:
+    return [D_COMMIT, chain, epoch, seat, commit]
+
+
+def commitment(chain: str, epoch: int, seat: str, secret: str) -> str:
+    """Hash commitment of a guardian seat to its beacon secret for ``epoch``."""
+    return H([D_SECRET, chain, epoch, seat, secret])
+
+
+def rand_value(chain: str, epoch: int, reveals: dict, previous, min_reveals: int) -> tuple:
+    """Commit-reveal value R_epoch (POCC-002d). Returns (value, status).
+
+    R = H(domain, chain, epoch, secrets sorted by seat) if at least
+    ``min_reveals`` committed seats revealed, else the visible fallback
+    H(domain, chain, "fallback", R_previous, epoch). No block content (parent
+    head, step, proposer) enters either branch, so no proposer can steer R."""
+    if len(reveals) >= min_reveals:
+        return H([D_RAND, chain, epoch, [reveals[s] for s in sorted(reveals)]]), "ok"
+    return H([D_RAND, chain, "fallback", previous or "", epoch]), "degraded"
 
 
 def probe_message(chain: str, epoch: int, beacon: str, group: str, total_bps: int, members: list) -> list:
@@ -122,27 +148,36 @@ def majority_total(totals: list, k: int) -> int:
     return sorted(totals)[len(totals) - m]
 
 
-def order(chain: str, root: str, election: int, region: str, weights: dict, limit: int | None = None) -> list:
-    """Weighted draw without replacement, integer arithmetic only.
+def _key(chain: str, seed: str, election: int, region: str, cid: str) -> int:
+    """Uniform integer U in [1, 2^KEY_BITS] for one candidate, independent of all others."""
+    return (int(H([D_DRAW, chain, seed, election, region, cid]), 16) >> (256 - KEY_BITS)) + 1
 
-    ``weights``: {credential: positive int}. Step i draws ``r = H(...) mod W``
-    over the remaining total W and walks the credentials in sorted order. The
-    probability of being drawn next is exactly w / W up to a 2^-256 modulo
-    bias. Credentials with weight 0 are left out. ``limit`` stops after that
-    many draws (analysis only; the plan always orders every candidate)."""
-    rest = sorted((c, w) for c, w in weights.items() if w > 0)
-    out, i = [], 0
-    while rest and (limit is None or i < limit):
-        total = sum(w for _, w in rest)
-        r = int(H([D_DRAW, chain, root, election, region, i]), 16) % total
-        for j, (c, w) in enumerate(rest):
-            if r < w:
-                out.append(c)
-                del rest[j]
-                break
-            r -= w
-        i += 1
-    return out
+
+def _before(a: tuple, b: tuple) -> bool:
+    """Efraimidis-Spirakis order, exact in integers: u_a^(1/w_a) > u_b^(1/w_b)
+    with u = U / M, M = 2^KEY_BITS + 1, i.e. U_a^w_b * M^w_a > U_b^w_a * M^w_b.
+    Ties (probability ~2^-128) fall back to the credential id."""
+    (ca, wa, ua), (cb, wb, ub) = a, b
+    m = (1 << KEY_BITS) + 1
+    left, right = ua ** wb * m ** wa, ub ** wa * m ** wb
+    return left > right or (left == right and ca < cb)
+
+
+def order(chain: str, seed: str, election: int, region: str, weights: dict, limit: int | None = None) -> list:
+    """Weighted draw without replacement (Efraimidis-Spirakis), integers only.
+
+    ``weights``: {credential: positive int}. Every credential gets its own key
+    from H(chain, seed, election, region, credential), so adding or removing
+    one credential never changes the relative order of the others (POCC-002d:
+    an operator cannot re-roll the draw by choosing which of its credentials
+    stand). The probability of being drawn next is exactly w / W of the
+    remaining weight, up to the 2^-128 key precision. Weight 0 is left out.
+    ``limit`` truncates (analysis only)."""
+    import functools
+    items = [(c, w, _key(chain, seed, election, region, c)) for c, w in sorted(weights.items()) if w > 0]
+    items.sort(key=functools.cmp_to_key(lambda a, b: -1 if _before(a, b) else (1 if _before(b, a) else 0)))
+    out = [c for c, _, _ in items]
+    return out if limit is None else out[:limit]
 
 
 def _verify_plot(beacon: str, epoch: int, ticket: str, index: int, k: int, proofs, p) -> int:
@@ -208,7 +243,25 @@ class PoCC:
             self.close(s)
             events.append("pocc-close")
         b["epoch"] += 1
-        b["beacon"] = H([D_BEACON, self.chain, parent, b["epoch"]])
+        e, rd = b["epoch"], b["rand"]
+        rd["value"], rd["status"] = rand_value(self.chain, e, rd["reveals"].get(str(e), {}), rd["value"],
+                                               self.p.pocc_beacon_min_reveals)
+        rd["used"] = sorted(rd["reveals"].get(str(e), {}))
+        # a committed seat that did not reveal could have chosen between two
+        # values: it is visible and may not commit again for a probation period
+        for seat in sorted(set(rd["commits"].get(str(e), {})) - set(rd["used"])):
+            rd["barred"][seat] = e + self.p.pocc_probation_epochs
+            b["counters"]["withheld"] += 1
+        for seat in [x for x, until in rd["barred"].items() if until < e]:
+            del rd["barred"][seat]
+        if rd["status"] != "ok":
+            b["counters"]["degraded"] += 1
+        for d in (rd["commits"], rd["reveals"]):
+            for k in [k for k in d if int(k) <= e]:
+                del d[k]
+        # challenges must stay unknown until the epoch opens, so the parent head
+        # is mixed in; lottery and prober assignment use R alone (POCC-002d)
+        b["beacon"] = H([D_BEACON, self.chain, rd["value"], parent, e])
         b["opened"] = r
         b["cur"] = _cur()
         events.append("pocc-open")
@@ -259,11 +312,13 @@ class PoCC:
                 b["plot_owner"].pop(T.plot_id(old["pub"], i).hex(), None)
         for pid in ids:
             b["plot_owner"][pid] = cid
-        b["tickets"][cid] = {"pub": pub, "plots": [list(x) for x in plots], "group": group, "since": b["epoch"] + 1,
+        # counts from epoch + 2: the group (and so its probers, drawn from R) is
+        # fixed before any secret for R_{epoch+2} is revealed (POCC-002d)
+        b["tickets"][cid] = {"pub": pub, "plots": [list(x) for x in plots], "group": group, "since": b["epoch"] + 2,
                              "registered": s["rounds"]}
         b["history"][cid] = []                       # probation restarts on every (re-)registration
         b["counters"]["tickets"] += 1
-        return {"kind": "pocc_ticket", "new_keys": False, "config": False, "op": cid, "since": b["epoch"] + 1}
+        return {"kind": "pocc_ticket", "new_keys": False, "config": False, "op": cid, "since": b["epoch"] + 2}
 
     def epoch(self, s: dict, ch: dict) -> dict:
         require(type(ch) is dict and set(ch) == {"kind", "epoch", "space", "probes"}, "pocc_epoch fields")
@@ -301,7 +356,7 @@ class PoCC:
             require([m[0] for m in mem if type(m) is list and len(m) == 2] == self.group_members(b, g)
                     and len(mem) > 0, "probe must list every counting member of the group, sorted")
             require(all(integer(m[1]) for m in mem), "member bandwidth")
-            assigned = prober_seats(self.chain, beacon, g, cfg.eligible, self.p.pocc_probers)
+            assigned = prober_seats(self.chain, b["rand"]["value"], g, cfg.eligible, self.p.pocc_probers)
             seen, totals = set(), []
             for rep in reports:
                 require(type(rep) is list and len(rep) == 3 and integer(rep[1]), "probe report [seat, total, sig]")
@@ -324,6 +379,43 @@ class PoCC:
         return {"kind": "pocc_epoch", "new_keys": False, "config": False, "plots_ok": ok, "plots_failed": failed,
                 "probes": len(probes)}
 
+    def commit(self, s: dict, ch: dict) -> dict:
+        """A guardian seat commits to its secret for epoch + 2 (POCC-002d)."""
+        require(type(ch) is dict and set(ch) == {"kind", "epoch", "seat", "commit", "sig"}, "pocc_commit fields")
+        b, cfg = s["ocgp"]["pocc"], self.reg._config(s, s["version"])
+        e, seat, c = ch["epoch"], ch["seat"], ch["commit"]
+        require(integer(e) and e == b["epoch"] + 2, "commit for epoch + 2 only")
+        require(seat in cfg.eligible, "commit by an eligible guardian seat only")
+        require(b["rand"]["barred"].get(seat, -1) < b["epoch"], "seat withheld a reveal and is barred from committing")
+        require(hexstr(c, 32), "commitment")
+        slot = b["rand"]["commits"].setdefault(str(e), {})
+        require(seat not in slot, "one commitment per seat and epoch")
+        require(pq.verify(cfg.key_of[seat], commit_message(self.chain, e, seat, c), ch["sig"]), "seat signature on commit")
+        slot[seat] = c
+        b["counters"]["commits"] += 1
+        return {"kind": "pocc_commit", "new_keys": False, "config": False, "epoch": e, "seat": seat}
+
+    def reveal(self, s: dict, ch: dict) -> dict:
+        """Opens a commitment for epoch + 1 in the first half of the epoch.
+        Self-verifying, so any proposer can include it; no signature needed."""
+        require(type(ch) is dict and set(ch) == {"kind", "epoch", "seat", "secret"}, "pocc_reveal fields")
+        b = s["ocgp"]["pocc"]
+        e, seat, secret = ch["epoch"], ch["seat"], ch["secret"]
+        require(integer(e) and e == b["epoch"] + 1 and b["opened"] is not None, "reveal for epoch + 1 only")
+        require(s["rounds"] - b["opened"] < max(1, self.p.pocc_epoch_rounds // 2), "reveal window closed")
+        c = b["rand"]["commits"].get(str(e), {}).get(seat)
+        require(c is not None, "reveal needs a commitment")
+        slot = b["rand"]["reveals"].setdefault(str(e), {})
+        require(seat not in slot, "one reveal per seat and epoch")
+        require(hexstr(secret, 32) and commitment(self.chain, e, seat, secret) == c, "reveal matches commitment")
+        slot[seat] = secret
+        b["counters"]["reveals"] += 1
+        return {"kind": "pocc_reveal", "new_keys": False, "config": False, "epoch": e, "seat": seat}
+
+    def lottery_seed(self, s: dict) -> str:
+        b = s["ocgp"]["pocc"]
+        return b["rand"]["value"] or H([D_RAND, self.chain, "genesis"])
+
     # ------------------------------------------------------------ checks
     def check(self, s: dict) -> None:
         b = s["ocgp"]["pocc"]
@@ -335,8 +427,14 @@ class PoCC:
         require(owned == b["plot_owner"], "plot ownership matches the tickets")
         keep = self.p.pocc_probation_epochs + self.p.pocc_validity_epochs
         require(all(len(h) <= keep for h in b["history"].values()), "bounded PoCC history")
+        rd = b["rand"]
+        require(all(b["epoch"] < int(k) <= b["epoch"] + 2 for d in (rd["commits"], rd["reveals"]) for k in d),
+                "commit-reveal state only for the next two epochs")
+        require(all(set(v) <= set(rd["commits"].get(k, {})) for k, v in rd["reveals"].items()),
+                "every reveal has a commitment")
 
     def summary(self, s: dict) -> dict:
         b = s["ocgp"]["pocc"]
-        return {"epoch": b["epoch"], "beacon": b["beacon"], "tickets": len(b["tickets"]),
+        return {"epoch": b["epoch"], "beacon": b["beacon"], "rand": b["rand"]["value"],
+                "rand_status": b["rand"]["status"], "tickets": len(b["tickets"]),
                 "qualified_units": sum(self.units_now(s, c) for c in b["tickets"]), "counters": b["counters"]}
