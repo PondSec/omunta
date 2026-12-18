@@ -593,9 +593,9 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Rotation
 - Abhängigkeiten: ROT-001a
 - Abnahme: Simulator vergleicht alle Regeln mit gleicher Ankunftsfolge und Seeds; keine neue aktive Regel ohne Vergleich.
-- Stand: Simulator bietet gewichtete Auslosung sowie gleichverteilte und gewichtete Auslosung mit festem globalem Kohorten-Cap. Kompatibilität der bestehenden Regeln und cap-übergreifende Auswahl sind getestet.
-- Beleg: [Simulator und Regressionstests](tests/v26/test_simulator.py)
-- Restarbeit: Regelvergleich mit identischen Eingaben laufen lassen, Ergebnisse dokumentieren.
+- Stand: Simulator bietet gewichtete Auslosung sowie gleichverteilte und gewichtete Auslosung mit festem globalem Kohorten-Cap. Das Vergleichswerkzeug speist acht Regeln pro Seed mit derselben Bewerbungsfolge. Es misst Wartezeit ab Bewerbung und weist offene Wartezeiten gesondert aus.
+- Beleg: [Simulator](tests/v26/test_simulator.py), [Vergleich](tools/v32/rot_compare.py) und [Metriktests](tests/v32/test_rotation_comparison.py)
+- Restarbeit: Ergebnisse des Langzeitlaufs dokumentieren.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1142,3 +1142,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | ROT-001b | IN_ARBEIT | Kapazitätsgewichtung und zwei Auslosungsvarianten mit globalem Kohorten-Cap zum Simulator hinzugefügt und getestet. | Gepaarter Vergleich |
 | 2026-12-18 | Q7-003b | IN_ARBEIT | Startquorum als Sperre im AQ7-Prozessnetz beobachtet, Regression für Q7 und AQ7 und gezielte Korrektur bei intaktem Ledger. | Prozessvergleiche, Wiederholungen und Partitionen |
 | 2026-12-18 | ROT-001a | IN_PRUEFUNG | Kohortenrechnung mit den modellierten AQ7-Blockadegrenzen verbunden. Voraussetzung der 308-Wochen-Grenze präzisiert. | Beobachtete Wartezeiten |
+| 2026-12-18 | ROT-001b | IN_ARBEIT | Reproduzierbaren Vergleichslauf und Tests für gemeinsame Bewerbungen, Aufnahmerückstand und offene Wartezeiten ergänzt. | Referenzdaten und Auswertung |
