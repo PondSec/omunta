@@ -19,10 +19,10 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 3 | 12 | 8 | 0 | 0 | 21 | 0 | 0 | 44 |
-| P1 | 9 | 5 | 13 | 0 | 6 | 6 | 0 | 0 | 39 |
+| P1 | 9 | 5 | 14 | 0 | 6 | 6 | 0 | 0 | 40 |
 | P2 | 3 | 2 | 4 | 0 | 1 | 1 | 0 | 0 | 11 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **16** | **19** | **26** | **0** | **7** | **28** | **1** | **0** | **97** |
+| **Summe** | **16** | **19** | **27** | **0** | **7** | **28** | **1** | **0** | **98** |
 
 Offene P0-Einträge (23): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
@@ -915,6 +915,18 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
+### SYBIL-001a – Aufteilungsneutrale Rotation im Labor
+- Status: IN_PRUEFUNG
+- Priorität: P1
+- Bereich: Zulassung (Forschung)
+- Abhängigkeiten: SYBIL-001
+- Abnahme: Gleiche Sitzbelegung je Betreiber bei beliebiger Aufteilung fester Einheiten, je Region ein Wechsel und eine Wahl Pause. Risiken für AQ7 und Prüfermehrheiten beziffern.
+- Stand: Feste Permutation eindeutiger Einheiten, Schlüsselzuordnung erst nach der Platzvergabe. 256 Zuordnungen von vier Einheiten über sechs Wahlen geprüft. Mehrere Sitze je Betreiber möglich. Kein Konsensprofil.
+- Beleg: [Modell](src/omunta/v32/unit_rotation.py), [Tests](tests/v32/test_unit_rotation.py)
+- Restarbeit: Exakte Risikogrenze und Annahmen dokumentieren.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
+
 ### VAULT-001 – Vom lokalen Modell zum privaten Mehrprozess-Testnetz
 - Status: IN_ARBEIT
 - Priorität: P1
@@ -1297,6 +1309,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-18 | SYBIL-001a | IN_PRUEFUNG | Rotation fester Einheiten gegen alle 256 Zuordnungen geprüft. | AQ7-Risiko berechnen. |
 | 2026-12-18 | SYBIL-001 | IN_PRUEFUNG | Registry-Test mit 15 zugewiesenen Prüfern: sieben Übertreibungen begrenzt, sieben Auslassungen reduzieren 4,8 auf 0,6 Mbit/s, acht Lügner können eine Einheit vortäuschen. | Anteil kontrollierter Sitze begrenzen. |
 | 2026-12-18 | SYBIL-001 | IN_PRUEFUNG | Keine allgemeine Sitzproportionalität. Grenze und Prüfbedingungen in §§9–11 zusammengeführt. | Sitzmodell, unabhängige Prüfung und WAN-Kosten bleiben offen. |
 | 2026-12-18 | SYBIL-001 | IN_PRUEFUNG | Strikter Standard je Einheit: mindestens 2,2125 GB beobachtete Nutzdaten unter §9, gleichmäßiger Modelllauf 4,05 GB (§11). | Unabhängige WAN-Messung, externe Prüfung und Entscheid zum Sitzmodell fehlen. |
