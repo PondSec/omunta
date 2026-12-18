@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you refer to Omunta in research, please cite the whitepaper."
+title: "Omunta: Regional quorums for digital cash without mining and without staking"
+type: software
+authors:
+  - family-names: Pond
+    given-names: Joshua
+    orcid: "https://orcid.org/0009-0006-3743-8622"
+repository-code: "https://github.com/PondSec/omunta"
+url: "https://omunta.org"
+license: Apache-2.0
+version: "research draft 1.0"
+date-released: "2026-12-18"
+keywords:
+  - digital cash
+  - byzantine quorum systems
+  - post-quantum cryptography
+  - sybil resistance

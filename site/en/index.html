@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Omunta – Digital cash with regional quorums</title>
+<meta name="description" content="Omunta is an open research project for digital cash without mining and without staking. No token sale, no trading, no public network.">
+<link rel="alternate" hreflang="de" href="/">
+<link rel="alternate" hreflang="en" href="/en/">
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:title" content="Omunta – Digital cash with regional quorums">
+<meta property="og:description" content="Research project: payments are finalised by certificates from equal voting seats. No mining, no staking, no token sale.">
+<meta property="og:image" content="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/mode.js"></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="top">
+ <div class="top-in">
+  <a class="brand" href="/en/" aria-label="Omunta home">
+   <span class="mark" aria-hidden="true"><img class="black" src="/assets/black.webp" alt=""><img class="white" src="/assets/white.webp" alt=""></span>
+   Omunta
+  </a>
+  <nav class="links" aria-label="Sections">
+   <a href="#why">Idea</a>
+   <a href="#how">How it works</a>
+   <a href="#money">Monetary policy</a>
+   <a href="#status">Status</a>
+   <a href="/whitepaper/">Whitepaper</a>
+  </nav>
+  <div class="tools">
+   <a class="lang" href="/" hreflang="de" lang="de">DE</a>
+   <button class="mode" type="button" role="switch" aria-label="Dark mode" aria-checked="false">
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg>
+   </button>
+  </div>
+ </div>
+</header>
+
+<main id="content">
+
+<section class="hero">
+ <div class="wrap">
+  <figure aria-hidden="true">
+   <img class="black" src="/assets/black.webp" width="2048" height="1310" alt="">
+   <img class="white" src="/assets/white.webp" width="2048" height="1310" alt="">
+   <img class="color" src="/assets/planet.webp" width="2048" height="1310" alt="">
+  </figure>
+  <h1>Omunta</h1>
+  <p class="tag">Digital cash where payments are confirmed by equal voting seats. No mining, no staking.</p>
+  <div class="pill"><i></i> Research project · no public network · no token sale</div>
+  <div class="cta">
+   <a class="btn primary" href="/whitepaper/">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
+    Read the whitepaper
+   </a>
+   <a class="btn" href="https://github.com/PondSec/omunta">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>
+    Source code
+   </a>
+  </div>
+ </div>
+</section>
+
+<section id="why">
+ <div class="wrap split">
+  <div>
+   <p class="eyebrow">Why Omunta?</p>
+   <h2>Those who verify the network should share in it.</h2>
+  </div>
+  <div class="prose">
+   <p>With Omunta, the people who independently verify confirmed payments should also earn coins. An ordinary computer should be enough for that.</p>
+   <p>Your computer checks, for example, whether the same coins were spent twice. Verification that is provably your own should be rewarded. A copy of someone else's result should not be enough.</p>
+   <p>You should not have to lock up coins or compete for the most computing power. Owning more coins should never give you a bigger vote.</p>
+  </div>
+ </div>
+</section>
+
+<section id="how">
+ <div class="wrap">
+  <p class="eyebrow">How it works</p>
+  <h2>Four building blocks, briefly explained.</h2>
+  <p class="lead">Omunta replaces mining and locked capital with certificates: a known set of equal seats signs, and every recipient can check for themselves whether a payment is final.</p>
+  <div class="grid">
+   <article class="card">
+    <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5h4a1.5 1.5 0 0 1 0 3h-3"/></svg></div>
+    <h3>Every coin on its own</h3>
+    <p>Each coin is its own small consensus object. Payments that have nothing to do with each other never have to be put into one global order.</p>
+   </article>
+   <article class="card">
+    <div class="ico g"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2.2"/><circle cx="18" cy="7" r="2.2"/><circle cx="6" cy="17" r="2.2"/><circle cx="18" cy="17" r="2.2"/><circle cx="12" cy="12" r="2.2"/><path d="M8 8.3 10.3 10.7M15.9 8.3l-2.2 2.4M8 15.7l2.3-2.4M15.9 15.7l-2.2-2.4"/></svg></div>
+    <h3>Seven regions</h3>
+    <p>Seats are spread over seven regions. The <em>Adaptive Q7</em> rule ensures that any two valid confirmations overlap in at least three regions. This is mathematically proven.</p>
+   </article>
+   <article class="card">
+    <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+    <h3>Post-quantum signatures</h3>
+    <p>All signatures use ML-DSA-65, encrypted memos use ML-KEM-768. Both are NIST standards (FIPS 204 and 203). There is no home-made cryptography.</p>
+   </article>
+   <article class="card">
+    <div class="ico g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></div>
+    <h3>Self-healing</h3>
+    <p>If a node loses its data, it fetches certified fragments from others and verifies them before replacing its old state.</p>
+   </article>
+  </div>
+ </div>
+</section>
+
+<section id="money">
+ <div class="wrap">
+  <p class="eyebrow">Monetary policy</p>
+  <h2>Fixed rules from the very first round.</h2>
+  <p class="lead">The money supply is fixed when the network is created and nobody can change it later. There is no foundation, no emergency key and no voting by coin holdings.</p>
+  <div class="stats">
+   <div class="stat"><b>16,816,799.9</b><span>OMT maximum supply, computed exactly in whole atoms</span></div>
+   <div class="stat"><b>0</b><span>premine, founder share or sale</span></div>
+   <div class="stat"><b>~4 years</b><span>between halvings (start: 20 OMT every 5 minutes)</span></div>
+   <div class="stat"><b>0</b><span>coins burned. Confiscated reserves flow back through a keyless pool</span></div>
+  </div>
+  <p class="note">Of every reward, 54 % is available at once and 46 % stays locked for 180 days. Anyone proven to have signed twice loses their seat and their locked reserve. The reserve carries no vote. These values apply to the research profiles and are not an offer.</p>
+ </div>
+</section>
+
+<section id="status">
+ <div class="wrap">
+  <p class="eyebrow">Research status</p>
+  <h2>What works and what is still open.</h2>
+  <p class="lead">Omunta runs only in private laboratory networks with disposable keys. Every open task is tracked publicly in a single list in the repository.</p>
+  <div class="cols">
+   <div class="card">
+    <h3>Achieved in the lab</h3>
+    <ul class="list ok">
+     <li>Certified payments, wallet, explorer and node</li>
+     <li>28-guardian multi-process networks, including failures and partitions</li>
+     <li>Recovery of lost ledgers from fragments</li>
+     <li>Money supply verified to the atom across halvings and recovery</li>
+     <li>Proofs for the quorum rule, machine-checked with Z3</li>
+     <li>About 1,900 automated tests in CI</li>
+    </ul>
+   </div>
+   <div class="card">
+    <h3>Still open</h3>
+    <ul class="list open">
+     <li>Proof that seats really belong to different people (Sybil resistance)</li>
+     <li>Open admission of new seats without consent of the current ones</li>
+     <li>Networks with more than 64 seats</li>
+     <li>Operation by independent participants on separate machines</li>
+     <li>External security audit</li>
+     <li>Long runs of 7 and 30 days</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="not">
+ <div class="wrap">
+  <p class="eyebrow">Important</p>
+  <h2>What Omunta is not.</h2>
+  <div class="warn">
+   <p style="margin:0"><strong>Omunta is research, not a financial product.</strong></p>
+   <ul>
+    <li>There is no token sale, no presale, no airdrop and no exchange listing.</li>
+    <li>There is no public network. Test units have no value.</li>
+    <li>There are no promises of returns or earnings and no launch date.</li>
+    <li>Any coin offered anywhere under the name Omunta or OMT does not come from this project.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section id="whitepaper">
+ <div class="wrap paper">
+  <div>
+   <p class="eyebrow">Whitepaper</p>
+   <h2>All the details, with proofs and limits.</h2>
+   <p class="lead">The whitepaper covers payments, the quorum rule, monetary policy, rewards, and openly states the unsolved problems.</p>
+   <div class="cta" style="justify-content:flex-start">
+    <a class="btn primary" href="/whitepaper/">Read online</a>
+    <a class="btn" href="/whitepaper/omunta-whitepaper.pdf" download>Download PDF</a>
+   </div>
+  </div>
+  <div class="sheet" aria-hidden="true">
+   <strong>Omunta</strong>
+   <em>Regional quorums for digital cash without mining and without staking</em>
+   Omunta is a research project for a digital cash system in which payments are finalised by certificates from a known set of equal voting seats instead of by proof of work or by coin-weighted stake …
+  </div>
+ </div>
+</section>
+
+<section id="contribute">
+ <div class="wrap split">
+  <div>
+   <p class="eyebrow">Contribute</p>
+   <h2>Criticism is the most valuable contribution.</h2>
+  </div>
+  <div class="prose">
+   <p>The source code is licensed under Apache 2.0. Criticism of the assumptions about seat independence and Sybil resistance is especially welcome. Questions and remarks are best raised as a GitHub issue.</p>
+   <p>Please do not report security vulnerabilities publicly. Use the repository's private reporting instead (<a href="https://github.com/PondSec/omunta/security">Security</a>).</p>
+  </div>
+ </div>
+</section>
+
+</main>
+
+<footer>
+ <div class="wrap">
+  <div class="cols3">
+   <div>
+    <h3>About this project</h3>
+    <p>Omunta is a private, non-commercial research project by Joshua Pond. This page only informs about the state of the research. It sells nothing, advertises nothing and accepts no money.</p>
+   </div>
+   <div>
+    <h3>Links</h3>
+    <p><a href="/whitepaper/">Whitepaper</a><br><a href="https://github.com/PondSec/omunta">Source code on GitHub</a><br><a href="https://github.com/PondSec/omunta/blob/main/KNOWN_LIMITATIONS.md">Known limitations</a><br><a href="/" hreflang="de">Deutsche Version</a></p>
+   </div>
+   <div>
+    <h3>Privacy</h3>
+    <p>This page sets no cookies, uses no tracking and loads no fonts or scripts from third parties. Your light or dark choice is stored only in your browser. When you visit, the hosting provider processes technically necessary connection data such as your IP address.</p>
+   </div>
+  </div>
+  <p class="fine">Omunta · research draft · Not investment advice, not an offer. Code under Apache-2.0.</p>
+ </div>
+</footer>
+</body>
+</html>

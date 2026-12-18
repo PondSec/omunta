@@ -1,0 +1,39 @@
+# omunta.org – static website
+
+Plain HTML and CSS, no build step, no external requests, no cookies, no tracking.
+
+| Path | Content |
+|---|---|
+| `index.html` | German start page |
+| `en/index.html` | English start page |
+| `whitepaper/index.html` | Whitepaper (generated, do not edit by hand) |
+| `whitepaper/omunta-whitepaper.pdf` | Whitepaper as PDF (generated) |
+| `assets/` | styles, theme switch, logos, KaTeX fonts (MIT, see `assets/katex/LICENSE`) |
+| `_headers` | security headers for Cloudflare Pages (ignored by other hosts) |
+
+The whitepaper source is [`docs/whitepaper/omunta-whitepaper.md`](../docs/whitepaper/omunta-whitepaper.md).
+After editing it, run `make whitepaper` (pandoc ≥ 3, Node with Playwright/Chromium).
+
+## Preview
+
+```sh
+python3 -m http.server -d site 8000   # then open http://127.0.0.1:8000
+```
+
+## Deploy
+
+The pages use absolute paths (`/assets/…`), so serve the folder at the root of a domain.
+
+* **Cloudflare Pages** (recommended, the site no longer depends on a home IP):
+  connect the repository, build command empty, output directory `site`,
+  production branch `main`. `_headers` is applied automatically.
+* **GitHub Pages**: publish the `site` folder with a Pages workflow
+  (`actions/upload-pages-artifact` with `path: site`).
+* **Own web server**: copy the folder as the document root and set the headers from
+  `_headers` in the server configuration.
+
+## Content rules
+
+The site informs; it does not sell. Keep it that way: no donation buttons, no ads, no
+token or price talk, no third-party embeds, fonts or analytics. Every number on the page
+must be traceable to the whitepaper or to `TODO.md`.
