@@ -388,3 +388,20 @@ in der Probezeit. Die Summe über Kandidaten überschreitet damit in keinem der
 beiden Fenster die gemessenen Einheiten. Eine fehlende Meldung kann die
 Wählbarkeit bis zur nächsten Epoche kosten. Laufende Mandate bleiben bestehen.
 Aktivität zwischen Messfenstern und Eigentum sind damit nicht belegt.
+
+## 10. Warum vollständige Besetzung der Aufteilungsneutralität widerspricht
+
+Zwei freie Sitze und zwei wählbare Identitäten mit Gewicht 2 und 1 aus
+verschiedenen Kohorten ergeben bei vollständiger Besetzung genau einen Sitz
+je Identität. Teilt der erste Betreiber sein Gewicht auf zwei Kohorten auf,
+liegen drei Einzelgewichte in drei Kohorten vor. Bei Symmetrie beträgt der
+Erwartungswert je Identität 2/3, da die Summe zwei ist. Der erste Betreiber
+erwartet jetzt 4/3 Sitze. Auch ohne Symmetrie muss mindestens ein Paar im
+Erwartungswert mindestens 4/3 erreichen, wie das Mittel über alle drei Paare
+zeigt. Keine Seed-Wahl löst das für jede mögliche Zuordnung zu Betreibern.
+Test: `test_full_occupancy_and_one_seat_per_credential_preclude_split_neutrality`.
+
+Mindestens eine Annahme muss fallen. Verifizierte gemeinsame Kontrolle
+erfordert externes Vertrauen. Mehrfachgewinner ändern die Annahmen über
+unabhängige Unterschriften und Fehler. Freie Sitze gefährden das Quorum.
+Eine Bandbreitenmessung allein rechtfertigt keine dieser Änderungen.

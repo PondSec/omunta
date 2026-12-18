@@ -373,3 +373,19 @@ Summing across candidates therefore cannot exceed the measured units in
 either window. A missed report can cost eligibility until the next epoch.
 This rule leaves existing mandates untouched. It does not measure activity
 between windows or establish ownership.
+
+## 10. Why filling all vacancies conflicts with split neutrality
+
+Consider two vacant seats and two eligible credentials of weight 2 and 1 in
+different cohorts. Filling both seats with distinct credentials awards exactly
+one to each. Now split the first weight across two cohorts, leaving three
+eligible unit weights in three cohorts. Under symmetry each has expected seat
+count 2/3 because the total is two. The first owner now expects 4/3 seats.
+Even without symmetry, some pair must expect at least 4/3 by averaging over
+all three pairs. No choice of lottery seed fixes this for every possible
+ownership partition. See `test_full_occupancy_and_one_seat_per_credential_preclude_split_neutrality`.
+
+A solution must relax an assumption. Grouping by verified common control
+requires an external trust assumption. Allowing repeated winners changes
+the independent signing and fault model. Leaving seats vacant risks losing
+quorum. None of these changes is authorized by measuring bandwidth alone.

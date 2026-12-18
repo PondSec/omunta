@@ -125,3 +125,24 @@ def test_one_rotation_per_election():
             seats = seats[1:] + [picked[0][2]]
             doubles += len(set(seats).intersection(attack)) == 2
         assert doubles == (430 if len(attack) == 2 and not same else 0)
+
+
+def test_full_occupancy_and_one_seat_per_credential_preclude_split_neutrality():
+    """Three identical units in separate cohorts, two vacancies. Enumerate all orders."""
+    from fractions import Fraction
+    from itertools import permutations
+    from omunta.ocgp import selection
+
+    def mean(owners):
+        totals = Counter()
+        for order in permutations(owners):
+            chosen, missing = selection.select([("x", None), ("y", None)], order,
+                                               lambda c: c, {}, 1)
+            assert not missing
+            totals[sum(owners[row[2]] == "A" for row in chosen)] += 1
+        return Fraction(sum(n * count for n, count in totals.items()), totals.total())
+
+    # With two credentials all orders fill both seats, regardless of weights.
+    assert mean({"a": "A", "h": "H"}) == 1
+    # Splitting 2 into 1+1 makes all three weights equal and orders equiprobable.
+    assert mean({"a": "A", "b": "A", "h": "H"}) == Fraction(4, 3)
