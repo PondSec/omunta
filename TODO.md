@@ -485,9 +485,9 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Konsens, formale Verifikation
 - Abhängigkeiten: Q7-001
 - Abnahme: Maschinengeprüfter Beweis (z. B. Lean oder TLA+/Apalache) für Monotonie, globale Überlappung 2T − N und regionale Überlappung in ≥ 3 Regionen für allgemeines n. Zusätzlich Modellprüfung (TLA+/TLC) des Finalisierungsprotokolls: keine widersprüchlichen Finalisierungen, sicherer Stillstand ohne Quorum, regionale Ausfälle, Wiedervereinigung und gleichzeitige Guardian-Wechsel.
-- Stand: Werkzeuge gewählt: Z3 (SMT, lineare Ganzzahlarithmetik mit Division durch Konstanten, für Aussagen über alle n) und TLA+/TLC 1.8.0 (Protokollmodell mit Zählabstraktion je Region, begrenzte Modellgrößen). Modelle im Aufbau unter `research/v32/formal/`.
-- Beleg: ausstehend
-- Restarbeit: Z3-Beweise schreiben, TLA+-Spezifikation mit Partitionen und Epochenwechsel, Läufe dokumentieren.
+- Stand: Werkzeuge: Z3 (SMT, lineare Ganzzahlarithmetik mit Division durch Konstanten, entscheidbar) für Aussagen über alle n und TLA+/TLC 1.8.0 für das Protokollmodell. **Z3-Teil fertig:** Für n = 4 und für alle n ≥ 8 mit n ≡ 0 (mod 4) ohne obere Schranke maschinell bewiesen: Parameterlage (d ≤ n, r ≥ 1, 5d ≥ h + 1, h ≥ 2d, N − T ≥ 2n), h ≤ N − T, h ≥ F (n ≥ 8; bei n = 4 Gegenbeispiel h = 7, F = 8 wie dokumentiert), Monotonie, Gleichwertigkeit Produktion/21 Gruppen, globale Überlappung ≥ 2T − N, regionale Überlappung ≥ r in ≥ 3 Regionen, Toleranz τ und ihre Schärfe, zwei ganze Regionen, Sicherheit bei ≤ 2T − N − 1 byzantinischen Sitzen und bei byzantinischen Sitzen in höchstens zwei Regionen. Fünf Mutationen (2T − N + 1, vier Regionen, r + 1, byzantinisch in drei Regionen, keine zwei Quoren) werden widerlegt, auch einzeln für jede geplante Geometrie 28 … 840. Laufzeit ≈ 2 s.
+- Beleg: [tools/v32/aq7_smt.py](tools/v32/aq7_smt.py), [research/v32/formal/aq7_smt.json](research/v32/formal/aq7_smt.json), [tests/v32/test_aq7_smt.py](tests/v32/test_aq7_smt.py)
+- Restarbeit: TLA+-Spezifikation des Finalisierungsprotokolls mit Partitionen, Wiedervereinigung und Epochenwechsel, TLC-Läufe dokumentieren; Vertrauensbasis (Z3, Kodierung) im Bericht benennen.
 - Verantwortlich: Thread „Prüfe Adaptive Q7 formal und mathematisch“
 - Aktualisiert: 2026-12-18
 
@@ -1164,3 +1164,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | Q7-001a | OFFEN → IN_ARBEIT | Abnahme um Protokollmodellprüfung erweitert, Z3 für allgemeines n und TLA+/TLC für das Protokoll gewählt. | Z3-Beweise, TLA+-Modell |
 | 2026-12-18 | VAULT-001, VAULT-001b, VAULT-001f | VAULT-001b OFFEN → IN_PRUEFUNG; VAULT-001f neu: OFFEN | Tresordienst mit sieben Halterprozessen: Upload, Liste, Abruf, Integrität, Fehleranzeige, Wiederaufnahme, keine Geheimnisse in Logs. | Einbindung in omuntad (VAULT-001f) |
 | 2026-12-18 | POCC-001 | IN_ARBEIT | Plot-IDs im Register an den Ticket-Schlüssel gebunden; Blockade durch frühere Meldung eines fremden Plots verhindert. Testmodul lief ohne chiapos komplett nicht, jetzt nur der Plot-Test übersprungen. | 1,75-MiB-Probe, Kostenannahmen, vertrauensloser Bandbreitenbeweis, S0-Entscheidung |
+| 2026-12-18 | Q7-001a | IN_ARBEIT | Z3-Beweise der AQ7-Sätze für n = 4 und alle n ≥ 8 (unbeschränkt), Mutationen je Geometrie widerlegt, Kodierung gegen Produktion getestet. | TLA+-Protokollmodell |

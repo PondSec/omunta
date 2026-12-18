@@ -1,0 +1,542 @@
+{
+  "all_as_expected": true,
+  "claims": {
+    "byz_global": {
+      "doc": "Safety corollary: with at most 2T - N - 1 Byzantine seats anywhere, two",
+      "n4": {
+        "expected": "proved",
+        "result": "proved",
+        "seconds": 0.004
+      },
+      "n8plus": {
+        "expected": "proved",
+        "result": "proved",
+        "seconds": 0.005
+      }
+    },
+    "byz_two_regions": {
+      "doc": "Regional safety: Byzantine seats confined to at most two regions (any",
+      "n4": {
+        "expected": "proved",
+        "result": "proved",
+        "seconds": 0.006
+      },
+      "n8plus": {
+        "expected": "proved",
+        "result": "proved",
+        "seconds": 0.008
+      }
+    },
+    "global_overlap": {
+      "doc": "Satz 5: any two quorums share at least 2T - N seats.",
+      "n4": {
+        "expected": "proved",
+        "result": "proved",
+        "seconds": 0.004
+      },
+      "n8plus": {
+        "expected": "proved",
+        "result": "proved",
+        "seconds": 0.003
+      }
+    },
+    "h_ge_F": {
+      "doc": "h >= F (Satz 4).",
+      "n4": {
+        "expected": "counterexample",
+        "model": {
+          "F": 8,
+          "N": 28,
+          "T": 19,
+          "d": 3,
+          "h": 7,
+          "n": 4
+        },
+        "result": "counterexample",
+        "seconds": 0.001
+      },
+      "n8plus": {
+        "expected": "proved",
+        "result": "proved",
+        "seconds": 0.001
+      }
+    },
+    "h_le_slack": {
+      "doc": "h <= N - T, so the tolerance is h (Satz 4, previously only checked up to 804).",
+      "n4": {
+        "expected": "proved",
+        "result": "proved",
+        "seconds": 0.001
+      },
+      "n8plus": {
+        "expected": "proved",
+        "result": "proved",
+        "seconds": 0.001
+      }
+    },
+    "monotone": {
+      "doc": "Satz 1: fewer missing seats never turn a quorum into a non-quorum.",
+      "n4": {
+        "expected": "proved",
+        "result": "proved",
+        "seconds": 0.053
+      },
+      "n8plus": {
+        "expected": "proved",
+        "result": "proved",
+        "seconds": 0.161
+      }
+    },
+    "mut_byz_three_regions": {
+      "doc": "Mutation: Byzantine seats in three regions can cover an intersection",
+      "n4": {
+        "expected": "counterexample",
+        "model": {
+          "F": 8,
+          "N": 28,
+          "T": 19,
+          "a0": 0,
+          "a1": 1,
+          "a2": 0,
+          "a3": 4,
+          "a4": 3,
+          "a5": 0,
+          "a6": 0,
+          "b0": 0,
+          "b1": 0,
+          "b2": 0,
+          "b3": 0,
+          "b4": 1,
+          "b5": 4,
+          "b6": 4,
+          "d": 3,
+          "h": 7,
+          "n": 4,
+          "z0": 4,
+          "z1": 3,
+          "z2": 4,
+          "z3": 0,
+          "z4": 0,
+          "z5": 0,
+          "z6": 0
+        },
+        "result": "counterexample",
+        "seconds": 0.005
+      },
+      "n8plus": {
+        "expected": "counterexample",
+        "model": {
+          "F": 142,
+          "N": 476,
+          "T": 318,
+          "a0": 22,
+          "a1": 68,
+          "a2": 68,
+          "a3": 0,
+          "a4": 0,
+          "a5": 0,
+          "a6": 0,
+          "b0": 22,
+          "b1": 0,
+          "b2": 0,
+          "b3": 0,
+          "b4": 68,
+          "b5": 0,
+          "b6": 68,
+          "d": 57,
+          "h": 142,
+          "n": 68,
+          "z0": 24,
+          "z1": 0,
+          "z2": 0,
+          "z3": 68,
+          "z4": 0,
+          "z5": 68,
+          "z6": 0
+        },
+        "result": "counterexample",
+        "seconds": 0.016
+      }
+    },
+    "mut_four_regions": {
+      "doc": "Mutation: overlap >= r in four regions must fail (\"three\" is sharp).",
+      "n4": {
+        "expected": "counterexample",
+        "model": {
+          "F": 8,
+          "N": 28,
+          "T": 19,
+          "a0": 0,
+          "a1": 0,
+          "a2": 0,
+          "a3": 3,
+          "a4": 2,
+          "a5": 0,
+          "a6": 2,
+          "b0": 0,
+          "b1": 3,
+          "b2": 0,
+          "b3": 0,
+          "b4": 1,
+          "b5": 0,
+          "b6": 3,
+          "d": 3,
+          "h": 7,
+          "n": 4
+        },
+        "result": "counterexample",
+        "seconds": 0.004
+      },
+      "n8plus": {
+        "expected": "counterexample",
+        "model": {
+          "F": 16,
+          "N": 56,
+          "T": 38,
+          "a0": 0,
+          "a1": 7,
+          "a2": 0,
+          "a3": 4,
+          "a4": 0,
+          "a5": 0,
+          "a6": 6,
+          "b0": 0,
+          "b1": 0,
+          "b2": 7,
+          "b3": 2,
+          "b4": 0,
+          "b5": 8,
+          "b6": 1,
+          "d": 7,
+          "h": 17,
+          "n": 8
+        },
+        "result": "counterexample",
+        "seconds": 0.025
+      }
+    },
+    "mut_global_plus_one": {
+      "doc": "Mutation: overlap >= 2T - N + 1 must fail (Satz 5 is sharp).",
+      "n4": {
+        "expected": "counterexample",
+        "model": {
+          "F": 8,
+          "N": 28,
+          "T": 19,
+          "a0": 4,
+          "a1": 0,
+          "a2": 0,
+          "a3": 4,
+          "a4": 1,
+          "a5": 0,
+          "a6": 0,
+          "b0": 0,
+          "b1": 4,
+          "b2": 0,
+          "b3": 0,
+          "b4": 1,
+          "b5": 0,
+          "b6": 4,
+          "d": 3,
+          "h": 7,
+          "n": 4
+        },
+        "result": "counterexample",
+        "seconds": 0.004
+      },
+      "n8plus": {
+        "expected": "counterexample",
+        "model": {
+          "F": 16,
+          "N": 56,
+          "T": 38,
+          "a0": 0,
+          "a1": 3,
+          "a2": 7,
+          "a3": 8,
+          "a4": 0,
+          "a5": 0,
+          "a6": 0,
+          "b0": 8,
+          "b1": 0,
+          "b2": 1,
+          "b3": 0,
+          "b4": 8,
+          "b5": 0,
+          "b6": 1,
+          "d": 7,
+          "h": 17,
+          "n": 8
+        },
+        "result": "counterexample",
+        "seconds": 0.004
+      }
+    },
+    "mut_no_two_quorums": {
+      "doc": "Non-vacuity: 'no two quorums exist' must fail, otherwise all overlap claims are vacuous.",
+      "n4": {
+        "expected": "counterexample",
+        "model": {
+          "F": 8,
+          "N": 28,
+          "T": 19,
+          "a0": 0,
+          "a1": 0,
+          "a2": 4,
+          "a3": 1,
+          "a4": 0,
+          "a5": 0,
+          "a6": 4,
+          "b0": 1,
+          "b1": 0,
+          "b2": 0,
+          "b3": 0,
+          "b4": 0,
+          "b5": 4,
+          "b6": 4,
+          "d": 3,
+          "h": 7,
+          "n": 4
+        },
+        "result": "counterexample",
+        "seconds": 0.004
+      },
+      "n8plus": {
+        "expected": "counterexample",
+        "model": {
+          "F": 142,
+          "N": 476,
+          "T": 318,
+          "a0": 22,
+          "a1": 0,
+          "a2": 0,
+          "a3": 0,
+          "a4": 0,
+          "a5": 68,
+          "a6": 68,
+          "b0": 0,
+          "b1": 0,
+          "b2": 22,
+          "b3": 0,
+          "b4": 0,
+          "b5": 68,
+          "b6": 68,
+          "d": 57,
+          "h": 142,
+          "n": 68
+        },
+        "result": "counterexample",
+        "seconds": 0.007
+      }
+    },
+    "mut_r_plus_one": {
+      "doc": "Mutation: overlap >= r + 1 in three regions must fail (r is sharp).",
+      "n4": {
+        "expected": "counterexample",
+        "model": {
+          "F": 8,
+          "N": 28,
+          "T": 19,
+          "a0": 4,
+          "a1": 1,
+          "a2": 3,
+          "a3": 0,
+          "a4": 0,
+          "a5": 0,
+          "a6": 0,
+          "b0": 0,
+          "b1": 1,
+          "b2": 0,
+          "b3": 0,
+          "b4": 3,
+          "b5": 3,
+          "b6": 0,
+          "d": 3,
+          "h": 7,
+          "n": 4
+        },
+        "result": "counterexample",
+        "seconds": 0.005
+      },
+      "n8plus": {
+        "expected": "counterexample",
+        "model": {
+          "F": 16,
+          "N": 56,
+          "T": 38,
+          "a0": 4,
+          "a1": 0,
+          "a2": 0,
+          "a3": 0,
+          "a4": 8,
+          "a5": 0,
+          "a6": 6,
+          "b0": 4,
+          "b1": 6,
+          "b2": 8,
+          "b3": 0,
+          "b4": 0,
+          "b5": 0,
+          "b6": 0,
+          "d": 7,
+          "h": 17,
+          "n": 8
+        },
+        "result": "counterexample",
+        "seconds": 0.005
+      }
+    },
+    "params": {
+      "doc": "d <= n, r >= 1, 5d >= h + 1, h >= 2d, N - T >= 2n.",
+      "n4": {
+        "expected": "proved",
+        "result": "proved",
+        "seconds": 0.001
+      },
+      "n8plus": {
+        "expected": "proved",
+        "result": "proved",
+        "seconds": 0.001
+      }
+    },
+    "regional_overlap": {
+      "doc": "Satz 6: any two quorums share at least r seats in at least three regions.",
+      "n4": {
+        "expected": "proved",
+        "result": "proved",
+        "seconds": 0.302
+      },
+      "n8plus": {
+        "expected": "proved",
+        "result": "proved",
+        "seconds": 0.619
+      }
+    },
+    "sorted_equiv": {
+      "doc": "Satz 9: production (five largest) and reference (21 groups) agree.",
+      "n4": {
+        "expected": "proved",
+        "result": "proved",
+        "seconds": 0.098
+      },
+      "n8plus": {
+        "expected": "proved",
+        "result": "proved",
+        "seconds": 0.122
+      }
+    },
+    "tolerance": {
+      "doc": "Satz 3, lower bound: any placement of at most tau missing seats is a quorum.",
+      "n4": {
+        "expected": "proved",
+        "result": "proved",
+        "seconds": 0.005
+      },
+      "n8plus": {
+        "expected": "proved",
+        "result": "proved",
+        "seconds": 0.009
+      }
+    },
+    "tolerance_sharp": {
+      "doc": "Satz 3, sharpness: tau + 1 missing seats can block.",
+      "n4": {
+        "expected": "proved",
+        "result": "proved",
+        "seconds": 0.001,
+        "witness": "d missing seats in (h+1) div d regions, (h+1) mod d in the next region"
+      },
+      "n8plus": {
+        "expected": "proved",
+        "result": "proved",
+        "seconds": 0.002,
+        "witness": "d missing seats in (h+1) div d regions, (h+1) mod d in the next region"
+      }
+    },
+    "two_regions": {
+      "doc": "Satz 7: two completely missing regions are tolerated.",
+      "n4": {
+        "expected": "proved",
+        "result": "proved",
+        "seconds": 0.001
+      },
+      "n8plus": {
+        "expected": "proved",
+        "result": "proved",
+        "seconds": 0.001
+      }
+    }
+  },
+  "per_geometry_sharpness": {
+    "140": {
+      "mut_byz_three_regions": "counterexample",
+      "mut_four_regions": "counterexample",
+      "mut_global_plus_one": "counterexample",
+      "mut_no_two_quorums": "counterexample",
+      "mut_r_plus_one": "counterexample"
+    },
+    "196": {
+      "mut_byz_three_regions": "counterexample",
+      "mut_four_regions": "counterexample",
+      "mut_global_plus_one": "counterexample",
+      "mut_no_two_quorums": "counterexample",
+      "mut_r_plus_one": "counterexample"
+    },
+    "28": {
+      "mut_byz_three_regions": "counterexample",
+      "mut_four_regions": "counterexample",
+      "mut_global_plus_one": "counterexample",
+      "mut_no_two_quorums": "counterexample",
+      "mut_r_plus_one": "counterexample"
+    },
+    "308": {
+      "mut_byz_three_regions": "counterexample",
+      "mut_four_regions": "counterexample",
+      "mut_global_plus_one": "counterexample",
+      "mut_no_two_quorums": "counterexample",
+      "mut_r_plus_one": "counterexample"
+    },
+    "420": {
+      "mut_byz_three_regions": "counterexample",
+      "mut_four_regions": "counterexample",
+      "mut_global_plus_one": "counterexample",
+      "mut_no_two_quorums": "counterexample",
+      "mut_r_plus_one": "counterexample"
+    },
+    "56": {
+      "mut_byz_three_regions": "counterexample",
+      "mut_four_regions": "counterexample",
+      "mut_global_plus_one": "counterexample",
+      "mut_no_two_quorums": "counterexample",
+      "mut_r_plus_one": "counterexample"
+    },
+    "560": {
+      "mut_byz_three_regions": "counterexample",
+      "mut_four_regions": "counterexample",
+      "mut_global_plus_one": "counterexample",
+      "mut_no_two_quorums": "counterexample",
+      "mut_r_plus_one": "counterexample"
+    },
+    "84": {
+      "mut_byz_three_regions": "counterexample",
+      "mut_four_regions": "counterexample",
+      "mut_global_plus_one": "counterexample",
+      "mut_no_two_quorums": "counterexample",
+      "mut_r_plus_one": "counterexample"
+    },
+    "840": {
+      "mut_byz_three_regions": "counterexample",
+      "mut_four_regions": "counterexample",
+      "mut_global_plus_one": "counterexample",
+      "mut_no_two_quorums": "counterexample",
+      "mut_r_plus_one": "counterexample"
+    }
+  },
+  "python": "3.13.18",
+  "ranges": {
+    "n4": "n = 4, d = 3",
+    "n8plus": "n >= 8, n % 4 == 0, unbounded"
+  },
+  "tool": "z3",
+  "z3_version": "5.5.0"
+}

@@ -14,7 +14,7 @@ dependencies = ["cryptography>=50,<51"]
 
 [project.optional-dependencies]
 test = ["pytest>=8,<10", "hypothesis>=6,<7"]
-research = ["networkx>=3,<4", "pytest>=8,<10", "scipy>=1.13,<2"]
+research = ["networkx>=3,<4", "pytest>=8,<10", "scipy>=1.13,<2", "z3-solver>=4.12,<6"]
 # v0.31 storage market and proof-of-space lab (research/v31/lab.py, tests/v31)
 v31-lab = ["numpy>=2,<3", "chiapos>=2,<3", "pytest>=8,<10"]
 

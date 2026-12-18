@@ -4,6 +4,7 @@
 
 # v0.32 Adaptive Q7 and PoCC research profiles on dev-adaptive-q7
 
+- Q7-001a: `tools/v32/aq7_smt.py` proves the AQ7 statements (monotonicity, 2T − N and three-region overlap, tolerance and its sharpness, Byzantine safety bounds) with Z3 for n = 4 and every n ≥ 8, n ≡ 0 mod 4; optional dependency `z3-solver` in the `research` extra.
 - Q7-003b lets an eligible guardian with an intact ledger and verified journal count its own seat in the signer startup quorum for Q7 and Adaptive Q7. Authenticated peer heights still set the catch-up target, and lost-ledger recovery still requires an independent quorum.
 - The Q7-003b process probe measures repeated restarts from the last halted step and checks the complete common certified history of all live processes.
 - The Q7-003b partition probe interrupts the TLS paths between two groups of 14 running guardians and verifies certified histories during the split and after reconnection.
