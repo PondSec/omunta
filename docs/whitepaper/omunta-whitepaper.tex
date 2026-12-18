@@ -493,7 +493,10 @@ rounded down, with missing rates set to zero and no tolerance. At least a
 majority must report. With an honest majority measuring disjoint simultaneous
 streams, the credited rate cannot exceed their combined throughput.
 Three balanced probers need 7.5 Mbit/s for a 5 Mbit/s unit. Withholding can
-reduce credit. Splitting across admission cohorts can still increase concurrent
+reduce credit. Strict lottery weight is bounded by both the cutoff and
+election qualification, each capped at the last closed epoch. A missed probe
+can therefore eliminate a candidate for an epoch. Active mandates continue.
+Splitting across admission cohorts can still increase concurrent
 seat holdings even when only one seat changes per election.
 
 \subsection{Limits that no resource formula removes}

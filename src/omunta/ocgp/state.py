@@ -23,6 +23,7 @@ three certified steps: ``freeze`` and ``seal`` (old configuration) and
 from __future__ import annotations
 
 from ..core import coins, pq
+from ..core.params import STRICT_POCC_PROFILE
 from ..core.certs import check_qc
 from ..core.codec import H, fields, hexstr, integer, require
 from . import messages as OM
@@ -223,6 +224,9 @@ class Cooperative:
                 # by the commit-reveal value of the open epoch (POCC-002d: no
                 # proposer can steer it); the cohort cap below picks in this order
                 weight = {row[0]: row[4] for row in snap["pool"]}
+                if self.p.profile == STRICT_POCC_PROFILE:
+                    # No gain after cutoff, no reuse of capacity lost before the election.
+                    weight = {c: min(weight[c], self.pocc.units_now(s, c)) for c in candidates}
                 candidates = PO.order(self.chain, self.pocc.lottery_seed(s), e, region,
                                       {c: weight.get(c, 0) for c in candidates})
             slots = [(seat, None) for seat in vacant] + forced + due[:k]

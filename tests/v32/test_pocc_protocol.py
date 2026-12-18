@@ -431,3 +431,41 @@ def test_strict_signed_reports_bound_credit_and_expose_withholding(tickets):
         w.to_epoch_open()
     with pytest.raises(Reject, match="majority"):
         w.evidence(probes=[w.probe("g", 0, {cid: 5 * MBIT}, reports={w.assigned("g")[0]: 100 * MBIT})])
+
+
+def test_strict_requires_latest_epoch_even_with_probation_slack(tickets):
+    with pytest.raises(Reject, match="latest epoch"):
+        P.cooperative(profile=P.STRICT_POCC_PROFILE, pocc_validity_epochs=2)
+    w = PoccWorld(profile=P.STRICT_POCC_PROFILE, pocc_availability_permille=660)
+    a = w.admit("r0")
+    w.register(a, tickets["a"], "ga")
+    for _ in range(3):
+        w.honest_epoch({a: tickets["a"]}, bw=7_500_000)
+    w.to_epoch_open()
+    assert w.reg.ocgp.pocc.units_now(w.reg.s, a) == 1
+    w.to_epoch_open()
+    assert w.book["history"][a][-3:] == [1, 1, 0]
+    assert w.reg.ocgp.pocc.units_now(w.reg.s, a) == 0
+
+
+def test_strict_lottery_caps_snapshot_by_current_units(tickets, monkeypatch):
+    w = PoccWorld(profile=P.STRICT_POCC_PROFILE, pocc_availability_permille=660)
+    a = w.admit("r0")
+    w.register(a, tickets["e"], "ga")
+    target = (w.reg.s["ocgp"]["election"] + 2) * 20
+    seen = []
+    order = PO.order
+
+    def capture(chain, seed, election, region, weights):
+        if a in weights:
+            seen.append(weights[a])
+        return order(chain, seed, election, region, weights)
+
+    monkeypatch.setattr(PO, "order", capture)
+    while w.reg.s["rounds"] < target - 5:
+        rate = 7_500_000 if w.reg.s["rounds"] == target - 10 else 15 * MBIT
+        w.honest_epoch({a: tickets["e"]}, bw=rate)
+    w.until_round(target)
+    pool = w.reg.s["ocgp"]["snapshot"]["pool"]
+    assert next(row[4] for row in pool if row[0] == a) == 2
+    assert seen and set(seen) == {1}

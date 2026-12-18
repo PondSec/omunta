@@ -365,3 +365,11 @@ in 430 of 2,000 elections. One credential or two in one cohort never did.
 The model uses fixed eligibility, deterministic seeds and no churn. This is
 a counterexample to split neutrality, not a WAN frequency estimate. Reproduce
 with `python -m pytest tests/v32/test_sybil_attacks.py -k 'rotation or vacancies'`.
+
+Strict genesis requires `pocc_validity_epochs = 1`. For each candidate the
+lottery uses the smaller qualified weight at cutoff and election. At either
+time the last closed epoch bounds qualification, even with probation slack.
+Summing across candidates therefore cannot exceed the measured units in
+either window. A missed report can cost eligibility until the next epoch.
+This rule leaves existing mandates untouched. It does not measure activity
+between windows or establish ownership.

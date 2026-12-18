@@ -73,6 +73,7 @@ at most 5,600 full-rate units with balanced assignments. This is a planning limi
 registry cap or a WAN measurement. Unequal streams can inflate bandwidth credits.
 The opt-in genesis profile `v32-pocc-strict` bounds credit under an honest prober majority
 and disjoint simultaneous streams. Three balanced probers require 7.5 Mbit/s for one 5 Mbit/s unit.
+Strict candidates must retain capacity through the latest closed epoch at cutoff and election.
 Splitting across admission cohorts can help even with one seat rotated per election.
 In the 28-seat simulation, 15 % of all capacity blocks liveness in about 3 % of seat configurations. A
 committed guardian seat that withholds its beacon secret can still choose once between two lottery

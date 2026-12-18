@@ -380,3 +380,11 @@ Kohorte gelang dies nie. Feste Qualifikation, deterministische Seeds und kein
 Teilnehmerwechsel liefern ein Gegenbeispiel zur Aufteilungsneutralität.
 Daraus folgt keine WAN-Häufigkeit. Test mit
 `python -m pytest tests/v32/test_sybil_attacks.py -k 'rotation or vacancies'`.
+
+Die strikte Genesis verlangt `pocc_validity_epochs = 1`. Je Kandidat zählt
+das kleinere qualifizierte Gewicht aus Stichtag und Wahl. Zu beiden Zeitpunkten
+begrenzt die letzte abgeschlossene Epoche die Qualifikation trotz Fehlertoleranz
+in der Probezeit. Die Summe über Kandidaten überschreitet damit in keinem der
+beiden Fenster die gemessenen Einheiten. Eine fehlende Meldung kann die
+Wählbarkeit bis zur nächsten Epoche kosten. Laufende Mandate bleiben bestehen.
+Aktivität zwischen Messfenstern und Eigentum sind damit nicht belegt.

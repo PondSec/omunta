@@ -280,6 +280,7 @@ class Params:
                     and integer(self.pocc_probe_tolerance_permille, 0, 200), "PoCC probe window")
             if self.profile == STRICT_POCC_PROFILE:
                 require(self.pocc_probe_tolerance_permille == 0, "strict PoCC requires zero tolerance")
+                require(self.pocc_validity_epochs == 1, "strict PoCC requires latest epoch")
             require(self.pocc_genesis_cohort in (0, 1) and type(self.pocc_genesis_cohort) is int, "PoCC genesis cohort rule")
             require(integer(self.pocc_probers, 1, 15) and self.pocc_probers % 2 == 1, "PoCC probers per group (odd)")
             require(integer(self.pocc_beacon_min_reveals, 1, 64), "PoCC beacon minimum reveals")
@@ -467,6 +468,7 @@ def cooperative(round_seconds: int = ROUND_SECONDS, *, weight=20, floor=40, task
         values.update(POCC_DEFAULTS)
         if profile == STRICT_POCC_PROFILE:
             values["pocc_probe_tolerance_permille"] = 0
+            values["pocc_validity_epochs"] = 1
     values.update(ocgp)
     model = "weighted-cursor"
     if profile in V24_PROFILES:
