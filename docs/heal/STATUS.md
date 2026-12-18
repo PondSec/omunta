@@ -247,6 +247,12 @@ zertifiziertem Verlauf und Geldmengenbilanz überein.
 
 [Rohdaten zu Fall 7](../../research/v32/heal_fragment_repair_1190b32.jsonl)
 
+Fall 7 bewertet den Paarlauf nur nach bestätigter Reparatur aller fünf
+beschädigten Halter. Die Variante `--case7-helper-outage` hält eine
+weitere Region während des Abrufs offline und verlangt mindestens eine
+beobachtete Fünf-Fragmente-Reparatur. Danach kehren alle Halter vor
+dem abschließenden Zustandsvergleich zurück.
+
 ## 4 · Vergleich der Verfahren
 
 Gleiches Fehlerbudget: jedes erreichbare Doppelquorum muss lesen können, deshalb `c = 2 + b` Kopien je Region. Bytes, analytisch aus `tools/heal/compare.py` (gekürzt, `L` = Snapshot):

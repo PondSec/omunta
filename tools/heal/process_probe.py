@@ -471,7 +471,7 @@ class Probe:
         emit(case=6, result="caught-up", step=self.net.step())
         assert blocked, f"network finalized below quorum during negative control ({s0} -> {s1})"
 
-    def case7(self, pair):
+    def case7(self, pair, *, helper_outage=False):
         """Fragment loss while nodes stay up: the whole region pair[0] loses
         its fragment of the latest release (no same-region source), and one
         guardian of pair[1] loses its own (same-region copy possible). The
@@ -497,6 +497,11 @@ class Probe:
                 break
             time.sleep(1)
         damaged = {}
+        offline = []
+        if helper_outage:
+            region = next(r for r in range(7) if r not in pair)
+            offline = self.region(region)
+            self.kill(offline)
         for n in targets:
             fr = self.dir(n) / "heal" / "fragments"
             hit = 0
@@ -507,7 +512,11 @@ class Probe:
         t0 = time.time()
 
         def repaired():
-            return all(self.heal(n)["heal"].get("repairs", 0) > before[n] for n in targets)
+            for n in targets:
+                status = self.heal(n)["heal"]
+                if status.get("repairs", 0) <= before[n] or (status.get("last_repair") or {}).get("step") != step:
+                    return False
+            return True
         try:
             self.net.wait(repaired, 90, every=1, what="audit repair")
             outcome = "repaired"
@@ -521,7 +530,14 @@ class Probe:
             out[n] = {"repairs": h.get("repairs", 0) - before[n], "last_repair": h.get("last_repair"),
                       "probe_ok": h.get("probe_ok"), "probe_fail": h.get("probe_fail")}
         emit(case=7, pair=pair, result=outcome, seconds=round(time.time() - t0, 2), release_step=step,
-             damaged_files=damaged, repairs=out)
+             damaged_files=damaged, repairs=out, offline_helpers=offline)
+        assert all(damaged.values()) and outcome == "repaired", "fragment loss did not repair all five damaged holders"
+        if helper_outage:
+            assert any(out[n]["last_repair"]["method"] == "rs-five" for n in whole), "five-region fallback not observed"
+            for n in offline:
+                self.start(n)
+            self.net.wait(lambda: all(self.net.status(n)["step"] >= step for n in offline), 60,
+                          what="helper region restart")
         self.set_phase(7, "done")
 
 
@@ -541,7 +557,7 @@ def meta(args):
                          "system": platform.platform()}, "pq": pq.info(), "args": vars(args)}
 
 
-def run_pair(pair, cases, keep):
+def run_pair(pair, cases, keep, *, helper_outage=False):
     root = tempfile.mkdtemp(prefix=f"heal-probe-{pair[0]}{pair[1]}-")
     pr = Probe(root)
     net = pr.net
@@ -572,7 +588,7 @@ def run_pair(pair, cases, keep):
             elif c == 6:
                 pr.case6()
             elif c == 7:
-                pr.case7(pair)
+                pr.case7(pair, helper_outage=helper_outage)
             time.sleep(8)
             h2 = pr.heal_bytes()
             emit(case=c, pair=pair, seconds=round(time.time() - t, 2), wan_bytes=pr.wan_bytes() - w,
@@ -628,6 +644,7 @@ def main():
     ap.add_argument("--first-only", default="3,4,6", help="cases run only on the first pair")
     ap.add_argument("--out")
     ap.add_argument("--keep", action="store_true")
+    ap.add_argument("--case7-helper-outage", action="store_true", help="keep one extra helper region offline in case 7")
     a = ap.parse_args()
     if a.out:
         OUT = Path(a.out)
@@ -640,7 +657,7 @@ def main():
     results = {}
     for i, pair in enumerate(pairs):
         cs = [c for c in cases if c not in first or i == 0]
-        results["%d-%d" % pair] = run_pair(pair, cs, a.keep)
+        results["%d-%d" % pair] = run_pair(pair, cs, a.keep, helper_outage=a.case7_helper_outage)
     emit(summary=results, passed=sum(results.values()), total=len(results))
     sys.exit(0 if all(results.values()) else 1)
 

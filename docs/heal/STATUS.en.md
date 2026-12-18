@@ -275,6 +275,11 @@ supply at the end.
 
 [Raw case 7 data](../../research/v32/heal_fragment_repair_1190b32.jsonl)
 
+Case 7 requires confirmed repairs on all five damaged holders. The
+`--case7-helper-outage` variant keeps another region offline during
+retrieval and requires an observed five-fragment repair. All holders
+then return before the final agreement checks.
+
 ## 4 · Comparison of the methods
 
 Same fault budget: every reachable double quorum must be able to read, hence `c = 2 + b` copies per region. Bytes,
