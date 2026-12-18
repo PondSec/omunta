@@ -545,11 +545,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Zulassung, Ressourcen
 - Abhängigkeiten: keine
 - Abnahme: Wie im Gesamtauftrag §5 POCC-001 (Forschungsprofil, Mindestgrößen, k=32-Widerspruch, Superadditivität von C, Prototypen für Speicher- und Bandbreitenbelege, 1,75-MiB-Probe, Auswahl ohne Identitätsannahme).
-- Stand: Isoliertes Laborprofil `v32-pocc-lab` (kein Genesis-Profil) in [src/omunta/v32/pocc.py](src/omunta/v32/pocc.py): C(S,B) = min(⌊S/S0⌋, ⌊B/B0⌋), Superadditivität (Aufteilen bringt nie mehr Einheiten) per Hypothesis geprüft; chiapos-Plots an v0.31-Ticketschlüssel gebunden, exklusive Plotbindung, gleichzeitige Bandbreitenproben je Gruppe, Probezeit 180 Epochen, 98 % Verfügbarkeit, Ablauf, kein OMT-Pfand; Tresorspeicher zählt nicht. Befund: k=32-Plot ≈ 97,5 GiB > S0 = 64 GiB, also ist 64 GiB mit echtem Proof-of-Space k ≥ 32 nicht vereinbar. Auswahlvergleich A–F simuliert.
+- Stand: Isoliertes Laborprofil `v32-pocc-lab` (kein Genesis-Profil) in [src/omunta/v32/pocc.py](src/omunta/v32/pocc.py): C(S,B) = min(⌊S/S0⌋, ⌊B/B0⌋), Superadditivität (Aufteilen bringt nie mehr Einheiten) per Hypothesis geprüft; chiapos-Plots an v0.31-Ticketschlüssel gebunden, exklusive Plotbindung, gleichzeitige Bandbreitenproben je Gruppe, Probezeit 180 Epochen, 98 % Verfügbarkeit, Ablauf, kein OMT-Pfand; Tresorspeicher zählt nicht. Befund: k=32-Plot ≈ 97,5 GiB > S0 = 64 GiB, also ist 64 GiB mit echtem Proof-of-Space k ≥ 32 nicht vereinbar. Auswahlvergleich A–F simuliert. Register bindet Plot-IDs an den registrierten Ticket-Schlüssel: fremde Plot-IDs zählen nicht und können nicht mehr durch frühere Meldung blockiert werden. Ohne chiapos überspringt die Testdatei nur noch den Plot-Test statt aller Tests.
 - Beleg: [docs/v32/aq7/POCC.md](docs/v32/aq7/POCC.md), [docs/v32/aq7/ECONOMIC_SECURITY.md](docs/v32/aq7/ECONOMIC_SECURITY.md), [tests/v32/test_pocc.py](tests/v32/test_pocc.py), [tools/v32/selection.py](tools/v32/selection.py), [research/v32/selection/selection.json](research/v32/selection/selection.json), [research/v32/economics/economics.json](research/v32/economics/economics.json)
 - Restarbeit: 1,75-MiB-Probe gesondert messen; Bandbreitenbeweis ohne vertrauenswürdige Prüfer bleibt offenes Forschungsproblem; Entscheidung S0 ≥ 97,5 GiB oder kleinere k (Eigentümer).
-- Verantwortlich: Thread „Build v0.32 Adaptive Q7 und PoCC“
-- Aktualisiert: 2026-12-17
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
 
 ### Q7-004 – Forschungspapier Adaptive Regional Byzantine Quorums
 - Status: OFFEN
@@ -1163,3 +1163,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | VAULT-001c | OFFEN → IN_PRUEFUNG | Vier Fragmentvarianten modelliert und mit dem v0.31-Codec rekonstruiert. Breite Codes überstehen bei sieben Regionen nur vier Regionsausfälle; korrelierte Ausfälle dominieren. | Fachreview, Prüfkosten, Standardwahl |
 | 2026-12-18 | Q7-001a | OFFEN → IN_ARBEIT | Abnahme um Protokollmodellprüfung erweitert, Z3 für allgemeines n und TLA+/TLC für das Protokoll gewählt. | Z3-Beweise, TLA+-Modell |
 | 2026-12-18 | VAULT-001, VAULT-001b, VAULT-001f | VAULT-001b OFFEN → IN_PRUEFUNG; VAULT-001f neu: OFFEN | Tresordienst mit sieben Halterprozessen: Upload, Liste, Abruf, Integrität, Fehleranzeige, Wiederaufnahme, keine Geheimnisse in Logs. | Einbindung in omuntad (VAULT-001f) |
+| 2026-12-18 | POCC-001 | IN_ARBEIT | Plot-IDs im Register an den Ticket-Schlüssel gebunden; Blockade durch frühere Meldung eines fremden Plots verhindert. Testmodul lief ohne chiapos komplett nicht, jetzt nur der Plot-Test übersprungen. | 1,75-MiB-Probe, Kostenannahmen, vertrauensloser Bandbreitenbeweis, S0-Entscheidung |

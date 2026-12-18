@@ -43,6 +43,7 @@ from __future__ import annotations
 from dataclasses import dataclass, asdict
 
 from ..core.codec import H, hexstr, integer, require
+from ..research import space_tickets as T
 
 DOMAIN = "OMUNTA/v0.32/pocc"
 PROFILE = "v32-pocc-lab"   # lab-only; not a genesis profile, no node can enable it
@@ -103,7 +104,11 @@ class Registry:
     Inputs per epoch are *verified* evidence records (the chiapos and probe
     verification happens before, see ``tools/v32/pocc_lab.py``):
 
-    * ``space``:  {"pid", "plot_id", "k"} - a plot of participant pid passed the epoch challenges
+    * ``space``:  {"pid", "plot_id", "k"[, "index"]} - a plot of participant pid passed the epoch challenges.
+      If the participant registered a ticket key, the record must carry the plot
+      ``index`` and ``plot_id`` must equal ``space_tickets.plot_id(ticket_pub, index)``;
+      otherwise the record is ignored and claims no ownership (POCC-001: a foreign
+      plot id can neither be counted nor squatted by another participant).
     * ``probe``:  {"group", "total_bps", "members": {pid: bps}} - one concurrent probe window
     * ``vault``:  {"pid", "bytes"} - ordinary storage service (recorded, not counted)
     * ``service``: {"pid", "receipts"} - useful work receipts (recorded, not counted as capacity)
@@ -117,10 +122,20 @@ class Registry:
         self.last_units: dict = {}
         self.log: list = []
 
-    def register(self, pid: str, region: str) -> None:
+    def register(self, pid: str, region: str, ticket_pub: str | None = None) -> None:
         require(type(pid) is str and 1 <= len(pid) <= 64 and pid not in self.participants, "participant id")
         require(type(region) is str and len(region) <= 32, "region")
+        require(ticket_pub is None or (type(ticket_pub) is str and 0 < len(ticket_pub) <= 8192), "ticket key")
         self.participants[pid] = {"region": region, "history": [], "joined": self.epoch, "vault": 0, "service": 0}
+        if ticket_pub is not None:
+            self.participants[pid]["ticket"] = ticket_pub
+
+    def bound_to(self, pid: str, plot: str, index) -> bool:
+        """Plot id derived from the participant's registered ticket key (if any)."""
+        pub = self.participants[pid].get("ticket")
+        if pub is None:
+            return True                                   # legacy record: binding checked upstream only
+        return integer(index, 0, 1 << 20) and T.plot_id(pub, index).hex() == plot
 
     def close_epoch(self, space: list, probes: list, vault=(), service=()) -> dict:
         """Apply one epoch of verified evidence. Returns {pid: units}."""
@@ -132,6 +147,8 @@ class Registry:
             require(pid in self.participants and hexstr(plot, 32) and integer(k), "space evidence")
             if k < self.p.min_k:
                 continue                                   # below admitted plot size: not counted
+            if not self.bound_to(pid, plot, ev.get("index")):
+                continue                                   # foreign or unbound plot id: no count, no ownership
             owner = self.plot_owner.setdefault(plot, pid)
             if owner != pid or plot in used_plots:
                 continue                                   # exclusive binding: a plot counts once, for one owner

@@ -35,6 +35,15 @@ bringt nie mehr Einheiten.
 * **Speicher S**: nur chiapos-Proof-of-Space-Plots, deren Plot-ID an den Ticket-Schlüssel
   des Teilnehmers gebunden ist (v0.31 Space Tickets). Jede Plot-ID zählt je Epoche genau
   einmal (globaler Index). Plots unter k = 32 zählen nicht.
+* **Plotbindung im Register (POCC-001, 2026-12-18):** Registriert ein Teilnehmer seinen
+  Ticket-Schlüssel (`Registry.register(pid, region, ticket_pub)`), zählt ein Speicherbeleg nur,
+  wenn er den Plotindex trägt und die Plot-ID genau `space_tickets.plot_id(ticket_pub, index)`
+  ist. Ein fremder oder frei erfundener Plot-ID-Beleg zählt nicht und begründet **keine**
+  Eigentümerschaft. Vorher galt „wer zuerst meldet, besitzt“. Hätte die vorgelagerte
+  Beweisprüfung einen fremden Beleg durchgelassen, hätte ein Teilnehmer den Plot eines anderen
+  dauerhaft blockieren können
+  (`test_registered_ticket_key_binds_plot_ids_and_prevents_squatting`). Teilnehmer ohne
+  registrierten Schlüssel behalten das alte Verhalten.
 * **Bandbreite B**: nur Upload, der in einem *gleichzeitigen* Probefenster gemessen wurde.
   Alle Teilnehmer, die dieselbe Uplink-Gruppe angeben, werden im selben Fenster geprüft.
   Die gemessene Summe wird anteilig verteilt, sodass ein Anschluss nicht nacheinander
@@ -75,8 +84,9 @@ Ein vertrauensloser Bandbreitenbeweis ist ein offenes Forschungsproblem.
 
 ## Tests
 
-`tests/v32/test_pocc.py` (11 Tests, Hypothesis und echte chiapos-Plots):
+`tests/v32/test_pocc.py` (12 Tests, Hypothesis und echte chiapos-Plots). Ohne chiapos wird nur der
+Plot-Test übersprungen, nicht mehr das ganze Modul:
 Kapazitätsformel, 64-GiB-Befund, Nicht-Verstärkung, exklusive Plotbindung, geteilter
 Uplink, Tresor nicht gezählt, k unter Untergrenze, Probezeit, Verfügbarkeit und Ablauf,
-Reglermessung aus dem PoCC-Register, an Tickets gebundene echte Plots, Modell der
-Qualifikationswahrscheinlichkeit.
+Reglermessung aus dem PoCC-Register, an Tickets gebundene echte Plots, Plotbindung an den registrierten Ticket-Schlüssel,
+Modell der Qualifikationswahrscheinlichkeit.
