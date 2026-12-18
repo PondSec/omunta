@@ -1,0 +1,118 @@
+{
+  "runs": {
+    "live_capped_3_3_1": {
+      "crash": [
+        3,
+        3,
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "distinct_states": 1290516,
+      "expected": "holds",
+      "invariant_ok": true,
+      "result": "holds",
+      "seconds": 115.7
+    },
+    "live_edge_9": {
+      "crash": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        3
+      ],
+      "distinct_states": 1056897,
+      "expected": "holds",
+      "invariant_ok": true,
+      "result": "holds",
+      "seconds": 95.9
+    },
+    "live_spread_1x7": {
+      "crash": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "distinct_states": 2118180,
+      "expected": "holds",
+      "invariant_ok": true,
+      "result": "holds",
+      "seconds": 208.7
+    },
+    "live_two_regions": {
+      "crash": [
+        4,
+        4,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "distinct_states": 403899,
+      "expected": "holds",
+      "invariant_ok": true,
+      "result": "holds",
+      "seconds": 33.0
+    },
+    "stall_global_10": {
+      "crash": [
+        2,
+        2,
+        1,
+        1,
+        1,
+        1,
+        2
+      ],
+      "distinct_states": 891648,
+      "expected": "liveness violated",
+      "invariant_ok": true,
+      "result": "liveness violated",
+      "seconds": 60.8
+    },
+    "stall_regional_3_3_2": {
+      "crash": [
+        3,
+        3,
+        2,
+        0,
+        0,
+        0,
+        0
+      ],
+      "distinct_states": 967500,
+      "expected": "liveness violated",
+      "invariant_ok": true,
+      "result": "liveness violated",
+      "seconds": 84.8
+    },
+    "stall_three_regions": {
+      "crash": [
+        4,
+        4,
+        4,
+        0,
+        0,
+        0,
+        0
+      ],
+      "distinct_states": 80625,
+      "expected": "liveness violated",
+      "invariant_ok": true,
+      "result": "liveness violated",
+      "seconds": 7.2
+    }
+  },
+  "spec": "research/v32/formal/tla/AQ7Liveness.tla",
+  "tool": "TLC (tla2tools.jar, GitHub release v1.8.0)"
+}
