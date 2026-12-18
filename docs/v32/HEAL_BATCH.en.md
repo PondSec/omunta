@@ -99,3 +99,6 @@ decisions whose input coin is still unknown are kept for later passes. The
 snapshot test compares a reopened ledger with full replay and checks that
 each decoded record is applied immediately in that fixture. The ledger
 still retains its existing coin and certificate indexes.
+
+SQLite sorts row IDs by sequence and then reads the corresponding certificate
+records one at a time. Full certificates stay out of the temporary sort tree.

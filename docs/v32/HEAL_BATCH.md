@@ -121,3 +121,7 @@ werden für weitere Durchläufe gehalten. Der Snapshot-Test vergleicht den
 neuen Ledger nach einem Neustart mit der vollständigen Historie und prüft
 das unmittelbare Anwenden jedes dekodierten Datensatzes in diesem Fall.
 Der Ledger hält weiterhin die bestehenden Coin- und Zertifikatsindizes.
+
+SQLite sortiert zur Wiedergabe nur die Zeilen-IDs nach Sequenz und liest
+die jeweiligen Zertifikatsdaten danach einzeln. Der temporäre Sortierbaum
+enthält damit keine vollständigen Zertifikate.

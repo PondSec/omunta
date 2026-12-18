@@ -161,8 +161,11 @@ class Ledger:
                                       (self.reg.step,)):
             effects = self._apply_registry(S.load(rec), persist=False)
             sealed_decisions.extend((effects.get("change") or {}).get("decided", []))
-        rows = self.db.execute("SELECT record FROM coin_decisions ORDER BY seq")
-        pending = (S.load(raw) for (raw,) in rows)
+        # Sort identifiers so SQLite does not retain certificate blobs in its sorter.
+        ordered_ids = self.db.execute("SELECT rowid FROM coin_decisions ORDER BY seq")
+        records = self.db.cursor()
+        pending = (S.load(records.execute("SELECT record FROM coin_decisions WHERE rowid=?", row).fetchone()[0])
+                   for row in ordered_ids)
         progress = True
         while progress:
             progress, rest = False, []
