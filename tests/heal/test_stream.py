@@ -55,6 +55,29 @@ def test_interrupted_restore_preserves_destination_and_can_retry(tmp_path, monke
     assert restored.read_bytes() == source.read_bytes()
 
 
+@pytest.mark.parametrize("mode", ["MSR", "RS"])
+@pytest.mark.parametrize("target", [1, 6])
+def test_rebuild_one_fragment_from_files_preserves_installed_copy(tmp_path, monkeypatch, mode, target):
+    monkeypatch.setattr(stream, "SLICE", 4)
+    source = tmp_path / "source"
+    data = random.Random(18).randbytes(15_123)
+    source.write_bytes(data)
+    regions = tmp_path / "regions"
+    manifest = stream.encode_file(source, regions, mode)
+    inputs = {i: regions / str(i) for i in range(7) if i not in (target, (target + 1) % 7)}
+    target_path = tmp_path / "repaired"
+    stream.rebuild_fragment_file(manifest, inputs, target, target_path)
+    expected = coding.encode(data, mode)[target]
+    assert target_path.read_bytes() == expected
+
+    corrupt = next(iter(inputs.values()))
+    original = corrupt.read_bytes()
+    corrupt.write_bytes(bytes([original[0] ^ 1]) + original[1:])
+    with pytest.raises(ValueError, match="bad fragment"):
+        stream.rebuild_fragment_file(manifest, inputs, target, target_path)
+    assert target_path.read_bytes() == expected
+
+
 def test_file_snapshot_above_64_mib(tmp_path):
     source = tmp_path / "source"
     block = random.Random(12).randbytes(1024 * 1024)

@@ -183,3 +183,9 @@ For a repair from the same region, the node downloads pieces into a
 staging file. After a disconnect it verifies existing pieces against
 the layout and fetches missing pieces from another holder. The
 repair installs the fragment after checking the complete digest.
+
+When same-region copy and fast MSR repair are unavailable, the node
+downloads five full fragments to files. It checks their digests and
+reconstructs only the requested fragment. The file codec works on
+stripes and checks the expected digest before installation. Tests
+cover data and parity fragments for both codes.

@@ -1185,6 +1185,14 @@ class HealService:
                 return True
         return False
 
+    async def _rebuild_region_fragment(self, layout, region, holders):
+        with tempfile.TemporaryDirectory(dir=self.store.root / "staging") as tmp:
+            directory = Path(tmp)
+            good = await self.fetch_five(layout, holders, exclude={region}, directory=directory)
+            target = directory / "repair.part"
+            await _complete_file_operation(stream.rebuild_fragment_file, layout["code"], good, region, target)
+            await _complete_file_operation(self.store.store_fragment_file, layout, region, target)
+
     async def audit(self):
         """Real integrity check of own fragment of the latest release; repair
         from the region (full copy), else from six helpers (40 % less data),
@@ -1213,12 +1221,13 @@ class HealService:
             method = "region-copy"
         else:
             try:
-                data, method = await self.repair_msr(layout, holders, r), "msr-halves"
+                data = await self.repair_msr(layout, holders, r)
             except (Reject, ValueError, asyncio.TimeoutError, OSError):
-                good = await self.fetch_five(layout, holders, exclude={r})
-                data = (await asyncio.to_thread(ec.rebuild, layout["code"], good)).get(r) or good.get(r)
+                await self._rebuild_region_fragment(layout, r, holders)
                 method = "rs-five"
-            await asyncio.to_thread(self.store.store_fragment, layout, r, data)
+            else:
+                await _complete_file_operation(self.store.store_fragment, layout, r, data)
+                method = "msr-halves"
         self.stats["last_repair"] = {"method": method, "bytes": self.stats["fetched_bytes"] - before,
                                      "step": b["body"]["step"], "region": r, "at": time.time()}
         self.stats["repairs"] += 1

@@ -212,3 +212,10 @@ stückweise in eine vorläufige Datei. Nach einem Verbindungsabbruch
 prüft die nächste Quelle vorhandene Stücke anhand des Layouts und
 überträgt fehlende Stücke. Die Wiederherstellung installiert erst
 nach vollständiger Digest-Prüfung.
+
+Falls keine Reparatur aus derselben Region und keine schnelle
+MSR-Reparatur möglich sind, lädt der Node fünf vollständige Fragmente in
+Dateien. Er prüft ihre Digests und rekonstruiert ausschließlich das
+fehlende Zielfragment. Der Dateicodec verarbeitet dazu schmale Streifen
+und prüft vor der Installation den erwarteten Digest. Tests prüfen
+Daten- und Paritätsfragmente für beide Codes.
