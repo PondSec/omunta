@@ -219,6 +219,26 @@ def test_chunks_and_fragments(world):
     assert ec.restore(layout["code"], {r: parts[r] for r in (0, 2, 3, 5, 6)}) == data
 
 
+def test_file_layout_matches_released_format_and_stores_fragment(world, tmp_path):
+    facts = HM.local_facts(world.ledger, None, 0)
+    snap = snapshot.export(world.ledger)
+    data = HM.snapshot_bytes(snap)
+    old_layout, old_parts = HM.make_layout(facts, data)
+    layout, parts = HM.make_layout_files(facts, snap, tmp_path)
+    assert (tmp_path / "snapshot.json").read_bytes() == data
+    assert layout == old_layout
+    assert {r: path.read_bytes() for r, path in parts.items()} == old_parts
+    store = HN.Store(str(tmp_path / "heal"))
+    assert store.store_fragment_file(layout, 3, parts[3]) == layout["code"]["full"][3]
+    with parts[3].open("r+b") as output:
+        first = output.read(1)
+        output.seek(0)
+        output.write(bytes([first[0] ^ 1]))
+    with pytest.raises(ValueError, match="bad fragment"):
+        store.store_fragment_file(layout, 3, parts[3])
+    assert store.read_fragment(layout, 3) == old_parts[3]
+
+
 # --------------------------------------------------------------------- store
 def test_staged_fragment_preserves_installed_copy_on_verification_failure(tmp_path, world, monkeypatch):
     monkeypatch.setattr(HM, "CHUNK", 71)

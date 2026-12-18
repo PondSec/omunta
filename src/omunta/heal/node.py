@@ -42,6 +42,14 @@ TYPES = frozenset(("heal_propose", "heal_sign", "heal_store", "heal_ack", "heal_
                    "heal_get_latest", "heal_latest", "heal_get", "heal_part", "heal_links"))
 
 
+def _sync_directory(path: Path) -> None:
+    fd = os.open(path, os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
 def atomic_write(path: Path, data: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=path.parent)
@@ -51,11 +59,7 @@ def atomic_write(path: Path, data: bytes) -> None:
             out.flush()
             os.fsync(out.fileno())
         os.replace(tmp, path)
-        dirfd = os.open(path.parent, os.O_RDONLY)
-        try:
-            os.fsync(dirfd)
-        finally:
-            os.close(dirfd)
+        _sync_directory(path.parent)
     finally:
         if os.path.exists(tmp):
             os.unlink(tmp)
@@ -64,6 +68,12 @@ def atomic_write(path: Path, data: bytes) -> None:
 # ===================================================================== store
 LEFTOVER_GRACE = 900               # seconds before an unreferenced fragment directory is removed
 HOLD_FILE = "hold-checkpoints"   # operator maintenance hold (also used by the process probe)
+
+
+def _read_fragment_chunk(path, index):
+    with path.open("rb") as source:
+        source.seek(index * HM.CHUNK)
+        return source.read(HM.CHUNK)
 
 
 class Store:
@@ -180,6 +190,20 @@ class Store:
         ec.verify(layout["code"], r, data)
         atomic_write(self.frag_path(layout["pin"], HM.layout_id(layout), r), data)
 
+    def store_fragment_file(self, layout: dict, r: int, source: Path) -> str:
+        dest = self.frag_path(layout["pin"], HM.layout_id(layout), r)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
+            staged = Path(tmp) / "fragment"
+            with source.open("rb") as original, staged.open("w+b") as output:
+                shutil.copyfileobj(original, output, length=HM.CHUNK)
+                output.flush()
+                digest = stream.verify_fragment(layout["code"], r, output)
+                os.fsync(output.fileno())
+            os.replace(staged, dest)
+            _sync_directory(dest.parent)
+        return digest
+
     def read_fragment(self, layout: dict, r: int) -> bytes:
         size = 128 * layout["code"]["w"]
         with self.frag_path(layout["pin"], HM.layout_id(layout), r).open("rb") as f:
@@ -188,9 +212,7 @@ class Store:
         return data
 
     def read_chunk(self, p, lid, r, i) -> bytes:
-        with self.frag_path(p, lid, r).open("rb") as f:
-            f.seek(i * HM.CHUNK)
-            return f.read(HM.CHUNK)
+        return _read_fragment_chunk(self.frag_path(p, lid, r), i)
 
     def read_half_chunk(self, p, lid, r, target, i) -> bytes:
         """Chunk i of the MSR helper half (rows with bit ``target`` = 0)."""
@@ -371,8 +393,8 @@ def _update_recovery_file(path: Path, offset: int, data: bytes, size: int) -> No
             output.write(data)
 
 
-async def _write_recovery_file(path, offset, data, size):
-    task = asyncio.create_task(asyncio.to_thread(_update_recovery_file, path, offset, data, size))
+async def _complete_file_operation(operation, *args, **kwargs):
+    task = asyncio.create_task(asyncio.to_thread(operation, *args, **kwargs))
     try:
         await asyncio.shield(task)
     except asyncio.CancelledError:
@@ -593,10 +615,12 @@ class HealService:
             await asyncio.sleep(delay)
             if any(st == body["step"] for st, _ in self.store.pins()):
                 return
-        p = HM.pin(body)
-        data = await asyncio.to_thread(HM.snapshot_bytes, snap)
-        layout, parts = await asyncio.to_thread(HM.make_layout, body, data)
-        lid = HM.layout_id(layout)
+        with tempfile.TemporaryDirectory(dir=self.store.root / "staging") as tmp:
+            layout, parts = await _complete_file_operation(HM.make_layout_files, body, snap, Path(tmp))
+            await self._release_proposal(body, snap["anchor"], layout, parts)
+
+    async def _release_proposal(self, body, anchor, layout, parts):
+        p = layout["pin"]
         st = {"body": body, "sigs": {}, "atts": {}, "receipts": {}, "layout": layout, "acks": {}}
         self.pending[p] = st
         self.stats["proposed"] += 1
@@ -619,7 +643,7 @@ class HealService:
             for r, (_, group) in enumerate(cfg.geometry.regions):
                 for seat in group:
                     if seat == me:
-                        jobs.append(self._self_store(body, layout, parts[r], r, nonce, expires, st))
+                        jobs.append(self._self_store(layout, parts[r], r, nonce, expires, st))
                     elif seat in conns:
                         jobs.append(self._push(conns[seat], seat, body, sigs, layout, parts[r], r, nonce, expires, st))
             results = await asyncio.gather(*jobs, return_exceptions=True)
@@ -633,7 +657,7 @@ class HealService:
                 log.warning("checkpoint %d withheld: coverage %s", body["step"], counts)
                 return
             bundle = {"body": body, "sigs": sigs, "attestations": atts, "layout": layout, "receipts": receipts,
-                      "anchor": snap["anchor"]}
+                      "anchor": anchor}
             self.check(bundle)
             await asyncio.to_thread(self.store.save_bundle, bundle)
             self.stats["released"] += 1
@@ -645,31 +669,30 @@ class HealService:
         finally:
             self.pending.pop(p, None)
 
-    async def _self_store(self, body, layout, data, r, nonce, expires, st):
-        await asyncio.to_thread(self.store.store_fragment, layout, r, data)
-        back = await asyncio.to_thread(self.store.read_fragment, layout, r)
+    async def _self_store(self, layout, source, r, nonce, expires, st):
+        digest = await _complete_file_operation(self.store.store_fragment_file, layout, r, source)
         me = self.own_seat()
         sig = self.node.signer.sign_storage_receipt(layout["pin"], me, r, HM.layout_id(layout),
-                                                     ec.digest(back), nonce, expires)
+                                                     digest, nonce, expires)
         st["receipts"][me] = [me, r, nonce, expires, sig]
 
-    async def _push(self, conn, seat, body, sigs, layout, data, r, nonce, expires, st):
+    async def _push(self, conn, seat, body, sigs, layout, source, r, nonce, expires, st):
         lid = HM.layout_id(layout)
         n = len(layout["chunks"][r])
         skey = ("stored", layout["pin"], lid, seat)
         stored = asyncio.get_running_loop().create_future()
         self.waiters[skey] = stored      # registered first: the receipt can overtake the last ack
         try:
-            await self._push_chunks(conn, seat, body, sigs, layout, data, r, nonce, expires, lid, n)
+            await self._push_chunks(conn, seat, body, sigs, layout, source, r, nonce, expires, lid, n)
             st["receipts"][seat] = await asyncio.wait_for(stored, self.timeout * 2)
         except asyncio.TimeoutError:
             log.info("heal push to %s: no receipt", seat)
         finally:
             self.waiters.pop(skey, None)
 
-    async def _push_chunks(self, conn, seat, body, sigs, layout, data, r, nonce, expires, lid, n):
+    async def _push_chunks(self, conn, seat, body, sigs, layout, source, r, nonce, expires, lid, n):
         for i in range(n):
-            chunk = data[i * HM.CHUNK:(i + 1) * HM.CHUNK]
+            chunk = await _complete_file_operation(_read_fragment_chunk, source, i)
             key = ("ack", layout["pin"], lid, r, i, seat)
             fut = asyncio.get_running_loop().create_future()
             self.waiters[key] = fut
@@ -877,13 +900,13 @@ class HealService:
         """Resume from disk, rechecking each cached chunk against this layout."""
         lid = HM.layout_id(layout)
         size = 128 * layout["code"]["w"]
-        await _write_recovery_file(destination, 0, b"", size)
+        await _complete_file_operation(_update_recovery_file, destination, 0, b"", size)
         for i in range(len(layout["chunks"][r])):
             try:
                 await asyncio.to_thread(_check_recovery_file, destination, layout, r, i)
             except Reject:
                 data = await self._fetch_full_chunk(conn, layout, lid, r, i)
-                await _write_recovery_file(destination, i * HM.CHUNK, data, size)
+                await _complete_file_operation(_update_recovery_file, destination, i * HM.CHUNK, data, size)
         await asyncio.to_thread(_check_recovery_file, destination, layout, r)
         return destination
 

@@ -165,9 +165,17 @@ Beim Wiederherstellen lädt der Node fünf Regionen in Dateien und berechnet
 daraus die Snapshot-Datei in Streifen. Bei einem Neuversuch prüft er jedes
 vorhandene Stück gegen das gewählte Layout und lädt nur fehlende oder
 beschädigte Stücke erneut. Die rekonstruierte Datei wird nach Prüfung des
-Gesamtdigests an den Staging-Import übergeben. Snapshot-Erzeugung und
-JSON-Dekodierung benötigen weiterhin Speicher für den Snapshot. Für das
-bestehende Peer-Format gilt weiterhin das 64-MiB-Limit.
+Gesamtdigests an den Staging-Import übergeben. Auf `17d7e4f` stellten acht
+Guardians nach Löschen ihrer Ledger im 29-Prozess-Lauf je fünf Fragmente
+wieder her. Die Teilnahme wurde 49,74 s nach dem Neustart freigegeben.
+Der gemeinsame Ledgerzustand war nach 80,72 s erreicht.
+
+Der Proposer serialisiert nun in eine Datei, kodiert die Fragmente in
+Streifen und versendet sie chunkweise. Ein Bytevergleich prüft die
+Snapshot-Datei, die sieben Fragmente und das signierte Layout gegen das
+bestehende Format. Snapshot-Zustand und JSON-Dekodierung benötigen
+weiterhin Speicher proportional zum Zustand. Für das bestehende
+Peer-Format gilt weiterhin das 64-MiB-Limit.
 
 ## 9. SCALE-001i · Frühe Commit-Stimmen
 
