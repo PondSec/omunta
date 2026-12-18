@@ -250,6 +250,18 @@ def build(node, p2p_peers=lambda: [], submit=None) -> Router:
         pending = [{"txid": t, "status": "pending"} for t in led.mem_tx]
         return jsonr({"recent": list(reversed(items)), "pending": pending})
 
+    @r.get("/v1/pocc")
+    async def pocc_work(req):
+        from .pocc import work
+        if not led.params.pocc:
+            raise HTTPError(404, "PoCC profile required")
+        ids = req.query.get("cred", [])
+        if len(ids) != 1 or not hexstr(ids[0], 32):
+            raise HTTPError(400, "one credential id required")
+        if ids[0] not in led.reg.s["ocgp"]["members"]:
+            raise HTTPError(404, "unknown credential")
+        return jsonr(work(led.reg, ids[0]))
+
     @r.get("/v1/ocgp")
     async def cooperative(req):
         if led.reg.ocgp is None:
