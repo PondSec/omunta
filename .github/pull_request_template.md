@@ -1,14 +1,15 @@
 ## TODO.md
 
-- Betroffene ID(s): <!-- z. B. SCALE-001b -->
-- [ ] Eintrag in [TODO.md](../TODO.md) inhaltlich aktualisiert (Status, Stand, Beleg, Restarbeit)
-- [ ] Zeile im Änderungsprotokoll von TODO.md ergänzt
-- [ ] `make todo-check` und `make todo-diff BASE=dev` bestanden
+- ID(s) / Betroffene ID(s): <!-- e.g. SCALE-001b -->
+- [ ] TODO.md entry updated in substance (status, state, evidence, remaining work) / Eintrag inhaltlich aktualisiert
+- [ ] Line added to the change log in TODO.md / Zeile im Änderungsprotokoll ergänzt
+- [ ] `make todo-check` and `make todo-diff BASE=dev` pass / bestanden
+- [ ] README, website status and whitepaper still current (or not affected) / README, Website und Whitepaper aktuell
 
-## Änderung
+## Change / Änderung
 
-<!-- Was und warum. Konsens- oder Geldänderung: Test, docs/v19/PROTOCOL.md, CHANGELOG.md -->
+<!-- What and why. Consensus or money change: test, docs/v19/PROTOCOL.md, CHANGELOG.md -->
 
 ## Tests
 
-<!-- Welche Suiten liefen auf welchem Stand -->
+<!-- Which suites ran on which commit / Welche Suiten liefen auf welchem Stand -->

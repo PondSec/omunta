@@ -19,10 +19,10 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 4 | 13 | 9 | 0 | 0 | 17 | 0 | 0 | 43 |
-| P1 | 13 | 3 | 6 | 0 | 6 | 5 | 0 | 0 | 33 |
+| P1 | 13 | 3 | 7 | 0 | 6 | 5 | 0 | 0 | 34 |
 | P2 | 3 | 1 | 3 | 0 | 1 | 1 | 0 | 0 | 9 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **21** | **17** | **19** | **0** | **7** | **23** | **1** | **0** | **88** |
+| **Summe** | **21** | **17** | **20** | **0** | **7** | **23** | **1** | **0** | **89** |
 
 Offene P0-Einträge (26): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [Q7-003b](#q7-003b--wiederaufnahme-nach-halt-im-28er-netz), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
@@ -1141,6 +1141,18 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
+### DOC-003 – Englische Fassungen der aktuellen Dokumentation
+- Status: IN_PRUEFUNG
+- Priorität: P1
+- Bereich: Dokumentation
+- Abhängigkeiten: RELEASE-001g, DOC-002
+- Abnahme: Regeln (CONTRIBUTING, AGENTS, CLAUDE, PR-Vorlage) zweisprachig mit Englisch zuerst; zu jedem aktuellen deutschen Dokument in docs/v32, docs/v32/aq7, docs/heal, docs/v31, docs/v028 und research/v32 eine englische Fassung `NAME.en.md` mit Verweis auf das Original; README und docs/README.md verlinken die englischen Fassungen; historische Berichte v20–v26 bleiben deutsch und sind als historisch markiert (Entscheidung des Eigentümers 2026-12-18).
+- Stand: Regeln zweisprachig. 44 englische Fassungen: docs/v32/aq7 (21), docs/v32 (12), docs/heal (3), docs/v31 (1), docs/v028 (4), research/v32 (3, DEV_REGRESSION, TEST_REPORT_V32, BASELINE). Nicht übersetzt sind nur erzeugte Dateien: docs/v32/ABNAHMEMATRIX.md (aus TODO.md, Feldnamen bleiben deutsch) und research/v32/TABLES.md (aus Rohdaten). Bei Abweichungen gilt das deutsche Original. Zahlen nur umformatiert (Dezimalpunkt, Tausendertrennzeichen), nicht neu berechnet; überholte Aussagen in historischen Berichten sind mit kurzen Hinweisen versehen (z. B. Lizenz inzwischen Apache-2.0, Q7-003b inzwischen behoben). docs/README.md verlinkt im Abschnitt „Current research“ nur noch die englischen Fassungen und erklärt die Sprachregel; README hat einen Abschnitt „Language“.
+- Beleg: [docs/README.md](docs/README.md), [docs/v32/aq7/README.en.md](docs/v32/aq7/README.en.md), [docs/heal/STATUS.en.md](docs/heal/STATUS.en.md), [docs/v31/SYBIL_UND_SPEICHER.en.md](docs/v31/SYBIL_UND_SPEICHER.en.md), [CONTRIBUTING.md](CONTRIBUTING.md)
+- Restarbeit: Fachliche Durchsicht der Übersetzungen durch den Eigentümer; künftige Änderungen an deutschen Dokumenten im selben Änderungssatz in beide Fassungen übernehmen (Regel in CLAUDE.md und AGENTS.md).
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
+
 ### WEB-001 – Informationsseite omunta.org
 - Status: IN_PRUEFUNG
 - Priorität: P2
@@ -1280,3 +1292,5 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | RELEASE-001g, DOC-002, WEB-001, RELEASE-001c | neu: IN_PRUEFUNG | Secret-Scan der Historie ohne echte Treffer; README und Dokumentationsindex neu; englisches Whitepaper (Web und PDF) mit Build; statische Informationsseite DE/EN ohne Tracking; Lizenzangabe in KNOWN_LIMITATIONS korrigiert | Review durch Eigentümer, Repository öffentlich schalten, Hosting und Veröffentlichung |
 | 2026-12-18 | DOC-002 | IN_PRUEFUNG | PDF-Fassung als LaTeX-Paper neu gesetzt (11 Seiten, Satz/Beweis, Abbildungen, Literatur); Build über latexmk | Review durch Eigentümer |
 | 2026-12-18 | BASE-001g | neu: ERLEDIGT | Profiltest leitet AQ7-Profile aus `AQ7_PROFILES` ab; Stapelprofil wurde fälschlich als Dual-Profil geprüft | – |
+| 2026-12-18 | DOC-003 | neu: IN_ARBEIT | Regeln zweisprachig; englische Fassungen für docs/v32 und docs/v32/aq7 | heal, v31, v028, research/v32, README |
+| 2026-12-18 | DOC-003 | IN_ARBEIT → IN_PRUEFUNG | englische Fassungen auch für docs/heal, docs/v31, docs/v028 und research/v32 (insgesamt 44); Dokumentationsindex und README auf die englischen Fassungen umgestellt | Durchsicht durch Eigentümer |
