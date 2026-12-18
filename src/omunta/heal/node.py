@@ -384,6 +384,13 @@ def stage_restore(genesis: dict, cfg, body: dict, data: bytes | Path, path: Path
     return {"step": a["step"], "head": a["head"], "coins": len(a["spent"]), "conserved": a["supply"]["conserved"]}
 
 
+def stage_recovery_candidate(genesis, cfg, body, data, path, attestations):
+    """Reuse one private candidate slot after failed or interrupted restores."""
+    for suffix in ("", "-wal", "-shm", "-journal"):
+        path.with_name(path.name + suffix).unlink(missing_ok=True)
+    return stage_restore(genesis, cfg, body, data, path, attestations)
+
+
 def _update_recovery_file(path: Path, offset: int, data: bytes, size: int) -> None:
     """Keep already downloaded chunks while bounding the staging file's size."""
     with path.open("r+b" if path.exists() else "w+b") as output:
@@ -396,7 +403,7 @@ def _update_recovery_file(path: Path, offset: int, data: bytes, size: int) -> No
 async def _complete_file_operation(operation, *args, **kwargs):
     task = asyncio.create_task(asyncio.to_thread(operation, *args, **kwargs))
     try:
-        await asyncio.shield(task)
+        return await asyncio.shield(task)
     except asyncio.CancelledError:
         await asyncio.gather(task, return_exceptions=True)
         raise
@@ -1026,7 +1033,7 @@ class HealService:
         raise Reject("no valid checkpoint at or above the fresh quorum floor")
 
     async def restore(self):
-        """Retry with backoff; a failed attempt leaves its staging path isolated."""
+        """Retry with backoff in the same private recovery directory."""
         for attempt in range(1, 1000):
             if await self.restore_once(attempt):
                 return
@@ -1082,9 +1089,11 @@ class HealService:
             good = await self.fetch_five(layout, self.holders_for(layout, replies), directory=recovery)
             data = recovery / "snapshot.json"
             await asyncio.to_thread(stream.restore_file, layout["code"], good, data)
-            path = self.store.root / "staging" / HM.pin(body) / f"ledger-{secrets.token_hex(4)}.sqlite3"
-            facts = await asyncio.to_thread(stage_restore, self.ledger.genesis, self.ledger.config(), body, data, path,
-                                            bundle["attestations"])
+            path = recovery / "candidate.sqlite3"
+            facts = await _complete_file_operation(
+                stage_recovery_candidate, self.ledger.genesis, self.ledger.config(), body, data, path,
+                bundle["attestations"],
+            )
             job.update(state="staged", path=str(path), regions=sorted(good), fetch_s=round(time.time() - t_fetch, 3),
                        fetched_bytes=len(good) * 128 * layout["code"]["w"], staged=facts,
                        staged_s=round(time.time() - t0, 3))

@@ -527,8 +527,11 @@ def test_file_fetch_resumes_and_stages_verified_ledger(world, tmp_path, monkeypa
 
     snapshot_file = directory / "snapshot.json"
     HN.stream.restore_file(layout["code"], files, snapshot_file)
-    path = tmp_path / "recovered.sqlite"
-    HN.stage_restore(world.genesis, world.cfg, facts, snapshot_file, path, bundle["attestations"])
+    path = directory / "candidate.sqlite3"
+    for suffix in ("", "-wal", "-shm", "-journal"):
+        path.with_name(path.name + suffix).write_bytes(b"interrupted import")
+    HN.stage_recovery_candidate(world.genesis, world.cfg, facts, snapshot_file, path, bundle["attestations"])
+    assert sorted(directory.glob("candidate.sqlite3*")) == [path]
     with closing(Ledger(world.genesis, str(path))) as recovered:
         assert HN.ledger_view(recovered) == HN.ledger_view(world.ledger)
 

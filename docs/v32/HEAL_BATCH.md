@@ -107,3 +107,8 @@ Erzeugung berechnet die Roots und prüft zugleich die Codec-Digests. Der
 Layout-Prüfer erlaubt bis zu 256 MiB Snapshotdaten. Der Node verwendet
 weiterhin das bisherige Layout mit seiner 64-MiB-Grenze. Der Empfang des
 neuen Layouts und der speicherbegrenzte Import bleiben offen.
+
+Der Node verwendet bei jedem Recovery-Versuch dieselbe private SQLite-Datei.
+Ein Neuversuch verwirft den zuvor unvollständigen Import samt SQLite-Seitendateien.
+Bereits geprüfte Fragmentstücke bleiben im Abrufverzeichnis erhalten. Beim
+Abbruch wartet der Node auf den laufenden Datei-Import, bevor er ihn freigibt.

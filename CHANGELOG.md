@@ -18,6 +18,8 @@
 
 # v0.32 vault, PoCC, rotation and money lab work on dev
 
+- HEAL-001b: Node recovery reuses one SQLite candidate across attempts and retains verified fragment pieces after an interrupted import.
+
 - POCC-001: `pocc.Registry.register` accepts an optional ticket key; with it, a space record counts only if its plot id equals `space_tickets.plot_id(ticket_pub, index)`, and a foreign plot id no longer claims ownership. Lab profile only, no genesis or consensus change.
 - POCC-001: `tools/v32/pocc_probe.py` measures the concurrent 1.75 MiB upload probe over TCP with an emulated shared uplink.
 - VAULT-001b: lab vault service `omunta.v32.vault_service` with separate holder processes (atomic fragment files, Merkle check on upload, inventory, fetch, storage proofs) and a wallet-side client with catalogue, upload journal, resume and status. Runs next to `omuntad`, not inside it.
