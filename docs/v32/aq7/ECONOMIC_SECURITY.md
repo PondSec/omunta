@@ -96,6 +96,27 @@ fristgerecht zertifizierten Beweis ab. Ihr Euro-Wert bleibt offen. In der
 Laborengine wird keine Münze vernichtet: Gebühren werden aufgeteilt, und `supply_check`
 prüft die Geldmenge nach jedem Block.
 
+### Halbierungen, Emissionsende und Reserve-Rundung (ECON-001, 2026-12-18)
+
+Geprüft in [tests/v32/test_econ_halving_reserve.py](../../../tests/v32/test_econ_halving_reserve.py)
+(**PROVEN** für die Planwerte, **getestet** für das zertifizierte Register):
+
+* Alle 31 Halbierungsgrenzen: `reward(b) = reward(b−1) >> 1`, und `scheduled_between` stimmt in einem
+  Fenster um jede Grenze mit der Einzelsumme überein. Nach dem letzten belohnten Slot
+  (31 × 420.420 − 1 = 13.033.019, nach rund 124 Jahren) ist die Emission 0. Die Gesamtsumme ist exakt `MAX_SUPPLY_ATOMS`.
+* Eine Ära dauert 1.459,8 Tage. Nach 30 Jahren (365,25 Tage) sind 7 Ären vollständig. Dann sind
+  1.671.867.187.500.000 Atome geplant, also 99,42 % der Obergrenze.
+* Die 46-%-Reserve mit kumulativer Rundung (`reserve_part`) sperrt über beliebige Gutschriften aus allen
+  Ären, bis hinunter zu 1-Atom-Belohnungen, immer genau `⌊Summe · 46/100⌋`. Kein Atom geht verloren
+  oder entsteht (Hypothesis, 300 Folgen). 100 Gutschriften zu 1 Atom sperren genau 46 Atome.
+* Das zertifizierte Register überquert die zweite Halbierung und das Emissionsende mit ausgelassenen
+  Dienstsitzen. In jedem Schritt gilt `scheduled = issued + unissued`, die Geldmengenidentität und
+  `burned = 0`. Nach dem letzten Slot wächst die Emission nicht mehr, und ein Replay stellt denselben
+  Zustand her.
+* `ESI_GUARANTEED` wird nur mit dokumentierten **und** verifizierten Annahmen grün
+  ([tests/v25/test_esi.py](../../../tests/v25/test_esi.py),
+  `test_guaranteed_status_requires_verified_assumptions`). Heute erfüllt kein Netz diese Bedingung.
+
 ## Folgerungen
 
 * Mit wachsender Teilnehmerzahl steigen die modellierten Angriffskosten linear, aber nur
