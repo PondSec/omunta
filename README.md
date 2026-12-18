@@ -180,7 +180,7 @@ historical key compromise and economic attack costs; see
 
 ## License
 
-No license has been granted yet. The project owner has to choose one (Apache-2.0
-is proposed in [LICENSE-DECISION.md](LICENSE-DECISION.md)). Until then all
-rights are reserved by the owner. Vendored third-party code keeps its own
-license (`src/omunta/wallet/static/vendor/README.md`).
+Omunta is released under the [Apache License 2.0](LICENSE), which includes an
+explicit patent grant (see [NOTICE](NOTICE) and
+[LICENSE-DECISION.md](LICENSE-DECISION.md)). Vendored third-party code keeps
+its own license (`src/omunta/wallet/static/vendor/README.md`).

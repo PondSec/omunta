@@ -83,10 +83,10 @@ def main():
     sbom = {
         "bomFormat": "CycloneDX", "specVersion": "1.5", "serialNumber": f"urn:uuid:{uuid.uuid4()}", "version": 1,
         "metadata": {"timestamp": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-                     "component": component("omunta", __version__, None, f"pkg:pypi/omunta@{__version__}",
+                     "component": component("omunta", __version__, "Apache-2.0", f"pkg:pypi/omunta@{__version__}",
                                             kind="application",
-                                            desc="Omunta research private testnet; license not yet chosen"),
-                     "properties": [{"name": "omunta:license", "value": "undecided (see LICENSE-DECISION.md)"}]},
+                                            desc="Omunta research private testnet"),
+                     "properties": [{"name": "omunta:license", "value": "Apache-2.0 (see LICENSE, NOTICE)"}]},
         "components": comps,
     }
     with open(os.path.join(out, f"omunta-{__version__}.cdx.json"), "w") as f:

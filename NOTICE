@@ -1,0 +1,6 @@
+Omunta
+Copyright 2026 Joshua Dean Pond and the Omunta developers
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+Vendored third-party code keeps its own license; see
+src/omunta/wallet/static/vendor/README.md.
