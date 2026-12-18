@@ -71,6 +71,11 @@ Abrufe. Eine weitere Quelle erhält erst nach Abschluss oder Abbruch einen
 Platz. Die Obergrenze hängt von der Größe zweier Zertifikate ab, auch wenn
 mehr Guardians Quellen anbieten.
 
+Im nativen Versuch behält der Empfänger bei Verbindungsverlust die bisher
+eingegangenen Teile. Nach erneuter Authentifizierung desselben Angebots
+fordert er nur fehlende Teile an. Andere Digests werden als Wiederholung
+abgewiesen. Das vollständige Zertifikat wird anschließend geprüft.
+
 `python -m pytest -q tests/v32/test_cert_parts.py` prüft 336 echte Signaturen.
 Ein Rahmen mit allen Signaturen scheitert am unveränderten 2-MiB-Limit.
 Elf Teile mit je bis zu 32 Einträgen passen einzeln in 256 KiB. Der Empfänger

@@ -147,7 +147,7 @@ def test_large_certificate_reconnects_over_peer_frames(tmp_path, registry):
             reader, writer = await asyncio.open_connection(*address)
             peer = Conn(reader, writer, outbound=True, addr=address)
             try:
-                return await receive_certificate(peer, downloads, seat, timeout=5)
+                return await receive_certificate(peer, downloads, seat, timeout=5, resume=registry)
             finally:
                 peer.close()
                 await writer.wait_closed()
@@ -156,15 +156,22 @@ def test_large_certificate_reconnects_over_peer_frames(tmp_path, registry):
             address = server.sockets[0].getsockname()
             with pytest.raises(asyncio.IncompleteReadError):
                 await retrieve(address)
-            with pytest.raises(Reject, match="no download"):
-                downloads.buffered_bytes(seat)
+            if registry:
+                assert downloads.buffered_bytes(seat) == len(offer.frames[0])
+                changed = H(["different retry pin"])
+                alternative = parts.announcement(cfg, msg, 10, seat, len(sigs), changed)
+                with pytest.raises(Reject, match="different retry offer"):
+                    downloads.open(seat, len(sigs), changed, pq.sign(seed_of(epoch.holders[0]), alternative), resume=True)
+            else:
+                with pytest.raises(Reject, match="no download"):
+                    downloads.buffered_bytes(seat)
             assembled = await retrieve(address)
             assert assembled == sigs
             if registry:
                 check_qc(dict(qc, sigs=assembled), cfg, chain=CHAIN, obj=REGISTRY, step=10,
                          parent=qc["parent"], phase="commit", value=qc["value"])
 
-        assert requests == [[0, 1], list(range(len(offer.frames)))]
+        assert requests == [[0, 1], list(range(int(registry), len(offer.frames)))]
         assert max(replies) < MAX_WIRE // 2
 
     asyncio.run(exchange())

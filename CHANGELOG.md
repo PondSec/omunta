@@ -42,6 +42,7 @@
 - Wallets fetch all pages of a large AQ7 genesis, verify the pinned fingerprint and install the cache atomically.
 - SCALE-001h verifies native AQ7 registry COMMIT certificates reassembled from bounded frames after reconnecting in the TCP transport lab.
 - Certificate reassembly holds at most two active sources per statement and round.
+- Native AQ7 certificate transfers can resume from missing parts after re-authenticating the same signed offer.
 - An 84-guardian scale probe records its startup failure on the shared four-core host. The probe now stops after a failed startup and signals its daemons together.
 - SCALE-001f defines a separate delivery-batch signing domain that binds the genesis fingerprint, certified assignment and current AQ7 registry configuration.
 - SCALE-001f adds `v32-aq7-delivery-batch` for private research. Certified registry rounds can carry a verified delivery batch, with the same settlement and independent reserve replay as individual receipts.

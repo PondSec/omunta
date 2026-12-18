@@ -56,6 +56,11 @@ The receiver allows two active downloads per statement and round. A new
 source can start after one finishes or is aborted. The memory bound depends
 on the size of two certificates even when more guardians offer a copy.
 
+In the native test the receiver retains parts across a disconnect. After
+authenticating the same signed offer again, it requests only missing parts.
+It rejects a different pin as a retry and verifies the complete certificate
+after reassembly.
+
 `python -m pytest -q tests/v32/test_cert_parts.py` checks 336 real signatures. A frame with all signatures fails at
 the unchanged 2 MiB limit. Eleven parts of up to 32 entries each fit individually into 256 KiB. The receiver holds at
 most ceil(seats / 32) such byte strings plus management data and temporarily decoded signatures. The expected digest

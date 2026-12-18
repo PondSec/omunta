@@ -109,13 +109,18 @@ class RoundDownloads:
         self._active = {}
         self._closed = False
 
-    def open(self, source, count, pin, signature):
+    def open(self, source, count, pin, signature, *, resume=False):
         require(not self._closed, "download round closed")
         offer = announcement(self.cfg, self.message, self.round_number, source, count, pin)
-        require(source not in self._active, "source already downloading")
-        require(len(self._active) < MAX_ACTIVE_DOWNLOADS, "certificate download slots full")
+        existing = self._active.get(source)
+        if existing is not None:
+            require(resume, "source already downloading")
+            require((existing.count, existing.pin) == (count, pin), "different retry offer")
+        else:
+            require(len(self._active) < MAX_ACTIVE_DOWNLOADS, "certificate download slots full")
         require(pq.verify(config_view(self.cfg).key_of[source], offer, signature), "announcement signature")
-        self._active[source] = Receiver(self.cfg, self.message, count, pin)
+        if existing is None:
+            self._active[source] = Receiver(self.cfg, self.message, count, pin)
 
     def _receiver(self, source):
         require(type(source) is str and source in self._active, "no download from source")
@@ -123,6 +128,10 @@ class RoundDownloads:
 
     def add(self, source, frame):
         self._receiver(source).add(frame)
+
+    def missing(self, source):
+        receiver = self._receiver(source)
+        return [i for i in range(receiver.parts) if i not in receiver._frames]
 
     def buffered_bytes(self, source):
         return self._receiver(source).buffered_bytes
