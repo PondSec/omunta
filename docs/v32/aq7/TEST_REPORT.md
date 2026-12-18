@@ -52,3 +52,9 @@ unter paralleler CPU-Last wurde wegen fehlender API-Stichproben abgebrochen.
 Die [Rohdaten der abgeschlossenen Läufe](../../../research/v32/scaling/q7-recovery-pilots.json)
 und die [Protokollregeln zur Startfreigabe](../../v19/PROTOCOL.md#8-consensus)
 dokumentieren den aktuellen Stand.
+
+Die Partitionssimulation hat bei AQ7 einen separaten Diagnosefehler ausgelöst.
+Der bisherige Übergangsbericht fragte lokale Regionalschwellen für die
+Dual-Regel ab. AQ7 meldet jetzt die Summe der fünf größten gedeckelten
+Defizite und das erlaubte Budget. Regressionen prüfen die Haltemuster für
+28 und 56 Sitze und den Wechsel über die Grenze bei Rückkehr eines Sitzes.

@@ -535,7 +535,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Nach Halt durch h + 1 Ausfälle und Neustart eines Sitzes läuft das Netz in reproduzierbar begrenzter Zeit weiter; Ursache dokumentiert und getestet.
 - Stand: Im AQ7-Mehrprozesslauf hatte der zurückgekehrte Sitz dieselbe View und 20 frische Sitzmeldungen, blieb aber durch das unabhängige Startquorum gesperrt. Die 20 anderen Sitze scheitern am regionalen Quorum, das mit dem zurückgekehrten Sitz wieder erreichbar ist. Q7/AQ7 dürfen den eigenen berechtigten Sitz beim Start mit intaktem Ledger mitzählen. Die Aufholhöhe kommt weiter von authentifizierten Peers. Signaturjournalprüfung, Restore-Sperren und Konsensquorum bleiben wirksam.
 - Beleg: [Prozessmessungen für Q7 und AQ7](docs/v32/aq7/TEST_REPORT.md#q7-003b--wiederanlauf-und-partition-mit-28-guardians), [Regressionstest für beide Profile](tests/heal/test_operational.py), [Startfreigabe](docs/v19/PROTOCOL.md#8-consensus)
-- Restarbeit: Die Basisläufe stehen für beide Profile. AQ7 hat im Pilot nach dem Neustart wieder zertifiziert und nach einer 14/14-Partition in 21,74 s fortgesetzt. Wiederholte Neustarts und Wiederanlaufzeiten beider Profile auswerten und die Q7-Partition nachmessen.
+- Restarbeit: Die Basisläufe stehen für beide Profile. AQ7 hat im Pilot nach dem Neustart wieder zertifiziert und nach einer 14/14-Partition in 21,74 s fortgesetzt. Die Übergangsdiagnose erklärt den regionalen Defizitwert für 28 und 56 AQ7-Sitze. Wiederholte Neustarts und Wiederanlaufzeiten beider Profile auswerten sowie die Q7-Partition dokumentieren.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1190,3 +1190,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | SCALE-001f | IN_ARBEIT | Node nimmt vollständig signierte Lieferstapel über den bestehenden Nachrichtenpfad an. SQLite-Neustart, Vorschlag, Scope-Löschung und verifizierte Abrechnung geprüft. | Automatische Sammlung, Teilnachrichten und Prozessprüfung |
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Veraltete Prüfsumme von tests/heal/test_operational.py in HEAL-SHA256SUMS korrigiert; Manifesttest wieder grün. | – |
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Werkzeug tools/heal/heal_sums.py (write/check) für HEAL-SHA256SUMS; ledger.py-Prüfsumme nach 33cbeb5 korrigiert; Schritt in die Commit-Reihenfolge aufgenommen. | – |
+| 2026-12-18 | Q7-003b | IN_ARBEIT | Die durch AQ7-Partitionssimulation reproduzierte Ausnahme in der Übergangsdiagnose behoben. Regionale Defizitwerte und Rückkehr eines Sitzes für 28 und 56 Sitze geprüft. | Wiederanlaufmessreihen auswerten |

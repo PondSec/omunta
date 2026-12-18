@@ -18,6 +18,7 @@
 - The Q7-003b partition probe interrupts the TLS paths between two groups of 14 running guardians and verifies certified histories during the split and after reconnection.
 - Q7-003b probes poll live control endpoints concurrently and count a restart as timely only if all responses arrive within the observation deadline.
 - Q7-003b records baseline stalls for both Q7 profiles and the first AQ7 recovery pilot after the startup gate fix. The AQ7 partition pilot resumed 21.74 seconds after reconnection.
+- The AQ7 transition diagnostics report the worst five-region deficit load and its budget at the quorum boundary.
 - SCALE-001i bounds the number of future-message buckets by allocating them only for accepted messages. The status API reports peak occupancy and dropped messages.
 - SCALE-001f defines a separate delivery-batch signing domain that binds the genesis fingerprint, certified assignment and current AQ7 registry configuration.
 - SCALE-001f adds `v32-aq7-delivery-batch` for private research. Certified registry rounds can carry a verified delivery batch, with the same settlement and independent reserve replay as individual receipts.

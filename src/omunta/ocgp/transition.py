@@ -10,7 +10,8 @@ never lift a freeze.
 """
 from __future__ import annotations
 
-from ..core.quorum import DUAL, Q7, q7_score
+from ..core import aq7
+from ..core.quorum import AQ7, DUAL, Q7, q7_score
 
 CAPACITY = "quorum-capacity-missing"
 
@@ -24,25 +25,27 @@ def quorum_diagnosis(cfg, seats) -> dict:
     out = {"rule": geo.rule, "config_version": cfg.version, "config": cfg.digest,
            "counted": len(counted), "ignored": len(set(seats) - counted), "per_region": counts,
            "satisfied": geo.satisfied(counted)}
+    flat = geo.flat
+    missing = []
+    if len(counted) < flat:
+        missing.append(f"{flat - len(counted)} more distinct signing seats (have {len(counted)}, need {flat})")
     if geo.rule == Q7:
         score = q7_score(counts)
         out["score"] = score
-        missing = []
-        if sum(counts) < 19:
-            missing.append(f"{19 - sum(counts)} more distinct signing seats (have {sum(counts)}, need 19)")
         if score < 8:
             missing.append(f"q7 score {score} < 8: votes after the first in the five weakest regions")
-        out["missing"] = missing
+    elif geo.rule == AQ7:
+        load = aq7.worst_group_load(counts, geo.per_region)
+        budget = aq7.params(geo.per_region).h
+        out.update(deficit_load=load, deficit_budget=budget)
+        if load > budget:
+            missing.append(f"aq7 deficit load {load} > {budget}: sum of the five largest capped deficits")
     else:
-        flat = geo.flat
         live = sum(c >= q for c, q in zip(counts, geo.local))
-        missing = []
-        if sum(counts) < flat:
-            missing.append(f"{flat - sum(counts)} more distinct signing seats (have {sum(counts)}, need {flat})")
         if live < geo.regional:
             missing.append(f"{geo.regional - live} more regions at their local threshold "
                            f"(have {live}, need {geo.regional})")
-        out["missing"] = missing
+    out["missing"] = missing
     return out
 
 

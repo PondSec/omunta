@@ -11,6 +11,7 @@ from omunta.core.certs import ConfigView, check_qc, qc_message
 from omunta.core.codec import Reject
 from omunta.core.quorum import AQ7, DUAL, Q7, Geometry, geometry
 from omunta.core.registry import REGISTRY, Registry
+from omunta.ocgp.transition import capacity_diagnosis
 
 
 def aq7_world(n=4, *, profile="v32-adaptive-q7", **kw):
@@ -71,6 +72,20 @@ def test_56_guardian_genesis_and_registry():
     assert reg.geometry.n == 56 and reg.geometry.flat == 38
     a = reg.geometry.analysis()
     assert a["min_blocking"] == 18 and a["global_overlap"] == 20 and a["regional_overlap"]["seats"] == 2
+
+
+@pytest.mark.parametrize("n, absent_over_budget", [(4, (3, 3, 2)), (8, (7, 7, 4))])
+def test_aq7_capacity_diagnosis_explains_regional_halt(n, absent_over_budget):
+    cfg = aq7_world(n).reg.config()
+    missing = {f"r{r}-g{i}" for r, count in enumerate(absent_over_budget) for i in range(count)}
+    reachable = cfg.eligible - missing
+    halted = capacity_diagnosis(cfg, reachable | {"unregistered"})
+    assert len(reachable) >= cfg.geometry.flat
+    assert not halted["capacity"] and halted["ignored"] == 1
+    assert halted["deficit_load"] == halted["deficit_budget"] + 1
+    assert "aq7 deficit load" in halted["missing"][0]
+    recovered = capacity_diagnosis(cfg, reachable | {min(missing)})
+    assert recovered["capacity"] and recovered["missing"] == []
 
 
 def _qc(w, cfg, seats, value="ab" * 32):
