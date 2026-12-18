@@ -82,6 +82,8 @@ The [strict registry audit](src/omunta/audit/sybil.py) checks static seat and pr
 A [lab audit for fixed unit rotations](docs/v32/aq7/SYBIL_RESISTANCE.en.md#12-sybil-001a--fixed-unit-rotation-lab-only) checks coalition limits given externally established control groups.
 Details, measurements and open problems: [Sybil resistance](docs/v32/aq7/SYBIL_RESISTANCE.en.md).
 
+See [Docker TCP measurements](docs/v32/aq7/SYBIL_RESISTANCE.en.md#14-docker-tcp-measurements-and-registry-replay) for a separate three-receiver PoCC experiment and signed registry replay.
+
 ## Quick start: local devnet in Docker
 
 ```sh

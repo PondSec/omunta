@@ -494,3 +494,28 @@ hinreichende Bedingungen für statische Verfügbarkeit, ehrliche Quorenschnittme
 und ehrliche Mehrheit in jeder möglichen Prüferzuweisung. Bei falsch reicht
 die Schranke nicht aus. Nach jeder Änderung erneut prüfen. Keine automatische
 Zulassungsregel oder Vorhersage künftiger Wahlen. Siehe `tests/v32/test_sybil_audit.py`.
+
+## 14. Docker-TCP-Messung und Registry-Wiedergabe
+
+Im Checkout mit Docker sowie den Extras test und v31-lab ausführen.
+
+```sh
+python tools/v32/docker_probe.py > /tmp/omunta-rates.json &&
+OMUNTA_DOCKER_RATES=/tmp/omunta-rates.json python -m pytest -q tests/v32/test_docker_probe.py
+```
+
+Ohne Variable verwendet der Test die [Messdaten](../../../research/v32/sybil/docker-rates.json).
+Ein Sender und drei Empfänger teilen eine interne Docker-Bridge und die
+monotone Host-Uhr. Jeder Empfänger prüft noncegebundene Inhalte und zählt
+TCP-Nutzdaten nach vier Sekunden Vorlauf für 20 Sekunden. Der Sender
+versetzt Schreibvorgänge um 10/60/150 ms mit 0–8 ms Schwankung auf
+Anwendungsebene. Vier Identitäten haben feste Anteile von zusammen knapp
+10 Mbit/s. Paketverlust, Kernel-Engpass und unabhängige WAN-Pfade fehlen.
+
+Der Host spielt die dreifachen Einzelraten mit Laborsignaturen und k18-Belegen
+in zwei Registrys ein. Die Empfänger signieren nicht für aktive Sitze.
+Bei 8,4 Mbit/s vergeben beide eine Epocheneinheit. Bei 3,3 Mbit/s auf zwei
+Strömen, sechs Sekunden Pause oder vorzeitigem Ende eines Stroms vergibt nur
+das ursprüngliche Profil eine Einheit. Beide vergeben null je aufgeteilter
+Identität. Das strikte Profil kann einen ehrlichen gestörten Anschluss
+abweisen. Geprüft ist eine Epoche vor Abschluss der Probezeit.

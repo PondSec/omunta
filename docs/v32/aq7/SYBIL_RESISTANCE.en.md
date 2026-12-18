@@ -474,3 +474,27 @@ honest quorum intersection and an honest majority in every possible assigned
 probe set. A false result means the bound is insufficient. Recheck after each
 change. The function does not enforce admission or predict future elections.
 See `tests/v32/test_sybil_audit.py`.
+
+## 14. Docker TCP measurements and registry replay
+
+Run from the checkout with Docker and the test and v31-lab extras installed.
+
+```sh
+python tools/v32/docker_probe.py > /tmp/omunta-rates.json &&
+OMUNTA_DOCKER_RATES=/tmp/omunta-rates.json python -m pytest -q tests/v32/test_docker_probe.py
+```
+
+Without the variable the test uses [recorded rates](../../../research/v32/sybil/docker-rates.json).
+One sender and three receivers share an internal Docker bridge and host
+monotonic clock. Each receiver checks nonce-derived content and counts TCP
+payload for 20 seconds after four seconds of lead-in. The sender schedules
+writes with offsets of 10/60/150 ms and 0–8 ms jitter. These are application
+delays. Four split identities have fixed shares totalling just under 10 Mbit/s.
+No packet loss, kernel bottleneck or independent WAN paths are emulated.
+
+The host replays rates as tripled per-receiver reports with lab signatures
+and k18 proofs in two registries. The receivers do not sign for live seats.
+At 8.4 Mbit/s both grant one epoch unit. At 3.3 Mbit/s on two streams, after
+a six-second pause, or after one sender stops a stream early, only the original
+profile grants one. Both grant zero to each split identity. The strict profile
+can reject a legitimate degraded path. This tests one epoch before probation.
