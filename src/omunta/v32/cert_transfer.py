@@ -14,7 +14,7 @@ class CertificateSource:
         pin, self.frames = cert_parts.split(cfg, message, signatures)
         count = len(signatures)
         offer = cert_parts.announcement(cfg, message, round_number, seat, count, pin)
-        require(pq.public_key(seed) == cfg.key_of(seat), "certificate source key")
+        require(pq.public_key(seed) == cert_parts.config_view(cfg).key_of[seat], "certificate source key")
         self.offer = {"t": "aq7_cert_offer", "pin": pin, "count": count, "signature": pq.sign(seed, offer)}
 
     def respond(self, request):

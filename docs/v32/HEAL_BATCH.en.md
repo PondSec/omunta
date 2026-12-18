@@ -46,6 +46,12 @@ of complete receipts and the size comparison of a complete checkpoint remain ope
 
 ## SCALE-001h · Transport experiment
 
+The framing experiment also carries native registry COMMIT certificates.
+The receiver reassembles 336 signatures, verifies them against the registry
+configuration and checks the result with `check_qc`. Native offers and their
+parts use a separate domain. The test uses the peer framing codec over loopback
+TCP. Integration with `omuntad` routing remains open.
+
 `python -m pytest -q tests/v32/test_cert_parts.py` checks 336 real signatures. A frame with all signatures fails at
 the unchanged 2 MiB limit. Eleven parts of up to 32 entries each fit individually into 256 KiB. The receiver holds at
 most ceil(seats / 32) such byte strings plus management data and temporarily decoded signatures. The expected digest

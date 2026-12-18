@@ -60,6 +60,12 @@ Checkpoints offen.
 
 ## SCALE-001h · Transportversuch
 
+Der Rahmenversuch überträgt außerdem native Registry-COMMIT-Zertifikate.
+Der Empfänger rekonstruiert 336 Signaturen, prüft sie gegen die Registry-Sicht
+und reicht das Ergebnis an `check_qc`. Eine native Ankündigung und ihre Teile
+verwenden eine eigene Domäne. Der Versuch läuft über Loopback-TCP mit dem
+Peer-Rahmencodec. Die Anbindung an das Routing von `omuntad` bleibt offen.
+
 `python -m pytest -q tests/v32/test_cert_parts.py` prüft 336 echte Signaturen.
 Ein Rahmen mit allen Signaturen scheitert am unveränderten 2-MiB-Limit.
 Elf Teile mit je bis zu 32 Einträgen passen einzeln in 256 KiB. Der Empfänger

@@ -2,20 +2,39 @@
 The expected pin must come from the caller, never from an incoming frame.
 """
 from ..core import pq
+from ..core.certs import ConfigView, check_sigs
 from ..core.codec import H, canonical, encode, hexstr, integer, require, sha3
+from ..core.quorum import AQ7
 from .epochs import check_quorum
 
 WIDTH = 32
 LIMIT = 256 * 1024
 DOMAIN = "OMUNTA/v32/lab/cert-parts/1"
+REGISTRY_DOMAIN = "OMUNTA/v32/registry/cert-parts/1"
+
+
+def config_view(cfg):
+    return cfg if isinstance(cfg, ConfigView) else cfg.view
+
+
+def _domain(cfg):
+    return REGISTRY_DOMAIN if isinstance(cfg, ConfigView) else DOMAIN
+
+
+def _check_quorum(cfg, message, signatures, what):
+    if isinstance(cfg, ConfigView):
+        require(cfg.geometry.rule == AQ7 and cfg.geometry.satisfied(check_sigs(cfg, signatures, message)),
+                f"{what} does not satisfy the registry AQ7 rule")
+    else:
+        check_quorum(cfg, signatures, message, what)
 
 
 def _pin(cfg, message, count, frames):
-    return H([DOMAIN, cfg.digest, H(message), count, [sha3(f) for f in frames]])
+    return H([_domain(cfg), cfg.digest, H(message), count, [sha3(f) for f in frames]])
 
 
 def split(cfg, message, signatures):
-    check_quorum(cfg, signatures, message, "outgoing certificate")
+    _check_quorum(cfg, message, signatures, "outgoing certificate")
     frames = [encode([i // WIDTH, signatures[i:i + WIDTH]])
               for i in range(0, len(signatures), WIDTH)]
     require(all(len(f) <= LIMIT for f in frames), "frame size")
@@ -24,15 +43,19 @@ def split(cfg, message, signatures):
 
 def announcement(cfg, message, round_number, source, count, pin):
     """Statement signed by the guardian offering the certificate parts."""
-    require(type(source) is str and source in cfg.view.eligible, "announcement source")
-    require(integer(round_number) and integer(count, 1, cfg.view.geometry.n)
+    view = config_view(cfg)
+    require(view.geometry.rule == AQ7, "certificate parts require AQ7")
+    require(type(source) is str and source in view.eligible, "announcement source")
+    require(integer(round_number) and integer(count, 1, view.geometry.n)
             and hexstr(pin, 32), "announcement header")
-    return [DOMAIN, "offer", cfg.digest, round_number, source, H(message), count, pin]
+    return [_domain(cfg), "offer", cfg.digest, round_number, source, H(message), count, pin]
 
 
 class Receiver:
     def __init__(self, cfg, message, count, pin):
-        require(integer(count, 1, cfg.view.geometry.n) and hexstr(pin, 32), "certificate header")
+        self.view = config_view(cfg)
+        require(self.view.geometry.rule == AQ7, "certificate parts require AQ7")
+        require(integer(count, 1, self.view.geometry.n) and hexstr(pin, 32), "certificate header")
         self.cfg = cfg
         self.message = canonical(encode(message))
         self.count = count
@@ -51,7 +74,7 @@ class Receiver:
         require(type(rows) is list and len(rows) == min(WIDTH, self.count - index * WIDTH), "rows")
         for row in rows:
             require(type(row) is list and len(row) == 2 and type(row[0]) is str
-                    and row[0] in self.cfg.view.eligible and hexstr(row[1], pq.DSA_SIG), "signature row")
+                    and row[0] in self.view.eligible and hexstr(row[1], pq.DSA_SIG), "signature row")
         self._frames[index] = frame
 
     @property
@@ -68,7 +91,7 @@ class Receiver:
             frames = [self._frames[i] for i in range(self.parts)]
             require(_pin(self.cfg, self.message, self.count, frames) == self.pin, "foreign parts")
             signatures = [row for frame in frames for row in canonical(frame)[1]]
-            check_quorum(self.cfg, signatures, self.message, "received certificate")
+            _check_quorum(self.cfg, self.message, signatures, "received certificate")
             return signatures
         finally:
             self.abort()
@@ -89,7 +112,7 @@ class RoundDownloads:
         require(not self._closed, "download round closed")
         offer = announcement(self.cfg, self.message, self.round_number, source, count, pin)
         require(source not in self._active, "source already downloading")
-        require(pq.verify(self.cfg.key_of(source), offer, signature), "announcement signature")
+        require(pq.verify(config_view(self.cfg).key_of[source], offer, signature), "announcement signature")
         self._active[source] = Receiver(self.cfg, self.message, count, pin)
 
     def _receiver(self, source):

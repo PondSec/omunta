@@ -363,7 +363,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Protokoll, Transport
 - Abhängigkeiten: SCALE-001e
 - Abnahme: Zertifikate mit mehr Signaturen als ein Rahmen fasst werden in begrenzten Teilnachrichten übertragen, vollständig rekonstruiert und geprüft; Tests zu Duplikaten, fremden Teilen, Reihenfolge, Abbruch und Speichergrenze.
-- Stand: Ab ca. 316 Signaturen reicht ein Rahmen nicht. AQ7-Labor rekonstruiert über die TCP-Peer-Rahmen 336 Signaturen aus elf Teilen. Signierte Ankündigungen binden Quelle, Runde, Aussage, Anzahl und Digest. Abbruch gibt den Puffer frei. Neuverbindung und erneuter Abruf sind über Loopback geprüft.
+- Stand: Ab ca. 316 Signaturen reicht ein Rahmen nicht. Der Rahmenversuch rekonstruiert 336 Signaturen aus elf Teilen für Laborzertifikate und native Registry-COMMIT-Zertifikate. Die Domänen binden Quelle, Runde und Konfiguration getrennt. Abbruch und erneuter Abruf über Loopback geprüft.
 - Beleg: [Transportversuch](docs/v32/HEAL_BATCH.md), [Test](tests/v32/test_cert_parts.py), [Ausgangswerte](research/v32/scale_limits.json)
 - Restarbeit: Protokoll an den authentifizierten omuntad-Nachrichtenpfad anbinden und Verhalten über mehrere Prozesse prüfen.
 - Verantwortlich: Entwicklung
@@ -1299,3 +1299,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | Q7-003b | ERLEDIGT | Beide Profile pausieren bei acht Ausfällen und laufen in jeweils drei Wiederholungen nach Rückkehr eines Sitzes weiter. Beide 14/14-Partitionen heilen mit übereinstimmenden zertifizierten Verläufen. | – |
 | 2026-12-18 | SCALE-001d | IN_PRUEFUNG | Genesis-API liefert bei großen AQ7-Dateien einen Kopf und Seiten mit höchstens 16 Deklarationen. 84-Sitze-Abruf bleibt je Antwort unter 2 MiB und rekonstruiert den vollständigen Fingerprint. | Wallet-Abruf und Mehrprozessmessung |
 | 2026-12-18 | SCALE-001d | IN_PRUEFUNG | Wallet lädt 84 Deklarationen von einem echten lokalen Daemon, prüft Fingerprint vor atomarer Dateiübernahme und verwirft falsche Seiten oder abgebrochene Cache-Schreibvorgänge. | Mehrprozess-Konsens und UI bei großen Geometrien |
+| 2026-12-18 | SCALE-001h | IN_ARBEIT | Native AQ7-Registry-COMMIT-Zertifikate über begrenzte Teile rekonstruiert und vom eigentlichen Quorumprüfer verifiziert. Wiederverbindung nach Abbruch mit 336 Signaturen geprüft. | omuntad-Integration und Prozessprüfung |
