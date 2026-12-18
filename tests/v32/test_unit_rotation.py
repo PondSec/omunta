@@ -39,3 +39,36 @@ def test_duplicate_missing_and_extra_claims_fail_closed():
     for claims in [{"a": range(42), "b": [0]}, {"a": range(41)}, {"a": range(43)}]:
         with pytest.raises(ValueError):
             next(assign(range(42), claims, 1))
+
+
+def test_exact_risk_at_the_eight_seat_boundary():
+    from fractions import Fraction
+    from math import comb
+    from omunta.v32.unit_rotation import risk
+
+    assert not any(risk(42, 7).values())
+    r = risk(42, 8)
+    assert r["eight_or_more"] == Fraction(comb(28, 8), comb(42, 8))
+    # Eight omissions block iff they fit in five regions with <=3 in each.
+    # Enumerate unordered partitions independently of the AQ7 predicate.
+    from itertools import combinations_with_replacement
+    from math import factorial, prod
+
+    ways = 0
+    for pattern in combinations_with_replacement(range(4), 7):
+        if sum(pattern) == 8 and pattern.count(0) >= 2:
+            orders = factorial(7) // prod(factorial(pattern.count(i)) for i in range(4))
+            ways += orders * prod(comb(4, i) for i in pattern)
+    assert r["block"] == Fraction(ways, comb(42, 8))
+    assert r["overlap_count"] == 0
+    assert r["horizon_bound"] == 6 * r["eight_or_more"]
+    assert risk(42, 8, 1)["horizon_bound"] == r["eight_or_more"]
+    assert all(value == 1 for value in risk(42, 42).values())
+
+
+def test_bad_risk_inputs():
+    from omunta.v32.unit_rotation import risk
+
+    for args in [(41, 1), (43, 1), (42, -1), (42, 43), (42, True), (42, 1, 0)]:
+        with pytest.raises(ValueError):
+            risk(*args)
