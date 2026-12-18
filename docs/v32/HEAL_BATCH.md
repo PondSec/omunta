@@ -68,5 +68,8 @@ Der anbietende Guardian signiert den Digest, die Anzahl und den Kontext der
 Übertragung. Je zugelassener Quelle bleibt höchstens eine Rekonstruktion mit
 `ceil(Sitze / 32)` Teilen offen. Abbruch und Rundenende geben den Puffer frei.
 Ein erneuter Abruf derselben Ankündigung beginnt mit leerem Puffer und prüft
-am Ende alle Signaturen des Zertifikats. Die Anbindung an die Peer-Nachrichten
-von omuntad bleibt offen.
+am Ende alle Signaturen des Zertifikats. Der TCP-Labortest verwendet den
+Peer-Rahmencodec, unterbricht einen Abruf nach dem ersten Teil und
+rekonstruiert 336 Signaturen nach dem Neuverbinden. Jede Antwort passt
+unter einen halben Standardrahmen. Die Einbindung in den Daemon und den
+vollständigen Ablauf der Peer-Authentifizierung bleibt offen.

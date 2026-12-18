@@ -349,9 +349,9 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Protokoll, Transport
 - Abhängigkeiten: SCALE-001e
 - Abnahme: Zertifikate mit mehr Signaturen als ein Rahmen fasst werden in begrenzten Teilnachrichten übertragen, vollständig rekonstruiert und geprüft; Tests zu Duplikaten, fremden Teilen, Reihenfolge, Abbruch und Speichergrenze.
-- Stand: Ab ca. 316 Signaturen reicht ein Rahmen nicht. AQ7-Labor rekonstruiert 336 Signaturen aus elf Teilen. Signierte Ankündigungen binden Quelle, Runde, Aussage, Anzahl und Digest. Je Quelle ist eine Rekonstruktion offen. Abbruch, Neuabruf und Rundenschluss geben den Puffer frei.
+- Stand: Ab ca. 316 Signaturen reicht ein Rahmen nicht. AQ7-Labor rekonstruiert über die TCP-Peer-Rahmen 336 Signaturen aus elf Teilen. Signierte Ankündigungen binden Quelle, Runde, Aussage, Anzahl und Digest. Abbruch gibt den Puffer frei. Neuverbindung und erneuter Abruf sind über Loopback geprüft.
 - Beleg: [Transportversuch](docs/v32/HEAL_BATCH.md), [Test](tests/v32/test_cert_parts.py), [Ausgangswerte](research/v32/scale_limits.json)
-- Restarbeit: Ankündigung und Abruf an die Peer-Nachrichten von omuntad anbinden und Verhalten über mehrere Prozesse prüfen.
+- Restarbeit: Protokoll an den authentifizierten omuntad-Nachrichtenpfad anbinden und Verhalten über mehrere Prozesse prüfen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1128,3 +1128,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Node prüft staged Fragmente dateibasiert vor dem Austausch und liest beim MSR-Versand nur den angeforderten Chunk. | Dateibasierte Snapshot-Erzeugung, Abruf und Ledger-Import |
 | 2026-12-18 | PAY-001g, PAY-001d | PAY-001g ERLEDIGT | Aufnahmefrist von 3/6 Runden mit neun übersprungenen Slots und drei Lieferausfällen bestätigt. Bei ungeradem Takt 8/12/12/16 Aufgaben beobachtet. | Zuteilungsfairness in PAY-001d |
 | 2026-12-18 | PAY-001d | IN_PRUEFUNG | Aufgabenbasierter Prototyp teilt im Vergleich 11/12/12/13 Aufgaben zu. Konservative Wartezeitschranke für vollständige Lieferungen dokumentiert. | Neustart, verspätete Zustellung und wiederholte Ausfälle |
+| 2026-12-18 | SCALE-001h | IN_ARBEIT | 336 Signaturen über den TCP-Peer-Rahmencodec übertragen. Abbruch nach erstem Teil und vollständiger Neuabruf geprüft. | omuntad-Integration und Prozessprüfung |

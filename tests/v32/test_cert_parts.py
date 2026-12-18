@@ -1,9 +1,13 @@
+import asyncio
+
 import pytest
 
 from epoch_lab import CHAIN, Lab, seed_of
 from omunta.core import pq
 from omunta.core.codec import H, MAX_WIRE, Reject, canonical, encode
+from omunta.node.transport import Conn
 from omunta.v32 import cert_parts as parts, decision_batch
+from omunta.v32.cert_transfer import CertificateSource, receive_certificate
 from test_decision_batch import sign
 
 
@@ -90,3 +94,58 @@ def test_authenticated_source_and_round_bound_downloads(tmp_path):
         downloads.add(other, frames[0])
     with pytest.raises(Reject, match="round closed"):
         downloads.open(first, len(sigs), pin, signature)
+
+
+def test_large_certificate_reconnects_over_peer_frames(tmp_path):
+    cfg = Lab(n0=48, max_candidates_per_region=48, workdir=str(tmp_path)).genesis
+    msg = decision_batch.statement(CHAIN, cfg, 10, H(["head"]), [[H([1]), H([2])]])
+    sigs = sign(cfg, msg)
+    seat = cfg.view.geometry.seats[0]
+    offer = CertificateSource(cfg, msg, 10, seat, seed_of(cfg.holders[0]), sigs)
+    with pytest.raises(Reject, match="certificate request"):
+        offer.respond({"t": "aq7_cert_get", "pin": H(["foreign pin"]), "i": 0})
+
+    async def exchange():
+        requests = []
+        replies = []
+        downloads = parts.RoundDownloads(cfg, msg, 10)
+
+        async def serve(reader, writer):
+            peer = Conn(reader, writer, outbound=False, addr=writer.get_extra_info("peername"))
+            indices = []
+            requests.append(indices)
+            try:
+                await peer.send(offer.offer)
+                for _ in offer.frames:
+                    request = await peer.recv(timeout=5)
+                    indices.append(request["i"])
+                    if len(requests) == 1 and len(indices) == 2:
+                        return
+                    reply = offer.respond(request)
+                    replies.append(len(encode(reply)))
+                    await peer.send(reply)
+            finally:
+                peer.close()
+                await writer.wait_closed()
+
+        async def retrieve(address):
+            reader, writer = await asyncio.open_connection(*address)
+            peer = Conn(reader, writer, outbound=True, addr=address)
+            try:
+                return await receive_certificate(peer, downloads, seat, timeout=5)
+            finally:
+                peer.close()
+                await writer.wait_closed()
+
+        async with await asyncio.start_server(serve, "127.0.0.1", 0) as server:
+            address = server.sockets[0].getsockname()
+            with pytest.raises(asyncio.IncompleteReadError):
+                await retrieve(address)
+            with pytest.raises(Reject, match="no download"):
+                downloads.buffered_bytes(seat)
+            assert await retrieve(address) == sigs
+
+        assert requests == [[0, 1], list(range(len(offer.frames)))]
+        assert max(replies) < MAX_WIRE // 2
+
+    asyncio.run(exchange())
