@@ -1,0 +1,147 @@
+{
+ "tool": "tools/v32/pocc_probe.py",
+ "label": "MEASURED on loopback with an EMULATED shared uplink",
+ "uplink_mbps": 30.0,
+ "probe_rate_mbps": {
+  "v31_1.75MiB_per_5s": 2.936,
+  "pocc_b0": 5.0
+ },
+ "verify_seconds_per_probe": {
+  "v31": 0.0101,
+  "pocc_b0": 0.0171
+ },
+ "rows": [
+  {
+   "mode": "concurrent",
+   "provers": 1,
+   "uplink_mbps": 30.0,
+   "probe_bytes": 1835008,
+   "window_s": 5.0,
+   "passed": 1,
+   "fastest_s": 0.512,
+   "slowest_s": 0.512,
+   "predicted_max": 10
+  },
+  {
+   "mode": "concurrent",
+   "provers": 9,
+   "uplink_mbps": 30.0,
+   "probe_bytes": 1835008,
+   "window_s": 5.0,
+   "passed": 9,
+   "fastest_s": 3.726,
+   "slowest_s": 4.585,
+   "predicted_max": 10
+  },
+  {
+   "mode": "concurrent",
+   "provers": 10,
+   "uplink_mbps": 30.0,
+   "probe_bytes": 1835008,
+   "window_s": 5.0,
+   "passed": 6,
+   "fastest_s": 4.264,
+   "slowest_s": 5.11,
+   "predicted_max": 10
+  },
+  {
+   "mode": "concurrent",
+   "provers": 11,
+   "uplink_mbps": 30.0,
+   "probe_bytes": 1835008,
+   "window_s": 5.0,
+   "passed": 0,
+   "fastest_s": 5.026,
+   "slowest_s": 5.618,
+   "predicted_max": 10
+  },
+  {
+   "mode": "concurrent",
+   "provers": 14,
+   "uplink_mbps": 30.0,
+   "probe_bytes": 1835008,
+   "window_s": 5.0,
+   "passed": 0,
+   "fastest_s": 6.065,
+   "slowest_s": 7.142,
+   "predicted_max": 10
+  },
+  {
+   "mode": "sequential",
+   "provers": 14,
+   "uplink_mbps": 30.0,
+   "probe_bytes": 1835008,
+   "window_s": 5.0,
+   "passed": 14,
+   "fastest_s": 0.509,
+   "slowest_s": 0.52,
+   "predicted_max": 10
+  },
+  {
+   "mode": "concurrent",
+   "provers": 1,
+   "uplink_mbps": 30.0,
+   "probe_bytes": 3125000,
+   "window_s": 5.0,
+   "passed": 1,
+   "fastest_s": 0.879,
+   "slowest_s": 0.879,
+   "predicted_max": 6
+  },
+  {
+   "mode": "concurrent",
+   "provers": 5,
+   "uplink_mbps": 30.0,
+   "probe_bytes": 3125000,
+   "window_s": 5.0,
+   "passed": 5,
+   "fastest_s": 4.016,
+   "slowest_s": 4.343,
+   "predicted_max": 6
+  },
+  {
+   "mode": "concurrent",
+   "provers": 6,
+   "uplink_mbps": 30.0,
+   "probe_bytes": 3125000,
+   "window_s": 5.0,
+   "passed": 1,
+   "fastest_s": 4.54,
+   "slowest_s": 5.226,
+   "predicted_max": 6
+  },
+  {
+   "mode": "concurrent",
+   "provers": 7,
+   "uplink_mbps": 30.0,
+   "probe_bytes": 3125000,
+   "window_s": 5.0,
+   "passed": 0,
+   "fastest_s": 5.741,
+   "slowest_s": 6.076,
+   "predicted_max": 6
+  },
+  {
+   "mode": "concurrent",
+   "provers": 10,
+   "uplink_mbps": 30.0,
+   "probe_bytes": 3125000,
+   "window_s": 5.0,
+   "passed": 0,
+   "fastest_s": 7.709,
+   "slowest_s": 8.675,
+   "predicted_max": 6
+  },
+  {
+   "mode": "sequential",
+   "provers": 10,
+   "uplink_mbps": 30.0,
+   "probe_bytes": 3125000,
+   "window_s": 5.0,
+   "passed": 10,
+   "fastest_s": 0.871,
+   "slowest_s": 0.882,
+   "predicted_max": 6
+  }
+ ]
+}

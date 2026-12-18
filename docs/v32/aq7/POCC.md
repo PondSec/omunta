@@ -67,13 +67,57 @@ groß. In S0 = 64 GiB passt also kein einziger zulässiger Plot (`compatibility(
 Diese Entscheidung ist **nicht** getroffen. Die Standardwerte bleiben bewusst unverändert,
 damit der Widerspruch sichtbar bleibt.
 
+## Bandbreitenprobe gemessen (POCC-001, 2026-12-18)
+
+Werkzeug [tools/v32/pocc_probe.py](../../../tools/v32/pocc_probe.py), Daten
+[research/v32/pocc_probe.json](../../../research/v32/pocc_probe.json), Tests
+[tests/v32/test_pocc_probe.py](../../../tests/v32/test_pocc_probe.py). Kennzeichnung: **gemessen über
+echtes TCP auf Loopback, Uplink emuliert** (gemeinsamer Token-Bucket für alle Prover eines
+Prozesses, 30 Mbit/s). Der Prüfer sendet allen Provern gleichzeitig eine frische Nonce. Eine Antwort zählt
+nur, wenn alle Bytes im Fenster eintreffen und SHAKE-256(Domäne | Nonce | Prover) entsprechen. Vorberechnen ist
+damit nicht möglich.
+
+| Probe | Prover | gleichzeitig bestanden | nacheinander bestanden | Grenze `⌊U·T/(8·Bytes)⌋` |
+|---|---:|---:|---:|---:|
+| 1,75 MiB in 5 s (v0.30/v0.31) | 9 | 9 | – | 10 |
+| | 10 | 6 | – | 10 |
+| | 11 | 0 | – | 10 |
+| | 14 | 0 | 14 | 10 |
+| 3,125 MB in 5 s (B0 = 5 Mbit/s) | 5 | 5 | – | 6 |
+| | 6 | 1 | – | 6 |
+| | 7 | 0 | – | 6 |
+| | 10 | 0 | 10 | 6 |
+
+Befunde:
+
+1. **Die Gleichzeitigkeit trägt die Schranke.** Nacheinander bestehen alle 14 bzw. 10 Prover hinter
+   einem Uplink. Gleichzeitig bestehen nie mehr als `⌊U·T/(8·Bytes)⌋`. Bei fairer Aufteilung des
+   Uplinks scheitern bei Überlast sogar alle.
+2. **Genau an der Grenze scheitern ehrliche Prover.** Mit 10 von 10 möglichen Probes bestehen nur 6,
+   mit 6 von 6 nur 1. Ein einzelner Prover braucht 0,51 s statt rechnerisch 0,49 s (Nonce-Laufzeit,
+   Verbindungsaufbau, Bucket-Granularität). Eine Toleranz ist nötig, etwa Fenster × 1,1 oder 90 % der
+   Bytes. Das ist eine Parameterentscheidung und bleibt offen.
+3. **Die v0.31-Probe belegt B0 nicht.** 1,75 MiB in 5 s sind 2,94 Mbit/s und damit weniger als
+   B0 = 5 Mbit/s. Für B0 braucht ein 5-s-Fenster 3,125 MB, das 20-s-Fenster aus `PoCCParams` 12,5 MB
+   je Einheit und Epoche. `per_ticket_overhead_limit` aus v0.31 gilt deshalb nur für 2,94 Mbit/s je Ticket.
+4. **Kosten der Probe:** Bei täglicher Epoche und `probe_seconds = 20` fallen je Einheit 12,5 MB Upload
+   pro Tag an, rund 375 MB im Monat. Die Prüfung (Erzeugen und Vergleichen des Erwartungswerts) kostete
+   lokal 18 ms je 3,125 MB, also rund 0,07 s CPU je 12,5-MB-Probe. Ein Prüfer mit 1 Gbit/s Download kann
+   in einem 20-s-Fenster höchstens 200 Einheiten gleichzeitig prüfen, das sind 864.000 Einheitenproben am
+   Tag. Der Download des Prüfers begrenzt also die Größe einer Uplink-Gruppe, die in einem Fenster
+   geprüft werden muss.
+
+Weiter offen: Die Messung belegt nur die Mechanik auf einem Rechner. Ehrliche Prüfer bleiben eine
+**Annahme**. Ein Prover kann mit Helfern an anderen Anschlüssen antworten (Auslagern der Upload-Arbeit).
+Die Probe misst den Pfad zum Prüfer, nicht den Anschluss des Teilnehmers.
+
 ## Was bewiesen, gemessen, modelliert und angenommen ist
 
 | Aussage | Kennzeichnung |
 |---|---|
 | Nicht-Verstärkung durch Aufteilen | PROVEN |
 | Plot zählt nur einmal, für einen Eigentümer | getestet |
-| Gleichzeitige Probe vervielfacht einen Uplink nicht | getestet |
+| Gleichzeitige Probe vervielfacht einen Uplink nicht | getestet, über TCP gemessen (emulierter Uplink) |
 | Plotgröße k = 32 ≈ 97,5 GiB | MODELLED (v0.31-Formel) |
 | Ehrliche Prüfer der Bandbreitenprobe | **ASSUMED** |
 | Qualifikationswahrscheinlichkeit eines ehrlichen Teilnehmers | MODELLED (`honest_qualification_probability`) |
