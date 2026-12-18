@@ -921,7 +921,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Zulassung (Forschung)
 - Abhängigkeiten: SYBIL-001
 - Abnahme: Gleiche Sitzbelegung je Betreiber bei beliebiger Aufteilung fester Einheiten, je Region ein Wechsel und eine Wahl Pause. Risiken für AQ7 und Prüfermehrheiten beziffern.
-- Stand: Feste Permutation eindeutiger Einheiten, Schlüsselzuordnung erst nach der Platzvergabe. 256 Zuordnungen von vier Einheiten über sechs Wahlen geprüft. Mehrere Sitze je Betreiber möglich. Kein Konsensprofil. 78.125 regionale Ausfallvektoren mit AQ7 ausgewertet. Exakte Einzelwahlrisiken und Vereinigungsgrenze für einen festen Zyklus. Zyklusprüfung ermittelt die stärkste Koalition je Wahl aus vorausgesetzten Kontrollgruppen und meldet das erste Maximum. Grenze sieben von 28.
+- Stand: Feste Permutation eindeutiger Einheiten, Schlüsselzuordnung erst nach der Platzvergabe. 256 Zuordnungen von vier Einheiten über sechs Wahlen geprüft. Mehrere Sitze je Betreiber möglich. Kein Konsensprofil. 78.125 regionale Ausfallvektoren mit AQ7 ausgewertet. Exakte Einzelwahlrisiken und Vereinigungsgrenze für einen festen Zyklus. Zyklusprüfung ermittelt die stärkste Koalition je Wahl aus vorausgesetzten Kontrollgruppen und meldet das erste Maximum. Grenze sieben von 28. Prüfbefehl tools/v32/audit_unit_rotation.py mit Exitcodes für Grenze, Überschreitung und Eingabefehler (§12).
 - Beleg: [Modell](src/omunta/v32/unit_rotation.py), [Tests](tests/v32/test_unit_rotation.py)
 - Restarbeit: Exakte Risikogrenze und Annahmen dokumentieren.
 - Verantwortlich: Entwicklung
@@ -1309,6 +1309,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-18 | SYBIL-001a | IN_PRUEFUNG | Prüfbefehl tools/v32/audit_unit_rotation.py mit Exitcodes für Grenze, Überschreitung und Eingabefehler (§12). | Risikotabelle ergänzen. |
 | 2026-12-18 | SYBIL-001a | IN_PRUEFUNG | Zyklusprüfung ermittelt die stärkste Koalition je Wahl aus vorausgesetzten Kontrollgruppen und meldet das erste Maximum. Grenze sieben von 28. | Externe Zuordnung ist keine Protokolleigenschaft. |
 | 2026-12-18 | SYBIL-001a | IN_PRUEFUNG | 78.125 regionale Ausfallvektoren mit AQ7 ausgewertet. Exakte Einzelwahlrisiken und Vereinigungsgrenze für einen festen Zyklus. | Grenzen und Voraussetzungen dokumentieren. |
 | 2026-12-18 | SYBIL-001a | IN_PRUEFUNG | Rotation fester Einheiten gegen alle 256 Zuordnungen geprüft. | AQ7-Risiko berechnen. |

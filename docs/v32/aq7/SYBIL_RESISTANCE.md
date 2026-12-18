@@ -418,3 +418,35 @@ Die dezimalen Datenmengen belegen weder positive Grenzkosten in Geld noch
 exklusive Kontrolle über eine Leitung. Bei einer Flatrate kann zusätzlicher
 Verkehr kostenlos sein. Unabhängige WAN-Messungen müssen nötige Reserven
 und Wiederholungsverkehr bestimmen.
+
+## 12. SYBIL-001a – Rotation fester Einheiten (nur Labor)
+
+Das Experiment lockert §10 durch Sitze für verschiedene Kapazitätseinheiten.
+Mehrere Sitze unter gemeinsamer Kontrolle sind möglich. Eine feste Permutation
+aus mindestens 42 eindeutigen Einheiten wird in Siebenerzeilen aufgeteilt.
+Vier zyklisch aufeinanderfolgende Zeilen bilden eine Konfiguration mit einer
+Spalte je Region. Jede Wahl verschiebt das Fenster um eine Zeile. Ausscheidende
+Einheiten pausieren mindestens bei der folgenden Wahl. Für jede Betreibermenge
+U sind ihre Sitze genau die Positionen ihrer Einheiten im Fenster. Eine
+Verteilung auf Schlüssel ändert keine Position. Einheiten, Reihenfolge und
+Kontrolle müssen gleich bleiben. Neue IDs, Kapazitätswechsel und die Wahl der
+Reihenfolge nach Bekanntwerden des Seeds sind nicht erfasst. Das Protokoll
+liefert keine solche feste Liste.
+
+`PYTHONPATH=src python tools/v32/audit_unit_rotation.py roster.json --max-colluding 2`
+prüft synthetische Daten. Eingabe ist ein JSON-Array aus Zeichenkettenpaaren
+in Permutationsreihenfolge, je Einheit ein Paar wie `["unit-01","domain-A"]`.
+Gemeinsame Kontrolle muss unabhängig belegt sein. Bei unbekannter Zugehörigkeit
+sind mögliche Verbindungen zu bekannten Betreibern einzubeziehen. Ohne Beleg
+gilt das Ergebnis nur bedingt. Die stärkste Koalition aus bis zu zwei Gruppen
+ergibt sich je Wahl aus den zwei größten Sitzanzahlen. Der Befehl prüft einen
+vollen Zyklus und meldet das erste Maximum (ab Wahl null). Exit 0 bedeutet
+höchstens sieben Sitze, 1 eine Überschreitung und 2 ungültige Eingaben.
+Auslassungen gegenüber einem externen Inventar erkennt die Datei allein nicht.
+
+Bei höchstens sieben fehlerhaften von 28 Sitzen akzeptiert AQ7 die übrigen
+Sitze, zwei Quoren überlappen um mindestens zehn und unter 15 verschiedenen
+zugewiesenen Prüfern sind mindestens acht ehrlich. Diese Grenzen sind statisch.
+Weitere Ausfälle zählen mit. Die üblichen drei Prüfer liefern diese Garantie
+nicht. Auch bei 15 kann Verweigerung die Qualifikation verhindern. Kein Node
+aktiviert das Modell oder leitet Eigentum aus Schlüsseln ab.

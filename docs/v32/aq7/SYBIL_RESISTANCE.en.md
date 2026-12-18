@@ -401,3 +401,34 @@ These are decimal traffic volumes. Neither a positive marginal cash cost nor
 exclusive control of a physical connection follows. A flat-rate subscription
 can make marginal traffic free. Independent WAN measurements must establish
 how much headroom and retry traffic are needed.
+
+## 12. SYBIL-001a – fixed unit rotation (lab only)
+
+The experiment relaxes §10 by assigning seats to distinct capacity units.
+It permits multiple seats under common control. Freeze an ordered permutation
+of at least 42 distinct units in rows of seven. A configuration consists of
+four consecutive cyclic rows, one column per region. Advance by one row per
+election. A departing unit stays out for at least the following election.
+For any owner set U, its seats are exactly the positions occupied by U in
+the four rows. Partitioning U among keys changes no position. This result
+requires the same units, order and control throughout. Reissuing unit IDs,
+moving capacity or choosing the order after learning the seed falls outside
+the argument. The protocol does not provide such a frozen roster.
+
+Run `PYTHONPATH=src python tools/v32/audit_unit_rotation.py roster.json --max-colluding 2`
+on synthetic data. Supply a JSON array of string pairs in permutation order,
+one pair per unit, e.g. `["unit-01","domain-A"]`. Group common control using
+independent evidence. Unknown affiliations must include possible ties to known
+operators in the threat model. Without that evidence the result is conditional.
+Each election's largest possible coalition of up to two domains is obtained
+by summing the two largest counts. The command checks a full cycle and prints
+the first worst election (zero-based). Exit 0 means at most seven seats,
+1 exceeds the budget, 2 means invalid input. Missing units relative to an
+external inventory cannot be detected from this file alone.
+
+With at most seven faulty seats out of 28, AQ7 accepts the remaining seats,
+two quorums overlap by at least ten, and any 15 distinct assigned probers
+include at least eight honest seats. These are static bounds. Include all
+other failures in the budget. The default three probers do not provide this
+guarantee. Even with 15, withholding can suppress qualification. No node
+activates this model or infers ownership from credentials.

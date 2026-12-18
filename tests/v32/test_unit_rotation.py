@@ -97,3 +97,23 @@ def test_cycle_audit_requires_complete_coverage():
         with pytest.raises(ValueError):
             audit_cycle(range(42), domains, 1)
     assert not audit_cycle(range(42), {"unknown": range(42)}, 1)["within_budget"]
+
+
+def test_audit_command(tmp_path):
+    import json
+    from pathlib import Path
+    import subprocess
+    import sys
+
+    tool = Path(__file__).resolve().parents[2] / "tools/v32/audit_unit_rotation.py"
+    roster = tmp_path / "roster.json"
+    rows = [[str(i), f"operator-{i}"] for i in range(42)]
+    for records, size, expected in [(rows, 7, 0), (rows, 8, 1), (rows[:-1], 1, 2),
+                                    (rows[:-1] + [rows[0]], 1, 2), (rows, 0, 2)]:
+        roster.write_text(json.dumps(records))
+        proc = subprocess.run([sys.executable, str(tool), str(roster), "--max-colluding", str(size)],
+                              capture_output=True, text=True)
+        assert proc.returncode == expected, proc.stderr
+        if expected != 2:
+            result = json.loads(proc.stdout)
+            assert result["worst"] == size and result["within_budget"] == (expected == 0)

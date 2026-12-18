@@ -78,6 +78,7 @@ Splitting across admission cohorts can help even with one seat rotated per elect
 In the 28-seat simulation, 15 % of all capacity blocks liveness in about 3 % of seat configurations. A
 committed guardian seat that withholds its beacon secret can still choose once between two lottery
 seeds; it is visible and barred.
+A [lab audit for fixed unit rotations](docs/v32/aq7/SYBIL_RESISTANCE.en.md#12-sybil-001a--fixed-unit-rotation-lab-only) checks coalition limits given externally established control groups.
 Details, measurements and open problems: [Sybil resistance](docs/v32/aq7/SYBIL_RESISTANCE.en.md).
 
 ## Quick start: local devnet in Docker
