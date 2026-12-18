@@ -2,6 +2,7 @@
 (coin, txid) pairs. Never substitute this for a QC in the live ledger.
 The caller supplies the pinned genesis, verified epoch configuration and head.
 """
+from ..core import coins
 from ..core.codec import H, MAX_ITEMS, hexstr, integer, require
 from .epochs import check_quorum
 
@@ -61,3 +62,28 @@ def verify_manifest(chain, cfg, height, head, batches, signatures):
     message = manifest_statement(chain, cfg, height, head, batches)
     check_quorum(cfg, signatures, message, "decision manifest")
     return tuple(tuple(entry) for batch in batches for entry in batch)
+
+
+def verify_payments(chain, cfg, height, head, batches, signatures, transactions, certified_claims):
+    """Verify an AQ7 payment projection in dependency order against trusted payouts.
+
+    The caller supplies the claim coins independently authenticated at the
+    checkpoint. Refund coins belong to the legacy per-input protocol.
+    """
+    decisions = verify_manifest(chain, cfg, height, head, batches, signatures)
+    remaining = {}
+    for coin_id, txid in decisions:
+        remaining.setdefault(txid, []).append(coin_id)
+    require(type(transactions) is list and len(transactions) == len(remaining), "payment count")
+    outputs = {}
+    for tx in transactions:
+        txid = coins.check_tx(tx, chain)
+        input_ids = [coin["id"] for coin in tx["inputs"]]
+        require(input_ids == remaining.pop(txid, None), "payment inputs differ from manifest")
+        for coin in tx["inputs"]:
+            origin = coin["origin"]
+            require("refund" not in origin, "refund input in AQ7 manifest")
+            source = certified_claims if "claim" in origin else outputs
+            require(source.get(coin["id"]) == coin, "payment input has no matching certified origin")
+        outputs.update((coin["id"], coin) for coin in coins.output_coins(tx))
+    return decisions

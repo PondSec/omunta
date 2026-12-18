@@ -18,20 +18,29 @@ Transport und andere Snapshotdaten.
 
 ## Manifest aus finalisiertem AQ7-Zustand
 
-`finalized_manifest` leitet die Coin- und Transaktions-IDs aus den Ausgaben
-des AQ7-Laborknotens ab, nachdem dieser die Blöcke und Zahlungen verifiziert
-hat. Ein AQ7-Zertifikat bindet Genesis, Konfiguration, Epoche, Höhe, Kopf,
+`finalized_manifest` liest die verbrauchten Coins und ihre Transaktions-IDs
+aus dem Zustand des AQ7-Laborknotens, nachdem dieser die Blöcke und Zahlungen
+verifiziert hat. Ein AQ7-Zertifikat bindet Genesis, Konfiguration, Epoche, Höhe, Kopf,
 Anzahl und geordnete Digests aller Stapel. Der Prüfer gibt die vollständige
 Liste erst nach Prüfung des Quorums aus. Fehlende, doppelte, umsortierte und
 veränderte Stapel werden abgewiesen. Ein Test finalisiert eine signierte
 Zahlung mit zwei Eingängen und prüft beide Stapel am selben Kopf.
 
 Die Aussage hängt davon ab, dass jeder Signierer das Manifest am gleichen
-finalisierten Kopf aus seinem eigenen Zustand ableitet. Die Prüfung umfasst
-die signierte Projektion. Für den Import sind außerdem die Transaktionskörper
-und ihre Abhängigkeiten zu prüfen. AQ7 finalisiert Mehrfacheingänge atomar.
-Für die Importanbindung an den bestehenden Node stehen die Refund-Regel und
-die Weiterleitung von Einzel-QCs separat zur Klärung an.
+finalisierten Kopf aus seinem eigenen Zustand ableitet. `verify_payments`
+prüft zusätzlich die Besitzersignaturen und den exakten Abgleich aller
+Transaktionseingänge mit dem Manifest. Jeder Eingang muss mit einem bereits
+geprüften Transaktionsausgang oder einem unabhängig zertifizierten Payout
+übereinstimmen. Der Aufrufer liefert diese Payouts für den Checkpoint.
+Ein Labortest führt eine Zahlung und die Weitergabe ihres Ausgangs aus.
+
+AQ7 finalisiert Mehrfacheingänge atomar, daher weist dieser Pfad Refund-Coins
+ab. Im bestehenden Node belegt eine Einzel-QC die Entscheidung für genau
+einen Eingang. Refunds und Belege für Wallets und Peers verwenden diese QCs
+weiterhin. Eine AQ7-Manifestunterschrift lässt sich nicht in die einzelnen
+Signaturen umwandeln. Für die Node-Integration fehlen der Abruf zertifizierter
+Payouts, ein Importpfad und eine Möglichkeit, bei der Weiterleitung den
+kompletten Manifestbeleg zu verifizieren.
 
 ## SCALE-001h · Transportversuch
 

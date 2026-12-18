@@ -75,3 +75,47 @@ def test_manifest_matches_finalized_multi_input_payment(tmp_path, monkeypatch):
     lab.step()
     with pytest.raises(Reject):
         batch.verify_manifest(CHAIN, node.cfg, node.height, node.head, batches, signatures)
+
+
+def test_manifest_verifies_payment_bodies_and_dependencies(tmp_path):
+    lab = Lab(max_candidates_per_region=4, workdir=str(tmp_path))
+    lab.step()
+    node = lab.node
+    payer, recipient = node.cfg.holders[:2]
+    owner = payout_of(payer)
+    claim = next(coin for coin in node.state["utxo"].values() if coin["owner"] == owner)
+    first = coins.make_tx(CHAIN, [claim],
+                          [{"owner": payout_of(recipient), "amount": claim["amount"] - 1000, "memo": None}],
+                          1000, "ab" * 16)
+    first = coins.sign_tx(first, {owner: seed_of("payout:" + payer)})
+    output, = coins.output_coins(first)
+    second = coins.make_tx(CHAIN, [output], [{"owner": owner, "amount": output["amount"] - 1000, "memo": None}],
+                           1000, "cd" * 16)
+    second = coins.sign_tx(second, {output["owner"]: seed_of("payout:" + recipient)})
+    lab.step([first, second])
+    message, batches = batch.finalized_manifest(node)
+    evidence = (CHAIN, node.cfg, node.height, node.head, batches, sign(node.cfg, message))
+    claims = {claim["id"]: claim}
+    expected = tuple(sorted(((claim["id"], coins.tx_id(first)), (output["id"], coins.tx_id(second)))))
+    assert batch.verify_payments(*evidence, [first, second], claims) == expected
+
+    with pytest.raises(Reject, match="payment count"):
+        batch.verify_payments(*evidence, [first], claims)
+    with pytest.raises(Reject, match="payment inputs differ"):
+        batch.verify_payments(*evidence, [first, first], claims)
+    with pytest.raises(Reject, match="no matching certified origin"):
+        batch.verify_payments(*evidence, [second, first], claims)
+    with pytest.raises(Reject, match="no matching certified origin"):
+        batch.verify_payments(*evidence, [first, second], {claim["id"]: dict(claim, amount=claim["amount"] + 1)})
+
+    invalid = dict(first, sigs=second["sigs"])
+    with pytest.raises(Reject, match="public key"):
+        batch.verify_payments(*evidence, [invalid, second], claims)
+
+    refund_coin = coins.refund_coin(coins.tx_id(first), claim)
+    refund_spend = coins.sign_tx(dict(first, inputs=[refund_coin]), {owner: seed_of("payout:" + payer)})
+    refund_batches = [[[refund_coin["id"], coins.tx_id(refund_spend)]]]
+    ctx = (CHAIN, node.cfg, node.height, node.head)
+    refund_sig = sign(node.cfg, batch.manifest_statement(*ctx, refund_batches))
+    with pytest.raises(Reject, match="refund input"):
+        batch.verify_payments(*ctx, refund_batches, refund_sig, [refund_spend], claims)
