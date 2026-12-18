@@ -95,3 +95,19 @@ def recover(frozen, messages):
     if not expected or opened.keys() != expected.keys():
         return None
     return H([DOMAIN, "output", frozen.ctx, [[i, opened[i]] for i in sorted(expected)]])
+
+
+def exposure_witness(frozen):
+    """Return seven seats seeing every included opening, or None if impossible.
+
+    This conservative public audit detects when the frozen subset alone
+    cannot establish a hidden contribution. It does not repair censorship.
+    """
+    included = sum(1 << i for i, _ in frozen.commitments)
+    avoid = [sum(1 << i for i, group in enumerate(GROUPS) if seat not in group)
+             for seat in range(N)]
+    for seats in combinations(range(N), F):
+        a, b, c, d, e, f, g = seats
+        if not (included & avoid[a] & avoid[b] & avoid[c] & avoid[d] & avoid[e] & avoid[f] & avoid[g]):
+            return seats
+    return None

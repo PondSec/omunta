@@ -66,3 +66,27 @@ def test_recovery_from_signed_storage_after_seven_dropouts():
     disputed = freeze(*args, [receipt(ctx, 0, changed, keys[0][1]), *rows[1:]])
     assert dict(disputed.commitments).keys() == set(values) - {0}
     assert recover(disputed, values.items()) != expected
+
+
+def test_cutoff_censorship_and_precommit_abort_are_different_from_withholding():
+    import secrets
+    from omunta.core import pq
+    from omunta.v32.beacon_lab import context, exposure_witness, freeze, receipt, recover
+
+    keys = [pq.keypair() for _ in range(N)]
+    args = ("56" * 32, 1, "00" * 32, [k[0] for k in keys])
+    ctx = context(*args)
+    values = {i: secrets.token_hex(32) for i in range(len(GROUPS))}
+    rows = [receipt(ctx, s, {i: values[i] for i, g in enumerate(GROUPS) if s in g}, key)
+            for s, (_, key) in enumerate(keys)]
+    assert exposure_witness(freeze(*args, rows)) is None
+    # All 128 pre-cutoff participation patterns of this coalition. With
+    # timely honest delivery every frozen set has a group outside the coalition.
+    for mask in range(1 << F):
+        frozen = freeze(*args, [row for row in rows if row[0] >= F or mask & (1 << row[0])])
+        assert any(min(GROUPS[i]) >= F for i, _ in frozen.commitments)
+        assert recover(frozen, values.items()) is not None
+    # An arbitrary subset of apparently valid rows is not a finality certificate.
+    restricted = freeze(*args, rows[:8])
+    witness = exposure_witness(restricted)
+    assert witness and all(set(witness).intersection(GROUPS[i]) for i, _ in restricted.commitments)
