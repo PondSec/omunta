@@ -13,13 +13,13 @@ from omunta.core.quorum import AQ7, DUAL, Q7, Geometry, geometry
 from omunta.core.registry import REGISTRY, Registry
 
 
-def aq7_world(n=4, **kw):
+def aq7_world(n=4, *, profile="v32-adaptive-q7", **kw):
     kw.setdefault("cohort_rounds", 40)
     # delivery receipts carry up to N+1 ML-DSA signatures; the 2 MiB frame allows
     # delivery_task_bound(56) = 2 tasks per round (scaling finding, docs/v32/aq7/SCALING.md)
     if n >= 8:
         kw.setdefault("tasks", 1)
-    return World((n,) * 7, full=0, profile="v32-adaptive-q7", **kw)
+    return World((n,) * 7, full=0, profile=profile, **kw)
 
 
 def test_profile_equals_v28_except_rule():
@@ -30,7 +30,7 @@ def test_profile_equals_v28_except_rule():
     p = P.cooperative(15, profile="v32-adaptive-q7")
     assert p.quorum_rule == AQ7 and p.cohort_cap and p.reserve_obligations
     assert P.parse(p.wire()) == p
-    assert P.AQ7_PROFILES == ("v32-adaptive-q7",)
+    assert P.AQ7_PROFILES == ("v32-adaptive-q7", P.AQ7_BATCH_PROFILE)
     assert not set(P.AQ7_PROFILES) & set(P.Q7_PROFILES)
 
 

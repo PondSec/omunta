@@ -329,7 +329,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Opt-in-Profil, genesis-gebunden; Tests zu Vollständigkeit, deterministischer Rekonstruktion, Duplikaten, Reihenfolge, Wiederanlauf und Speichergrenzen; Vergütungssemantik unverändert.
 - Stand: Separater AQ7-Laborstapel mit ursprünglichen Custody-Signaturen und gemeinsamer Bestätigung. Für dieselbe zertifizierte Zuteilung ergibt die Laboreinspeisung in die Registry bei voller und teilweiser Lieferung denselben Zahlungszustand wie Einzelquittungen. Für die spätere Profilintegration gibt es eine eigene Signaturdomäne für die an Genesis und Registry-Konfiguration gebundene Stapelbestätigung. Der Prüfer nutzt die native Konfigurationssicht und verlangt AQ7.
 - Beleg: [Versuch](docs/v32/SKALIERUNG.md), [Test](tests/v32/test_delivery_batch.py)
-- Restarbeit: Eigenes Genesis-Profil, Belegverfügbarkeit, Neustart und Zahlungsäquivalenz über den echten Netzwerk- und Registry-Pfad.
+- Restarbeit: `v32-aq7-delivery-batch` akzeptiert einen geprüften Stapel in der Registry. Erzeugung, Verfügbarkeit, Neustart und Zahlungsäquivalenz über den Mehrprozess-Netzwerkpfad sind noch zu prüfen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1185,3 +1185,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | SCALE-001f | IN_ARBEIT | Native AQ7-Stapelbestätigung bindet Genesis, Registry-Konfiguration und Zuteilung. Test weist Laborsignaturen, falsche Chain und zu kleines Quorum ab. | Opt-in-Profil, Ledger und P2P |
 | 2026-12-18 | DOC-001a | IN_ARBEIT → IN_PRUEFUNG | Abnahmematrix aus TODO.md erzeugt; Abschlussbericht um belegte Ergebnisse zu ECON, ROT, POCC und VAULT ergänzt. | Testbericht nach Gesamtregression, Q7-Wiederanlaufbericht verlinken |
 | 2026-12-18 | ROT-001e | neu: OFFEN | Bewerber aus der Genesis-Kohorte wartet unter F unbeschränkt, solange anderswo ein Gründer im Übergangsmandat sitzt; Test ergänzt. | Regelvergleich, Eigentümerentscheidung |
+| 2026-12-18 | SCALE-001f | IN_ARBEIT | Genesis-Profil aktiviert Stapelprüfung in der Registry. Vergütungs- und Reserveabrechnung stimmen bei voller und teilweiser Lieferung mit Einzelbelegen überein. | Erzeugung, Peer-Abruf und Prozessabnahme |

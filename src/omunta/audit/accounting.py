@@ -6,6 +6,7 @@ dependency on registry credit logic, allocation helpers or the reward calculator
 from collections import Counter
 from ..core import pq, coins
 from ..core.codec import require
+from ..core.params import AQ7_BATCH_PROFILE
 
 
 def divide(value, count, offset):
@@ -18,7 +19,7 @@ def divide(value, count, offset):
 class Accounts:
     def __init__(self, genesis):
         self.p = genesis['params']
-        require(self.p['profile'] in ('v21-custody', 'v23-cooperative', 'v24-open', 'v24-objective', 'v25-secure', 'v26-decentralized', 'v28-q7', 'v32-adaptive-q7', 'v32-service-rotation'), 'requires a custody profile')
+        require(self.p['profile'] in ('v21-custody', 'v23-cooperative', 'v24-open', 'v24-objective', 'v25-secure', 'v26-decentralized', 'v28-q7', 'v32-adaptive-q7', 'v32-service-rotation', AQ7_BATCH_PROFILE), 'requires a custody profile')
         self.seats = [seat for region in genesis['geometry'] for seat in region['seats']]
         self.ids = {d['seat']: pq.key_id(d['guardian_key']) for d in genesis['operators']}
         self.full = sorted(pq.key_id(d['service_key']) for d in genesis['full_rewards'])
@@ -102,7 +103,7 @@ class Accounts:
                 self.pool -= paid
                 self.recycle[seat] -= paid
         if count:
-            delivered = {v['op'] for v in rnd['full_service']}
+            delivered = self.delivered_operators(rnd)
             offset = slot
             if self.p['reward_model'] in ('weighted-cursor', 'split-cursor'):
                 period = next(i for i in range(1, len(self.full)+1) if i*count % len(self.full) == 0)
@@ -111,6 +112,12 @@ class Accounts:
                 if op in delivered:
                     self.credit(op, 'minted', value)
         self.round += 1
+
+    def delivered_operators(self, rnd):
+        receipts = rnd['full_service']
+        if self.p['profile'] == AQ7_BATCH_PROFILE and isinstance(receipts, dict):
+            receipts = receipts['receipts']
+        return {receipt['op'] for receipt in receipts}
 
     def compare(self, state):
         issued = sum(b['minted'] for b in self.balances.values())

@@ -149,8 +149,11 @@ bindet Genesis-Fingerabdruck, Digest der aktuellen AQ7-Konfiguration, Digest
 der zertifizierten Zuteilung, Anzahl und Digest der Custody-Belege in
 kanonischer Reihenfolge. Die Prüfung erwartet den Genesis-Fingerabdruck und
 die Konfiguration aus lokalem Zustand. Die bisherige Epochensicht bleibt
-eine eigene Labordomäne. Das neue Format ist noch in keinem Genesis-Profil
-aktiviert.
+eine eigene Labordomäne. Nur `v32-aq7-delivery-batch` akzeptiert das neue
+Format in zertifizierten Registry-Runden. Es verwendet den AQ7-Parametersatz
+und kann weiterhin Runden mit herkömmlichen Einzelbelegen verarbeiten.
+Der unabhängige Reserveprüfer spielt die Vergütung aus beiden Belegformen
+nach. Automatische Erzeugung und Abruf der Stapel über das Peer-Netz stehen aus.
 
 ## 8. HEAL-001b · Dateibasierte Kodierung
 

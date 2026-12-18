@@ -202,6 +202,14 @@ claims[], change}`; `value = H(["C3T/v0.19", "registry-step", body])`, new head
 Application order: evidence → round → fees → claims → change. Any failing rule
 rejects the whole body.
 
+The opt-in `v32-aq7-delivery-batch` profile also accepts a `full_service`
+object with `receipts` and `acknowledgments` in a round. Each receipt carries
+the assigned operator's custody signature. The AQ7 acknowledgments sign a
+single digest of the sorted receipts, bound to the genesis fingerprint and
+the current configuration and assignment. The normal reward path credits
+only the operators whose receipts the batch proves. A round can carry the
+historical receipt list or one batch. The current proposer still emits lists.
+
 ### 9.1 Emission round and time model
 
 `slot = ⌊(t − start_unix) / round_seconds⌋`. A round names `slot` and

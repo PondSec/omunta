@@ -7,7 +7,6 @@ from ..core import custody, pq, rewards
 from ..core.certs import ConfigView, check_sigs
 from ..core.codec import H, fields, hexstr, require
 from ..core.quorum import AQ7
-from .epochs import check_quorum
 
 DOMAIN = "OMUNTA/v32/lab/custody-batch/1"
 REGISTRY_DOMAIN = "OMUNTA/v32/registry/custody-batch/1"
@@ -36,6 +35,8 @@ def statement(cfg, assignment, roster, receipts):
 
 
 def verified_operators(cfg, assignment, roster, receipts, acknowledgments):
+    from .epochs import check_quorum
+
     message = statement(cfg, assignment, roster, receipts)
     check_quorum(cfg, acknowledgments, message, "delivery batch")
     return tuple(receipt["op"] for receipt in receipts)
