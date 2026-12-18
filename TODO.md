@@ -20,9 +20,9 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 4 | 14 | 8 | 0 | 0 | 17 | 0 | 0 | 43 |
 | P1 | 11 | 4 | 3 | 0 | 7 | 3 | 0 | 0 | 28 |
-| P2 | 2 | 2 | 1 | 0 | 1 | 1 | 0 | 0 | 7 |
+| P2 | 2 | 1 | 2 | 0 | 1 | 1 | 0 | 0 | 7 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **18** | **20** | **13** | **0** | **8** | **21** | **1** | **0** | **81** |
+| **Summe** | **18** | **19** | **14** | **0** | **8** | **21** | **1** | **0** | **81** |
 
 Offene P0-Einträge (26): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [Q7-003b](#q7-003b--wiederaufnahme-nach-halt-im-28er-netz), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
@@ -953,16 +953,16 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-17
 
 ### DOC-001a – Berichte unter docs/v32
-- Status: IN_ARBEIT
+- Status: IN_PRUEFUNG
 - Priorität: P2
 - Bereich: Dokumentation
 - Abhängigkeiten: keine
 - Abnahme: Berichte zu Skalierung, Vergütung, Geldmodell, Heal, Vault, Grenzen, Testbericht, Abnahmematrix und Abschluss (Q7, PoCC, Rotation-Mathematik liefert der parallele Thread).
-- Stand: Vorhanden: SKALIERUNG, VERGUETUNG, ROTATION_HORIZONT, HEAL_UND_TRESOR_BESTAND, FREIGABE, ECASH_SCHNITTSTELLEN, OMUNTA_ORG_STATUS_ENTWURF, ABSCHLUSSBERICHT; Testbericht unter research/v32. Fehlen: Geldmodell-Langfristbericht (ECON-001c), Abnahmematrix, Q7/PoCC-Berichte (paralleler Thread).
-- Beleg: [docs/v32/ABSCHLUSSBERICHT.md](docs/v32/ABSCHLUSSBERICHT.md), [research/v32/TEST_REPORT_V32.md](research/v32/TEST_REPORT_V32.md)
-- Restarbeit: Abnahmematrix und Geldmodellbericht ergänzen; nach Zusammenführung Q7/PoCC verlinken.
+- Stand: Vorhanden: SKALIERUNG, VERGUETUNG, ROTATION_HORIZONT, HEAL_UND_TRESOR_BESTAND, HEAL_BATCH, TRESOR_DIENST, TRESOR_VARIANTEN, FREIGABE, ECASH_SCHNITTSTELLEN, OMUNTA_ORG_STATUS_ENTWURF, ABSCHLUSSBERICHT; Geldmodell in aq7/ECONOMIC_SECURITY; Q7 und PoCC unter docs/v32/aq7; Testbericht unter research/v32. Neu: aus TODO.md erzeugte Abnahmematrix mit Generator und Test; Abschlussbericht um belegte Ergebnisse vom 2026-12-18 ergänzt (ECON, ROT, POCC, VAULT).
+- Beleg: [Abnahmematrix](docs/v32/ABNAHMEMATRIX.md), [Generator](tools/v32/acceptance_matrix.py), [Test](tests/v32/test_acceptance_matrix.py), [Abschlussbericht](docs/v32/ABSCHLUSSBERICHT.md), [Testbericht](research/v32/TEST_REPORT_V32.md)
+- Restarbeit: Testbericht nach der nächsten Gesamtregression erneuern; Q7-Wiederanlaufbericht (eigener Thread) verlinken; Review.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### DOC-001b – Englischer LaTeX-Forschungsentwurf
 - Status: OFFEN
@@ -1171,3 +1171,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | Q7-003b | IN_ARBEIT | Vor dem Fix hielten beide Profile nach Neustart auf Schritt 13. AQ7-Pilot nach Fix öffnet den Signierer nach 8,573 s und zertifiziert weiter. Die Wiedervereinigung der AQ7-Partition gelang in 21,74 s mit übereinstimmenden Zertifikaten. | Wiederholungsmessung und Q7-Partition |
 | 2026-12-18 | ECON-001 | IN_ARBEIT → IN_PRUEFUNG | Alle Halbierungsgrenzen, Emissionsende und 46-%-Reserve-Rundung atomgenau geprüft; Register über zweite Halbierung und Emissionsende mit Replay. | Fachreview, Feldeingaben |
 | 2026-12-18 | SCALE-001f | IN_ARBEIT | Native AQ7-Stapelbestätigung bindet Genesis, Registry-Konfiguration und Zuteilung. Test weist Laborsignaturen, falsche Chain und zu kleines Quorum ab. | Opt-in-Profil, Ledger und P2P |
+| 2026-12-18 | DOC-001a | IN_ARBEIT → IN_PRUEFUNG | Abnahmematrix aus TODO.md erzeugt; Abschlussbericht um belegte Ergebnisse zu ECON, ROT, POCC und VAULT ergänzt. | Testbericht nach Gesamtregression, Q7-Wiederanlaufbericht verlinken |

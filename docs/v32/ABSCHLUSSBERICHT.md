@@ -91,3 +91,28 @@ python tools/v32/rot_horizon.py
 LD_LIBRARY_PATH=/tmp/openssl35/lib /tmp/ov/bin/python -m pytest -q -n 4 tests   # OpenSSL 3.5 siehe TODO.md, Wiederaufnahme
 python tools/v19/e2e_acceptance.py --report e2e-acceptance.md
 ```
+
+## 9. Nachtrag 2026-12-18: Ergebnisse auf `dev`
+
+Nur Ergebnisse, die in [TODO.md](../../TODO.md) mit Test, Bericht oder Daten belegt sind. Den Status je Eintrag
+zeigt die erzeugte [Abnahmematrix](ABNAHMEMATRIX.md). Den Q7-Wiederanlauf (Q7-003b) beschreibt ein eigener Bericht.
+
+1. **Geld (ECON-001, IN_PRUEFUNG):** Die Erhaltung gilt jetzt auch über Guardian-Wechsel, Konfiskation, Recycling und
+   Checkpoint-Wiederherstellung (ECON-001b). Alle 31 Halbierungsgrenzen und das Emissionsende sind exakt geprüft. Nach
+   30 Jahren sind 99,42 % der Obergrenze geplant. Die 46-%-Reserve bleibt über alle Ären atomgenau. Das 30-Jahre-Kostenmodell
+   trennt drei Kostenarten und weist den durchsetzbaren Verlust als unbekannt aus (ECON-001c).
+   [ECONOMIC_SECURITY.md](aq7/ECONOMIC_SECURITY.md)
+2. **Rotation (ROT-001a–c, ERLEDIGT):** AQ7-Blockadegrenzen im Diversitätshorizont, gepaarter Regelvergleich mit
+   gleicher Bewerbungsfolge und Seeds, Mandatsarten und Sonderfälle im Registry-Labor.
+   [ROTATION_HORIZONT.md](ROTATION_HORIZONT.md). ROT-001 selbst bleibt offen (ROT-001d).
+3. **PoCC (POCC-001, IN_ARBEIT):** Das Register bindet Plot-IDs an den registrierten Ticket-Schlüssel. Die 1,75-MiB-Probe
+   wurde über TCP mit emuliertem gemeinsamem Uplink gemessen. Gleichzeitig besteht nie mehr als die Uplink-Grenze,
+   nacheinander bestehen alle. An der Grenze scheitern ehrliche Prover, und die v0.31-Probe belegt nur 2,94 statt
+   5 Mbit/s. [POCC.md](aq7/POCC.md)
+4. **Tresor (VAULT-001b/c, IN_PRUEFUNG):** Labordienst mit sieben Halterprozessen für Upload, Liste, Abruf, Integrität,
+   Fehleranzeige und Wiederaufnahme, ohne Geheimnisse in Logs ([TRESOR_DIENST.md](TRESOR_DIENST.md)). Der
+   Variantenvergleich zeigt: Ab 20/50 dominieren korrelierte Regions- und Betreiberausfälle, und jede Reparatur lädt
+   die ganze Datei ([TRESOR_VARIANTEN.md](TRESOR_VARIANTEN.md)). Die Einbindung in `omuntad` ist als VAULT-001f offen.
+
+Grenzen unverändert: Alle neuen Messungen laufen auf einem Rechner (Loopback). Sie ersetzen keine WAN-, Hardware- oder
+Dauerläufe (PERF-001b–d).
