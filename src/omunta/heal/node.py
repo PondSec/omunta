@@ -98,6 +98,7 @@ class Store:
         self.root = Path(root)
         for d in ("fragments", "bundles", "staging", "quarantine", "partial"):
             (self.root / d).mkdir(parents=True, exist_ok=True, mode=0o700)
+        self._discard_interrupted_uploads()
         self.index = self.root / "index.db"
         self.verified: set[str] = set()
         try:
@@ -106,6 +107,20 @@ class Store:
             self.index.rename(self.root / "quarantine" / f"index-{int(time.time())}.db")
             self._open_index()
         self.rebuild_index()
+
+    def _discard_interrupted_uploads(self) -> None:
+        # The holder's chunk bitmap was in memory. A new process cannot
+        # acknowledge any of those chunks without receiving them again.
+        for path in (self.root / "partial").glob("*.tmp"):
+            pin, separator, name = path.stem.partition(".")
+            layout, region_separator, region = name.partition(".")
+            if not (separator and region_separator and hexstr(pin, 32) and hexstr(layout, 32)
+                    and region in {"0", "1", "2", "3", "4", "5", "6"}):
+                continue
+            try:
+                path.unlink(missing_ok=True)
+            except OSError:
+                log.warning("could not discard interrupted Heal upload")
 
     def _open_index(self):
         with closing(sqlite3.connect(self.index)) as db, db:

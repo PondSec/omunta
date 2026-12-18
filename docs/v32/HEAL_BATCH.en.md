@@ -143,3 +143,7 @@ The regular integrity audit discards incomplete fragments after 15
 minutes of inactivity. Active writes retain their slots. The partial
 file and the slot are released together before the same fragment can
 start a new transfer.
+
+On restart the node discards orphaned uploads from its private partial
+directory. Recovery pieces in the separate download directory remain
+available for the next attempt.

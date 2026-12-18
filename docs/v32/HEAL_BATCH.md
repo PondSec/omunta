@@ -169,3 +169,7 @@ Die regelmäßige Integritätsprüfung entfernt unvollständige Fragmente
 nach 15 Minuten ohne Aktivität. Laufende Schreiboperationen behalten
 ihren Platz. Datei und Platz werden zusammen freigegeben, bevor eine
 neue Übertragung für dasselbe Fragment beginnen kann.
+
+Beim Neustart entfernt der Node verwaiste Dateien abgebrochener Uploads
+aus dem privaten Teilverzeichnis. Bereits geladene Recovery-Stücke im
+separaten Abrufverzeichnis bleiben für den Neuversuch verfügbar.

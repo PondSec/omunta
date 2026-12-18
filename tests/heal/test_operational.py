@@ -399,6 +399,24 @@ def test_fragment_cleanup_removes_only_idle_staging(tmp_path):
         assert svc.store.partial_path(*key).read_bytes() == b"partial"
 
 
+def test_store_startup_cleans_interrupted_upload_and_keeps_recovery_chunks(tmp_path):
+    root = tmp_path / "heal"
+    store = HN.Store(str(root))
+    partial_upload = store.partial_path("12" * 32, "34" * 32, 0)
+    partial_upload.write_bytes(b"unfinished upload")
+    unrelated = root / "partial" / "notes.tmp"
+    unrelated.write_bytes(b"notes")
+    recovery = root / "staging" / "recovery"
+    recovery.mkdir()
+    cached_chunk = recovery / "0.part"
+    cached_chunk.write_bytes(b"downloaded chunk")
+
+    HN.Store(str(root))
+    assert not partial_upload.exists()
+    assert unrelated.read_bytes() == b"notes"
+    assert cached_chunk.read_bytes() == b"downloaded chunk"
+
+
 def test_journal_vs_certified_history(tmp_path, world):
     c = world
     me = c.ops_sorted[0]

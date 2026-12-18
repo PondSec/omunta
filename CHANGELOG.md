@@ -31,6 +31,7 @@
 - HEAL-001d: Measured staging, validation and independent replay on one 32.4 MB snapshot. Median peak RSS fell from 108,356 to 90,824 KiB.
 - HEAL-001d: Staging recovery releases the decoded snapshot and first ledger before reopening SQLite for independent replay.
 - HEAL-001d: SQLite replay sorts only row IDs, decodes coin decisions one at a time and retains only records waiting for a missing input.
+- HEAL-001b: Heal startup removes interrupted upload staging files while retaining resumable recovery downloads.
 - HEAL-001b: The periodic audit drops idle partial uploads and frees their slots while preserving active writes.
 - HEAL-001b: Fragment intake rejects new transfers at the admission limit before allocating state. Existing transfers still progress.
 - HEAL-001b: Node recovery reuses one SQLite candidate across attempts and retains verified fragment pieces after an interrupted import.
