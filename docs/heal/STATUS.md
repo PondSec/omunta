@@ -239,6 +239,14 @@ Die Messung umfasst ein Regionspaar.
 
 [Diagnoselauf mit beiden Importpfaden](../../research/v32/heal_recovery_supply_6b0a41d.jsonl)
 
+Auf `1190b32` reparierten in Fall 7 alle fünf betroffenen Knoten ihre
+Fragmente. Zwei verwendeten die dateibasierte Kopie aus derselben Region
+und drei die MSR-Halbstücke. Die erfassten Datentransfers lagen je Reparatur
+bei 390.272 bzw. 1.170.816 Byte. Am Ende stimmten alle 29 Knoten in
+zertifiziertem Verlauf und Geldmengenbilanz überein.
+
+[Rohdaten zu Fall 7](../../research/v32/heal_fragment_repair_1190b32.jsonl)
+
 ## 4 · Vergleich der Verfahren
 
 Gleiches Fehlerbudget: jedes erreichbare Doppelquorum muss lesen können, deshalb `c = 2 + b` Kopien je Region. Bytes, analytisch aus `tools/heal/compare.py` (gekürzt, `L` = Snapshot):

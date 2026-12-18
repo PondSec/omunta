@@ -267,6 +267,14 @@ The measurement covers one region pair.
 
 [Diagnostic run with both import paths](../../research/v32/heal_recovery_supply_6b0a41d.jsonl)
 
+On `1190b32`, all five affected nodes repaired their fragments in case 7.
+Two used a file-backed same-region copy and three used MSR helper halves.
+The observed transfers were 390,272 and 1,170,816 bytes per repair,
+respectively. All 29 nodes agreed on certified history and conserved
+supply at the end.
+
+[Raw case 7 data](../../research/v32/heal_fragment_repair_1190b32.jsonl)
+
 ## 4 · Comparison of the methods
 
 Same fault budget: every reachable double quorum must be able to read, hence `c = 2 + b` copies per region. Bytes,
