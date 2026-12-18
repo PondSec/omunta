@@ -20,6 +20,7 @@
 
 # v0.32 vault, PoCC, rotation and money lab work on dev
 
+- POCC-002a: Linked the reproducible full-suite inflate-sybil discrepancy and the measurements needed to isolate it.
 - BASE-001i: Recorded the repeated shared-uplink observation under full-suite load after POCC-002a.
 - BASE-001i: Recorded the full-suite PoCC observation, the separate passing v19 acceptance run, and the focused retest after POCC-002a.
 - BASE-001h: The legacy PoEA polling regression waits for both evidence quarantine and ledger progress before restarting.
