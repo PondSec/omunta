@@ -5,7 +5,7 @@ units fixed before the draw. Credential ownership is deliberately absent.
 A unit may carry one independent seat key. This relaxes the current
 one-seat-per-credential constraint and does not prove key independence.
 """
-from collections import deque
+from collections import Counter, deque
 from fractions import Fraction
 from functools import lru_cache
 from itertools import product
@@ -80,3 +80,29 @@ def risk(total, controlled, elections=157_788):
             overlap += mass
     return {"block": block, "eight_or_more": exposure, "overlap_count": overlap,
             "horizon_bound": min(Fraction(1), min(elections, total // 7) * exposure)}
+
+
+def audit_cycle(permutation, control_domains, max_colluding):
+    """Check all rotations for any coalition of at most max_colluding domains.
+
+    Domain labels require independent evidence of common control. Never
+    substitute self-declared credential, IP or region labels. Group unknown
+    control together. This cannot verify that the supplied partition is true.
+    """
+    units = tuple(permutation)
+    if type(max_colluding) is not int or max_colluding < 1:
+        raise ValueError("positive coalition size required")
+    if any(type(d) is not str or not d.strip() for d in control_domains):
+        raise ValueError("missing domain")
+    # Use at least one election so short rosters must pass rotations() validation.
+    plans = assign(units, control_domains, max(1, len(units) // 7))
+    worst = 0
+    for i, plan in enumerate(plans):
+        counts = Counter(d for region in plan for d in region)
+        coalition = counts.most_common(max_colluding)
+        seats = sum(n for _, n in coalition)
+        if seats > worst:
+            worst = seats
+            witness = {"election": i, "domains": [d for d, _ in coalition]}
+    limit = min(aq7.guaranteed_tolerance(4), 15 // 2, aq7.global_overlap(4) - 1)
+    return {"within_budget": worst <= limit, "limit": limit, "worst": worst, **witness}

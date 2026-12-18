@@ -72,3 +72,28 @@ def test_bad_risk_inputs():
     for args in [(41, 1), (43, 1), (42, -1), (42, 43), (42, True), (42, 1, 0)]:
         with pytest.raises(ValueError):
             risk(*args)
+
+
+def test_cycle_audit_finds_delayed_concentration_and_collusion():
+    from omunta.v32.unit_rotation import audit_cycle
+
+    # Last row enters in election 2. A and B have four seats each together then.
+    domains = {"A": range(35, 39), "B": range(28, 32)}
+    for u in set(range(42)).difference(*domains.values()):
+        domains[str(u)] = [u]
+    assert audit_cycle(range(42), domains, 1)["within_budget"]
+    r = audit_cycle(range(42), domains, 2)
+    assert r["limit"] == 7 and not r["within_budget"]
+    assert r["worst"] == 8 and r["election"] == 2 and set(r["domains"]) == {"A", "B"}
+
+
+def test_cycle_audit_requires_complete_coverage():
+    from omunta.v32.unit_rotation import audit_cycle
+
+    for roster in [[], range(41), range(43)]:
+        with pytest.raises(ValueError):
+            audit_cycle(roster, {"group": roster}, 1)
+    for domains in [{"": range(42)}, {"a": range(41)}, {"a": range(42), "b": [0]}]:
+        with pytest.raises(ValueError):
+            audit_cycle(range(42), domains, 1)
+    assert not audit_cycle(range(42), {"unknown": range(42)}, 1)["within_budget"]
