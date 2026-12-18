@@ -67,11 +67,20 @@ def mean_units() -> float:
     return sum(u * w for u, w in UNIT_MIX)
 
 
-def per_unit_month_cost(pr: dict, p: PO.PoCCParams) -> float:
-    storage = p.s0_bytes / TIB * pr["eur_per_tib_month"]
-    bw = p.b0_bps / 1e6 * pr["eur_per_mbit_month"]
-    energy = pr["watts_per_unit"] * 24 * 30.44 / 1000 * pr["eur_per_kwh"]
-    return storage + bw + energy
+def per_unit_month_costs(pr: dict, p: PO.PoCCParams) -> dict:
+    return {
+        "storage": p.s0_bytes / TIB * pr["eur_per_tib_month"],
+        "upload": p.b0_bps / 1e6 * pr["eur_per_mbit_month"],
+        "energy": pr["watts_per_unit"] * 24 * 30.44 / 1000 * pr["eur_per_kwh"],
+    }
+
+
+def operating_costs_30y(monthly: dict, decline: float) -> dict:
+    """Apply the price decline to storage and upload, with constant energy prices."""
+    resource_years = sum((1 - decline) ** year for year in range(30))
+    return {"storage": monthly["storage"] * 12 * resource_years,
+            "upload": monthly["upload"] * 12 * resource_years,
+            "energy": monthly["energy"] * 12 * 30}
 
 
 def committee_for_pool(P: int, pol: C.Policy) -> int:
@@ -148,31 +157,50 @@ def main():
             row[f"attacker_storage_tib_f_{f}"] = att_units * p.s0_bytes / TIB
             row[f"attacker_upload_gbit_f_{f}"] = att_units * p.b0_bps / 1e9
             for sc, pr in PRICES.items():
-                m = per_unit_month_cost(pr, p)
+                m = sum(per_unit_month_costs(pr, p).values())
                 q = att_units * m * (p.probation_epochs / 30.44)
                 row[f"qualification_cost_eur_{sc}_f_{f}"] = q
                 row[f"qualification_cost_eur_{sc}_f_{f}_pro"] = q * PRO_COST_FACTOR
                 row[f"running_cost_eur_month_{sc}_f_{f}"] = att_units * m
         rows.append(row)
     res["by_network_size"] = rows
-    # reserve per seat (OMT) in year y for a committee of N seats (PROVEN given N)
+    fraction = 0.25
+    category_costs = []
+    for size in SIZES:
+        units = size * mean_units() * fraction / (1 - fraction)
+        for name, prices in PRICES.items():
+            monthly = {kind: units * price for kind, price in per_unit_month_costs(prices, p).items()}
+            for decline in HW_DECLINE:
+                category_costs.append({"participants": size, "assumed_prices": name, "annual_decline": decline,
+                                       "cost_30y_eur": operating_costs_30y(monthly, decline)})
+    res["operating_costs_by_category"] = {
+        "label": "MODELLED", "attacker_fraction": fraction, "years": 30, "rows": category_costs,
+    }
+    # Average nominal reserve under steady full issuance and equal allocation.
     res["reserve_per_seat_omt"] = [
-        {"year": r["year"], **{str(N): r["reserve_locked_omt"] * Fraction(PR.LOCK_ROUNDS, int(ROUNDS_PER_YEAR)).__float__() / N
-                               for N in (28, 84, 308, 840)}, "label": "PROVEN"}
+        {"year": r["year"], **{str(N): r["reserve_locked_omt"] * float(PR.LOCK_ROUNDS / ROUNDS_PER_YEAR) / N
+                               for N in (28, 84, 308, 840)}, "label": "MODELLED"}
         for r in res["emission"]]
+    res["enforceable_reserve_loss"] = {
+        "label": "UNKNOWN", "value_omt": None, "value_eur": None,
+        "reason": "The nominal reserve is a modelled average. Loss requires eligible bound reserve and "
+                  "certified misconduct within the applicable proof horizon. No OMT market value is assumed.",
+    }
     # hardware price decline: cost of sustaining a fixed attacker share at P=10_000 over 30 years
     dec = []
     P = 10_000
     units = P * mean_units()
+    monthly = {kind: units / 3 * price for kind, price in per_unit_month_costs(PRICES["mid"], p).items()}
     for d in HW_DECLINE:
-        m0 = per_unit_month_cost(PRICES["mid"], p)
-        yearly = [units * 0.25 / 0.75 * m0 * 12 * (1 - d) ** y for y in range(30)]
-        dec.append({"decline": d, "attacker_f_0.25_eur_year1": yearly[0], "eur_year30": yearly[-1],
-                    "eur_30y_total": sum(yearly), "label": "MODELLED"})
+        costs = operating_costs_30y(monthly, d)
+        resource_monthly = monthly["storage"] + monthly["upload"]
+        dec.append({"decline": d, "attacker_f_0.25_eur_year1": 12 * sum(monthly.values()),
+                    "eur_year30": 12 * (resource_monthly * (1 - d) ** 29 + monthly["energy"]),
+                    "eur_30y_total": sum(costs.values()), "label": "MODELLED"})
     res["hardware_decline_P10000"] = dec
     res["notes"] = {
-        "reserve": "The 46 % reserve is delayed remuneration and is confiscated on certified misconduct; it gives no "
-                   "vote, seat or selection weight (PROVEN by code: core/reserve.py is read only by release rules).",
+        "reserve": "The 46 % reserve is delayed remuneration and gives no vote, seat or selection weight. "
+                   "A certified conviction can confiscate eligible bound reserve under the profile's deadlines.",
         "low_load": "With few participants the pool supports only small committees; the studied adversary fraction "
                     "that the risk target tolerates shrinks accordingly (MODELLED).",
         "concentration": "A professional operator with PRO_COST_FACTOR pays a fraction of household cost per unit "

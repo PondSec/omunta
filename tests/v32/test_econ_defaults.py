@@ -3,7 +3,10 @@
 Each assertion pins a value that a profile actually uses; a deliberate change
 needs a new genesis-bound profile, PROTOCOL.md, CHANGELOG.md and TODO.md.
 """
+import pytest
+
 from omunta.core import params as P
+from tools.v32.economics import operating_costs_30y
 
 
 def test_emission_schedule():
@@ -39,3 +42,14 @@ def test_service_pool_defaults():
     p = P.cooperative(profile="v24-open")
     assert (p.qualification_min_tasks, p.qualification_percent, p.qualification_min_rounds) == (100, 95, 51_840)
     assert p.full_task_limit == 4
+
+
+def test_cost_decline_leaves_energy_prices_constant():
+    monthly = {"storage": 2, "upload": 5, "energy": 7}
+    assert operating_costs_30y(monthly, 0) == {"storage": 720, "upload": 1800, "energy": 2520}
+    assert operating_costs_30y(monthly, 1) == {"storage": 24, "upload": 60, "energy": 2520}
+    cost = operating_costs_30y(monthly, 0.10)
+    closed_form = (1 - 0.9**30) / 0.10
+    assert cost["storage"] == pytest.approx(24 * closed_form)
+    assert cost["upload"] == pytest.approx(60 * closed_form)
+    assert cost["energy"] == 2520
