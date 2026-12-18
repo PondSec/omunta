@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from ..core.codec import H, require
 from ..core.messages import PROTOCOL
-from ..core.params import AQ7_BATCH_PROFILE, POCC_PROFILE
+from ..core.params import AQ7_BATCH_PROFILE, POCC_PROFILES
 from .cooperative import CooperativeAccounts
 
 TAG = "OMUNTA/v0.25/reserve-obligation"
@@ -26,7 +26,7 @@ TAG = "OMUNTA/v0.25/reserve-obligation"
 class ReserveAccounts(CooperativeAccounts):
     def __init__(self, genesis):
         super().__init__(genesis)
-        require(self.p["profile"] in ("v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE, POCC_PROFILE), "requires a v25-secure, v26, v28-q7 or v32 history")
+        require(self.p["profile"] in ("v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE, *POCC_PROFILES), "requires a v25-secure, v26, v28-q7 or v32 history")
         self.chain = None
         self.L = self.p["obligation_rounds"]
         self.W = self.p["evidence_window"]

@@ -6,7 +6,7 @@ dependency on registry credit logic, allocation helpers or the reward calculator
 from collections import Counter
 from ..core import pq, coins
 from ..core.codec import require
-from ..core.params import AQ7_BATCH_PROFILE, POCC_PROFILE
+from ..core.params import AQ7_BATCH_PROFILE, POCC_PROFILES
 
 
 def divide(value, count, offset):
@@ -19,7 +19,7 @@ def divide(value, count, offset):
 class Accounts:
     def __init__(self, genesis):
         self.p = genesis['params']
-        require(self.p['profile'] in ('v21-custody', 'v23-cooperative', 'v24-open', 'v24-objective', 'v25-secure', 'v26-decentralized', 'v28-q7', 'v32-adaptive-q7', 'v32-service-rotation', AQ7_BATCH_PROFILE, POCC_PROFILE), 'requires a custody profile')
+        require(self.p['profile'] in ('v21-custody', 'v23-cooperative', 'v24-open', 'v24-objective', 'v25-secure', 'v26-decentralized', 'v28-q7', 'v32-adaptive-q7', 'v32-service-rotation', AQ7_BATCH_PROFILE, *POCC_PROFILES), 'requires a custody profile')
         self.seats = [seat for region in genesis['geometry'] for seat in region['seats']]
         self.ids = {d['seat']: pq.key_id(d['guardian_key']) for d in genesis['operators']}
         self.full = sorted(pq.key_id(d['service_key']) for d in genesis['full_rewards'])

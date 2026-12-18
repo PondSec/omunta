@@ -277,7 +277,7 @@ python tools/v32/rot_genesis_cohort.py     # etwa 15 Minuten
 
 ## 6. POCC-002a – konservative Untergrenze im Labor
 
-`omunta.v32.pocc_accounting.supported_bps` ist ein Vergleichsmodell. Die Registry
+`omunta.v32.pocc_accounting.supported_bps` wird in §9 genutzt. Die Registry von `v32-pocc`
 verwendet weiter den Mehrheitswert. Voraussetzung sind k verschiedene zugewiesene
 Empfänger, eindeutige geprüfte Berichte, disjunkte Unicast-Ströme im selben Fenster
 und mindestens m = ⌊k/2⌋ + 1 ehrliche Empfänger. Jeder meldet das k-Fache seiner
@@ -352,3 +352,31 @@ auf den bekannten Ersatzwert (`test_withholding_still_selects_a_second_seed`).
 Beacon-Modells in `sybil.json` (500 Versuche, 15,15 % Einheiten). Ein Seed ergibt
 0,608 und freie Wahl aus zwei Seeds 0,956 von vier Plätzen. Das ist die Modellreferenz,
 keine Messung eines Ersatzverfahrens. Die Sperre bleibt bestehen, der Vorteil bleibt offen.
+
+## 9. SYBIL-001 – strikte Bandbreitenabrechnung und Rotation
+
+`v32-pocc-strict` ist nur bei Genesis wählbar. Bestehende `v32-pocc`-Ketten
+behalten den Median. Das strikte Profil verwendet §6 ohne Toleranz. Bei k
+zugewiesenen Prüfern und m = floor(k/2) + 1 müssen m signierte Meldungen
+vorliegen. Fehlende Werte zählen als null. Die Summe der kleinsten m Werte
+wird durch k geteilt und abgerundet. Eine ehrliche Mehrheit mit disjunkten
+gleichzeitigen Unicast-Nutzdaten begrenzt diese hochgerechnete Summe.
+Die anteilige Verteilung rundet erneut ab. Bei unehrlicher Mehrheit,
+überlappenden Messungen oder entfernten Helfern folgt daraus keine Aussage
+über die eigene Leitung. Dauerhafte Verfügbarkeit bleibt unbelegt.
+
+Drei gleiche Meldungen von 7.500.000 bit/s ergeben 5.000.000 bit/s. Bei je
+einem bit/s weniger entfällt die Einheit. Fehlt eine Meldung, halbiert sich
+die Gutschrift. Bei 28 × 1 Gbit/s sind vor Overhead höchstens 3.733 gleichmäßig
+verteilte Einheiten möglich. Der Fall mit 9,9 Mbit/s aus §3.5 ergibt null
+statt drei Einheiten. Test mit
+`python -m pytest tests/v32/test_pocc_protocol.py -k 'strict or asymmetric'`.
+
+Beide Profile behalten dieselbe Wahlregel. Im Modell mit vier Sitzen, sechs
+ehrlichen Einzelgewichten und zwei gegnerischen Einheiten, einem Wechsel je
+Wahl und einer Wahl Pause hielten zwei verschiedene Zulassungskohorten in
+430 von 2.000 Wahlen zwei Sitze. Einer Identität oder zwei in derselben
+Kohorte gelang dies nie. Feste Qualifikation, deterministische Seeds und kein
+Teilnehmerwechsel liefern ein Gegenbeispiel zur Aufteilungsneutralität.
+Daraus folgt keine WAN-Häufigkeit. Test mit
+`python -m pytest tests/v32/test_sybil_attacks.py -k 'rotation or vacancies'`.

@@ -487,6 +487,15 @@ remain an assumption. Above all, a resource formula bounds influence per unit of
 not per person: whoever rents enough capacity qualifies for proportionally many tickets.
 PoCC raises the cost of a Sybil attack; it does not prove that seat holders are independent.
 
+The optional genesis profile v32-pocc-strict credits the sum of the smallest
+strict majority of extrapolated rates divided by the assigned prober count,
+rounded down, with missing rates set to zero and no tolerance. At least a
+majority must report. With an honest majority measuring disjoint simultaneous
+streams, the credited rate cannot exceed their combined throughput.
+Three balanced probers need 7.5 Mbit/s for a 5 Mbit/s unit. Withholding can
+reduce credit. Splitting across admission cohorts can still increase concurrent
+seat holdings even when only one seat changes per election.
+
 \subsection{Limits that no resource formula removes}
 
 \begin{proposition}[No absolute cap under additive weights]\label{prop:additive}

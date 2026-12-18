@@ -271,7 +271,7 @@ python tools/v32/rot_genesis_cohort.py     # about 15 minutes
 
 ## 6. POCC-002a – conservative lower bound in the lab
 
-`omunta.v32.pocc_accounting.supported_bps` is a comparison model. The registry
+`omunta.v32.pocc_accounting.supported_bps` is used in §9. The original `v32-pocc` registry
 still uses the majority value. Assume k distinct assigned receivers, unique
 verified reports, disjoint unicast traffic in a common window and at least
 m = ⌊k/2⌋ + 1 honest receivers. Each reports k times its own payload rate.
@@ -340,3 +340,28 @@ the choice to the known fallback (`test_withholding_still_selects_a_second_seed`
 model in `sybil.json` (500 trials, 15.15% of units). One seed yielded 0.608 places
 out of four and best of two yielded 0.956. This is the model baseline. No replacement
 has been benchmarked. The bar remains in effect and the advantage remains open.
+
+## 9. SYBIL-001 – strict bandwidth accounting and rotation
+
+Select `v32-pocc-strict` at genesis only. Existing `v32-pocc` chains retain the
+median. The strict profile applies §6 with zero tolerance. For k assigned
+probers and m = floor(k/2) + 1, require m signed reports, pad omissions with
+zeros and divide the sum of the smallest m by k, rounding down. An honest
+majority measuring disjoint simultaneous unicast payloads bounds this sum
+after extrapolation. Proportional allocation rounds down again. A dishonest
+majority, overlapping measurements or remote helpers invalidate an inference
+about the owner's link. No claim is made about continuous availability.
+
+Three balanced reports of 7,500,000 bit/s yield 5,000,000 bit/s. At one bit/s
+less each, a unit fails. With one omission the credit halves. At 28 × 1 Gbit/s
+this gives at most 3,733 balanced units before overhead. The 9.9 Mbit/s case
+in §3.5 earns zero units instead of three. Run
+`python -m pytest tests/v32/test_pocc_protocol.py -k 'strict or asymmetric'`.
+
+Both profiles retain the same election rule. In a four-seat model with six
+honest unit weights and two adversarial units, one replacement per election
+and one election of cooldown, two different admission cohorts held two seats
+in 430 of 2,000 elections. One credential or two in one cohort never did.
+The model uses fixed eligibility, deterministic seeds and no churn. This is
+a counterexample to split neutrality, not a WAN frequency estimate. Reproduce
+with `python -m pytest tests/v32/test_sybil_attacks.py -k 'rotation or vacancies'`.

@@ -1,4 +1,4 @@
-"""POCC-002a: conservative accounting experiment. No consensus activation."""
+"""Conservative accounting for the opt-in v32-pocc-strict research profile."""
 
 
 def supported_bps(reports, k):

@@ -49,18 +49,20 @@ MATURITY_PERCENT = 80          # candidate must hold 80 % of the nominal reserve
 SERVICE_PERCENT = 90           # and have served 90 % of probation rounds
 AQ7_BATCH_PROFILE = "v32-aq7-delivery-batch"
 POCC_PROFILE = "v32-pocc"
+STRICT_POCC_PROFILE = "v32-pocc-strict"
+POCC_PROFILES = (POCC_PROFILE, STRICT_POCC_PROFILE)
 PROFILES = ("testnet", "accelerated-test", "v20-conservative", "v20-experiment", "v20-weighted-experiment", "v21-custody",
-            "v23-cooperative", "v24-open", "v24-objective", "v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE, POCC_PROFILE)
+            "v23-cooperative", "v24-open", "v24-objective", "v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE, *POCC_PROFILES)
 # v0.24: cooperative profiles. "v24-open" adds the certified open service pool and
 # binding mandate terms; "v24-objective" (experimental) additionally replaces
 # discretionary endorsement by objective, capacity-limited admission.
-COOP_PROFILES = ("v23-cooperative", "v24-open", "v24-objective", "v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE, POCC_PROFILE)
-V24_PROFILES = ("v24-open", "v24-objective", "v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE, POCC_PROFILE)
+COOP_PROFILES = ("v23-cooperative", "v24-open", "v24-objective", "v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE, *POCC_PROFILES)
+V24_PROFILES = ("v24-open", "v24-objective", "v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE, *POCC_PROFILES)
 # v0.25: "v25-secure" = v24-open plus exclusive reserve obligations (core/reserve.py).
-V25_PROFILES = ("v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE, POCC_PROFILE)
+V25_PROFILES = ("v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE, *POCC_PROFILES)
 # v0.26: "v26-decentralized" = v25-secure plus cohort-capped successor selection
 # (ocgp/selection.py). Both parameters are genesis-pinned like every other field.
-V26_PROFILES = ("v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE, POCC_PROFILE)
+V26_PROFILES = ("v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE, *POCC_PROFILES)
 # v0.28: "v28-q7" = v26-decentralized (same economics, admission, cohort cap and
 # election policy) with the Q7 certificate rule for exactly 7 regions x 4 seats
 # (core/quorum.py, docs/v028/Q7.md). Only for new private test networks; no
@@ -70,7 +72,7 @@ Q7_PROFILES = ("v28-q7",)
 # the adaptive rule aq7 for 7 regions x n seats (n = 4, 8, 12, ...; core/aq7.py,
 # docs/v32/ADAPTIVE_Q7.md). Geometry changes only through certified
 # reconfiguration (omunta.v32.reconfig). Lab profile, not for public networks.
-AQ7_PROFILES = ("v32-adaptive-q7", AQ7_BATCH_PROFILE, POCC_PROFILE)
+AQ7_PROFILES = ("v32-adaptive-q7", AQ7_BATCH_PROFILE, *POCC_PROFILES)
 # v0.32 research: "v32-pocc" = v32-adaptive-q7 plus Proof of Continuous Capacity in
 # the consensus path (ocgp/pocc.py, docs/v32/aq7/SYBIL_RESISTANCE.md): ticket-bound
 # chiapos plots verified by every replica, attested concurrent bandwidth probes,
@@ -276,6 +278,8 @@ class Params:
             require(integer(self.pocc_unit_cap, 1, 1024), "PoCC household cap")
             require(integer(self.pocc_probe_seconds, 1, 3600) and integer(self.pocc_probe_lead_seconds, 0, 600)
                     and integer(self.pocc_probe_tolerance_permille, 0, 200), "PoCC probe window")
+            if self.profile == STRICT_POCC_PROFILE:
+                require(self.pocc_probe_tolerance_permille == 0, "strict PoCC requires zero tolerance")
             require(self.pocc_genesis_cohort in (0, 1) and type(self.pocc_genesis_cohort) is int, "PoCC genesis cohort rule")
             require(integer(self.pocc_probers, 1, 15) and self.pocc_probers % 2 == 1, "PoCC probers per group (odd)")
             require(integer(self.pocc_beacon_min_reveals, 1, 64), "PoCC beacon minimum reveals")
@@ -371,7 +375,7 @@ class Params:
     @property
     def pocc(self) -> bool:
         """v0.32 research: PoCC qualification, household cap and guardian lottery (ocgp/pocc.py)."""
-        return self.profile == POCC_PROFILE
+        return self.profile in POCC_PROFILES
 
     @property
     def quorum_rule(self) -> str:
@@ -393,7 +397,7 @@ def parse(w: object) -> Params:
     v24 = profile in V24_PROFILES
     v25 = profile in V25_PROFILES
     v26 = profile in V26_PROFILES
-    pocc = profile == POCC_PROFILE
+    pocc = profile in POCC_PROFILES
     expected = (f for f in Params.__dataclass_fields__
                 if (weighted or f not in REWARD_FIELDS) and (coop or f not in OCGP_FIELDS)
                 and (v24 or f not in V24_FIELDS) and (v25 or f not in V25_FIELDS)
@@ -459,8 +463,10 @@ def cooperative(round_seconds: int = ROUND_SECONDS, *, weight=20, floor=40, task
         values.update(V25_DEFAULTS)
     if profile in V26_PROFILES:
         values.update(V26_DEFAULTS)
-    if profile == POCC_PROFILE:
+    if profile in POCC_PROFILES:
         values.update(POCC_DEFAULTS)
+        if profile == STRICT_POCC_PROFILE:
+            values["pocc_probe_tolerance_permille"] = 0
     values.update(ocgp)
     model = "weighted-cursor"
     if profile in V24_PROFILES:

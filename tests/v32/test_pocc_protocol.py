@@ -379,9 +379,10 @@ def test_pocc_probers_parameter_is_odd_and_bounded():
             P.Params(**{**base.__dict__, "pocc_probers": bad})
 
 
-def test_asymmetric_streams_can_exceed_physical_capacity(tickets):
+@pytest.mark.parametrize("profile, expected", [(P.POCC_PROFILE, 3), (P.STRICT_POCC_PROFILE, 0)])
+def test_asymmetric_streams_can_exceed_physical_capacity(tickets, profile, expected):
     """SYBIL-001 counterexample. Synthetic rates, honest extrapolation, no WAN claim."""
-    w = PoccWorld()
+    w = PoccWorld(profile=profile)
     holders = {w.admit(f"r{i}"): tickets[n] for i, n in enumerate("abc")}
     groups = {cid: f"g{i}" for i, cid in enumerate(holders)}
     for cid, ticket in holders.items():
@@ -397,4 +398,21 @@ def test_asymmetric_streams_can_exceed_physical_capacity(tickets):
     w.evidence(space, probes)
     w.to_epoch_open()
     assert len(holders) * sum(received) < 2 * 5 * MBIT
-    assert sum(w.book["history"][cid][-1] for cid in holders) == 3
+    assert sum(w.book["history"][cid][-1] for cid in holders) == expected
+
+
+def test_strict_genesis_rejects_tolerance():
+    p = P.cooperative(300, profile=P.STRICT_POCC_PROFILE)
+    assert p.pocc and p.quorum_rule == "aq7" and P.parse(p.wire()) == p
+    with pytest.raises(Reject, match="zero tolerance"):
+        P.parse({**p.wire(), "pocc_probe_tolerance_permille": 1})
+
+
+def test_strict_bandwidth_threshold(tickets):
+    w = PoccWorld(profile=P.STRICT_POCC_PROFILE)
+    cid = w.admit("r0")
+    w.register(cid, tickets["a"], "g")
+    for rate, expected in [(7_499_999, 0), (7_500_000, 1)]:
+        w.honest_epoch({cid: tickets["a"]}, bw=rate)
+        w.to_epoch_open()
+        assert w.book["history"][cid][-1] == expected

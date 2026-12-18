@@ -32,11 +32,11 @@ class Plots:
 
 
 class PoccWorld(World):
-    def __init__(self, **kw):
+    def __init__(self, *, profile="v32-pocc", **kw):
         values = {**LAB, **kw}
         values.setdefault("cohort_rounds", 40)
         values.setdefault("admissions_per_election", 16)
-        super().__init__((4,) * 7, full=0, profile="v32-pocc", **values)
+        super().__init__((4,) * 7, full=0, profile=profile, **values)
 
     @property
     def book(self):

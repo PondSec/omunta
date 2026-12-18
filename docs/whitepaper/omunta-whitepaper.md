@@ -359,6 +359,15 @@ of resource, not per person. Anyone who rents enough capacity can qualify for
 proportionally many tickets. PoCC raises the cost of a Sybil attack; it does
 not prove that seat holders are independent.
 
+The optional genesis profile v32-pocc-strict credits the sum of the smallest
+strict majority of extrapolated rates divided by the assigned prober count,
+rounded down, with missing rates set to zero and no tolerance. At least a
+majority must report. With an honest majority measuring disjoint simultaneous
+streams, the credited rate cannot exceed their combined throughput.
+Three balanced probers need 7.5 Mbit/s for a 5 Mbit/s unit. Withholding can
+reduce credit. Splitting across admission cohorts can still increase concurrent
+seat holdings even when only one seat changes per election.
+
 ## 6.3 Limits that no formula removes
 
 Two results from the research notes frame what is achievable.

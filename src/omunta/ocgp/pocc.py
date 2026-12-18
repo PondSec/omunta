@@ -51,6 +51,8 @@ space and upload can claim, and makes every claimed unit cost real resources.
 from __future__ import annotations
 
 from ..core import pq
+from ..core.params import STRICT_POCC_PROFILE
+from ..v32.pocc_accounting import supported_bps
 from ..core.codec import H, hexstr, integer, require
 from ..research import space_tickets as T
 from ..v32 import pocc as LAB
@@ -368,7 +370,11 @@ class PoCC:
                 seen.add(seat)
                 totals.append(t_bps)
             claimed = sum(m[1] for m in mem)
-            total = LAB.tolerated_total(majority_total(totals, len(assigned)), self.lab)
+            if self.p.profile == STRICT_POCC_PROFILE:
+                require(len(totals) > len(assigned) // 2, "probe needs a majority")
+                total = supported_bps(totals, len(assigned))
+            else:
+                total = LAB.tolerated_total(majority_total(totals, len(assigned)), self.lab)
             for cid, bps in mem:
                 require(cid not in cur["bw"], "credential probed twice in one epoch")
                 cur["bw"][cid] = bps if claimed <= total else bps * total // claimed
