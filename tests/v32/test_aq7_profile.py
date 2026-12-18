@@ -1,6 +1,7 @@
 """v0.32 profile ``v32-adaptive-q7``: rule binding, isolation from v28-q7 and
 all other profiles, certificates with real ML-DSA signatures."""
 import json
+from hashlib import sha3_256
 
 import pytest
 
@@ -8,7 +9,7 @@ from ocgp_world import World
 from omunta import devnet, snapshot
 from omunta.core import genesis as G, params as P, pq
 from omunta.core.certs import ConfigView, check_qc, qc_message
-from omunta.core.codec import Reject
+from omunta.core.codec import H, Reject, encode
 from omunta.core.quorum import AQ7, DUAL, Q7, Geometry, geometry
 from omunta.core.registry import REGISTRY, Registry
 from omunta.ocgp.transition import capacity_diagnosis
@@ -55,6 +56,17 @@ def test_rule_bound_into_genesis_config_and_digest_domain():
     g["params"]["profile"] = "v28-q7"
     parsed = G.validate(g)
     assert parsed["chain"] != w.reg.chain and parsed["geometry"].rule == Q7
+
+
+def test_aq7_genesis_fingerprint_uses_the_same_canonical_bytes():
+    small = aq7_world().genesis
+    assert G.fingerprint(small) == H([G.PROTOCOL, "genesis", small])
+    large = aq7_world(12).genesis
+    expected = json.dumps([G.PROTOCOL, "genesis", large], sort_keys=True, separators=(",", ":"),
+                          ensure_ascii=True).encode("ascii")
+    assert G.fingerprint(large) == sha3_256(expected).hexdigest()
+    with pytest.raises(Reject, match="message too large"):
+        encode(large)
 
 
 def test_delivery_receipt_bound_is_a_scaling_limit():

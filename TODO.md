@@ -305,7 +305,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Tabelle aller Konstanten mit Fundstelle, Wirkung und Konflikt mit Zielgeometrien.
 - Stand: Inventar der festen Grenzen in SKALIERUNG.md §3. Mit echten signierten Guardian-Deklarationen liegen 56 Sitze bei 1.782.539 Bytes und 84 Sitze bei 2.673.093 Bytes für den kanonischen Genesis-Fingerprint-Eingang. Die Genesis-Erzeugung scheitert im zweiten Fall am Nachrichtenlimit.
 - Beleg: [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md)
-- Restarbeit: Wallet-, Explorer- und Operator-UI-Listen auf große Größen testen; Wirkung von MAX_BUFFER_PER_INSTANCE messen (SCALE-001i).
+- Restarbeit: AQ7 berechnet den Fingerprint über dieselben kanonischen Bytes je Deklaration. Die Dateikodierung und Übernahme beim Node-Start vom Nachrichtencodec entkoppeln. Wallet-, Explorer- und Operator-UI-Listen auf große Größen testen; Wirkung von MAX_BUFFER_PER_INSTANCE messen (SCALE-001i).
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
@@ -1193,3 +1193,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | Q7-003b | IN_ARBEIT | Die durch AQ7-Partitionssimulation reproduzierte Ausnahme in der Übergangsdiagnose behoben. Regionale Defizitwerte und Rückkehr eines Sitzes für 28 und 56 Sitze geprüft. | Wiederanlaufmessreihen auswerten |
 | 2026-12-18 | SCALE-001i, SCALE-001d | IN_ARBEIT | Adress- und Portplanung für 112 Guardians und zwei Full Nodes geprüft. Mit echten Deklarationen überschreitet der kanonische Genesis-Fingerprint-Eingang ab 84 der geprüften Sitze das 2-MiB-Limit. | Genesis-Datenpfad, Mehrprozessmessung und Pufferanpassung |
 | 2026-12-18 | SCALE-001f | IN_ARBEIT | 30 Prozesse zertifizierten und vergüteten zwei Lieferungen aus einem an genau einen Full Node eingereichten Stapel. 199.270 statt 384.945 Byte. | Automatische Unterschriftensammlung und Teilnachrichten |
+| 2026-12-18 | SCALE-001d | IN_PRUEFUNG | AQ7-Genesis-Fingerprint inkrementell je Deklaration berechnet. Kanonischer Hash bei 28 und 84 Sitzen verglichen; Nachrichtengröße weiterhin begrenzt. | Große Genesis-Dateien laden und transportieren |
