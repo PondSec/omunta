@@ -25,7 +25,7 @@ splitting gains nothing". No in the sense that "a single operator cannot get man
 * **Open points that matter:** the bandwidth measurement is an attestation by three beacon-assigned prober
   seats (majority value, POCC-002a), not a proof. It holds as long as a majority of the assigned probers
   is honest. One global window limits the network size to the probers' download capacity (28 × 1 Gbit/s:
-  5,600 units). A fast GPU can recompute about seven k32 plots inside the response deadline. WAN,
+  5,600 full-rate units). A fast GPU can recompute about seven k32 plots inside the response deadline. WAN,
   compressed plots are not measured. Since POCC-002d no proposer can steer the lottery seed; a committed
   seat that withholds its secret can still choose once between two values and is barred for it.
 
@@ -214,9 +214,19 @@ Measured on loopback with emulated uplinks, not over a WAN.
    if the plots are real, because the space proofs stay trustless. More probers (k = 5) lower the rate at
    q = 25 % to 10.4 %. The total load on the probers does not grow, because each prover splits
    its stream; but each prober measures only a third of the stream, which makes each measurement less precise.
-3. **Prober capacity:** one global window measures at most Σ download / B0 units, i.e. 5,600 at
-   28 × 1 Gbit/s (≈ 2,700 households) and 56,000 at 28 × 10 Gbit/s. Several windows would make switching
-   groups possible again. Unsolved.
+3. **Prober capacity (POCC-002b, model).** Plan for one simultaneous 20 s window.
+   For each prober j with usable payload rate D_j, require
+   Σ over groups assigned to j of (units × B0 / 3) ≤ D_j. This assumes three equal streams
+   and all three links operating at target rate. With B0 = 5 Mbit/s and 28 × 1 Gbit/s,
+   each prober can serve 600 unit shares. Counting three shares per unit gives at most
+   5,600 full-rate units (70 GB per window), or 56,000 at 10 Gbit/s. If all groups draw
+   the same triple, only 600 fit. Reserve headroom for traffic overhead and uneven draws.
+   This is a planning ceiling. The registry checks neither receiver load nor equal splitting.
+   Two streams at 0.97 B0 / 3 and a third at zero can pass the median after scaling and
+   tolerance. Thus credited units need not obey the full-rate bound.
+   Staggering windows by 1 s lets a sender deliver 21 B0·s across their union instead of
+   20, even with 19 s overlap. Keep one window. Extra full nodes count only with independently
+   established capacity and trustworthy assignment. Open registration alone invites Sybils.
 4. **Round-granular deadline:** with 300 s rounds the deadline is 300–600 s. A GPU then replaces about
    7 plots per epoch. Shorter deadlines need sub-round challenges, for example coupled to the probe.
    Compressed plots are not measured.

@@ -19,10 +19,10 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 3 | 12 | 9 | 0 | 0 | 20 | 0 | 0 | 44 |
-| P1 | 12 | 4 | 11 | 0 | 6 | 6 | 0 | 0 | 39 |
+| P1 | 11 | 4 | 12 | 0 | 6 | 6 | 0 | 0 | 39 |
 | P2 | 4 | 1 | 4 | 0 | 1 | 1 | 0 | 0 | 11 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **20** | **17** | **25** | **0** | **7** | **27** | **1** | **0** | **97** |
+| **Summe** | **19** | **17** | **26** | **0** | **7** | **27** | **1** | **0** | **97** |
 
 Offene P0-Einträge (24): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
@@ -619,14 +619,14 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-18
 
 ### POCC-002b – Prüferkapazität des globalen Messfensters
-- Status: OFFEN
+- Status: IN_PRUEFUNG
 - Priorität: P1
 - Bereich: Zulassung, Sybil
 - Abhängigkeiten: POCC-002
 - Abnahme: Verfahren, das mehr als Σ Prüfer-Download / B0 Einheiten misst, ohne Wechselgruppen zu ermöglichen, oder dokumentierte Netzobergrenze.
-- Stand: Ein globales Fenster misst bei 28 × 1 Gbit/s höchstens 5.600 Einheiten (≈ 2.700 Haushalte); mehrere Fenster vervielfachen einen Uplink (Mehrprozess-Kontrolllauf).
+- Stand: Ein globales Fenster misst bei 28 × 1 Gbit/s höchstens 5.600 Einheiten (≈ 2.700 Haushalte); mehrere Fenster vervielfachen einen Uplink (Mehrprozess-Kontrolllauf). Planungsgrenze je Prüfer und Gegenbeispiel zur Gleichverteilung dokumentiert (600 statt 5.600 bei einem Trio).
 - Beleg: [docs/v32/aq7/SYBIL_RESISTANCE.md](docs/v32/aq7/SYBIL_RESISTANCE.md)
-- Restarbeit: Varianten (Full Nodes als Prüfer, gestaffelte überlappende Fenster) bewerten.
+- Restarbeit: Lastverteilung und asymmetrische Ströme im WAN prüfen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1295,6 +1295,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-18 | POCC-002b | IN_PRUEFUNG | Planungsgrenze je Prüfer und Gegenbeispiel zur Gleichverteilung dokumentiert (600 statt 5.600 bei einem Trio). | Lastverteilung und asymmetrische Ströme im WAN prüfen. |
 | 2026-12-17 | TODO-001 | neu: IN_ARBEIT | TODO.md als einzige Liste angelegt; offene Punkte aus ROADMAP, KNOWN_LIMITATIONS, docs/v26/NEXT_STEPS, docs/v028 §8, docs/heal/STATUS §5 und docs/v31 übernommen | CI, Regeln, Verlinkung |
 | 2026-12-17 | Q7-001, Q7-002, Q7-003, POCC-001 | neu: IN_ARBEIT | dem parallelen Thread „Build v0.32 Adaptive Q7 und PoCC“ (`dev-adaptive-q7`) zugeordnet | Ergebnisse beim Zusammenführen eintragen |
 | 2026-12-17 | TODO-001a, TODO-001c, TODO-001d | → ERLEDIGT | Prüfer, Hook und Regeln mit 30 Tests belegt | – |

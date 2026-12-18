@@ -25,7 +25,7 @@ bekommen“.
 * **Offene Punkte mit Gewicht:** Die Bandbreitenmessung ist eine Bescheinigung von drei per Beacon
   zugewiesenen Prüfer-Sitzen (Mehrheitswert, POCC-002a) und kein Beweis. Sie hält, solange die Mehrheit
   der zugewiesenen Prüfer ehrlich ist. Ein globales Fenster begrenzt die Netzgröße auf die Download-Kapazität
-  der Prüfer (28 × 1 Gbit/s: 5.600 Einheiten). Eine schnelle GPU kann in der Antwortfrist etwa sieben
+  der Prüfer (28 × 1 Gbit/s: 5.600 Einheiten bei Sollrate). Eine schnelle GPU kann in der Antwortfrist etwa sieben
   k32-Plots neu berechnen. WAN und komprimierte Plots sind nicht gemessen. Den Seed der Verlosung kann seit POCC-002d kein
   Vorschlagender mehr steuern; wer als festgelegter Sitz sein Geheimnis zurückhält, kann aber einmal zwischen
   zwei Werten wählen und wird dafür gesperrt.
@@ -220,9 +220,19 @@ Gemessen auf Loopback mit emulierten Uplinks, nicht im WAN.
    sind, denn die Speicherbeweise bleiben vertrauenslos. Weitere Prüfer (k = 5) senken die Rate auf
    q = 25 %: 10,4 %. Die Gesamtlast auf den Prüfern steigt nicht, weil jeder Prover seinen Strom aufteilt; jeder Prüfer
    misst aber nur ein Drittel des Stroms, was die Messung je Prüfer ungenauer macht.
-3. **Prüferkapazität:** Ein globales Fenster misst höchstens Σ Download / B0 Einheiten, bei
-   28 × 1 Gbit/s also 5.600 (≈ 2.700 Haushalte), bei 28 × 10 Gbit/s 56.000. Mehrere Fenster würden
-   Wechselgruppen wieder möglich machen. Ungelöst.
+3. **Prüferkapazität (POCC-002b, Modell).** Für ein gemeinsames Fenster von 20 s gilt
+   je Prüfer j mit nutzbarer Datenrate D_j die Planungsbedingung
+   Σ über die j zugewiesenen Gruppen (Einheiten × B0 / 3) ≤ D_j. Vorausgesetzt sind drei
+   gleich große Teilströme mit voller Sollrate. Bei B0 = 5 Mbit/s und 28 × 1 Gbit/s
+   schafft jeder Prüfer 600 Anteile. Drei Anteile je Einheit ergeben höchstens
+   5.600 Einheiten bei Sollrate (70 GB je Fenster), bei 10 Gbit/s 56.000. Ziehen alle
+   Gruppen dasselbe Trio, passen nur 600. Für Protokollaufwand und ungleiche Zuteilung
+   sind Reserven nötig. Die Registry prüft weder Empfängerlast noch Gleichverteilung.
+   Zwei Ströme mit 0,97 B0 / 3 und ein dritter mit null können nach Hochrechnung und
+   Toleranz den Median bestehen. Gutschriften können daher die Planungsgrenze überschreiten.
+   Schon 1 s Versatz erlaubt über beide Fenster zusammen 21 statt 20 B0·s trotz 19 s
+   Überlappung. Deshalb ein Fenster beibehalten. Zusätzliche Full Nodes erfordern unabhängig
+   belegte Kapazität und vertrauenswürdige Zuweisung. Freie Anmeldung erlaubt Sybils.
 4. **Antwortfrist rundengenau:** Bei 300-s-Runden liegt die Frist bei 300–600 s. Eine GPU ersetzt dann
    etwa 7 Plots je Epoche. Kürzere Fristen brauchen Herausforderungen unterhalb der Runde, zum Beispiel
    gekoppelt an die Probe. Komprimierte Plots sind nicht gemessen.

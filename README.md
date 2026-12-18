@@ -68,8 +68,9 @@ the complete genesis. The 84-seat tests and outstanding network checks are descr
 [scaling report](docs/v32/SKALIERUNG.en.md).
 
 Sybil resistance in the research profile `v32-pocc`: every seat candidate must keep ticket-bound
-chiapos plots and measured upload for 180 epochs, and splitting resources over many keys yields no
-extra seats. A single operator still gets seats in proportion to the capacity it provides (Douceur
+chiapos plots and measured upload for 180 epochs, with a single global probe window. At 28 × 1 Gbit/s the model supports
+at most 5,600 full-rate units with balanced assignments. This is a planning limit, not a
+registry cap or a WAN measurement. A single operator still gets seats in proportion to the capacity it provides (Douceur
 bound); with 28 seats, 15 % of all capacity blocks liveness in about 3 % of seat configurations. A
 committed guardian seat that withholds its beacon secret can still choose once between two lottery
 seeds; it is visible and barred.
