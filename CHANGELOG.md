@@ -19,6 +19,7 @@
 # v0.32 vault, PoCC, rotation and money lab work on dev
 
 - BASE-001h: The legacy PoEA polling regression waits for both evidence quarantine and ledger progress before restarting.
+- HEAL-001c: Recorded the 29-process interrupted recovery and below-quorum run for region pair 0–1. All replicas converged to one certified step and conserved supply.
 - HEAL-001c: The real-process probe fails if it misses the intended recovery interruption or sees finalization during the below-quorum control.
 - HEAL-001d: Paired replay measurements preserve the certified registry head and coin prefix. Median peak RSS decreased by 532 KiB and median reopen time increased by 0.214 s across three runs per revision.
 - HEAL-001d: SQLite replay sorts only row IDs, decodes coin decisions one at a time and retains only records waiting for a missing input.

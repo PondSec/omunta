@@ -217,6 +217,23 @@ payments, as expected.
 Context: all times come from 29 processes on 4 CPUs over loopback, with an accelerated profile. They are no prediction
 for seven real sites.
 
+### 3.4 Process probe with stricter criteria
+
+On `1ebadf8`, 28 guardians and one full node ran over loopback TLS in the
+`accelerated-test` profile. Case 4 deleted eight ledgers and their local
+fragments. One holder rebuilt its index, another was throttled, and a
+recovering guardian restarted while fetching pieces for its selected
+checkpoint. All eight jobs reported completion in 31.27 s. The immediate
+supply sample temporarily had `conserved: false` in the aggregate. This
+probe did not isolate the cause.
+
+In case 6 the network lacked quorum. The registry stayed at step 15 during
+the 40 s observation window. Once the nodes returned it reached step 17
+after 16.30 s. At the end, all 29 ledgers agreed at step 31 and conserved
+supply. The run covered two cases on pair 0–1.
+
+[Raw output](../../research/v32/heal_recovery_quorum_1ebadf8.jsonl)
+
 ## 4 · Comparison of the methods
 
 Same fault budget: every reachable double quorum must be able to read, hence `c = 2 + b` copies per region. Bytes,

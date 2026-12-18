@@ -186,6 +186,24 @@ Fehler sind fast ausschließlich `insufficient verified funds in at most 8 coins
 Einordnung: Alle Zeiten stammen aus 29 Prozessen auf 4 CPUs über Loopback, mit beschleunigtem Profil. Sie sind keine Vorhersage für sieben echte Standorte.
 
 
+### 3.4 Prozessprobe mit verschärften Kriterien
+
+Auf `1ebadf8` liefen 28 Guardians und ein Full Node mit TLS über Loopback
+im Profil `accelerated-test`. In Fall 4 wurden acht Ledger samt lokaler
+Fragmente entfernt. Ein Halter baute den Index neu auf, ein weiterer wurde
+gedrosselt, und ein restaurierender Guardian wurde während des Abrufs
+seines ausgewählten Checkpoints neu gestartet. Alle acht Jobs wurden in
+31,27 s als fertig gemeldet. Die unmittelbare Stichprobe zur Geldmenge meldete zusammengefasst
+`conserved: false`. Betroffene Knoten und Ursache sind in diesem Lauf
+offen geblieben.
+
+In Fall 6 fiel das Quorum aus. Während des 40-s-Messfensters blieb die
+Registry auf Schritt 15. Nach der Wiederaufnahme erreichte sie Schritt 17
+in 16,30 s. Zum Abschluss stimmten alle 29 Ledger bei Schritt 31 und der
+Geldmenge überein. Gemessen wurden zwei Fälle des Paars 0–1.
+
+[Rohdaten](../../research/v32/heal_recovery_quorum_1ebadf8.jsonl)
+
 ## 4 · Vergleich der Verfahren
 
 Gleiches Fehlerbudget: jedes erreichbare Doppelquorum muss lesen können, deshalb `c = 2 + b` Kopien je Region. Bytes, analytisch aus `tools/heal/compare.py` (gekürzt, `L` = Snapshot):
