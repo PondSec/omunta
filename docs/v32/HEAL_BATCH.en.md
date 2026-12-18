@@ -102,3 +102,17 @@ still retains its existing coin and certificate indexes.
 
 SQLite sorts row IDs by sequence and then reads the corresponding certificate
 records one at a time. Full certificates stay out of the temporary sort tree.
+
+Three runs per revision used the same 17,022,976-byte SQLite file with
+1,024 chained payments and real ML-DSA-65 signatures. All runs reproduced
+the same registry head and coin prefix with conserved supply. On this
+four-vCPU x86-64 host, median peak RSS fell from 68,244 KiB to 67,712 KiB.
+Median reopen time rose from 1.932 s to 2.146 s. Incremental decoding alone,
+before the sorter change, had a higher median peak RSS of 69,656 KiB.
+These runs reopen one local file in separate Python processes. Larger
+datasets and network recovery remain to be measured.
+
+To repeat the measurement, create a fixture with `python tools/heal/replay_memory.py /tmp/heal-fixture --create 1024`. Run the same command without `--create` to measure a reopen. Set `PYTHONPATH` to each revision’s checked-out `src` directory to use the same fixture and measurement tool for both revisions.
+
+[Individual measurements](../../research/v32/heal_replay_memory.json) ·
+[Measurement tool](../../tools/heal/replay_memory.py)

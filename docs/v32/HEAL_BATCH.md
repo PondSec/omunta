@@ -125,3 +125,19 @@ Der Ledger hält weiterhin die bestehenden Coin- und Zertifikatsindizes.
 SQLite sortiert zur Wiedergabe nur die Zeilen-IDs nach Sequenz und liest
 die jeweiligen Zertifikatsdaten danach einzeln. Der temporäre Sortierbaum
 enthält damit keine vollständigen Zertifikate.
+
+Drei Wiederholungen je Stand nutzten dieselbe 17.022.976 Byte große
+SQLite-Datei mit 1.024 verketteten Zahlungen und echten ML-DSA-65-Signaturen.
+Die früheren und neueren Prozesse erreichten denselben Registry-Kopf und
+Coin-Präfix mit erhaltener Geldmenge. Auf diesem x86-64-System mit vier
+vCPU sank der Median der Spitzen-RSS von 68.244 KiB auf 67.712 KiB.
+Der Median der Wiederanlaufzeit stieg von 1,932 s auf 2,146 s. Die reine
+inkrementelle Dekodierung vor der Änderung des Sortierers hatte einen
+höheren RSS-Median von 69.656 KiB. Die Messung betrifft das Öffnen einer
+lokalen Datei in getrennten Python-Prozessen. Weitere Datenmengen und der
+Netzwerkabruf wurden damit nicht gemessen.
+
+Für die Wiederholung erzeugt `python tools/heal/replay_memory.py /tmp/heal-fixture --create 1024` einen neuen Datensatz. Derselbe Aufruf ohne `--create` misst das Öffnen. Mit `PYTHONPATH` auf das jeweilige Checkout-`src`-Verzeichnis verwenden beide Stände denselben Datensatz und das gleiche Messprogramm.
+
+[Einzelmessungen](../../research/v32/heal_replay_memory.json) ·
+[Messprogramm](../../tools/heal/replay_memory.py)
