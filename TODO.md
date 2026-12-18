@@ -19,10 +19,10 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 4 | 12 | 10 | 0 | 0 | 18 | 0 | 0 | 44 |
-| P1 | 13 | 4 | 9 | 0 | 6 | 5 | 0 | 0 | 37 |
+| P1 | 13 | 4 | 9 | 0 | 6 | 6 | 0 | 0 | 38 |
 | P2 | 4 | 1 | 3 | 0 | 1 | 1 | 0 | 0 | 10 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **22** | **17** | **23** | **0** | **7** | **24** | **1** | **0** | **94** |
+| **Summe** | **22** | **17** | **23** | **0** | **7** | **25** | **1** | **0** | **95** |
 
 Offene P0-Einträge (26): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
@@ -258,6 +258,20 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Restarbeit: keine.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
+
+### BASE-001h – Legacy-Polling und Neustart unabhängig von Nachrichtenreihenfolge prüfen
+- Status: ERLEDIGT
+- Priorität: P1
+- Bereich: Regression
+- Abhängigkeiten: BASE-001b
+- Abnahme: Quarantäne und erster zertifizierter Schritt vor und nach Neustart geprüft. Beide Ereignisse müssen innerhalb der bestehenden Frist eintreten.
+- Stand: GitHub-Lauf 50340377970 zeigte Quarantäne bei Ledgerhöhe 0. Beleg und zertifizierter Datensatz können in dieser Reihenfolge eintreffen. Der Legacy-Test wartet vor dem Neustart auf beide Ereignisse.
+- Beleg: [CI-Auswertung](research/v32/DEV_REGRESSION.md), [Polling-Test](tests/test_poea.py)
+- Restarbeit: CI-Gesamtlauf des aktuellen Stands unter BASE-001d.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
+- Abnahmenachweis: Gezielter Polling- und Neustarttest zwölfmal in getrennten pytest-Prozessen bestanden.
+
 ### SCALE-001 – Größenlimits vor jeder Skalierung auflösen
 - Status: IN_ARBEIT
 - Priorität: P0
@@ -1384,3 +1398,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | HEAL-001c | OFFEN → IN_ARBEIT | Prozessprobe verlangt für Fall 4 einen ausgewählten Checkpoint vor dem Abbruch. Finalisierung unter Quorumverlust in Fall 6 führt jetzt zum Fehler. | Wiederholung auf dem Endstand |
 | 2026-12-18 | HEAL-001d | IN_ARBEIT | Beim Replay sortiert SQLite nur Zeilen-IDs und lädt die Zertifikate danach einzeln. Reihenfolge und Verifikation bleiben erhalten. | Rohmessungen belegen, Belegtransport integrieren |
 | 2026-12-18 | HEAL-001d | IN_ARBEIT | 1.024 verkettete Zahlungen mit echten Signaturen verglichen. Median-Spitzen-RSS 68.244 auf 67.712 KiB, Wiederanlauf 1,932 auf 2,146 s, gleicher Registry-Kopf und Coin-Präfix bei erhaltener Geldmenge. | Große Snapshots und Netzwerk-Recovery messen |
+| 2026-12-18 | BASE-001h | neu: ERLEDIGT | Legacy-PoEA-Test wartet auf Quarantäne und Ledger-Fortschritt vor Neustart. CI-Log belegt das Eintreffen des Belegs vor dem zertifizierten Datensatz. | CI-Endstand unter BASE-001d |

@@ -81,3 +81,21 @@ Ein früherer Lauf auf `4b30c8a` endete bei 2.001 bestandenen Fällen, einem
 Skip und einem fehlerhaften Profiltest. Die feste Testauswahl erkannte das
 AQ7-Stapelprofil noch als Dual-Profil. Der übernommene Commit `3d07168`
 prüft die Geometrie aller registrierten AQ7-Profile.
+
+## Zwei spätere CI-Fehler
+
+Auf `402fd20` schlug der ausführliche Job beim AQ7-Profiltest fehl.
+Die Testliste erwartete zwei Profile und war nach der Aufnahme von
+`v32-pocc` veraltet. Die Korrektur nutzt die gemeinsame Profilliste.
+Auf `7bb05dc` bestanden anschließend alle vier GitHub-Jobs.
+
+Auf `1fcf81f` erreichte beim Legacy-PoEA-Polling der Nachweis aus Schritt 0
+den letzten Knoten vor dem ersten zertifizierten Datensatz. Die lokale
+Quarantäne war bereits aktiv, der Ledger noch auf Schritt 0. Der Test
+beendete das Warten beim ersten Ereignis. Er wartet nun innerhalb der
+bestehenden Frist auf beide Ereignisse und prüft nach dem Neustart weiterhin
+sowohl Quarantäne als auch Ledgerhöhe.
+
+- [Profiltest auf 402fd20](https://github.com/PondSec/omunta/actions/runs/50341333873)
+- [Grüner Lauf auf 7bb05dc](https://github.com/PondSec/omunta/actions/runs/50343788996)
+- [Legacy-Polling auf 1fcf81f](https://github.com/PondSec/omunta/actions/runs/50340377970)

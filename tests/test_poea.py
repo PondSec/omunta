@@ -368,7 +368,11 @@ def test_automatic_polling_and_restart(tmp_path,lab):
         k=sorted(ss)[0];pools[0].add(make_proof(st[0].ledger,ss,k,0))
         nodes[1].start_polling([nodes[0].address],.05);nodes[2].start_polling([nodes[1].address],.05)
         deadline=time.monotonic()+5
-        while time.monotonic()<deadline and not pools[2].quarantined(k):time.sleep(.03)
+        # A step-zero proof can arrive before the first certified record.
+        while time.monotonic() < deadline:
+            if pools[2].quarantined(k) and st[2].ledger.state.step == 1:
+                break
+            time.sleep(.03)
         assert pools[2].quarantined(k) and st[2].ledger.state.step==1
         nodes[2].close();nodes[2]=None;pools[2].close();pools[2]=None;st[2].close();st[2]=None
         st[2]=P.Store(tmp_path/'st2',l.g,l.pin,now=NOW);pools[2]=G.EvidencePool(tmp_path/'p2',st[2].ledger)

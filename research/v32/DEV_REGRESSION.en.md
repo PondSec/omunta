@@ -72,3 +72,19 @@ the TODO check and the Git whitespace check passed on the same revision.
 An earlier run at `4b30c8a` had 2,001 passes, one skip and one failing profile
 test. The test treated the new AQ7 batch profile as dual. Commit `3d07168`
 checks the geometry for every registered AQ7 profile.
+
+## Two later CI failures
+
+The full job on `402fd20` failed in the AQ7 profile test. Its expected
+list still contained two profiles after `v32-pocc` was added. The fix
+uses the shared profile list. All four GitHub jobs passed on `7bb05dc`.
+
+In legacy PoEA polling on `1fcf81f`, the last node received evidence from
+step zero before the first certified record. Local quarantine was already
+active while the ledger still showed step zero. The test stopped waiting
+on the first event. It now waits within the existing deadline for both
+events and still checks quarantine and ledger height after restarting.
+
+- [Profile test on 402fd20](https://github.com/PondSec/omunta/actions/runs/50341333873)
+- [Passing run on 7bb05dc](https://github.com/PondSec/omunta/actions/runs/50343788996)
+- [Legacy polling on 1fcf81f](https://github.com/PondSec/omunta/actions/runs/50340377970)
