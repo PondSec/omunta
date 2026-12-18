@@ -519,3 +519,23 @@ Strömen, sechs Sekunden Pause oder vorzeitigem Ende eines Stroms vergibt nur
 das ursprüngliche Profil eine Einheit. Beide vergeben null je aufgeteilter
 Identität. Das strikte Profil kann einen ehrlichen gestörten Anschluss
 abweisen. Geprüft ist eine Epoche vor Abschluss der Probezeit.
+
+## 15. Strikte Fensterplanung (POCC-002b)
+
+`omunta.v32.pocc_accounting.strict_window_plan` erhält strikte Genesisparameter,
+nutzbare bit/s je zugelassenem Sitz und pro Gruppe (geforderte Einheiten,
+zugewiesene Sitze). Bei k tatsächlichen Sitzen, m = floor(k/2)+1, u Einheiten
+und T Sekunden benötigt jeder gleichmäßige Strom mindestens
+ceil(T × ceil(u × B0 / m) / 8) Bytes. Jeder Sitz meldet das k-Fache der
+abgerundeten eigenen Bitrate. Damit deckt die kleinste Mehrheit die Forderung.
+Vor dem Vergleich mit dem Fensterbudget jedes Empfängers werden die Bytes
+seiner Gruppen summiert.
+
+Bei B0 = 5 Mbit/s, 20 s und 28 Empfängern mit je 1 Gbit/s benötigen drei
+Prüfer jeweils 6.250.000 Bytes je Einheit. Das sind 400 Anteile je Empfänger,
+höchstens floor(28 × 400 / 3) = 3.733 Einheiten. Bei 15 Prüfern sind es
+je 1.562.500 Bytes, 1.600 Anteile und höchstens 2.986 Einheiten. Treffen alle
+Gruppen dieselben Sitze, passen nur 400 bzw. 1.600. Die Planung setzt gleiche
+Ströme, vollständige Meldungen und keinen Overhead voraus. Sie ist weder
+Zulassungsregel noch WAN-Messung. Reproduktion mit
+`python -m pytest tests/v32/test_pocc_accounting.py`.

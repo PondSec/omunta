@@ -19,10 +19,10 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 3 | 12 | 8 | 0 | 0 | 21 | 0 | 0 | 44 |
-| P1 | 9 | 5 | 13 | 0 | 6 | 7 | 0 | 0 | 40 |
+| P1 | 9 | 5 | 12 | 0 | 6 | 8 | 0 | 0 | 40 |
 | P2 | 3 | 2 | 4 | 0 | 1 | 1 | 0 | 0 | 11 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **16** | **19** | **26** | **0** | **7** | **29** | **1** | **0** | **98** |
+| **Summe** | **16** | **19** | **25** | **0** | **7** | **30** | **1** | **0** | **98** |
 
 Offene P0-Einträge (23): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
@@ -620,16 +620,17 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-18
 
 ### POCC-002b – Prüferkapazität des globalen Messfensters
-- Status: IN_PRUEFUNG
+- Status: ERLEDIGT
 - Priorität: P1
 - Bereich: Zulassung, Sybil
 - Abhängigkeiten: POCC-002
 - Abnahme: Verfahren, das mehr als Σ Prüfer-Download / B0 Einheiten misst, ohne Wechselgruppen zu ermöglichen, oder dokumentierte Netzobergrenze.
-- Stand: Ein globales Fenster misst bei 28 × 1 Gbit/s höchstens 5.600 Einheiten (≈ 2.700 Haushalte); mehrere Fenster vervielfachen einen Uplink (Mehrprozess-Kontrolllauf). Planungsgrenze je Prüfer und Gegenbeispiel zur Gleichverteilung dokumentiert (600 statt 5.600 bei einem Trio).
+- Stand: Im ursprünglichen Modell misst ein globales Fenster bei 28 × 1 Gbit/s höchstens 5.600 Einheiten (≈ 2.700 Haushalte); mehrere Fenster vervielfachen einen Uplink (Mehrprozess-Kontrolllauf). Planungsgrenze je Prüfer und Gegenbeispiel zur Gleichverteilung dokumentiert (600 statt 5.600 bei einem Trio). Striktes Profil bei gleichmäßigen Strömen: 3.733 bzw. 2.986 Einheiten mit 3 bzw. 15 Prüfern.
 - Beleg: [docs/v32/aq7/SYBIL_RESISTANCE.md](docs/v32/aq7/SYBIL_RESISTANCE.md)
-- Restarbeit: Lastverteilung und asymmetrische Ströme im WAN prüfen.
+- Restarbeit: Keine für die dokumentierte Obergrenze. Reale Lastverteilung und asymmetrische Ströme im WAN unter POCC-001 und POCC-002a prüfen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
+- Abnahmenachweis: [§15](docs/v32/aq7/SYBIL_RESISTANCE.md), [Fensterplanung](src/omunta/v32/pocc_accounting.py), `python -m pytest -q tests/v32/test_pocc_accounting.py` 9/9 einschließlich Bytegrenze, Konzentration und verkürzter Zuweisung.
 
 ### POCC-002c – Antwortfrist unterhalb der Runde und komprimierte Plots
 - Status: IN_ARBEIT
@@ -1310,6 +1311,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-18 | POCC-002b | ERLEDIGT | Dokumentierte Netzobergrenze einschließlich strikter Fensterplanung geprüft. | WAN separat unter POCC-001 und POCC-002a. |
 | 2026-12-18 | POCC-002 | IN_PRUEFUNG | Commit/Reveal mit privatem Journal, Wiederaufnahme und Fristprüfung auf Basis lokaler Node-Daten. Strikter omuntad nahm das Commitment in den Mempool auf. Registry-Test prüft die Öffnung. | Absichtliches Zurückhalten bleibt möglich (POCC-002e). |
 | 2026-12-18 | POCC-002 | IN_PRUEFUNG | report/combine signieren lokal gemessene Bytezahlen und prüfen Sitz, Mehrheit, Signatur und Mitglieder vor der Einreichung. Registry-Test mit manipulierten Raten. | Messwerte müssen unabhängig geprüft werden. |
 | 2026-12-18 | POCC-002 | IN_PRUEFUNG | omunta pocc keygen/plot/register/prove mit lokalem k18-Plot und Registry verifiziert. | Prüferwerkzeug und externe Tests fehlen. |

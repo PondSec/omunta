@@ -44,3 +44,37 @@ def test_strict_default_payload_budget():
     assert supported_bps([rate - 1] * k, k) < p.pocc_b0_bps
     seconds = p.pocc_probe_seconds + p.pocc_probe_lead_seconds
     assert p.pocc_probation_epochs * rate * seconds // 8 == 4_050_000_000
+
+
+def test_strict_receiver_capacity_and_assignment_skew():
+    from omunta.core.params import STRICT_POCC_PROFILE, cooperative
+    from omunta.v32.pocc_accounting import strict_window_plan
+
+    downloads = dict.fromkeys(range(28), 10**9)
+    for k, shares in [(3, 400), (15, 1600)]:
+        p = cooperative(profile=STRICT_POCC_PROFILE, pocc_probers=k)
+        seats = list(range(k))
+        groups = {i: (1, seats) for i in range(shares)}
+        plan = strict_window_plan(p, downloads, groups)
+        assert not plan["overload_bytes"]
+        assert plan["bytes"][0] == 2_500_000_000
+        groups[shares] = (1, seats)
+        excess = strict_window_plan(p, downloads, groups)["overload_bytes"]
+        assert excess == dict.fromkeys(seats, 2_500_000_000 // shares)
+        for invalid in [seats[:-1], [0] * k, seats[:-1] + [28]]:
+            with pytest.raises(ValueError):
+                strict_window_plan(p, downloads, {"g": (1, invalid)})
+
+
+def test_strict_plan_rounds_up_to_actual_byte_boundary():
+    from omunta.core.params import STRICT_POCC_PROFILE, cooperative
+    from omunta.v32.pocc_accounting import strict_window_plan
+
+    for k in range(1, 16):
+        p = cooperative(profile=STRICT_POCC_PROFILE, pocc_probers=15, pocc_probe_seconds=7)
+        seats = list(range(k))
+        plan = strict_window_plan(p, dict.fromkeys(seats, 10**9), {"g": (1, seats)})
+        size = plan["bytes"][0]
+        for n in (size - 1, size):
+            reports = [k * (8 * n // 7)] * k
+            assert (supported_bps(reports, k) >= p.pocc_b0_bps) == (n == size)

@@ -498,3 +498,22 @@ At 8.4 Mbit/s both grant one epoch unit. At 3.3 Mbit/s on two streams, after
 a six-second pause, or after one sender stops a stream early, only the original
 profile grants one. Both grant zero to each split identity. The strict profile
 can reject a legitimate degraded path. This tests one epoch before probation.
+
+## 15. Strict window planning (POCC-002b)
+
+`omunta.v32.pocc_accounting.strict_window_plan` accepts strict genesis
+parameters, usable payload bit/s by eligible seat, and a mapping of group
+to (requested units, assigned seats). For k actual seats, m = floor(k/2)+1,
+u units and T seconds, each balanced stream must deliver at least
+ceil(T × ceil(u × B0 / m) / 8) bytes. Each seat reports k times its own
+floored bit rate. The smallest majority thus covers the claim. Sum the
+bytes across groups at each receiver before checking its window budget.
+
+With B0 = 5 Mbit/s, 20 s and 28 receivers at 1 Gbit/s, three probers
+require 6,250,000 bytes per unit each. This gives 400 shares per receiver,
+at most floor(28 × 400 / 3) = 3,733 units. With 15 probers, each needs
+1,562,500 bytes, allowing 1,600 shares, at most 2,986 units. If every
+group draws the same seats, only 400 or 1,600 respectively fit. This
+assumes equal streams, complete reports and no overhead. It is a planning
+bound, not an admission limit or measured WAN throughput. Reproduce with
+`python -m pytest tests/v32/test_pocc_accounting.py`.

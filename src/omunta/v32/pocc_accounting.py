@@ -16,3 +16,34 @@ def supported_bps(reports, k):
     # Strictly less than half faulty, including for a short even roster.
     ordered = sorted([*reports, *([0] * (k - len(reports)))])
     return sum(ordered[:quorum]) // k
+
+
+def strict_window_plan(params, downloads, assignments):
+    """Minimum balanced payload per assigned receiver for strict PoCC.
+
+    downloads maps eligible seats to usable bit/s. assignments maps each
+    group to (claimed units, actual assigned seats). A necessary load check
+    under equal streams, no overhead and complete honest reports.
+    """
+    from ..core.params import STRICT_POCC_PROFILE
+
+    if params.profile != STRICT_POCC_PROFILE or not downloads:
+        raise ValueError("strict profile and eligible downloads required")
+    if any(type(rate) is not int or rate < 0 for rate in downloads.values()):
+        raise ValueError("invalid payload budget")
+    seconds = params.pocc_probe_seconds
+    k = min(params.pocc_probers, len(downloads))
+    majority = k // 2 + 1
+    load = dict.fromkeys(downloads, 0)
+    for units, seats in assignments.values():
+        if type(units) is not int or units < 1:
+            raise ValueError("positive unit count required")
+        if len(seats) != k or len(set(seats)) != k or not set(seats) <= downloads.keys():
+            raise ValueError("invalid assigned roster")
+        # Each seat reports k times its own floored bit/s. The smallest
+        # majority must cover the claim without any tolerance.
+        rate = (units * params.pocc_b0_bps + majority - 1) // majority
+        for seat in seats:
+            load[seat] += (rate * seconds + 7) // 8
+    excess = {seat: size - downloads[seat] * seconds // 8 for seat, size in load.items()}
+    return {"bytes": load, "overload_bytes": {s: n for s, n in excess.items() if n > 0}}

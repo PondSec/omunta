@@ -74,6 +74,7 @@ registry cap or a WAN measurement. Unequal streams can inflate bandwidth credits
 [Local PoCC tools](docs/v32/PROTOCOL.en.md#local-pocc-operations-pocc-002) prepare ticket keys, plots, registration, proof envelopes, signed probe reports and beacon commitments with `omunta pocc`.
 On a trusted local PoCC node, GET `/v1/pocc?cred=ID` returns the public ticket, challenge, deadline, pending plots and assigned probers for one admitted credential.
 For PoCC genesis use `omunta devnet init --dir lab --sizes 4,4,4,4,4,4,4 --profile v32-pocc-strict --pocc-probers 15 --full-nodes 0` with the v31-lab extra. The default remains three probers.
+[Strict window planning](docs/v32/aq7/SYBIL_RESISTANCE.en.md#15-strict-window-planning-pocc-002b) accounts for the actual assigned receivers and their individual payload budgets.
 The opt-in genesis profile `v32-pocc-strict` bounds credit under an honest prober majority
 and disjoint simultaneous streams. Three balanced probers require 7.5 Mbit/s for one 5 Mbit/s unit.
 Strict candidates must retain capacity through the latest closed epoch at cutoff and election.
