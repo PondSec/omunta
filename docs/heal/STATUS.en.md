@@ -236,6 +236,14 @@ Newer runs record the affected node, the difference in atoms, and the contributi
 
 [Raw output](../../research/v32/heal_recovery_quorum_1ebadf8.jsonl)
 
+On `b48e95a` all eight case 4 jobs completed within 35.27 s. Immediately
+afterward the local balances of the eight restored nodes each exceeded
+issued supply by 30,000 atoms. The other 21 nodes reported conserved supply
+in the same round of API queries. At step 20 all 29 balances conserved
+supply again and their certified registry value matched.
+
+[Diagnostic run](../../research/v32/heal_recovery_supply_b48e95a.jsonl)
+
 ## 4 · Comparison of the methods
 
 Same fault budget: every reachable double quorum must be able to read, hence `c = 2 + b` copies per region. Bytes,

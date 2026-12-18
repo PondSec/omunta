@@ -795,8 +795,8 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abhängigkeiten: HEAL-001b
 - Abnahme: `python tools/heal/process_probe.py --all-pairs --cases 1,2,3,4,5,6,7 --first-only 3,4,6` auf dem finalen Code, alle Paare PASS oder Fehler als Einträge.
 - Stand: Lauf A lief vor `82ce450`, nur drei Paare danach wiederholt. Die Probe wertet eine unbeobachtete Unterbrechung und einen fortschreitenden Minderheitslauf jetzt als Fehler.
-- Beleg: [Prozessprobe](tools/heal/process_probe.py), [Rohdaten für Paar 0–1](research/v32/heal_recovery_quorum_1ebadf8.jsonl)
-- Restarbeit: vollständige Matrix auf dem Endstand. Die Probe erfasst für neue Abweichungen Knoten, Summanden und Differenz in Atomen. Die vorübergehend abweichende Geldmengenansicht direkt nach Fall 4 erneut untersuchen.
+- Beleg: [Prozessprobe](tools/heal/process_probe.py), [Rohdaten für Paar 0–1](research/v32/heal_recovery_quorum_1ebadf8.jsonl), [Diagnose](research/v32/heal_recovery_supply_b48e95a.jsonl)
+- Restarbeit: vollständige Matrix auf dem Endstand. Die Probe erfasst für neue Abweichungen Knoten, Summanden und Differenz in Atomen. Alle acht restaurierten Ledger meldeten vorübergehend 30.000 Atome über dem ausgegebenen Bestand. Ursache im Transport von Registry- und Coin-Daten prüfen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1402,3 +1402,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | HEAL-001c | IN_ARBEIT | 29-Prozess-Probe auf 1ebadf8: acht Recovery-Jobs in 31,27 s, kein Fortschritt unter Quorumverlust, gleicher zertifizierter Schritt 31 und gleiche Geldmenge nach Konvergenz. Eine Zwischenstichprobe nach Fall 4 war vorübergehend unausgeglichen. | Matrix und Diagnose der Zwischenstichprobe |
 | 2026-12-18 | HEAL-001c | IN_ARBEIT | Diagnose erfasst je Knoten eine Geldmengenprobe mit Differenz in Atomen. Stichprobe und aggregierte Kennzahlen verwenden dieselben API-Antworten. | Wiederholung mit Diagnose und vollständige Matrix |
 | 2026-12-18 | HEAL-001d | IN_ARBEIT | Snapshot-Import gibt den ersten geprüften Ledger und das dekodierte Dokument vor dem unabhängigen Replay frei. Zustandsvergleich bleibt erhalten. | Vollständigen Import und Prozess-RAM messen |
+| 2026-12-18 | HEAL-001c | IN_ARBEIT | Diagnose auf b48e95a isoliert die Zwischenabweichung auf acht restaurierte Ledger mit jeweils 30.000 zusätzlichen Atomen in der lokalen Bilanz. Bei Schritt 20 stimmen alle 29 Bilanzen wieder überein. | Ursache und vollständige Matrix |

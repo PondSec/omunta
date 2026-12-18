@@ -206,6 +206,14 @@ Neuere Läufe erfassen für jede Abweichung den Knoten, die Differenz in Atomen 
 
 [Rohdaten](../../research/v32/heal_recovery_quorum_1ebadf8.jsonl)
 
+Auf `b48e95a` dauerte Fall 4 35,27 s bis zu acht abgeschlossenen Jobs.
+Direkt danach lag die lokale Bilanz aller acht restaurierten Knoten
+um 30.000 Atome über der ausgegebenen Menge. Auf den übrigen 21 Knoten
+trat die Abweichung bei dieser Stichprobe nicht auf. Bei Schritt 20 waren
+wieder alle 29 Bilanzen ausgeglichen und der zertifizierte Wert identisch.
+
+[Diagnoselauf](../../research/v32/heal_recovery_supply_b48e95a.jsonl)
+
 ## 4 · Vergleich der Verfahren
 
 Gleiches Fehlerbudget: jedes erreichbare Doppelquorum muss lesen können, deshalb `c = 2 + b` Kopien je Region. Bytes, analytisch aus `tools/heal/compare.py` (gekürzt, `L` = Snapshot):
