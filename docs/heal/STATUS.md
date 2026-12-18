@@ -214,6 +214,15 @@ wieder alle 29 Bilanzen ausgeglichen und der zertifizierte Wert identisch.
 
 [Diagnoselauf](../../research/v32/heal_recovery_supply_b48e95a.jsonl)
 
+Der Registry-Pfad kann Gebühren einer bereits zertifizierten Zahlung
+übernehmen, während der zugehörige Coin-Datensatz beim Empfänger noch
+fehlt. Der gezielte Test reproduzierte eine lokale Abweichung genau in Höhe
+der Gebühr. Registry-Seiten führen die darin eingebetteten Coin-Zertifikate
+jetzt dem vorhandenen verifizierenden Coin-Import zu. Sind Eingangsdaten
+noch unbekannt, übernimmt sie der begrenzte persistente Abrufpuffer. Der
+Test prüft den vollständigen Empfangsweg und einen Neustart vor Eintreffen
+des fehlenden Eltern-Datensatzes.
+
 ## 4 · Vergleich der Verfahren
 
 Gleiches Fehlerbudget: jedes erreichbare Doppelquorum muss lesen können, deshalb `c = 2 + b` Kopien je Region. Bytes, analytisch aus `tools/heal/compare.py` (gekürzt, `L` = Snapshot):

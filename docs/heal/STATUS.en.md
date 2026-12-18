@@ -244,6 +244,14 @@ supply again and their certified registry value matched.
 
 [Diagnostic run](../../research/v32/heal_recovery_supply_b48e95a.jsonl)
 
+The registry can absorb fees from a certified payment before the receiver
+obtains the corresponding coin record. The focused test reproduced a local
+difference equal to the fee. Registry pages now send their embedded coin
+certificates through the existing verified coin import. When input data is
+still unknown, the bounded persistent dependency queue holds the pending
+record. The tests cover the complete receive path and a restart before the
+missing parent arrives.
+
 ## 4 · Comparison of the methods
 
 Same fault budget: every reachable double quorum must be able to read, hence `c = 2 + b` copies per region. Bytes,

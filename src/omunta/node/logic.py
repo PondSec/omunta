@@ -460,7 +460,15 @@ class NodeLogic:
             return self._chunk_requests("reply") if k == self.ledger.reg.step else []
         for i, rec in enumerate(msg["records"]):
             require(rec["body"]["step"] == k + i, "registry page order")
-            self.ledger._apply_registry(rec)   # also compares historical conflicts
+            effects = self.ledger._apply_registry(rec)   # also compares historical conflicts
+            # The registry can reach a replica before its separate Coin stream.
+            for index, absorbed in enumerate(effects.get("absorbed", ())):
+                if absorbed["txid"] in self.ledger.completed:
+                    continue
+                proof = rec["body"]["fees"][index]
+                tx = proof["tx"]
+                for coin, cert in zip(tx["inputs"], proof["certs"]):
+                    self._accept_synced_coin({"coin": coin["id"], "tx": tx, "qc": cert})
         self._drain_pending_coins()
         for key, proof in list(self.deferred_evidence.items()):
             if not self._needs_evidence_context(proof):

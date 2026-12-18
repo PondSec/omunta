@@ -796,7 +796,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: `python tools/heal/process_probe.py --all-pairs --cases 1,2,3,4,5,6,7 --first-only 3,4,6` auf dem finalen Code, alle Paare PASS oder Fehler als Einträge.
 - Stand: Lauf A lief vor `82ce450`, nur drei Paare danach wiederholt. Die Probe wertet eine unbeobachtete Unterbrechung und einen fortschreitenden Minderheitslauf jetzt als Fehler.
 - Beleg: [Prozessprobe](tools/heal/process_probe.py), [Rohdaten für Paar 0–1](research/v32/heal_recovery_quorum_1ebadf8.jsonl), [Diagnose](research/v32/heal_recovery_supply_b48e95a.jsonl)
-- Restarbeit: vollständige Matrix auf dem Endstand. Die Probe erfasst für neue Abweichungen Knoten, Summanden und Differenz in Atomen. Alle acht restaurierten Ledger meldeten vorübergehend 30.000 Atome über dem ausgegebenen Bestand. Ursache im Transport von Registry- und Coin-Daten prüfen.
+- Restarbeit: vollständige Matrix auf dem Endstand. Die Probe erfasst für neue Abweichungen Knoten, Summanden und Differenz in Atomen. Alle acht restaurierten Ledger meldeten vorübergehend 30.000 Atome über dem ausgegebenen Bestand. Der Registry-Abruf übernimmt eingebettete Coin-Zertifikate für absorbierte Gebühren. Fehlt der Eltern-Datensatz, bleibt der verifizierte Beleg im begrenzten Abhängigkeitspuffer. Die Prozessprobe für die Korrektur wiederholen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1403,3 +1403,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | HEAL-001c | IN_ARBEIT | Diagnose erfasst je Knoten eine Geldmengenprobe mit Differenz in Atomen. Stichprobe und aggregierte Kennzahlen verwenden dieselben API-Antworten. | Wiederholung mit Diagnose und vollständige Matrix |
 | 2026-12-18 | HEAL-001d | IN_ARBEIT | Snapshot-Import gibt den ersten geprüften Ledger und das dekodierte Dokument vor dem unabhängigen Replay frei. Zustandsvergleich bleibt erhalten. | Vollständigen Import und Prozess-RAM messen |
 | 2026-12-18 | HEAL-001c | IN_ARBEIT | Diagnose auf b48e95a isoliert die Zwischenabweichung auf acht restaurierte Ledger mit jeweils 30.000 zusätzlichen Atomen in der lokalen Bilanz. Bei Schritt 20 stimmen alle 29 Bilanzen wieder überein. | Ursache und vollständige Matrix |
+| 2026-12-18 | HEAL-001c | IN_ARBEIT | Reproduktion: Registry übernimmt eine Gebühr, bevor der zugehörige Coin-Datensatz eintrifft. Empfang verifizierter Registry-Seiten übernimmt nun die eingebetteten Coin-Zertifikate. Test prüft fehlenden Eltern-Datensatz und Neustart. | Prozessprobe und vollständige Matrix |

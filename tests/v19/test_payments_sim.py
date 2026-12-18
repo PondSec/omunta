@@ -1,7 +1,9 @@
 """End-to-end monetary flows through real consensus (simulated network)."""
 import os
+from contextlib import closing
 
 from omunta.core import coins as C, params as P
+from omunta.node.logic import NodeLogic
 from simkit import Net, wallet
 
 
@@ -16,7 +18,7 @@ def funded(n, seat="r0-g0", rounds=8):
     return seed, key, coins
 
 
-def test_claim_pay_fee_absorbed_balances_exact():
+def test_claim_pay_fee_absorbed_balances_exact(tmp_path):
     n = Net((4,))
     seed_a, a, coins = funded(n)
     seed_b, b = wallet()
@@ -35,6 +37,24 @@ def test_claim_pay_fee_absorbed_balances_exact():
     led = n.node("full0").ledger
     assert tid in led.reg.absorbed            # fee absorbed into the registry
     assert led.supply()["conserved"] and led.supply()["unabsorbed_fees"] == 0
+
+    # A recovering replica may receive the certified fee payment in the
+    # registry stream before the separate Coin history reaches it.
+    path = str(tmp_path / "catchup.sqlite")
+    replica = NodeLogic(led.genesis, db_path=path)
+    with closing(replica.ledger):
+        source = n.node("full0")
+        request = {"t": "get_registry", "from": 0}
+        while request:
+            [(_, response)] = source.handle(request)
+            followup = replica.handle(response)
+            request = followup[0][1] if followup else None
+        assert replica.ledger.reg.head == led.reg.head
+        assert replica.ledger.supply() == led.supply()
+        assert replica.ledger.balances(b)["total_unspent"] == send
+    with closing(NodeLogic(led.genesis, db_path=path).ledger) as reopened:
+        assert reopened.supply() == led.supply()
+        assert reopened.balances(b)["total_unspent"] == send
 
 
 def test_double_spend_only_one_wins_everywhere():
@@ -56,6 +76,41 @@ def test_double_spend_only_one_wins_everywhere():
     led = n.node("r0-g1").ledger
     loser = t2 if winners == {t1} else t1
     assert loser in led.failed or loser not in led.completed
+
+
+def test_registry_fee_payment_waits_for_missing_parent_across_restart(tmp_path):
+    n = Net((4,))
+    owner_seed, owner, coins = funded(n)
+    _, parent = n.pay("r0-g1", [(coins[0], owner_seed)],
+                      [{"owner": owner, "amount": coins[0]["amount"], "memo": None}])
+    n.run(8)
+    coin, = C.output_coins(parent)
+    _, recipient = wallet()
+    fee = 1000
+    tid, _ = n.pay("r0-g1", [(coin, owner_seed)],
+                   [{"owner": recipient, "amount": coin["amount"] - fee, "memo": None}], fee)
+    n.run(18)
+    source = n.node("full0")
+    assert tid in source.ledger.reg.absorbed
+    path = str(tmp_path / "deferred.sqlite")
+    replica = NodeLogic(source.ledger.genesis, db_path=path)
+    with closing(replica.ledger):
+        request = {"t": "get_registry", "from": 0}
+        while request:
+            [(_, response)] = source.handle(request)
+            followup = replica.handle(response)
+            request = followup[0][1] if followup else None
+        assert replica.ledger.reg.head == source.ledger.reg.head
+        assert replica.ledger.balances(recipient)["total_unspent"] == 0
+        assert len(replica.pending_coins) == 1
+    replica = NodeLogic(source.ledger.genesis, db_path=path)
+    with closing(replica.ledger):
+        assert len(replica.pending_coins) == 1
+        parent_record = source.ledger.coin_record(0)
+        replica.handle({"t": "coin_records", "from": 0, "records": [parent_record]})
+        assert not replica.pending_coins
+        assert replica.ledger.supply() == source.ledger.supply()
+        assert replica.ledger.balances(recipient)["total_unspent"] == coin["amount"] - fee
 
 
 def test_multi_input_atomic_and_refund_on_conflict():
