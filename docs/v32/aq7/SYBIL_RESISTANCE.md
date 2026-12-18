@@ -405,3 +405,16 @@ Mindestens eine Annahme muss fallen. Verifizierte gemeinsame Kontrolle
 erfordert externes Vertrauen. Mehrfachgewinner ändern die Annahmen über
 unabhängige Unterschriften und Fehler. Freie Sitze gefährden das Quorum.
 Eine Bandbreitenmessung allein rechtfertigt keine dieser Änderungen.
+
+## 11. Nutzdaten je qualifizierter Einheit im strikten Standardprofil
+
+Für 177 erfolgreiche von 180 Epochen beträgt die unter §9 vorausgesetzte
+Mindestmenge beobachteter Nutzdaten je Einheit
+177 × 20 s × 5 Mbit/s ÷ 8 = 2,2125 GB. Ein ehrlicher gleichmäßiger Lauf
+einschließlich vier Sekunden Vorlauf je Epoche benötigt vor Overhead
+180 × 24 s × 7,5 Mbit/s ÷ 8 = 4,05 GB je Einheit. Eine Epoche dauert
+nominell einen Tag. Test: `test_strict_default_payload_budget`.
+Die dezimalen Datenmengen belegen weder positive Grenzkosten in Geld noch
+exklusive Kontrolle über eine Leitung. Bei einer Flatrate kann zusätzlicher
+Verkehr kostenlos sein. Unabhängige WAN-Messungen müssen nötige Reserven
+und Wiederholungsverkehr bestimmen.

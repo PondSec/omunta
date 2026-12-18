@@ -389,3 +389,15 @@ A solution must relax an assumption. Grouping by verified common control
 requires an external trust assumption. Allowing repeated winners changes
 the independent signing and fault model. Leaving seats vacant risks losing
 quorum. None of these changes is authorized by measuring bandwidth alone.
+
+## 11. Payload per qualified unit in the strict default profile
+
+For 177 qualifying epochs of 180, the minimum observed payload is
+177 × 20 s × 5 Mbit/s ÷ 8 = 2.2125 GB per unit, conditional on §9.
+An honest balanced run including four seconds of lead-in each epoch uses
+180 × 24 s × 7.5 Mbit/s ÷ 8 = 4.05 GB per unit before overhead. The
+nominal epoch is one day. Reproduce with `test_strict_default_payload_budget`.
+These are decimal traffic volumes. Neither a positive marginal cash cost nor
+exclusive control of a physical connection follows. A flat-rate subscription
+can make marginal traffic free. Independent WAN measurements must establish
+how much headroom and retry traffic are needed.
