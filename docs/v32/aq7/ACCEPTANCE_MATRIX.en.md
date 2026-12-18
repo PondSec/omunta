@@ -11,7 +11,7 @@
 | 3 | formal model | open at the time (later: [FORMAL_VERIFICATION.en.md](FORMAL_VERIFICATION.en.md)) | – | Q7-001a |
 | 4 | Risk-based sizing, factor 20 rejected | met, second review open | [THIRTY_YEAR_MODEL.en.md](THIRTY_YEAR_MODEL.en.md) | Q7-002 |
 | 5 | Adaptive reconfiguration | met in the lab, open in the node | [RECONFIGURATION.en.md](RECONFIGURATION.en.md) | Q7-003, Q7-003a |
-| 5 | Resumption after halt | AQ7 pilot with 28 guardians confirmed, repetitions and comparison with Q7 outstanding | [TEST_REPORT.en.md](TEST_REPORT.en.md) | Q7-003b |
+| 5 | Resumption after halt | Passed with 28 guardians after three restarts and one 14/14 partition per profile, for Q7 and AQ7 on loopback | [TEST_REPORT.en.md](TEST_REPORT.en.md) | Q7-003b |
 | 6 | PoCC research profile | met in the lab; 64 GiB incompatible with k = 32 | [POCC.en.md](POCC.en.md) | POCC-001 |
 | 7 | Selection comparison A–F | met (simulation) | [ROTATION.en.md](ROTATION.en.md) | POCC-001 / ROT-001b |
 | 8 | Economic model, lower bound €0 | met | [ECONOMIC_SECURITY.en.md](ECONOMIC_SECURITY.en.md) | POCC-001 |

@@ -56,7 +56,7 @@ open work, with status and evidence for every item, is [TODO.md](TODO.md).
 | Achieved in the lab | Still open |
 |---|---|
 | Certified payments, wallet, explorer, node | Sybil-resistant, open seat admission |
-| 28-guardian multi-process networks with failures and partitions | Networks above 64 seats |
+| 28-guardian Q7 and AQ7 networks recovered from repeated failures and partitions | Networks above 64 seats |
 | Ledger recovery from fragments | Operation by independent participants |
 | Supply conservation verified to the atom | External security audit and legal review |
 | Proofs of the quorum rule (Z3, TLA+) | Long runs of 7 and 30 days |

@@ -45,12 +45,26 @@ the start release now counts the node's own eligible seat. The target height sti
 exclusively from authenticated peer announcements. The check of the signature journal, the
 rules after ledger loss and the quorums for votes and certificates stay in force.
 
-The pilot runs give single observations. The distribution of restart times and the
-partition measurement for `v28-q7` are still outstanding. A first repeat run under parallel
-CPU load was aborted because API samples were missing. The
-[raw data of the completed runs](../../../research/v32/scaling/q7-recovery-pilots.json)
-and the [protocol rules for the start release](../../v19/PROTOCOL.md#8-consensus)
-document the current state.
+A first repetition under concurrent CPU load was aborted because API samples
+were missing. The follow-up ran the profiles sequentially on `9c70f94`. The
+same seat returned three times per profile. Each repetition started from an
+observed halt and checked the complete common history of every live process.
+
+| Profile | Restart times in trial order (s) | Median (s) | Signer gate (s) | Rejoin after a 14/14 split (s) |
+|---|---:|---:|---:|---:|
+| `v28-q7` | 167.9 / 293.9 / 19.3 | 167.9 | 8.478–8.515 | 13.14 |
+| `v32-adaptive-q7` | 169.3 / 42.3 / 24.3 | 42.3 | 8.309–8.384 | 9.19 |
+
+All six restarts recovered within the 360-second observation deadline. The
+signer gate opened before the network started finalizing. Finalization also
+depends on when a reachable leader can collect a valid view quorum. Three
+samples per profile establish neither a general performance advantage nor a
+WAN bound. The common step remained stable in both partition trials. The
+probe found no conflicting certified steps during partition, restart or rejoin.
+
+[Pilot data](../../../research/v32/scaling/q7-recovery-pilots.json) ·
+[Repetition data](../../../research/v32/scaling/q7-recovery-repeats.json) ·
+[Startup rules](../../v19/PROTOCOL.md#8-consensus)
 
 The partition simulation triggered a separate diagnostic error in AQ7. The previous
 transition report queried local regional thresholds for the dual rule. AQ7 now reports the
