@@ -7,8 +7,8 @@ Kennzeichnung jeder Zahl: **PROVEN** (aus Protokollregeln), **MEASURED**, **MODE
 ## Beweisbare monetäre Untergrenze: 0 € (PROVEN)
 
 Das Protokoll legt Ressourcenmengen fest (S0, B0, Probezeit), aber keine Preise. Ein
-Angreifer, der ungenutzten Speicher und Upload bereits besitzt, hat keine Grenzkosten.
-Aus den Regeln folgt deshalb keine positive Euro-Untergrenze für einen Angriff. Alle
+Betreiber kann vorhandene Kapazität nutzen und trotzdem Strom- oder Opportunitätskosten
+haben. Deren Höhe folgt nicht aus den Regeln. Alle
 Euro-Werte unten sind MODELLED aus ASSUMED-Preisen.
 
 ## Annahmen (ASSUMED)
@@ -19,7 +19,16 @@ Euro-Werte unten sind MODELLED aus ASSUMED-Preisen.
 | mittel | 4,0 | 1,0 | 0,25 | 5 |
 | hoch | 10,0 | 4,0 | 0,40 | 8 |
 
-Profi-Kostenfaktor 0,35. Einheitenmix siehe RESOURCE_MODEL.md.
+Profi-Kostenfaktor 0,35 als Sensitivität für die Qualifikation. Die Teilnehmerzahl
+bezeichnet die ehrliche Ausgangspopulation. Bei Anteil `f` umfasst die zusätzliche
+Kapazität `ehrliche Einheiten × f/(1−f)`. Bruchteile sind Rechenwerte aus dem
+Einheitenmix, abrufbar in den Rohdaten. Die Euro-Raten sind Szenarioannahmen im
+Preisniveau 2026. Speicher- und Uploadraten setzen Tarife ohne enthaltenen Strom voraus.
+Ein Kostemonat hat 30,44 Tage. Die Last bleibt über den Zeitraum konstant,
+Energie wird durchgehend angesetzt, und die Beträge sind undiskontierte Summen.
+Anschaffung, Ersatz, Aufstellkosten, Arbeitszeit, Inflation und Erlöse sind nicht
+separat modelliert. Ein belegter Upload von 5 Mbit/s je Einheit ist eine
+Kapazitätsannahme und gibt kein übertragenes Datenvolumen an.
 
 ## Nach Netzgröße (MODELLED, mittlere Preise, Angreiferanteil 25 %)
 
@@ -32,9 +41,14 @@ Profi-Kostenfaktor 0,35. Einheitenmix siehe RESOURCE_MODEL.md.
 | 100 000 | 120 | 840 | 25 % | 2 490 386 | 421 152 |
 | 1 000 000 | 120 | 840 | 25 % | 24 903 863 | 4 211 520 |
 
-„Qualifikation“ sind die Kosten, um über die Probezeit 25 % der qualifizierten Einheiten
-zu halten. Bei 100 Teilnehmern trägt der Pool nur 84 Sitze und damit nur einen
-tolerierten Anteil von 10 %. Ein Angreifer mit 25 % ist dort nicht abgedeckt.
+„Qualifikation“ bewertet die gebundene Kapazität über 180 Tage. Der separat
+ausgewiesene Betrieb deckt 30 Jahre kontinuierlicher Kapazität ab. Kosten für
+denselben Zeitraum dürfen dabei nur einmal angesetzt werden. Die Spalte zum
+Anteil gibt den höchsten in der Binomialtabelle geprüften Wert an, dessen
+stabile Sitzanforderung für das Intersektionsereignis bei ε = 1 % erfüllt ist.
+Gleichverteilung über sieben Regionen ist eine Modellannahme. Insbesondere
+passen bei den gewählten 64 GiB je Einheit keine k32-Plots gemäß der derzeitigen
+PoCC-Kompatibilitätsprüfung. Die Tabellen bewerten Ressourcenszenarien.
 
 ## Betriebskosten über 30 Jahre (MODELLED)
 
@@ -63,10 +77,16 @@ hohen Preise sowie Szenarien mit 0 % und 20 % Preisrückgang.
 | 10 % | 505 382 € | 95 160 € | 6,4 Mio. € |
 | 20 % | 505 382 € | 75 549 € | 4,4 Mio. € |
 
-## Emission (PROVEN, aus den Protokollkonstanten)
+## Planemission und nominelle Reserve
 
-20 OMT je Block in Jahr 1 und 2, danach Halbierung nach dem bestehenden Plan. Davon
-gehen 54 % sofort an Guardians und 46 % als Reserve. Summe über 30 Jahre: 16 718 672 OMT.
+Der Plan setzt 20 OMT pro Emissionsrunde zu 300 Sekunden an, mit erster Halbierung
+ab Slot 420.420 am Ende des vierten Modelljahrs. Die jährlichen Atomsummen und
+die 30-Jahre-Summe folgen exakt aus diesem Plan (**PROVEN**).
+Für die Reserveprojektion (**MODELLED**) werden 60 % der Planemission als
+Guardian-Budget angesetzt, davon rechnerisch 54 % sofort und 46 % verzögert.
+Die 60 % stammen aus den v24-Profilen. Die Modellrechnung verwendet Jahresbeträge
+und setzt gleichmäßige Zuteilung voraus. Die AQ7-Laborengine verwendet
+eine feste Blockemission, individuelle Abrundung und zwölf Blöcke Sperrdauer.
 Die Reserve ist **aufgeschobene Vergütung**. Sie gibt kein Stimmgewicht, keinen Sitz und
 kein Auswahlgewicht. Die nominelle Reserve pro Sitz ist ein **Modellwert**.
 Sie setzt vollständige Emission, gleichen Anteil pro Sitz und die reguläre
@@ -80,8 +100,8 @@ prüft die Geldmenge nach jedem Block.
 
 * Mit wachsender Teilnehmerzahl steigen die modellierten Angriffskosten linear, aber nur
   unter den Preisannahmen.
-* Fällt der Hardwarepreis schnell, werden Angriffe in späten Jahren billig. Die
-  Probezeit verzögert, verhindert aber nicht.
+* Bei sinkenden Speicher- und Uploadpreisen steigt der Energieanteil an den
+  modellierten laufenden Kosten.
 * Sicherheit hängt damit an der Annahme, dass kein Angreifer einen großen Teil der
   qualifizierten Kapazität besitzt. Das ist eine Annahme und kein Beweis.
 

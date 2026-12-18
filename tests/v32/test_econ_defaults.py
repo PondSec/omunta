@@ -6,7 +6,7 @@ needs a new genesis-bound profile, PROTOCOL.md, CHANGELOG.md and TODO.md.
 import pytest
 
 from omunta.core import params as P
-from tools.v32.economics import operating_costs_30y
+from tools.v32.economics import HW_DECLINE, PRICES, SIZES, build_report, operating_costs_30y
 
 
 def test_emission_schedule():
@@ -53,3 +53,26 @@ def test_cost_decline_leaves_energy_prices_constant():
     assert cost["storage"] == pytest.approx(24 * closed_form)
     assert cost["upload"] == pytest.approx(60 * closed_form)
     assert cost["energy"] == 2520
+
+
+def test_cost_report_keeps_schedule_and_scenario_allocation_distinct():
+    report = build_report()
+    years = report["emission"]
+    assert len(years) == 30
+    assert years[3]["emission_atoms"] == (105_192 - 348) * 20 * P.ATOMS + 348 * 10 * P.ATOMS
+    assert years[4]["emission_atoms"] == 105_192 * 10 * P.ATOMS
+    assert report["emission_total_30y_atoms"] == P.scheduled_between(0, 30 * 105_192)
+    assert all(row["label"] == "PROVEN" and row["label_allocation"] == "MODELLED" for row in years)
+    assert report["reserve_per_seat_omt"][0]["label"] == "MODELLED"
+    assert report["enforceable_reserve_loss"]["value_omt"] is None
+    assert report["enforceable_reserve_loss"]["value_eur"] is None
+    assert report["omt"]["value"] is None
+
+
+def test_cost_report_covers_all_sizes_prices_and_declines():
+    rows = build_report()["operating_costs_by_category"]["rows"]
+    assert len(rows) == len(SIZES) * len(PRICES) * len(HW_DECLINE)
+    assert {(r["participants"], r["assumed_prices"], r["annual_decline"]) for r in rows} == {
+        (size, price, decline) for size in SIZES for price in PRICES for decline in HW_DECLINE
+    }
+    assert all(set(r["cost_30y_eur"]) == {"storage", "upload", "energy"} for r in rows)

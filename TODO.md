@@ -19,10 +19,10 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 7 | 14 | 8 | 0 | 0 | 14 | 0 | 0 | 43 |
-| P1 | 13 | 3 | 2 | 0 | 7 | 2 | 0 | 0 | 27 |
+| P1 | 13 | 3 | 1 | 0 | 7 | 3 | 0 | 0 | 27 |
 | P2 | 2 | 2 | 1 | 0 | 1 | 1 | 0 | 0 | 7 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **23** | **19** | **12** | **0** | **8** | **17** | **1** | **0** | **80** |
+| **Summe** | **23** | **19** | **11** | **0** | **8** | **18** | **1** | **0** | **80** |
 
 Offene P0-Einträge (29): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [Q7-003b](#q7-003b--wiederaufnahme-nach-halt-im-28er-netz), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [ROT-001a](#rot-001a--diversitätshorizont-nachrechnen-307-wochen-bei-308-sitzen), [ROT-001b](#rot-001b--regelvergleich-mit-identischen-kriterien), [ROT-001c](#rot-001c--mandatsarten-und-sonderfälle-getrennt-testen), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
@@ -735,16 +735,17 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahmenachweis: `python -m pytest -q tests/v32/test_econ_conservation.py` prüft den vollständigen zertifizierten Verlauf und beide SQLite-Neustarts.
 
 ### ECON-001c – Szenarien und Kostenmodell über 30 Jahre
-- Status: IN_PRUEFUNG
+- Status: ERLEDIGT
 - Priorität: P1
 - Bereich: Geldmodell
 - Abhängigkeiten: ECON-001a
 - Abnahme: Tabellen für 100 … 1.000.000 Teilnehmer; Kostenarten getrennt; kein erfundener OMT-Kurs; nominelle Reserve vs. durchsetzbarer Verlust.
-- Stand: Reproduzierbares 30-Jahre-Modell für 100 bis 1.000.000 Teilnehmer mit getrennten Speicher-, Upload- und Energiekosten. Drei Preisniveaus und drei Rückgangsraten. Der nominale Reservewert ist als Modellwert ausgewiesen, der durchsetzbare Verlust bleibt offen. Es gibt keinen angenommenen OMT-Kurs.
+- Stand: Fachreview trennt atomgenaue Planemission von der modellierten 60/40-Zuteilung und nominellen Reserve. 81 Betriebskostenszenarien mit drei getrennten Kostenarten, fester Last und undiskontierten Tarifen. PoCC-Plotgrenze und unbekannter durchsetzbarer Verlust sind ausgewiesen.
 - Beleg: [Modell und Tabellen](docs/v32/aq7/ECONOMIC_SECURITY.md), [Rohdaten](research/v32/economics/economics.json), [Test](tests/v32/test_econ_defaults.py)
-- Restarbeit: Fachreview der Annahmen und Grenzen.
+- Restarbeit: keine für diese Modellprüfung. Gemessene Tarife, PoCC-Plotkompatibilität und ein realisierter Reserveverlust bleiben offene Eingaben für Feld- und Protokollaufgaben.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
+- Abnahmenachweis: `python -m pytest -q tests/v32/test_econ_defaults.py` und `python tools/v32/economics.py` prüfen und reproduzieren Planemission, Kostenkategorien, vollständige Szenarien und die getrennten Reservenaussagen.
 
 ### SYBIL-001 – Wirtschaftlich belastbare Sybil-Resistenz
 - Status: OFFEN
@@ -1135,3 +1136,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Dateibasierter Abruf und Rekonstruktion im Node-Staging. Neue Serviceinstanz verwendet geprüfte Stücke und fordert beschädigte Stücke erneut an. | Dateibasierter Export und größeres Peer-Format |
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Dateibasierter Export liefert identische Fragmente. 29-Prozess-Test auf 17d7e4f stellt acht verlorene Ledger wieder her und bestätigt Übereinstimmung. | Größeres Peer-Format und begrenzte Dekodierung |
 | 2026-12-18 | BASE-001b, TODO-001b | ERLEDIGT | Vier grüne GitHub-Jobs auf 07b4a61 und vollständige Suite-Zuordnung bestätigt. TODO-Workflow auf PR #8 und dev-Push grün. | Branchschutz und spätere Endregression bleiben separate Aufgaben |
+| 2026-12-18 | ECON-001c | ERLEDIGT | Fachreview dokumentiert die Kostenbasis und trennt atomgenaue Planemission, modellierte Reserve und unbekannten Verlust. | – |

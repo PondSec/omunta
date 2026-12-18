@@ -17,25 +17,21 @@ income. The provable monetary lower bound on attack cost is 0 (see
 from __future__ import annotations
 
 import json
-import math
 import os
-import platform
 import sys
-import time
 from fractions import Fraction
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(ROOT, "src"))
 
-from omunta.core import aq7  # noqa: E402
 from omunta.core import params as PR  # noqa: E402
 from omunta.v32 import controller as C  # noqa: E402
 from omunta.v32 import pocc as PO  # noqa: E402
 
 SIZES = [100, 500, 1_000, 5_000, 10_000, 50_000, 100_000, 500_000, 1_000_000]
-GIB = PO.GIB
 TIB = 1 << 40
 ROUNDS_PER_YEAR = Fraction(36525 * 86400, 100 * PR.ROUND_SECONDS)
+DAYS_PER_COST_MONTH = 30.44
 
 # ASSUMED input scenarios (EUR, 2026 price level, not field data)
 PRICES = {
@@ -50,7 +46,7 @@ HW_DECLINE = [0.0, 0.10, 0.20]  # ASSUMED yearly price decline of storage/bandwi
 
 
 def emission_by_year(years: int = 30) -> list:
-    """Exact OMT emission per year from the normative schedule (PROVEN)."""
+    """Scheduled issuance in atoms and an illustrative allocation per year."""
     out = []
     for y in range(years):
         start = int(ROUNDS_PER_YEAR * y)
@@ -58,8 +54,9 @@ def emission_by_year(years: int = 30) -> list:
         atoms = PR.scheduled_between(start, end)
         guardian = atoms * PR.V24_GUARDIAN_SHARE // 100
         reserve = guardian * PR.RESERVE_PERCENT // 100
-        out.append({"year": y + 1, "emission_omt": atoms / PR.ATOMS, "guardian_omt": guardian / PR.ATOMS,
-                    "reserve_locked_omt": reserve / PR.ATOMS, "label": "PROVEN"})
+        out.append({"year": y + 1, "emission_atoms": atoms, "emission_omt": atoms / PR.ATOMS,
+                    "label": "PROVEN", "guardian_omt": guardian / PR.ATOMS,
+                    "reserve_locked_omt": reserve / PR.ATOMS, "label_allocation": "MODELLED"})
     return out
 
 
@@ -71,7 +68,7 @@ def per_unit_month_costs(pr: dict, p: PO.PoCCParams) -> dict:
     return {
         "storage": p.s0_bytes / TIB * pr["eur_per_tib_month"],
         "upload": p.b0_bps / 1e6 * pr["eur_per_mbit_month"],
-        "energy": pr["watts_per_unit"] * 24 * 30.44 / 1000 * pr["eur_per_kwh"],
+        "energy": pr["watts_per_unit"] * 24 * DAYS_PER_COST_MONTH / 1000 * pr["eur_per_kwh"],
     }
 
 
@@ -83,7 +80,7 @@ def operating_costs_30y(monthly: dict, decline: float) -> dict:
             "energy": monthly["energy"] * 12 * 30}
 
 
-def committee_for_pool(P: int, pol: C.Policy) -> int:
+def committee_for_pool(P: int, pol: C.Policy) -> int | None:
     """Largest ladder n whose pool requirement (pool_factor * n per region) fits P participants
     with the mean unit count, evenly spread over 7 regions (MODELLED)."""
     units_per_region = P * mean_units() / 7
@@ -94,7 +91,7 @@ def committee_for_pool(P: int, pol: C.Policy) -> int:
     return best
 
 
-def tolerable_fraction(n: int, budget_log10: float, table: dict) -> str | None:
+def tolerable_fraction(n: int, table: dict) -> str | None:
     """Largest studied adversary fraction whose required n (eps=1 %, binomial, E_int) is <= n."""
     best = None
     for f, req in table.items():
@@ -117,33 +114,33 @@ def load_sizing() -> dict:
     return out
 
 
-def main():
-    import argparse
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=os.path.join(ROOT, "research", "v32", "economics"))
-    a = ap.parse_args()
-    os.makedirs(a.out, exist_ok=True)
-    t0 = time.time()
+def build_report():
     p = PO.PoCCParams()
     pol = C.Policy()
     req = load_sizing()
-    res = {"tool": "tools/v32/economics.py", "python": sys.version.split()[0], "platform": platform.platform(),
+    res = {"tool": "tools/v32/economics.py",
            "labels": ["PROVEN", "MEASURED", "MODELLED", "ASSUMED", "UNKNOWN"],
            "assumed_prices_eur": PRICES, "assumed_unit_mix": UNIT_MIX, "assumed_pro_cost_factor": PRO_COST_FACTOR,
            "pocc_params": p.wire(), "pocc_compatibility": p.compatibility()}
+    res["assumed_cost_basis"] = {"network_sizes_are_honest_participants": True,
+                                 "days_per_cost_month": DAYS_PER_COST_MONTH,
+                                 "discount_rate": 0, "storage_and_upload_exclude_energy": True}
+    res["assumed_reserve_basis"] = {"guardian_percent": PR.V24_GUARDIAN_SHARE,
+                                    "reserve_percent_of_guardian_allocation": PR.RESERVE_PERCENT,
+                                    "lock_rounds": PR.LOCK_ROUNDS}
     res["proven_monetary_bound"] = {
         "value_eur": 0, "label": "PROVEN",
-        "reason": "The protocol fixes resource quantities (S0, B0, probation), not prices. An attacker who already "
-                  "owns idle storage and uplink pays no marginal cost; therefore no positive monetary lower bound "
-                  "follows from the rules. All euro figures below are MODELLED from ASSUMED prices."}
+        "reason": "Resource and probation requirements do not fix purchase prices, opportunity costs or energy tariffs. "
+                  "No positive euro minimum follows from the rules. All euro costs are MODELLED from ASSUMED prices."}
     res["omt"] = {"value": None, "label": "UNKNOWN", "note": "No OMT market value is assumed; rewards appear in OMT only."}
     res["emission"] = emission_by_year(30)
-    res["emission_total_30y_omt"] = sum(r["emission_omt"] for r in res["emission"])
+    res["emission_total_30y_atoms"] = sum(r["emission_atoms"] for r in res["emission"])
+    res["emission_total_30y_omt"] = res["emission_total_30y_atoms"] / PR.ATOMS
     rows = []
     for P in SIZES:
         units = P * mean_units()
         n = committee_for_pool(P, pol)
-        f_tol = tolerable_fraction(n, None, req) if n else None
+        f_tol = tolerable_fraction(n, req) if n is not None else None
         row = {"participants": P, "label_participants": "ASSUMED",
                "honest_units": units, "label_units": "MODELLED",
                "honest_bound_storage_tib": units * p.s0_bytes / TIB,
@@ -158,7 +155,7 @@ def main():
             row[f"attacker_upload_gbit_f_{f}"] = att_units * p.b0_bps / 1e9
             for sc, pr in PRICES.items():
                 m = sum(per_unit_month_costs(pr, p).values())
-                q = att_units * m * (p.probation_epochs / 30.44)
+                q = att_units * m * (p.probation_epochs / DAYS_PER_COST_MONTH)
                 row[f"qualification_cost_eur_{sc}_f_{f}"] = q
                 row[f"qualification_cost_eur_{sc}_f_{f}_pro"] = q * PRO_COST_FACTOR
                 row[f"running_cost_eur_month_{sc}_f_{f}"] = att_units * m
@@ -183,8 +180,8 @@ def main():
         for r in res["emission"]]
     res["enforceable_reserve_loss"] = {
         "label": "UNKNOWN", "value_omt": None, "value_eur": None,
-        "reason": "The nominal reserve is a modelled average. Loss requires eligible bound reserve and "
-                  "certified misconduct within the applicable proof horizon. No OMT market value is assumed.",
+        "reason": "The nominal reserve is a modelled average. Confiscation applies only to proven misconduct "
+                  "and eligible bound reserve under the profile's deadlines. No OMT market value is assumed.",
     }
     # hardware price decline: cost of sustaining a fixed attacker share at P=10_000 over 30 years
     dec = []
@@ -206,10 +203,20 @@ def main():
         "concentration": "A professional operator with PRO_COST_FACTOR pays a fraction of household cost per unit "
                          "(ASSUMED) and so obtains proportionally more units per euro.",
     }
-    res["seconds"] = round(time.time() - t0, 2)
+    return res
+
+
+def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=os.path.join(ROOT, "research", "v32", "economics"))
+    a = ap.parse_args()
+    os.makedirs(a.out, exist_ok=True)
+    res = build_report()
     with open(os.path.join(a.out, "economics.json"), "w") as f:
         json.dump(res, f, indent=1, sort_keys=True)
-    for r in rows:
+        f.write("\n")
+    for r in res["by_network_size"]:
         print({k: (round(v, 2) if isinstance(v, float) else v) for k, v in r.items()
                if k in ("participants", "honest_units", "honest_bound_storage_tib", "committee_n",
                         "studied_f_tolerated_eps_1pct", "qualification_cost_eur_mid_f_0.25")})
