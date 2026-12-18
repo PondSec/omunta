@@ -169,3 +169,8 @@ checking individual signed deliveries. The custody path also skips the
 unused slot-based assignment. The saturated-pool test certifies up to
 two deliveries per round, counts real calls inside the registry and
 still compares settlement and counters with independent replay.
+
+The dynamic registry uses the active service IDs in their existing
+certified order. An assignment of four tasks reads four entries even
+when the active pool is larger. Selection cost depends on the number
+of tasks.

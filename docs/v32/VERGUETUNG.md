@@ -179,3 +179,8 @@ keinen zweiten ungenutzten Plan nach Slot. Bis zu zwei signierte
 Lieferungen pro Runde wurden am vollen Dienstpool geprüft. Der Test
 zählt die tatsächlichen Aufrufe in der Registry und vergleicht weiterhin
 Vergütung und Zähler mit dem unabhängigen Replay.
+
+Die dynamische Registry nutzt die bereits zertifiziert sortierten
+Dienstkonten direkt. Die Zuweisung liest bei vier Aufgaben nur vier
+Einträge, auch wenn deutlich mehr Konten aktiv sind. Die Arbeit für
+diese Auswahl hängt von der Anzahl der Aufgaben ab.

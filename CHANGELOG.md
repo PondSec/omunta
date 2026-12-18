@@ -35,6 +35,7 @@
 - HEAL-001d: SQLite replay sorts only row IDs, decodes coin decisions one at a time and retains only records waiting for a missing input.
 - SCALE-001i: Bounds fragment spool reads and validates the stored piece bitmap on restart.
 - SCALE-001i: Registry catch-up removes fragment buffers and files for records behind the certified cursor, including on restart.
+- PAY-001f: Dynamic custody assignment reads the selected window from the certified sorted service roster.
 - PAY-001f: Registry settlement reuses one assignment across individually signed receipts.
 - PAY-001a: The registry regression covers separate guardian and service earnings at one recipient address, duplicate deliveries, and repeated claims.
 - PAY-001b: The signed service-rotation lab traces a complete reward through an initial verified wallet credit and a separate claim after reserve maturity.

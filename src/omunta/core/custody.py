@@ -1,6 +1,6 @@
 """Experimental authenticated recovery fragments. No proof of hardware independence."""
 from .codec import H, encode, require
-from .rewards import assignment_ids
+from .rewards import assignment_ids, assignment_ids_ordered
 
 DOMAIN = 'OMUNTA/v0.21/custody'
 PROFILE = 'v21-custody'
@@ -14,12 +14,13 @@ def split(body, width):
             for i in range(width)]
 
 
-def snapshot(state, roster, limit):
+def snapshot(state, roster, limit, *, ordered=False):
     width = min(len(roster), limit)
     if not width or not state['last']:
         return {}
     # Use certified rounds for rotation, independent of skipped time slots.
-    ops = assignment_ids(roster, state['rounds'], width)
+    assign = assignment_ids_ordered if ordered else assignment_ids
+    ops = assign(roster, state['rounds'], width)
     ordered = sorted(ops, key=lambda op: H([DOMAIN, state['head'], op]))
     return {op: {'index': i, 'digest': state['fragments'][i], 'key_version': 0,
                  'id': H([DOMAIN, state['head'], state['step'], op, 0, i, state['fragments'][i]])}

@@ -304,11 +304,16 @@ class Registry:
         require(self.params.weighted_rewards and integer(slot) and slot > state["last_slot"],
                 "weighted experimental slot")
         # Genesis service is a separate ceremony. No Full Node delivery is assigned there.
-        roster = self.pool(state)
         if self.params.custody:
-            tasks = custody.snapshot(state, roster, self.params.full_task_limit)
+            if self.service is not None:
+                # The certified service pool maintains sorted active IDs.
+                tasks = custody.snapshot(state, state["service_pool"]["active"], self.params.full_task_limit,
+                                         ordered=True)
+            else:
+                tasks = custody.snapshot(state, self.full_operators, self.params.full_task_limit)
             return {"chain": self.chain, "parent": state["head"], "step": state["step"], "slot": slot,
                     "tasks": tasks, "operators": sorted(tasks), "config": self.config(state["version"]).digest}
+        roster = self.pool(state)
         eligible = rewards.assignment_ids(roster, slot, self.params.full_task_limit) if state["last"] else []
         return {"chain": self.chain, "parent": state["head"], "step": state["step"], "slot": slot,
                 "content": state["last"]["value"] if state["last"] else None,

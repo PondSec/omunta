@@ -180,6 +180,28 @@ def test_genesis_capacity_and_legacy_saturation():
     assert w.reg.s["ops"][op]["status"] == "service-exited"
 
 
+def test_native_custody_assignment_only_reads_the_selected_members():
+    w = World(profile=PROFILE, full=32, tasks=4)
+    w.rounds(1)
+    state = w.reg.s
+    expected = custody.snapshot(state, w.reg.pool(state), w.params.full_task_limit)
+
+    class IndexedPool(list):
+        reads = 0
+
+        def __iter__(self):
+            pytest.fail("the assignment scanned the certified roster")
+
+        def __getitem__(self, index):
+            self.reads += 1
+            return super().__getitem__(index)
+
+    active = IndexedPool(state["service_pool"]["active"])
+    state["service_pool"]["active"] = active
+    assert w.reg.full_assignment(state, state["last_slot"] + 1)["tasks"] == expected
+    assert active.reads == len(expected) == 4
+
+
 def test_guardian_and_service_earn_separately_and_duplicate_work_is_rejected():
     w = World(profile=PROFILE, full=0, tasks=2, service_pool_max=2, service_queue_max=2,
               service_admit_interval=1)
