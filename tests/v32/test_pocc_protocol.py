@@ -469,3 +469,22 @@ def test_strict_lottery_caps_snapshot_by_current_units(tickets, monkeypatch):
     pool = w.reg.s["ocgp"]["snapshot"]["pool"]
     assert next(row[4] for row in pool if row[0] == a) == 2
     assert seen and set(seen) == {1}
+
+
+def test_strict_fifteen_probers_seven_fault_boundary(tickets):
+    """SYBIL-001: same seven-seat fault budget as static 7x4 AQ7 availability."""
+    w = PoccWorld(profile=P.STRICT_POCC_PROFILE, pocc_probers=15)
+    a = w.admit("r0")
+    w.register(a, tickets["a"], "g")
+    w.to_epoch_open()
+    # 8 honest reports at 9 Mbit/s imply 8 * 9/15 = 4.8 Mbit/s.
+    # Losing seven reports also demonstrates the cost to honest candidates.
+    for rates, expected in [([9] * 8 + [100] * 7, 4_800_000),
+                            ([9] * 8, 600_000),
+                            ([0] * 7 + [100] * 8, 5_000_000)]:
+        seats = w.assigned("g")
+        assert len(set(seats)) == 15
+        reports = dict(zip(seats, (r * MBIT for r in rates)))
+        w.evidence(probes=[w.probe("g", 0, {a: 5 * MBIT}, reports=reports)])
+        assert w.book["cur"]["bw"][a] == expected
+        w.to_epoch_open()
