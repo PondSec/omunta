@@ -183,8 +183,12 @@ The status API outputs `future_buffer_peak` as the highest measured occupancy in
 `future_buffer_dropped` as the cumulative discards since process start. The process probe summarizes the values of
 the running guardians per phase. A full buffer creates no instances for discarded messages. The upper limits of 64
 and 8,192 messages still apply. The process probe plans separate P2P and API port ranges even for networks with more
-than 95 guardians. The planning test covers 112 guardians and two full nodes. The local genesis file was checked
-with 84 seats. A multi-process run at that size remains open.
+than 95 guardians. The planning test covers 112 guardians and two full nodes.
+A [run with 84 guardians and one full node](../../research/v32/scaling/process-aq7-84-startup.json)
+started all 85 daemons in a shared four-core environment. Control API samples
+were missing after the startup deadline. At the final inspection none of the
+85 local ledgers held a certified step. The probe now fails explicitly at
+the startup deadline and stops the daemons with a shared shutdown grace period.
 
 The wallet rebuilds the genesis from the API header and declaration pages,
 verifies signatures and the pinned fingerprint, and installs the local file

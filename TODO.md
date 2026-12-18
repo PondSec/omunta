@@ -377,7 +377,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Messung, ob `MAX_BUFFER_PER_INSTANCE = 64` bei mehr Sitzen früh eintreffende Stimmen verwirft und den Fortschritt verzögert; ggf. Grenze an die Geometrie binden.
 - Stand: Gültig signierte frühe Stimmen am AQ7-Collector mit 56, 84 und 112 Sitzen gemessen. 84 Sitze verlieren 20 Stimmen und zertifizieren im gemessenen Ablauf. 112 Sitze verlieren 48 Stimmen und brauchen erneut zugestellte Stimmen für das Quorum. Bei global vollem Puffer entstehen keine leeren Instanzen mehr. API und Prozessprobe erfassen Pufferhöchststand und verworfene Nachrichten.
 - Beleg: [Collectortest](tests/v32/test_future_votes.py), [Messumfang](docs/v32/SKALIERUNG.md)
-- Restarbeit: Latenz und Wiederholung im Mehrprozessnetz messen und je nach Ergebnis Puffergrenzen für AQ7 anpassen. Die Prozessprobe plant getrennte Adress- und Portbereiche für 112 Guardians und zwei Full Nodes. Die aktuelle Genesis-Serialisierung blockiert bereits den Prozessstart mit 84 Sitzen; siehe SCALE-001d.
+- Restarbeit: 84 Guardians und ein Full Node starteten mit der neuen Genesis-Datei, zertifizierten aber im gemeinsamen Vier-CPU-Labor bis zur Startfrist keinen Schritt. Weitere Puffer- und Latenzmessungen mit kontrollierter Last, danach die Puffergrenzen für AQ7 prüfen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1300,3 +1300,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | SCALE-001d | IN_PRUEFUNG | Genesis-API liefert bei großen AQ7-Dateien einen Kopf und Seiten mit höchstens 16 Deklarationen. 84-Sitze-Abruf bleibt je Antwort unter 2 MiB und rekonstruiert den vollständigen Fingerprint. | Wallet-Abruf und Mehrprozessmessung |
 | 2026-12-18 | SCALE-001d | IN_PRUEFUNG | Wallet lädt 84 Deklarationen von einem echten lokalen Daemon, prüft Fingerprint vor atomarer Dateiübernahme und verwirft falsche Seiten oder abgebrochene Cache-Schreibvorgänge. | Mehrprozess-Konsens und UI bei großen Geometrien |
 | 2026-12-18 | SCALE-001h | IN_ARBEIT | Native AQ7-Registry-COMMIT-Zertifikate über begrenzte Teile rekonstruiert und vom eigentlichen Quorumprüfer verifiziert. Wiederverbindung nach Abbruch mit 336 Signaturen geprüft. | omuntad-Integration und Prozessprüfung |
+| 2026-12-18 | SCALE-001i | IN_ARBEIT | 84-Sitze-Probe dokumentiert Startgrenze im Vier-CPU-Labor. Probe stoppt jetzt nach verfehlter Startfrist und signalisiert alle Daemons vor der gemeinsamen Wartefrist. | Wiederholung mit kontrollierter Last und Pufferdiagnose |

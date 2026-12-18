@@ -50,3 +50,25 @@ def test_process_ports_are_unique_at_112_guardians():
     p2p, api = zip(*ports.values(), strict=True)
     assert len(set(p2p + api)) == 2 * len(ports) == 228
     assert len(set(ips.values())) == 114
+
+
+def test_shutdown_signals_every_process_before_waiting():
+    events = []
+
+    class Process:
+        def __init__(self, seat):
+            self.seat = seat
+
+        def poll(self):
+            return None
+
+        def terminate(self):
+            events.append(("terminate", self.seat))
+
+        def wait(self, timeout=None):
+            events.append(("wait", self.seat))
+
+    net = SimpleNamespace(procs={seat: Process(seat) for seat in ("a", "b")})
+    probe.Net.stop(net, "a", "b")
+    assert events == [("terminate", "a"), ("terminate", "b"), ("wait", "a"), ("wait", "b")]
+    assert net.procs == {}

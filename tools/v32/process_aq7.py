@@ -139,14 +139,19 @@ listen_port = {api}
                                          env=dict(os.environ, PYTHONPATH=os.path.join(ROOT, "src")))
 
     def stop(self, *ns):
+        running = []
         for n in ns:
             p = self.procs.pop(n, None)
             if p and p.poll() is None:
                 p.terminate()
-                try:
-                    p.wait(15)
-                except subprocess.TimeoutExpired:
-                    p.kill()
+                running.append(p)
+        deadline = time.monotonic() + 15
+        for p in running:
+            try:
+                p.wait(max(0, deadline - time.monotonic()))
+            except subprocess.TimeoutExpired:
+                p.kill()
+                p.wait()
 
     def status(self, n):
         with urlopen(f"http://127.0.0.1:{self.ports[n][1]}/v1/status", timeout=5) as f:
@@ -310,13 +315,9 @@ def main():
             for x in net.nodes:
                 net.start(x)
             deadline = time.monotonic() + 600
-            boot_ok = False
-            while time.monotonic() < deadline:
-                st = net.steps()
-                if all(v is not None and v[0] >= 3 for v in st.values()):
-                    boot_ok = True
-                    break
-                time.sleep(5)
+            boot_ok = wait_for_resume(net, 2, deadline) is not None
+            if not boot_ok:
+                raise RuntimeError("network did not certify three steps on every node within the startup deadline")
             start_s = round(time.time() - t0, 1)
             r0 = observe(net, a.observe, "all up", log)
             down = [f"r{r}-g{i}" for r in range(7) for i in range(m[r])]

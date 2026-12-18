@@ -218,8 +218,12 @@ Guardians je Phase zusammen. Ein voller Puffer legt für verworfene Nachrichten
 keine Instanzen an. Die Obergrenzen von 64 und 8.192 Nachrichten gelten weiter.
 Die Prozessprobe plant getrennte P2P- und API-Portbereiche auch für Netze
 mit mehr als 95 Guardians. Der Planungstest deckt 112 Guardians und zwei
-Full Nodes ab. Die lokale Genesis-Dateikodierung ist mit 84 Sitzen geprüft.
-Ein Mehrprozesslauf in dieser Größe steht aus.
+Full Nodes ab. Ein [Lauf mit 84 Guardians und einem Full Node](../../research/v32/scaling/process-aq7-84-startup.json)
+startete alle 85 Daemons im gemeinsam genutzten Labor mit vier CPU-Kernen.
+Nach Ablauf der Startfrist fehlten API-Stichproben. Beim letzten Blick in die
+85 lokalen Ledger war kein Schritt zertifiziert. Die Probe wertet eine
+verfehlte Startfrist jetzt unmittelbar als Fehler und beendet die Daemons
+mit einer gemeinsamen Wartefrist. Eine Freigabe für diese Geometrie steht aus.
 
 Der AQ7-Collector erhält im Test alle gültig signierten Commit-Stimmen,
 bevor sein lokaler Kontext für die Instanz verfügbar wird. Bei 56 Sitzen
