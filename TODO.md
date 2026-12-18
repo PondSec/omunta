@@ -581,11 +581,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Rotation
 - Abhängigkeiten: keine
 - Abnahme: Rechnung 2.016 Runden × 300 s × 307 Kohorten reproduziert, Alternativen (Cap > 1, kürzere Kohorten) mit Wirkung auf Wartezeit und Konzentration tabelliert.
-- Stand: 307 Wochen bei 308 Sitzen (cap 1, 7-Tage-Kohorte) bestätigt, 63 Wochen bei 64; Alternativen mit Cap 1–8 und Kohorten 1–7 Tage samt K1-Schranke tabelliert.
+- Stand: 307 Wochen bei 308 Sitzen (cap 1, 7-Tage-Kohorte) bestätigt, 63 Wochen bei 64; Alternativen mit Cap 1–8 und Kohorten 1–7 Tage samt K1-Schranke tabelliert. AQ7-Blockadegrenze für 7 × 44 beträgt 93 Sitze, die vollständige Gründerablösung nach 308 neuen Kohorten setzt eine reine Gründerkohorte voraus.
 - Beleg: [docs/v32/ROTATION_HORIZONT.md](docs/v32/ROTATION_HORIZONT.md), [tools/v32/rot_horizon.py](tools/v32/rot_horizon.py), [research/v32/rot_horizon.json](research/v32/rot_horizon.json)
-- Restarbeit: Wartezeiten mit Simulator (ROT-001b) statt Untergrenze messen; Blockadegrenzen aus Q7-001 einsetzen.
+- Restarbeit: Wartezeiten und erreichbare Vielfalt mit Simulator (ROT-001b) messen.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### ROT-001b – Regelvergleich mit identischen Kriterien
 - Status: IN_ARBEIT
@@ -1141,3 +1141,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | ROT-001c | ERLEDIGT | Reguläre Amtszeit, Sperrwahl, verspätete Bewerbung und verlängertes Mandat ohne Nachfolger im Registry-Labor geprüft. | – |
 | 2026-12-18 | ROT-001b | IN_ARBEIT | Kapazitätsgewichtung und zwei Auslosungsvarianten mit globalem Kohorten-Cap zum Simulator hinzugefügt und getestet. | Gepaarter Vergleich |
 | 2026-12-18 | Q7-003b | IN_ARBEIT | Startquorum als Sperre im AQ7-Prozessnetz beobachtet, Regression für Q7 und AQ7 und gezielte Korrektur bei intaktem Ledger. | Prozessvergleiche, Wiederholungen und Partitionen |
+| 2026-12-18 | ROT-001a | IN_PRUEFUNG | Kohortenrechnung mit den modellierten AQ7-Blockadegrenzen verbunden. Voraussetzung der 308-Wochen-Grenze präzisiert. | Beobachtete Wartezeiten |

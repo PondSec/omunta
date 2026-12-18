@@ -5,7 +5,8 @@ Stand: 2026-12-17. Arbeitsstand: [TODO.md](../../TODO.md), ROT-001. Werkzeug
 
 **Bestätigt:** Mit FIFO und Kohorten-Cap 1, Kohorten von 2.016 Runden zu 300 s (7 Tage) braucht eine volle
 Diversität bei 308 Sitzen `⌈(308−1)/1⌉ = 307` neue Kohorten, also **307 Wochen (≈ 5,9 Jahre)**
-Aufnahmehistorie; bis kein Gründer mehr einen Sitz hält, sind es 308 Wochen. Bei 64 Sitzen ergibt
+Aufnahmehistorie. Wenn ausschließlich Gründer zur Kohorte 0 gehören, braucht
+die vollständige Ablösung 308 neue Kohorten. Bei 64 Sitzen ergibt
 dieselbe Formel die in v0.26 genannten 63 Wochen. Das ist eine **Untergrenze**: Sie setzt voraus, dass
 in jeder Kohorte mindestens ein qualifizierter Bewerber aufgenommen wird und rechtzeitig eine Wahl stattfindet.
 
@@ -24,7 +25,10 @@ aber genau diese Schranke:
 | 140 | 1 | 2.016 | 139 | 2 |
 | 64 | 1 | 2.016 | 63 | 2 |
 
-Ob eine Schranke ausreicht, hängt an der Blockadegrenze der jeweiligen Geometrie (v0.26-Empfehlung
-`cap* = max(1, ⌊(mb−1)/3⌋)`). Für adaptive Q7-Geometrien kommt `mb` aus Q7-001 (paralleler Thread);
-deshalb ist hier **keine** neue Regel gewählt. Offen: Vergleich mit Auslosung und Kapazitätsgewichtung
-anhand identischer Kriterien (ROT-001b).
+Für 308 Sitze (7 × 44) beträgt die kleinste AQ7-Blockade 93 Sitze. Für 28
+Sitze sind es 8. Das Werkzeug berechnet diese Grenzen mit
+[`aq7.min_blocking`](../../src/omunta/core/aq7.py) für alle auf sieben gleich
+große Regionen verteilbaren Tabellenzeilen. Bei 64 Sitzen ist diese Geometrie
+nicht definiert. Ein K1-Wert unterhalb der Blockadegrenze schließt in diesem
+Modell eine Blockade durch genau eine solche Aufnahmewoche aus. Die Aussage
+gilt für feste Caps und gewöhnliche Aufnahmekohorten nach dem Gründerübergang.
