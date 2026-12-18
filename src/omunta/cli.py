@@ -72,6 +72,9 @@ def cmd_declare(a):
 
 
 def _params(profile, round_seconds, args=None, seats=None):
+    probers = getattr(args, "pocc_probers", None)
+    if probers is not None and profile not in P.POCC_PROFILES:
+        raise SystemExit("--pocc-probers requires a PoCC profile")
     if profile not in P.COOP_PROFILES and (getattr(args, "qualification_min_rounds", None) is not None
                                            or getattr(args, "qualification_min_tasks", None) is not None):
         raise SystemExit("qualification parameters require a cooperative profile")
@@ -86,6 +89,8 @@ def _params(profile, round_seconds, args=None, seats=None):
                         full_task_limit=args.full_task_limit)
     if profile in P.COOP_PROFILES:
         extra = {}
+        if probers is not None:
+            extra["pocc_probers"] = probers
         if getattr(args, "qualification_min_rounds", None) is not None:
             extra["qualification_min_rounds"] = args.qualification_min_rounds
         if getattr(args, "qualification_min_tasks", None) is not None:
@@ -130,6 +135,8 @@ def _reward_roster(args):
 
 
 def _reward_options(parser):
+    parser.add_argument("--pocc-probers", type=int, choices=range(1, 16, 2),
+                        help="PoCC genesis: assigned seats per uplink group (default 3)")
     parser.add_argument("--reward-model", choices=P.MODELS, default="weighted")
     parser.add_argument("--guardian-weight", choices=P.WEIGHTS, type=int, default=20)
     parser.add_argument("--guardian-floor", type=int, default=40, help="percentage in weighted experimental genesis")

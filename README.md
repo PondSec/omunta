@@ -71,6 +71,7 @@ Sybil resistance in the research profile `v32-pocc`: every seat candidate must k
 chiapos plots and measured upload for 180 epochs, with a single global probe window. At 28 × 1 Gbit/s the model supports
 at most 5,600 full-rate units with balanced assignments. This is a planning limit, not a
 registry cap or a WAN measurement. Unequal streams can inflate bandwidth credits.
+For PoCC genesis use `omunta devnet init --dir lab --sizes 4,4,4,4,4,4,4 --profile v32-pocc-strict --pocc-probers 15 --full-nodes 0` with the v31-lab extra. The default remains three probers.
 The opt-in genesis profile `v32-pocc-strict` bounds credit under an honest prober majority
 and disjoint simultaneous streams. Three balanced probers require 7.5 Mbit/s for one 5 Mbit/s unit.
 Strict candidates must retain capacity through the latest closed epoch at cutoff and election.
