@@ -185,6 +185,10 @@ and its signing journal agrees with certified history. A lost-ledger restore
 still requires the independent peer quorum, fence, registry floor and coin
 quarantine. Voting and finalization continue to use the configured quorum.
 
+The future-message buffer creates an instance bucket only when a message
+fits both the global and per-instance limits. The node status reports its
+peak message count and cumulative number of messages dropped at either limit.
+
 **Fresh-value checks** (only for values without a prepare certificate):
 local slot window and clock skew for rounds, and no censorship of pending
 valid evidence/claims the guardian knows about. Certified values are

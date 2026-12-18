@@ -363,7 +363,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Konsens
 - Abhängigkeiten: SCALE-001a
 - Abnahme: Messung, ob `MAX_BUFFER_PER_INSTANCE = 64` bei mehr Sitzen früh eintreffende Stimmen verwirft und den Fortschritt verzögert; ggf. Grenze an die Geometrie binden.
-- Stand: Gültig signierte frühe Stimmen am AQ7-Collector mit 56, 84 und 112 Sitzen gemessen. 84 Sitze verlieren 20 Stimmen und zertifizieren im gemessenen Ablauf. 112 Sitze verlieren 48 Stimmen und brauchen erneut zugestellte Stimmen für das Quorum.
+- Stand: Gültig signierte frühe Stimmen am AQ7-Collector mit 56, 84 und 112 Sitzen gemessen. 84 Sitze verlieren 20 Stimmen und zertifizieren im gemessenen Ablauf. 112 Sitze verlieren 48 Stimmen und brauchen erneut zugestellte Stimmen für das Quorum. Bei global vollem Puffer entstehen keine leeren Instanzen mehr. API und Prozessprobe erfassen Pufferhöchststand und verworfene Nachrichten.
 - Beleg: [Collectortest](tests/v32/test_future_votes.py), [Messumfang](docs/v32/SKALIERUNG.md)
 - Restarbeit: Latenz und Wiederholung im Mehrprozessnetz messen und je nach Ergebnis Puffergrenzen für AQ7 anpassen.
 - Verantwortlich: Entwicklung
@@ -1165,3 +1165,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | VAULT-001, VAULT-001b, VAULT-001f | VAULT-001b OFFEN → IN_PRUEFUNG; VAULT-001f neu: OFFEN | Tresordienst mit sieben Halterprozessen: Upload, Liste, Abruf, Integrität, Fehleranzeige, Wiederaufnahme, keine Geheimnisse in Logs. | Einbindung in omuntad (VAULT-001f) |
 | 2026-12-18 | POCC-001 | IN_ARBEIT | Plot-IDs im Register an den Ticket-Schlüssel gebunden; Blockade durch frühere Meldung eines fremden Plots verhindert. Testmodul lief ohne chiapos komplett nicht, jetzt nur der Plot-Test übersprungen. | 1,75-MiB-Probe, Kostenannahmen, vertrauensloser Bandbreitenbeweis, S0-Entscheidung |
 | 2026-12-18 | Q7-001a | IN_ARBEIT | Z3-Beweise der AQ7-Sätze für n = 4 und alle n ≥ 8 (unbeschränkt), Mutationen je Geometrie widerlegt, Kodierung gegen Produktion getestet. | TLA+-Protokollmodell |
+| 2026-12-18 | SCALE-001i | IN_ARBEIT | Globaler Puffer legt bei verworfenen Nachrichten keine leeren Instanzen mehr an. Pufferhöchststand und Verwürfe sind messbar. | Messung im Mehrprozessnetz und Anpassung der AQ7-Geometrie |

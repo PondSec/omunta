@@ -179,6 +179,12 @@ Peer-Format gilt weiterhin das 64-MiB-Limit.
 
 ## 9. SCALE-001i · Frühe Commit-Stimmen
 
+Die Status-API gibt `future_buffer_peak` als höchsten gemessenen Belegungsstand
+in Nachrichten und `future_buffer_dropped` als kumulierte Verwürfe seit
+Prozessstart aus. Die Prozessprobe fasst die Werte der jeweils laufenden
+Guardians je Phase zusammen. Ein voller Puffer legt für verworfene Nachrichten
+keine Instanzen an. Die Obergrenzen von 64 und 8.192 Nachrichten gelten weiter.
+
 Der AQ7-Collector erhält im Test alle gültig signierten Commit-Stimmen,
 bevor sein lokaler Kontext für die Instanz verfügbar wird. Bei 56 Sitzen
 gehen alle Stimmen in den Puffer und das Zertifikat entsteht beim Leeren

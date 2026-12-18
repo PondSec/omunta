@@ -4,6 +4,7 @@ from types import SimpleNamespace
 import pytest
 
 from epoch_lab import CHAIN, Lab, seed_of
+from omunta.consensus import engine as consensus
 from omunta.consensus.engine import Ctx, Engine, leader
 from omunta.consensus.signer import Signer
 from omunta.core import pq
@@ -53,6 +54,8 @@ def test_early_commit_votes_at_aq7_collector(tmp_path, per_region, early_retaine
         for message in messages:
             assert engine.handle(message, now=0) == []
         assert engine.buffered == early_retained
+        assert engine.stats["future_buffer_peak"] == early_retained
+        assert engine.stats["future_buffer_dropped"] == len(messages) - early_retained
 
         ready = True
         instance = engine._get(*key)
@@ -71,3 +74,14 @@ def test_early_commit_votes_at_aq7_collector(tmp_path, per_region, early_retaine
         assert cfg.view.geometry.satisfied(seat for seat, _ in qc["sigs"])
     finally:
         signer.close()
+
+
+def test_full_future_buffer_does_not_allocate_rejected_instances(monkeypatch):
+    monkeypatch.setattr(consensus, "MAX_BUFFER", 1)
+    host = SimpleNamespace(chain=CHAIN, context=lambda *_: None, is_future=lambda *_: True)
+    engine = Engine(host, None)
+    for step in (1, 2, 3):
+        engine.handle({"t": "vote", "vote": {"obj": REGISTRY, "step": step}}, now=0)
+    assert engine.buffered == 1
+    assert set(engine.buffer) == {(REGISTRY, 1)}
+    assert engine.stats["future_buffer_dropped"] == 2

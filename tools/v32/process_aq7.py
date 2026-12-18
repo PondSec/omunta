@@ -113,6 +113,7 @@ listen_host = "127.0.0.1"
 listen_port = {api}
 ''')
         self.procs = {}
+        self.engine_stats = {}
 
     def start(self, n):
         log = open(os.path.join(self.root, n + ".log"), "a")
@@ -141,10 +142,12 @@ listen_port = {api}
 
     def steps(self):
         out = {}
+        self.engine_stats = {}
         for n in self.procs:
             try:
                 s = self.status(n)
                 out[n] = (s["step"], s.get("head"))
+                self.engine_stats[n] = s.get("engine", {})
             except (OSError, ValueError, KeyError):
                 out[n] = None
         return out
@@ -193,6 +196,10 @@ def observe(net, seconds, label, log):
     row = {"phase": label, "seconds": round(time.monotonic() - t0, 1), "live": len(net.procs),
            "min_step": min(last[n][0] for n in live), "max_step": max(last[n][0] for n in live),
            "advanced_min": min(adv.values()), "advanced_max": max(adv.values())}
+    guardian_stats = [stats for n, stats in net.engine_stats.items() if n != "full0"]
+    if guardian_stats and all("future_buffer_peak" in stats for stats in guardian_stats):
+        row["guardian_future_buffer_peak_max"] = max(stats["future_buffer_peak"] for stats in guardian_stats)
+        row["guardian_future_buffer_dropped_total"] = sum(stats["future_buffer_dropped"] for stats in guardian_stats)
     common = [n for n in u1 if n in u0 and n != "full0"]
     if common:
         el = time.monotonic() - t0
