@@ -3,7 +3,15 @@
 Omunta grew through many research versions. Reports of each version are kept unchanged as
 historical evidence; later versions refine or overturn earlier results. When two documents
 disagree, the newer version wins, and [TODO.md](../TODO.md) is the only authoritative
-statement of what is open. Some newer reports are in German.
+statement of what is open.
+
+**Languages.** New documents are written in English. Current German documents (v0.28, v0.31,
+heal, v0.32 and research/v32) have an English version next to them, named `NAME.en.md`; the
+links below point to it. If the two differ, the German original is the reference. The
+historical reports v0.20–v0.26 and the early flat files stay in German or English as they were
+written. The generated snapshot `v32/ABNAHMEMATRIX.md` and the generated tables in
+`research/v32/TABLES.md` are not translated; their source is [TODO.md](../TODO.md) and the raw
+data.
 
 ## Start here
 
@@ -20,15 +28,18 @@ statement of what is open. Some newer reports are in German.
 
 | Topic | Documents |
 |---|---|
-| Adaptive Q7 quorum rule | [v32/aq7/README.md](v32/aq7/README.md), [ADAPTIVE_Q7](v32/aq7/ADAPTIVE_Q7.md), [MATHEMATICAL_PROOFS](v32/aq7/MATHEMATICAL_PROOFS.md), [FORMAL_VERIFICATION](v32/aq7/FORMAL_VERIFICATION.md) |
-| Proof of Continuous Capacity | [v32/aq7/POCC.md](v32/aq7/POCC.md), [RESOURCE_MODEL](v32/aq7/RESOURCE_MODEL.md), [v31/SYBIL_UND_SPEICHER.md](v31/SYBIL_UND_SPEICHER.md) |
-| Rotation and admission | [v32/aq7/ROTATION.md](v32/aq7/ROTATION.md), [RECONFIGURATION](v32/aq7/RECONFIGURATION.md), [v32/ROTATION_HORIZONT.md](v32/ROTATION_HORIZONT.md) |
-| Economics | [v32/aq7/ECONOMIC_SECURITY.md](v32/aq7/ECONOMIC_SECURITY.md), [THIRTY_YEAR_MODEL](v32/aq7/THIRTY_YEAR_MODEL.md), [v32/VERGUETUNG.md](v32/VERGUETUNG.md) |
-| Scaling | [v32/SKALIERUNG.md](v32/SKALIERUNG.md), [v32/aq7/SCALING.md](v32/aq7/SCALING.md) |
-| Recovery and vault | [v32/HEAL_BATCH.md](v32/HEAL_BATCH.md), [heal/STATUS.md](heal/STATUS.md), [v32/TRESOR_DIENST.md](v32/TRESOR_DIENST.md) |
-| Protocol changes of v0.32 | [v32/PROTOCOL.md](v32/PROTOCOL.md) |
-| Release criteria | [v32/FREIGABE.md](v32/FREIGABE.md) |
-| Summary report | [v32/ABSCHLUSSBERICHT.md](v32/ABSCHLUSSBERICHT.md) |
+| Adaptive Q7 quorum rule | [v32/aq7/README](v32/aq7/README.en.md), [ADAPTIVE_Q7](v32/aq7/ADAPTIVE_Q7.en.md), [MATHEMATICAL_PROOFS](v32/aq7/MATHEMATICAL_PROOFS.en.md), [MAXIMALITY](v32/aq7/MAXIMALITY.en.md), [FORMAL_VERIFICATION](v32/aq7/FORMAL_VERIFICATION.en.md) |
+| Risk and sizing | [THIRTY_YEAR_MODEL](v32/aq7/THIRTY_YEAR_MODEL.en.md), [CORRELATED_RISK](v32/aq7/CORRELATED_RISK.en.md), [TRUST_ASSUMPTIONS](v32/aq7/TRUST_ASSUMPTIONS.en.md) |
+| Proof of Continuous Capacity | [POCC](v32/aq7/POCC.en.md), [RESOURCE_MODEL](v32/aq7/RESOURCE_MODEL.en.md), [v31 Sybil and storage](v31/SYBIL_UND_SPEICHER.en.md) |
+| Rotation and admission | [ROTATION](v32/aq7/ROTATION.en.md), [RECONFIGURATION](v32/aq7/RECONFIGURATION.en.md), [diversity horizon](v32/ROTATION_HORIZONT.en.md) |
+| Economics and compensation | [ECONOMIC_SECURITY](v32/aq7/ECONOMIC_SECURITY.en.md), [full-node compensation](v32/VERGUETUNG.en.md), [service rotation profile](v32/PROTOCOL.en.md) |
+| Scaling | [size limits](v32/SKALIERUNG.en.md), [SCALING](v32/aq7/SCALING.en.md) |
+| Recovery and vault | [decision batch](v32/HEAL_BATCH.en.md), [Heal and vault inventory](v32/HEAL_UND_TRESOR_BESTAND.en.md), [vault service](v32/TRESOR_DIENST.en.md), [vault variants](v32/TRESOR_VARIANTEN.en.md), [HEAL_INTEGRATION](v32/aq7/HEAL_INTEGRATION.en.md), [VAULT_INTEGRATION](v32/aq7/VAULT_INTEGRATION.en.md) |
+| Heal (shared recovery) | [status and measurements](heal/STATUS.en.md), [daemon integration](heal/INTEGRATION.en.md), [operating guide](heal/BETRIEB.en.md) |
+| Q7 for 28 seats (v0.28) | [Q7 rule](v028/Q7.en.md), [test network](v028/TESTNETZ.en.md), [recovery integration](v028/RECOVERY-INTEGRATION.en.md), [final report](v028/ABSCHLUSSBERICHT.en.md) |
+| Release criteria | [release criteria](v32/FREIGABE.en.md), [eCash interfaces](v32/ECASH_SCHNITTSTELLEN.en.md) |
+| Tests | [AQ7 test report](v32/aq7/TEST_REPORT.en.md), [dev regression](../research/v32/DEV_REGRESSION.en.md), [v0.32 test report](../research/v32/TEST_REPORT_V32.en.md), [baseline](../research/v32/BASELINE.en.md) |
+| Summary reports | [work list report](v32/ABSCHLUSSBERICHT.en.md), [AQ7 final report](v32/aq7/ABSCHLUSSBERICHT.en.md), [known limitations](v32/aq7/KNOWN_LIMITATIONS.en.md), [next steps](v32/aq7/NEXT_STEPS.en.md) |
 
 ## Research history
 

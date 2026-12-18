@@ -129,6 +129,12 @@ omunta net status --api http://127.0.0.1:18649
 | [SECURITY.md](SECURITY.md) | how to report vulnerabilities |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | project rules |
 
+**Language.** Everything a newcomer needs is in English. Current research reports that were
+written in German have an English version next to them (`NAME.en.md`), linked from
+[docs/README.md](docs/README.md). Older version reports (v0.20–v0.26) are kept unchanged as
+historical evidence. The task list [TODO.md](TODO.md) is written in German because its status
+words are checked by a tool; the field names are explained in [CLAUDE.md](CLAUDE.md).
+
 ## How this project is built
 
 Omunta is developed by Joshua Pond with substantial help from AI coding assistants. Their

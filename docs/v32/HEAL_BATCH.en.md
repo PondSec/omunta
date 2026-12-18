@@ -1,0 +1,61 @@
+# HEAL-001d · Decision batch in the AQ7 lab
+
+*English version of [HEAL_BATCH.md](HEAL_BATCH.md). If the two differ, the German file is the reference.*
+
+Under the same trusted genesis and checked epoch view, all seats sign the canonical list, sorted by coin, of one to
+4096 pairs (coin ID, transaction ID) via its digest. Domain, chain, configuration, epoch, height, head and count are
+part of the statement. The import checks every pair, every signature and AQ7. A subset does not match the original
+signature.
+
+`python -m pytest -qs tests/v32/test_decision_batch.py` measures eight individually signed lists against one common
+list, each with all signatures. Canonical bytes for decisions and signatures, without transaction bodies, transport
+and other snapshot data.
+
+| Seats | individually | together |
+|---:|---:|---:|
+| 28 | 1,486,472 | 186,761 |
+| 308 | 16,341,816 | 2,043,679 |
+
+## Manifest from finalized AQ7 state
+
+`finalized_manifest` reads the spent coins and their transaction IDs from the state of the AQ7 lab node after it has
+verified the blocks and payments. An AQ7 certificate binds genesis, configuration, epoch, height, head, count and the
+ordered digests of all batches. The verifier only outputs the complete list after checking the quorum. Missing,
+duplicate, reordered and altered batches are rejected. A test finalizes a signed payment with two inputs and checks
+both batches at the same head.
+
+The statement depends on every signer deriving the manifest at the same finalized head from its own state.
+`verify_payments` additionally checks the owner signatures and the exact match of all transaction inputs with the
+manifest. Every input must match an already checked transaction output or an independently certified payout. The
+caller supplies these payouts for the checkpoint. A lab test runs a payment and the onward transfer of its output.
+
+`finalized_checkpoint` produces a complete lab receipt from an AQ7 node with verified block history. The signers bind
+the snapshot state, the measurement values needed for continuation and the payouts already issued to the decision
+manifest. `restore_checkpoint` checks this receipt with an explicitly given chain and genesis. The receiver checks the
+epoch proofs, the checkpoint quorum and the payment bodies including payout origin. Only then does it receive a new
+lab replica. With a database path the import installs the checked checkpoint atomically into a fresh SQLite file. On
+restart the node checks the checkpoint again and replays later certified blocks. The restored replica can form a
+follow-up checkpoint from the checked payment prefix and the new blocks. The lab test compares it with the checkpoint
+of a node that processed the entire history. An invalid receipt creates no database, and an existing database is
+preserved.
+
+AQ7 finalizes multiple inputs atomically, so this path rejects refund coins. In the existing node a single QC proves
+the decision for exactly one input. Refunds and receipts for wallets and peers continue to use these QCs. An AQ7
+manifest signature cannot be converted into the individual signatures. For the integration into `omuntad`, transport
+of complete receipts and the size comparison of a complete checkpoint remain open.
+
+## SCALE-001h · Transport experiment
+
+`python -m pytest -q tests/v32/test_cert_parts.py` checks 336 real signatures. A frame with all signatures fails at
+the unchanged 2 MiB limit. Eleven parts of up to 32 entries each fit individually into 256 KiB. The receiver holds at
+most ceil(seats / 32) such byte strings plus management data and temporarily decoded signatures. The expected digest
+binds configuration, statement, count and all parts in index order. Foreign parts are detected at completion. Even
+with a matching digest every signature must still be checked.
+
+In the lab the calling layer chooses the expected statement and round locally. The offering guardian signs the
+digest, the count and the context of the transfer. Per admitted source at most one reconstruction with
+`ceil(seats / 32)` parts stays open. Abort and the end of the round free the buffer. A renewed fetch of the same
+announcement starts with an empty buffer and checks all signatures of the certificate at the end. The TCP lab test
+uses the peer frame codec, interrupts a fetch after the first part and reconstructs 336 signatures after
+reconnecting. Every response fits under half a standard frame. Integration into the daemon and the complete flow of
+peer authentication remain open.
