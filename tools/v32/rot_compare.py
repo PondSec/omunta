@@ -34,8 +34,9 @@ def arrivals_for(weeks, seed):
     return sorted(arrivals, key=lambda a: a[0])
 
 
-def measure(sizes, weeks, seed, arrivals, model, cap=1, window=WEEK):
-    sim = Simulator(sizes, model=model, cap=cap, cohort_rounds=window, interval=INTERVAL, seed=seed)
+def measure(sizes, weeks, seed, arrivals, model, cap=1, window=WEEK, genesis_cohort=False):
+    sim = Simulator(sizes, model=model, cap=cap, cohort_rounds=window, interval=INTERVAL, seed=seed,
+                    genesis_cohort=genesis_cohort)
     arrivals_at = iter(arrivals)
     next_arrival = next(arrivals_at, None)
     founders_replaced = set()
@@ -111,7 +112,7 @@ def measure(sizes, weeks, seed, arrivals, model, cap=1, window=WEEK):
         "subsequent_non_founder_mandates": sum(m.mandates for m in members) - len(waits),
         "distinct_new_generations_of_n_seats": len(waits) // sim.n,
         "handovers": handovers, "admitted_and_served_by_capacity": served_by_capacity,
-        "cohort_rounds": window, "cap": cap if fixed_cap else None,
+        "cohort_rounds": window, "cap": cap if fixed_cap else None, "genesis_cohort": genesis_cohort,
         "aq7_min_blocking": blocking, "one_week_k1_bound": k1,
         "one_week_k1_below_aq7_min_blocking": k1 < blocking if k1 is not None else None,
     }

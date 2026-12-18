@@ -19,10 +19,10 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 4 | 13 | 9 | 0 | 0 | 18 | 0 | 0 | 44 |
-| P1 | 13 | 3 | 7 | 0 | 6 | 5 | 0 | 0 | 34 |
+| P1 | 12 | 3 | 8 | 0 | 6 | 5 | 0 | 0 | 34 |
 | P2 | 3 | 1 | 3 | 0 | 1 | 1 | 0 | 0 | 9 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **21** | **17** | **20** | **0** | **7** | **24** | **1** | **0** | **90** |
+| **Summe** | **20** | **17** | **21** | **0** | **7** | **24** | **1** | **0** | **90** |
 
 Offene P0-Einträge (26): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
@@ -678,14 +678,14 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-17
 
 ### ROT-001e – Bewerber der Genesis-Kohorte bei Übergangsmandaten
-- Status: OFFEN
+- Status: IN_PRUEFUNG
 - Priorität: P1
 - Bereich: Rotation
 - Abhängigkeiten: ROT-001b
 - Abnahme: Regelvorschlag (eigene Kohorte für Bewerber vor Ablauf der Genesis-Kohorte oder Gründer nach dem Übergang nicht mitzählen) mit identischen Kriterien gegen F verglichen; Wartezeit früher Bewerber beschränkt oder Grenze dokumentiert; Entscheidung des Eigentümers; nur in einem neuen, an die Genesis gebundenen Profil.
-- Stand: Befund mit Test belegt: Unter F mit Cap 1 bekommt ein in Runde 0 aufgenommener Bewerber kein Mandat, solange ein Gründer in einer anderen Region mangels Nachfolger im Übergangsmandat bleibt. Im Test sind es 399 Wahlen ohne Mandat, obwohl seine Region vollständig erneuert wird. Erst nach Bewerbungen in der Gründerregion endet die Wartezeit nach mehr als 300 Wahlen. Das erklärt die im 308-Sitze-Lauf von ROT-001a seit rund 320 Wochen offenen Bewerbungen. Keine Regel geändert.
-- Beleg: [Test](tests/v32/test_rot_genesis_cohort.py), [Horizontmessung](docs/v32/ROTATION_HORIZONT.md)
-- Restarbeit: Regelvarianten im Vergleichswerkzeug ergänzen und vergleichen; Eigentümerentscheidung.
+- Stand: Befund mit Test belegt: Unter F mit Cap 1 bekommt ein in Runde 0 aufgenommener Bewerber kein Mandat, solange ein Gründer in einer anderen Region mangels Nachfolger im Übergangsmandat bleibt (399 Wahlen ohne Mandat im Test). Regelvorschlag „eigene Genesis-Kohorte“ umgesetzt: im Simulator als `genesis_cohort` und im neuen Genesis-Profil `v32-pocc` als `pocc_genesis_cohort = 1` (POCC-002). Vergleich mit identischen Ankünften und Kriterien wie ROT-001b ([Werkzeug](tools/v32/rot_genesis_cohort.py), [Daten](research/v32/rot_genesis_cohort.json)): früher Bewerber wartet 0 statt unbeschränkt viele Wahlen (F und gewichtete Verlosung); 308 Sitze, 320 Wochen: längste offene Wartezeit 503 statt 32.255 Wahlen, bedient 2.847 statt 2.840, Gini 0,726 statt 0,730, Gründer-Horizont unverändert (erste Konfiguration ohne Gründer Wahl 31.062 statt 30.981). 7 × 4, 52 Wochen, zwei Seeds: längste abgeschlossene Wartezeit unter F 2.731/2.751 statt 2.903/2.886, Kohorten-Cap außerhalb der Gründerkohorte nie überschritten. Andere Profile unverändert.
+- Beleg: [Test](tests/v32/test_rot_genesis_cohort.py), [Horizontmessung](docs/v32/ROTATION_HORIZONT.md), [Vergleich](research/v32/rot_genesis_cohort.json)
+- Restarbeit: Entscheidung des Eigentümers, ob die Regel in einem künftigen Netzprofil gilt.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1321,3 +1321,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | POCC-002 | neu: IN_ARBEIT | Genesis-Profil `v32-pocc`: Ticket-/Plotbindung, chiapos-Prüfung in jeder Replik, Antwortfrist, zugewiesene Bandbreitenprober, Haushaltsdeckel, PoCC-Qualifikation, gewichtete Guardian-Verlosung, eigene Genesis-Kohorte; 18 Registry-Tests. | Simulationen, Mehrprozesslauf, Doku |
 | 2026-12-18 | POCC-002 | IN_ARBEIT | Mehrprozesslauf mit Prober-, Relay- und Prover-Prozessen durch die Registry: ehrliche Mitglieder je eine Einheit, Sybil-Gruppen hinter einem Uplink keine; getrennte Fenster vervielfachen einen Uplink. | Simulationen, Doku |
 | 2026-12-18 | SCALE-001f | IN_ARBEIT | Reproduzierbare Mehrprozessprobe mit automatischer Sammlung vergütet zwei Lieferungen. 19 Bestätigungen, 139.591 Byte, übereinstimmende Historie und atomgenaue Geldmenge. | Fallback, Neustart und Teilnachrichten |
+| 2026-12-18 | ROT-001e | OFFEN → IN_PRUEFUNG | Eigene Genesis-Kohorte im Simulator und im Profil v32-pocc; gegen F mit identischen Kriterien verglichen: früher Bewerber wartet 0 Wahlen, 308 Sitze längste offene Wartezeit 503 statt 32.255 Wahlen. | Eigentümerentscheidung |
