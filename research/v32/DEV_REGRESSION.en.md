@@ -88,3 +88,22 @@ events and still checks quarantine and ledger height after restarting.
 - [Profile test on 402fd20](https://github.com/PondSec/omunta/actions/runs/50341333873)
 - [Passing run on 7bb05dc](https://github.com/PondSec/omunta/actions/runs/50343788996)
 - [Legacy polling on 1fcf81f](https://github.com/PondSec/omunta/actions/runs/50340377970)
+
+## Interim regression after the recovery follow-up
+
+The archived commit `c3c2c1117da90d0dbd4f2cb6d4be26e861966615`
+collected 2,063 cases in the complete pytest suite with three workers.
+It passed 2,061 tests in 820.72 s. The tmpfs ENOSPC case skipped because
+mount permission was unavailable. In
+`tests/v32/test_pocc_multiprocess.py::test_global_window_through_the_registry`,
+one of four identities sharing an uplink earned one unit during the
+common bandwidth window. The test expected zero. It stopped before
+checking the aggregate rate. BASE-001i tracks this result.
+
+On the newer `3a730f5`, which includes POCC-002a, all five cases in the
+same test file passed in a focused run in 63.55 s. That revision still
+needs a full regression under comparable load.
+
+The separate v19 acceptance test on the archived `c3c2c11` passed all
+30 steps in 84 s. The source manifest covered 1,982 files. Heal and
+research checksums, the TODO check and Git whitespace checks passed.

@@ -99,3 +99,25 @@ sowohl Quarantäne als auch Ledgerhöhe.
 - [Profiltest auf 402fd20](https://github.com/PondSec/omunta/actions/runs/50341333873)
 - [Grüner Lauf auf 7bb05dc](https://github.com/PondSec/omunta/actions/runs/50343788996)
 - [Legacy-Polling auf 1fcf81f](https://github.com/PondSec/omunta/actions/runs/50340377970)
+
+## Zwischenregression nach dem Recovery-Nachlauf
+
+Der archivierte Commit `c3c2c1117da90d0dbd4f2cb6d4be26e861966615`
+sammelte 2.063 Fälle im vollständigen pytest-Lauf mit drei Workern.
+In 820,72 s bestanden 2.061 Tests. Der tmpfs-ENOSPC-Test übersprang
+mangels Mount-Rechten. In
+`tests/v32/test_pocc_multiprocess.py::test_global_window_through_the_registry`
+erreichte im gemeinsamen Bandbreitenfenster eine von vier Identitäten
+hinter demselben Uplink eine Einheit. Der Test erwartete null. Der
+spätere Test der aggregierten Rate wurde in diesem Lauf deshalb nicht
+ausgeführt. Das Ergebnis ist unter BASE-001i verfolgt.
+
+Auf dem neueren `3a730f5` mit POCC-002a bestanden alle fünf Fälle
+derselben Testdatei im gezielten Nachlauf in 63,55 s. Das Ergebnis reicht
+für die separate Prüfung dieser Revision. Eine vollständige Regression
+unter vergleichbarer Last steht für sie aus.
+
+Die separat ausgeführte v19-Abnahme auf dem archivierten `c3c2c11`
+bestand alle 30 Schritte in 84 s. Quellmanifest mit 1.982 Dateien,
+Heal- und Forschungsprüfsummen, TODO-Prüfung sowie Git-Whitespace waren
+auf diesem Stand gültig.

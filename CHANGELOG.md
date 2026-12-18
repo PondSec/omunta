@@ -19,6 +19,7 @@
 
 # v0.32 vault, PoCC, rotation and money lab work on dev
 
+- BASE-001i: Recorded the full-suite PoCC observation, the separate passing v19 acceptance run, and the focused retest after POCC-002a.
 - BASE-001h: The legacy PoEA polling regression waits for both evidence quarantine and ledger progress before restarting.
 - DOC-001a: Regenerated the acceptance matrix and linked the verified restart evidence and snapshot measurements from the progress report.
 - HEAL-001c: The repeat disturbed-recovery probe recorded conserved supply on all 29 nodes in both post-recovery samples.
