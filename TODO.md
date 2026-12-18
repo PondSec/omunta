@@ -19,10 +19,10 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 4 | 15 | 7 | 0 | 0 | 17 | 0 | 0 | 43 |
-| P1 | 12 | 3 | 2 | 0 | 7 | 3 | 0 | 0 | 27 |
+| P1 | 11 | 4 | 2 | 0 | 7 | 3 | 0 | 0 | 27 |
 | P2 | 2 | 2 | 1 | 0 | 1 | 1 | 0 | 0 | 7 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **19** | **20** | **11** | **0** | **8** | **21** | **1** | **0** | **80** |
+| **Summe** | **18** | **21** | **11** | **0** | **8** | **21** | **1** | **0** | **80** |
 
 Offene P0-Einträge (26): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [Q7-003b](#q7-003b--wiederaufnahme-nach-halt-im-28er-netz), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
@@ -480,16 +480,16 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-17
 
 ### Q7-001a – Formales Modell der AQ7-Regel
-- Status: OFFEN
+- Status: IN_ARBEIT
 - Priorität: P1
 - Bereich: Konsens, formale Verifikation
 - Abhängigkeiten: Q7-001
-- Abnahme: Maschinengeprüfter Beweis (z. B. Lean oder TLA+/Apalache) für Monotonie, globale Überlappung 2T − N und regionale Überlappung in ≥ 3 Regionen für allgemeines n.
-- Stand: nicht begonnen; bisher erschöpfende Prüfung bis n = 20 und Papierbeweise.
+- Abnahme: Maschinengeprüfter Beweis (z. B. Lean oder TLA+/Apalache) für Monotonie, globale Überlappung 2T − N und regionale Überlappung in ≥ 3 Regionen für allgemeines n. Zusätzlich Modellprüfung (TLA+/TLC) des Finalisierungsprotokolls: keine widersprüchlichen Finalisierungen, sicherer Stillstand ohne Quorum, regionale Ausfälle, Wiedervereinigung und gleichzeitige Guardian-Wechsel.
+- Stand: Werkzeuge gewählt: Z3 (SMT, lineare Ganzzahlarithmetik mit Division durch Konstanten, für Aussagen über alle n) und TLA+/TLC 1.8.0 (Protokollmodell mit Zählabstraktion je Region, begrenzte Modellgrößen). Modelle im Aufbau unter `research/v32/formal/`.
 - Beleg: ausstehend
-- Restarbeit: Werkzeug wählen, Modell schreiben.
-- Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Restarbeit: Z3-Beweise schreiben, TLA+-Spezifikation mit Partitionen und Epochenwechsel, Läufe dokumentieren.
+- Verantwortlich: Thread „Prüfe Adaptive Q7 formal und mathematisch“
+- Aktualisiert: 2026-12-18
 
 ### Q7-002 – Risikomodell und Dimensionierung
 - Status: IN_PRUEFUNG
@@ -1149,3 +1149,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | ROT-001b | IN_ARBEIT | Reproduzierbaren Vergleichslauf und Tests für gemeinsame Bewerbungen, Aufnahmerückstand und offene Wartezeiten ergänzt. | Referenzdaten und Auswertung |
 | 2026-12-18 | ROT-001a, ROT-001b | ERLEDIGT | 16 gepaarte Regelläufe und fünf 308-Sitze-Läufe dokumentiert. Basis-Cap nach 307,34 Wochen erstmals eingehalten. | – |
 | 2026-12-18 | VAULT-001c | OFFEN → IN_PRUEFUNG | Vier Fragmentvarianten modelliert und mit dem v0.31-Codec rekonstruiert. Breite Codes überstehen bei sieben Regionen nur vier Regionsausfälle; korrelierte Ausfälle dominieren. | Fachreview, Prüfkosten, Standardwahl |
+| 2026-12-18 | Q7-001a | OFFEN → IN_ARBEIT | Abnahme um Protokollmodellprüfung erweitert, Z3 für allgemeines n und TLA+/TLC für das Protokoll gewählt. | Z3-Beweise, TLA+-Modell |
