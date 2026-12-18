@@ -132,3 +132,23 @@ without another delivery pays no Full Node share. The queue admits the
 next service operator. After another restart, the active pool and supply
 state agree. The test checks the 54/46 split to the atom on the service
 account.
+
+## Wallet verification through reserve release (PAY-001b)
+
+The signed lab test uses the `v32-service-rotation` genesis profile with
+a three-round lock. The wallet reads certified registry records through
+an in-process test response and independently verifies both claims
+against its pinned genesis.
+
+| Stage | Certified point | Amount |
+|---|---|---:|
+| Verified fragment delivery | Slot 2, third certified round | 800,000,000 atoms |
+| Claim of spendable share | Registry record 6 | 432,000,000 atoms |
+| Reserve maturity | Sixth certified round | 368,000,000 atoms |
+| Claim of matured reserve | Registry record 9 | 368,000,000 atoms |
+
+A claim against the locked reserve is rejected before maturity. The wallet
+verifies the full 800,000,000 atoms. Its independent replay agrees with
+the node. This lab uses accelerated rounds and one host.
+
+[Registry and wallet test](../../tests/v32/test_pool_rotation.py)

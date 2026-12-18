@@ -8,10 +8,11 @@ from ocgp_world import World
 from omunta import devnet
 from omunta.audit.cooperative import CooperativeAccounts
 from omunta.cli import service_registration
-from omunta.core import custody, params, pq, rewards
+from omunta.core import custody, messages as M, params, pq, rewards
 from omunta.core.codec import H, Reject
 from omunta.core.registry import REGISTRY, step_value
 from omunta.ledger import Ledger
+from omunta.wallet.verify import Verifier
 
 PROFILE = "v32-service-rotation"
 
@@ -167,9 +168,9 @@ def test_genesis_capacity_and_legacy_saturation():
     assert w.reg.s["ops"][op]["status"] == "service-exited"
 
 
-def test_rotation_receipt_survives_restart_and_late_receipt_is_not_paid(tmp_path):
+def test_rotation_payment_reaches_verified_wallet_across_restarts(tmp_path):
     w = World(profile=PROFILE, full=0, tasks=1, service_pool_max=1, service_queue_max=2,
-              service_admit_interval=2)
+              service_admit_interval=2, lock_rounds=3)
     path = str(tmp_path / "rotation.sqlite3")
     now = w.genesis["start_unix"]
     ledger = Ledger(w.genesis, path, clock=lambda: now)
@@ -207,8 +208,9 @@ def test_rotation_receipt_survives_restart_and_late_receipt_is_not_paid(tmp_path
         rnd["full_service"] = [ledger.full_receipts[slot, first]]
         paid = w.apply(w.base(rnd=rnd))["round"]
         assert paid["full_delivered"] == [first]
+        assert slot == 2 and ledger.reg.s["rounds"] == 3
         operator = ledger.reg.s["ops"][first]
-        assert operator["minted"] == ledger.reg.s["last_reward_budget"]["full_paid"] > 0
+        assert operator["minted"] == ledger.reg.s["last_reward_budget"]["full_paid"] == 8 * params.ATOMS
         assert operator["locked"] == operator["minted"] * 46 // 100
         assert operator["available"] + operator["locked"] == operator["minted"]
 
@@ -217,11 +219,56 @@ def test_rotation_receipt_survives_restart_and_late_receipt_is_not_paid(tmp_path
         w.rounds(1)
         assert ledger.reg.s["last_reward_budget"]["full_paid"] == 0
         assert w.reg.s["service_pool"]["active"] == [next_member]
+        assert ledger.reg.s["ops"][first]["locked"] == operator["locked"]
         expected = ledger.supply()
         assert expected["conserved"]
-    with closing(Ledger(w.genesis, path, clock=lambda: now)) as reopened:
-        assert reopened.supply() == expected
-        assert reopened.reg.s["service_pool"]["active"] == [next_member]
+
+    ledger = Ledger(w.genesis, path, clock=lambda: now)
+    w.reg = ledger.reg
+    with closing(ledger):
+        assert ledger.supply() == expected
+        assert w.reg.s["service_pool"]["active"] == [next_member]
+        owner = pq.key_id(pq.public_key(pq.new_seed()))
+
+        def claim(amount):
+            nonce = ledger.reg.s["ops"][first]["claim_nonce"]
+            outputs = [{"owner": owner, "amount": amount}]
+            body = w.base()
+            body["claims"] = [{"op": first, "nonce": nonce, "outputs": outputs,
+                               "sig": pq.sign(keys["payout"], M.claim(w.chain, first, nonce, outputs))}]
+            coin, = w.apply(body)["coins"]
+            return coin
+
+        def reply(path):
+            if path == "/v1/genesis":
+                return {"genesis": w.genesis}
+            assert path.startswith("/v1/registry/records?from=")
+            index = int(path.split("from=", 1)[1].split("&", 1)[0])
+            return {"from": index, "total": len(ledger.records), "records": ledger.records[index:index + 32]}
+
+        wallet = Verifier(str(tmp_path / "wallet"), "http://127.0.0.1:1", w.chain)
+        wallet.client.get = reply
+        spendable, reserve = operator["available"], operator["locked"]
+        with pytest.raises(Reject, match="exceeds available"):
+            claim(spendable + reserve)
+        first_credit = claim(spendable)
+        assert first_credit["origin"]["claim"]["step"] == 6
+        assert wallet.sync()["verified_step"] == ledger.reg.step
+        with closing(wallet.ledger):
+            assert wallet.verify_coin(first_credit) == "verified"
+            assert first_credit["amount"] == 432_000_000
+            maturity = min(int(key) for key in ledger.reg.s["ops"][first]["maturities"])
+            assert maturity == 5
+            w.until_round(maturity)
+            assert ledger.reg.s["ops"][first]["locked"] == reserve
+            w.rounds(1)
+            assert ledger.reg.s["ops"][first]["locked"] == 0
+            reserve_credit = claim(reserve)
+            assert reserve_credit["origin"]["claim"]["step"] == 9
+            assert wallet.sync()["verified_step"] == ledger.reg.step
+            assert wallet.verify_coin(reserve_credit) == "verified" and reserve_credit["amount"] == 368_000_000
+            assert wallet.ledger.balances(owner)["total_unspent"] == 8 * params.ATOMS
+            assert ledger.supply()["conserved"] and wallet.ledger.supply() == ledger.supply()
 
 
 @pytest.mark.parametrize(("options", "digest"), [

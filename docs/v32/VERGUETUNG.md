@@ -139,3 +139,24 @@ Lieferung zahlt keinen Full-Node-Anteil aus. Die Warteschlange nimmt den
 nächsten Dienstleister auf. Nach einem zweiten Neustart stimmen der aktive
 Pool und die Geldmengenbilanz überein. Der Test prüft die Teilung 54/46
 atomscharf beim Dienstkonto.
+
+## Durchgehende Wallet-Prüfung mit Reservefreigabe (PAY-001b)
+
+Der signierte Labortest verwendet das Genesis-Profil
+`v32-service-rotation` mit drei Sperrrunden. Die Wallet lädt die
+zertifizierte Registry über eine lokale Testantwort und verifiziert
+beide Claims unabhängig mit der festgelegten Genesis.
+
+| Station | Zertifizierter Zeitpunkt | Betrag |
+|---|---|---:|
+| Bestätigte Fragmentlieferung | Slot 2, dritte zertifizierte Runde | 800.000.000 Atome |
+| Auszahlung des freien Anteils | Registry-Eintrag 6 | 432.000.000 Atome |
+| Reservefreigabe | sechste zertifizierte Runde | 368.000.000 Atome |
+| Auszahlung der freigegebenen Reserve | Registry-Eintrag 9 | 368.000.000 Atome |
+
+Ein Claim über die gesperrte Reserve wird vor der Freigabe abgewiesen.
+Die Wallet verifiziert 800.000.000 Atome insgesamt. Die Beträge stimmen
+zwischen Wallet-Replay und Node überein. Das Verfahren ist ein Laborlauf
+mit beschleunigten Runden und ohne unabhängige Rechner.
+
+[Registry- und Wallet-Test](../../tests/v32/test_pool_rotation.py)
