@@ -1,0 +1,172 @@
+{
+  "chiapos": "2.0.12",
+  "k": 18,
+  "compression": 0,
+  "bytes": 3552361,
+  "window_s": 20,
+  "challenges": 16,
+  "required": 4,
+  "passed": 20,
+  "samples": [
+    {
+      "epoch": 1,
+      "beacon": "2f1006ec824fb343f85ab47539518e223cf75de3dd476478711ec994502af325",
+      "valid": 11,
+      "prove_ns": 131570962,
+      "verify_ns": 1513141,
+      "passed": true
+    },
+    {
+      "epoch": 2,
+      "beacon": "1ae92b205c4b62b6295de299760ae4fa1cb486c1857febd8dde63d70849c270a",
+      "valid": 14,
+      "prove_ns": 142294036,
+      "verify_ns": 2926896,
+      "passed": true
+    },
+    {
+      "epoch": 3,
+      "beacon": "d5db6750f1ff06c2056280652490e373e6e22cf9f5eda658185bd34f207fce26",
+      "valid": 15,
+      "prove_ns": 143727559,
+      "verify_ns": 1849598,
+      "passed": true
+    },
+    {
+      "epoch": 4,
+      "beacon": "2ae8c414223fd79f3e60d842c05bb01a35aea1c0291b9f3b1046b4e7302cada8",
+      "valid": 19,
+      "prove_ns": 210202532,
+      "verify_ns": 4440909,
+      "passed": true
+    },
+    {
+      "epoch": 5,
+      "beacon": "7a6d6588aa362792b7c46d64d2928a65e1e1d669bdd6cccdbde28e9075f102e9",
+      "valid": 13,
+      "prove_ns": 136360004,
+      "verify_ns": 1738654,
+      "passed": true
+    },
+    {
+      "epoch": 6,
+      "beacon": "89bff0bb844d27d3bd9934037bca87c2f3a2f1e209c47e80615ed204208aa521",
+      "valid": 13,
+      "prove_ns": 137430803,
+      "verify_ns": 2772459,
+      "passed": true
+    },
+    {
+      "epoch": 7,
+      "beacon": "dee761d04bad857ea50deb615365efe9a7a68ae094d072e5a813a85ecb4a0384",
+      "valid": 19,
+      "prove_ns": 153715879,
+      "verify_ns": 2368233,
+      "passed": true
+    },
+    {
+      "epoch": 8,
+      "beacon": "7c76bc9a2cb05b3b68fe03a3b6a3ec7de4f9e6a7ae60cba8e0eaca63e4d5203a",
+      "valid": 14,
+      "prove_ns": 162032524,
+      "verify_ns": 1938509,
+      "passed": true
+    },
+    {
+      "epoch": 9,
+      "beacon": "6213790e6973efa233d7009ef653cb595a775cd61bbb80f187221fb70cee4a1f",
+      "valid": 13,
+      "prove_ns": 123554790,
+      "verify_ns": 1765784,
+      "passed": true
+    },
+    {
+      "epoch": 10,
+      "beacon": "40ac162fa423e98dedfa0a1b7e529321e894c52bd42791a5a2d8dbb8dc596ec4",
+      "valid": 12,
+      "prove_ns": 91805624,
+      "verify_ns": 1580230,
+      "passed": true
+    },
+    {
+      "epoch": 11,
+      "beacon": "975e7252864610b5b15851dc1e4cbe3a3d23828434d93697de5c9b54cce66991",
+      "valid": 11,
+      "prove_ns": 126845058,
+      "verify_ns": 2346641,
+      "passed": true
+    },
+    {
+      "epoch": 12,
+      "beacon": "68ae0b8bc29a17e3ae25c079b1f67399381776e24b77fcb372d852c7df24a8cd",
+      "valid": 16,
+      "prove_ns": 176708692,
+      "verify_ns": 3139630,
+      "passed": true
+    },
+    {
+      "epoch": 13,
+      "beacon": "5aac18f6dcdd4ea26ba01ca483cb4be67eca40b54f3b5f90edb0762a52a40c67",
+      "valid": 19,
+      "prove_ns": 189628707,
+      "verify_ns": 2305830,
+      "passed": true
+    },
+    {
+      "epoch": 14,
+      "beacon": "ee46c23dca6ad1929ada9191e2b8cea15015342f7c2efa221dec2c6a072a551c",
+      "valid": 6,
+      "prove_ns": 57042472,
+      "verify_ns": 1037600,
+      "passed": true
+    },
+    {
+      "epoch": 15,
+      "beacon": "bcb50104ed055b7b4c0074e1f2d8d3b77a78855c790ebdfda396f12baae083f8",
+      "valid": 12,
+      "prove_ns": 83760915,
+      "verify_ns": 1656573,
+      "passed": true
+    },
+    {
+      "epoch": 16,
+      "beacon": "9ed3cff9f8c57a1151115ad74df3a5d91bed760077fb6859483896fa0e6ad253",
+      "valid": 12,
+      "prove_ns": 90883108,
+      "verify_ns": 2060389,
+      "passed": true
+    },
+    {
+      "epoch": 17,
+      "beacon": "bf79f1373d2b0575dfea507e2d69c597efa0de5e091d9cf3e023bac84e6b45ca",
+      "valid": 15,
+      "prove_ns": 161305236,
+      "verify_ns": 3693787,
+      "passed": true
+    },
+    {
+      "epoch": 18,
+      "beacon": "9431a0bb3474a1e17370326ef182a2eafab428e791cfb833b0eba60ff293dfd8",
+      "valid": 10,
+      "prove_ns": 84774244,
+      "verify_ns": 2174097,
+      "passed": true
+    },
+    {
+      "epoch": 19,
+      "beacon": "ded8f981222a24e88e4cf34e174838adc30db8bebc94122a42ff46b07a090871",
+      "valid": 21,
+      "prove_ns": 235310420,
+      "verify_ns": 5399382,
+      "passed": true
+    },
+    {
+      "epoch": 20,
+      "beacon": "de5aa36b76fa355aef7da7ad29cc0b11afc90f0109c99b039b76ee028bb2835f",
+      "valid": 17,
+      "prove_ns": 184016895,
+      "verify_ns": 2682416,
+      "passed": true
+    }
+  ]
+}

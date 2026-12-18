@@ -288,3 +288,26 @@ With three extrapolated reports of 4.95 / 4.95 / 0 Mbit/s the bound is
 4.85 Mbit/s threshold. A silent seat can halve the credit again. Cost and
 selective denial risk require review before activation. Reproduce with
 `python -m pytest -q tests/v32/test_pocc_accounting.py`.
+
+## 7. POCC-002c – response time
+
+**Measurement.** `python tools/v32/pocc_deadline.py` creates a temporary
+ticket-bound k18 plot and runs 20 trials. Each trial answers 16 fresh challenges.
+The registry verifier must count at least four valid proofs. Local timing starts
+at release of the random value and ends after verification. Opening the plot,
+plot creation and network time are excluded. [Samples](../../../research/v32/sybil/deadline-k18.json)
+with chiapos 2.0.12, uncompressed, alongside regression tests: 20/20 within 20 s,
+maximum 240.71 ms, at least six valid proofs. No extrapolation to k32.
+
+**Pending.** For an existing compressed ticket-bound test plot with a supported
+decompressor run
+`python tools/v32/pocc_deadline.py --compressed-k32 --plot "$PLOT" --ticket "$PUBLIC_TICKET" --index 0`.
+Only use the public ticket key. Wrong size or level zero fails validation.
+This cloud instance has no such plot or visible GPU.
+
+**Design only.** Release an unpredictable challenge after the 4 s lead.
+Probers must attest receipt of the same response before the 20 s window ends.
+Every replica must still verify proofs. The already known epoch value is
+insufficient. Activation needs verifiable common release without advance
+knowledge, authenticated timing evidence and latency, outage and compression
+tests. Local stopwatch readings must never decide consensus. The round deadline still applies.

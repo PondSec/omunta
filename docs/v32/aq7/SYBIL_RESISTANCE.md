@@ -297,3 +297,28 @@ für die Schwelle von 4,85 Mbit/s. Ein schweigender Prüfer kann die Gutschrift
 weiter halbieren. Die Kosten und die Möglichkeit gezielter Verweigerung sprechen
 gegen eine stille Aktivierung. Reproduktion mit
 `python -m pytest -q tests/v32/test_pocc_accounting.py`.
+
+## 7. POCC-002c – Antwortzeit
+
+**Messung.** `python tools/v32/pocc_deadline.py` erzeugt einen temporären
+ticketgebundenen k18-Plot und misst 20 Durchläufe. Je Durchlauf erzeugt der
+Prover Antworten auf 16 frische Herausforderungen. Der Verifikationspfad der
+Registry muss mindestens vier gültige Beweise zählen. Die lokale Uhr läuft
+von der Ausgabe des zufälligen Werts bis nach der Prüfung. Einmaliges Öffnen,
+Plot-Erzeugung und Netzwerk sind ausgenommen. [Messwerte](../../../research/v32/sybil/deadline-k18.json)
+mit chiapos 2.0.12, unkomprimiert, parallel zur Regression: 20/20 unter 20 s,
+Maximum 240,71 ms, mindestens sechs gültige Beweise. Keine Hochrechnung auf k32.
+
+**Noch zu messen.** Für einen vorhandenen komprimierten, ans Ticket gebundenen
+Testplot mit unterstütztem Dekompressor:
+`python tools/v32/pocc_deadline.py --compressed-k32 --plot "$PLOT" --ticket "$PUBLIC_TICKET" --index 0`.
+Nur den öffentlichen Ticketschlüssel verwenden. Falsche Größe oder Stufe null
+bricht ab. Die Cloud hat keinen solchen Plot und keinen sichtbaren GPU-Zugriff.
+
+**Entwurf, nicht aktiviert.** Erst nach dem 4-s-Vorlauf eine unvorhersehbare
+Herausforderung freigeben. Die Prüfer müssen den Empfang derselben Antwort bis
+zum Ende des 20-s-Fensters attestieren. Jede Replik muss die Beweise weiterhin
+selbst prüfen. Der bereits bekannte Epochenwert allein ist dafür ungeeignet.
+Vor Aktivierung fehlen eine verifizierbare gemeinsame Freigabe ohne Vorwissen,
+bindungssichere Zeitbelege und Tests mit Verzögerung, Ausfall und Kompression.
+Eine lokale Stoppuhr darf keine Konsensentscheidung treffen. Die Rundenfrist gilt weiter.
