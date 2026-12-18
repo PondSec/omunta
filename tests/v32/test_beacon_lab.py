@@ -17,7 +17,8 @@ def test_every_fault_set_leaves_a_private_group_and_a_recovery_holder():
 
 
 def test_no_seven_seat_hitting_set_smt():
-    import z3
+    import pytest
+    z3 = pytest.importorskip("z3")
 
     bad = [z3.Bool(f"fault_{i}") for i in range(N)]
     solver = z3.Solver()
@@ -90,3 +91,50 @@ def test_cutoff_censorship_and_precommit_abort_are_different_from_withholding():
     restricted = freeze(*args, rows[:8])
     witness = exposure_witness(restricted)
     assert witness and all(set(witness).intersection(GROUPS[i]) for i, _ in restricted.commitments)
+
+
+def test_release_requires_a_bound_quorum_and_private_cover():
+    import secrets
+    import pytest
+    from omunta.core import pq
+    from omunta.core.codec import Reject
+    from omunta.v32.beacon_lab import certified_freeze, context, cutoff_message, freeze, receipt
+
+    keys = [pq.keypair() for _ in range(N)]
+    args = ("78" * 32, 3, "12" * 32, [k[0] for k in keys])
+    ctx = context(*args)
+    values = {i: secrets.token_hex(32) for i in range(len(GROUPS))}
+    rows = [receipt(ctx, s, {i: values[i] for i, g in enumerate(GROUPS) if s in g}, key)
+            for s, (_, key) in enumerate(keys)]
+
+    def certify(candidate):
+        message = cutoff_message(freeze(*args, candidate))
+        return [(s, pq.sign(key, message)) for s, (_, key) in enumerate(keys)]
+
+    signatures = certify(rows)
+    expected = freeze(*args, rows)
+    assert certified_freeze(*args, rows, signatures[F:]) == expected
+    assert certified_freeze(*args, rows, signatures[:-F]) == expected
+    with pytest.raises(Reject, match="quorum"):
+        certified_freeze(*args, rows, signatures[:18])
+    with pytest.raises(Reject, match="signer"):
+        certified_freeze(*args, rows, signatures + signatures[:1])
+    with pytest.raises(Reject, match="signature"):
+        certified_freeze(*args, rows[:8], signatures)
+    # Even unanimous signatures cannot bypass missing privacy coverage.
+    with pytest.raises(Reject, match="private cover"):
+        certified_freeze(*args, rows[:8], certify(rows[:8]))
+
+
+def test_two_conflicting_certificates_need_more_than_seven_double_signers():
+    import pytest
+    z3 = pytest.importorskip("z3")
+    from omunta.core import aq7
+
+    left, right, both, neither = z3.Ints("left_only right_only both neither")
+    solver = z3.Solver()
+    solver.add(left >= 0, right >= 0, both >= 0, neither >= 0)
+    solver.add(left + right + both + neither == N)
+    solver.add(left + both >= aq7.params(4).T, right + both >= aq7.params(4).T)
+    solver.add(both <= F)
+    assert solver.check() == z3.unsat

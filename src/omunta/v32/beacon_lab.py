@@ -111,3 +111,30 @@ def exposure_witness(frozen):
         if not (included & avoid[a] & avoid[b] & avoid[c] & avoid[d] & avoid[e] & avoid[f] & avoid[g]):
             return seats
     return None
+
+
+def cutoff_message(frozen):
+    """Sign only once per context, after independently validating the cutoff."""
+    return [DOMAIN, "cutoff", frozen.ctx, H(frozen.commitments)]
+
+
+def certified_freeze(chain, epoch, previous, roster, rows, signatures):
+    """Conservative lab release gate. Seat indices are in region-major order.
+
+    This verifies a certificate, not the distributed protocol to obtain it.
+    An incomplete cover may block even if the remaining secrets are safe.
+    """
+    from ..core import aq7
+
+    frozen = freeze(chain, epoch, previous, roster, rows)
+    msg = cutoff_message(frozen)
+    signers = set()
+    counts = [0] * 7
+    for seat, signature in signatures:
+        require(integer(seat, 0, N - 1) and seat not in signers, "invalid cutoff signer")
+        require(pq.verify(roster[seat], msg, signature), "cutoff signature")
+        signers.add(seat)
+        counts[seat // 4] += 1
+    require(aq7.accept(counts, 4), "cutoff quorum")
+    require(exposure_witness(frozen) is None, "insufficient private cover")
+    return frozen
