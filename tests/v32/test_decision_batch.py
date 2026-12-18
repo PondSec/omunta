@@ -1,7 +1,7 @@
 import pytest
 
-from epoch_lab import CHAIN, Lab, seed_of
-from omunta.core import pq
+from epoch_lab import CHAIN, Lab, payout_of, seed_of
+from omunta.core import coins, pq
 from omunta.core.codec import H, Reject, encode
 from omunta.v32 import decision_batch as batch
 
@@ -37,3 +37,41 @@ def test_certified_projection(n):
     for bad in (cert[:1], cert + cert[:1], cert[:-1] + [[cert[-1][0], cert[0][1]]]):
         with pytest.raises(Reject):
             batch.verify(*ctx, rows, bad)
+
+
+def test_manifest_matches_finalized_multi_input_payment(tmp_path, monkeypatch):
+    monkeypatch.setattr(batch, "MAX_DECISIONS", 1)
+    lab = Lab(max_candidates_per_region=4, workdir=str(tmp_path))
+    lab.step()
+    lab.step()
+    node = lab.node
+    holder, recipient = node.cfg.holders[:2]
+    owner = payout_of(holder)
+    inputs = sorted((coin for coin in node.state["utxo"].values() if coin["owner"] == owner),
+                    key=lambda coin: coin["id"])
+    assert len(inputs) == 2
+    amount = sum(coin["amount"] for coin in inputs) - 1000
+    tx = coins.make_tx(CHAIN, inputs, [{"owner": payout_of(recipient), "amount": amount, "memo": None}],
+                       1000, "ab" * 16)
+    tx = coins.sign_tx(tx, {owner: seed_of("payout:" + holder)})
+    before, empty = batch.finalized_manifest(node)
+    assert empty == []
+    assert batch.verify_manifest(CHAIN, node.cfg, node.height, node.head, empty, sign(node.cfg, before)) == ()
+
+    lab.step([tx])
+    message, batches = batch.finalized_manifest(node)
+    ctx = (CHAIN, node.cfg, node.height, node.head)
+    signatures = sign(node.cfg, message)
+    expected = tuple((coin["id"], coins.tx_id(tx)) for coin in inputs)
+    assert batch.verify_manifest(*ctx, batches, signatures) == expected
+
+    for bad in ([], batches[:-1], batches[1:], batches[::-1], batches + batches[-1:],
+                batches[:1] + [[[batches[1][0][0], H(["foreign transaction"])]]]):
+        with pytest.raises(Reject):
+            batch.verify_manifest(*ctx, bad, signatures)
+    with pytest.raises(Reject):
+        batch.verify_manifest(*ctx, batches, signatures[:1])
+
+    lab.step()
+    with pytest.raises(Reject):
+        batch.verify_manifest(CHAIN, node.cfg, node.height, node.head, batches, signatures)

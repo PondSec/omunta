@@ -16,15 +16,22 @@ Transport und andere Snapshotdaten.
 | 28 | 1.486.472 | 186.761 |
 | 308 | 16.341.816 | 2.043.679 |
 
-Grenzen der Aussage
--------------------
+## Manifest aus finalisiertem AQ7-Zustand
 
-Die Signierer müssen die Liste aus ihrem finalisierten Zustand ableiten.
-Das Labor erzeugt synthetische Paare. Das Zertifikat allein beweist weder
-Vollständigkeit gegenüber dem Ledger noch Gültigkeit der Transaktionskörper.
-Vor Node-Integration sind eine atomare Bindung aller Stapel an das Manifest,
-Prüfung der Eingaben und Abhängigkeiten sowie der Umgang mit Einzel-QCs bei
-Refund und Weiterleitung erforderlich. Keine Änderung an Ledger oder Altprofilen.
+`finalized_manifest` leitet die Coin- und Transaktions-IDs aus den Ausgaben
+des AQ7-Laborknotens ab, nachdem dieser die Blöcke und Zahlungen verifiziert
+hat. Ein AQ7-Zertifikat bindet Genesis, Konfiguration, Epoche, Höhe, Kopf,
+Anzahl und geordnete Digests aller Stapel. Der Prüfer gibt die vollständige
+Liste erst nach Prüfung des Quorums aus. Fehlende, doppelte, umsortierte und
+veränderte Stapel werden abgewiesen. Ein Test finalisiert eine signierte
+Zahlung mit zwei Eingängen und prüft beide Stapel am selben Kopf.
+
+Die Aussage hängt davon ab, dass jeder Signierer das Manifest am gleichen
+finalisierten Kopf aus seinem eigenen Zustand ableitet. Die Prüfung umfasst
+die signierte Projektion. Für den Import sind außerdem die Transaktionskörper
+und ihre Abhängigkeiten zu prüfen. AQ7 finalisiert Mehrfacheingänge atomar.
+Für die Importanbindung an den bestehenden Node stehen die Refund-Regel und
+die Weiterleitung von Einzel-QCs separat zur Klärung an.
 
 ## SCALE-001h · Transportversuch
 

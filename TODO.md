@@ -51,7 +51,7 @@ Indexprüfung mit `python tools/todo/todo_check.py diff --base HEAD --staged`.
 Im laufenden Auftrag jeden geprüften Commit mit `git push origin HEAD:dev` sichern.
 Kein Force-Push, kein Merge, main unberührt lassen.
 
-1. **HEAL-001d** – [Stapel](docs/v32/HEAL_BATCH.md) aus finalisierten Transaktionen ableiten. Alle Stapel an ein Manifest binden, fehlende und doppelte Stapel ablehnen, Refund und Weiterleitung vor Import klären.
+1. **HEAL-001d** – [Manifest](docs/v32/HEAL_BATCH.md) mit Prüfung der Transaktionskörper und Eingangsabhängigkeiten ergänzen. Refund und Weiterleitung von Einzel-QCs vor dem Node-Import klären.
 2. **SCALE-001f / SCALE-001h** – [Labor](docs/v32/SKALIERUNG.md) an Genesis und Registry anbinden. Authentisierte Digest-Ankündigung, Abruf nach Abbruch, Speicher je Quelle und Zahlungsäquivalenz testen.
 3. **PAY-001g** – [Rotationsprofil](docs/v32/PROTOCOL.md) mit echten Lieferungen über lange Zeit prüfen. Wartezeiten bis Aufnahme und erster bezahlter Aufgabe getrennt messen.
 4. **HEAL-001b** – streamende Kodierung mit Staging und atomarer Übernahme für Snapshots > 64 MiB.
@@ -674,11 +674,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Snapshots, Skalierung
 - Abhängigkeiten: SCALE-001e
 - Abnahme: Snapshotgröße wächst nicht mehr um ein vollständiges Commit-Zertifikat je Coin-Entscheidung (z. B. Zertifikate über Stapel von Entscheidungen oder Verweis auf zertifizierte Registry-Schritte); weiterhin jede Entscheidung beim Import prüfbar; Größenmessung vorher/nachher.
-- Stand: Bisher höchstens 532 bzw. 49 Entscheidungen in 64 MiB. AQ7-Labor mit gemeinsam signierten Paaren, acht Entscheidungen bei 308 Sitzen von 16.341.816 auf 2.043.679 Byte reduziert. Zwei Tests bestanden.
-- Beleg: [Messung und Grenzen](docs/v32/HEAL_BATCH.md), [Ausgangswerte](research/v32/scale_limits.json)
-- Restarbeit: Manifestbindung, Transaktionsprüfung, Refund und Node-Import.
+- Stand: Bisher höchstens 532 bzw. 49 Entscheidungen in 64 MiB. Im AQ7-Labor benötigen acht gemeinsam signierte Entscheidungen bei 308 Sitzen 2.043.679 statt 16.341.816 Byte. Ein Manifest bindet die aus finalisierten AQ7-Zahlungen abgeleiteten Stapel an einen zertifizierten Kopf. Ein Test mit zwei Eingängen deckt fehlende, doppelte, umsortierte und veränderte Stapel ab.
+- Beleg: [Messung und Grenzen](docs/v32/HEAL_BATCH.md), [Manifesttest](tests/v32/test_decision_batch.py), [Ausgangswerte](research/v32/scale_limits.json)
+- Restarbeit: Transaktionskörper und Eingangsabhängigkeiten beim Import prüfen. Refund, Weiterleitung von Einzel-QCs und Node-Import klären.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### HEAL-001e – Heal-Manifeste für andere Geometrien als 7 × 4
 - Status: OFFEN
@@ -1109,3 +1109,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-17 | BASE-001d | IN_ARBEIT | Worker-Ausfall bei 600 offenen Dateien reproduziert, Plotter in Kindprozess isoliert, Dateilimit geprüft | Erneuter Gesamtlauf |
 | 2026-12-17 | PAY-001g | IN_ARBEIT | Genesis-gebundene FIFO-Rotation mit garantierter Frist ab akzeptierter Registrierung | Langlauf mit echten Lieferungen, vollständige Altprofilvergleiche und Review der Aufgabengerechtigkeit. |
 | 2026-12-17 | BASE-001d | IN_PRUEFUNG | 1.873 bestanden, 0 Fehler, 1 Skip, E2E 30/30 auf 12a4527. Wiederaufnahme aktualisiert | ENOSPC mit tmpfs-Mount-Rechten |
+| 2026-12-18 | HEAL-001d | IN_ARBEIT | AQ7-Manifest aus einer finalisierten Zahlung mit zwei Eingängen geprüft. Quorum bindet alle Stapel an einen Kopf. | Transaktionskörper, Eingangsabhängigkeiten, Refund und Node-Import |
