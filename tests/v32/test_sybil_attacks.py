@@ -102,3 +102,26 @@ def test_two_vacancies_after_cohort_filter():
             assert not missing
             total += sum(row[2] in cohorts for row in picked)
         assert total == expected
+
+
+def test_one_rotation_per_election():
+    """Four seats, six honest units, two adversarial units. One election cooldown, no churn."""
+    from omunta.ocgp import selection
+
+    for attack, same in [({"a": 2}, False), ({"a": 1, "b": 1}, True),
+                         ({"a": 1, "b": 1}, False)]:
+        weights = {**{str(i): 1 for i in range(6)}, **attack}
+        group = lambda c: "a" if same and c in attack else c
+        seats = list("0123")
+        cooling = None
+        doubles = 0
+        for e in range(1, 2001):
+            order = PO.order("c", f"rotate{e}", e, "r0",
+                             {c: w for c, w in weights.items() if c not in seats and c != cooling})
+            counts = selection.cohort_counts(seats, group)
+            picked, missing = selection.select([("due", seats[0])], order, group, counts, 1)
+            assert not missing
+            cooling = seats[0]
+            seats = seats[1:] + [picked[0][2]]
+            doubles += len(set(seats).intersection(attack)) == 2
+        assert doubles == (430 if len(attack) == 2 and not same else 0)
