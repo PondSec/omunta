@@ -24,3 +24,45 @@ def test_no_seven_seat_hitting_set_smt():
     solver.add(z3.PbLe([(v, 1) for v in bad], F))
     solver.add(*(z3.Or(*(bad[i] for i in group)) for group in GROUPS))
     assert solver.check() == z3.unsat
+
+
+def test_recovery_from_signed_storage_after_seven_dropouts():
+    import secrets
+    import pytest
+    from omunta.core import pq
+    from omunta.core.codec import Reject
+    from omunta.v32.beacon_lab import context, freeze, receipt, recover
+
+    keys = [pq.keypair() for _ in range(N)]
+    roster = [pub for pub, _ in keys]
+    args = ("12" * 32, 7, "34" * 32, roster)
+    ctx = context(*args)
+    values = {i: secrets.token_hex(32) for i in range(len(GROUPS))}
+    stores = [{i: values[i] for i, g in enumerate(GROUPS) if seat in g} for seat in range(N)]
+    rows = [receipt(ctx, seat, store, keys[seat][1]) for seat, store in enumerate(stores)]
+    frozen = freeze(*args, rows)
+    assert len(frozen.commitments) == len(GROUPS)
+    assert freeze(*args, reversed(rows)) == frozen
+    expected = recover(frozen, values.items())
+    assert expected is not None
+    for group in GROUPS:
+        # Drop the dealer and six more custodians, leaving one for this group.
+        remaining = [item for s, store in enumerate(stores) if s not in group[:F]
+                     for item in store.items()]
+        assert recover(frozen, reversed(remaining)) == expected
+    assert recover(frozen, [None, [True, "aa" * 32], [0, "bb" * 32], *values.items()]) == expected
+    assert recover(frozen, list(values.items())[1:]) is None
+    assert recover(frozen, [item for s in range(N) if s not in GROUPS[0]
+                            for item in stores[s].items()]) is None
+    with pytest.raises(Reject, match="signature"):
+        freeze(args[0], 8, args[2], roster, rows)
+    with pytest.raises(Reject, match="duplicate"):
+        freeze(*args, rows + rows[:1])
+    with pytest.raises(Reject, match="distinct"):
+        context(*args[:3], [roster[0]] * N)
+    # A split view before the cutoff excludes only the disputed contribution.
+    changed = dict(stores[0])
+    changed[0] = secrets.token_hex(32)
+    disputed = freeze(*args, [receipt(ctx, 0, changed, keys[0][1]), *rows[1:]])
+    assert dict(disputed.commitments).keys() == set(values) - {0}
+    assert recover(disputed, values.items()) != expected
