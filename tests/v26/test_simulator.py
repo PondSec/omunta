@@ -161,6 +161,43 @@ def test_metrics():
     assert RS.stride(10) % 10 and __import__("math").gcd(RS.stride(10), 10) == 1
 
 
+def test_weighted_sortition_uses_capacity_and_picks_distinct_credentials(monkeypatch):
+    sim = RS.Simulator((4,), model="weighted", k=2, admissions=3)
+    weights = []
+
+    def clock(weight):
+        weights.append(weight)
+        return 1 / weight
+
+    monkeypatch.setattr(sim.rng, "expovariate", clock)
+    for units in (1, 8, 4):
+        sim.arrive(0, capacity_units=units)
+    assert weights == []
+    selected = [incoming for _, _, incoming in sim.step()]
+    assert weights == [1, 8, 4]
+    assert [sim.members[c].capacity_units for c in selected] == [8, 4]
+
+
+@pytest.mark.parametrize("model", ["capped-sortition", "capped-weighted"])
+def test_capped_lotteries_apply_cap_across_regions(model):
+    sim = RS.Simulator((4, 4), model=model, cap=1, cohort_rounds=20, admissions=2, seed=7)
+    sim.step()  # First admissions below are outside the genesis cohort.
+    for region in (0, 1):
+        sim.arrive(region, capacity_units=1)
+        sim.arrive(region, capacity_units=8)
+    changes = sim.step()
+    assert len(changes) == 1
+    assert sim.cohort_count == {0: 7, 1: 1}
+    assert sim.members[changes[0][2]].region == 0
+
+
+@pytest.mark.parametrize("units", [0, -1, 1.5, True])
+def test_simulator_rejects_invalid_capacity(units):
+    sim = RS.Simulator((4,), model="weighted")
+    with pytest.raises(ValueError, match="positive integer"):
+        sim.arrive(0, capacity_units=units)
+
+
 @pytest.mark.parametrize("model", ["A", "B", "D", "F"])
 def test_queue_compaction_does_not_change_decisions(model):
     """Compaction only drops entries that can never be valid again."""
