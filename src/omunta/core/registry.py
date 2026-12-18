@@ -305,20 +305,24 @@ class Registry:
                 "weighted experimental slot")
         # Genesis service is a separate ceremony. No Full Node delivery is assigned there.
         roster = self.pool(state)
-        eligible = rewards.assignment_ids(roster, slot, self.params.full_task_limit) if state["last"] else []
         if self.params.custody:
             tasks = custody.snapshot(state, roster, self.params.full_task_limit)
             return {"chain": self.chain, "parent": state["head"], "step": state["step"], "slot": slot,
                     "tasks": tasks, "operators": sorted(tasks), "config": self.config(state["version"]).digest}
+        eligible = rewards.assignment_ids(roster, slot, self.params.full_task_limit) if state["last"] else []
         return {"chain": self.chain, "parent": state["head"], "step": state["step"], "slot": slot,
                 "content": state["last"]["value"] if state["last"] else None,
                 "operators": eligible, "config": self.config(state["version"]).digest}
 
     def verify_delivery(self, state, slot, receipt):
         assignment = self.full_assignment(state, slot)
+        return self._verify_assigned_deliveries(state, assignment, (receipt,))[0]
+
+    def _verify_assigned_deliveries(self, state, assignment, receipts):
         roster = self.pool(state)
         eligible = {op: roster[op] for op in assignment["operators"]}
-        return rewards.delivery(assignment, self.config(state["version"]), eligible, receipt)
+        config = self.config(state["version"])
+        return [rewards.delivery(assignment, config, eligible, receipt) for receipt in receipts]
 
     def verify_delivery_batch(self, state, assignment, batch):
         require(self.params.profile == AQ7_BATCH_PROFILE and fields(batch, "receipts acknowledgments"),
@@ -345,7 +349,7 @@ class Registry:
                 earned = self.verify_delivery_batch(s, assignment, receipts)
             else:
                 require(type(receipts) is list and len(receipts) <= len(full_payers), "full delivery list bounds")
-                earned = [self.verify_delivery(s, slot, receipt) for receipt in receipts]
+                earned = self._verify_assigned_deliveries(s, assignment, receipts) if receipts else []
                 require(earned == sorted(set(earned)), "unique sorted full delivery recipients")
             full_recipients = set(earned)
         if issued_at == s["last_issued_at"]:

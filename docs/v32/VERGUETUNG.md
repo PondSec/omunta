@@ -170,3 +170,12 @@ zwischen Wallet-Replay und Node überein. Das Verfahren ist ein Laborlauf
 mit beschleunigten Runden und ohne unabhängige Rechner.
 
 [Registry- und Wallet-Test](../../tests/v32/test_pool_rotation.py)
+
+## Wiederverwendung einer zertifizierten Zuweisung (PAY-001f)
+
+Die Registry baut pro Runde eine Aufgabenzuweisung und verwendet sie
+für alle separat signierten Lieferbelege. Der Custody-Pfad berechnet
+keinen zweiten ungenutzten Plan nach Slot. Bis zu zwei signierte
+Lieferungen pro Runde wurden am vollen Dienstpool geprüft. Der Test
+zählt die tatsächlichen Aufrufe in der Registry und vergleicht weiterhin
+Vergütung und Zähler mit dem unabhängigen Replay.

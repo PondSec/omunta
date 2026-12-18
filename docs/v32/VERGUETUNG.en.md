@@ -161,3 +161,11 @@ verifies the full 800,000,000 atoms. Its independent replay agrees with
 the node. This lab uses accelerated rounds and one host.
 
 [Registry and wallet test](../../tests/v32/test_pool_rotation.py)
+
+## Reusing the certified assignment (PAY-001f)
+
+The registry computes one task assignment per round and reuses it when
+checking individual signed deliveries. The custody path also skips the
+unused slot-based assignment. The saturated-pool test certifies up to
+two deliveries per round, counts real calls inside the registry and
+still compares settlement and counters with independent replay.

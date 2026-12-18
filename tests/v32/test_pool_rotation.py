@@ -74,16 +74,27 @@ def test_fifo_at_capacity():
     (2, 2, {}, set()),
     (1, 3, {0: 2, 5: 1, 12: 3, 25: 2, 40: 1}, {12, 13, 26}),
 ])
-def test_saturated_pool_with_certified_deliveries(task_limit, interval, skipped_slots, outages):
+def test_saturated_pool_with_certified_deliveries(task_limit, interval, skipped_slots, outages, monkeypatch):
     w = World(profile=PROFILE, full=0, tasks=task_limit, service_pool_max=2, service_queue_max=2,
               service_admit_interval=interval)
     audit = CooperativeAccounts(w.genesis)
     apply = w.apply
     last_body = None
+    assignments_built = 0
+    full_assignment = w.reg.full_assignment
+
+    def count_assignment(state, slot):
+        nonlocal assignments_built
+        assignments_built += 1
+        return full_assignment(state, slot)
+
+    monkeypatch.setattr(w.reg, "full_assignment", count_assignment)
 
     def checked(body, ready=None):
         nonlocal last_body
+        before = assignments_built
         effects = apply(body, ready)
+        assert assignments_built - before == int(body["round"] is not None)
         audit.apply(body, effects)
         audit.compare(w.reg.s)
         last_body = body

@@ -490,9 +490,9 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Echte Laufzeitgrenzen getrennt von synthetischen Modellen; Nachweis bzw. dokumentierte Grenze, ob jede aktive Einheit regelmäßig an die Reihe kommt.
 - Stand: Prototyp gemessen bei 100 … 1.000.000 Teilnehmern (≤ 0,006 ms je Runde, Registrierung 1 Mio. in 0,7 s); Modell: ab etwa 10.000 aktiven Einheiten kein regelmäßiger Einsatz, weil das Arbeitsvolumen (4 Aufgaben je Runde) nicht reicht. Messung und Modell getrennt ausgewiesen.
 - Beleg: [tools/v32/pay_rotation_scale.py](tools/v32/pay_rotation_scale.py), [research/v32/pay_rotation_scale.json](research/v32/pay_rotation_scale.json)
-- Restarbeit: Messung im echten Registry-Pfad (nicht nur Prototyp) und mit zusätzlichen Arbeitsarten nach VAULT-001.
+- Restarbeit: Die Registry berechnet die Zuweisung einmal je zertifizierter Runde und nutzt sie für alle Lieferbelege. Laufzeit nach Poolgröße im Registry-Pfad messen und mit zusätzlichen Arbeitsarten nach VAULT-001.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### PAY-001g – Wartezeit Neuer bei vollem Service-Pool begrenzen
 - Status: ERLEDIGT
@@ -1435,3 +1435,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | BASE-001d, BASE-001i | IN_PRUEFUNG | Vollständiger Lauf auf c3c2c11: 2.061 bestanden, ein tmpfs-Skip, eine PoCC-Abweichung. E2E 30/30. Fünf PoCC-Fälle auf 3a730f5 gezielt grün. | Gesamtlauf des aktuellen Stands unter vergleichbarer Last |
 | 2026-12-18 | PAY-001b | OFFEN → ERLEDIGT | Signierter Laborpfad vom Fragment zur Wallet: 432.000.000 Atome in Registry-Eintrag 6 und 368.000.000 Atome in Eintrag 9 nach Freigabe. Wallet und Node stimmen atomgenau überein. | Mehrrechner- und Dauerläufe separat |
 | 2026-12-18 | PAY-001a | IN_PRUEFUNG → ERLEDIGT | Guardian und getrenntes Dienstkonto erhalten je die passende Vergütung an dieselbe Wallet-Adresse. Doppelte Quittung und wiederholter Claim abgewiesen, keine Vergütung ohne Lieferung. | – |
+| 2026-12-18 | PAY-001f | IN_PRUEFUNG | Registry verwendet pro Runde eine gemeinsame Zuweisung für signierte Lieferungen. Tests im vollen Pool zählen einen Aufruf und prüfen die unveränderte Bilanz im unabhängigen Replay. | Laufzeit nach Poolgröße messen |
