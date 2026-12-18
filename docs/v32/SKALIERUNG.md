@@ -245,6 +245,12 @@ Nach Ablauf der Startfrist fehlten API-Stichproben. Beim letzten Blick in die
 verfehlte Startfrist jetzt unmittelbar als Fehler und beendet die Daemons
 mit einer gemeinsamen Wartefrist. Eine Freigabe für diese Geometrie steht aus.
 
+Eine [56-Sitze-Probe](../../research/v32/scaling/process-aq7-56-startup.json)
+auf `586f797` hatte bei der Stichprobe auf allen 57 Ledgern einen
+zertifizierten Schritt. Die für den Vergleich geforderten drei Schritte
+wurden im Startfenster von 600 Sekunden nicht erreicht. Beide Messungen
+liefen auf einem gemeinsam genutzten Laborrechner.
+
 Der AQ7-Collector erhält im Test alle gültig signierten Commit-Stimmen,
 bevor sein lokaler Kontext für die Instanz verfügbar wird. Bei 56 Sitzen
 gehen alle Stimmen in den Puffer und das Zertifikat entsteht beim Leeren
@@ -259,6 +265,7 @@ eingegangene, gültig signierte COMMIT-Stimme in der aktuellen Konfiguration.
 Identische Wiederholungen benötigen keinen Platz. Der simulierte Host
 finalisiert nach Freigabe des Kontexts bei 56, 84 und 112 Sitzen. Die
 8.192-Gesamtgrenze und das reguläre Quorum gelten weiter.
+Überholte Instanzen geben ihre Einträge beim nächsten Konsenstakt frei.
 
 `python -m pytest -q tests/v32/test_future_votes.py` führt diese Fälle
 mit der echten Konsensmaschine und einem simulierten Host aus. Die

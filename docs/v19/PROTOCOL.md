@@ -193,6 +193,8 @@ COMMIT vote per eligible seat of the current configuration. Identical
 retransmissions share that entry. These votes use the same global message
 budget and still go through normal consensus verification when the registry
 instance becomes available.
+If the ledger advances beyond a buffered instance without consuming its
+messages, the engine frees that instance's entries on the next tick.
 
 **Fresh-value checks** (only for values without a prepare certificate):
 local slot window and clock skew for rounds, and no censorship of pending

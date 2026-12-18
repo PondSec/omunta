@@ -54,6 +54,7 @@
 - HEAL-001b adds bounded Merkle piece proofs for large fragment files, checked with a 65 MiB fragment in the lab.
 - An interim BASE-001d regression on `1e00f7c` passed 2,027 tests and all 30 v19 end-to-end checks. The tmpfs ENOSPC case was skipped on the test host.
 - Future AQ7 registry instances can buffer one authenticated COMMIT vote per eligible seat and deduplicate identical retransmissions within the existing global budget.
+- Future-message buffers release their entries when the ledger has already passed the instance.
 - SCALE-001f defines a separate delivery-batch signing domain that binds the genesis fingerprint, certified assignment and current AQ7 registry configuration.
 - SCALE-001f adds `v32-aq7-delivery-batch` for private research. Certified registry rounds can carry a verified delivery batch, with the same settlement and independent reserve replay as individual receipts.
 - The SCALE-001f opt-in profile accepts signed batches through existing delivery messages, persists the best candidate per intake slot, and includes it in proposals that cover all locally verified deliveries.

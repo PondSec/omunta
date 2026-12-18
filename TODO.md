@@ -377,7 +377,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Messung, ob `MAX_BUFFER_PER_INSTANCE = 64` bei mehr Sitzen früh eintreffende Stimmen verwirft und den Fortschritt verzögert; ggf. Grenze an die Geometrie binden.
 - Stand: Der alte Puffer verwarf im Collectortest 20 frühe Stimmen bei 84 Sitzen und 48 bei 112. Authentifizierte frühe AQ7-Registry-COMMIT-Stimmen belegen jetzt je Instanz höchstens einen Eintrag pro Sitz. Der Collector zertifiziert bei 56, 84 und 112 Sitzen nach Leeren des Puffers ohne erneute Zustellung. Andere Nachrichten bleiben im allgemeinen Puffer; Gesamtgrenze und Quorum bleiben wirksam.
 - Beleg: [Collectortest](tests/v32/test_future_votes.py), [Messumfang](docs/v32/SKALIERUNG.md)
-- Restarbeit: 84 Guardians und ein Full Node starteten mit der neuen Genesis-Datei, zertifizierten aber im gemeinsamen Vier-CPU-Labor bis zur Startfrist keinen Schritt. Weitere Puffer- und Latenzmessungen mit kontrollierter Last, danach die Puffergrenzen für AQ7 prüfen.
+- Restarbeit: Die Vier-CPU-Probe mit 56 Guardians und einem Full Node zertifizierte auf allen 57 Ledgern einen Schritt, erreichte aber nicht das Kriterium von drei Schritten innerhalb der Startfrist. Die 84-Sitze-Probe zertifizierte keinen Schritt. Beide Pufferbereiche geben den Speicher überholter Instanzen frei. Weitere Messungen mit kontrollierter Last durchführen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1377,3 +1377,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | POCC-002 | IN_ARBEIT → IN_PRUEFUNG | Angriffssimulationen und Auswertung SYBIL_RESISTANCE (DE/EN): proportional, Aufteilen neutral, Eigenhandel und Wechselgruppen wirkungslos; Grenzen Douceur, Prüfervertrauen, Prüferkapazität, GPU-Neuberechnung. | S0-Entscheidung, POCC-002a–d |
 | 2026-12-18 | SYBIL-001 | OFFEN → IN_PRUEFUNG | Kosten je Identität an Plot und Upload gebunden, Grenze (Douceur, proportionaler Vorteil) mit Simulationen und Mehrprozesslauf dokumentiert. | externe Prüfung, Feldkosten |
 | 2026-12-18 | POCC-002a, POCC-002b, POCC-002c, POCC-002d | neu: OFFEN | Offene Punkte aus der Sybil-Auswertung: mehrere Prüfer, Prüferkapazität, kurze Antwortfrist und komprimierte Plots, Beacon ohne Leiter-Einfluss. | – |
+| 2026-12-18 | SCALE-001i | IN_ARBEIT | Puffer überholter Instanzen geben ihre belegten Plätze frei. Regression deckt beide Pufferbereiche ab. Eine 56-Sitze-Probe erreichte auf 57 Ledgern einen Schritt, verfehlte aber das Startkriterium von drei Schritten. | Mehrprozessmessung mit kontrollierter Last |

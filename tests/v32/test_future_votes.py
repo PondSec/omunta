@@ -78,3 +78,20 @@ def test_full_future_buffer_does_not_allocate_rejected_instances(monkeypatch):
     assert engine.buffered == 1
     assert set(engine.buffer) == {(REGISTRY, 1)}
     assert engine.stats["future_buffer_dropped"] == 2
+
+
+def test_obsolete_future_instances_release_their_budget():
+    current = 0
+    key = REGISTRY, 1
+    host = SimpleNamespace(chain=CHAIN, context=lambda *_: None, wanted=lambda _: [],
+                           is_future=lambda _, step: step > current)
+    engine = Engine(host, None)
+    engine.handle({"t": "vote", "vote": {"obj": REGISTRY, "step": 1}}, now=0)
+    engine.early_registry_commits[key] = {"r0-g0": {"t": "vote"}}
+    engine.buffered += 1
+    engine.tick(1)
+    assert engine.buffered == 2
+    current = 2
+    engine.tick(2)
+    assert engine.buffered == 0
+    assert not engine.buffer and not engine.early_registry_commits

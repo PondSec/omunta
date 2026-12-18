@@ -253,12 +253,15 @@ class Engine:
         out += self._drain(obj, step, now)
         return out
 
+    def _take_buffer(self, key):
+        msgs = self.buffer.pop(key, [])
+        msgs.extend(self.early_registry_commits.pop(key, {}).values())
+        self.buffered -= len(msgs)
+        return msgs
+
     def _drain(self, obj, step, now):
         out = []
-        msgs = self.buffer.pop((obj, step), [])
-        msgs.extend(self.early_registry_commits.pop((obj, step), {}).values())
-        self.buffered -= len(msgs)
-        for m in msgs:
+        for m in self._take_buffer((obj, step)):
             out += self.handle(m, now)
         return out
 
@@ -302,6 +305,8 @@ class Engine:
         for key in self.buffer.keys() | self.early_registry_commits.keys():
             if self._get(*key) is not None:
                 out += self._drain(*key, now)
+            elif not self.host.is_future(*key):
+                self._take_buffer(key)
         for key, i in list(self.inst.items()):
             if i.backup_msg is not None and now >= i.backup_due:
                 if not i.peer_commit:

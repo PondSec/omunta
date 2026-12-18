@@ -210,6 +210,11 @@ were missing after the startup deadline. At the final inspection none of the
 85 local ledgers held a certified step. The probe now fails explicitly at
 the startup deadline and stops the daemons with a shared shutdown grace period.
 
+A [56-seat probe](../../research/v32/scaling/process-aq7-56-startup.json)
+at `586f797` had one certified step in all 57 ledgers at the sample. It did
+not reach the three-step startup criterion within 600 seconds. Both trials
+ran on a shared lab host.
+
 The wallet rebuilds the genesis from the API header and declaration pages,
 verifies signatures and the pinned fingerprint, and installs the local file
 atomically. In one run a real local daemon served an 84-seat genesis while the
@@ -227,6 +232,7 @@ vote per eligible seat of the current AQ7 configuration. Identical retries
 reuse the same entry. Once the simulated host makes the context available,
 the collector certifies at 56, 84 and 112 seats without redelivery. The
 global budget of 8,192 messages and the regular quorum remain in force.
+Once the ledger advances past an instance, the next tick releases its entries.
 
 `python -m pytest -q tests/v32/test_future_votes.py` runs these cases with the real consensus machine and a simulated
 host. End-to-end latency additionally depends on delivery between peers.
