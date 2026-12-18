@@ -303,7 +303,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Serialisierung, Registry, Snapshots, APIs, UI
 - Abhängigkeiten: keine
 - Abnahme: Tabelle aller Konstanten mit Fundstelle, Wirkung und Konflikt mit Zielgeometrien.
-- Stand: Inventar von 14 Grenzen mit Fundstelle und Konflikt (SKALIERUNG.md §3), per Codesuche erstellt.
+- Stand: Inventar der festen Grenzen in SKALIERUNG.md §3. Mit echten signierten Guardian-Deklarationen liegen 56 Sitze bei 1.782.539 Bytes und 84 Sitze bei 2.673.093 Bytes für den kanonischen Genesis-Fingerprint-Eingang. Die Genesis-Erzeugung scheitert im zweiten Fall am Nachrichtenlimit.
 - Beleg: [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md)
 - Restarbeit: Wallet-, Explorer- und Operator-UI-Listen auf große Größen testen; Wirkung von MAX_BUFFER_PER_INSTANCE messen (SCALE-001i).
 - Verantwortlich: Entwicklung
@@ -365,7 +365,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Messung, ob `MAX_BUFFER_PER_INSTANCE = 64` bei mehr Sitzen früh eintreffende Stimmen verwirft und den Fortschritt verzögert; ggf. Grenze an die Geometrie binden.
 - Stand: Gültig signierte frühe Stimmen am AQ7-Collector mit 56, 84 und 112 Sitzen gemessen. 84 Sitze verlieren 20 Stimmen und zertifizieren im gemessenen Ablauf. 112 Sitze verlieren 48 Stimmen und brauchen erneut zugestellte Stimmen für das Quorum. Bei global vollem Puffer entstehen keine leeren Instanzen mehr. API und Prozessprobe erfassen Pufferhöchststand und verworfene Nachrichten.
 - Beleg: [Collectortest](tests/v32/test_future_votes.py), [Messumfang](docs/v32/SKALIERUNG.md)
-- Restarbeit: Latenz und Wiederholung im Mehrprozessnetz messen und je nach Ergebnis Puffergrenzen für AQ7 anpassen.
+- Restarbeit: Latenz und Wiederholung im Mehrprozessnetz messen und je nach Ergebnis Puffergrenzen für AQ7 anpassen. Die Prozessprobe plant getrennte Adress- und Portbereiche für 112 Guardians und zwei Full Nodes. Die aktuelle Genesis-Serialisierung blockiert bereits den Prozessstart mit 84 Sitzen; siehe SCALE-001d.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1191,3 +1191,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Veraltete Prüfsumme von tests/heal/test_operational.py in HEAL-SHA256SUMS korrigiert; Manifesttest wieder grün. | – |
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Werkzeug tools/heal/heal_sums.py (write/check) für HEAL-SHA256SUMS; ledger.py-Prüfsumme nach 33cbeb5 korrigiert; Schritt in die Commit-Reihenfolge aufgenommen. | – |
 | 2026-12-18 | Q7-003b | IN_ARBEIT | Die durch AQ7-Partitionssimulation reproduzierte Ausnahme in der Übergangsdiagnose behoben. Regionale Defizitwerte und Rückkehr eines Sitzes für 28 und 56 Sitze geprüft. | Wiederanlaufmessreihen auswerten |
+| 2026-12-18 | SCALE-001i, SCALE-001d | IN_ARBEIT | Adress- und Portplanung für 112 Guardians und zwei Full Nodes geprüft. Mit echten Deklarationen überschreitet der kanonische Genesis-Fingerprint-Eingang ab 84 der geprüften Sitze das 2-MiB-Limit. | Genesis-Datenpfad, Mehrprozessmessung und Pufferanpassung |

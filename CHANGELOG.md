@@ -20,6 +20,7 @@
 - Q7-003b records baseline stalls for both Q7 profiles and the first AQ7 recovery pilot after the startup gate fix. The AQ7 partition pilot resumed 21.74 seconds after reconnection.
 - The AQ7 transition diagnostics report the worst five-region deficit load and its budget at the quorum boundary.
 - SCALE-001i bounds the number of future-message buckets by allocating them only for accepted messages. The status API reports peak occupancy and dropped messages.
+- The process probe allocates distinct P2P and API ports for larger groups and multiple Full Nodes.
 - SCALE-001f defines a separate delivery-batch signing domain that binds the genesis fingerprint, certified assignment and current AQ7 registry configuration.
 - SCALE-001f adds `v32-aq7-delivery-batch` for private research. Certified registry rounds can carry a verified delivery batch, with the same settlement and independent reserve replay as individual receipts.
 - The SCALE-001f opt-in profile accepts signed batches through existing delivery messages, persists the best candidate per intake slot, and includes it in proposals that cover all locally verified deliveries.

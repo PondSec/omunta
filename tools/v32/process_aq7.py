@@ -56,29 +56,44 @@ from omunta.core.codec import encode  # noqa: E402
 from omunta.core import genesis as G  # noqa: E402
 
 
+def loopback_addresses(layout, full_nodes, base, p2p_listen_offset=0):
+    first_full_port = max(95, len(layout))
+    api_offset = max(100, first_full_port + len(full_nodes))
+    last_port = base + max(p2p_listen_offset, api_offset) + first_full_port + len(full_nodes) - 1
+    if base < 1 or last_port > 65535:
+        raise ValueError("process probe ports outside the TCP port range")
+    ips, ports = {}, {}
+    for i, (_, seat) in enumerate(layout):
+        group, host = divmod(i, 240)
+        ips[seat] = f"127.{10 + host}.{group}.1"
+        ports[seat] = (base + i, base + api_offset + i)
+    for i, node in enumerate(full_nodes):
+        port = base + first_full_port + i
+        ips[node], ports[node] = f"127.250.{i}.1", (port, port + api_offset)
+    return ips, ports
+
+
 class Net:
-    def __init__(self, root, profile, base, round_seconds, n=4, *, p2p_listen_offset=0):
+    def __init__(self, root, profile, base, round_seconds, n=4, *, p2p_listen_offset=0, full_nodes=1):
         self.root, self.base = root, base
         sizes = [n] * 7
         layout = devnet.layout(sizes)
-        self.ips, self.ports = {}, {}
-        endpoints = {}
-        for i, (_, seat) in enumerate(layout):
-            self.ips[seat] = f"127.{10 + i}.0.1"
-            self.ports[seat] = (base + i, base + 100 + i)
-            endpoints[seat] = {"host": self.ips[seat], "port": base + i}
+        self.full_nodes = [f"full{i}" for i in range(full_nodes)]
+        self.ips, self.ports = loopback_addresses(layout, self.full_nodes, base, p2p_listen_offset)
+        endpoints = {seat: {"host": self.ips[seat], "port": self.ports[seat][0]} for _, seat in layout}
         ops = devnet.make_operators(sizes, endpoints=endpoints)
         from omunta.core.rewards import delivery_task_bound
         tasks = min(4, delivery_task_bound(7 * n))
         params = P.cooperative(round_seconds, profile=profile, qualification_min_rounds=0, qualification_min_tasks=0,
                                tasks=tasks)
-        roster = [{k + "_key": K.write_key(os.path.join(root, "full0", "keys", k + ".key"), k, pq.new_seed())
-                   for k in ("service", "payout")}]
+        roster = []
+        for node in self.full_nodes:
+            roster.append({kind + "_key": K.write_key(os.path.join(root, node, "keys", kind + ".key"), kind, pq.new_seed())
+                           for kind in ("service", "payout")})
         g = devnet.make_genesis(ops, network="omunta-aq7-lab", params=params, start_unix=int(time.time()) + 20,
                                 full_rewards=roster)
         self.chain = G.fingerprint(g)
-        self.nodes = [o.seat for o in ops] + ["full0"]
-        self.ips["full0"], self.ports["full0"] = "127.250.0.1", (base + 95, base + 195)
+        self.nodes = [o.seat for o in ops] + self.full_nodes
         for o in ops:
             d = os.path.join(root, o.seat)
             os.makedirs(os.path.join(d, "keys"), mode=0o700, exist_ok=True)
@@ -102,7 +117,7 @@ name = "{n}"
 [p2p]
 listen_host = "{ip}"
 listen_port = {p2p + p2p_listen_offset}
-bootstrap = {boot if n == "full0" else "[]"}
+bootstrap = {boot if n in self.full_nodes else "[]"}
 allow_private = true
 allow_loopback = true
 advertise_host = "{ip}"
@@ -195,11 +210,11 @@ def observe(net, seconds, label, log):
     row = {"phase": label, "seconds": round(time.monotonic() - t0, 1), "live": len(net.procs),
            "min_step": min(s[0] for s in last.values()), "max_step": max(s[0] for s in last.values()),
            "advanced_min": min(adv.values()), "advanced_max": max(adv.values())}
-    guardian_stats = [stats for n, stats in net.engine_stats.items() if n != "full0"]
+    guardian_stats = [stats for n, stats in net.engine_stats.items() if n not in net.full_nodes]
     if guardian_stats and all("future_buffer_peak" in stats for stats in guardian_stats):
         row["guardian_future_buffer_peak_max"] = max(stats["future_buffer_peak"] for stats in guardian_stats)
         row["guardian_future_buffer_dropped_total"] = sum(stats["future_buffer_dropped"] for stats in guardian_stats)
-    common = [n for n in u1 if n in u0 and n != "full0"]
+    common = [n for n in u1 if n in u0 and n not in net.full_nodes]
     if common:
         el = time.monotonic() - t0
         cpu = [(u1[n][0] - u0[n][0]) / el for n in common]

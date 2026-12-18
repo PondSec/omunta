@@ -42,3 +42,11 @@ def test_restart_sample_after_deadline_is_censored(monkeypatch):
     monkeypatch.setattr(probe, "time", SimpleNamespace(monotonic=lambda: next(times)))
     net = SimpleNamespace(steps=lambda: {"guardian": (11, "head")})
     assert probe.wait_for_resume(net, halted_step=10, deadline=5) is None
+
+
+def test_process_ports_are_unique_at_112_guardians():
+    layout = probe.devnet.layout([16] * 7)
+    ips, ports = probe.loopback_addresses(layout, ["full0", "full1"], 32000)
+    p2p, api = zip(*ports.values(), strict=True)
+    assert len(set(p2p + api)) == 2 * len(ports) == 228
+    assert len(set(ips.values())) == 114
