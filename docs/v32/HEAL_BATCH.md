@@ -202,3 +202,7 @@ Grenzen gelten auch nach einem Neustart.
 Bei einem Quellenwechsel verlangt der native Registry-Abruf weiterhin
 dasselbe Manifest für bereits gespeicherte Teile. Eine abweichende
 Stückliste zur selben Prüfsumme verändert den laufenden Abruf nicht.
+
+Die regelmäßige Integritätsprüfung liest ein lokal gehaltenes Fragment
+mit begrenztem Puffer. Sie prüft Dateilänge und SHA3-384-Digest. Der
+Test erkennt eine Beschädigung der bereits installierten Datei.

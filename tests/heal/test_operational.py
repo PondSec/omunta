@@ -231,6 +231,7 @@ def test_file_layout_matches_released_format_and_stores_fragment(world, tmp_path
     assert {r: path.read_bytes() for r, path in parts.items()} == old_parts
     store = HN.Store(str(tmp_path / "heal"))
     assert store.store_fragment_file(layout, 3, parts[3]) == layout["code"]["full"][3]
+    assert store.verify_fragment_file(layout, 3) == layout["code"]["full"][3]
     with parts[3].open("r+b") as output:
         first = output.read(1)
         output.seek(0)
@@ -238,6 +239,11 @@ def test_file_layout_matches_released_format_and_stores_fragment(world, tmp_path
     with pytest.raises(ValueError, match="bad fragment"):
         store.store_fragment_file(layout, 3, parts[3])
     assert store.read_fragment(layout, 3) == old_parts[3]
+    installed = store.frag_path(layout["pin"], HM.layout_id(layout), 3)
+    with installed.open("r+b") as output:
+        output.write(bytes([old_parts[3][0] ^ 1]))
+    with pytest.raises(ValueError, match="bad fragment"):
+        store.verify_fragment_file(layout, 3)
 
 
 # --------------------------------------------------------------------- store

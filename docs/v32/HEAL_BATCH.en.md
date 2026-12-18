@@ -174,3 +174,7 @@ also apply after restarting.
 After changing peers, native registry transfer requires the same manifest
 for pieces already in the spool. A different piece list for the same
 object digest leaves the current transfer intact.
+
+The regular integrity audit reads a locally held fragment through a
+bounded buffer. It checks the file length and SHA3-384 digest. The test
+detects corruption in the already installed file.

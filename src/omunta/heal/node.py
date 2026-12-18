@@ -241,6 +241,11 @@ class Store:
         ec.verify(layout["code"], r, data)
         return data
 
+    def verify_fragment_file(self, layout: dict, r: int) -> str:
+        path = self.frag_path(layout["pin"], HM.layout_id(layout), r)
+        with path.open("rb") as source:
+            return stream.verify_fragment(layout["code"], r, source)
+
     def read_chunk(self, p, lid, r, i) -> bytes:
         return _read_fragment_chunk(self.frag_path(p, lid, r), i)
 
@@ -1180,7 +1185,7 @@ class HealService:
         self.stats["audits"] += 1
         await self.remote_probe(layout, r, me)
         try:
-            await asyncio.to_thread(self.store.read_fragment, layout, r)
+            await asyncio.to_thread(self.store.verify_fragment_file, layout, r)
             self.stats["own_fragment_step"] = b["body"]["step"]
             if self.stats["redundant_at"] is None and self.stats.get("restore"):
                 self.stats["redundant_at"] = time.time()
