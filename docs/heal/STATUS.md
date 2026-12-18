@@ -232,6 +232,13 @@ prüft die Wallet-Gutschrift und Geldmenge nach Neustart.
 
 [Diagnoselauf nach der ersten Korrektur](../../research/v32/heal_recovery_supply_630917e.jsonl)
 
+Auf `6b0a41d` stellte dieselbe Störprobe acht Ledger in 31,65 s wieder
+her. Direkt nach der Rückkehr und bei der Abschlussmessung meldeten alle
+29 Knoten ausgeglichene Bilanzen und denselben zertifizierten Verlauf.
+Die Messung umfasst ein Regionspaar.
+
+[Diagnoselauf mit beiden Importpfaden](../../research/v32/heal_recovery_supply_6b0a41d.jsonl)
+
 ## 4 · Vergleich der Verfahren
 
 Gleiches Fehlerbudget: jedes erreichbare Doppelquorum muss lesen können, deshalb `c = 2 + b` Kopien je Region. Bytes, analytisch aus `tools/heal/compare.py` (gekürzt, `L` = Snapshot):

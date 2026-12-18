@@ -20,6 +20,7 @@
 
 - BASE-001h: The legacy PoEA polling regression waits for both evidence quarantine and ledger progress before restarting.
 - DOC-001a: Regenerated the acceptance matrix and linked the verified restart evidence and snapshot measurements from the progress report.
+- HEAL-001c: The repeat disturbed-recovery probe recorded conserved supply on all 29 nodes in both post-recovery samples.
 - HEAL-001c: Fragmented registry catch-up applies the same verified fee-payment import as registry pages.
 - HEAL-001c: Registry catch-up imports embedded Coin certificates for absorbed fees through the existing verified Coin path and persistent dependency queue.
 - HEAL-001c: Recorded the temporary imbalance on the eight restored nodes during the diagnostic run and their later convergence.

@@ -260,6 +260,13 @@ and supply after restarting.
 
 [Diagnostic run after the first fix](../../research/v32/heal_recovery_supply_630917e.jsonl)
 
+On `6b0a41d` the same disturbed-recovery scenario restored all eight
+ledgers in 31.65 s. All 29 nodes reported conserved supply and matched
+certified history in both the first post-recovery and final samples.
+The measurement covers one region pair.
+
+[Diagnostic run with both import paths](../../research/v32/heal_recovery_supply_6b0a41d.jsonl)
+
 ## 4 · Comparison of the methods
 
 Same fault budget: every reachable double quorum must be able to read, hence `c = 2 + b` copies per region. Bytes,
