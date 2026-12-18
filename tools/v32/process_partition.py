@@ -10,7 +10,7 @@ import time
 from contextlib import AsyncExitStack
 from pathlib import Path
 
-from process_aq7 import Net, agree, wait_for_resume
+from process_aq7 import Net, active_steps, agree, wait_for_resume
 
 LISTEN_OFFSET = 200
 
@@ -80,9 +80,7 @@ class Links:
 
 
 async def sample_common(net):
-    snapshot = await asyncio.to_thread(net.steps)
-    if not snapshot or any(item is None for item in snapshot.values()):
-        raise RuntimeError("missing control API sample")
+    snapshot = await asyncio.to_thread(active_steps, net, "partition")
     if len(set(snapshot.values())) != 1:
         raise RuntimeError(f"different heads or steps: {snapshot}")
     return next(iter(snapshot.values()))

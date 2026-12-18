@@ -42,6 +42,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from statistics import median
 from urllib.request import urlopen
 
@@ -141,16 +142,17 @@ listen_port = {api}
         return {key: state[key] for key in ("gate", "signer_locked")}
 
     def steps(self):
-        out = {}
-        self.engine_stats = {}
-        for n in self.procs:
+        def sample(n):
             try:
                 s = self.status(n)
-                out[n] = (s["step"], s.get("head"))
-                self.engine_stats[n] = s.get("engine", {})
+                return (s["step"], s.get("head")), s.get("engine", {})
             except (OSError, ValueError, KeyError):
-                out[n] = None
-        return out
+                return None, {}
+
+        with ThreadPoolExecutor(max_workers=16) as pool:
+            measured = dict(zip(self.procs, pool.map(sample, self.procs)))
+        self.engine_stats = {node: stats for node, (_, stats) in measured.items()}
+        return {node: step for node, (step, _) in measured.items()}
 
     def heads(self, n, start, end):
         history = []
@@ -184,17 +186,14 @@ def proc_usage(net):
 
 def observe(net, seconds, label, log):
     t0 = time.monotonic()
-    first = net.steps()
+    first = active_steps(net, label)
     u0 = proc_usage(net)
     time.sleep(seconds)
-    last = net.steps()
+    last = active_steps(net, label)
     u1 = proc_usage(net)
-    live = [n for n in last if last[n] is not None and first.get(n) is not None]
-    if set(live) != set(net.procs):
-        raise RuntimeError(f"{label}: missing API samples from {sorted(set(net.procs) - set(live))}")
-    adv = {n: last[n][0] - first[n][0] for n in live}
+    adv = {n: last[n][0] - first[n][0] for n in last}
     row = {"phase": label, "seconds": round(time.monotonic() - t0, 1), "live": len(net.procs),
-           "min_step": min(last[n][0] for n in live), "max_step": max(last[n][0] for n in live),
+           "min_step": min(s[0] for s in last.values()), "max_step": max(s[0] for s in last.values()),
            "advanced_min": min(adv.values()), "advanced_max": max(adv.values())}
     guardian_stats = [stats for n, stats in net.engine_stats.items() if n != "full0"]
     if guardian_stats and all("future_buffer_peak" in stats for stats in guardian_stats):
@@ -229,11 +228,26 @@ def agree(net, upto):
     return True
 
 
+def active_steps(net, label, timeout=20):
+    deadline = time.monotonic() + timeout
+    while True:
+        samples = net.steps()
+        missing = [n for n in net.procs if samples.get(n) is None]
+        if not missing:
+            return samples
+        if time.monotonic() >= deadline:
+            raise RuntimeError(f"{label}: missing API samples from {sorted(missing)}")
+        time.sleep(1)
+
+
 def wait_for_resume(net, halted_step, deadline):
     while time.monotonic() < deadline:
         cur = net.steps()
+        observed_at = time.monotonic()
+        if observed_at > deadline:
+            break
         if cur and all(sample is not None and sample[0] > halted_step for sample in cur.values()):
-            return time.monotonic()
+            return observed_at
         time.sleep(1)
     return None
 

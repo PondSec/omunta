@@ -35,3 +35,10 @@ def test_history_requires_all_endpoints():
     assert not probe.agree(net, 2)
     del histories["restarted"]
     assert not probe.agree(net, 2)
+
+
+def test_restart_sample_after_deadline_is_censored(monkeypatch):
+    times = iter((0, 6))
+    monkeypatch.setattr(probe, "time", SimpleNamespace(monotonic=lambda: next(times)))
+    net = SimpleNamespace(steps=lambda: {"guardian": (11, "head")})
+    assert probe.wait_for_resume(net, halted_step=10, deadline=5) is None
