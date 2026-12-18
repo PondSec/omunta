@@ -39,7 +39,8 @@ def test_v28_q7_profile_equals_v26_except_rule():
 
 
 def test_cooperative_genesis_rules_by_profile():
-    special = {"v28-q7": Q7, "v32-adaptive-q7": AQ7}
+    # every AQ7 profile (also the later delivery-batch profile) needs 7 regions x n seats
+    special = {"v28-q7": Q7, **{prof: AQ7 for prof in P.AQ7_PROFILES}}
     assert special.keys() <= set(P.COOP_PROFILES)
     for prof in P.COOP_PROFILES:
         if prof in special:

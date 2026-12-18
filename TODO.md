@@ -19,10 +19,10 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 4 | 13 | 9 | 0 | 0 | 17 | 0 | 0 | 43 |
-| P1 | 13 | 3 | 6 | 0 | 6 | 4 | 0 | 0 | 32 |
+| P1 | 13 | 3 | 6 | 0 | 6 | 5 | 0 | 0 | 33 |
 | P2 | 3 | 1 | 3 | 0 | 1 | 1 | 0 | 0 | 9 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **21** | **17** | **19** | **0** | **7** | **22** | **1** | **0** | **87** |
+| **Summe** | **21** | **17** | **19** | **0** | **7** | **23** | **1** | **0** | **88** |
 
 Offene P0-Einträge (26): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [Q7-003b](#q7-003b--wiederaufnahme-nach-halt-im-28er-netz), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
@@ -246,6 +246,18 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-18
 - Abnahmenachweis: `python -m pytest -q tests/v31/test_storage_market.py` prüft die Annahme eines intakten Füllblatts und die Ablehnung nach Bitänderung.
 
+### BASE-001g – Profiltest kennt das AQ7-Stapelprofil nicht
+- Status: ERLEDIGT
+- Priorität: P1
+- Bereich: Regression
+- Abhängigkeiten: SCALE-001f
+- Abnahme: `tests/v28/test_q7_profile.py::test_cooperative_genesis_rules_by_profile` grün auf dev, ohne die Prüfung abzuschwächen.
+- Stand: Seit dem Profil `v32-aq7-delivery-batch` (SCALE-001f) steht in `COOP_PROFILES` ein zweites AQ7-Profil. Der Test kannte nur `v32-adaptive-q7` und baute für das Stapelprofil eine 3 × 4-Welt, die die Genesis korrekt mit „aq7 needs exactly 7 regions“ ablehnt. Erstmals sichtbar im GitHub-Job `test` auf PR #11 (vorher lief keine CI). Der Test leitet die AQ7-Profile jetzt aus `P.AQ7_PROFILES` ab und prüft für jedes die Regel AQ7 in der 7 × 4-Geometrie.
+- Beleg: [tests/v28/test_q7_profile.py](tests/v28/test_q7_profile.py)
+- Abnahmenachweis: `PYTHONPATH=src python3 -m pytest -q tests/v28/test_q7_profile.py` → 18 bestanden (vorher 1 fehlgeschlagen, auch auf sauberem dev 576a9bb).
+- Restarbeit: keine.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
 ### SCALE-001 – Größenlimits vor jeder Skalierung auflösen
 - Status: IN_ARBEIT
 - Priorität: P0
@@ -1267,3 +1279,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | RELEASE-001f | EXTERN → ERLEDIGT | Eigentümer wählt eine freie Lizenz mit Patentklausel: Apache-2.0. LICENSE und NOTICE angelegt; LICENSE-DECISION.md, README, CONTRIBUTING, ROADMAP G10, RELEASE_CHECKLIST und pyproject.toml angepasst; Wheel trägt License-Expression Apache-2.0. MIT wegen fehlender Patentklausel verworfen. | – |
 | 2026-12-18 | RELEASE-001g, DOC-002, WEB-001, RELEASE-001c | neu: IN_PRUEFUNG | Secret-Scan der Historie ohne echte Treffer; README und Dokumentationsindex neu; englisches Whitepaper (Web und PDF) mit Build; statische Informationsseite DE/EN ohne Tracking; Lizenzangabe in KNOWN_LIMITATIONS korrigiert | Review durch Eigentümer, Repository öffentlich schalten, Hosting und Veröffentlichung |
 | 2026-12-18 | DOC-002 | IN_PRUEFUNG | PDF-Fassung als LaTeX-Paper neu gesetzt (11 Seiten, Satz/Beweis, Abbildungen, Literatur); Build über latexmk | Review durch Eigentümer |
+| 2026-12-18 | BASE-001g | neu: ERLEDIGT | Profiltest leitet AQ7-Profile aus `AQ7_PROFILES` ab; Stapelprofil wurde fälschlich als Dual-Profil geprüft | – |
