@@ -348,11 +348,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Protokoll, Transport
 - Abhängigkeiten: SCALE-001e
 - Abnahme: Zertifikate mit mehr Signaturen als ein Rahmen fasst werden in begrenzten Teilnachrichten übertragen, vollständig rekonstruiert und geprüft; Tests zu Duplikaten, fremden Teilen, Reihenfolge, Abbruch und Speichergrenze.
-- Stand: Ab ca. 316 Signaturen reicht ein Rahmen nicht. AQ7-Labor rekonstruiert 336 Signaturen aus elf Teilen mit vollständiger Prüfung, einschließlich Negativtests.
+- Stand: Ab ca. 316 Signaturen reicht ein Rahmen nicht. AQ7-Labor rekonstruiert 336 Signaturen aus elf Teilen. Signierte Ankündigungen binden Quelle, Runde, Aussage, Anzahl und Digest. Je Quelle ist eine Rekonstruktion offen. Abbruch, Neuabruf und Rundenschluss geben den Puffer frei.
 - Beleg: [Transportversuch](docs/v32/HEAL_BATCH.md), [Test](tests/v32/test_cert_parts.py), [Ausgangswerte](research/v32/scale_limits.json)
-- Restarbeit: Digest-Ankündigung und Lebenszyklus pro Quelle und Runde in omuntad integrieren.
+- Restarbeit: Ankündigung und Abruf an die Peer-Nachrichten von omuntad anbinden und Verhalten über mehrere Prozesse prüfen.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### SCALE-001i – Nachrichtenpuffer der Konsensmaschine bei mehr als 64 Sitzen
 - Status: OFFEN
@@ -1114,3 +1114,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | HEAL-001d | IN_ARBEIT | Zahlungskörper und Eingangsabhängigkeiten gegen dasselbe Manifest geprüft. Labortest mit Folgezahlung, fehlenden oder doppelten Körpern und Refund-Eingang. | Zertifizierte Payouts, atomarer Node-Import und Belegweiterleitung |
 | 2026-12-18 | ECON-001b | ERLEDIGT | Geldmengenerhaltung über Halving, Auszahlung, Guardian-Austausch, Recycling, Replay und Checkpoint-Wiederherstellung atomgenau geprüft. | – |
 | 2026-12-18 | PAY-001g | IN_PRUEFUNG | 48 gesättigte Runden mit signierten Lieferbelegen. Aufnahme nach 2/4 Runden, erste Zahlung nach 3/5 Runden, je 24 vergütete Aufgaben. | Knappheit, Ausfälle, weitere Altprofilkonfigurationen |
+| 2026-12-18 | SCALE-001h | IN_ARBEIT | Signierte Digest-Ankündigung und begrenzte Rekonstruktion je Quelle und Runde geprüft, mit Neuabruf nach Abbruch. | Peer-Nachrichten und Prozessprüfung |

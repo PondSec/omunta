@@ -52,7 +52,10 @@ und temporär dekodierter Signaturen. Der erwartete Digest bindet Konfiguration,
 Aussage, Anzahl und alle Teile in Indexreihenfolge. Fremde Teile fallen bei
 Abschluss auf. Selbst bei passendem Digest bleibt jede Signatur prüfpflichtig.
 
-Die aufrufende Schicht muss die vertrauenswürdige Aussage und den Digest
-festlegen, je Quelle und Runde nur eine Rekonstruktion zulassen, beim Timeout
-abort() aufrufen und nach Neustart alle Teile erneut anfordern. Diese
-Netzwerksteuerung ist noch nicht in omuntad eingebaut.
+Im Labor wählt die aufrufende Schicht die erwartete Aussage und Runde lokal.
+Der anbietende Guardian signiert den Digest, die Anzahl und den Kontext der
+Übertragung. Je zugelassener Quelle bleibt höchstens eine Rekonstruktion mit
+`ceil(Sitze / 32)` Teilen offen. Abbruch und Rundenende geben den Puffer frei.
+Ein erneuter Abruf derselben Ankündigung beginnt mit leerem Puffer und prüft
+am Ende alle Signaturen des Zertifikats. Die Anbindung an die Peer-Nachrichten
+von omuntad bleibt offen.
