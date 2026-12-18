@@ -74,3 +74,12 @@ announcement starts with an empty buffer and checks all signatures of the certif
 uses the peer frame codec, interrupts a fetch after the first part and reconstructs 336 signatures after
 reconnecting. Every response fits under half a standard frame. Integration into the daemon and the complete flow of
 peer authentication remain open.
+
+## HEAL-001b · Piece proofs for large files
+
+`omunta.heal.pieces` indexes a file in 256 KiB pieces and retains only
+hashes in the Merkle tree. Each proof binds the file size and piece index.
+The receiver checks the exact piece length and a logarithmic path against
+the expected root. A test verified pieces from a fragment of 65 MiB plus
+three bytes without keeping the complete file in memory. Integration with
+signed layouts and node downloads remains open.

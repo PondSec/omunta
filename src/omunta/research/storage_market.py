@@ -34,6 +34,7 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 
 from ..core import pq
 from ..core.codec import encode, require
+from ..core.merkle import leaf_hash as _leaf_hash, merkle_levels, merkle_path, merkle_verify
 
 DOMAIN = "OMUNTA/v0.31/storage"
 K, N = 5, 7                      # data and total fragments
@@ -168,47 +169,6 @@ def decrypt(blob: bytes, owner_kem_seed: bytes) -> bytes:
         out.append(g.decrypt(struct.pack(">4xQ", i), part, _chunk_aad(header, i, i == count - 1)))
         pos += size + TAG
     return b"".join(out)
-
-
-# ---------------------------------------------------------------- Merkle
-def _leaf_hash(b: bytes) -> bytes:
-    return hashlib.sha3_256(b"\x00" + b).digest()
-
-
-def _node_hash(a: bytes, b: bytes) -> bytes:
-    return hashlib.sha3_256(b"\x01" + a + b).digest()
-
-
-def merkle_levels(leaf_hashes: list) -> list:
-    """Odd nodes are carried up unchanged; node (h, i) covers leaves [i*2^h, (i+1)*2^h)."""
-    levels = [leaf_hashes]
-    while len(levels[-1]) > 1:
-        cur = levels[-1]
-        levels.append([_node_hash(cur[i], cur[i + 1]) if i + 1 < len(cur) else cur[i]
-                       for i in range(0, len(cur), 2)])
-    return levels
-
-
-def merkle_path(levels: list, index: int) -> list:
-    path = []
-    for lvl in levels[:-1]:
-        sib = index ^ 1
-        path.append(lvl[sib] if sib < len(lvl) else None)
-        index >>= 1
-    return path
-
-
-def merkle_verify(root: bytes, index: int, n_leaves: int, leaf: bytes, path: list) -> bool:
-    h, width = _leaf_hash(leaf), n_leaves
-    for sib in path:
-        expect_sib = (index ^ 1) < width
-        if expect_sib != (sib is not None):
-            return False
-        if sib is not None:
-            h = _node_hash(h, sib) if index % 2 == 0 else _node_hash(sib, h)
-        index >>= 1
-        width = -(-width // 2)
-    return width == 1 and h == root
 
 
 def leaves(fragment: bytes) -> list:

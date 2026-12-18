@@ -94,3 +94,12 @@ Peer-Rahmencodec, unterbricht einen Abruf nach dem ersten Teil und
 rekonstruiert 336 Signaturen nach dem Neuverbinden. Jede Antwort passt
 unter einen halben Standardrahmen. Die Einbindung in den Daemon und den
 vollständigen Ablauf der Peer-Authentifizierung bleibt offen.
+
+## HEAL-001b · Stücknachweise für große Dateien
+
+`omunta.heal.pieces` indexiert Dateien in 256-KiB-Stücken und hält nur
+die Hashes im Merkle-Baum. Der Nachweis bindet Dateigröße und Stückindex.
+Der Empfänger prüft die exakte Stückgröße und einen logarithmischen Pfad
+gegen den erwarteten Root. Im Test ließ sich ein Fragment mit 65 MiB plus
+drei Byte stückweise verifizieren, ohne den ganzen Dateiinhalt zu halten.
+Die Integration in signierte Layouts und den Node-Abruf bleibt offen.
