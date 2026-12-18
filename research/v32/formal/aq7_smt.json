@@ -11,7 +11,7 @@
       "n8plus": {
         "expected": "proved",
         "result": "proved",
-        "seconds": 0.005
+        "seconds": 0.006
       }
     },
     "byz_two_regions": {
@@ -24,7 +24,7 @@
       "n8plus": {
         "expected": "proved",
         "result": "proved",
-        "seconds": 0.008
+        "seconds": 0.011
       }
     },
     "global_overlap": {
@@ -32,7 +32,7 @@
       "n4": {
         "expected": "proved",
         "result": "proved",
-        "seconds": 0.004
+        "seconds": 0.005
       },
       "n8plus": {
         "expected": "proved",
@@ -53,7 +53,7 @@
           "n": 4
         },
         "result": "counterexample",
-        "seconds": 0.001
+        "seconds": 0.002
       },
       "n8plus": {
         "expected": "proved",
@@ -71,7 +71,7 @@
       "n8plus": {
         "expected": "proved",
         "result": "proved",
-        "seconds": 0.001
+        "seconds": 0.003
       }
     },
     "monotone": {
@@ -79,12 +79,12 @@
       "n4": {
         "expected": "proved",
         "result": "proved",
-        "seconds": 0.053
+        "seconds": 0.064
       },
       "n8plus": {
         "expected": "proved",
         "result": "proved",
-        "seconds": 0.161
+        "seconds": 0.165
       }
     },
     "mut_byz_three_regions": {
@@ -96,66 +96,66 @@
           "N": 28,
           "T": 19,
           "a0": 0,
-          "a1": 1,
-          "a2": 0,
+          "a1": 0,
+          "a2": 4,
           "a3": 4,
-          "a4": 3,
-          "a5": 0,
+          "a4": 0,
+          "a5": 1,
           "a6": 0,
           "b0": 0,
-          "b1": 0,
-          "b2": 0,
+          "b1": 4,
+          "b2": 1,
           "b3": 0,
-          "b4": 1,
-          "b5": 4,
+          "b4": 0,
+          "b5": 0,
           "b6": 4,
           "d": 3,
           "h": 7,
           "n": 4,
           "z0": 4,
-          "z1": 3,
-          "z2": 4,
+          "z1": 0,
+          "z2": 0,
           "z3": 0,
-          "z4": 0,
-          "z5": 0,
+          "z4": 4,
+          "z5": 3,
           "z6": 0
         },
         "result": "counterexample",
-        "seconds": 0.005
+        "seconds": 0.007
       },
       "n8plus": {
         "expected": "counterexample",
         "model": {
-          "F": 142,
-          "N": 476,
-          "T": 318,
-          "a0": 22,
-          "a1": 68,
-          "a2": 68,
+          "F": 16,
+          "N": 56,
+          "T": 38,
+          "a0": 0,
+          "a1": 0,
+          "a2": 8,
           "a3": 0,
-          "a4": 0,
+          "a4": 3,
           "a5": 0,
-          "a6": 0,
-          "b0": 22,
+          "a6": 7,
+          "b0": 8,
           "b1": 0,
           "b2": 0,
-          "b3": 0,
-          "b4": 68,
+          "b3": 8,
+          "b4": 1,
           "b5": 0,
-          "b6": 68,
-          "d": 57,
-          "h": 142,
-          "n": 68,
-          "z0": 24,
-          "z1": 0,
+          "b6": 1,
+          "d": 7,
+          "h": 17,
+          "n": 8,
+          "z0": 0,
+          "z1": 8,
           "z2": 0,
-          "z3": 68,
-          "z4": 0,
-          "z5": 68,
+          "z3": 0,
+          "z4": 4,
+          "z5": 8,
           "z6": 0
         },
         "result": "counterexample",
-        "seconds": 0.016
+        "seconds": 0.014
       }
     },
     "mut_four_regions": {
@@ -166,20 +166,20 @@
           "F": 8,
           "N": 28,
           "T": 19,
-          "a0": 0,
+          "a0": 2,
           "a1": 0,
           "a2": 0,
-          "a3": 3,
-          "a4": 2,
+          "a3": 2,
+          "a4": 3,
           "a5": 0,
-          "a6": 2,
-          "b0": 0,
+          "a6": 0,
+          "b0": 1,
           "b1": 3,
           "b2": 0,
           "b3": 0,
-          "b4": 1,
-          "b5": 0,
-          "b6": 3,
+          "b4": 0,
+          "b5": 4,
+          "b6": 0,
           "d": 3,
           "h": 7,
           "n": 4
@@ -193,26 +193,26 @@
           "F": 16,
           "N": 56,
           "T": 38,
-          "a0": 0,
-          "a1": 7,
+          "a0": 3,
+          "a1": 0,
           "a2": 0,
-          "a3": 4,
+          "a3": 0,
           "a4": 0,
-          "a5": 0,
-          "a6": 6,
-          "b0": 0,
+          "a5": 7,
+          "a6": 7,
+          "b0": 7,
           "b1": 0,
-          "b2": 7,
-          "b3": 2,
+          "b2": 8,
+          "b3": 3,
           "b4": 0,
-          "b5": 8,
-          "b6": 1,
+          "b5": 0,
+          "b6": 0,
           "d": 7,
           "h": 17,
           "n": 8
         },
         "result": "counterexample",
-        "seconds": 0.025
+        "seconds": 0.021
       }
     },
     "mut_global_plus_one": {
@@ -223,26 +223,26 @@
           "F": 8,
           "N": 28,
           "T": 19,
-          "a0": 4,
+          "a0": 0,
           "a1": 0,
-          "a2": 0,
+          "a2": 4,
           "a3": 4,
           "a4": 1,
           "a5": 0,
           "a6": 0,
-          "b0": 0,
-          "b1": 4,
+          "b0": 1,
+          "b1": 0,
           "b2": 0,
           "b3": 0,
-          "b4": 1,
-          "b5": 0,
+          "b4": 0,
+          "b5": 4,
           "b6": 4,
           "d": 3,
           "h": 7,
           "n": 4
         },
         "result": "counterexample",
-        "seconds": 0.004
+        "seconds": 0.006
       },
       "n8plus": {
         "expected": "counterexample",
@@ -250,20 +250,20 @@
           "F": 16,
           "N": 56,
           "T": 38,
-          "a0": 0,
-          "a1": 3,
-          "a2": 7,
-          "a3": 8,
+          "a0": 8,
+          "a1": 8,
+          "a2": 2,
+          "a3": 0,
           "a4": 0,
           "a5": 0,
           "a6": 0,
-          "b0": 8,
+          "b0": 0,
           "b1": 0,
-          "b2": 1,
-          "b3": 0,
-          "b4": 8,
-          "b5": 0,
-          "b6": 1,
+          "b2": 0,
+          "b3": 8,
+          "b4": 2,
+          "b5": 8,
+          "b6": 0,
           "d": 7,
           "h": 17,
           "n": 8
@@ -280,15 +280,15 @@
           "F": 8,
           "N": 28,
           "T": 19,
-          "a0": 0,
+          "a0": 1,
           "a1": 0,
-          "a2": 4,
-          "a3": 1,
-          "a4": 0,
+          "a2": 0,
+          "a3": 0,
+          "a4": 4,
           "a5": 0,
           "a6": 4,
-          "b0": 1,
-          "b1": 0,
+          "b0": 0,
+          "b1": 1,
           "b2": 0,
           "b3": 0,
           "b4": 0,
@@ -304,29 +304,29 @@
       "n8plus": {
         "expected": "counterexample",
         "model": {
-          "F": 142,
-          "N": 476,
-          "T": 318,
-          "a0": 22,
+          "F": 16,
+          "N": 56,
+          "T": 38,
+          "a0": 3,
           "a1": 0,
           "a2": 0,
           "a3": 0,
           "a4": 0,
-          "a5": 68,
-          "a6": 68,
+          "a5": 7,
+          "a6": 8,
           "b0": 0,
           "b1": 0,
-          "b2": 22,
-          "b3": 0,
+          "b2": 0,
+          "b3": 2,
           "b4": 0,
-          "b5": 68,
-          "b6": 68,
-          "d": 57,
-          "h": 142,
-          "n": 68
+          "b5": 8,
+          "b6": 8,
+          "d": 7,
+          "h": 17,
+          "n": 8
         },
         "result": "counterexample",
-        "seconds": 0.007
+        "seconds": 0.005
       }
     },
     "mut_r_plus_one": {
@@ -337,19 +337,19 @@
           "F": 8,
           "N": 28,
           "T": 19,
-          "a0": 4,
-          "a1": 1,
-          "a2": 3,
-          "a3": 0,
+          "a0": 3,
+          "a1": 0,
+          "a2": 4,
+          "a3": 1,
           "a4": 0,
           "a5": 0,
           "a6": 0,
           "b0": 0,
-          "b1": 1,
+          "b1": 3,
           "b2": 0,
-          "b3": 0,
+          "b3": 1,
           "b4": 3,
-          "b5": 3,
+          "b5": 0,
           "b6": 0,
           "d": 3,
           "h": 7,
@@ -364,26 +364,26 @@
           "F": 16,
           "N": 56,
           "T": 38,
-          "a0": 4,
+          "a0": 8,
           "a1": 0,
           "a2": 0,
-          "a3": 0,
-          "a4": 8,
-          "a5": 0,
-          "a6": 6,
-          "b0": 4,
-          "b1": 6,
-          "b2": 8,
-          "b3": 0,
-          "b4": 0,
+          "a3": 2,
+          "a4": 0,
+          "a5": 6,
+          "a6": 2,
+          "b0": 0,
+          "b1": 0,
+          "b2": 0,
+          "b3": 6,
+          "b4": 8,
           "b5": 0,
-          "b6": 0,
+          "b6": 4,
           "d": 7,
           "h": 17,
           "n": 8
         },
         "result": "counterexample",
-        "seconds": 0.005
+        "seconds": 0.007
       }
     },
     "params": {
@@ -391,12 +391,12 @@
       "n4": {
         "expected": "proved",
         "result": "proved",
-        "seconds": 0.001
+        "seconds": 0.004
       },
       "n8plus": {
         "expected": "proved",
         "result": "proved",
-        "seconds": 0.001
+        "seconds": 0.005
       }
     },
     "regional_overlap": {
@@ -404,12 +404,12 @@
       "n4": {
         "expected": "proved",
         "result": "proved",
-        "seconds": 0.302
+        "seconds": 0.309
       },
       "n8plus": {
         "expected": "proved",
         "result": "proved",
-        "seconds": 0.619
+        "seconds": 0.68
       }
     },
     "sorted_equiv": {
@@ -417,12 +417,25 @@
       "n4": {
         "expected": "proved",
         "result": "proved",
-        "seconds": 0.098
+        "seconds": 0.115
       },
       "n8plus": {
         "expected": "proved",
         "result": "proved",
-        "seconds": 0.122
+        "seconds": 0.119
+      }
+    },
+    "three_regions_block": {
+      "doc": "Three completely missing regions always block (3n > N - T), so a side of",
+      "n4": {
+        "expected": "proved",
+        "result": "proved",
+        "seconds": 0.001
+      },
+      "n8plus": {
+        "expected": "proved",
+        "result": "proved",
+        "seconds": 0.001
       }
     },
     "tolerance": {
@@ -435,7 +448,7 @@
       "n8plus": {
         "expected": "proved",
         "result": "proved",
-        "seconds": 0.009
+        "seconds": 0.012
       }
     },
     "tolerance_sharp": {

@@ -33,4 +33,19 @@ Quorum(n, s) ==
     IN  /\ Sum7([i \in Regions |-> Min(s[i], n)]) >= TT(n)
         /\ \A i \in Regions : \A j \in Regions :
               i < j => tot - m[i] - m[j] <= HH(n)
+\* the same predicate on seven scalar counts (no function values; used by
+\* the generated AQ7Protocol.tla so that Apalache works on plain integers)
+Cap(n, s) == Min(n - Min(s, n), DD(n))
+Quorum7(n, s1, s2, s3, s4, s5, s6, s7) ==
+    LET m1 == Cap(n, s1)  m2 == Cap(n, s2)  m3 == Cap(n, s3)  m4 == Cap(n, s4)
+        m5 == Cap(n, s5)  m6 == Cap(n, s6)  m7 == Cap(n, s7)
+        tot == m1 + m2 + m3 + m4 + m5 + m6 + m7
+    IN  /\ Min(s1, n) + Min(s2, n) + Min(s3, n) + Min(s4, n) + Min(s5, n) + Min(s6, n) + Min(s7, n) >= TT(n)
+        /\ tot - m1 - m2 <= HH(n) /\ tot - m1 - m3 <= HH(n) /\ tot - m1 - m4 <= HH(n)
+        /\ tot - m1 - m5 <= HH(n) /\ tot - m1 - m6 <= HH(n) /\ tot - m1 - m7 <= HH(n)
+        /\ tot - m2 - m3 <= HH(n) /\ tot - m2 - m4 <= HH(n) /\ tot - m2 - m5 <= HH(n)
+        /\ tot - m2 - m6 <= HH(n) /\ tot - m2 - m7 <= HH(n) /\ tot - m3 - m4 <= HH(n)
+        /\ tot - m3 - m5 <= HH(n) /\ tot - m3 - m6 <= HH(n) /\ tot - m3 - m7 <= HH(n)
+        /\ tot - m4 - m5 <= HH(n) /\ tot - m4 - m6 <= HH(n) /\ tot - m4 - m7 <= HH(n)
+        /\ tot - m5 - m6 <= HH(n) /\ tot - m5 - m7 <= HH(n) /\ tot - m6 - m7 <= HH(n)
 =============================================================================

@@ -156,6 +156,12 @@ def c_two_regions(s, g):
     return g.quorum(x)
 
 
+def c_three_regions_block(s, g):
+    """Three completely missing regions always block (3n > N - T), so a side of
+    a partition with at most four regions never forms a quorum."""
+    return z3.Not(g.quorum([g.n, g.n, g.n, 0, 0, 0, 0]))
+
+
 def c_byz_global(s, g):
     """Safety corollary: with at most 2T - N - 1 Byzantine seats anywhere, two
     quorums always share an honest seat."""
@@ -223,6 +229,7 @@ UNIVERSAL = [
     ("regional_overlap", c_regional_overlap),
     ("tolerance", c_tolerance),
     ("two_regions", c_two_regions),
+    ("three_regions_block", c_three_regions_block),
     ("byz_global", c_byz_global),
     ("byz_two_regions", c_byz_two_regions),
     ("mut_global_plus_one", m_global_plus_one),

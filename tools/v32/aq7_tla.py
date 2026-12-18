@@ -150,7 +150,7 @@ HEADER = r"""---------------------------- MODULE AQ7Protocol -------------------
 (* p = committed reconfiguration proposal. New journal states per          *)
 (* successor configuration X/Y: I, R_<p> (READY for p), F<v> (accepted     *)
 (* the TC of P0<c> and signed value v at height 1).                        *)
-(* Each variable maps a region to the number of honest seats in that       *)
+(* Variable <state>_<i> is the number of honest seats of region i in that   *)
 (* journal state. Certificates are kept by name in the set certs.          *)
 (***************************************************************************)
 EXTENDS Integers, AQ7Rule
@@ -170,68 +170,87 @@ CONSTANTS
 
 
 def generate() -> str:
+    """Scalar variables <state>_<region> (region 1..7): Apalache then works on
+    plain integers, without function values (the function-valued first draft
+    needed minutes per transition)."""
+    R = range(1, 8)
     olds = [oname(f, p) for f, p in OLD]
     news = [nname(c, st) for c in (1, 2) for st in new_states(c)]
     allv = olds + news
-    L = [HEADER, "VARIABLES"]
-    for v in allv:
-        L.append(f"    \\* @type: Int -> Int;\n    {v},")
-    L.append("    \\* @type: Set(Str);\n    certs,\n    \\* @type: Int -> Int;\n    side\n")
-    tup = "<<" + ", ".join(["Int -> Int"] * len(allv)) + ">>"
+    nconst = {v: "N0" for v in olds}
+    nconst.update({v: "N1" for v in news})
+    scal = [f"{v}_{i}" for v in allv for i in R]
+    sides = [f"side_{i}" for i in R]
+    L = [HEADER.replace("\\* @type: Int -> Int;\n    Z0", "\\* @type: Int -> Int;\n    Z0"), "VARIABLES"]
+    for x in scal:
+        L.append(f"    \\* @type: Int;\n    {x},")
+    for x in sides:
+        L.append(f"    \\* @type: Int;\n    {x},")
+    L.append("    \\* @type: Set(Str);\n    certs\n")
+    tup = "<<" + ", ".join(["Int"] * len(scal)) + ">>"
     L.append(f"\\* @type: {tup};")
-    L.append("seats == <<" + ", ".join(allv) + ">>")
-    L.append(f"\\* @type: <<{tup}, Set(Str), Int -> Int>>;")
-    L.append("vars == <<seats, certs, side>>\n")
-    L.append("Zero == [i \\in Regions |-> 0]\n")
+    L.append("seats == <<" + ", ".join(scal) + ">>")
+    L.append("\\* @type: <<" + ", ".join(["Int"] * 7) + ">>;")
+    L.append("sides == <<" + ", ".join(sides) + ">>")
+    L.append("vars == <<seats, sides, certs>>\n")
     L.append("Init ==")
-    for v in olds:
-        L.append(f"    /\\ {v} = " + ("[i \\in Regions |-> N0 - Z0[i]]" if v == "oI" else "Zero"))
-    for c in (1, 2):
-        for st in new_states(c):
-            v = nname(c, st)
-            L.append(f"    /\\ {v} = " + (f"[i \\in Regions |-> N1 - Z{CNAME[c]}[i]]" if st[0] == "I" else "Zero"))
-    L.append("    /\\ certs = {}\n    /\\ side = [i \\in Regions |-> 1]\n")
+    for v in allv:
+        for i in R:
+            if v == "oI":
+                val = f"N0 - Z0[{i}]"
+            elif v.endswith("_I") and v.startswith("n"):
+                val = f"N1 - Z{v[1]}[{i}]"
+            else:
+                val = "0"
+            L.append(f"    /\\ {v}_{i} = {val}")
+    for i in R:
+        L.append(f"    /\\ side_{i} = 1")
+    L.append("    /\\ certs = {}\n")
 
-    def move(name, a, b, n, guard, doc):
-        others = [v for v in allv if v not in (a, b)]
+    def move(name, a, b, guard, doc):
+        n = nconst[a]
+        others = [f"{v}_{i}" for v in allv if v not in (a, b) for i in R]
         L.append(f"\\* {doc}")
         L.append(f"{name} ==")
         L.append(f"    /\\ {guard}")
-        L.append(f"    /\\ \\E k \\in [Regions -> 0..{n}] :")
-        L.append("        /\\ \\E i \\in Regions : k[i] > 0")
-        L.append(f"        /\\ \\A i \\in Regions : k[i] <= {a}[i] /\\ (k[i] > 0 => side[i] # 0)")
-        L.append(f"        /\\ {a}' = [i \\in Regions |-> {a}[i] - k[i]]")
-        L.append(f"        /\\ {b}' = [i \\in Regions |-> {b}[i] + k[i]]")
-        L.append("    /\\ UNCHANGED <<" + ", ".join(others + ["certs", "side"]) + ">>\n")
+        L.append("    /\\ \\E " + ", ".join(f"k{i} \\in 0..{n}" for i in R) + " :")
+        L.append("        /\\ " + " + ".join(f"k{i}" for i in R) + " > 0")
+        for i in R:
+            L.append(f"        /\\ k{i} <= {a}_{i} /\\ (k{i} > 0 => side_{i} # 0)")
+            L.append(f"        /\\ {a}_{i}' = {a}_{i} - k{i} /\\ {b}_{i}' = {b}_{i} + k{i}")
+        L.append("    /\\ UNCHANGED <<" + ", ".join(others + sides + ["certs"]) + ">>\n")
 
     acts = []
     for (fa, pa), (fb, pb), g in old_steps():
         a, b = oname(fa, pa), oname(fb, pb)
-        nm = f"Step_{a}_{b}"
         what = "sign finality" if pa == pb == 0 else f"sign COMMIT {PNAME[pb]}"
-        move(nm, a, b, "N0", g, f"old epoch: {what}")
-        acts.append(nm)
+        move(f"Step_{a}_{b}", a, b, g, f"old epoch: {what}")
+        acts.append(f"Step_{a}_{b}")
     for c in (1, 2):
         for sa, sb, g in new_steps(c):
             a, b = nname(c, sa), nname(c, sb)
-            nm = f"Step_{a}_{b}"
             what = f"sign READY {PNAME[sb[1]]}" if sb[0] == "R" else f"sign finality {VNAME[sb[1]]} at height 1"
-            move(nm, a, b, "N1", g, f"configuration {CNAME[c]}: {what}")
-            acts.append(nm)
+            move(f"Step_{a}_{b}", a, b, g, f"configuration {CNAME[c]}: {what}")
+            acts.append(f"Step_{a}_{b}")
 
-    L.append("\\* honest signers of a certificate on side s plus every Byzantine seat")
+    L.append("\\* a certificate on side s counts the honest signers of that side and every Byzantine seat")
     for name, (n, z, states) in certs().items():
-        L.append(f"Cnt_{name}(s) == [i \\in Regions |-> (IF side[i] = s THEN "
-                 + " + ".join(f"{x}[i]" for x in states) + f" ELSE 0) + {z}[i]]")
-        L.append(f"Form_{name} == \\E s \\in 1..2 : /\\ \"{name}\" \\notin certs /\\ Quorum({n}, Cnt_{name}(s))")
-        L.append(f"                 /\\ certs' = certs \\cup {{\"{name}\"}} /\\ UNCHANGED <<seats, side>>")
+        def cnt(i, side_filter):
+            h = " + ".join(f"{x}_{i}" for x in states)
+            return f"(IF side_{i} = s THEN {h} ELSE 0) + {z}[{i}]" if side_filter else f"{h} + {z}[{i}]"
+        L.append(f"Form_{name} == \\E s \\in 1..2 :")
+        L.append(f"    /\\ \"{name}\" \\notin certs")
+        L.append(f"    /\\ Quorum7({n}, " + ", ".join(cnt(i, True) for i in R) + ")")
+        L.append(f"    /\\ certs' = certs \\cup {{\"{name}\"}} /\\ UNCHANGED <<seats, sides>>")
         acts.append(f"Form_{name}")
     L.append("")
-    L.append("\\* partition, regional outage (side 0) and reunification")
-    L.append("Repartition == \\E s2 \\in [Regions -> 0..2] : side' = s2 /\\ side' # side /\\ UNCHANGED <<seats, certs>>\n")
+    L.append("\\* partition, regional outage (side 0) and reunification: any new assignment")
+    L.append("Repartition ==\n    /\\ \\E " + ", ".join(f"t{i} \\in 0..2" for i in R) + " :\n        /\\ "
+             + " /\\ ".join(f"side_{i}' = t{i}" for i in R) + "\n    /\\ UNCHANGED <<seats, certs>>\n")
     acts.append("Repartition")
     L.append("Next ==\n" + "\n".join(f"    \\/ {a}" for a in acts) + "\n")
     L.append("Spec == Init /\\ [][Next]_vars\n")
+
     P = [PNAME[p] for p in PROPS]
     L.append("\\* ------------------------------------------------------------- properties")
     for p in P:
@@ -255,43 +274,47 @@ NoFinalityAfterFreeze ==
     L.append("\n\\* at most one transition certificate")
     L.append("OneTransition ==\n" + "\n".join(f"    /\\ ~(TC_{a} /\\ TC_{b})" for a, b in pairs))
     L.append("\nSafety == Agreement /\\ NoFinalityAfterFreeze /\\ OneCommit /\\ OneTransition\n")
-    L.append("\\* honest seats are conserved per region")
-    cons = ["    /\\ \\A i \\in Regions : " + " + ".join(f"{v}[i]" for v in olds) + " = N0 - Z0[i]"]
-    for c in (1, 2):
-        cons.append("    /\\ \\A i \\in Regions : " + " + ".join(f"{nname(c, st)}[i]" for st in new_states(c))
-                    + f" = N1 - Z{CNAME[c]}[i]")
-    L.append("Conservation ==\n" + "\n".join(cons))
-    L.append("    /\\ \\A i \\in Regions : " + " /\\ ".join(f"{v}[i] >= 0" for v in allv))
-    # ---------------------------------------------- inductive invariant
+
+    L.append("\\* honest seats are conserved per region and never negative")
+    cons = []
+    for i in R:
+        cons.append("    /\\ " + " + ".join(f"{v}_{i}" for v in olds) + f" = N0 - Z0[{i}]")
+        for c in (1, 2):
+            cons.append("    /\\ " + " + ".join(f"{nname(c, st)}_{i}" for st in new_states(c))
+                        + f" = N1 - Z{CNAME[c]}[{i}]")
+    cons.append("    /\\ " + " /\\ ".join(f"{x} >= 0" for x in scal))
+    L.append("Conservation ==\n" + "\n".join(cons) + "\n")
+
     L.append("\\* ------------------------------------------------- inductive invariant")
-    L.append("\\* every honest signature ever sent for a certificate, whatever the side")
+    L.append("\\* a formed certificate had a quorum when it formed; signer sets only grow")
+    L.append("\\* and the rule is monotone, so it still has one counting every side")
+    sound = []
     for name, (n, z, states) in certs().items():
-        L.append(f"All_{name} == [i \\in Regions |-> " + " + ".join(f"{x}[i]" for x in states) + f" + {z}[i]]")
-    L.append("")
-    L.append("\\* a formed certificate had a quorum then; signer sets only grow and the rule is monotone")
-    L.append("CertsSound ==\n" + "\n".join(f'    /\\ ("{nm}" \\in certs => Quorum({n}, All_{nm}))'
-                                           for nm, (n, z, st) in certs().items()))
-    L.append("")
-    L.append("\\* honest seats only leave the initial state when the guard of their step held")
+        args = ", ".join(" + ".join(f"{x}_{i}" for x in states) + f" + {z}[{i}]" for i in R)
+        sound.append(f'    /\\ ("{name}" \\in certs => Quorum7({n}, {args}))')
+    L.append("CertsSound ==\n" + "\n".join(sound) + "\n")
+    L.append("\\* honest seats leave the initial state only when the guard of their step held")
     g = []
     for (fa, pa), (fb, pb), guard in old_steps():
         if guard != "TRUE":
-            g.append(f"    /\\ ((\\E i \\in Regions : {oname(fb, pb)}[i] > 0) => ({guard}))")
+            tgt = oname(fb, pb)
+            g.append("    /\\ ((" + " + ".join(f"{tgt}_{i}" for i in R) + f" > 0) => ({guard}))")
     for c in (1, 2):
         for sa, sb, guard in new_steps(c):
-            g.append(f"    /\\ ((\\E i \\in Regions : {nname(c, sb)}[i] > 0) => ({guard}))")
-    L.append("GuardsHeld ==\n" + "\n".join(dict.fromkeys(g)))
-    L.append("")
-    L.append("IndInv == Conservation /\\ CertsSound /\\ GuardsHeld /\\ Safety\n")
+            tgt = nname(c, sb)
+            g.append("    /\\ ((" + " + ".join(f"{tgt}_{i}" for i in R) + f" > 0) => ({guard}))")
+    L.append("GuardsHeld ==\n" + "\n".join(dict.fromkeys(g)) + "\n")
+    L.append("Sides == " + " /\\ ".join(f"side_{i} \\in 0..2" for i in R) + "\n")
+    L.append("IndInv == Conservation /\\ Sides /\\ CertsSound /\\ GuardsHeld /\\ Safety\n")
     names = list(certs().keys())
     L.append("\\* arbitrary state of the right shape, for the inductiveness check")
     L.append("IndInit ==")
-    for v in olds:
-        L.append(f"    /\\ {v} \\in [Regions -> 0..N0]")
-    for v in news:
-        L.append(f"    /\\ {v} \\in [Regions -> 0..N1]")
+    for v in allv:
+        for i in R:
+            L.append(f"    /\\ {v}_{i} \\in 0..{nconst[v]}")
+    for i in R:
+        L.append(f"    /\\ side_{i} \\in 0..2")
     L.append("    /\\ certs \\in SUBSET {" + ", ".join(f'"{x}"' for x in names) + "}")
-    L.append("    /\\ side \\in [Regions -> 0..2]")
     L.append("    /\\ IndInv\n")
     L.append("=============================================================================\n")
     return "\n".join(L)
@@ -358,7 +381,8 @@ def apalache(args, cwd):
     home = os.environ.get("APALACHE_HOME", "/tmp/tools/apalache")
     cmd = [os.path.join(home, "bin", "apalache-mc")] + args
     t = time.perf_counter()
-    p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+    env = dict(os.environ, JVM_ARGS=os.environ.get("JVM_ARGS", "-Xss512m -Xmx6g"))
+    p = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=env)
     return p.returncode, p.stdout + p.stderr, round(time.perf_counter() - t, 1)
 
 
@@ -382,7 +406,8 @@ def check(length: int, only: str | None) -> int:
                 opts = ["--init=IndInit", "--inv=IndInv", "--length=1"]
             else:
                 opts = ["--init=Init", "--inv=Safety", f"--length={length}"]
-            rc, out, secs = apalache(["check", f"--cinit={cinit}", "--next=Next", *opts,
+            enc = os.environ.get("AQ7_SMT_ENCODING", "oopsla19")
+            rc, out, secs = apalache(["check", f"--smt-encoding={enc}", f"--cinit={cinit}", "--next=Next", *opts,
                                       "MC_AQ7Protocol.tla"], tmp)
         got = "holds" if rc == 0 else ("violated" if rc == 12 else f"error rc={rc}")
         r = {"cinit": cinit, "N0": 7 * n0, "N1": 7 * n1, "kind": kind,
@@ -404,6 +429,69 @@ def check(length: int, only: str | None) -> int:
     return 0 if ok else 1
 
 
+# TLC runs of AQ7Liveness.tla (n = 4, 28 seats): crash vector per region and
+# expectation for the invariant (safe stall) and for EventuallyFinal.
+TLC_RUNS = [
+    ("live_capped_3_3_1", (3, 3, 1, 0, 0, 0, 0), "holds"),        # sum 7 = tau, capped load 7 = h
+    ("live_two_regions", (4, 4, 0, 0, 0, 0, 0), "holds"),         # two whole regions
+    ("live_spread_1x7", (1, 1, 1, 1, 1, 1, 1), "holds"),          # 7 missing, one per region
+    ("live_edge_9", (1, 1, 1, 1, 1, 1, 3), "holds"),              # 9 > tau missing, still a quorum
+    ("stall_regional_3_3_2", (3, 3, 2, 0, 0, 0, 0), "liveness violated"),   # load 8 > h
+    ("stall_global_10", (2, 2, 1, 1, 1, 1, 2), "liveness violated"),        # 18 < T = 19 alive
+    ("stall_three_regions", (4, 4, 4, 0, 0, 0, 0), "liveness violated"),
+]
+
+
+def tlc(only: str | None) -> int:
+    jar = os.environ.get("TLA2TOOLS", "/tmp/tools/tla2tools.jar")
+    out_path = os.path.join(ROOT, "research", "v32", "formal", "aq7_tlc.json")
+    results = {}
+    if os.path.exists(out_path):
+        with open(out_path) as fh:
+            results = json.load(fh).get("runs", {})
+    ok = True
+    for name, crash, expect in TLC_RUNS:
+        if only and not re.fullmatch(only, name):
+            continue
+        with tempfile.TemporaryDirectory() as tmp:
+            for f in ("AQ7Rule.tla", "AQ7Liveness.tla"):
+                shutil.copy(os.path.join(TLA_DIR, f), tmp)
+            with open(os.path.join(tmp, "MC.tla"), "w") as fh:
+                fh.write("---- MODULE MC ----\nEXTENDS AQ7Liveness\nMCCrash == <<"
+                         + ", ".join(map(str, crash)) + ">>\n====\n")
+            with open(os.path.join(tmp, "MC.cfg"), "w") as fh:
+                fh.write("CONSTANT n = 4\nCONSTANT Crash <- MCCrash\nSPECIFICATION Spec\n"
+                         "INVARIANT Inv\nPROPERTY EventuallyFinal\nCHECK_DEADLOCK FALSE\n")
+            t = time.perf_counter()
+            p = subprocess.run(["java", "-XX:+UseParallelGC", "-cp", jar, "tlc2.TLC", "-workers", "2",
+                                "-cleanup", "-config", "MC.cfg", "MC.tla"], cwd=tmp, capture_output=True, text=True)
+            secs = round(time.perf_counter() - t, 1)
+        o = p.stdout + p.stderr
+        if "No error has been found" in o:
+            got = "holds"
+        elif "Temporal properties were violated" in o:
+            got = "liveness violated"
+        elif "is violated" in o:
+            got = "invariant violated"
+        else:
+            got = f"error rc={p.returncode}"
+        m = re.search(r"([\d,]+) distinct states found", o)
+        r = {"crash": list(crash), "result": got, "expected": expect, "seconds": secs,
+             "distinct_states": int(m.group(1).replace(",", "")) if m else None,
+             "invariant_ok": "is violated" not in o}
+        if got.startswith("error"):
+            r["tail"] = o[-2000:]
+        results[name] = r
+        ok &= got == expect
+        print(f"{name:24s} {got:18s} (expected {expect}) states={r['distinct_states']} {secs}s", flush=True)
+        with open(out_path, "w") as fh:
+            json.dump({"tool": "TLC (tla2tools.jar, GitHub release v1.8.0)",
+                       "spec": "research/v32/formal/tla/AQ7Liveness.tla", "runs": results},
+                      fh, indent=2, sort_keys=True)
+            fh.write("\n")
+    return 0 if ok else 1
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -411,7 +499,11 @@ def main() -> int:
     c = sub.add_parser("check")
     c.add_argument("--length", type=int, default=4)
     c.add_argument("--only")
+    t = sub.add_parser("tlc")
+    t.add_argument("--only")
     a = ap.parse_args()
+    if a.cmd == "tlc":
+        return tlc(a.only)
     if a.cmd == "gen":
         with open(os.path.join(TLA_DIR, "AQ7Protocol.tla"), "w") as fh:
             fh.write(generate())

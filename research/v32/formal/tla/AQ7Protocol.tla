@@ -7,7 +7,7 @@
 (* p = committed reconfiguration proposal. New journal states per          *)
 (* successor configuration X/Y: I, R_<p> (READY for p), F<v> (accepted     *)
 (* the TC of P0<c> and signed value v at height 1).                        *)
-(* Each variable maps a region to the number of honest seats in that       *)
+(* Variable <state>_<i> is the number of honest seats of region i in that   *)
 (* journal state. Certificates are kept by name in the set certs.          *)
 (***************************************************************************)
 EXTENDS Integers, AQ7Rule
@@ -25,467 +25,1357 @@ CONSTANTS
     ZY
 
 VARIABLES
-    \* @type: Int -> Int;
-    oI,
-    \* @type: Int -> Int;
-    oA,
-    \* @type: Int -> Int;
-    oB,
-    \* @type: Int -> Int;
-    oI_P0X,
-    \* @type: Int -> Int;
-    oI_P0Y,
-    \* @type: Int -> Int;
-    oI_PAX,
-    \* @type: Int -> Int;
-    oI_PAY,
-    \* @type: Int -> Int;
-    oI_PBX,
-    \* @type: Int -> Int;
-    oI_PBY,
-    \* @type: Int -> Int;
-    oA_PAX,
-    \* @type: Int -> Int;
-    oA_PAY,
-    \* @type: Int -> Int;
-    oA_PBX,
-    \* @type: Int -> Int;
-    oA_PBY,
-    \* @type: Int -> Int;
-    oB_PAX,
-    \* @type: Int -> Int;
-    oB_PAY,
-    \* @type: Int -> Int;
-    oB_PBX,
-    \* @type: Int -> Int;
-    oB_PBY,
-    \* @type: Int -> Int;
-    nX_I,
-    \* @type: Int -> Int;
-    nX_R_P0X,
-    \* @type: Int -> Int;
-    nX_R_PAX,
-    \* @type: Int -> Int;
-    nX_R_PBX,
-    \* @type: Int -> Int;
-    nX_FA,
-    \* @type: Int -> Int;
-    nX_FB,
-    \* @type: Int -> Int;
-    nY_I,
-    \* @type: Int -> Int;
-    nY_R_P0Y,
-    \* @type: Int -> Int;
-    nY_R_PAY,
-    \* @type: Int -> Int;
-    nY_R_PBY,
-    \* @type: Int -> Int;
-    nY_FA,
-    \* @type: Int -> Int;
-    nY_FB,
+    \* @type: Int;
+    oI_1,
+    \* @type: Int;
+    oI_2,
+    \* @type: Int;
+    oI_3,
+    \* @type: Int;
+    oI_4,
+    \* @type: Int;
+    oI_5,
+    \* @type: Int;
+    oI_6,
+    \* @type: Int;
+    oI_7,
+    \* @type: Int;
+    oA_1,
+    \* @type: Int;
+    oA_2,
+    \* @type: Int;
+    oA_3,
+    \* @type: Int;
+    oA_4,
+    \* @type: Int;
+    oA_5,
+    \* @type: Int;
+    oA_6,
+    \* @type: Int;
+    oA_7,
+    \* @type: Int;
+    oB_1,
+    \* @type: Int;
+    oB_2,
+    \* @type: Int;
+    oB_3,
+    \* @type: Int;
+    oB_4,
+    \* @type: Int;
+    oB_5,
+    \* @type: Int;
+    oB_6,
+    \* @type: Int;
+    oB_7,
+    \* @type: Int;
+    oI_P0X_1,
+    \* @type: Int;
+    oI_P0X_2,
+    \* @type: Int;
+    oI_P0X_3,
+    \* @type: Int;
+    oI_P0X_4,
+    \* @type: Int;
+    oI_P0X_5,
+    \* @type: Int;
+    oI_P0X_6,
+    \* @type: Int;
+    oI_P0X_7,
+    \* @type: Int;
+    oI_P0Y_1,
+    \* @type: Int;
+    oI_P0Y_2,
+    \* @type: Int;
+    oI_P0Y_3,
+    \* @type: Int;
+    oI_P0Y_4,
+    \* @type: Int;
+    oI_P0Y_5,
+    \* @type: Int;
+    oI_P0Y_6,
+    \* @type: Int;
+    oI_P0Y_7,
+    \* @type: Int;
+    oI_PAX_1,
+    \* @type: Int;
+    oI_PAX_2,
+    \* @type: Int;
+    oI_PAX_3,
+    \* @type: Int;
+    oI_PAX_4,
+    \* @type: Int;
+    oI_PAX_5,
+    \* @type: Int;
+    oI_PAX_6,
+    \* @type: Int;
+    oI_PAX_7,
+    \* @type: Int;
+    oI_PAY_1,
+    \* @type: Int;
+    oI_PAY_2,
+    \* @type: Int;
+    oI_PAY_3,
+    \* @type: Int;
+    oI_PAY_4,
+    \* @type: Int;
+    oI_PAY_5,
+    \* @type: Int;
+    oI_PAY_6,
+    \* @type: Int;
+    oI_PAY_7,
+    \* @type: Int;
+    oI_PBX_1,
+    \* @type: Int;
+    oI_PBX_2,
+    \* @type: Int;
+    oI_PBX_3,
+    \* @type: Int;
+    oI_PBX_4,
+    \* @type: Int;
+    oI_PBX_5,
+    \* @type: Int;
+    oI_PBX_6,
+    \* @type: Int;
+    oI_PBX_7,
+    \* @type: Int;
+    oI_PBY_1,
+    \* @type: Int;
+    oI_PBY_2,
+    \* @type: Int;
+    oI_PBY_3,
+    \* @type: Int;
+    oI_PBY_4,
+    \* @type: Int;
+    oI_PBY_5,
+    \* @type: Int;
+    oI_PBY_6,
+    \* @type: Int;
+    oI_PBY_7,
+    \* @type: Int;
+    oA_PAX_1,
+    \* @type: Int;
+    oA_PAX_2,
+    \* @type: Int;
+    oA_PAX_3,
+    \* @type: Int;
+    oA_PAX_4,
+    \* @type: Int;
+    oA_PAX_5,
+    \* @type: Int;
+    oA_PAX_6,
+    \* @type: Int;
+    oA_PAX_7,
+    \* @type: Int;
+    oA_PAY_1,
+    \* @type: Int;
+    oA_PAY_2,
+    \* @type: Int;
+    oA_PAY_3,
+    \* @type: Int;
+    oA_PAY_4,
+    \* @type: Int;
+    oA_PAY_5,
+    \* @type: Int;
+    oA_PAY_6,
+    \* @type: Int;
+    oA_PAY_7,
+    \* @type: Int;
+    oA_PBX_1,
+    \* @type: Int;
+    oA_PBX_2,
+    \* @type: Int;
+    oA_PBX_3,
+    \* @type: Int;
+    oA_PBX_4,
+    \* @type: Int;
+    oA_PBX_5,
+    \* @type: Int;
+    oA_PBX_6,
+    \* @type: Int;
+    oA_PBX_7,
+    \* @type: Int;
+    oA_PBY_1,
+    \* @type: Int;
+    oA_PBY_2,
+    \* @type: Int;
+    oA_PBY_3,
+    \* @type: Int;
+    oA_PBY_4,
+    \* @type: Int;
+    oA_PBY_5,
+    \* @type: Int;
+    oA_PBY_6,
+    \* @type: Int;
+    oA_PBY_7,
+    \* @type: Int;
+    oB_PAX_1,
+    \* @type: Int;
+    oB_PAX_2,
+    \* @type: Int;
+    oB_PAX_3,
+    \* @type: Int;
+    oB_PAX_4,
+    \* @type: Int;
+    oB_PAX_5,
+    \* @type: Int;
+    oB_PAX_6,
+    \* @type: Int;
+    oB_PAX_7,
+    \* @type: Int;
+    oB_PAY_1,
+    \* @type: Int;
+    oB_PAY_2,
+    \* @type: Int;
+    oB_PAY_3,
+    \* @type: Int;
+    oB_PAY_4,
+    \* @type: Int;
+    oB_PAY_5,
+    \* @type: Int;
+    oB_PAY_6,
+    \* @type: Int;
+    oB_PAY_7,
+    \* @type: Int;
+    oB_PBX_1,
+    \* @type: Int;
+    oB_PBX_2,
+    \* @type: Int;
+    oB_PBX_3,
+    \* @type: Int;
+    oB_PBX_4,
+    \* @type: Int;
+    oB_PBX_5,
+    \* @type: Int;
+    oB_PBX_6,
+    \* @type: Int;
+    oB_PBX_7,
+    \* @type: Int;
+    oB_PBY_1,
+    \* @type: Int;
+    oB_PBY_2,
+    \* @type: Int;
+    oB_PBY_3,
+    \* @type: Int;
+    oB_PBY_4,
+    \* @type: Int;
+    oB_PBY_5,
+    \* @type: Int;
+    oB_PBY_6,
+    \* @type: Int;
+    oB_PBY_7,
+    \* @type: Int;
+    nX_I_1,
+    \* @type: Int;
+    nX_I_2,
+    \* @type: Int;
+    nX_I_3,
+    \* @type: Int;
+    nX_I_4,
+    \* @type: Int;
+    nX_I_5,
+    \* @type: Int;
+    nX_I_6,
+    \* @type: Int;
+    nX_I_7,
+    \* @type: Int;
+    nX_R_P0X_1,
+    \* @type: Int;
+    nX_R_P0X_2,
+    \* @type: Int;
+    nX_R_P0X_3,
+    \* @type: Int;
+    nX_R_P0X_4,
+    \* @type: Int;
+    nX_R_P0X_5,
+    \* @type: Int;
+    nX_R_P0X_6,
+    \* @type: Int;
+    nX_R_P0X_7,
+    \* @type: Int;
+    nX_R_PAX_1,
+    \* @type: Int;
+    nX_R_PAX_2,
+    \* @type: Int;
+    nX_R_PAX_3,
+    \* @type: Int;
+    nX_R_PAX_4,
+    \* @type: Int;
+    nX_R_PAX_5,
+    \* @type: Int;
+    nX_R_PAX_6,
+    \* @type: Int;
+    nX_R_PAX_7,
+    \* @type: Int;
+    nX_R_PBX_1,
+    \* @type: Int;
+    nX_R_PBX_2,
+    \* @type: Int;
+    nX_R_PBX_3,
+    \* @type: Int;
+    nX_R_PBX_4,
+    \* @type: Int;
+    nX_R_PBX_5,
+    \* @type: Int;
+    nX_R_PBX_6,
+    \* @type: Int;
+    nX_R_PBX_7,
+    \* @type: Int;
+    nX_FA_1,
+    \* @type: Int;
+    nX_FA_2,
+    \* @type: Int;
+    nX_FA_3,
+    \* @type: Int;
+    nX_FA_4,
+    \* @type: Int;
+    nX_FA_5,
+    \* @type: Int;
+    nX_FA_6,
+    \* @type: Int;
+    nX_FA_7,
+    \* @type: Int;
+    nX_FB_1,
+    \* @type: Int;
+    nX_FB_2,
+    \* @type: Int;
+    nX_FB_3,
+    \* @type: Int;
+    nX_FB_4,
+    \* @type: Int;
+    nX_FB_5,
+    \* @type: Int;
+    nX_FB_6,
+    \* @type: Int;
+    nX_FB_7,
+    \* @type: Int;
+    nY_I_1,
+    \* @type: Int;
+    nY_I_2,
+    \* @type: Int;
+    nY_I_3,
+    \* @type: Int;
+    nY_I_4,
+    \* @type: Int;
+    nY_I_5,
+    \* @type: Int;
+    nY_I_6,
+    \* @type: Int;
+    nY_I_7,
+    \* @type: Int;
+    nY_R_P0Y_1,
+    \* @type: Int;
+    nY_R_P0Y_2,
+    \* @type: Int;
+    nY_R_P0Y_3,
+    \* @type: Int;
+    nY_R_P0Y_4,
+    \* @type: Int;
+    nY_R_P0Y_5,
+    \* @type: Int;
+    nY_R_P0Y_6,
+    \* @type: Int;
+    nY_R_P0Y_7,
+    \* @type: Int;
+    nY_R_PAY_1,
+    \* @type: Int;
+    nY_R_PAY_2,
+    \* @type: Int;
+    nY_R_PAY_3,
+    \* @type: Int;
+    nY_R_PAY_4,
+    \* @type: Int;
+    nY_R_PAY_5,
+    \* @type: Int;
+    nY_R_PAY_6,
+    \* @type: Int;
+    nY_R_PAY_7,
+    \* @type: Int;
+    nY_R_PBY_1,
+    \* @type: Int;
+    nY_R_PBY_2,
+    \* @type: Int;
+    nY_R_PBY_3,
+    \* @type: Int;
+    nY_R_PBY_4,
+    \* @type: Int;
+    nY_R_PBY_5,
+    \* @type: Int;
+    nY_R_PBY_6,
+    \* @type: Int;
+    nY_R_PBY_7,
+    \* @type: Int;
+    nY_FA_1,
+    \* @type: Int;
+    nY_FA_2,
+    \* @type: Int;
+    nY_FA_3,
+    \* @type: Int;
+    nY_FA_4,
+    \* @type: Int;
+    nY_FA_5,
+    \* @type: Int;
+    nY_FA_6,
+    \* @type: Int;
+    nY_FA_7,
+    \* @type: Int;
+    nY_FB_1,
+    \* @type: Int;
+    nY_FB_2,
+    \* @type: Int;
+    nY_FB_3,
+    \* @type: Int;
+    nY_FB_4,
+    \* @type: Int;
+    nY_FB_5,
+    \* @type: Int;
+    nY_FB_6,
+    \* @type: Int;
+    nY_FB_7,
+    \* @type: Int;
+    side_1,
+    \* @type: Int;
+    side_2,
+    \* @type: Int;
+    side_3,
+    \* @type: Int;
+    side_4,
+    \* @type: Int;
+    side_5,
+    \* @type: Int;
+    side_6,
+    \* @type: Int;
+    side_7,
     \* @type: Set(Str);
-    certs,
-    \* @type: Int -> Int;
-    side
+    certs
 
-\* @type: <<Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int>>;
-seats == <<oI, oA, oB, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_I, nX_R_P0X, nX_R_PAX, nX_R_PBX, nX_FA, nX_FB, nY_I, nY_R_P0Y, nY_R_PAY, nY_R_PBY, nY_FA, nY_FB>>
-\* @type: <<<<Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int, Int -> Int>>, Set(Str), Int -> Int>>;
-vars == <<seats, certs, side>>
-
-Zero == [i \in Regions |-> 0]
+\* @type: <<Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int, Int>>;
+seats == <<oI_1, oI_2, oI_3, oI_4, oI_5, oI_6, oI_7, oA_1, oA_2, oA_3, oA_4, oA_5, oA_6, oA_7, oB_1, oB_2, oB_3, oB_4, oB_5, oB_6, oB_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_I_1, nX_I_2, nX_I_3, nX_I_4, nX_I_5, nX_I_6, nX_I_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_I_1, nY_I_2, nY_I_3, nY_I_4, nY_I_5, nY_I_6, nY_I_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7>>
+\* @type: <<Int, Int, Int, Int, Int, Int, Int>>;
+sides == <<side_1, side_2, side_3, side_4, side_5, side_6, side_7>>
+vars == <<seats, sides, certs>>
 
 Init ==
-    /\ oI = [i \in Regions |-> N0 - Z0[i]]
-    /\ oA = Zero
-    /\ oB = Zero
-    /\ oI_P0X = Zero
-    /\ oI_P0Y = Zero
-    /\ oI_PAX = Zero
-    /\ oI_PAY = Zero
-    /\ oI_PBX = Zero
-    /\ oI_PBY = Zero
-    /\ oA_PAX = Zero
-    /\ oA_PAY = Zero
-    /\ oA_PBX = Zero
-    /\ oA_PBY = Zero
-    /\ oB_PAX = Zero
-    /\ oB_PAY = Zero
-    /\ oB_PBX = Zero
-    /\ oB_PBY = Zero
-    /\ nX_I = [i \in Regions |-> N1 - ZX[i]]
-    /\ nX_R_P0X = Zero
-    /\ nX_R_PAX = Zero
-    /\ nX_R_PBX = Zero
-    /\ nX_FA = Zero
-    /\ nX_FB = Zero
-    /\ nY_I = [i \in Regions |-> N1 - ZY[i]]
-    /\ nY_R_P0Y = Zero
-    /\ nY_R_PAY = Zero
-    /\ nY_R_PBY = Zero
-    /\ nY_FA = Zero
-    /\ nY_FB = Zero
+    /\ oI_1 = N0 - Z0[1]
+    /\ oI_2 = N0 - Z0[2]
+    /\ oI_3 = N0 - Z0[3]
+    /\ oI_4 = N0 - Z0[4]
+    /\ oI_5 = N0 - Z0[5]
+    /\ oI_6 = N0 - Z0[6]
+    /\ oI_7 = N0 - Z0[7]
+    /\ oA_1 = 0
+    /\ oA_2 = 0
+    /\ oA_3 = 0
+    /\ oA_4 = 0
+    /\ oA_5 = 0
+    /\ oA_6 = 0
+    /\ oA_7 = 0
+    /\ oB_1 = 0
+    /\ oB_2 = 0
+    /\ oB_3 = 0
+    /\ oB_4 = 0
+    /\ oB_5 = 0
+    /\ oB_6 = 0
+    /\ oB_7 = 0
+    /\ oI_P0X_1 = 0
+    /\ oI_P0X_2 = 0
+    /\ oI_P0X_3 = 0
+    /\ oI_P0X_4 = 0
+    /\ oI_P0X_5 = 0
+    /\ oI_P0X_6 = 0
+    /\ oI_P0X_7 = 0
+    /\ oI_P0Y_1 = 0
+    /\ oI_P0Y_2 = 0
+    /\ oI_P0Y_3 = 0
+    /\ oI_P0Y_4 = 0
+    /\ oI_P0Y_5 = 0
+    /\ oI_P0Y_6 = 0
+    /\ oI_P0Y_7 = 0
+    /\ oI_PAX_1 = 0
+    /\ oI_PAX_2 = 0
+    /\ oI_PAX_3 = 0
+    /\ oI_PAX_4 = 0
+    /\ oI_PAX_5 = 0
+    /\ oI_PAX_6 = 0
+    /\ oI_PAX_7 = 0
+    /\ oI_PAY_1 = 0
+    /\ oI_PAY_2 = 0
+    /\ oI_PAY_3 = 0
+    /\ oI_PAY_4 = 0
+    /\ oI_PAY_5 = 0
+    /\ oI_PAY_6 = 0
+    /\ oI_PAY_7 = 0
+    /\ oI_PBX_1 = 0
+    /\ oI_PBX_2 = 0
+    /\ oI_PBX_3 = 0
+    /\ oI_PBX_4 = 0
+    /\ oI_PBX_5 = 0
+    /\ oI_PBX_6 = 0
+    /\ oI_PBX_7 = 0
+    /\ oI_PBY_1 = 0
+    /\ oI_PBY_2 = 0
+    /\ oI_PBY_3 = 0
+    /\ oI_PBY_4 = 0
+    /\ oI_PBY_5 = 0
+    /\ oI_PBY_6 = 0
+    /\ oI_PBY_7 = 0
+    /\ oA_PAX_1 = 0
+    /\ oA_PAX_2 = 0
+    /\ oA_PAX_3 = 0
+    /\ oA_PAX_4 = 0
+    /\ oA_PAX_5 = 0
+    /\ oA_PAX_6 = 0
+    /\ oA_PAX_7 = 0
+    /\ oA_PAY_1 = 0
+    /\ oA_PAY_2 = 0
+    /\ oA_PAY_3 = 0
+    /\ oA_PAY_4 = 0
+    /\ oA_PAY_5 = 0
+    /\ oA_PAY_6 = 0
+    /\ oA_PAY_7 = 0
+    /\ oA_PBX_1 = 0
+    /\ oA_PBX_2 = 0
+    /\ oA_PBX_3 = 0
+    /\ oA_PBX_4 = 0
+    /\ oA_PBX_5 = 0
+    /\ oA_PBX_6 = 0
+    /\ oA_PBX_7 = 0
+    /\ oA_PBY_1 = 0
+    /\ oA_PBY_2 = 0
+    /\ oA_PBY_3 = 0
+    /\ oA_PBY_4 = 0
+    /\ oA_PBY_5 = 0
+    /\ oA_PBY_6 = 0
+    /\ oA_PBY_7 = 0
+    /\ oB_PAX_1 = 0
+    /\ oB_PAX_2 = 0
+    /\ oB_PAX_3 = 0
+    /\ oB_PAX_4 = 0
+    /\ oB_PAX_5 = 0
+    /\ oB_PAX_6 = 0
+    /\ oB_PAX_7 = 0
+    /\ oB_PAY_1 = 0
+    /\ oB_PAY_2 = 0
+    /\ oB_PAY_3 = 0
+    /\ oB_PAY_4 = 0
+    /\ oB_PAY_5 = 0
+    /\ oB_PAY_6 = 0
+    /\ oB_PAY_7 = 0
+    /\ oB_PBX_1 = 0
+    /\ oB_PBX_2 = 0
+    /\ oB_PBX_3 = 0
+    /\ oB_PBX_4 = 0
+    /\ oB_PBX_5 = 0
+    /\ oB_PBX_6 = 0
+    /\ oB_PBX_7 = 0
+    /\ oB_PBY_1 = 0
+    /\ oB_PBY_2 = 0
+    /\ oB_PBY_3 = 0
+    /\ oB_PBY_4 = 0
+    /\ oB_PBY_5 = 0
+    /\ oB_PBY_6 = 0
+    /\ oB_PBY_7 = 0
+    /\ nX_I_1 = N1 - ZX[1]
+    /\ nX_I_2 = N1 - ZX[2]
+    /\ nX_I_3 = N1 - ZX[3]
+    /\ nX_I_4 = N1 - ZX[4]
+    /\ nX_I_5 = N1 - ZX[5]
+    /\ nX_I_6 = N1 - ZX[6]
+    /\ nX_I_7 = N1 - ZX[7]
+    /\ nX_R_P0X_1 = 0
+    /\ nX_R_P0X_2 = 0
+    /\ nX_R_P0X_3 = 0
+    /\ nX_R_P0X_4 = 0
+    /\ nX_R_P0X_5 = 0
+    /\ nX_R_P0X_6 = 0
+    /\ nX_R_P0X_7 = 0
+    /\ nX_R_PAX_1 = 0
+    /\ nX_R_PAX_2 = 0
+    /\ nX_R_PAX_3 = 0
+    /\ nX_R_PAX_4 = 0
+    /\ nX_R_PAX_5 = 0
+    /\ nX_R_PAX_6 = 0
+    /\ nX_R_PAX_7 = 0
+    /\ nX_R_PBX_1 = 0
+    /\ nX_R_PBX_2 = 0
+    /\ nX_R_PBX_3 = 0
+    /\ nX_R_PBX_4 = 0
+    /\ nX_R_PBX_5 = 0
+    /\ nX_R_PBX_6 = 0
+    /\ nX_R_PBX_7 = 0
+    /\ nX_FA_1 = 0
+    /\ nX_FA_2 = 0
+    /\ nX_FA_3 = 0
+    /\ nX_FA_4 = 0
+    /\ nX_FA_5 = 0
+    /\ nX_FA_6 = 0
+    /\ nX_FA_7 = 0
+    /\ nX_FB_1 = 0
+    /\ nX_FB_2 = 0
+    /\ nX_FB_3 = 0
+    /\ nX_FB_4 = 0
+    /\ nX_FB_5 = 0
+    /\ nX_FB_6 = 0
+    /\ nX_FB_7 = 0
+    /\ nY_I_1 = N1 - ZY[1]
+    /\ nY_I_2 = N1 - ZY[2]
+    /\ nY_I_3 = N1 - ZY[3]
+    /\ nY_I_4 = N1 - ZY[4]
+    /\ nY_I_5 = N1 - ZY[5]
+    /\ nY_I_6 = N1 - ZY[6]
+    /\ nY_I_7 = N1 - ZY[7]
+    /\ nY_R_P0Y_1 = 0
+    /\ nY_R_P0Y_2 = 0
+    /\ nY_R_P0Y_3 = 0
+    /\ nY_R_P0Y_4 = 0
+    /\ nY_R_P0Y_5 = 0
+    /\ nY_R_P0Y_6 = 0
+    /\ nY_R_P0Y_7 = 0
+    /\ nY_R_PAY_1 = 0
+    /\ nY_R_PAY_2 = 0
+    /\ nY_R_PAY_3 = 0
+    /\ nY_R_PAY_4 = 0
+    /\ nY_R_PAY_5 = 0
+    /\ nY_R_PAY_6 = 0
+    /\ nY_R_PAY_7 = 0
+    /\ nY_R_PBY_1 = 0
+    /\ nY_R_PBY_2 = 0
+    /\ nY_R_PBY_3 = 0
+    /\ nY_R_PBY_4 = 0
+    /\ nY_R_PBY_5 = 0
+    /\ nY_R_PBY_6 = 0
+    /\ nY_R_PBY_7 = 0
+    /\ nY_FA_1 = 0
+    /\ nY_FA_2 = 0
+    /\ nY_FA_3 = 0
+    /\ nY_FA_4 = 0
+    /\ nY_FA_5 = 0
+    /\ nY_FA_6 = 0
+    /\ nY_FA_7 = 0
+    /\ nY_FB_1 = 0
+    /\ nY_FB_2 = 0
+    /\ nY_FB_3 = 0
+    /\ nY_FB_4 = 0
+    /\ nY_FB_5 = 0
+    /\ nY_FB_6 = 0
+    /\ nY_FB_7 = 0
+    /\ side_1 = 1
+    /\ side_2 = 1
+    /\ side_3 = 1
+    /\ side_4 = 1
+    /\ side_5 = 1
+    /\ side_6 = 1
+    /\ side_7 = 1
     /\ certs = {}
-    /\ side = [i \in Regions |-> 1]
 
 \* old epoch: sign finality
 Step_oI_oA ==
     /\ TRUE
-    /\ \E k \in [Regions -> 0..N0] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= oI[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ oI' = [i \in Regions |-> oI[i] - k[i]]
-        /\ oA' = [i \in Regions |-> oA[i] + k[i]]
-    /\ UNCHANGED <<oB, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_I, nX_R_P0X, nX_R_PAX, nX_R_PBX, nX_FA, nX_FB, nY_I, nY_R_P0Y, nY_R_PAY, nY_R_PBY, nY_FA, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N0, k2 \in 0..N0, k3 \in 0..N0, k4 \in 0..N0, k5 \in 0..N0, k6 \in 0..N0, k7 \in 0..N0 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= oI_1 /\ (k1 > 0 => side_1 # 0)
+        /\ oI_1' = oI_1 - k1 /\ oA_1' = oA_1 + k1
+        /\ k2 <= oI_2 /\ (k2 > 0 => side_2 # 0)
+        /\ oI_2' = oI_2 - k2 /\ oA_2' = oA_2 + k2
+        /\ k3 <= oI_3 /\ (k3 > 0 => side_3 # 0)
+        /\ oI_3' = oI_3 - k3 /\ oA_3' = oA_3 + k3
+        /\ k4 <= oI_4 /\ (k4 > 0 => side_4 # 0)
+        /\ oI_4' = oI_4 - k4 /\ oA_4' = oA_4 + k4
+        /\ k5 <= oI_5 /\ (k5 > 0 => side_5 # 0)
+        /\ oI_5' = oI_5 - k5 /\ oA_5' = oA_5 + k5
+        /\ k6 <= oI_6 /\ (k6 > 0 => side_6 # 0)
+        /\ oI_6' = oI_6 - k6 /\ oA_6' = oA_6 + k6
+        /\ k7 <= oI_7 /\ (k7 > 0 => side_7 # 0)
+        /\ oI_7' = oI_7 - k7 /\ oA_7' = oA_7 + k7
+    /\ UNCHANGED <<oB_1, oB_2, oB_3, oB_4, oB_5, oB_6, oB_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_I_1, nX_I_2, nX_I_3, nX_I_4, nX_I_5, nX_I_6, nX_I_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_I_1, nY_I_2, nY_I_3, nY_I_4, nY_I_5, nY_I_6, nY_I_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* old epoch: sign finality
 Step_oI_oB ==
     /\ TRUE
-    /\ \E k \in [Regions -> 0..N0] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= oI[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ oI' = [i \in Regions |-> oI[i] - k[i]]
-        /\ oB' = [i \in Regions |-> oB[i] + k[i]]
-    /\ UNCHANGED <<oA, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_I, nX_R_P0X, nX_R_PAX, nX_R_PBX, nX_FA, nX_FB, nY_I, nY_R_P0Y, nY_R_PAY, nY_R_PBY, nY_FA, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N0, k2 \in 0..N0, k3 \in 0..N0, k4 \in 0..N0, k5 \in 0..N0, k6 \in 0..N0, k7 \in 0..N0 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= oI_1 /\ (k1 > 0 => side_1 # 0)
+        /\ oI_1' = oI_1 - k1 /\ oB_1' = oB_1 + k1
+        /\ k2 <= oI_2 /\ (k2 > 0 => side_2 # 0)
+        /\ oI_2' = oI_2 - k2 /\ oB_2' = oB_2 + k2
+        /\ k3 <= oI_3 /\ (k3 > 0 => side_3 # 0)
+        /\ oI_3' = oI_3 - k3 /\ oB_3' = oB_3 + k3
+        /\ k4 <= oI_4 /\ (k4 > 0 => side_4 # 0)
+        /\ oI_4' = oI_4 - k4 /\ oB_4' = oB_4 + k4
+        /\ k5 <= oI_5 /\ (k5 > 0 => side_5 # 0)
+        /\ oI_5' = oI_5 - k5 /\ oB_5' = oB_5 + k5
+        /\ k6 <= oI_6 /\ (k6 > 0 => side_6 # 0)
+        /\ oI_6' = oI_6 - k6 /\ oB_6' = oB_6 + k6
+        /\ k7 <= oI_7 /\ (k7 > 0 => side_7 # 0)
+        /\ oI_7' = oI_7 - k7 /\ oB_7' = oB_7 + k7
+    /\ UNCHANGED <<oA_1, oA_2, oA_3, oA_4, oA_5, oA_6, oA_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_I_1, nX_I_2, nX_I_3, nX_I_4, nX_I_5, nX_I_6, nX_I_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_I_1, nY_I_2, nY_I_3, nY_I_4, nY_I_5, nY_I_6, nY_I_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* old epoch: sign COMMIT P0X
 Step_oI_oI_P0X ==
     /\ TRUE
-    /\ \E k \in [Regions -> 0..N0] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= oI[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ oI' = [i \in Regions |-> oI[i] - k[i]]
-        /\ oI_P0X' = [i \in Regions |-> oI_P0X[i] + k[i]]
-    /\ UNCHANGED <<oA, oB, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_I, nX_R_P0X, nX_R_PAX, nX_R_PBX, nX_FA, nX_FB, nY_I, nY_R_P0Y, nY_R_PAY, nY_R_PBY, nY_FA, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N0, k2 \in 0..N0, k3 \in 0..N0, k4 \in 0..N0, k5 \in 0..N0, k6 \in 0..N0, k7 \in 0..N0 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= oI_1 /\ (k1 > 0 => side_1 # 0)
+        /\ oI_1' = oI_1 - k1 /\ oI_P0X_1' = oI_P0X_1 + k1
+        /\ k2 <= oI_2 /\ (k2 > 0 => side_2 # 0)
+        /\ oI_2' = oI_2 - k2 /\ oI_P0X_2' = oI_P0X_2 + k2
+        /\ k3 <= oI_3 /\ (k3 > 0 => side_3 # 0)
+        /\ oI_3' = oI_3 - k3 /\ oI_P0X_3' = oI_P0X_3 + k3
+        /\ k4 <= oI_4 /\ (k4 > 0 => side_4 # 0)
+        /\ oI_4' = oI_4 - k4 /\ oI_P0X_4' = oI_P0X_4 + k4
+        /\ k5 <= oI_5 /\ (k5 > 0 => side_5 # 0)
+        /\ oI_5' = oI_5 - k5 /\ oI_P0X_5' = oI_P0X_5 + k5
+        /\ k6 <= oI_6 /\ (k6 > 0 => side_6 # 0)
+        /\ oI_6' = oI_6 - k6 /\ oI_P0X_6' = oI_P0X_6 + k6
+        /\ k7 <= oI_7 /\ (k7 > 0 => side_7 # 0)
+        /\ oI_7' = oI_7 - k7 /\ oI_P0X_7' = oI_P0X_7 + k7
+    /\ UNCHANGED <<oA_1, oA_2, oA_3, oA_4, oA_5, oA_6, oA_7, oB_1, oB_2, oB_3, oB_4, oB_5, oB_6, oB_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_I_1, nX_I_2, nX_I_3, nX_I_4, nX_I_5, nX_I_6, nX_I_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_I_1, nY_I_2, nY_I_3, nY_I_4, nY_I_5, nY_I_6, nY_I_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* old epoch: sign COMMIT P0Y
 Step_oI_oI_P0Y ==
     /\ TRUE
-    /\ \E k \in [Regions -> 0..N0] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= oI[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ oI' = [i \in Regions |-> oI[i] - k[i]]
-        /\ oI_P0Y' = [i \in Regions |-> oI_P0Y[i] + k[i]]
-    /\ UNCHANGED <<oA, oB, oI_P0X, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_I, nX_R_P0X, nX_R_PAX, nX_R_PBX, nX_FA, nX_FB, nY_I, nY_R_P0Y, nY_R_PAY, nY_R_PBY, nY_FA, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N0, k2 \in 0..N0, k3 \in 0..N0, k4 \in 0..N0, k5 \in 0..N0, k6 \in 0..N0, k7 \in 0..N0 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= oI_1 /\ (k1 > 0 => side_1 # 0)
+        /\ oI_1' = oI_1 - k1 /\ oI_P0Y_1' = oI_P0Y_1 + k1
+        /\ k2 <= oI_2 /\ (k2 > 0 => side_2 # 0)
+        /\ oI_2' = oI_2 - k2 /\ oI_P0Y_2' = oI_P0Y_2 + k2
+        /\ k3 <= oI_3 /\ (k3 > 0 => side_3 # 0)
+        /\ oI_3' = oI_3 - k3 /\ oI_P0Y_3' = oI_P0Y_3 + k3
+        /\ k4 <= oI_4 /\ (k4 > 0 => side_4 # 0)
+        /\ oI_4' = oI_4 - k4 /\ oI_P0Y_4' = oI_P0Y_4 + k4
+        /\ k5 <= oI_5 /\ (k5 > 0 => side_5 # 0)
+        /\ oI_5' = oI_5 - k5 /\ oI_P0Y_5' = oI_P0Y_5 + k5
+        /\ k6 <= oI_6 /\ (k6 > 0 => side_6 # 0)
+        /\ oI_6' = oI_6 - k6 /\ oI_P0Y_6' = oI_P0Y_6 + k6
+        /\ k7 <= oI_7 /\ (k7 > 0 => side_7 # 0)
+        /\ oI_7' = oI_7 - k7 /\ oI_P0Y_7' = oI_P0Y_7 + k7
+    /\ UNCHANGED <<oA_1, oA_2, oA_3, oA_4, oA_5, oA_6, oA_7, oB_1, oB_2, oB_3, oB_4, oB_5, oB_6, oB_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_I_1, nX_I_2, nX_I_3, nX_I_4, nX_I_5, nX_I_6, nX_I_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_I_1, nY_I_2, nY_I_3, nY_I_4, nY_I_5, nY_I_6, nY_I_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* old epoch: sign COMMIT PAX
 Step_oI_oI_PAX ==
     /\ "FinOldA" \in certs
-    /\ \E k \in [Regions -> 0..N0] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= oI[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ oI' = [i \in Regions |-> oI[i] - k[i]]
-        /\ oI_PAX' = [i \in Regions |-> oI_PAX[i] + k[i]]
-    /\ UNCHANGED <<oA, oB, oI_P0X, oI_P0Y, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_I, nX_R_P0X, nX_R_PAX, nX_R_PBX, nX_FA, nX_FB, nY_I, nY_R_P0Y, nY_R_PAY, nY_R_PBY, nY_FA, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N0, k2 \in 0..N0, k3 \in 0..N0, k4 \in 0..N0, k5 \in 0..N0, k6 \in 0..N0, k7 \in 0..N0 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= oI_1 /\ (k1 > 0 => side_1 # 0)
+        /\ oI_1' = oI_1 - k1 /\ oI_PAX_1' = oI_PAX_1 + k1
+        /\ k2 <= oI_2 /\ (k2 > 0 => side_2 # 0)
+        /\ oI_2' = oI_2 - k2 /\ oI_PAX_2' = oI_PAX_2 + k2
+        /\ k3 <= oI_3 /\ (k3 > 0 => side_3 # 0)
+        /\ oI_3' = oI_3 - k3 /\ oI_PAX_3' = oI_PAX_3 + k3
+        /\ k4 <= oI_4 /\ (k4 > 0 => side_4 # 0)
+        /\ oI_4' = oI_4 - k4 /\ oI_PAX_4' = oI_PAX_4 + k4
+        /\ k5 <= oI_5 /\ (k5 > 0 => side_5 # 0)
+        /\ oI_5' = oI_5 - k5 /\ oI_PAX_5' = oI_PAX_5 + k5
+        /\ k6 <= oI_6 /\ (k6 > 0 => side_6 # 0)
+        /\ oI_6' = oI_6 - k6 /\ oI_PAX_6' = oI_PAX_6 + k6
+        /\ k7 <= oI_7 /\ (k7 > 0 => side_7 # 0)
+        /\ oI_7' = oI_7 - k7 /\ oI_PAX_7' = oI_PAX_7 + k7
+    /\ UNCHANGED <<oA_1, oA_2, oA_3, oA_4, oA_5, oA_6, oA_7, oB_1, oB_2, oB_3, oB_4, oB_5, oB_6, oB_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_I_1, nX_I_2, nX_I_3, nX_I_4, nX_I_5, nX_I_6, nX_I_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_I_1, nY_I_2, nY_I_3, nY_I_4, nY_I_5, nY_I_6, nY_I_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* old epoch: sign COMMIT PAY
 Step_oI_oI_PAY ==
     /\ "FinOldA" \in certs
-    /\ \E k \in [Regions -> 0..N0] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= oI[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ oI' = [i \in Regions |-> oI[i] - k[i]]
-        /\ oI_PAY' = [i \in Regions |-> oI_PAY[i] + k[i]]
-    /\ UNCHANGED <<oA, oB, oI_P0X, oI_P0Y, oI_PAX, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_I, nX_R_P0X, nX_R_PAX, nX_R_PBX, nX_FA, nX_FB, nY_I, nY_R_P0Y, nY_R_PAY, nY_R_PBY, nY_FA, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N0, k2 \in 0..N0, k3 \in 0..N0, k4 \in 0..N0, k5 \in 0..N0, k6 \in 0..N0, k7 \in 0..N0 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= oI_1 /\ (k1 > 0 => side_1 # 0)
+        /\ oI_1' = oI_1 - k1 /\ oI_PAY_1' = oI_PAY_1 + k1
+        /\ k2 <= oI_2 /\ (k2 > 0 => side_2 # 0)
+        /\ oI_2' = oI_2 - k2 /\ oI_PAY_2' = oI_PAY_2 + k2
+        /\ k3 <= oI_3 /\ (k3 > 0 => side_3 # 0)
+        /\ oI_3' = oI_3 - k3 /\ oI_PAY_3' = oI_PAY_3 + k3
+        /\ k4 <= oI_4 /\ (k4 > 0 => side_4 # 0)
+        /\ oI_4' = oI_4 - k4 /\ oI_PAY_4' = oI_PAY_4 + k4
+        /\ k5 <= oI_5 /\ (k5 > 0 => side_5 # 0)
+        /\ oI_5' = oI_5 - k5 /\ oI_PAY_5' = oI_PAY_5 + k5
+        /\ k6 <= oI_6 /\ (k6 > 0 => side_6 # 0)
+        /\ oI_6' = oI_6 - k6 /\ oI_PAY_6' = oI_PAY_6 + k6
+        /\ k7 <= oI_7 /\ (k7 > 0 => side_7 # 0)
+        /\ oI_7' = oI_7 - k7 /\ oI_PAY_7' = oI_PAY_7 + k7
+    /\ UNCHANGED <<oA_1, oA_2, oA_3, oA_4, oA_5, oA_6, oA_7, oB_1, oB_2, oB_3, oB_4, oB_5, oB_6, oB_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_I_1, nX_I_2, nX_I_3, nX_I_4, nX_I_5, nX_I_6, nX_I_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_I_1, nY_I_2, nY_I_3, nY_I_4, nY_I_5, nY_I_6, nY_I_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* old epoch: sign COMMIT PBX
 Step_oI_oI_PBX ==
     /\ "FinOldB" \in certs
-    /\ \E k \in [Regions -> 0..N0] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= oI[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ oI' = [i \in Regions |-> oI[i] - k[i]]
-        /\ oI_PBX' = [i \in Regions |-> oI_PBX[i] + k[i]]
-    /\ UNCHANGED <<oA, oB, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_I, nX_R_P0X, nX_R_PAX, nX_R_PBX, nX_FA, nX_FB, nY_I, nY_R_P0Y, nY_R_PAY, nY_R_PBY, nY_FA, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N0, k2 \in 0..N0, k3 \in 0..N0, k4 \in 0..N0, k5 \in 0..N0, k6 \in 0..N0, k7 \in 0..N0 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= oI_1 /\ (k1 > 0 => side_1 # 0)
+        /\ oI_1' = oI_1 - k1 /\ oI_PBX_1' = oI_PBX_1 + k1
+        /\ k2 <= oI_2 /\ (k2 > 0 => side_2 # 0)
+        /\ oI_2' = oI_2 - k2 /\ oI_PBX_2' = oI_PBX_2 + k2
+        /\ k3 <= oI_3 /\ (k3 > 0 => side_3 # 0)
+        /\ oI_3' = oI_3 - k3 /\ oI_PBX_3' = oI_PBX_3 + k3
+        /\ k4 <= oI_4 /\ (k4 > 0 => side_4 # 0)
+        /\ oI_4' = oI_4 - k4 /\ oI_PBX_4' = oI_PBX_4 + k4
+        /\ k5 <= oI_5 /\ (k5 > 0 => side_5 # 0)
+        /\ oI_5' = oI_5 - k5 /\ oI_PBX_5' = oI_PBX_5 + k5
+        /\ k6 <= oI_6 /\ (k6 > 0 => side_6 # 0)
+        /\ oI_6' = oI_6 - k6 /\ oI_PBX_6' = oI_PBX_6 + k6
+        /\ k7 <= oI_7 /\ (k7 > 0 => side_7 # 0)
+        /\ oI_7' = oI_7 - k7 /\ oI_PBX_7' = oI_PBX_7 + k7
+    /\ UNCHANGED <<oA_1, oA_2, oA_3, oA_4, oA_5, oA_6, oA_7, oB_1, oB_2, oB_3, oB_4, oB_5, oB_6, oB_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_I_1, nX_I_2, nX_I_3, nX_I_4, nX_I_5, nX_I_6, nX_I_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_I_1, nY_I_2, nY_I_3, nY_I_4, nY_I_5, nY_I_6, nY_I_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* old epoch: sign COMMIT PBY
 Step_oI_oI_PBY ==
     /\ "FinOldB" \in certs
-    /\ \E k \in [Regions -> 0..N0] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= oI[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ oI' = [i \in Regions |-> oI[i] - k[i]]
-        /\ oI_PBY' = [i \in Regions |-> oI_PBY[i] + k[i]]
-    /\ UNCHANGED <<oA, oB, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_I, nX_R_P0X, nX_R_PAX, nX_R_PBX, nX_FA, nX_FB, nY_I, nY_R_P0Y, nY_R_PAY, nY_R_PBY, nY_FA, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N0, k2 \in 0..N0, k3 \in 0..N0, k4 \in 0..N0, k5 \in 0..N0, k6 \in 0..N0, k7 \in 0..N0 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= oI_1 /\ (k1 > 0 => side_1 # 0)
+        /\ oI_1' = oI_1 - k1 /\ oI_PBY_1' = oI_PBY_1 + k1
+        /\ k2 <= oI_2 /\ (k2 > 0 => side_2 # 0)
+        /\ oI_2' = oI_2 - k2 /\ oI_PBY_2' = oI_PBY_2 + k2
+        /\ k3 <= oI_3 /\ (k3 > 0 => side_3 # 0)
+        /\ oI_3' = oI_3 - k3 /\ oI_PBY_3' = oI_PBY_3 + k3
+        /\ k4 <= oI_4 /\ (k4 > 0 => side_4 # 0)
+        /\ oI_4' = oI_4 - k4 /\ oI_PBY_4' = oI_PBY_4 + k4
+        /\ k5 <= oI_5 /\ (k5 > 0 => side_5 # 0)
+        /\ oI_5' = oI_5 - k5 /\ oI_PBY_5' = oI_PBY_5 + k5
+        /\ k6 <= oI_6 /\ (k6 > 0 => side_6 # 0)
+        /\ oI_6' = oI_6 - k6 /\ oI_PBY_6' = oI_PBY_6 + k6
+        /\ k7 <= oI_7 /\ (k7 > 0 => side_7 # 0)
+        /\ oI_7' = oI_7 - k7 /\ oI_PBY_7' = oI_PBY_7 + k7
+    /\ UNCHANGED <<oA_1, oA_2, oA_3, oA_4, oA_5, oA_6, oA_7, oB_1, oB_2, oB_3, oB_4, oB_5, oB_6, oB_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_I_1, nX_I_2, nX_I_3, nX_I_4, nX_I_5, nX_I_6, nX_I_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_I_1, nY_I_2, nY_I_3, nY_I_4, nY_I_5, nY_I_6, nY_I_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* old epoch: sign COMMIT PAX
 Step_oA_oA_PAX ==
     /\ "FinOldA" \in certs
-    /\ \E k \in [Regions -> 0..N0] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= oA[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ oA' = [i \in Regions |-> oA[i] - k[i]]
-        /\ oA_PAX' = [i \in Regions |-> oA_PAX[i] + k[i]]
-    /\ UNCHANGED <<oI, oB, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_I, nX_R_P0X, nX_R_PAX, nX_R_PBX, nX_FA, nX_FB, nY_I, nY_R_P0Y, nY_R_PAY, nY_R_PBY, nY_FA, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N0, k2 \in 0..N0, k3 \in 0..N0, k4 \in 0..N0, k5 \in 0..N0, k6 \in 0..N0, k7 \in 0..N0 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= oA_1 /\ (k1 > 0 => side_1 # 0)
+        /\ oA_1' = oA_1 - k1 /\ oA_PAX_1' = oA_PAX_1 + k1
+        /\ k2 <= oA_2 /\ (k2 > 0 => side_2 # 0)
+        /\ oA_2' = oA_2 - k2 /\ oA_PAX_2' = oA_PAX_2 + k2
+        /\ k3 <= oA_3 /\ (k3 > 0 => side_3 # 0)
+        /\ oA_3' = oA_3 - k3 /\ oA_PAX_3' = oA_PAX_3 + k3
+        /\ k4 <= oA_4 /\ (k4 > 0 => side_4 # 0)
+        /\ oA_4' = oA_4 - k4 /\ oA_PAX_4' = oA_PAX_4 + k4
+        /\ k5 <= oA_5 /\ (k5 > 0 => side_5 # 0)
+        /\ oA_5' = oA_5 - k5 /\ oA_PAX_5' = oA_PAX_5 + k5
+        /\ k6 <= oA_6 /\ (k6 > 0 => side_6 # 0)
+        /\ oA_6' = oA_6 - k6 /\ oA_PAX_6' = oA_PAX_6 + k6
+        /\ k7 <= oA_7 /\ (k7 > 0 => side_7 # 0)
+        /\ oA_7' = oA_7 - k7 /\ oA_PAX_7' = oA_PAX_7 + k7
+    /\ UNCHANGED <<oI_1, oI_2, oI_3, oI_4, oI_5, oI_6, oI_7, oB_1, oB_2, oB_3, oB_4, oB_5, oB_6, oB_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_I_1, nX_I_2, nX_I_3, nX_I_4, nX_I_5, nX_I_6, nX_I_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_I_1, nY_I_2, nY_I_3, nY_I_4, nY_I_5, nY_I_6, nY_I_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* old epoch: sign COMMIT PAY
 Step_oA_oA_PAY ==
     /\ "FinOldA" \in certs
-    /\ \E k \in [Regions -> 0..N0] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= oA[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ oA' = [i \in Regions |-> oA[i] - k[i]]
-        /\ oA_PAY' = [i \in Regions |-> oA_PAY[i] + k[i]]
-    /\ UNCHANGED <<oI, oB, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_I, nX_R_P0X, nX_R_PAX, nX_R_PBX, nX_FA, nX_FB, nY_I, nY_R_P0Y, nY_R_PAY, nY_R_PBY, nY_FA, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N0, k2 \in 0..N0, k3 \in 0..N0, k4 \in 0..N0, k5 \in 0..N0, k6 \in 0..N0, k7 \in 0..N0 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= oA_1 /\ (k1 > 0 => side_1 # 0)
+        /\ oA_1' = oA_1 - k1 /\ oA_PAY_1' = oA_PAY_1 + k1
+        /\ k2 <= oA_2 /\ (k2 > 0 => side_2 # 0)
+        /\ oA_2' = oA_2 - k2 /\ oA_PAY_2' = oA_PAY_2 + k2
+        /\ k3 <= oA_3 /\ (k3 > 0 => side_3 # 0)
+        /\ oA_3' = oA_3 - k3 /\ oA_PAY_3' = oA_PAY_3 + k3
+        /\ k4 <= oA_4 /\ (k4 > 0 => side_4 # 0)
+        /\ oA_4' = oA_4 - k4 /\ oA_PAY_4' = oA_PAY_4 + k4
+        /\ k5 <= oA_5 /\ (k5 > 0 => side_5 # 0)
+        /\ oA_5' = oA_5 - k5 /\ oA_PAY_5' = oA_PAY_5 + k5
+        /\ k6 <= oA_6 /\ (k6 > 0 => side_6 # 0)
+        /\ oA_6' = oA_6 - k6 /\ oA_PAY_6' = oA_PAY_6 + k6
+        /\ k7 <= oA_7 /\ (k7 > 0 => side_7 # 0)
+        /\ oA_7' = oA_7 - k7 /\ oA_PAY_7' = oA_PAY_7 + k7
+    /\ UNCHANGED <<oI_1, oI_2, oI_3, oI_4, oI_5, oI_6, oI_7, oB_1, oB_2, oB_3, oB_4, oB_5, oB_6, oB_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_I_1, nX_I_2, nX_I_3, nX_I_4, nX_I_5, nX_I_6, nX_I_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_I_1, nY_I_2, nY_I_3, nY_I_4, nY_I_5, nY_I_6, nY_I_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* old epoch: sign COMMIT PBX
 Step_oA_oA_PBX ==
     /\ "FinOldB" \in certs
-    /\ \E k \in [Regions -> 0..N0] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= oA[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ oA' = [i \in Regions |-> oA[i] - k[i]]
-        /\ oA_PBX' = [i \in Regions |-> oA_PBX[i] + k[i]]
-    /\ UNCHANGED <<oI, oB, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBY, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_I, nX_R_P0X, nX_R_PAX, nX_R_PBX, nX_FA, nX_FB, nY_I, nY_R_P0Y, nY_R_PAY, nY_R_PBY, nY_FA, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N0, k2 \in 0..N0, k3 \in 0..N0, k4 \in 0..N0, k5 \in 0..N0, k6 \in 0..N0, k7 \in 0..N0 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= oA_1 /\ (k1 > 0 => side_1 # 0)
+        /\ oA_1' = oA_1 - k1 /\ oA_PBX_1' = oA_PBX_1 + k1
+        /\ k2 <= oA_2 /\ (k2 > 0 => side_2 # 0)
+        /\ oA_2' = oA_2 - k2 /\ oA_PBX_2' = oA_PBX_2 + k2
+        /\ k3 <= oA_3 /\ (k3 > 0 => side_3 # 0)
+        /\ oA_3' = oA_3 - k3 /\ oA_PBX_3' = oA_PBX_3 + k3
+        /\ k4 <= oA_4 /\ (k4 > 0 => side_4 # 0)
+        /\ oA_4' = oA_4 - k4 /\ oA_PBX_4' = oA_PBX_4 + k4
+        /\ k5 <= oA_5 /\ (k5 > 0 => side_5 # 0)
+        /\ oA_5' = oA_5 - k5 /\ oA_PBX_5' = oA_PBX_5 + k5
+        /\ k6 <= oA_6 /\ (k6 > 0 => side_6 # 0)
+        /\ oA_6' = oA_6 - k6 /\ oA_PBX_6' = oA_PBX_6 + k6
+        /\ k7 <= oA_7 /\ (k7 > 0 => side_7 # 0)
+        /\ oA_7' = oA_7 - k7 /\ oA_PBX_7' = oA_PBX_7 + k7
+    /\ UNCHANGED <<oI_1, oI_2, oI_3, oI_4, oI_5, oI_6, oI_7, oB_1, oB_2, oB_3, oB_4, oB_5, oB_6, oB_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_I_1, nX_I_2, nX_I_3, nX_I_4, nX_I_5, nX_I_6, nX_I_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_I_1, nY_I_2, nY_I_3, nY_I_4, nY_I_5, nY_I_6, nY_I_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* old epoch: sign COMMIT PBY
 Step_oA_oA_PBY ==
     /\ "FinOldB" \in certs
-    /\ \E k \in [Regions -> 0..N0] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= oA[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ oA' = [i \in Regions |-> oA[i] - k[i]]
-        /\ oA_PBY' = [i \in Regions |-> oA_PBY[i] + k[i]]
-    /\ UNCHANGED <<oI, oB, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_I, nX_R_P0X, nX_R_PAX, nX_R_PBX, nX_FA, nX_FB, nY_I, nY_R_P0Y, nY_R_PAY, nY_R_PBY, nY_FA, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N0, k2 \in 0..N0, k3 \in 0..N0, k4 \in 0..N0, k5 \in 0..N0, k6 \in 0..N0, k7 \in 0..N0 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= oA_1 /\ (k1 > 0 => side_1 # 0)
+        /\ oA_1' = oA_1 - k1 /\ oA_PBY_1' = oA_PBY_1 + k1
+        /\ k2 <= oA_2 /\ (k2 > 0 => side_2 # 0)
+        /\ oA_2' = oA_2 - k2 /\ oA_PBY_2' = oA_PBY_2 + k2
+        /\ k3 <= oA_3 /\ (k3 > 0 => side_3 # 0)
+        /\ oA_3' = oA_3 - k3 /\ oA_PBY_3' = oA_PBY_3 + k3
+        /\ k4 <= oA_4 /\ (k4 > 0 => side_4 # 0)
+        /\ oA_4' = oA_4 - k4 /\ oA_PBY_4' = oA_PBY_4 + k4
+        /\ k5 <= oA_5 /\ (k5 > 0 => side_5 # 0)
+        /\ oA_5' = oA_5 - k5 /\ oA_PBY_5' = oA_PBY_5 + k5
+        /\ k6 <= oA_6 /\ (k6 > 0 => side_6 # 0)
+        /\ oA_6' = oA_6 - k6 /\ oA_PBY_6' = oA_PBY_6 + k6
+        /\ k7 <= oA_7 /\ (k7 > 0 => side_7 # 0)
+        /\ oA_7' = oA_7 - k7 /\ oA_PBY_7' = oA_PBY_7 + k7
+    /\ UNCHANGED <<oI_1, oI_2, oI_3, oI_4, oI_5, oI_6, oI_7, oB_1, oB_2, oB_3, oB_4, oB_5, oB_6, oB_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_I_1, nX_I_2, nX_I_3, nX_I_4, nX_I_5, nX_I_6, nX_I_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_I_1, nY_I_2, nY_I_3, nY_I_4, nY_I_5, nY_I_6, nY_I_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* old epoch: sign COMMIT PAX
 Step_oB_oB_PAX ==
     /\ "FinOldA" \in certs
-    /\ \E k \in [Regions -> 0..N0] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= oB[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ oB' = [i \in Regions |-> oB[i] - k[i]]
-        /\ oB_PAX' = [i \in Regions |-> oB_PAX[i] + k[i]]
-    /\ UNCHANGED <<oI, oA, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAY, oB_PBX, oB_PBY, nX_I, nX_R_P0X, nX_R_PAX, nX_R_PBX, nX_FA, nX_FB, nY_I, nY_R_P0Y, nY_R_PAY, nY_R_PBY, nY_FA, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N0, k2 \in 0..N0, k3 \in 0..N0, k4 \in 0..N0, k5 \in 0..N0, k6 \in 0..N0, k7 \in 0..N0 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= oB_1 /\ (k1 > 0 => side_1 # 0)
+        /\ oB_1' = oB_1 - k1 /\ oB_PAX_1' = oB_PAX_1 + k1
+        /\ k2 <= oB_2 /\ (k2 > 0 => side_2 # 0)
+        /\ oB_2' = oB_2 - k2 /\ oB_PAX_2' = oB_PAX_2 + k2
+        /\ k3 <= oB_3 /\ (k3 > 0 => side_3 # 0)
+        /\ oB_3' = oB_3 - k3 /\ oB_PAX_3' = oB_PAX_3 + k3
+        /\ k4 <= oB_4 /\ (k4 > 0 => side_4 # 0)
+        /\ oB_4' = oB_4 - k4 /\ oB_PAX_4' = oB_PAX_4 + k4
+        /\ k5 <= oB_5 /\ (k5 > 0 => side_5 # 0)
+        /\ oB_5' = oB_5 - k5 /\ oB_PAX_5' = oB_PAX_5 + k5
+        /\ k6 <= oB_6 /\ (k6 > 0 => side_6 # 0)
+        /\ oB_6' = oB_6 - k6 /\ oB_PAX_6' = oB_PAX_6 + k6
+        /\ k7 <= oB_7 /\ (k7 > 0 => side_7 # 0)
+        /\ oB_7' = oB_7 - k7 /\ oB_PAX_7' = oB_PAX_7 + k7
+    /\ UNCHANGED <<oI_1, oI_2, oI_3, oI_4, oI_5, oI_6, oI_7, oA_1, oA_2, oA_3, oA_4, oA_5, oA_6, oA_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_I_1, nX_I_2, nX_I_3, nX_I_4, nX_I_5, nX_I_6, nX_I_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_I_1, nY_I_2, nY_I_3, nY_I_4, nY_I_5, nY_I_6, nY_I_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* old epoch: sign COMMIT PAY
 Step_oB_oB_PAY ==
     /\ "FinOldA" \in certs
-    /\ \E k \in [Regions -> 0..N0] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= oB[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ oB' = [i \in Regions |-> oB[i] - k[i]]
-        /\ oB_PAY' = [i \in Regions |-> oB_PAY[i] + k[i]]
-    /\ UNCHANGED <<oI, oA, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PBX, oB_PBY, nX_I, nX_R_P0X, nX_R_PAX, nX_R_PBX, nX_FA, nX_FB, nY_I, nY_R_P0Y, nY_R_PAY, nY_R_PBY, nY_FA, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N0, k2 \in 0..N0, k3 \in 0..N0, k4 \in 0..N0, k5 \in 0..N0, k6 \in 0..N0, k7 \in 0..N0 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= oB_1 /\ (k1 > 0 => side_1 # 0)
+        /\ oB_1' = oB_1 - k1 /\ oB_PAY_1' = oB_PAY_1 + k1
+        /\ k2 <= oB_2 /\ (k2 > 0 => side_2 # 0)
+        /\ oB_2' = oB_2 - k2 /\ oB_PAY_2' = oB_PAY_2 + k2
+        /\ k3 <= oB_3 /\ (k3 > 0 => side_3 # 0)
+        /\ oB_3' = oB_3 - k3 /\ oB_PAY_3' = oB_PAY_3 + k3
+        /\ k4 <= oB_4 /\ (k4 > 0 => side_4 # 0)
+        /\ oB_4' = oB_4 - k4 /\ oB_PAY_4' = oB_PAY_4 + k4
+        /\ k5 <= oB_5 /\ (k5 > 0 => side_5 # 0)
+        /\ oB_5' = oB_5 - k5 /\ oB_PAY_5' = oB_PAY_5 + k5
+        /\ k6 <= oB_6 /\ (k6 > 0 => side_6 # 0)
+        /\ oB_6' = oB_6 - k6 /\ oB_PAY_6' = oB_PAY_6 + k6
+        /\ k7 <= oB_7 /\ (k7 > 0 => side_7 # 0)
+        /\ oB_7' = oB_7 - k7 /\ oB_PAY_7' = oB_PAY_7 + k7
+    /\ UNCHANGED <<oI_1, oI_2, oI_3, oI_4, oI_5, oI_6, oI_7, oA_1, oA_2, oA_3, oA_4, oA_5, oA_6, oA_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_I_1, nX_I_2, nX_I_3, nX_I_4, nX_I_5, nX_I_6, nX_I_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_I_1, nY_I_2, nY_I_3, nY_I_4, nY_I_5, nY_I_6, nY_I_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* old epoch: sign COMMIT PBX
 Step_oB_oB_PBX ==
     /\ "FinOldB" \in certs
-    /\ \E k \in [Regions -> 0..N0] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= oB[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ oB' = [i \in Regions |-> oB[i] - k[i]]
-        /\ oB_PBX' = [i \in Regions |-> oB_PBX[i] + k[i]]
-    /\ UNCHANGED <<oI, oA, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBY, nX_I, nX_R_P0X, nX_R_PAX, nX_R_PBX, nX_FA, nX_FB, nY_I, nY_R_P0Y, nY_R_PAY, nY_R_PBY, nY_FA, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N0, k2 \in 0..N0, k3 \in 0..N0, k4 \in 0..N0, k5 \in 0..N0, k6 \in 0..N0, k7 \in 0..N0 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= oB_1 /\ (k1 > 0 => side_1 # 0)
+        /\ oB_1' = oB_1 - k1 /\ oB_PBX_1' = oB_PBX_1 + k1
+        /\ k2 <= oB_2 /\ (k2 > 0 => side_2 # 0)
+        /\ oB_2' = oB_2 - k2 /\ oB_PBX_2' = oB_PBX_2 + k2
+        /\ k3 <= oB_3 /\ (k3 > 0 => side_3 # 0)
+        /\ oB_3' = oB_3 - k3 /\ oB_PBX_3' = oB_PBX_3 + k3
+        /\ k4 <= oB_4 /\ (k4 > 0 => side_4 # 0)
+        /\ oB_4' = oB_4 - k4 /\ oB_PBX_4' = oB_PBX_4 + k4
+        /\ k5 <= oB_5 /\ (k5 > 0 => side_5 # 0)
+        /\ oB_5' = oB_5 - k5 /\ oB_PBX_5' = oB_PBX_5 + k5
+        /\ k6 <= oB_6 /\ (k6 > 0 => side_6 # 0)
+        /\ oB_6' = oB_6 - k6 /\ oB_PBX_6' = oB_PBX_6 + k6
+        /\ k7 <= oB_7 /\ (k7 > 0 => side_7 # 0)
+        /\ oB_7' = oB_7 - k7 /\ oB_PBX_7' = oB_PBX_7 + k7
+    /\ UNCHANGED <<oI_1, oI_2, oI_3, oI_4, oI_5, oI_6, oI_7, oA_1, oA_2, oA_3, oA_4, oA_5, oA_6, oA_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_I_1, nX_I_2, nX_I_3, nX_I_4, nX_I_5, nX_I_6, nX_I_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_I_1, nY_I_2, nY_I_3, nY_I_4, nY_I_5, nY_I_6, nY_I_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* old epoch: sign COMMIT PBY
 Step_oB_oB_PBY ==
     /\ "FinOldB" \in certs
-    /\ \E k \in [Regions -> 0..N0] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= oB[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ oB' = [i \in Regions |-> oB[i] - k[i]]
-        /\ oB_PBY' = [i \in Regions |-> oB_PBY[i] + k[i]]
-    /\ UNCHANGED <<oI, oA, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBX, nX_I, nX_R_P0X, nX_R_PAX, nX_R_PBX, nX_FA, nX_FB, nY_I, nY_R_P0Y, nY_R_PAY, nY_R_PBY, nY_FA, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N0, k2 \in 0..N0, k3 \in 0..N0, k4 \in 0..N0, k5 \in 0..N0, k6 \in 0..N0, k7 \in 0..N0 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= oB_1 /\ (k1 > 0 => side_1 # 0)
+        /\ oB_1' = oB_1 - k1 /\ oB_PBY_1' = oB_PBY_1 + k1
+        /\ k2 <= oB_2 /\ (k2 > 0 => side_2 # 0)
+        /\ oB_2' = oB_2 - k2 /\ oB_PBY_2' = oB_PBY_2 + k2
+        /\ k3 <= oB_3 /\ (k3 > 0 => side_3 # 0)
+        /\ oB_3' = oB_3 - k3 /\ oB_PBY_3' = oB_PBY_3 + k3
+        /\ k4 <= oB_4 /\ (k4 > 0 => side_4 # 0)
+        /\ oB_4' = oB_4 - k4 /\ oB_PBY_4' = oB_PBY_4 + k4
+        /\ k5 <= oB_5 /\ (k5 > 0 => side_5 # 0)
+        /\ oB_5' = oB_5 - k5 /\ oB_PBY_5' = oB_PBY_5 + k5
+        /\ k6 <= oB_6 /\ (k6 > 0 => side_6 # 0)
+        /\ oB_6' = oB_6 - k6 /\ oB_PBY_6' = oB_PBY_6 + k6
+        /\ k7 <= oB_7 /\ (k7 > 0 => side_7 # 0)
+        /\ oB_7' = oB_7 - k7 /\ oB_PBY_7' = oB_PBY_7 + k7
+    /\ UNCHANGED <<oI_1, oI_2, oI_3, oI_4, oI_5, oI_6, oI_7, oA_1, oA_2, oA_3, oA_4, oA_5, oA_6, oA_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, nX_I_1, nX_I_2, nX_I_3, nX_I_4, nX_I_5, nX_I_6, nX_I_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_I_1, nY_I_2, nY_I_3, nY_I_4, nY_I_5, nY_I_6, nY_I_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* configuration X: sign READY P0X
 Step_nX_I_nX_R_P0X ==
     /\ "CommitP0X" \in certs
-    /\ \E k \in [Regions -> 0..N1] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= nX_I[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ nX_I' = [i \in Regions |-> nX_I[i] - k[i]]
-        /\ nX_R_P0X' = [i \in Regions |-> nX_R_P0X[i] + k[i]]
-    /\ UNCHANGED <<oI, oA, oB, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_R_PAX, nX_R_PBX, nX_FA, nX_FB, nY_I, nY_R_P0Y, nY_R_PAY, nY_R_PBY, nY_FA, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N1, k2 \in 0..N1, k3 \in 0..N1, k4 \in 0..N1, k5 \in 0..N1, k6 \in 0..N1, k7 \in 0..N1 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= nX_I_1 /\ (k1 > 0 => side_1 # 0)
+        /\ nX_I_1' = nX_I_1 - k1 /\ nX_R_P0X_1' = nX_R_P0X_1 + k1
+        /\ k2 <= nX_I_2 /\ (k2 > 0 => side_2 # 0)
+        /\ nX_I_2' = nX_I_2 - k2 /\ nX_R_P0X_2' = nX_R_P0X_2 + k2
+        /\ k3 <= nX_I_3 /\ (k3 > 0 => side_3 # 0)
+        /\ nX_I_3' = nX_I_3 - k3 /\ nX_R_P0X_3' = nX_R_P0X_3 + k3
+        /\ k4 <= nX_I_4 /\ (k4 > 0 => side_4 # 0)
+        /\ nX_I_4' = nX_I_4 - k4 /\ nX_R_P0X_4' = nX_R_P0X_4 + k4
+        /\ k5 <= nX_I_5 /\ (k5 > 0 => side_5 # 0)
+        /\ nX_I_5' = nX_I_5 - k5 /\ nX_R_P0X_5' = nX_R_P0X_5 + k5
+        /\ k6 <= nX_I_6 /\ (k6 > 0 => side_6 # 0)
+        /\ nX_I_6' = nX_I_6 - k6 /\ nX_R_P0X_6' = nX_R_P0X_6 + k6
+        /\ k7 <= nX_I_7 /\ (k7 > 0 => side_7 # 0)
+        /\ nX_I_7' = nX_I_7 - k7 /\ nX_R_P0X_7' = nX_R_P0X_7 + k7
+    /\ UNCHANGED <<oI_1, oI_2, oI_3, oI_4, oI_5, oI_6, oI_7, oA_1, oA_2, oA_3, oA_4, oA_5, oA_6, oA_7, oB_1, oB_2, oB_3, oB_4, oB_5, oB_6, oB_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_I_1, nY_I_2, nY_I_3, nY_I_4, nY_I_5, nY_I_6, nY_I_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* configuration X: sign READY PAX
 Step_nX_I_nX_R_PAX ==
     /\ "CommitPAX" \in certs
-    /\ \E k \in [Regions -> 0..N1] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= nX_I[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ nX_I' = [i \in Regions |-> nX_I[i] - k[i]]
-        /\ nX_R_PAX' = [i \in Regions |-> nX_R_PAX[i] + k[i]]
-    /\ UNCHANGED <<oI, oA, oB, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_R_P0X, nX_R_PBX, nX_FA, nX_FB, nY_I, nY_R_P0Y, nY_R_PAY, nY_R_PBY, nY_FA, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N1, k2 \in 0..N1, k3 \in 0..N1, k4 \in 0..N1, k5 \in 0..N1, k6 \in 0..N1, k7 \in 0..N1 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= nX_I_1 /\ (k1 > 0 => side_1 # 0)
+        /\ nX_I_1' = nX_I_1 - k1 /\ nX_R_PAX_1' = nX_R_PAX_1 + k1
+        /\ k2 <= nX_I_2 /\ (k2 > 0 => side_2 # 0)
+        /\ nX_I_2' = nX_I_2 - k2 /\ nX_R_PAX_2' = nX_R_PAX_2 + k2
+        /\ k3 <= nX_I_3 /\ (k3 > 0 => side_3 # 0)
+        /\ nX_I_3' = nX_I_3 - k3 /\ nX_R_PAX_3' = nX_R_PAX_3 + k3
+        /\ k4 <= nX_I_4 /\ (k4 > 0 => side_4 # 0)
+        /\ nX_I_4' = nX_I_4 - k4 /\ nX_R_PAX_4' = nX_R_PAX_4 + k4
+        /\ k5 <= nX_I_5 /\ (k5 > 0 => side_5 # 0)
+        /\ nX_I_5' = nX_I_5 - k5 /\ nX_R_PAX_5' = nX_R_PAX_5 + k5
+        /\ k6 <= nX_I_6 /\ (k6 > 0 => side_6 # 0)
+        /\ nX_I_6' = nX_I_6 - k6 /\ nX_R_PAX_6' = nX_R_PAX_6 + k6
+        /\ k7 <= nX_I_7 /\ (k7 > 0 => side_7 # 0)
+        /\ nX_I_7' = nX_I_7 - k7 /\ nX_R_PAX_7' = nX_R_PAX_7 + k7
+    /\ UNCHANGED <<oI_1, oI_2, oI_3, oI_4, oI_5, oI_6, oI_7, oA_1, oA_2, oA_3, oA_4, oA_5, oA_6, oA_7, oB_1, oB_2, oB_3, oB_4, oB_5, oB_6, oB_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_I_1, nY_I_2, nY_I_3, nY_I_4, nY_I_5, nY_I_6, nY_I_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* configuration X: sign READY PBX
 Step_nX_I_nX_R_PBX ==
     /\ "CommitPBX" \in certs
-    /\ \E k \in [Regions -> 0..N1] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= nX_I[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ nX_I' = [i \in Regions |-> nX_I[i] - k[i]]
-        /\ nX_R_PBX' = [i \in Regions |-> nX_R_PBX[i] + k[i]]
-    /\ UNCHANGED <<oI, oA, oB, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_R_P0X, nX_R_PAX, nX_FA, nX_FB, nY_I, nY_R_P0Y, nY_R_PAY, nY_R_PBY, nY_FA, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N1, k2 \in 0..N1, k3 \in 0..N1, k4 \in 0..N1, k5 \in 0..N1, k6 \in 0..N1, k7 \in 0..N1 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= nX_I_1 /\ (k1 > 0 => side_1 # 0)
+        /\ nX_I_1' = nX_I_1 - k1 /\ nX_R_PBX_1' = nX_R_PBX_1 + k1
+        /\ k2 <= nX_I_2 /\ (k2 > 0 => side_2 # 0)
+        /\ nX_I_2' = nX_I_2 - k2 /\ nX_R_PBX_2' = nX_R_PBX_2 + k2
+        /\ k3 <= nX_I_3 /\ (k3 > 0 => side_3 # 0)
+        /\ nX_I_3' = nX_I_3 - k3 /\ nX_R_PBX_3' = nX_R_PBX_3 + k3
+        /\ k4 <= nX_I_4 /\ (k4 > 0 => side_4 # 0)
+        /\ nX_I_4' = nX_I_4 - k4 /\ nX_R_PBX_4' = nX_R_PBX_4 + k4
+        /\ k5 <= nX_I_5 /\ (k5 > 0 => side_5 # 0)
+        /\ nX_I_5' = nX_I_5 - k5 /\ nX_R_PBX_5' = nX_R_PBX_5 + k5
+        /\ k6 <= nX_I_6 /\ (k6 > 0 => side_6 # 0)
+        /\ nX_I_6' = nX_I_6 - k6 /\ nX_R_PBX_6' = nX_R_PBX_6 + k6
+        /\ k7 <= nX_I_7 /\ (k7 > 0 => side_7 # 0)
+        /\ nX_I_7' = nX_I_7 - k7 /\ nX_R_PBX_7' = nX_R_PBX_7 + k7
+    /\ UNCHANGED <<oI_1, oI_2, oI_3, oI_4, oI_5, oI_6, oI_7, oA_1, oA_2, oA_3, oA_4, oA_5, oA_6, oA_7, oB_1, oB_2, oB_3, oB_4, oB_5, oB_6, oB_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_I_1, nY_I_2, nY_I_3, nY_I_4, nY_I_5, nY_I_6, nY_I_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* configuration X: sign finality A at height 1
 Step_nX_I_nX_FA ==
     /\ "CommitP0X" \in certs /\ "ReadyP0X" \in certs
-    /\ \E k \in [Regions -> 0..N1] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= nX_I[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ nX_I' = [i \in Regions |-> nX_I[i] - k[i]]
-        /\ nX_FA' = [i \in Regions |-> nX_FA[i] + k[i]]
-    /\ UNCHANGED <<oI, oA, oB, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_R_P0X, nX_R_PAX, nX_R_PBX, nX_FB, nY_I, nY_R_P0Y, nY_R_PAY, nY_R_PBY, nY_FA, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N1, k2 \in 0..N1, k3 \in 0..N1, k4 \in 0..N1, k5 \in 0..N1, k6 \in 0..N1, k7 \in 0..N1 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= nX_I_1 /\ (k1 > 0 => side_1 # 0)
+        /\ nX_I_1' = nX_I_1 - k1 /\ nX_FA_1' = nX_FA_1 + k1
+        /\ k2 <= nX_I_2 /\ (k2 > 0 => side_2 # 0)
+        /\ nX_I_2' = nX_I_2 - k2 /\ nX_FA_2' = nX_FA_2 + k2
+        /\ k3 <= nX_I_3 /\ (k3 > 0 => side_3 # 0)
+        /\ nX_I_3' = nX_I_3 - k3 /\ nX_FA_3' = nX_FA_3 + k3
+        /\ k4 <= nX_I_4 /\ (k4 > 0 => side_4 # 0)
+        /\ nX_I_4' = nX_I_4 - k4 /\ nX_FA_4' = nX_FA_4 + k4
+        /\ k5 <= nX_I_5 /\ (k5 > 0 => side_5 # 0)
+        /\ nX_I_5' = nX_I_5 - k5 /\ nX_FA_5' = nX_FA_5 + k5
+        /\ k6 <= nX_I_6 /\ (k6 > 0 => side_6 # 0)
+        /\ nX_I_6' = nX_I_6 - k6 /\ nX_FA_6' = nX_FA_6 + k6
+        /\ k7 <= nX_I_7 /\ (k7 > 0 => side_7 # 0)
+        /\ nX_I_7' = nX_I_7 - k7 /\ nX_FA_7' = nX_FA_7 + k7
+    /\ UNCHANGED <<oI_1, oI_2, oI_3, oI_4, oI_5, oI_6, oI_7, oA_1, oA_2, oA_3, oA_4, oA_5, oA_6, oA_7, oB_1, oB_2, oB_3, oB_4, oB_5, oB_6, oB_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_I_1, nY_I_2, nY_I_3, nY_I_4, nY_I_5, nY_I_6, nY_I_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* configuration X: sign finality A at height 1
 Step_nX_R_P0X_nX_FA ==
     /\ "CommitP0X" \in certs /\ "ReadyP0X" \in certs
-    /\ \E k \in [Regions -> 0..N1] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= nX_R_P0X[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ nX_R_P0X' = [i \in Regions |-> nX_R_P0X[i] - k[i]]
-        /\ nX_FA' = [i \in Regions |-> nX_FA[i] + k[i]]
-    /\ UNCHANGED <<oI, oA, oB, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_I, nX_R_PAX, nX_R_PBX, nX_FB, nY_I, nY_R_P0Y, nY_R_PAY, nY_R_PBY, nY_FA, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N1, k2 \in 0..N1, k3 \in 0..N1, k4 \in 0..N1, k5 \in 0..N1, k6 \in 0..N1, k7 \in 0..N1 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= nX_R_P0X_1 /\ (k1 > 0 => side_1 # 0)
+        /\ nX_R_P0X_1' = nX_R_P0X_1 - k1 /\ nX_FA_1' = nX_FA_1 + k1
+        /\ k2 <= nX_R_P0X_2 /\ (k2 > 0 => side_2 # 0)
+        /\ nX_R_P0X_2' = nX_R_P0X_2 - k2 /\ nX_FA_2' = nX_FA_2 + k2
+        /\ k3 <= nX_R_P0X_3 /\ (k3 > 0 => side_3 # 0)
+        /\ nX_R_P0X_3' = nX_R_P0X_3 - k3 /\ nX_FA_3' = nX_FA_3 + k3
+        /\ k4 <= nX_R_P0X_4 /\ (k4 > 0 => side_4 # 0)
+        /\ nX_R_P0X_4' = nX_R_P0X_4 - k4 /\ nX_FA_4' = nX_FA_4 + k4
+        /\ k5 <= nX_R_P0X_5 /\ (k5 > 0 => side_5 # 0)
+        /\ nX_R_P0X_5' = nX_R_P0X_5 - k5 /\ nX_FA_5' = nX_FA_5 + k5
+        /\ k6 <= nX_R_P0X_6 /\ (k6 > 0 => side_6 # 0)
+        /\ nX_R_P0X_6' = nX_R_P0X_6 - k6 /\ nX_FA_6' = nX_FA_6 + k6
+        /\ k7 <= nX_R_P0X_7 /\ (k7 > 0 => side_7 # 0)
+        /\ nX_R_P0X_7' = nX_R_P0X_7 - k7 /\ nX_FA_7' = nX_FA_7 + k7
+    /\ UNCHANGED <<oI_1, oI_2, oI_3, oI_4, oI_5, oI_6, oI_7, oA_1, oA_2, oA_3, oA_4, oA_5, oA_6, oA_7, oB_1, oB_2, oB_3, oB_4, oB_5, oB_6, oB_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_I_1, nX_I_2, nX_I_3, nX_I_4, nX_I_5, nX_I_6, nX_I_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_I_1, nY_I_2, nY_I_3, nY_I_4, nY_I_5, nY_I_6, nY_I_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* configuration X: sign finality B at height 1
 Step_nX_I_nX_FB ==
     /\ "CommitP0X" \in certs /\ "ReadyP0X" \in certs
-    /\ \E k \in [Regions -> 0..N1] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= nX_I[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ nX_I' = [i \in Regions |-> nX_I[i] - k[i]]
-        /\ nX_FB' = [i \in Regions |-> nX_FB[i] + k[i]]
-    /\ UNCHANGED <<oI, oA, oB, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_R_P0X, nX_R_PAX, nX_R_PBX, nX_FA, nY_I, nY_R_P0Y, nY_R_PAY, nY_R_PBY, nY_FA, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N1, k2 \in 0..N1, k3 \in 0..N1, k4 \in 0..N1, k5 \in 0..N1, k6 \in 0..N1, k7 \in 0..N1 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= nX_I_1 /\ (k1 > 0 => side_1 # 0)
+        /\ nX_I_1' = nX_I_1 - k1 /\ nX_FB_1' = nX_FB_1 + k1
+        /\ k2 <= nX_I_2 /\ (k2 > 0 => side_2 # 0)
+        /\ nX_I_2' = nX_I_2 - k2 /\ nX_FB_2' = nX_FB_2 + k2
+        /\ k3 <= nX_I_3 /\ (k3 > 0 => side_3 # 0)
+        /\ nX_I_3' = nX_I_3 - k3 /\ nX_FB_3' = nX_FB_3 + k3
+        /\ k4 <= nX_I_4 /\ (k4 > 0 => side_4 # 0)
+        /\ nX_I_4' = nX_I_4 - k4 /\ nX_FB_4' = nX_FB_4 + k4
+        /\ k5 <= nX_I_5 /\ (k5 > 0 => side_5 # 0)
+        /\ nX_I_5' = nX_I_5 - k5 /\ nX_FB_5' = nX_FB_5 + k5
+        /\ k6 <= nX_I_6 /\ (k6 > 0 => side_6 # 0)
+        /\ nX_I_6' = nX_I_6 - k6 /\ nX_FB_6' = nX_FB_6 + k6
+        /\ k7 <= nX_I_7 /\ (k7 > 0 => side_7 # 0)
+        /\ nX_I_7' = nX_I_7 - k7 /\ nX_FB_7' = nX_FB_7 + k7
+    /\ UNCHANGED <<oI_1, oI_2, oI_3, oI_4, oI_5, oI_6, oI_7, oA_1, oA_2, oA_3, oA_4, oA_5, oA_6, oA_7, oB_1, oB_2, oB_3, oB_4, oB_5, oB_6, oB_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nY_I_1, nY_I_2, nY_I_3, nY_I_4, nY_I_5, nY_I_6, nY_I_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* configuration X: sign finality B at height 1
 Step_nX_R_P0X_nX_FB ==
     /\ "CommitP0X" \in certs /\ "ReadyP0X" \in certs
-    /\ \E k \in [Regions -> 0..N1] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= nX_R_P0X[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ nX_R_P0X' = [i \in Regions |-> nX_R_P0X[i] - k[i]]
-        /\ nX_FB' = [i \in Regions |-> nX_FB[i] + k[i]]
-    /\ UNCHANGED <<oI, oA, oB, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_I, nX_R_PAX, nX_R_PBX, nX_FA, nY_I, nY_R_P0Y, nY_R_PAY, nY_R_PBY, nY_FA, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N1, k2 \in 0..N1, k3 \in 0..N1, k4 \in 0..N1, k5 \in 0..N1, k6 \in 0..N1, k7 \in 0..N1 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= nX_R_P0X_1 /\ (k1 > 0 => side_1 # 0)
+        /\ nX_R_P0X_1' = nX_R_P0X_1 - k1 /\ nX_FB_1' = nX_FB_1 + k1
+        /\ k2 <= nX_R_P0X_2 /\ (k2 > 0 => side_2 # 0)
+        /\ nX_R_P0X_2' = nX_R_P0X_2 - k2 /\ nX_FB_2' = nX_FB_2 + k2
+        /\ k3 <= nX_R_P0X_3 /\ (k3 > 0 => side_3 # 0)
+        /\ nX_R_P0X_3' = nX_R_P0X_3 - k3 /\ nX_FB_3' = nX_FB_3 + k3
+        /\ k4 <= nX_R_P0X_4 /\ (k4 > 0 => side_4 # 0)
+        /\ nX_R_P0X_4' = nX_R_P0X_4 - k4 /\ nX_FB_4' = nX_FB_4 + k4
+        /\ k5 <= nX_R_P0X_5 /\ (k5 > 0 => side_5 # 0)
+        /\ nX_R_P0X_5' = nX_R_P0X_5 - k5 /\ nX_FB_5' = nX_FB_5 + k5
+        /\ k6 <= nX_R_P0X_6 /\ (k6 > 0 => side_6 # 0)
+        /\ nX_R_P0X_6' = nX_R_P0X_6 - k6 /\ nX_FB_6' = nX_FB_6 + k6
+        /\ k7 <= nX_R_P0X_7 /\ (k7 > 0 => side_7 # 0)
+        /\ nX_R_P0X_7' = nX_R_P0X_7 - k7 /\ nX_FB_7' = nX_FB_7 + k7
+    /\ UNCHANGED <<oI_1, oI_2, oI_3, oI_4, oI_5, oI_6, oI_7, oA_1, oA_2, oA_3, oA_4, oA_5, oA_6, oA_7, oB_1, oB_2, oB_3, oB_4, oB_5, oB_6, oB_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_I_1, nX_I_2, nX_I_3, nX_I_4, nX_I_5, nX_I_6, nX_I_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nY_I_1, nY_I_2, nY_I_3, nY_I_4, nY_I_5, nY_I_6, nY_I_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* configuration Y: sign READY P0Y
 Step_nY_I_nY_R_P0Y ==
     /\ "CommitP0Y" \in certs
-    /\ \E k \in [Regions -> 0..N1] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= nY_I[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ nY_I' = [i \in Regions |-> nY_I[i] - k[i]]
-        /\ nY_R_P0Y' = [i \in Regions |-> nY_R_P0Y[i] + k[i]]
-    /\ UNCHANGED <<oI, oA, oB, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_I, nX_R_P0X, nX_R_PAX, nX_R_PBX, nX_FA, nX_FB, nY_R_PAY, nY_R_PBY, nY_FA, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N1, k2 \in 0..N1, k3 \in 0..N1, k4 \in 0..N1, k5 \in 0..N1, k6 \in 0..N1, k7 \in 0..N1 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= nY_I_1 /\ (k1 > 0 => side_1 # 0)
+        /\ nY_I_1' = nY_I_1 - k1 /\ nY_R_P0Y_1' = nY_R_P0Y_1 + k1
+        /\ k2 <= nY_I_2 /\ (k2 > 0 => side_2 # 0)
+        /\ nY_I_2' = nY_I_2 - k2 /\ nY_R_P0Y_2' = nY_R_P0Y_2 + k2
+        /\ k3 <= nY_I_3 /\ (k3 > 0 => side_3 # 0)
+        /\ nY_I_3' = nY_I_3 - k3 /\ nY_R_P0Y_3' = nY_R_P0Y_3 + k3
+        /\ k4 <= nY_I_4 /\ (k4 > 0 => side_4 # 0)
+        /\ nY_I_4' = nY_I_4 - k4 /\ nY_R_P0Y_4' = nY_R_P0Y_4 + k4
+        /\ k5 <= nY_I_5 /\ (k5 > 0 => side_5 # 0)
+        /\ nY_I_5' = nY_I_5 - k5 /\ nY_R_P0Y_5' = nY_R_P0Y_5 + k5
+        /\ k6 <= nY_I_6 /\ (k6 > 0 => side_6 # 0)
+        /\ nY_I_6' = nY_I_6 - k6 /\ nY_R_P0Y_6' = nY_R_P0Y_6 + k6
+        /\ k7 <= nY_I_7 /\ (k7 > 0 => side_7 # 0)
+        /\ nY_I_7' = nY_I_7 - k7 /\ nY_R_P0Y_7' = nY_R_P0Y_7 + k7
+    /\ UNCHANGED <<oI_1, oI_2, oI_3, oI_4, oI_5, oI_6, oI_7, oA_1, oA_2, oA_3, oA_4, oA_5, oA_6, oA_7, oB_1, oB_2, oB_3, oB_4, oB_5, oB_6, oB_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_I_1, nX_I_2, nX_I_3, nX_I_4, nX_I_5, nX_I_6, nX_I_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* configuration Y: sign READY PAY
 Step_nY_I_nY_R_PAY ==
     /\ "CommitPAY" \in certs
-    /\ \E k \in [Regions -> 0..N1] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= nY_I[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ nY_I' = [i \in Regions |-> nY_I[i] - k[i]]
-        /\ nY_R_PAY' = [i \in Regions |-> nY_R_PAY[i] + k[i]]
-    /\ UNCHANGED <<oI, oA, oB, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_I, nX_R_P0X, nX_R_PAX, nX_R_PBX, nX_FA, nX_FB, nY_R_P0Y, nY_R_PBY, nY_FA, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N1, k2 \in 0..N1, k3 \in 0..N1, k4 \in 0..N1, k5 \in 0..N1, k6 \in 0..N1, k7 \in 0..N1 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= nY_I_1 /\ (k1 > 0 => side_1 # 0)
+        /\ nY_I_1' = nY_I_1 - k1 /\ nY_R_PAY_1' = nY_R_PAY_1 + k1
+        /\ k2 <= nY_I_2 /\ (k2 > 0 => side_2 # 0)
+        /\ nY_I_2' = nY_I_2 - k2 /\ nY_R_PAY_2' = nY_R_PAY_2 + k2
+        /\ k3 <= nY_I_3 /\ (k3 > 0 => side_3 # 0)
+        /\ nY_I_3' = nY_I_3 - k3 /\ nY_R_PAY_3' = nY_R_PAY_3 + k3
+        /\ k4 <= nY_I_4 /\ (k4 > 0 => side_4 # 0)
+        /\ nY_I_4' = nY_I_4 - k4 /\ nY_R_PAY_4' = nY_R_PAY_4 + k4
+        /\ k5 <= nY_I_5 /\ (k5 > 0 => side_5 # 0)
+        /\ nY_I_5' = nY_I_5 - k5 /\ nY_R_PAY_5' = nY_R_PAY_5 + k5
+        /\ k6 <= nY_I_6 /\ (k6 > 0 => side_6 # 0)
+        /\ nY_I_6' = nY_I_6 - k6 /\ nY_R_PAY_6' = nY_R_PAY_6 + k6
+        /\ k7 <= nY_I_7 /\ (k7 > 0 => side_7 # 0)
+        /\ nY_I_7' = nY_I_7 - k7 /\ nY_R_PAY_7' = nY_R_PAY_7 + k7
+    /\ UNCHANGED <<oI_1, oI_2, oI_3, oI_4, oI_5, oI_6, oI_7, oA_1, oA_2, oA_3, oA_4, oA_5, oA_6, oA_7, oB_1, oB_2, oB_3, oB_4, oB_5, oB_6, oB_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_I_1, nX_I_2, nX_I_3, nX_I_4, nX_I_5, nX_I_6, nX_I_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* configuration Y: sign READY PBY
 Step_nY_I_nY_R_PBY ==
     /\ "CommitPBY" \in certs
-    /\ \E k \in [Regions -> 0..N1] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= nY_I[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ nY_I' = [i \in Regions |-> nY_I[i] - k[i]]
-        /\ nY_R_PBY' = [i \in Regions |-> nY_R_PBY[i] + k[i]]
-    /\ UNCHANGED <<oI, oA, oB, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_I, nX_R_P0X, nX_R_PAX, nX_R_PBX, nX_FA, nX_FB, nY_R_P0Y, nY_R_PAY, nY_FA, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N1, k2 \in 0..N1, k3 \in 0..N1, k4 \in 0..N1, k5 \in 0..N1, k6 \in 0..N1, k7 \in 0..N1 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= nY_I_1 /\ (k1 > 0 => side_1 # 0)
+        /\ nY_I_1' = nY_I_1 - k1 /\ nY_R_PBY_1' = nY_R_PBY_1 + k1
+        /\ k2 <= nY_I_2 /\ (k2 > 0 => side_2 # 0)
+        /\ nY_I_2' = nY_I_2 - k2 /\ nY_R_PBY_2' = nY_R_PBY_2 + k2
+        /\ k3 <= nY_I_3 /\ (k3 > 0 => side_3 # 0)
+        /\ nY_I_3' = nY_I_3 - k3 /\ nY_R_PBY_3' = nY_R_PBY_3 + k3
+        /\ k4 <= nY_I_4 /\ (k4 > 0 => side_4 # 0)
+        /\ nY_I_4' = nY_I_4 - k4 /\ nY_R_PBY_4' = nY_R_PBY_4 + k4
+        /\ k5 <= nY_I_5 /\ (k5 > 0 => side_5 # 0)
+        /\ nY_I_5' = nY_I_5 - k5 /\ nY_R_PBY_5' = nY_R_PBY_5 + k5
+        /\ k6 <= nY_I_6 /\ (k6 > 0 => side_6 # 0)
+        /\ nY_I_6' = nY_I_6 - k6 /\ nY_R_PBY_6' = nY_R_PBY_6 + k6
+        /\ k7 <= nY_I_7 /\ (k7 > 0 => side_7 # 0)
+        /\ nY_I_7' = nY_I_7 - k7 /\ nY_R_PBY_7' = nY_R_PBY_7 + k7
+    /\ UNCHANGED <<oI_1, oI_2, oI_3, oI_4, oI_5, oI_6, oI_7, oA_1, oA_2, oA_3, oA_4, oA_5, oA_6, oA_7, oB_1, oB_2, oB_3, oB_4, oB_5, oB_6, oB_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_I_1, nX_I_2, nX_I_3, nX_I_4, nX_I_5, nX_I_6, nX_I_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* configuration Y: sign finality A at height 1
 Step_nY_I_nY_FA ==
     /\ "CommitP0Y" \in certs /\ "ReadyP0Y" \in certs
-    /\ \E k \in [Regions -> 0..N1] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= nY_I[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ nY_I' = [i \in Regions |-> nY_I[i] - k[i]]
-        /\ nY_FA' = [i \in Regions |-> nY_FA[i] + k[i]]
-    /\ UNCHANGED <<oI, oA, oB, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_I, nX_R_P0X, nX_R_PAX, nX_R_PBX, nX_FA, nX_FB, nY_R_P0Y, nY_R_PAY, nY_R_PBY, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N1, k2 \in 0..N1, k3 \in 0..N1, k4 \in 0..N1, k5 \in 0..N1, k6 \in 0..N1, k7 \in 0..N1 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= nY_I_1 /\ (k1 > 0 => side_1 # 0)
+        /\ nY_I_1' = nY_I_1 - k1 /\ nY_FA_1' = nY_FA_1 + k1
+        /\ k2 <= nY_I_2 /\ (k2 > 0 => side_2 # 0)
+        /\ nY_I_2' = nY_I_2 - k2 /\ nY_FA_2' = nY_FA_2 + k2
+        /\ k3 <= nY_I_3 /\ (k3 > 0 => side_3 # 0)
+        /\ nY_I_3' = nY_I_3 - k3 /\ nY_FA_3' = nY_FA_3 + k3
+        /\ k4 <= nY_I_4 /\ (k4 > 0 => side_4 # 0)
+        /\ nY_I_4' = nY_I_4 - k4 /\ nY_FA_4' = nY_FA_4 + k4
+        /\ k5 <= nY_I_5 /\ (k5 > 0 => side_5 # 0)
+        /\ nY_I_5' = nY_I_5 - k5 /\ nY_FA_5' = nY_FA_5 + k5
+        /\ k6 <= nY_I_6 /\ (k6 > 0 => side_6 # 0)
+        /\ nY_I_6' = nY_I_6 - k6 /\ nY_FA_6' = nY_FA_6 + k6
+        /\ k7 <= nY_I_7 /\ (k7 > 0 => side_7 # 0)
+        /\ nY_I_7' = nY_I_7 - k7 /\ nY_FA_7' = nY_FA_7 + k7
+    /\ UNCHANGED <<oI_1, oI_2, oI_3, oI_4, oI_5, oI_6, oI_7, oA_1, oA_2, oA_3, oA_4, oA_5, oA_6, oA_7, oB_1, oB_2, oB_3, oB_4, oB_5, oB_6, oB_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_I_1, nX_I_2, nX_I_3, nX_I_4, nX_I_5, nX_I_6, nX_I_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* configuration Y: sign finality A at height 1
 Step_nY_R_P0Y_nY_FA ==
     /\ "CommitP0Y" \in certs /\ "ReadyP0Y" \in certs
-    /\ \E k \in [Regions -> 0..N1] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= nY_R_P0Y[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ nY_R_P0Y' = [i \in Regions |-> nY_R_P0Y[i] - k[i]]
-        /\ nY_FA' = [i \in Regions |-> nY_FA[i] + k[i]]
-    /\ UNCHANGED <<oI, oA, oB, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_I, nX_R_P0X, nX_R_PAX, nX_R_PBX, nX_FA, nX_FB, nY_I, nY_R_PAY, nY_R_PBY, nY_FB, certs, side>>
+    /\ \E k1 \in 0..N1, k2 \in 0..N1, k3 \in 0..N1, k4 \in 0..N1, k5 \in 0..N1, k6 \in 0..N1, k7 \in 0..N1 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= nY_R_P0Y_1 /\ (k1 > 0 => side_1 # 0)
+        /\ nY_R_P0Y_1' = nY_R_P0Y_1 - k1 /\ nY_FA_1' = nY_FA_1 + k1
+        /\ k2 <= nY_R_P0Y_2 /\ (k2 > 0 => side_2 # 0)
+        /\ nY_R_P0Y_2' = nY_R_P0Y_2 - k2 /\ nY_FA_2' = nY_FA_2 + k2
+        /\ k3 <= nY_R_P0Y_3 /\ (k3 > 0 => side_3 # 0)
+        /\ nY_R_P0Y_3' = nY_R_P0Y_3 - k3 /\ nY_FA_3' = nY_FA_3 + k3
+        /\ k4 <= nY_R_P0Y_4 /\ (k4 > 0 => side_4 # 0)
+        /\ nY_R_P0Y_4' = nY_R_P0Y_4 - k4 /\ nY_FA_4' = nY_FA_4 + k4
+        /\ k5 <= nY_R_P0Y_5 /\ (k5 > 0 => side_5 # 0)
+        /\ nY_R_P0Y_5' = nY_R_P0Y_5 - k5 /\ nY_FA_5' = nY_FA_5 + k5
+        /\ k6 <= nY_R_P0Y_6 /\ (k6 > 0 => side_6 # 0)
+        /\ nY_R_P0Y_6' = nY_R_P0Y_6 - k6 /\ nY_FA_6' = nY_FA_6 + k6
+        /\ k7 <= nY_R_P0Y_7 /\ (k7 > 0 => side_7 # 0)
+        /\ nY_R_P0Y_7' = nY_R_P0Y_7 - k7 /\ nY_FA_7' = nY_FA_7 + k7
+    /\ UNCHANGED <<oI_1, oI_2, oI_3, oI_4, oI_5, oI_6, oI_7, oA_1, oA_2, oA_3, oA_4, oA_5, oA_6, oA_7, oB_1, oB_2, oB_3, oB_4, oB_5, oB_6, oB_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_I_1, nX_I_2, nX_I_3, nX_I_4, nX_I_5, nX_I_6, nX_I_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_I_1, nY_I_2, nY_I_3, nY_I_4, nY_I_5, nY_I_6, nY_I_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FB_1, nY_FB_2, nY_FB_3, nY_FB_4, nY_FB_5, nY_FB_6, nY_FB_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* configuration Y: sign finality B at height 1
 Step_nY_I_nY_FB ==
     /\ "CommitP0Y" \in certs /\ "ReadyP0Y" \in certs
-    /\ \E k \in [Regions -> 0..N1] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= nY_I[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ nY_I' = [i \in Regions |-> nY_I[i] - k[i]]
-        /\ nY_FB' = [i \in Regions |-> nY_FB[i] + k[i]]
-    /\ UNCHANGED <<oI, oA, oB, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_I, nX_R_P0X, nX_R_PAX, nX_R_PBX, nX_FA, nX_FB, nY_R_P0Y, nY_R_PAY, nY_R_PBY, nY_FA, certs, side>>
+    /\ \E k1 \in 0..N1, k2 \in 0..N1, k3 \in 0..N1, k4 \in 0..N1, k5 \in 0..N1, k6 \in 0..N1, k7 \in 0..N1 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= nY_I_1 /\ (k1 > 0 => side_1 # 0)
+        /\ nY_I_1' = nY_I_1 - k1 /\ nY_FB_1' = nY_FB_1 + k1
+        /\ k2 <= nY_I_2 /\ (k2 > 0 => side_2 # 0)
+        /\ nY_I_2' = nY_I_2 - k2 /\ nY_FB_2' = nY_FB_2 + k2
+        /\ k3 <= nY_I_3 /\ (k3 > 0 => side_3 # 0)
+        /\ nY_I_3' = nY_I_3 - k3 /\ nY_FB_3' = nY_FB_3 + k3
+        /\ k4 <= nY_I_4 /\ (k4 > 0 => side_4 # 0)
+        /\ nY_I_4' = nY_I_4 - k4 /\ nY_FB_4' = nY_FB_4 + k4
+        /\ k5 <= nY_I_5 /\ (k5 > 0 => side_5 # 0)
+        /\ nY_I_5' = nY_I_5 - k5 /\ nY_FB_5' = nY_FB_5 + k5
+        /\ k6 <= nY_I_6 /\ (k6 > 0 => side_6 # 0)
+        /\ nY_I_6' = nY_I_6 - k6 /\ nY_FB_6' = nY_FB_6 + k6
+        /\ k7 <= nY_I_7 /\ (k7 > 0 => side_7 # 0)
+        /\ nY_I_7' = nY_I_7 - k7 /\ nY_FB_7' = nY_FB_7 + k7
+    /\ UNCHANGED <<oI_1, oI_2, oI_3, oI_4, oI_5, oI_6, oI_7, oA_1, oA_2, oA_3, oA_4, oA_5, oA_6, oA_7, oB_1, oB_2, oB_3, oB_4, oB_5, oB_6, oB_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_I_1, nX_I_2, nX_I_3, nX_I_4, nX_I_5, nX_I_6, nX_I_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_R_P0Y_1, nY_R_P0Y_2, nY_R_P0Y_3, nY_R_P0Y_4, nY_R_P0Y_5, nY_R_P0Y_6, nY_R_P0Y_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
 \* configuration Y: sign finality B at height 1
 Step_nY_R_P0Y_nY_FB ==
     /\ "CommitP0Y" \in certs /\ "ReadyP0Y" \in certs
-    /\ \E k \in [Regions -> 0..N1] :
-        /\ \E i \in Regions : k[i] > 0
-        /\ \A i \in Regions : k[i] <= nY_R_P0Y[i] /\ (k[i] > 0 => side[i] # 0)
-        /\ nY_R_P0Y' = [i \in Regions |-> nY_R_P0Y[i] - k[i]]
-        /\ nY_FB' = [i \in Regions |-> nY_FB[i] + k[i]]
-    /\ UNCHANGED <<oI, oA, oB, oI_P0X, oI_P0Y, oI_PAX, oI_PAY, oI_PBX, oI_PBY, oA_PAX, oA_PAY, oA_PBX, oA_PBY, oB_PAX, oB_PAY, oB_PBX, oB_PBY, nX_I, nX_R_P0X, nX_R_PAX, nX_R_PBX, nX_FA, nX_FB, nY_I, nY_R_PAY, nY_R_PBY, nY_FA, certs, side>>
+    /\ \E k1 \in 0..N1, k2 \in 0..N1, k3 \in 0..N1, k4 \in 0..N1, k5 \in 0..N1, k6 \in 0..N1, k7 \in 0..N1 :
+        /\ k1 + k2 + k3 + k4 + k5 + k6 + k7 > 0
+        /\ k1 <= nY_R_P0Y_1 /\ (k1 > 0 => side_1 # 0)
+        /\ nY_R_P0Y_1' = nY_R_P0Y_1 - k1 /\ nY_FB_1' = nY_FB_1 + k1
+        /\ k2 <= nY_R_P0Y_2 /\ (k2 > 0 => side_2 # 0)
+        /\ nY_R_P0Y_2' = nY_R_P0Y_2 - k2 /\ nY_FB_2' = nY_FB_2 + k2
+        /\ k3 <= nY_R_P0Y_3 /\ (k3 > 0 => side_3 # 0)
+        /\ nY_R_P0Y_3' = nY_R_P0Y_3 - k3 /\ nY_FB_3' = nY_FB_3 + k3
+        /\ k4 <= nY_R_P0Y_4 /\ (k4 > 0 => side_4 # 0)
+        /\ nY_R_P0Y_4' = nY_R_P0Y_4 - k4 /\ nY_FB_4' = nY_FB_4 + k4
+        /\ k5 <= nY_R_P0Y_5 /\ (k5 > 0 => side_5 # 0)
+        /\ nY_R_P0Y_5' = nY_R_P0Y_5 - k5 /\ nY_FB_5' = nY_FB_5 + k5
+        /\ k6 <= nY_R_P0Y_6 /\ (k6 > 0 => side_6 # 0)
+        /\ nY_R_P0Y_6' = nY_R_P0Y_6 - k6 /\ nY_FB_6' = nY_FB_6 + k6
+        /\ k7 <= nY_R_P0Y_7 /\ (k7 > 0 => side_7 # 0)
+        /\ nY_R_P0Y_7' = nY_R_P0Y_7 - k7 /\ nY_FB_7' = nY_FB_7 + k7
+    /\ UNCHANGED <<oI_1, oI_2, oI_3, oI_4, oI_5, oI_6, oI_7, oA_1, oA_2, oA_3, oA_4, oA_5, oA_6, oA_7, oB_1, oB_2, oB_3, oB_4, oB_5, oB_6, oB_7, oI_P0X_1, oI_P0X_2, oI_P0X_3, oI_P0X_4, oI_P0X_5, oI_P0X_6, oI_P0X_7, oI_P0Y_1, oI_P0Y_2, oI_P0Y_3, oI_P0Y_4, oI_P0Y_5, oI_P0Y_6, oI_P0Y_7, oI_PAX_1, oI_PAX_2, oI_PAX_3, oI_PAX_4, oI_PAX_5, oI_PAX_6, oI_PAX_7, oI_PAY_1, oI_PAY_2, oI_PAY_3, oI_PAY_4, oI_PAY_5, oI_PAY_6, oI_PAY_7, oI_PBX_1, oI_PBX_2, oI_PBX_3, oI_PBX_4, oI_PBX_5, oI_PBX_6, oI_PBX_7, oI_PBY_1, oI_PBY_2, oI_PBY_3, oI_PBY_4, oI_PBY_5, oI_PBY_6, oI_PBY_7, oA_PAX_1, oA_PAX_2, oA_PAX_3, oA_PAX_4, oA_PAX_5, oA_PAX_6, oA_PAX_7, oA_PAY_1, oA_PAY_2, oA_PAY_3, oA_PAY_4, oA_PAY_5, oA_PAY_6, oA_PAY_7, oA_PBX_1, oA_PBX_2, oA_PBX_3, oA_PBX_4, oA_PBX_5, oA_PBX_6, oA_PBX_7, oA_PBY_1, oA_PBY_2, oA_PBY_3, oA_PBY_4, oA_PBY_5, oA_PBY_6, oA_PBY_7, oB_PAX_1, oB_PAX_2, oB_PAX_3, oB_PAX_4, oB_PAX_5, oB_PAX_6, oB_PAX_7, oB_PAY_1, oB_PAY_2, oB_PAY_3, oB_PAY_4, oB_PAY_5, oB_PAY_6, oB_PAY_7, oB_PBX_1, oB_PBX_2, oB_PBX_3, oB_PBX_4, oB_PBX_5, oB_PBX_6, oB_PBX_7, oB_PBY_1, oB_PBY_2, oB_PBY_3, oB_PBY_4, oB_PBY_5, oB_PBY_6, oB_PBY_7, nX_I_1, nX_I_2, nX_I_3, nX_I_4, nX_I_5, nX_I_6, nX_I_7, nX_R_P0X_1, nX_R_P0X_2, nX_R_P0X_3, nX_R_P0X_4, nX_R_P0X_5, nX_R_P0X_6, nX_R_P0X_7, nX_R_PAX_1, nX_R_PAX_2, nX_R_PAX_3, nX_R_PAX_4, nX_R_PAX_5, nX_R_PAX_6, nX_R_PAX_7, nX_R_PBX_1, nX_R_PBX_2, nX_R_PBX_3, nX_R_PBX_4, nX_R_PBX_5, nX_R_PBX_6, nX_R_PBX_7, nX_FA_1, nX_FA_2, nX_FA_3, nX_FA_4, nX_FA_5, nX_FA_6, nX_FA_7, nX_FB_1, nX_FB_2, nX_FB_3, nX_FB_4, nX_FB_5, nX_FB_6, nX_FB_7, nY_I_1, nY_I_2, nY_I_3, nY_I_4, nY_I_5, nY_I_6, nY_I_7, nY_R_PAY_1, nY_R_PAY_2, nY_R_PAY_3, nY_R_PAY_4, nY_R_PAY_5, nY_R_PAY_6, nY_R_PAY_7, nY_R_PBY_1, nY_R_PBY_2, nY_R_PBY_3, nY_R_PBY_4, nY_R_PBY_5, nY_R_PBY_6, nY_R_PBY_7, nY_FA_1, nY_FA_2, nY_FA_3, nY_FA_4, nY_FA_5, nY_FA_6, nY_FA_7, side_1, side_2, side_3, side_4, side_5, side_6, side_7, certs>>
 
-\* honest signers of a certificate on side s plus every Byzantine seat
-Cnt_FinOldA(s) == [i \in Regions |-> (IF side[i] = s THEN oA[i] + oA_PAX[i] + oA_PAY[i] + oA_PBX[i] + oA_PBY[i] ELSE 0) + Z0[i]]
-Form_FinOldA == \E s \in 1..2 : /\ "FinOldA" \notin certs /\ Quorum(N0, Cnt_FinOldA(s))
-                 /\ certs' = certs \cup {"FinOldA"} /\ UNCHANGED <<seats, side>>
-Cnt_FinOldB(s) == [i \in Regions |-> (IF side[i] = s THEN oB[i] + oB_PAX[i] + oB_PAY[i] + oB_PBX[i] + oB_PBY[i] ELSE 0) + Z0[i]]
-Form_FinOldB == \E s \in 1..2 : /\ "FinOldB" \notin certs /\ Quorum(N0, Cnt_FinOldB(s))
-                 /\ certs' = certs \cup {"FinOldB"} /\ UNCHANGED <<seats, side>>
-Cnt_CommitP0X(s) == [i \in Regions |-> (IF side[i] = s THEN oI_P0X[i] ELSE 0) + Z0[i]]
-Form_CommitP0X == \E s \in 1..2 : /\ "CommitP0X" \notin certs /\ Quorum(N0, Cnt_CommitP0X(s))
-                 /\ certs' = certs \cup {"CommitP0X"} /\ UNCHANGED <<seats, side>>
-Cnt_CommitP0Y(s) == [i \in Regions |-> (IF side[i] = s THEN oI_P0Y[i] ELSE 0) + Z0[i]]
-Form_CommitP0Y == \E s \in 1..2 : /\ "CommitP0Y" \notin certs /\ Quorum(N0, Cnt_CommitP0Y(s))
-                 /\ certs' = certs \cup {"CommitP0Y"} /\ UNCHANGED <<seats, side>>
-Cnt_CommitPAX(s) == [i \in Regions |-> (IF side[i] = s THEN oI_PAX[i] + oA_PAX[i] + oB_PAX[i] ELSE 0) + Z0[i]]
-Form_CommitPAX == \E s \in 1..2 : /\ "CommitPAX" \notin certs /\ Quorum(N0, Cnt_CommitPAX(s))
-                 /\ certs' = certs \cup {"CommitPAX"} /\ UNCHANGED <<seats, side>>
-Cnt_CommitPAY(s) == [i \in Regions |-> (IF side[i] = s THEN oI_PAY[i] + oA_PAY[i] + oB_PAY[i] ELSE 0) + Z0[i]]
-Form_CommitPAY == \E s \in 1..2 : /\ "CommitPAY" \notin certs /\ Quorum(N0, Cnt_CommitPAY(s))
-                 /\ certs' = certs \cup {"CommitPAY"} /\ UNCHANGED <<seats, side>>
-Cnt_CommitPBX(s) == [i \in Regions |-> (IF side[i] = s THEN oI_PBX[i] + oA_PBX[i] + oB_PBX[i] ELSE 0) + Z0[i]]
-Form_CommitPBX == \E s \in 1..2 : /\ "CommitPBX" \notin certs /\ Quorum(N0, Cnt_CommitPBX(s))
-                 /\ certs' = certs \cup {"CommitPBX"} /\ UNCHANGED <<seats, side>>
-Cnt_CommitPBY(s) == [i \in Regions |-> (IF side[i] = s THEN oI_PBY[i] + oA_PBY[i] + oB_PBY[i] ELSE 0) + Z0[i]]
-Form_CommitPBY == \E s \in 1..2 : /\ "CommitPBY" \notin certs /\ Quorum(N0, Cnt_CommitPBY(s))
-                 /\ certs' = certs \cup {"CommitPBY"} /\ UNCHANGED <<seats, side>>
-Cnt_ReadyP0X(s) == [i \in Regions |-> (IF side[i] = s THEN nX_R_P0X[i] + nX_FA[i] + nX_FB[i] ELSE 0) + ZX[i]]
-Form_ReadyP0X == \E s \in 1..2 : /\ "ReadyP0X" \notin certs /\ Quorum(N1, Cnt_ReadyP0X(s))
-                 /\ certs' = certs \cup {"ReadyP0X"} /\ UNCHANGED <<seats, side>>
-Cnt_ReadyP0Y(s) == [i \in Regions |-> (IF side[i] = s THEN nY_R_P0Y[i] + nY_FA[i] + nY_FB[i] ELSE 0) + ZY[i]]
-Form_ReadyP0Y == \E s \in 1..2 : /\ "ReadyP0Y" \notin certs /\ Quorum(N1, Cnt_ReadyP0Y(s))
-                 /\ certs' = certs \cup {"ReadyP0Y"} /\ UNCHANGED <<seats, side>>
-Cnt_ReadyPAX(s) == [i \in Regions |-> (IF side[i] = s THEN nX_R_PAX[i] ELSE 0) + ZX[i]]
-Form_ReadyPAX == \E s \in 1..2 : /\ "ReadyPAX" \notin certs /\ Quorum(N1, Cnt_ReadyPAX(s))
-                 /\ certs' = certs \cup {"ReadyPAX"} /\ UNCHANGED <<seats, side>>
-Cnt_ReadyPAY(s) == [i \in Regions |-> (IF side[i] = s THEN nY_R_PAY[i] ELSE 0) + ZY[i]]
-Form_ReadyPAY == \E s \in 1..2 : /\ "ReadyPAY" \notin certs /\ Quorum(N1, Cnt_ReadyPAY(s))
-                 /\ certs' = certs \cup {"ReadyPAY"} /\ UNCHANGED <<seats, side>>
-Cnt_ReadyPBX(s) == [i \in Regions |-> (IF side[i] = s THEN nX_R_PBX[i] ELSE 0) + ZX[i]]
-Form_ReadyPBX == \E s \in 1..2 : /\ "ReadyPBX" \notin certs /\ Quorum(N1, Cnt_ReadyPBX(s))
-                 /\ certs' = certs \cup {"ReadyPBX"} /\ UNCHANGED <<seats, side>>
-Cnt_ReadyPBY(s) == [i \in Regions |-> (IF side[i] = s THEN nY_R_PBY[i] ELSE 0) + ZY[i]]
-Form_ReadyPBY == \E s \in 1..2 : /\ "ReadyPBY" \notin certs /\ Quorum(N1, Cnt_ReadyPBY(s))
-                 /\ certs' = certs \cup {"ReadyPBY"} /\ UNCHANGED <<seats, side>>
-Cnt_FinNewXA(s) == [i \in Regions |-> (IF side[i] = s THEN nX_FA[i] ELSE 0) + ZX[i]]
-Form_FinNewXA == \E s \in 1..2 : /\ "FinNewXA" \notin certs /\ Quorum(N1, Cnt_FinNewXA(s))
-                 /\ certs' = certs \cup {"FinNewXA"} /\ UNCHANGED <<seats, side>>
-Cnt_FinNewXB(s) == [i \in Regions |-> (IF side[i] = s THEN nX_FB[i] ELSE 0) + ZX[i]]
-Form_FinNewXB == \E s \in 1..2 : /\ "FinNewXB" \notin certs /\ Quorum(N1, Cnt_FinNewXB(s))
-                 /\ certs' = certs \cup {"FinNewXB"} /\ UNCHANGED <<seats, side>>
-Cnt_FinNewYA(s) == [i \in Regions |-> (IF side[i] = s THEN nY_FA[i] ELSE 0) + ZY[i]]
-Form_FinNewYA == \E s \in 1..2 : /\ "FinNewYA" \notin certs /\ Quorum(N1, Cnt_FinNewYA(s))
-                 /\ certs' = certs \cup {"FinNewYA"} /\ UNCHANGED <<seats, side>>
-Cnt_FinNewYB(s) == [i \in Regions |-> (IF side[i] = s THEN nY_FB[i] ELSE 0) + ZY[i]]
-Form_FinNewYB == \E s \in 1..2 : /\ "FinNewYB" \notin certs /\ Quorum(N1, Cnt_FinNewYB(s))
-                 /\ certs' = certs \cup {"FinNewYB"} /\ UNCHANGED <<seats, side>>
+\* a certificate on side s counts the honest signers of that side and every Byzantine seat
+Form_FinOldA == \E s \in 1..2 :
+    /\ "FinOldA" \notin certs
+    /\ Quorum7(N0, (IF side_1 = s THEN oA_1 + oA_PAX_1 + oA_PAY_1 + oA_PBX_1 + oA_PBY_1 ELSE 0) + Z0[1], (IF side_2 = s THEN oA_2 + oA_PAX_2 + oA_PAY_2 + oA_PBX_2 + oA_PBY_2 ELSE 0) + Z0[2], (IF side_3 = s THEN oA_3 + oA_PAX_3 + oA_PAY_3 + oA_PBX_3 + oA_PBY_3 ELSE 0) + Z0[3], (IF side_4 = s THEN oA_4 + oA_PAX_4 + oA_PAY_4 + oA_PBX_4 + oA_PBY_4 ELSE 0) + Z0[4], (IF side_5 = s THEN oA_5 + oA_PAX_5 + oA_PAY_5 + oA_PBX_5 + oA_PBY_5 ELSE 0) + Z0[5], (IF side_6 = s THEN oA_6 + oA_PAX_6 + oA_PAY_6 + oA_PBX_6 + oA_PBY_6 ELSE 0) + Z0[6], (IF side_7 = s THEN oA_7 + oA_PAX_7 + oA_PAY_7 + oA_PBX_7 + oA_PBY_7 ELSE 0) + Z0[7])
+    /\ certs' = certs \cup {"FinOldA"} /\ UNCHANGED <<seats, sides>>
+Form_FinOldB == \E s \in 1..2 :
+    /\ "FinOldB" \notin certs
+    /\ Quorum7(N0, (IF side_1 = s THEN oB_1 + oB_PAX_1 + oB_PAY_1 + oB_PBX_1 + oB_PBY_1 ELSE 0) + Z0[1], (IF side_2 = s THEN oB_2 + oB_PAX_2 + oB_PAY_2 + oB_PBX_2 + oB_PBY_2 ELSE 0) + Z0[2], (IF side_3 = s THEN oB_3 + oB_PAX_3 + oB_PAY_3 + oB_PBX_3 + oB_PBY_3 ELSE 0) + Z0[3], (IF side_4 = s THEN oB_4 + oB_PAX_4 + oB_PAY_4 + oB_PBX_4 + oB_PBY_4 ELSE 0) + Z0[4], (IF side_5 = s THEN oB_5 + oB_PAX_5 + oB_PAY_5 + oB_PBX_5 + oB_PBY_5 ELSE 0) + Z0[5], (IF side_6 = s THEN oB_6 + oB_PAX_6 + oB_PAY_6 + oB_PBX_6 + oB_PBY_6 ELSE 0) + Z0[6], (IF side_7 = s THEN oB_7 + oB_PAX_7 + oB_PAY_7 + oB_PBX_7 + oB_PBY_7 ELSE 0) + Z0[7])
+    /\ certs' = certs \cup {"FinOldB"} /\ UNCHANGED <<seats, sides>>
+Form_CommitP0X == \E s \in 1..2 :
+    /\ "CommitP0X" \notin certs
+    /\ Quorum7(N0, (IF side_1 = s THEN oI_P0X_1 ELSE 0) + Z0[1], (IF side_2 = s THEN oI_P0X_2 ELSE 0) + Z0[2], (IF side_3 = s THEN oI_P0X_3 ELSE 0) + Z0[3], (IF side_4 = s THEN oI_P0X_4 ELSE 0) + Z0[4], (IF side_5 = s THEN oI_P0X_5 ELSE 0) + Z0[5], (IF side_6 = s THEN oI_P0X_6 ELSE 0) + Z0[6], (IF side_7 = s THEN oI_P0X_7 ELSE 0) + Z0[7])
+    /\ certs' = certs \cup {"CommitP0X"} /\ UNCHANGED <<seats, sides>>
+Form_CommitP0Y == \E s \in 1..2 :
+    /\ "CommitP0Y" \notin certs
+    /\ Quorum7(N0, (IF side_1 = s THEN oI_P0Y_1 ELSE 0) + Z0[1], (IF side_2 = s THEN oI_P0Y_2 ELSE 0) + Z0[2], (IF side_3 = s THEN oI_P0Y_3 ELSE 0) + Z0[3], (IF side_4 = s THEN oI_P0Y_4 ELSE 0) + Z0[4], (IF side_5 = s THEN oI_P0Y_5 ELSE 0) + Z0[5], (IF side_6 = s THEN oI_P0Y_6 ELSE 0) + Z0[6], (IF side_7 = s THEN oI_P0Y_7 ELSE 0) + Z0[7])
+    /\ certs' = certs \cup {"CommitP0Y"} /\ UNCHANGED <<seats, sides>>
+Form_CommitPAX == \E s \in 1..2 :
+    /\ "CommitPAX" \notin certs
+    /\ Quorum7(N0, (IF side_1 = s THEN oI_PAX_1 + oA_PAX_1 + oB_PAX_1 ELSE 0) + Z0[1], (IF side_2 = s THEN oI_PAX_2 + oA_PAX_2 + oB_PAX_2 ELSE 0) + Z0[2], (IF side_3 = s THEN oI_PAX_3 + oA_PAX_3 + oB_PAX_3 ELSE 0) + Z0[3], (IF side_4 = s THEN oI_PAX_4 + oA_PAX_4 + oB_PAX_4 ELSE 0) + Z0[4], (IF side_5 = s THEN oI_PAX_5 + oA_PAX_5 + oB_PAX_5 ELSE 0) + Z0[5], (IF side_6 = s THEN oI_PAX_6 + oA_PAX_6 + oB_PAX_6 ELSE 0) + Z0[6], (IF side_7 = s THEN oI_PAX_7 + oA_PAX_7 + oB_PAX_7 ELSE 0) + Z0[7])
+    /\ certs' = certs \cup {"CommitPAX"} /\ UNCHANGED <<seats, sides>>
+Form_CommitPAY == \E s \in 1..2 :
+    /\ "CommitPAY" \notin certs
+    /\ Quorum7(N0, (IF side_1 = s THEN oI_PAY_1 + oA_PAY_1 + oB_PAY_1 ELSE 0) + Z0[1], (IF side_2 = s THEN oI_PAY_2 + oA_PAY_2 + oB_PAY_2 ELSE 0) + Z0[2], (IF side_3 = s THEN oI_PAY_3 + oA_PAY_3 + oB_PAY_3 ELSE 0) + Z0[3], (IF side_4 = s THEN oI_PAY_4 + oA_PAY_4 + oB_PAY_4 ELSE 0) + Z0[4], (IF side_5 = s THEN oI_PAY_5 + oA_PAY_5 + oB_PAY_5 ELSE 0) + Z0[5], (IF side_6 = s THEN oI_PAY_6 + oA_PAY_6 + oB_PAY_6 ELSE 0) + Z0[6], (IF side_7 = s THEN oI_PAY_7 + oA_PAY_7 + oB_PAY_7 ELSE 0) + Z0[7])
+    /\ certs' = certs \cup {"CommitPAY"} /\ UNCHANGED <<seats, sides>>
+Form_CommitPBX == \E s \in 1..2 :
+    /\ "CommitPBX" \notin certs
+    /\ Quorum7(N0, (IF side_1 = s THEN oI_PBX_1 + oA_PBX_1 + oB_PBX_1 ELSE 0) + Z0[1], (IF side_2 = s THEN oI_PBX_2 + oA_PBX_2 + oB_PBX_2 ELSE 0) + Z0[2], (IF side_3 = s THEN oI_PBX_3 + oA_PBX_3 + oB_PBX_3 ELSE 0) + Z0[3], (IF side_4 = s THEN oI_PBX_4 + oA_PBX_4 + oB_PBX_4 ELSE 0) + Z0[4], (IF side_5 = s THEN oI_PBX_5 + oA_PBX_5 + oB_PBX_5 ELSE 0) + Z0[5], (IF side_6 = s THEN oI_PBX_6 + oA_PBX_6 + oB_PBX_6 ELSE 0) + Z0[6], (IF side_7 = s THEN oI_PBX_7 + oA_PBX_7 + oB_PBX_7 ELSE 0) + Z0[7])
+    /\ certs' = certs \cup {"CommitPBX"} /\ UNCHANGED <<seats, sides>>
+Form_CommitPBY == \E s \in 1..2 :
+    /\ "CommitPBY" \notin certs
+    /\ Quorum7(N0, (IF side_1 = s THEN oI_PBY_1 + oA_PBY_1 + oB_PBY_1 ELSE 0) + Z0[1], (IF side_2 = s THEN oI_PBY_2 + oA_PBY_2 + oB_PBY_2 ELSE 0) + Z0[2], (IF side_3 = s THEN oI_PBY_3 + oA_PBY_3 + oB_PBY_3 ELSE 0) + Z0[3], (IF side_4 = s THEN oI_PBY_4 + oA_PBY_4 + oB_PBY_4 ELSE 0) + Z0[4], (IF side_5 = s THEN oI_PBY_5 + oA_PBY_5 + oB_PBY_5 ELSE 0) + Z0[5], (IF side_6 = s THEN oI_PBY_6 + oA_PBY_6 + oB_PBY_6 ELSE 0) + Z0[6], (IF side_7 = s THEN oI_PBY_7 + oA_PBY_7 + oB_PBY_7 ELSE 0) + Z0[7])
+    /\ certs' = certs \cup {"CommitPBY"} /\ UNCHANGED <<seats, sides>>
+Form_ReadyP0X == \E s \in 1..2 :
+    /\ "ReadyP0X" \notin certs
+    /\ Quorum7(N1, (IF side_1 = s THEN nX_R_P0X_1 + nX_FA_1 + nX_FB_1 ELSE 0) + ZX[1], (IF side_2 = s THEN nX_R_P0X_2 + nX_FA_2 + nX_FB_2 ELSE 0) + ZX[2], (IF side_3 = s THEN nX_R_P0X_3 + nX_FA_3 + nX_FB_3 ELSE 0) + ZX[3], (IF side_4 = s THEN nX_R_P0X_4 + nX_FA_4 + nX_FB_4 ELSE 0) + ZX[4], (IF side_5 = s THEN nX_R_P0X_5 + nX_FA_5 + nX_FB_5 ELSE 0) + ZX[5], (IF side_6 = s THEN nX_R_P0X_6 + nX_FA_6 + nX_FB_6 ELSE 0) + ZX[6], (IF side_7 = s THEN nX_R_P0X_7 + nX_FA_7 + nX_FB_7 ELSE 0) + ZX[7])
+    /\ certs' = certs \cup {"ReadyP0X"} /\ UNCHANGED <<seats, sides>>
+Form_ReadyP0Y == \E s \in 1..2 :
+    /\ "ReadyP0Y" \notin certs
+    /\ Quorum7(N1, (IF side_1 = s THEN nY_R_P0Y_1 + nY_FA_1 + nY_FB_1 ELSE 0) + ZY[1], (IF side_2 = s THEN nY_R_P0Y_2 + nY_FA_2 + nY_FB_2 ELSE 0) + ZY[2], (IF side_3 = s THEN nY_R_P0Y_3 + nY_FA_3 + nY_FB_3 ELSE 0) + ZY[3], (IF side_4 = s THEN nY_R_P0Y_4 + nY_FA_4 + nY_FB_4 ELSE 0) + ZY[4], (IF side_5 = s THEN nY_R_P0Y_5 + nY_FA_5 + nY_FB_5 ELSE 0) + ZY[5], (IF side_6 = s THEN nY_R_P0Y_6 + nY_FA_6 + nY_FB_6 ELSE 0) + ZY[6], (IF side_7 = s THEN nY_R_P0Y_7 + nY_FA_7 + nY_FB_7 ELSE 0) + ZY[7])
+    /\ certs' = certs \cup {"ReadyP0Y"} /\ UNCHANGED <<seats, sides>>
+Form_ReadyPAX == \E s \in 1..2 :
+    /\ "ReadyPAX" \notin certs
+    /\ Quorum7(N1, (IF side_1 = s THEN nX_R_PAX_1 ELSE 0) + ZX[1], (IF side_2 = s THEN nX_R_PAX_2 ELSE 0) + ZX[2], (IF side_3 = s THEN nX_R_PAX_3 ELSE 0) + ZX[3], (IF side_4 = s THEN nX_R_PAX_4 ELSE 0) + ZX[4], (IF side_5 = s THEN nX_R_PAX_5 ELSE 0) + ZX[5], (IF side_6 = s THEN nX_R_PAX_6 ELSE 0) + ZX[6], (IF side_7 = s THEN nX_R_PAX_7 ELSE 0) + ZX[7])
+    /\ certs' = certs \cup {"ReadyPAX"} /\ UNCHANGED <<seats, sides>>
+Form_ReadyPAY == \E s \in 1..2 :
+    /\ "ReadyPAY" \notin certs
+    /\ Quorum7(N1, (IF side_1 = s THEN nY_R_PAY_1 ELSE 0) + ZY[1], (IF side_2 = s THEN nY_R_PAY_2 ELSE 0) + ZY[2], (IF side_3 = s THEN nY_R_PAY_3 ELSE 0) + ZY[3], (IF side_4 = s THEN nY_R_PAY_4 ELSE 0) + ZY[4], (IF side_5 = s THEN nY_R_PAY_5 ELSE 0) + ZY[5], (IF side_6 = s THEN nY_R_PAY_6 ELSE 0) + ZY[6], (IF side_7 = s THEN nY_R_PAY_7 ELSE 0) + ZY[7])
+    /\ certs' = certs \cup {"ReadyPAY"} /\ UNCHANGED <<seats, sides>>
+Form_ReadyPBX == \E s \in 1..2 :
+    /\ "ReadyPBX" \notin certs
+    /\ Quorum7(N1, (IF side_1 = s THEN nX_R_PBX_1 ELSE 0) + ZX[1], (IF side_2 = s THEN nX_R_PBX_2 ELSE 0) + ZX[2], (IF side_3 = s THEN nX_R_PBX_3 ELSE 0) + ZX[3], (IF side_4 = s THEN nX_R_PBX_4 ELSE 0) + ZX[4], (IF side_5 = s THEN nX_R_PBX_5 ELSE 0) + ZX[5], (IF side_6 = s THEN nX_R_PBX_6 ELSE 0) + ZX[6], (IF side_7 = s THEN nX_R_PBX_7 ELSE 0) + ZX[7])
+    /\ certs' = certs \cup {"ReadyPBX"} /\ UNCHANGED <<seats, sides>>
+Form_ReadyPBY == \E s \in 1..2 :
+    /\ "ReadyPBY" \notin certs
+    /\ Quorum7(N1, (IF side_1 = s THEN nY_R_PBY_1 ELSE 0) + ZY[1], (IF side_2 = s THEN nY_R_PBY_2 ELSE 0) + ZY[2], (IF side_3 = s THEN nY_R_PBY_3 ELSE 0) + ZY[3], (IF side_4 = s THEN nY_R_PBY_4 ELSE 0) + ZY[4], (IF side_5 = s THEN nY_R_PBY_5 ELSE 0) + ZY[5], (IF side_6 = s THEN nY_R_PBY_6 ELSE 0) + ZY[6], (IF side_7 = s THEN nY_R_PBY_7 ELSE 0) + ZY[7])
+    /\ certs' = certs \cup {"ReadyPBY"} /\ UNCHANGED <<seats, sides>>
+Form_FinNewXA == \E s \in 1..2 :
+    /\ "FinNewXA" \notin certs
+    /\ Quorum7(N1, (IF side_1 = s THEN nX_FA_1 ELSE 0) + ZX[1], (IF side_2 = s THEN nX_FA_2 ELSE 0) + ZX[2], (IF side_3 = s THEN nX_FA_3 ELSE 0) + ZX[3], (IF side_4 = s THEN nX_FA_4 ELSE 0) + ZX[4], (IF side_5 = s THEN nX_FA_5 ELSE 0) + ZX[5], (IF side_6 = s THEN nX_FA_6 ELSE 0) + ZX[6], (IF side_7 = s THEN nX_FA_7 ELSE 0) + ZX[7])
+    /\ certs' = certs \cup {"FinNewXA"} /\ UNCHANGED <<seats, sides>>
+Form_FinNewXB == \E s \in 1..2 :
+    /\ "FinNewXB" \notin certs
+    /\ Quorum7(N1, (IF side_1 = s THEN nX_FB_1 ELSE 0) + ZX[1], (IF side_2 = s THEN nX_FB_2 ELSE 0) + ZX[2], (IF side_3 = s THEN nX_FB_3 ELSE 0) + ZX[3], (IF side_4 = s THEN nX_FB_4 ELSE 0) + ZX[4], (IF side_5 = s THEN nX_FB_5 ELSE 0) + ZX[5], (IF side_6 = s THEN nX_FB_6 ELSE 0) + ZX[6], (IF side_7 = s THEN nX_FB_7 ELSE 0) + ZX[7])
+    /\ certs' = certs \cup {"FinNewXB"} /\ UNCHANGED <<seats, sides>>
+Form_FinNewYA == \E s \in 1..2 :
+    /\ "FinNewYA" \notin certs
+    /\ Quorum7(N1, (IF side_1 = s THEN nY_FA_1 ELSE 0) + ZY[1], (IF side_2 = s THEN nY_FA_2 ELSE 0) + ZY[2], (IF side_3 = s THEN nY_FA_3 ELSE 0) + ZY[3], (IF side_4 = s THEN nY_FA_4 ELSE 0) + ZY[4], (IF side_5 = s THEN nY_FA_5 ELSE 0) + ZY[5], (IF side_6 = s THEN nY_FA_6 ELSE 0) + ZY[6], (IF side_7 = s THEN nY_FA_7 ELSE 0) + ZY[7])
+    /\ certs' = certs \cup {"FinNewYA"} /\ UNCHANGED <<seats, sides>>
+Form_FinNewYB == \E s \in 1..2 :
+    /\ "FinNewYB" \notin certs
+    /\ Quorum7(N1, (IF side_1 = s THEN nY_FB_1 ELSE 0) + ZY[1], (IF side_2 = s THEN nY_FB_2 ELSE 0) + ZY[2], (IF side_3 = s THEN nY_FB_3 ELSE 0) + ZY[3], (IF side_4 = s THEN nY_FB_4 ELSE 0) + ZY[4], (IF side_5 = s THEN nY_FB_5 ELSE 0) + ZY[5], (IF side_6 = s THEN nY_FB_6 ELSE 0) + ZY[6], (IF side_7 = s THEN nY_FB_7 ELSE 0) + ZY[7])
+    /\ certs' = certs \cup {"FinNewYB"} /\ UNCHANGED <<seats, sides>>
 
-\* partition, regional outage (side 0) and reunification
-Repartition == \E s2 \in [Regions -> 0..2] : side' = s2 /\ side' # side /\ UNCHANGED <<seats, certs>>
+\* partition, regional outage (side 0) and reunification: any new assignment
+Repartition ==
+    /\ \E t1 \in 0..2, t2 \in 0..2, t3 \in 0..2, t4 \in 0..2, t5 \in 0..2, t6 \in 0..2, t7 \in 0..2 :
+        /\ side_1' = t1 /\ side_2' = t2 /\ side_3' = t3 /\ side_4' = t4 /\ side_5' = t5 /\ side_6' = t6 /\ side_7' = t7
+    /\ UNCHANGED <<seats, certs>>
 
 Next ==
     \/ Step_oI_oA
@@ -598,114 +1488,296 @@ OneTransition ==
 
 Safety == Agreement /\ NoFinalityAfterFreeze /\ OneCommit /\ OneTransition
 
-\* honest seats are conserved per region
+\* honest seats are conserved per region and never negative
 Conservation ==
-    /\ \A i \in Regions : oI[i] + oA[i] + oB[i] + oI_P0X[i] + oI_P0Y[i] + oI_PAX[i] + oI_PAY[i] + oI_PBX[i] + oI_PBY[i] + oA_PAX[i] + oA_PAY[i] + oA_PBX[i] + oA_PBY[i] + oB_PAX[i] + oB_PAY[i] + oB_PBX[i] + oB_PBY[i] = N0 - Z0[i]
-    /\ \A i \in Regions : nX_I[i] + nX_R_P0X[i] + nX_R_PAX[i] + nX_R_PBX[i] + nX_FA[i] + nX_FB[i] = N1 - ZX[i]
-    /\ \A i \in Regions : nY_I[i] + nY_R_P0Y[i] + nY_R_PAY[i] + nY_R_PBY[i] + nY_FA[i] + nY_FB[i] = N1 - ZY[i]
-    /\ \A i \in Regions : oI[i] >= 0 /\ oA[i] >= 0 /\ oB[i] >= 0 /\ oI_P0X[i] >= 0 /\ oI_P0Y[i] >= 0 /\ oI_PAX[i] >= 0 /\ oI_PAY[i] >= 0 /\ oI_PBX[i] >= 0 /\ oI_PBY[i] >= 0 /\ oA_PAX[i] >= 0 /\ oA_PAY[i] >= 0 /\ oA_PBX[i] >= 0 /\ oA_PBY[i] >= 0 /\ oB_PAX[i] >= 0 /\ oB_PAY[i] >= 0 /\ oB_PBX[i] >= 0 /\ oB_PBY[i] >= 0 /\ nX_I[i] >= 0 /\ nX_R_P0X[i] >= 0 /\ nX_R_PAX[i] >= 0 /\ nX_R_PBX[i] >= 0 /\ nX_FA[i] >= 0 /\ nX_FB[i] >= 0 /\ nY_I[i] >= 0 /\ nY_R_P0Y[i] >= 0 /\ nY_R_PAY[i] >= 0 /\ nY_R_PBY[i] >= 0 /\ nY_FA[i] >= 0 /\ nY_FB[i] >= 0
+    /\ oI_1 + oA_1 + oB_1 + oI_P0X_1 + oI_P0Y_1 + oI_PAX_1 + oI_PAY_1 + oI_PBX_1 + oI_PBY_1 + oA_PAX_1 + oA_PAY_1 + oA_PBX_1 + oA_PBY_1 + oB_PAX_1 + oB_PAY_1 + oB_PBX_1 + oB_PBY_1 = N0 - Z0[1]
+    /\ nX_I_1 + nX_R_P0X_1 + nX_R_PAX_1 + nX_R_PBX_1 + nX_FA_1 + nX_FB_1 = N1 - ZX[1]
+    /\ nY_I_1 + nY_R_P0Y_1 + nY_R_PAY_1 + nY_R_PBY_1 + nY_FA_1 + nY_FB_1 = N1 - ZY[1]
+    /\ oI_2 + oA_2 + oB_2 + oI_P0X_2 + oI_P0Y_2 + oI_PAX_2 + oI_PAY_2 + oI_PBX_2 + oI_PBY_2 + oA_PAX_2 + oA_PAY_2 + oA_PBX_2 + oA_PBY_2 + oB_PAX_2 + oB_PAY_2 + oB_PBX_2 + oB_PBY_2 = N0 - Z0[2]
+    /\ nX_I_2 + nX_R_P0X_2 + nX_R_PAX_2 + nX_R_PBX_2 + nX_FA_2 + nX_FB_2 = N1 - ZX[2]
+    /\ nY_I_2 + nY_R_P0Y_2 + nY_R_PAY_2 + nY_R_PBY_2 + nY_FA_2 + nY_FB_2 = N1 - ZY[2]
+    /\ oI_3 + oA_3 + oB_3 + oI_P0X_3 + oI_P0Y_3 + oI_PAX_3 + oI_PAY_3 + oI_PBX_3 + oI_PBY_3 + oA_PAX_3 + oA_PAY_3 + oA_PBX_3 + oA_PBY_3 + oB_PAX_3 + oB_PAY_3 + oB_PBX_3 + oB_PBY_3 = N0 - Z0[3]
+    /\ nX_I_3 + nX_R_P0X_3 + nX_R_PAX_3 + nX_R_PBX_3 + nX_FA_3 + nX_FB_3 = N1 - ZX[3]
+    /\ nY_I_3 + nY_R_P0Y_3 + nY_R_PAY_3 + nY_R_PBY_3 + nY_FA_3 + nY_FB_3 = N1 - ZY[3]
+    /\ oI_4 + oA_4 + oB_4 + oI_P0X_4 + oI_P0Y_4 + oI_PAX_4 + oI_PAY_4 + oI_PBX_4 + oI_PBY_4 + oA_PAX_4 + oA_PAY_4 + oA_PBX_4 + oA_PBY_4 + oB_PAX_4 + oB_PAY_4 + oB_PBX_4 + oB_PBY_4 = N0 - Z0[4]
+    /\ nX_I_4 + nX_R_P0X_4 + nX_R_PAX_4 + nX_R_PBX_4 + nX_FA_4 + nX_FB_4 = N1 - ZX[4]
+    /\ nY_I_4 + nY_R_P0Y_4 + nY_R_PAY_4 + nY_R_PBY_4 + nY_FA_4 + nY_FB_4 = N1 - ZY[4]
+    /\ oI_5 + oA_5 + oB_5 + oI_P0X_5 + oI_P0Y_5 + oI_PAX_5 + oI_PAY_5 + oI_PBX_5 + oI_PBY_5 + oA_PAX_5 + oA_PAY_5 + oA_PBX_5 + oA_PBY_5 + oB_PAX_5 + oB_PAY_5 + oB_PBX_5 + oB_PBY_5 = N0 - Z0[5]
+    /\ nX_I_5 + nX_R_P0X_5 + nX_R_PAX_5 + nX_R_PBX_5 + nX_FA_5 + nX_FB_5 = N1 - ZX[5]
+    /\ nY_I_5 + nY_R_P0Y_5 + nY_R_PAY_5 + nY_R_PBY_5 + nY_FA_5 + nY_FB_5 = N1 - ZY[5]
+    /\ oI_6 + oA_6 + oB_6 + oI_P0X_6 + oI_P0Y_6 + oI_PAX_6 + oI_PAY_6 + oI_PBX_6 + oI_PBY_6 + oA_PAX_6 + oA_PAY_6 + oA_PBX_6 + oA_PBY_6 + oB_PAX_6 + oB_PAY_6 + oB_PBX_6 + oB_PBY_6 = N0 - Z0[6]
+    /\ nX_I_6 + nX_R_P0X_6 + nX_R_PAX_6 + nX_R_PBX_6 + nX_FA_6 + nX_FB_6 = N1 - ZX[6]
+    /\ nY_I_6 + nY_R_P0Y_6 + nY_R_PAY_6 + nY_R_PBY_6 + nY_FA_6 + nY_FB_6 = N1 - ZY[6]
+    /\ oI_7 + oA_7 + oB_7 + oI_P0X_7 + oI_P0Y_7 + oI_PAX_7 + oI_PAY_7 + oI_PBX_7 + oI_PBY_7 + oA_PAX_7 + oA_PAY_7 + oA_PBX_7 + oA_PBY_7 + oB_PAX_7 + oB_PAY_7 + oB_PBX_7 + oB_PBY_7 = N0 - Z0[7]
+    /\ nX_I_7 + nX_R_P0X_7 + nX_R_PAX_7 + nX_R_PBX_7 + nX_FA_7 + nX_FB_7 = N1 - ZX[7]
+    /\ nY_I_7 + nY_R_P0Y_7 + nY_R_PAY_7 + nY_R_PBY_7 + nY_FA_7 + nY_FB_7 = N1 - ZY[7]
+    /\ oI_1 >= 0 /\ oI_2 >= 0 /\ oI_3 >= 0 /\ oI_4 >= 0 /\ oI_5 >= 0 /\ oI_6 >= 0 /\ oI_7 >= 0 /\ oA_1 >= 0 /\ oA_2 >= 0 /\ oA_3 >= 0 /\ oA_4 >= 0 /\ oA_5 >= 0 /\ oA_6 >= 0 /\ oA_7 >= 0 /\ oB_1 >= 0 /\ oB_2 >= 0 /\ oB_3 >= 0 /\ oB_4 >= 0 /\ oB_5 >= 0 /\ oB_6 >= 0 /\ oB_7 >= 0 /\ oI_P0X_1 >= 0 /\ oI_P0X_2 >= 0 /\ oI_P0X_3 >= 0 /\ oI_P0X_4 >= 0 /\ oI_P0X_5 >= 0 /\ oI_P0X_6 >= 0 /\ oI_P0X_7 >= 0 /\ oI_P0Y_1 >= 0 /\ oI_P0Y_2 >= 0 /\ oI_P0Y_3 >= 0 /\ oI_P0Y_4 >= 0 /\ oI_P0Y_5 >= 0 /\ oI_P0Y_6 >= 0 /\ oI_P0Y_7 >= 0 /\ oI_PAX_1 >= 0 /\ oI_PAX_2 >= 0 /\ oI_PAX_3 >= 0 /\ oI_PAX_4 >= 0 /\ oI_PAX_5 >= 0 /\ oI_PAX_6 >= 0 /\ oI_PAX_7 >= 0 /\ oI_PAY_1 >= 0 /\ oI_PAY_2 >= 0 /\ oI_PAY_3 >= 0 /\ oI_PAY_4 >= 0 /\ oI_PAY_5 >= 0 /\ oI_PAY_6 >= 0 /\ oI_PAY_7 >= 0 /\ oI_PBX_1 >= 0 /\ oI_PBX_2 >= 0 /\ oI_PBX_3 >= 0 /\ oI_PBX_4 >= 0 /\ oI_PBX_5 >= 0 /\ oI_PBX_6 >= 0 /\ oI_PBX_7 >= 0 /\ oI_PBY_1 >= 0 /\ oI_PBY_2 >= 0 /\ oI_PBY_3 >= 0 /\ oI_PBY_4 >= 0 /\ oI_PBY_5 >= 0 /\ oI_PBY_6 >= 0 /\ oI_PBY_7 >= 0 /\ oA_PAX_1 >= 0 /\ oA_PAX_2 >= 0 /\ oA_PAX_3 >= 0 /\ oA_PAX_4 >= 0 /\ oA_PAX_5 >= 0 /\ oA_PAX_6 >= 0 /\ oA_PAX_7 >= 0 /\ oA_PAY_1 >= 0 /\ oA_PAY_2 >= 0 /\ oA_PAY_3 >= 0 /\ oA_PAY_4 >= 0 /\ oA_PAY_5 >= 0 /\ oA_PAY_6 >= 0 /\ oA_PAY_7 >= 0 /\ oA_PBX_1 >= 0 /\ oA_PBX_2 >= 0 /\ oA_PBX_3 >= 0 /\ oA_PBX_4 >= 0 /\ oA_PBX_5 >= 0 /\ oA_PBX_6 >= 0 /\ oA_PBX_7 >= 0 /\ oA_PBY_1 >= 0 /\ oA_PBY_2 >= 0 /\ oA_PBY_3 >= 0 /\ oA_PBY_4 >= 0 /\ oA_PBY_5 >= 0 /\ oA_PBY_6 >= 0 /\ oA_PBY_7 >= 0 /\ oB_PAX_1 >= 0 /\ oB_PAX_2 >= 0 /\ oB_PAX_3 >= 0 /\ oB_PAX_4 >= 0 /\ oB_PAX_5 >= 0 /\ oB_PAX_6 >= 0 /\ oB_PAX_7 >= 0 /\ oB_PAY_1 >= 0 /\ oB_PAY_2 >= 0 /\ oB_PAY_3 >= 0 /\ oB_PAY_4 >= 0 /\ oB_PAY_5 >= 0 /\ oB_PAY_6 >= 0 /\ oB_PAY_7 >= 0 /\ oB_PBX_1 >= 0 /\ oB_PBX_2 >= 0 /\ oB_PBX_3 >= 0 /\ oB_PBX_4 >= 0 /\ oB_PBX_5 >= 0 /\ oB_PBX_6 >= 0 /\ oB_PBX_7 >= 0 /\ oB_PBY_1 >= 0 /\ oB_PBY_2 >= 0 /\ oB_PBY_3 >= 0 /\ oB_PBY_4 >= 0 /\ oB_PBY_5 >= 0 /\ oB_PBY_6 >= 0 /\ oB_PBY_7 >= 0 /\ nX_I_1 >= 0 /\ nX_I_2 >= 0 /\ nX_I_3 >= 0 /\ nX_I_4 >= 0 /\ nX_I_5 >= 0 /\ nX_I_6 >= 0 /\ nX_I_7 >= 0 /\ nX_R_P0X_1 >= 0 /\ nX_R_P0X_2 >= 0 /\ nX_R_P0X_3 >= 0 /\ nX_R_P0X_4 >= 0 /\ nX_R_P0X_5 >= 0 /\ nX_R_P0X_6 >= 0 /\ nX_R_P0X_7 >= 0 /\ nX_R_PAX_1 >= 0 /\ nX_R_PAX_2 >= 0 /\ nX_R_PAX_3 >= 0 /\ nX_R_PAX_4 >= 0 /\ nX_R_PAX_5 >= 0 /\ nX_R_PAX_6 >= 0 /\ nX_R_PAX_7 >= 0 /\ nX_R_PBX_1 >= 0 /\ nX_R_PBX_2 >= 0 /\ nX_R_PBX_3 >= 0 /\ nX_R_PBX_4 >= 0 /\ nX_R_PBX_5 >= 0 /\ nX_R_PBX_6 >= 0 /\ nX_R_PBX_7 >= 0 /\ nX_FA_1 >= 0 /\ nX_FA_2 >= 0 /\ nX_FA_3 >= 0 /\ nX_FA_4 >= 0 /\ nX_FA_5 >= 0 /\ nX_FA_6 >= 0 /\ nX_FA_7 >= 0 /\ nX_FB_1 >= 0 /\ nX_FB_2 >= 0 /\ nX_FB_3 >= 0 /\ nX_FB_4 >= 0 /\ nX_FB_5 >= 0 /\ nX_FB_6 >= 0 /\ nX_FB_7 >= 0 /\ nY_I_1 >= 0 /\ nY_I_2 >= 0 /\ nY_I_3 >= 0 /\ nY_I_4 >= 0 /\ nY_I_5 >= 0 /\ nY_I_6 >= 0 /\ nY_I_7 >= 0 /\ nY_R_P0Y_1 >= 0 /\ nY_R_P0Y_2 >= 0 /\ nY_R_P0Y_3 >= 0 /\ nY_R_P0Y_4 >= 0 /\ nY_R_P0Y_5 >= 0 /\ nY_R_P0Y_6 >= 0 /\ nY_R_P0Y_7 >= 0 /\ nY_R_PAY_1 >= 0 /\ nY_R_PAY_2 >= 0 /\ nY_R_PAY_3 >= 0 /\ nY_R_PAY_4 >= 0 /\ nY_R_PAY_5 >= 0 /\ nY_R_PAY_6 >= 0 /\ nY_R_PAY_7 >= 0 /\ nY_R_PBY_1 >= 0 /\ nY_R_PBY_2 >= 0 /\ nY_R_PBY_3 >= 0 /\ nY_R_PBY_4 >= 0 /\ nY_R_PBY_5 >= 0 /\ nY_R_PBY_6 >= 0 /\ nY_R_PBY_7 >= 0 /\ nY_FA_1 >= 0 /\ nY_FA_2 >= 0 /\ nY_FA_3 >= 0 /\ nY_FA_4 >= 0 /\ nY_FA_5 >= 0 /\ nY_FA_6 >= 0 /\ nY_FA_7 >= 0 /\ nY_FB_1 >= 0 /\ nY_FB_2 >= 0 /\ nY_FB_3 >= 0 /\ nY_FB_4 >= 0 /\ nY_FB_5 >= 0 /\ nY_FB_6 >= 0 /\ nY_FB_7 >= 0
+
 \* ------------------------------------------------- inductive invariant
-\* every honest signature ever sent for a certificate, whatever the side
-All_FinOldA == [i \in Regions |-> oA[i] + oA_PAX[i] + oA_PAY[i] + oA_PBX[i] + oA_PBY[i] + Z0[i]]
-All_FinOldB == [i \in Regions |-> oB[i] + oB_PAX[i] + oB_PAY[i] + oB_PBX[i] + oB_PBY[i] + Z0[i]]
-All_CommitP0X == [i \in Regions |-> oI_P0X[i] + Z0[i]]
-All_CommitP0Y == [i \in Regions |-> oI_P0Y[i] + Z0[i]]
-All_CommitPAX == [i \in Regions |-> oI_PAX[i] + oA_PAX[i] + oB_PAX[i] + Z0[i]]
-All_CommitPAY == [i \in Regions |-> oI_PAY[i] + oA_PAY[i] + oB_PAY[i] + Z0[i]]
-All_CommitPBX == [i \in Regions |-> oI_PBX[i] + oA_PBX[i] + oB_PBX[i] + Z0[i]]
-All_CommitPBY == [i \in Regions |-> oI_PBY[i] + oA_PBY[i] + oB_PBY[i] + Z0[i]]
-All_ReadyP0X == [i \in Regions |-> nX_R_P0X[i] + nX_FA[i] + nX_FB[i] + ZX[i]]
-All_ReadyP0Y == [i \in Regions |-> nY_R_P0Y[i] + nY_FA[i] + nY_FB[i] + ZY[i]]
-All_ReadyPAX == [i \in Regions |-> nX_R_PAX[i] + ZX[i]]
-All_ReadyPAY == [i \in Regions |-> nY_R_PAY[i] + ZY[i]]
-All_ReadyPBX == [i \in Regions |-> nX_R_PBX[i] + ZX[i]]
-All_ReadyPBY == [i \in Regions |-> nY_R_PBY[i] + ZY[i]]
-All_FinNewXA == [i \in Regions |-> nX_FA[i] + ZX[i]]
-All_FinNewXB == [i \in Regions |-> nX_FB[i] + ZX[i]]
-All_FinNewYA == [i \in Regions |-> nY_FA[i] + ZY[i]]
-All_FinNewYB == [i \in Regions |-> nY_FB[i] + ZY[i]]
-
-\* a formed certificate had a quorum then; signer sets only grow and the rule is monotone
+\* a formed certificate had a quorum when it formed; signer sets only grow
+\* and the rule is monotone, so it still has one counting every side
 CertsSound ==
-    /\ ("FinOldA" \in certs => Quorum(N0, All_FinOldA))
-    /\ ("FinOldB" \in certs => Quorum(N0, All_FinOldB))
-    /\ ("CommitP0X" \in certs => Quorum(N0, All_CommitP0X))
-    /\ ("CommitP0Y" \in certs => Quorum(N0, All_CommitP0Y))
-    /\ ("CommitPAX" \in certs => Quorum(N0, All_CommitPAX))
-    /\ ("CommitPAY" \in certs => Quorum(N0, All_CommitPAY))
-    /\ ("CommitPBX" \in certs => Quorum(N0, All_CommitPBX))
-    /\ ("CommitPBY" \in certs => Quorum(N0, All_CommitPBY))
-    /\ ("ReadyP0X" \in certs => Quorum(N1, All_ReadyP0X))
-    /\ ("ReadyP0Y" \in certs => Quorum(N1, All_ReadyP0Y))
-    /\ ("ReadyPAX" \in certs => Quorum(N1, All_ReadyPAX))
-    /\ ("ReadyPAY" \in certs => Quorum(N1, All_ReadyPAY))
-    /\ ("ReadyPBX" \in certs => Quorum(N1, All_ReadyPBX))
-    /\ ("ReadyPBY" \in certs => Quorum(N1, All_ReadyPBY))
-    /\ ("FinNewXA" \in certs => Quorum(N1, All_FinNewXA))
-    /\ ("FinNewXB" \in certs => Quorum(N1, All_FinNewXB))
-    /\ ("FinNewYA" \in certs => Quorum(N1, All_FinNewYA))
-    /\ ("FinNewYB" \in certs => Quorum(N1, All_FinNewYB))
+    /\ ("FinOldA" \in certs => Quorum7(N0, oA_1 + oA_PAX_1 + oA_PAY_1 + oA_PBX_1 + oA_PBY_1 + Z0[1], oA_2 + oA_PAX_2 + oA_PAY_2 + oA_PBX_2 + oA_PBY_2 + Z0[2], oA_3 + oA_PAX_3 + oA_PAY_3 + oA_PBX_3 + oA_PBY_3 + Z0[3], oA_4 + oA_PAX_4 + oA_PAY_4 + oA_PBX_4 + oA_PBY_4 + Z0[4], oA_5 + oA_PAX_5 + oA_PAY_5 + oA_PBX_5 + oA_PBY_5 + Z0[5], oA_6 + oA_PAX_6 + oA_PAY_6 + oA_PBX_6 + oA_PBY_6 + Z0[6], oA_7 + oA_PAX_7 + oA_PAY_7 + oA_PBX_7 + oA_PBY_7 + Z0[7]))
+    /\ ("FinOldB" \in certs => Quorum7(N0, oB_1 + oB_PAX_1 + oB_PAY_1 + oB_PBX_1 + oB_PBY_1 + Z0[1], oB_2 + oB_PAX_2 + oB_PAY_2 + oB_PBX_2 + oB_PBY_2 + Z0[2], oB_3 + oB_PAX_3 + oB_PAY_3 + oB_PBX_3 + oB_PBY_3 + Z0[3], oB_4 + oB_PAX_4 + oB_PAY_4 + oB_PBX_4 + oB_PBY_4 + Z0[4], oB_5 + oB_PAX_5 + oB_PAY_5 + oB_PBX_5 + oB_PBY_5 + Z0[5], oB_6 + oB_PAX_6 + oB_PAY_6 + oB_PBX_6 + oB_PBY_6 + Z0[6], oB_7 + oB_PAX_7 + oB_PAY_7 + oB_PBX_7 + oB_PBY_7 + Z0[7]))
+    /\ ("CommitP0X" \in certs => Quorum7(N0, oI_P0X_1 + Z0[1], oI_P0X_2 + Z0[2], oI_P0X_3 + Z0[3], oI_P0X_4 + Z0[4], oI_P0X_5 + Z0[5], oI_P0X_6 + Z0[6], oI_P0X_7 + Z0[7]))
+    /\ ("CommitP0Y" \in certs => Quorum7(N0, oI_P0Y_1 + Z0[1], oI_P0Y_2 + Z0[2], oI_P0Y_3 + Z0[3], oI_P0Y_4 + Z0[4], oI_P0Y_5 + Z0[5], oI_P0Y_6 + Z0[6], oI_P0Y_7 + Z0[7]))
+    /\ ("CommitPAX" \in certs => Quorum7(N0, oI_PAX_1 + oA_PAX_1 + oB_PAX_1 + Z0[1], oI_PAX_2 + oA_PAX_2 + oB_PAX_2 + Z0[2], oI_PAX_3 + oA_PAX_3 + oB_PAX_3 + Z0[3], oI_PAX_4 + oA_PAX_4 + oB_PAX_4 + Z0[4], oI_PAX_5 + oA_PAX_5 + oB_PAX_5 + Z0[5], oI_PAX_6 + oA_PAX_6 + oB_PAX_6 + Z0[6], oI_PAX_7 + oA_PAX_7 + oB_PAX_7 + Z0[7]))
+    /\ ("CommitPAY" \in certs => Quorum7(N0, oI_PAY_1 + oA_PAY_1 + oB_PAY_1 + Z0[1], oI_PAY_2 + oA_PAY_2 + oB_PAY_2 + Z0[2], oI_PAY_3 + oA_PAY_3 + oB_PAY_3 + Z0[3], oI_PAY_4 + oA_PAY_4 + oB_PAY_4 + Z0[4], oI_PAY_5 + oA_PAY_5 + oB_PAY_5 + Z0[5], oI_PAY_6 + oA_PAY_6 + oB_PAY_6 + Z0[6], oI_PAY_7 + oA_PAY_7 + oB_PAY_7 + Z0[7]))
+    /\ ("CommitPBX" \in certs => Quorum7(N0, oI_PBX_1 + oA_PBX_1 + oB_PBX_1 + Z0[1], oI_PBX_2 + oA_PBX_2 + oB_PBX_2 + Z0[2], oI_PBX_3 + oA_PBX_3 + oB_PBX_3 + Z0[3], oI_PBX_4 + oA_PBX_4 + oB_PBX_4 + Z0[4], oI_PBX_5 + oA_PBX_5 + oB_PBX_5 + Z0[5], oI_PBX_6 + oA_PBX_6 + oB_PBX_6 + Z0[6], oI_PBX_7 + oA_PBX_7 + oB_PBX_7 + Z0[7]))
+    /\ ("CommitPBY" \in certs => Quorum7(N0, oI_PBY_1 + oA_PBY_1 + oB_PBY_1 + Z0[1], oI_PBY_2 + oA_PBY_2 + oB_PBY_2 + Z0[2], oI_PBY_3 + oA_PBY_3 + oB_PBY_3 + Z0[3], oI_PBY_4 + oA_PBY_4 + oB_PBY_4 + Z0[4], oI_PBY_5 + oA_PBY_5 + oB_PBY_5 + Z0[5], oI_PBY_6 + oA_PBY_6 + oB_PBY_6 + Z0[6], oI_PBY_7 + oA_PBY_7 + oB_PBY_7 + Z0[7]))
+    /\ ("ReadyP0X" \in certs => Quorum7(N1, nX_R_P0X_1 + nX_FA_1 + nX_FB_1 + ZX[1], nX_R_P0X_2 + nX_FA_2 + nX_FB_2 + ZX[2], nX_R_P0X_3 + nX_FA_3 + nX_FB_3 + ZX[3], nX_R_P0X_4 + nX_FA_4 + nX_FB_4 + ZX[4], nX_R_P0X_5 + nX_FA_5 + nX_FB_5 + ZX[5], nX_R_P0X_6 + nX_FA_6 + nX_FB_6 + ZX[6], nX_R_P0X_7 + nX_FA_7 + nX_FB_7 + ZX[7]))
+    /\ ("ReadyP0Y" \in certs => Quorum7(N1, nY_R_P0Y_1 + nY_FA_1 + nY_FB_1 + ZY[1], nY_R_P0Y_2 + nY_FA_2 + nY_FB_2 + ZY[2], nY_R_P0Y_3 + nY_FA_3 + nY_FB_3 + ZY[3], nY_R_P0Y_4 + nY_FA_4 + nY_FB_4 + ZY[4], nY_R_P0Y_5 + nY_FA_5 + nY_FB_5 + ZY[5], nY_R_P0Y_6 + nY_FA_6 + nY_FB_6 + ZY[6], nY_R_P0Y_7 + nY_FA_7 + nY_FB_7 + ZY[7]))
+    /\ ("ReadyPAX" \in certs => Quorum7(N1, nX_R_PAX_1 + ZX[1], nX_R_PAX_2 + ZX[2], nX_R_PAX_3 + ZX[3], nX_R_PAX_4 + ZX[4], nX_R_PAX_5 + ZX[5], nX_R_PAX_6 + ZX[6], nX_R_PAX_7 + ZX[7]))
+    /\ ("ReadyPAY" \in certs => Quorum7(N1, nY_R_PAY_1 + ZY[1], nY_R_PAY_2 + ZY[2], nY_R_PAY_3 + ZY[3], nY_R_PAY_4 + ZY[4], nY_R_PAY_5 + ZY[5], nY_R_PAY_6 + ZY[6], nY_R_PAY_7 + ZY[7]))
+    /\ ("ReadyPBX" \in certs => Quorum7(N1, nX_R_PBX_1 + ZX[1], nX_R_PBX_2 + ZX[2], nX_R_PBX_3 + ZX[3], nX_R_PBX_4 + ZX[4], nX_R_PBX_5 + ZX[5], nX_R_PBX_6 + ZX[6], nX_R_PBX_7 + ZX[7]))
+    /\ ("ReadyPBY" \in certs => Quorum7(N1, nY_R_PBY_1 + ZY[1], nY_R_PBY_2 + ZY[2], nY_R_PBY_3 + ZY[3], nY_R_PBY_4 + ZY[4], nY_R_PBY_5 + ZY[5], nY_R_PBY_6 + ZY[6], nY_R_PBY_7 + ZY[7]))
+    /\ ("FinNewXA" \in certs => Quorum7(N1, nX_FA_1 + ZX[1], nX_FA_2 + ZX[2], nX_FA_3 + ZX[3], nX_FA_4 + ZX[4], nX_FA_5 + ZX[5], nX_FA_6 + ZX[6], nX_FA_7 + ZX[7]))
+    /\ ("FinNewXB" \in certs => Quorum7(N1, nX_FB_1 + ZX[1], nX_FB_2 + ZX[2], nX_FB_3 + ZX[3], nX_FB_4 + ZX[4], nX_FB_5 + ZX[5], nX_FB_6 + ZX[6], nX_FB_7 + ZX[7]))
+    /\ ("FinNewYA" \in certs => Quorum7(N1, nY_FA_1 + ZY[1], nY_FA_2 + ZY[2], nY_FA_3 + ZY[3], nY_FA_4 + ZY[4], nY_FA_5 + ZY[5], nY_FA_6 + ZY[6], nY_FA_7 + ZY[7]))
+    /\ ("FinNewYB" \in certs => Quorum7(N1, nY_FB_1 + ZY[1], nY_FB_2 + ZY[2], nY_FB_3 + ZY[3], nY_FB_4 + ZY[4], nY_FB_5 + ZY[5], nY_FB_6 + ZY[6], nY_FB_7 + ZY[7]))
 
-\* honest seats only leave the initial state when the guard of their step held
+\* honest seats leave the initial state only when the guard of their step held
 GuardsHeld ==
-    /\ ((\E i \in Regions : oI_PAX[i] > 0) => ("FinOldA" \in certs))
-    /\ ((\E i \in Regions : oI_PAY[i] > 0) => ("FinOldA" \in certs))
-    /\ ((\E i \in Regions : oI_PBX[i] > 0) => ("FinOldB" \in certs))
-    /\ ((\E i \in Regions : oI_PBY[i] > 0) => ("FinOldB" \in certs))
-    /\ ((\E i \in Regions : oA_PAX[i] > 0) => ("FinOldA" \in certs))
-    /\ ((\E i \in Regions : oA_PAY[i] > 0) => ("FinOldA" \in certs))
-    /\ ((\E i \in Regions : oA_PBX[i] > 0) => ("FinOldB" \in certs))
-    /\ ((\E i \in Regions : oA_PBY[i] > 0) => ("FinOldB" \in certs))
-    /\ ((\E i \in Regions : oB_PAX[i] > 0) => ("FinOldA" \in certs))
-    /\ ((\E i \in Regions : oB_PAY[i] > 0) => ("FinOldA" \in certs))
-    /\ ((\E i \in Regions : oB_PBX[i] > 0) => ("FinOldB" \in certs))
-    /\ ((\E i \in Regions : oB_PBY[i] > 0) => ("FinOldB" \in certs))
-    /\ ((\E i \in Regions : nX_R_P0X[i] > 0) => ("CommitP0X" \in certs))
-    /\ ((\E i \in Regions : nX_R_PAX[i] > 0) => ("CommitPAX" \in certs))
-    /\ ((\E i \in Regions : nX_R_PBX[i] > 0) => ("CommitPBX" \in certs))
-    /\ ((\E i \in Regions : nX_FA[i] > 0) => ("CommitP0X" \in certs /\ "ReadyP0X" \in certs))
-    /\ ((\E i \in Regions : nX_FB[i] > 0) => ("CommitP0X" \in certs /\ "ReadyP0X" \in certs))
-    /\ ((\E i \in Regions : nY_R_P0Y[i] > 0) => ("CommitP0Y" \in certs))
-    /\ ((\E i \in Regions : nY_R_PAY[i] > 0) => ("CommitPAY" \in certs))
-    /\ ((\E i \in Regions : nY_R_PBY[i] > 0) => ("CommitPBY" \in certs))
-    /\ ((\E i \in Regions : nY_FA[i] > 0) => ("CommitP0Y" \in certs /\ "ReadyP0Y" \in certs))
-    /\ ((\E i \in Regions : nY_FB[i] > 0) => ("CommitP0Y" \in certs /\ "ReadyP0Y" \in certs))
+    /\ ((oI_PAX_1 + oI_PAX_2 + oI_PAX_3 + oI_PAX_4 + oI_PAX_5 + oI_PAX_6 + oI_PAX_7 > 0) => ("FinOldA" \in certs))
+    /\ ((oI_PAY_1 + oI_PAY_2 + oI_PAY_3 + oI_PAY_4 + oI_PAY_5 + oI_PAY_6 + oI_PAY_7 > 0) => ("FinOldA" \in certs))
+    /\ ((oI_PBX_1 + oI_PBX_2 + oI_PBX_3 + oI_PBX_4 + oI_PBX_5 + oI_PBX_6 + oI_PBX_7 > 0) => ("FinOldB" \in certs))
+    /\ ((oI_PBY_1 + oI_PBY_2 + oI_PBY_3 + oI_PBY_4 + oI_PBY_5 + oI_PBY_6 + oI_PBY_7 > 0) => ("FinOldB" \in certs))
+    /\ ((oA_PAX_1 + oA_PAX_2 + oA_PAX_3 + oA_PAX_4 + oA_PAX_5 + oA_PAX_6 + oA_PAX_7 > 0) => ("FinOldA" \in certs))
+    /\ ((oA_PAY_1 + oA_PAY_2 + oA_PAY_3 + oA_PAY_4 + oA_PAY_5 + oA_PAY_6 + oA_PAY_7 > 0) => ("FinOldA" \in certs))
+    /\ ((oA_PBX_1 + oA_PBX_2 + oA_PBX_3 + oA_PBX_4 + oA_PBX_5 + oA_PBX_6 + oA_PBX_7 > 0) => ("FinOldB" \in certs))
+    /\ ((oA_PBY_1 + oA_PBY_2 + oA_PBY_3 + oA_PBY_4 + oA_PBY_5 + oA_PBY_6 + oA_PBY_7 > 0) => ("FinOldB" \in certs))
+    /\ ((oB_PAX_1 + oB_PAX_2 + oB_PAX_3 + oB_PAX_4 + oB_PAX_5 + oB_PAX_6 + oB_PAX_7 > 0) => ("FinOldA" \in certs))
+    /\ ((oB_PAY_1 + oB_PAY_2 + oB_PAY_3 + oB_PAY_4 + oB_PAY_5 + oB_PAY_6 + oB_PAY_7 > 0) => ("FinOldA" \in certs))
+    /\ ((oB_PBX_1 + oB_PBX_2 + oB_PBX_3 + oB_PBX_4 + oB_PBX_5 + oB_PBX_6 + oB_PBX_7 > 0) => ("FinOldB" \in certs))
+    /\ ((oB_PBY_1 + oB_PBY_2 + oB_PBY_3 + oB_PBY_4 + oB_PBY_5 + oB_PBY_6 + oB_PBY_7 > 0) => ("FinOldB" \in certs))
+    /\ ((nX_R_P0X_1 + nX_R_P0X_2 + nX_R_P0X_3 + nX_R_P0X_4 + nX_R_P0X_5 + nX_R_P0X_6 + nX_R_P0X_7 > 0) => ("CommitP0X" \in certs))
+    /\ ((nX_R_PAX_1 + nX_R_PAX_2 + nX_R_PAX_3 + nX_R_PAX_4 + nX_R_PAX_5 + nX_R_PAX_6 + nX_R_PAX_7 > 0) => ("CommitPAX" \in certs))
+    /\ ((nX_R_PBX_1 + nX_R_PBX_2 + nX_R_PBX_3 + nX_R_PBX_4 + nX_R_PBX_5 + nX_R_PBX_6 + nX_R_PBX_7 > 0) => ("CommitPBX" \in certs))
+    /\ ((nX_FA_1 + nX_FA_2 + nX_FA_3 + nX_FA_4 + nX_FA_5 + nX_FA_6 + nX_FA_7 > 0) => ("CommitP0X" \in certs /\ "ReadyP0X" \in certs))
+    /\ ((nX_FB_1 + nX_FB_2 + nX_FB_3 + nX_FB_4 + nX_FB_5 + nX_FB_6 + nX_FB_7 > 0) => ("CommitP0X" \in certs /\ "ReadyP0X" \in certs))
+    /\ ((nY_R_P0Y_1 + nY_R_P0Y_2 + nY_R_P0Y_3 + nY_R_P0Y_4 + nY_R_P0Y_5 + nY_R_P0Y_6 + nY_R_P0Y_7 > 0) => ("CommitP0Y" \in certs))
+    /\ ((nY_R_PAY_1 + nY_R_PAY_2 + nY_R_PAY_3 + nY_R_PAY_4 + nY_R_PAY_5 + nY_R_PAY_6 + nY_R_PAY_7 > 0) => ("CommitPAY" \in certs))
+    /\ ((nY_R_PBY_1 + nY_R_PBY_2 + nY_R_PBY_3 + nY_R_PBY_4 + nY_R_PBY_5 + nY_R_PBY_6 + nY_R_PBY_7 > 0) => ("CommitPBY" \in certs))
+    /\ ((nY_FA_1 + nY_FA_2 + nY_FA_3 + nY_FA_4 + nY_FA_5 + nY_FA_6 + nY_FA_7 > 0) => ("CommitP0Y" \in certs /\ "ReadyP0Y" \in certs))
+    /\ ((nY_FB_1 + nY_FB_2 + nY_FB_3 + nY_FB_4 + nY_FB_5 + nY_FB_6 + nY_FB_7 > 0) => ("CommitP0Y" \in certs /\ "ReadyP0Y" \in certs))
 
-IndInv == Conservation /\ CertsSound /\ GuardsHeld /\ Safety
+Sides == side_1 \in 0..2 /\ side_2 \in 0..2 /\ side_3 \in 0..2 /\ side_4 \in 0..2 /\ side_5 \in 0..2 /\ side_6 \in 0..2 /\ side_7 \in 0..2
+
+IndInv == Conservation /\ Sides /\ CertsSound /\ GuardsHeld /\ Safety
 
 \* arbitrary state of the right shape, for the inductiveness check
 IndInit ==
-    /\ oI \in [Regions -> 0..N0]
-    /\ oA \in [Regions -> 0..N0]
-    /\ oB \in [Regions -> 0..N0]
-    /\ oI_P0X \in [Regions -> 0..N0]
-    /\ oI_P0Y \in [Regions -> 0..N0]
-    /\ oI_PAX \in [Regions -> 0..N0]
-    /\ oI_PAY \in [Regions -> 0..N0]
-    /\ oI_PBX \in [Regions -> 0..N0]
-    /\ oI_PBY \in [Regions -> 0..N0]
-    /\ oA_PAX \in [Regions -> 0..N0]
-    /\ oA_PAY \in [Regions -> 0..N0]
-    /\ oA_PBX \in [Regions -> 0..N0]
-    /\ oA_PBY \in [Regions -> 0..N0]
-    /\ oB_PAX \in [Regions -> 0..N0]
-    /\ oB_PAY \in [Regions -> 0..N0]
-    /\ oB_PBX \in [Regions -> 0..N0]
-    /\ oB_PBY \in [Regions -> 0..N0]
-    /\ nX_I \in [Regions -> 0..N1]
-    /\ nX_R_P0X \in [Regions -> 0..N1]
-    /\ nX_R_PAX \in [Regions -> 0..N1]
-    /\ nX_R_PBX \in [Regions -> 0..N1]
-    /\ nX_FA \in [Regions -> 0..N1]
-    /\ nX_FB \in [Regions -> 0..N1]
-    /\ nY_I \in [Regions -> 0..N1]
-    /\ nY_R_P0Y \in [Regions -> 0..N1]
-    /\ nY_R_PAY \in [Regions -> 0..N1]
-    /\ nY_R_PBY \in [Regions -> 0..N1]
-    /\ nY_FA \in [Regions -> 0..N1]
-    /\ nY_FB \in [Regions -> 0..N1]
+    /\ oI_1 \in 0..N0
+    /\ oI_2 \in 0..N0
+    /\ oI_3 \in 0..N0
+    /\ oI_4 \in 0..N0
+    /\ oI_5 \in 0..N0
+    /\ oI_6 \in 0..N0
+    /\ oI_7 \in 0..N0
+    /\ oA_1 \in 0..N0
+    /\ oA_2 \in 0..N0
+    /\ oA_3 \in 0..N0
+    /\ oA_4 \in 0..N0
+    /\ oA_5 \in 0..N0
+    /\ oA_6 \in 0..N0
+    /\ oA_7 \in 0..N0
+    /\ oB_1 \in 0..N0
+    /\ oB_2 \in 0..N0
+    /\ oB_3 \in 0..N0
+    /\ oB_4 \in 0..N0
+    /\ oB_5 \in 0..N0
+    /\ oB_6 \in 0..N0
+    /\ oB_7 \in 0..N0
+    /\ oI_P0X_1 \in 0..N0
+    /\ oI_P0X_2 \in 0..N0
+    /\ oI_P0X_3 \in 0..N0
+    /\ oI_P0X_4 \in 0..N0
+    /\ oI_P0X_5 \in 0..N0
+    /\ oI_P0X_6 \in 0..N0
+    /\ oI_P0X_7 \in 0..N0
+    /\ oI_P0Y_1 \in 0..N0
+    /\ oI_P0Y_2 \in 0..N0
+    /\ oI_P0Y_3 \in 0..N0
+    /\ oI_P0Y_4 \in 0..N0
+    /\ oI_P0Y_5 \in 0..N0
+    /\ oI_P0Y_6 \in 0..N0
+    /\ oI_P0Y_7 \in 0..N0
+    /\ oI_PAX_1 \in 0..N0
+    /\ oI_PAX_2 \in 0..N0
+    /\ oI_PAX_3 \in 0..N0
+    /\ oI_PAX_4 \in 0..N0
+    /\ oI_PAX_5 \in 0..N0
+    /\ oI_PAX_6 \in 0..N0
+    /\ oI_PAX_7 \in 0..N0
+    /\ oI_PAY_1 \in 0..N0
+    /\ oI_PAY_2 \in 0..N0
+    /\ oI_PAY_3 \in 0..N0
+    /\ oI_PAY_4 \in 0..N0
+    /\ oI_PAY_5 \in 0..N0
+    /\ oI_PAY_6 \in 0..N0
+    /\ oI_PAY_7 \in 0..N0
+    /\ oI_PBX_1 \in 0..N0
+    /\ oI_PBX_2 \in 0..N0
+    /\ oI_PBX_3 \in 0..N0
+    /\ oI_PBX_4 \in 0..N0
+    /\ oI_PBX_5 \in 0..N0
+    /\ oI_PBX_6 \in 0..N0
+    /\ oI_PBX_7 \in 0..N0
+    /\ oI_PBY_1 \in 0..N0
+    /\ oI_PBY_2 \in 0..N0
+    /\ oI_PBY_3 \in 0..N0
+    /\ oI_PBY_4 \in 0..N0
+    /\ oI_PBY_5 \in 0..N0
+    /\ oI_PBY_6 \in 0..N0
+    /\ oI_PBY_7 \in 0..N0
+    /\ oA_PAX_1 \in 0..N0
+    /\ oA_PAX_2 \in 0..N0
+    /\ oA_PAX_3 \in 0..N0
+    /\ oA_PAX_4 \in 0..N0
+    /\ oA_PAX_5 \in 0..N0
+    /\ oA_PAX_6 \in 0..N0
+    /\ oA_PAX_7 \in 0..N0
+    /\ oA_PAY_1 \in 0..N0
+    /\ oA_PAY_2 \in 0..N0
+    /\ oA_PAY_3 \in 0..N0
+    /\ oA_PAY_4 \in 0..N0
+    /\ oA_PAY_5 \in 0..N0
+    /\ oA_PAY_6 \in 0..N0
+    /\ oA_PAY_7 \in 0..N0
+    /\ oA_PBX_1 \in 0..N0
+    /\ oA_PBX_2 \in 0..N0
+    /\ oA_PBX_3 \in 0..N0
+    /\ oA_PBX_4 \in 0..N0
+    /\ oA_PBX_5 \in 0..N0
+    /\ oA_PBX_6 \in 0..N0
+    /\ oA_PBX_7 \in 0..N0
+    /\ oA_PBY_1 \in 0..N0
+    /\ oA_PBY_2 \in 0..N0
+    /\ oA_PBY_3 \in 0..N0
+    /\ oA_PBY_4 \in 0..N0
+    /\ oA_PBY_5 \in 0..N0
+    /\ oA_PBY_6 \in 0..N0
+    /\ oA_PBY_7 \in 0..N0
+    /\ oB_PAX_1 \in 0..N0
+    /\ oB_PAX_2 \in 0..N0
+    /\ oB_PAX_3 \in 0..N0
+    /\ oB_PAX_4 \in 0..N0
+    /\ oB_PAX_5 \in 0..N0
+    /\ oB_PAX_6 \in 0..N0
+    /\ oB_PAX_7 \in 0..N0
+    /\ oB_PAY_1 \in 0..N0
+    /\ oB_PAY_2 \in 0..N0
+    /\ oB_PAY_3 \in 0..N0
+    /\ oB_PAY_4 \in 0..N0
+    /\ oB_PAY_5 \in 0..N0
+    /\ oB_PAY_6 \in 0..N0
+    /\ oB_PAY_7 \in 0..N0
+    /\ oB_PBX_1 \in 0..N0
+    /\ oB_PBX_2 \in 0..N0
+    /\ oB_PBX_3 \in 0..N0
+    /\ oB_PBX_4 \in 0..N0
+    /\ oB_PBX_5 \in 0..N0
+    /\ oB_PBX_6 \in 0..N0
+    /\ oB_PBX_7 \in 0..N0
+    /\ oB_PBY_1 \in 0..N0
+    /\ oB_PBY_2 \in 0..N0
+    /\ oB_PBY_3 \in 0..N0
+    /\ oB_PBY_4 \in 0..N0
+    /\ oB_PBY_5 \in 0..N0
+    /\ oB_PBY_6 \in 0..N0
+    /\ oB_PBY_7 \in 0..N0
+    /\ nX_I_1 \in 0..N1
+    /\ nX_I_2 \in 0..N1
+    /\ nX_I_3 \in 0..N1
+    /\ nX_I_4 \in 0..N1
+    /\ nX_I_5 \in 0..N1
+    /\ nX_I_6 \in 0..N1
+    /\ nX_I_7 \in 0..N1
+    /\ nX_R_P0X_1 \in 0..N1
+    /\ nX_R_P0X_2 \in 0..N1
+    /\ nX_R_P0X_3 \in 0..N1
+    /\ nX_R_P0X_4 \in 0..N1
+    /\ nX_R_P0X_5 \in 0..N1
+    /\ nX_R_P0X_6 \in 0..N1
+    /\ nX_R_P0X_7 \in 0..N1
+    /\ nX_R_PAX_1 \in 0..N1
+    /\ nX_R_PAX_2 \in 0..N1
+    /\ nX_R_PAX_3 \in 0..N1
+    /\ nX_R_PAX_4 \in 0..N1
+    /\ nX_R_PAX_5 \in 0..N1
+    /\ nX_R_PAX_6 \in 0..N1
+    /\ nX_R_PAX_7 \in 0..N1
+    /\ nX_R_PBX_1 \in 0..N1
+    /\ nX_R_PBX_2 \in 0..N1
+    /\ nX_R_PBX_3 \in 0..N1
+    /\ nX_R_PBX_4 \in 0..N1
+    /\ nX_R_PBX_5 \in 0..N1
+    /\ nX_R_PBX_6 \in 0..N1
+    /\ nX_R_PBX_7 \in 0..N1
+    /\ nX_FA_1 \in 0..N1
+    /\ nX_FA_2 \in 0..N1
+    /\ nX_FA_3 \in 0..N1
+    /\ nX_FA_4 \in 0..N1
+    /\ nX_FA_5 \in 0..N1
+    /\ nX_FA_6 \in 0..N1
+    /\ nX_FA_7 \in 0..N1
+    /\ nX_FB_1 \in 0..N1
+    /\ nX_FB_2 \in 0..N1
+    /\ nX_FB_3 \in 0..N1
+    /\ nX_FB_4 \in 0..N1
+    /\ nX_FB_5 \in 0..N1
+    /\ nX_FB_6 \in 0..N1
+    /\ nX_FB_7 \in 0..N1
+    /\ nY_I_1 \in 0..N1
+    /\ nY_I_2 \in 0..N1
+    /\ nY_I_3 \in 0..N1
+    /\ nY_I_4 \in 0..N1
+    /\ nY_I_5 \in 0..N1
+    /\ nY_I_6 \in 0..N1
+    /\ nY_I_7 \in 0..N1
+    /\ nY_R_P0Y_1 \in 0..N1
+    /\ nY_R_P0Y_2 \in 0..N1
+    /\ nY_R_P0Y_3 \in 0..N1
+    /\ nY_R_P0Y_4 \in 0..N1
+    /\ nY_R_P0Y_5 \in 0..N1
+    /\ nY_R_P0Y_6 \in 0..N1
+    /\ nY_R_P0Y_7 \in 0..N1
+    /\ nY_R_PAY_1 \in 0..N1
+    /\ nY_R_PAY_2 \in 0..N1
+    /\ nY_R_PAY_3 \in 0..N1
+    /\ nY_R_PAY_4 \in 0..N1
+    /\ nY_R_PAY_5 \in 0..N1
+    /\ nY_R_PAY_6 \in 0..N1
+    /\ nY_R_PAY_7 \in 0..N1
+    /\ nY_R_PBY_1 \in 0..N1
+    /\ nY_R_PBY_2 \in 0..N1
+    /\ nY_R_PBY_3 \in 0..N1
+    /\ nY_R_PBY_4 \in 0..N1
+    /\ nY_R_PBY_5 \in 0..N1
+    /\ nY_R_PBY_6 \in 0..N1
+    /\ nY_R_PBY_7 \in 0..N1
+    /\ nY_FA_1 \in 0..N1
+    /\ nY_FA_2 \in 0..N1
+    /\ nY_FA_3 \in 0..N1
+    /\ nY_FA_4 \in 0..N1
+    /\ nY_FA_5 \in 0..N1
+    /\ nY_FA_6 \in 0..N1
+    /\ nY_FA_7 \in 0..N1
+    /\ nY_FB_1 \in 0..N1
+    /\ nY_FB_2 \in 0..N1
+    /\ nY_FB_3 \in 0..N1
+    /\ nY_FB_4 \in 0..N1
+    /\ nY_FB_5 \in 0..N1
+    /\ nY_FB_6 \in 0..N1
+    /\ nY_FB_7 \in 0..N1
+    /\ side_1 \in 0..2
+    /\ side_2 \in 0..2
+    /\ side_3 \in 0..2
+    /\ side_4 \in 0..2
+    /\ side_5 \in 0..2
+    /\ side_6 \in 0..2
+    /\ side_7 \in 0..2
     /\ certs \in SUBSET {"FinOldA", "FinOldB", "CommitP0X", "CommitP0Y", "CommitPAX", "CommitPAY", "CommitPBX", "CommitPBY", "ReadyP0X", "ReadyP0Y", "ReadyPAX", "ReadyPAY", "ReadyPBX", "ReadyPBY", "FinNewXA", "FinNewXB", "FinNewYA", "FinNewYB"}
-    /\ side \in [Regions -> 0..2]
     /\ IndInv
 
 =============================================================================
