@@ -19,6 +19,7 @@
 # v0.32 vault, PoCC, rotation and money lab work on dev
 
 - BASE-001h: The legacy PoEA polling regression waits for both evidence quarantine and ledger progress before restarting.
+- HEAL-001c: Fragmented registry catch-up applies the same verified fee-payment import as registry pages.
 - HEAL-001c: Registry catch-up imports embedded Coin certificates for absorbed fees through the existing verified Coin path and persistent dependency queue.
 - HEAL-001c: Recorded the temporary imbalance on the eight restored nodes during the diagnostic run and their later convergence.
 - HEAL-001c: Recovery process probes report per-node supply components and atom differences from one sample per node.

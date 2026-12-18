@@ -444,12 +444,24 @@ class NodeLogic:
             rec = decode(raw)
             require(type(rec) is dict and type(rec.get("body")) is dict and rec["body"].get("step") == led.reg.step,
                     "fragmented record step")
-            led._apply_registry(rec)
+            self._apply_synced_registry(rec)
         except Reject:
             self.chunks.fail(digest)
             raise
         self.chunks.done("registry", msg["manifest"]["index"])
+        self._drain_pending_coins()
         return [("reply", {"t": "get_registry", "from": led.reg.step})]
+
+    def _apply_synced_registry(self, rec):
+        effects = self.ledger._apply_registry(rec)   # also compares historical conflicts
+        # The registry can reach a replica before its separate Coin stream.
+        for index, absorbed in enumerate(effects.get("absorbed", ())):
+            if absorbed["txid"] in self.ledger.completed:
+                continue
+            proof = rec["body"]["fees"][index]
+            tx = proof["tx"]
+            for coin, cert in zip(tx["inputs"], proof["certs"]):
+                self._accept_synced_coin({"coin": coin["id"], "tx": tx, "qc": cert})
 
     def _app_registry_records(self, msg, now):
         k = msg["from"]
@@ -460,15 +472,7 @@ class NodeLogic:
             return self._chunk_requests("reply") if k == self.ledger.reg.step else []
         for i, rec in enumerate(msg["records"]):
             require(rec["body"]["step"] == k + i, "registry page order")
-            effects = self.ledger._apply_registry(rec)   # also compares historical conflicts
-            # The registry can reach a replica before its separate Coin stream.
-            for index, absorbed in enumerate(effects.get("absorbed", ())):
-                if absorbed["txid"] in self.ledger.completed:
-                    continue
-                proof = rec["body"]["fees"][index]
-                tx = proof["tx"]
-                for coin, cert in zip(tx["inputs"], proof["certs"]):
-                    self._accept_synced_coin({"coin": coin["id"], "tx": tx, "qc": cert})
+            self._apply_synced_registry(rec)
         self._drain_pending_coins()
         for key, proof in list(self.deferred_evidence.items()):
             if not self._needs_evidence_context(proof):

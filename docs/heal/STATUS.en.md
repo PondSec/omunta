@@ -252,6 +252,14 @@ still unknown, the bounded persistent dependency queue holds the pending
 record. The tests cover the complete receive path and a restart before the
 missing parent arrives.
 
+On `630917e`, one restored guardian still reported a temporary imbalance
+of 60,000 atoms after case 4. At step 20 all 29 balances conserved supply
+again. Fragmented registry records now use the same verified coin import.
+The focused test exercises both transfer paths and checks wallet credit
+and supply after restarting.
+
+[Diagnostic run after the first fix](../../research/v32/heal_recovery_supply_630917e.jsonl)
+
 ## 4 · Comparison of the methods
 
 Same fault budget: every reachable double quorum must be able to read, hence `c = 2 + b` copies per region. Bytes,

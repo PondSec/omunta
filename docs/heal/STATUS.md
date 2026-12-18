@@ -223,6 +223,15 @@ noch unbekannt, übernimmt sie der begrenzte persistente Abrufpuffer. Der
 Test prüft den vollständigen Empfangsweg und einen Neustart vor Eintreffen
 des fehlenden Eltern-Datensatzes.
 
+Auf `630917e` meldete ein restaurierter Guardian nach Fall 4 noch eine
+vorübergehende Bilanzabweichung von 60.000 Atomen. Bei Schritt 20 waren
+alle 29 Bilanzen wieder ausgeglichen. Der Abruf über fragmentierte
+Registry-Datensätze verwendet nun ebenfalls den verifizierenden
+Coin-Import. Ein gezielter Test erzwingt beide Übertragungswege und
+prüft die Wallet-Gutschrift und Geldmenge nach Neustart.
+
+[Diagnoselauf nach der ersten Korrektur](../../research/v32/heal_recovery_supply_630917e.jsonl)
+
 ## 4 · Vergleich der Verfahren
 
 Gleiches Fehlerbudget: jedes erreichbare Doppelquorum muss lesen können, deshalb `c = 2 + b` Kopien je Region. Bytes, analytisch aus `tools/heal/compare.py` (gekürzt, `L` = Snapshot):

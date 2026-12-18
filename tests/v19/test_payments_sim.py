@@ -2,7 +2,10 @@
 import os
 from contextlib import closing
 
+import pytest
+
 from omunta.core import coins as C, params as P
+from omunta.node import logic
 from omunta.node.logic import NodeLogic
 from simkit import Net, wallet
 
@@ -18,7 +21,8 @@ def funded(n, seat="r0-g0", rounds=8):
     return seed, key, coins
 
 
-def test_claim_pay_fee_absorbed_balances_exact(tmp_path):
+@pytest.mark.parametrize("fragmented", [False, True])
+def test_claim_pay_fee_absorbed_balances_exact(tmp_path, monkeypatch, fragmented):
     n = Net((4,))
     seed_a, a, coins = funded(n)
     seed_b, b = wallet()
@@ -42,13 +46,18 @@ def test_claim_pay_fee_absorbed_balances_exact(tmp_path):
     # registry stream before the separate Coin history reaches it.
     path = str(tmp_path / "catchup.sqlite")
     replica = NodeLogic(led.genesis, db_path=path)
+    if fragmented:
+        monkeypatch.setattr(logic, "SYNC_BUDGET", 128)
     with closing(replica.ledger):
         source = n.node("full0")
         request = {"t": "get_registry", "from": 0}
-        while request:
-            [(_, response)] = source.handle(request)
+        while replies := source.handle(request):
+            [(_, response)] = replies
             followup = replica.handle(response)
-            request = followup[0][1] if followup else None
+            if not followup:
+                break
+            request = followup[0][1]
+        assert replica.chunks.stats["completed"] == (led.reg.step if fragmented else 0)
         assert replica.ledger.reg.head == led.reg.head
         assert replica.ledger.supply() == led.supply()
         assert replica.ledger.balances(b)["total_unspent"] == send
