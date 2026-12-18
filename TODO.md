@@ -18,13 +18,13 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| P0 | 7 | 14 | 8 | 0 | 0 | 14 | 0 | 0 | 43 |
+| P0 | 6 | 14 | 8 | 0 | 0 | 15 | 0 | 0 | 43 |
 | P1 | 13 | 3 | 1 | 0 | 7 | 3 | 0 | 0 | 27 |
 | P2 | 2 | 2 | 1 | 0 | 1 | 1 | 0 | 0 | 7 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **23** | **19** | **11** | **0** | **8** | **18** | **1** | **0** | **80** |
+| **Summe** | **22** | **19** | **11** | **0** | **8** | **19** | **1** | **0** | **80** |
 
-Offene P0-Einträge (29): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [Q7-003b](#q7-003b--wiederaufnahme-nach-halt-im-28er-netz), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [ROT-001a](#rot-001a--diversitätshorizont-nachrechnen-307-wochen-bei-308-sitzen), [ROT-001b](#rot-001b--regelvergleich-mit-identischen-kriterien), [ROT-001c](#rot-001c--mandatsarten-und-sonderfälle-getrennt-testen), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
+Offene P0-Einträge (28): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [Q7-003b](#q7-003b--wiederaufnahme-nach-halt-im-28er-netz), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [ROT-001a](#rot-001a--diversitätshorizont-nachrechnen-307-wochen-bei-308-sitzen), [ROT-001b](#rot-001b--regelvergleich-mit-identischen-kriterien), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
 Offene externe Abnahmen (8): [TODO-001e](#todo-001e--branchschutz-mit-verpflichtendem-statuscheck-aktivieren), [BASE-001e](#base-001e--gitlab-ci-und-arm64-images), [PERF-001b](#perf-001b--hardwaremessungen-pi-zero-2-w-pi-5-dell-i5-9500-proxmox), [PERF-001c](#perf-001c--privater-lauf-mit-zwei-dann-vier-unabhängigen-teilnehmern), [PERF-001d](#perf-001d--dauerläufe-7-und-30-tage), [RELEASE-001d](#release-001d--unabhängige-externe-sicherheitsprüfung), [RELEASE-001e](#release-001e--rechtliche-beurteilung-deutschlandeu-und-datenschutz), [RELEASE-001f](#release-001f--lizenzentscheidung)
 
@@ -600,16 +600,17 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-17
 
 ### ROT-001c – Mandatsarten und Sonderfälle getrennt testen
-- Status: OFFEN
+- Status: ERLEDIGT
 - Priorität: P0
 - Bereich: Rotation
 - Abhängigkeiten: keine
 - Abnahme: Tests für Gründungsrechte, Übergangsmandate, reguläre Amtszeiten, Sperrfristen, leere Warteschlange, verspätete Bewerbung und fehlenden Nachfolger; keine dauerhafte Privilegierung.
-- Stand: Teilweise in tests/v26 abgedeckt, nicht einzeln zugeordnet.
-- Beleg: ausstehend
-- Restarbeit: Zuordnung und Lückentests.
+- Stand: Registry-Tests bestätigen Gründerablösung und fehlendes Dauerprivileg, Überbrückung bei leerer oder durch das Cap blockierter Warteschlange, exakt vier Wahlintervalle im regulären Vier-Sitze-Fall, Sperrwahl und Aufnahme nach verpasstem Snapshot.
+- Beleg: [Mandatstests im Registry-Labor](tests/v26/test_rotation_registry.py) und [Genesis-Kohorte ohne Gründerflag](tests/v26/test_profile.py)
+- Restarbeit: keine.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
+- Abnahmenachweis: `python -m pytest -q tests/v26/test_rotation_registry.py tests/v26/test_profile.py` prüft die Mandatsarten und Sonderfälle des v26-Profils.
 
 ### ROT-001d – Langfristige Vertrauensanker und vorwärtssichere Signaturen
 - Status: OFFEN
@@ -1137,3 +1138,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Dateibasierter Export liefert identische Fragmente. 29-Prozess-Test auf 17d7e4f stellt acht verlorene Ledger wieder her und bestätigt Übereinstimmung. | Größeres Peer-Format und begrenzte Dekodierung |
 | 2026-12-18 | BASE-001b, TODO-001b | ERLEDIGT | Vier grüne GitHub-Jobs auf 07b4a61 und vollständige Suite-Zuordnung bestätigt. TODO-Workflow auf PR #8 und dev-Push grün. | Branchschutz und spätere Endregression bleiben separate Aufgaben |
 | 2026-12-18 | ECON-001c | ERLEDIGT | Fachreview dokumentiert die Kostenbasis und trennt atomgenaue Planemission, modellierte Reserve und unbekannten Verlust. | – |
+| 2026-12-18 | ROT-001c | ERLEDIGT | Reguläre Amtszeit, Sperrwahl, verspätete Bewerbung und verlängertes Mandat ohne Nachfolger im Registry-Labor geprüft. | – |
