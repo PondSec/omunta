@@ -159,8 +159,12 @@ können beim erneuten Aufruf wiederverwendet werden.
 beider Codecs, rekonstruiert mehr als 64 MiB mit zwei fehlenden Regionen und
 prüft Abbruch und beschädigte Fragmente. Die nächste Integrationsstufe
 verbindet die Dateien mit der fragmentweisen Übertragung, dem attestierten
-Layout und dem atomaren Ledger-Import. Der Node verwendet bis dahin seinen
-bisherigen Snapshot-Pfad.
+Layout und dem atomaren Ledger-Import. Der Node prüft beim Empfang bereits
+die vollständige Fragmentdatei gegen das attestierte Layout und übernimmt
+sie erst nach erfolgreicher Prüfung. Beim Versand eines MSR-Helferstücks
+liest er höchstens einen Chunk aus der gespeicherten Fragmentdatei. Die
+Erzeugung und Wiederherstellung des Snapshots im Node erfolgen weiterhin
+über den bestehenden speicherbasierten Pfad.
 
 ## 9. SCALE-001i · Frühe Commit-Stimmen
 

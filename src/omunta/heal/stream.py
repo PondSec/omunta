@@ -92,6 +92,17 @@ def encode_file(source: Path, destination: Path, mode="MSR"):
     return {"codec": mode, "bytes": length, "root": root, "w": width, "full": full, "halves": halves}
 
 
+def verify_fragment(manifest, region, stream):
+    """Check a complete open fragment with bounded memory and return its digest."""
+    if os.fstat(stream.fileno()).st_size != ROWS * manifest["w"]:
+        raise ValueError("bad fragment")
+    stream.seek(0)
+    digest = file_digest(stream, "sha3_384").hexdigest()
+    if digest != manifest["full"][region]:
+        raise ValueError("bad fragment")
+    return digest
+
+
 def restore_file(manifest, fragments, destination: Path):
     """Verify five staged fragments and atomically replace a snapshot file.
 
@@ -105,9 +116,7 @@ def restore_file(manifest, fragments, destination: Path):
     with tempfile.TemporaryDirectory(dir=destination.parent) as tmp, ExitStack() as stack:
         files = {i: stack.enter_context(path.open("rb")) for i, path in fragments.items()}
         for i, stream in files.items():
-            if (os.fstat(stream.fileno()).st_size != ROWS * width
-                    or file_digest(stream, "sha3_384").hexdigest() != manifest["full"][i]):
-                raise ValueError("bad fragment")
+            verify_fragment(manifest, i, stream)
 
         staged = Path(tmp) / "snapshot"
         with staged.open("w+b") as output:

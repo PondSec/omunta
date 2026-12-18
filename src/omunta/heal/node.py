@@ -34,6 +34,7 @@ from ..core.codec import H, Reject, decode, encode, hexstr, integer, require
 from ..core import pq
 from . import coding as ec
 from . import manifest as HM
+from . import stream
 
 log = logging.getLogger("omunta.heal")
 
@@ -163,17 +164,17 @@ class Store:
             f.seek(i * HM.CHUNK)
             f.write(data)
 
-    def finish_fragment(self, layout: dict, r: int) -> bytes:
-        """fsync, atomic rename, read back and verify the whole fragment."""
+    def finish_fragment(self, layout: dict, r: int) -> str:
+        """Verify and sync the staged fragment before atomically installing it."""
         p, lid = layout["pin"], HM.layout_id(layout)
         tmp = self.root / "partial" / f"{p}.{lid}.{r}.tmp"
         with open(tmp, "r+b") as f:
-            f.flush()
+            digest = stream.verify_fragment(layout["code"], r, f)
             os.fsync(f.fileno())
         dest = self.frag_path(p, lid, r)
         dest.parent.mkdir(parents=True, exist_ok=True)
         os.replace(tmp, dest)
-        return self.read_fragment(layout, r)
+        return digest
 
     def store_fragment(self, layout: dict, r: int, data: bytes) -> None:
         ec.verify(layout["code"], r, data)
@@ -194,12 +195,24 @@ class Store:
     def read_half_chunk(self, p, lid, r, target, i) -> bytes:
         """Chunk i of the MSR helper half (rows with bit ``target`` = 0)."""
         path = self.frag_path(p, lid, r)
-        size = path.stat().st_size
-        require(size % 128 == 0, "fragment size")
-        w = size // 128
         with path.open("rb") as f:
-            blob = f.read(size)
-        return ec.half(blob, target, w)[i * HM.CHUNK:(i + 1) * HM.CHUNK]
+            size = os.fstat(f.fileno()).st_size
+            require(size > 0 and size % 128 == 0, "fragment size")
+            w = size // 128
+            remaining = min(HM.CHUNK, 64 * w - i * HM.CHUNK)
+            row, offset = divmod(i * HM.CHUNK, w)
+            rows = [j for j in range(128) if not j & (1 << target)]
+            data = bytearray()
+            while remaining > 0:
+                n = min(remaining, w - offset)
+                f.seek(rows[row] * w + offset)
+                block = f.read(n)
+                require(len(block) == n, "short helper half")
+                data.extend(block)
+                remaining -= n
+                row += 1
+                offset = 0
+        return bytes(data)
 
     def gc(self, retain: int, protect: set = frozenset()) -> list[str]:
         """Keep the newest ``retain`` released bundles (never fewer than two:
@@ -711,8 +724,8 @@ class HealService:
         self.send(conn, {"t": "heal_ack", "pin": p, "lid": lid, "r": r, "i": i, "seat": me})
         if len(part["have"]) == len(layout["chunks"][r]):
             self.partial.pop(key, None)
-            back = await asyncio.to_thread(self.store.finish_fragment, layout, r)
-            sig = self.node.signer.sign_storage_receipt(p, me, r, lid, ec.digest(back), msg["nonce"], msg["expires"])
+            digest = await asyncio.to_thread(self.store.finish_fragment, layout, r)
+            sig = self.node.signer.sign_storage_receipt(p, me, r, lid, digest, msg["nonce"], msg["expires"])
             self.stats["stored"] += 1
             self.send(conn, {"t": "heal_stored", "pin": p, "lid": lid, "seat": me,
                              "receipt": [me, r, msg["nonce"], msg["expires"], sig]})

@@ -54,7 +54,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 1. **HEAL-001d** – [AQ7-Checkpoint-Beleg](docs/v32/HEAL_BATCH.md) transportieren und dauerhaft atomar übernehmen. Größenvergleich mit vollständigem Checkpoint durchführen.
 2. **SCALE-001f / SCALE-001h** – [Labor](docs/v32/SKALIERUNG.md) an Genesis, Registry und Peer-Nachrichten anbinden. Belegverfügbarkeit bei Ausfall und Wiederanlauf über Prozesse prüfen.
 3. **PAY-001g** – [Rotationsprofil](docs/v32/PROTOCOL.md) mit ungleichmäßig langen Aufnahmetakten und unregelmäßigem Lieferausfall fachlich auf Aufgabengerechtigkeit prüfen.
-4. **HEAL-001b** – [dateibasierten Codec](docs/v32/SKALIERUNG.md) an signierte Layouts, Fragmentabruf und atomaren Ledger-Import anbinden.
+4. **HEAL-001b** – [dateibasierten Codec](docs/v32/SKALIERUNG.md) in Snapshot-Erzeugung, Fragmentabruf und atomaren Ledger-Import übernehmen.
 5. **ECON-001c** – [30-Jahre-Kostenmodell](docs/v32/aq7/ECONOMIC_SECURITY.md) fachlich gegen Preisannahmen und Grenzen der Durchsetzbarkeit prüfen.
 
 ### Freigaben je Stufe
@@ -651,7 +651,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Snapshots
 - Abhängigkeiten: HEAL-001a
 - Abnahme: Begrenzte, verifizierbare Stückelung mit atomarer Übernahme; Tests zu Abbruch, Wiederaufnahme, falschen Stücken und Rückwärtskompatibilität.
-- Stand: Dateibasierter Codec erzeugt identische MSR- und RS-Fragmente und rekonstruiert mehr als 64 MiB. Staging prüft die fünf Fragmentdigests und den Snapshot-Digest vor der atomaren Übernahme der Datei. Abbruch, Neuversuch und beschädigtes Fragment sind getestet. Der bestehende Node-Pfad hält Snapshot und Fragmente weiterhin im RAM.
+- Stand: Dateibasierter Codec erzeugt identische MSR- und RS-Fragmente und rekonstruiert mehr als 64 MiB im Labor. Der Node prüft eingehende Fragmente vor der atomaren Übernahme dateibasiert gegen den erwarteten Digest. MSR-Helferanfragen lesen jeweils höchstens einen Chunk. Snapshot-Erzeugung und Rekonstruktion im Node halten die Daten weiterhin im RAM.
 - Beleg: [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md), [Tests](tests/heal/test_stream.py)
 - Restarbeit: Stück-Merkle-Wurzel, signiertes Layout, Fragmentabruf und atomaren Ledger-Import mit dem dateibasierten Codec verbinden. Wiederaufnahme des Abrufs über Prozessneustart prüfen.
 - Verantwortlich: Entwicklung
@@ -1124,3 +1124,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | BASE-001f | ERLEDIGT | Flaky-Test reproduziert. Nullbytes waren auf dem Füllblatt bereits der gültige Inhalt. Garantierte Bitänderung und deterministischer Füllblatt-Test hinzugefügt. | – |
 | 2026-12-18 | SCALE-001i | IN_ARBEIT | Collectortest mit 56, 84 und 112 Sitzen. Bei 112 Sitzen braucht das Quorum nach Pufferverlust erneut zugestellte Stimmen. | Mehrprozessmessung und Pufferanpassung |
 | 2026-12-18 | HEAL-001d | IN_ARBEIT | Signierter AQ7-Checkpoint bindet Payouts und Zustand. Laborreplik prüft den vollständigen Beleg und übernimmt den nächsten zertifizierten Block. | Persistenz, Transport und vollständige Größenmessung |
+| 2026-12-18 | HEAL-001b | IN_ARBEIT | Node prüft staged Fragmente dateibasiert vor dem Austausch und liest beim MSR-Versand nur den angeforderten Chunk. | Dateibasierte Snapshot-Erzeugung, Abruf und Ledger-Import |

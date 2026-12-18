@@ -219,6 +219,29 @@ def test_chunks_and_fragments(world):
 
 
 # --------------------------------------------------------------------- store
+def test_staged_fragment_preserves_installed_copy_on_verification_failure(tmp_path, world, monkeypatch):
+    monkeypatch.setattr(HM, "CHUNK", 71)
+    facts = HM.local_facts(world.ledger, None, 0)
+    layout, parts = HM.make_layout(facts, bytes(range(256)) * 51)
+    store = HN.Store(str(tmp_path / "heal"))
+    pin, lid, region = layout["pin"], HM.layout_id(layout), 2
+    expected = parts[region]
+    store.store_fragment(layout, region, expected)
+    store.write_chunk(pin, lid, region, 0, len(expected), b"wrong")
+    with pytest.raises(ValueError, match="bad fragment"):
+        store.finish_fragment(layout, region)
+    assert store.read_fragment(layout, region) == expected
+
+    for i, start in enumerate(range(0, len(expected), HM.CHUNK)):
+        store.write_chunk(pin, lid, region, i, len(expected), expected[start:start + HM.CHUNK])
+    assert store.finish_fragment(layout, region) == layout["code"]["full"][region]
+    assert store.read_fragment(layout, region) == expected
+    for target in (0, 3, 6):
+        half = ec.half(expected, target, layout["code"]["w"])
+        for i, start in enumerate(range(0, len(half), HM.CHUNK)):
+            assert store.read_half_chunk(pin, lid, region, target, i) == half[start:start + HM.CHUNK]
+
+
 def test_store_index_is_a_cache_and_gc_keeps_recovery_path(tmp_path, world):
     c = world
     store = HN.Store(str(tmp_path / "heal"))
