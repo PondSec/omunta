@@ -137,8 +137,12 @@ zurückgegeben. Das Entfernen eines Eintrags erfordert eine neue Bestätigung.
 
 Die Liste allein garantiert keine Aufnahme aller rechtzeitig gelieferten
 Belege. Offen bleiben die Auswahl bei konkurrierenden Teilmengen, Datenabruf
-bei Ausfall, Registrierung eines eigenen Genesis-Profils und der Vergleich
-realer Zahlungszustände. Bisher keine Aktivierung in der Registry.
+bei Ausfall und die Registrierung eines eigenen Genesis-Profils. Ein
+Labortest verwendet die Zuteilung aus zertifiziertem Registry-Zustand und
+vergleicht Einzelquittungen mit dem gemeinsamen AQ7-Zertifikat bei voller
+und teilweiser Lieferung. Die verifizierten Betreiber fließen über einen
+Testadapter in dieselbe Registry-Abrechnung. Konten, Budget und Zustand
+stimmen bytegenau überein. Ausgelassene Belege erhalten keine Zahlung.
 
 ## 8. HEAL-001b · Dateibasierte Kodierung
 

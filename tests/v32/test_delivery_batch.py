@@ -1,9 +1,12 @@
 import pytest
 
 from epoch_lab import CHAIN, Lab, seed_of
-from omunta.core import custody, pq
+from omunta.cli import service_registration
+from omunta.core import custody, pq, rewards
 from omunta.core.codec import H, Reject
-from omunta.v32 import delivery_batch as batch, cert_parts
+from omunta.core.registry import Registry, step_value
+from omunta.v32 import delivery_batch as batch, cert_parts, epochs
+from test_aq7_profile import aq7_world
 from test_decision_batch import sign
 
 
@@ -44,3 +47,72 @@ def test_detached_custody():
     subset = rows[:-1]
     subcert = sign(cfg, batch.statement(cfg, assignment, roster, subset))
     assert verify(cfg, assignment, roster, subset, subcert) == tuple(sorted(tasks)[:-1])
+
+
+@pytest.mark.parametrize("withhold", [False, True])
+def test_detached_and_individual_receipts_have_identical_settlement(withhold, monkeypatch):
+    world = aq7_world(tasks=2, service_admit_interval=1)
+    detached = Registry(world.genesis)
+
+    def apply_both(body):
+        baseline = world.apply(body)
+        converted = detached.apply(body, step_value(body))
+        assert converted == baseline
+        assert detached.s == world.reg.s
+
+    seeds = {}
+    for i in range(2):
+        keys = {kind: seed_of(f"delivery:{kind}:{i}") for kind in ("service", "payout")}
+        state = world.reg.s
+        req = service_registration(keys, world.chain, state["step"], state["head"], 10, "lab")
+        apply_both(world.base(change=req["change"]))
+        seeds[pq.key_id(pq.public_key(keys["service"]))] = keys["service"]
+    for _ in range(2):
+        apply_both(world.base(rnd=world.round_body()))
+
+    rnd = world.round_body()
+    assignment = world.reg.full_assignment(world.reg.s, rnd["slot"])
+    roster = world.reg.pool(world.reg.s)
+    view = world.reg.config()
+    occupants = {op.seat: op.op_id for op in world.ops}
+    cfg = epochs.EpochConfig(view.version, "", view, tuple(occupants[seat] for seat in view.geometry.seats),
+                             (0,) * view.geometry.n)
+    guardians = world.seat_seeds(view)
+
+    def signatures(message):
+        return [[seat, pq.sign(seed, message)] for seat, seed in sorted(guardians.items())]
+
+    recipients = assignment["operators"]
+    assert len(recipients) == 2
+    operators = recipients[:-1] if withhold else recipients
+    rows = []
+    for op in operators:
+        digest = assignment["tasks"][op]["digest"]
+        msg = custody.message(assignment, op, digest)
+        receipt = {"op": op, "content": digest, "signature": pq.sign(seeds[op], msg)}
+        rows.append(receipt)
+        rnd["full_service"].append(dict(receipt, acknowledgments=signatures([rewards.DOMAIN, "received", H(msg)])))
+
+    message = batch.statement(cfg, assignment, roster, rows)
+    cert = signatures(message)
+    verified = batch.verified_operators(cfg, assignment, roster, rows, cert)
+    assert tuple(operators) == verified
+    # Test adapter feeds only the authenticated operators into the production
+    # settlement. The experimental wire format is outside the Registry body.
+    seen = []
+
+    def detached_delivery(state, slot, receipt):
+        assert detached.full_assignment(state, slot) == assignment
+        op = receipt["op"]
+        assert op in verified
+        seen.append(op)
+        return op
+
+    monkeypatch.setattr(detached, "verify_delivery", detached_delivery)
+    earned_before = {op: world.reg.s["ops"][op]["minted"] for op in recipients}
+    apply_both(world.base(rnd=rnd))
+    assert seen == operators
+    assert [op for op in recipients if world.reg.s["ops"][op]["minted"] > earned_before[op]] == operators
+    budget = world.reg.s["last_reward_budget"]
+    assert 0 < budget["full_paid"] <= budget["full_budget"]
+    assert (budget["full_paid"] < budget["full_budget"]) == withhold

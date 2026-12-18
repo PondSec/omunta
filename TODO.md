@@ -52,7 +52,7 @@ Im laufenden Auftrag jeden geprüften Commit mit `git push origin HEAD:dev` sich
 Kein Force-Push, kein Merge, main unberührt lassen.
 
 1. **HEAL-001d** – [Manifest](docs/v32/HEAL_BATCH.md) an zertifizierte Payouts und den AQ7-Import anbinden. Belegweiterleitung mit Empfängerprüfung erproben und die Snapshotgröße nach dem Importvergleich neu messen.
-2. **SCALE-001f / SCALE-001h** – [Labor](docs/v32/SKALIERUNG.md) an Genesis und Registry anbinden. Authentisierte Digest-Ankündigung, Abruf nach Abbruch, Speicher je Quelle und Zahlungsäquivalenz testen.
+2. **SCALE-001f / SCALE-001h** – [Labor](docs/v32/SKALIERUNG.md) an Genesis, Registry und Peer-Nachrichten anbinden. Belegverfügbarkeit bei Ausfall und Wiederanlauf über Prozesse prüfen.
 3. **PAY-001g** – [Rotationsprofil](docs/v32/PROTOCOL.md) bei weniger Aufgaben als aktiven Plätzen und mit zeitweiligen Lieferausfällen auf Aufgabengerechtigkeit prüfen.
 4. **HEAL-001b** – [dateibasierten Codec](docs/v32/SKALIERUNG.md) an signierte Layouts, Fragmentabruf und atomaren Ledger-Import anbinden.
 5. **ECON-001c** – Szenarien und Kostenmodell über 30 Jahre mit reproduzierbaren Eingaben für die Sensitivitätsanalyse ausarbeiten.
@@ -324,11 +324,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Protokoll
 - Abhängigkeiten: SCALE-001e
 - Abnahme: Opt-in-Profil, genesis-gebunden; Tests zu Vollständigkeit, deterministischer Rekonstruktion, Duplikaten, Reihenfolge, Wiederanlauf und Speichergrenzen; Vergütungssemantik unverändert.
-- Stand: Separater AQ7-Laborstapel, ursprüngliche Custody-Signaturen, einmalige Bestätigung je Stapel. Test für Teilmengen, Kontext, Duplikate, Reihenfolge und fehlendes Quorum bestanden.
+- Stand: Separater AQ7-Laborstapel mit ursprünglichen Custody-Signaturen und gemeinsamer Bestätigung. Für dieselbe zertifizierte Zuteilung ergibt die Laboreinspeisung in die Registry bei voller und teilweiser Lieferung denselben Zahlungszustand wie Einzelquittungen. Fehlende Lieferungen bleiben unvergütet.
 - Beleg: [Versuch](docs/v32/SKALIERUNG.md), [Test](tests/v32/test_delivery_batch.py)
-- Restarbeit: Eigenes Genesis-Profil, Belegverfügbarkeit, Neustart und Zahlungsäquivalenz.
+- Restarbeit: Eigenes Genesis-Profil, Belegverfügbarkeit, Neustart und Zahlungsäquivalenz über den echten Netzwerk- und Registry-Pfad.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### SCALE-001g – Freigabe neuer Geometrien
 - Status: OFFEN
@@ -1116,3 +1116,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | PAY-001g | IN_PRUEFUNG | 48 gesättigte Runden mit signierten Lieferbelegen. Aufnahme nach 2/4 Runden, erste Zahlung nach 3/5 Runden, je 24 vergütete Aufgaben. | Knappheit, Ausfälle, weitere Altprofilkonfigurationen |
 | 2026-12-18 | SCALE-001h | IN_ARBEIT | Signierte Digest-Ankündigung und begrenzte Rekonstruktion je Quelle und Runde geprüft, mit Neuabruf nach Abbruch. | Peer-Nachrichten und Prozessprüfung |
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Dateicodec mit byte-identischen MSR- und RS-Fragmenten, Restore über 64 MiB, atomarer Dateiübernahme und geprüftem Neuversuch. | Signierte Layouts, Abruf und Ledger-Import |
+| 2026-12-18 | SCALE-001f | IN_ARBEIT | Registry-Labor vergleicht identische Abrechnung für Einzelbelege und bestätigten AQ7-Stapel, auch bei Teillieferung. | Genesis-Profil, Belegabruf, Wiederanlauf und Multiprozess-Abnahme |
