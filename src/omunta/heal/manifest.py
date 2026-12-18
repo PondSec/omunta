@@ -40,6 +40,8 @@ BODY_FIELDS = ("domain", "chain", "config", "version", "step", "head", "root", "
                "previous", "budget", "geometry")
 CHUNK = 256 * 1024             # stückweise Übertragung, far below MAX_WIRE
 MAX_SNAPSHOT = 64 * 1024 * 1024
+PIECE_LAYOUT = "OMUNTA/v32/heal/piece-layout/1"
+MAX_INDEXED_SNAPSHOT = 256 * 1024 * 1024
 RECEIPT_TTL = 3600             # seconds a storage receipt counts as fresh
 
 
@@ -163,19 +165,22 @@ def layout_id(layout: dict) -> str:
     return H([DOMAIN, "layout", layout])
 
 
-def check_layout(layout: object, body: dict) -> None:
-    require(fields(layout, "pin code chunks chunk") and layout["pin"] == pin(body) and layout["chunk"] == CHUNK,
-            "layout fields")
-    m = layout["code"]
+def _check_code(m, max_snapshot):
     require(fields(m, "codec bytes root w full halves") and m["codec"] == "MSR"
-            and integer(m["bytes"], 1, MAX_SNAPSHOT) and integer(m["w"], 1) and m["w"] == (m["bytes"] + 639) // 640
+            and integer(m["bytes"], 1, max_snapshot) and integer(m["w"], 1) and m["w"] == (m["bytes"] + 639) // 640
             and hexstr(m["root"], 48) and type(m["full"]) is list and len(m["full"]) == 7
             and all(hexstr(x, 48) for x in m["full"]) and type(m["halves"]) is dict
             and set(m["halves"]) == set(map(str, range(7))), "layout code")
     for i, row in m["halves"].items():
         require(type(row) is dict and set(row) == set(m["halves"]) - {i} and all(hexstr(x, 48) for x in row.values()),
                 "layout halves")
-    size = 128 * m["w"]
+
+
+def check_layout(layout: object, body: dict) -> None:
+    require(fields(layout, "pin code chunks chunk") and layout["pin"] == pin(body) and layout["chunk"] == CHUNK,
+            "layout fields")
+    _check_code(layout["code"], MAX_SNAPSHOT)
+    size = 128 * layout["code"]["w"]
     n = (size + CHUNK - 1) // CHUNK
     require(type(layout["chunks"]) is list and len(layout["chunks"]) == 7
             and all(type(c) is list and len(c) == n and all(hexstr(x, 48) for x in c) for c in layout["chunks"]),
@@ -188,6 +193,30 @@ def check_chunk(layout: dict, r: int, i: int, data: bytes) -> None:
     require(0 <= r < 7 and 0 <= i < len(layout["chunks"][r]) and len(data) == min(CHUNK, size - start),
             "chunk bounds")
     require(ec.digest(data) == layout["chunks"][r][i], "chunk digest")
+
+
+def make_piece_layout(body, code, fragments):
+    from . import pieces
+
+    _check_code(code, MAX_INDEXED_SNAPSHOT)
+    metadata, indexes = [], {}
+    for region in range(7):
+        with fragments[region].open("rb") as file:
+            entry, indexes[region] = pieces.index_file(file, 128 * code["w"], expected_digest=code["full"][region])
+        metadata.append(entry)
+    return {"domain": PIECE_LAYOUT, "pin": pin(body), "code": code, "pieces": metadata}, indexes
+
+
+def check_piece_layout(layout, body):
+    from . import pieces
+
+    require(fields(layout, "domain pin code pieces") and layout["domain"] == PIECE_LAYOUT
+            and layout["pin"] == pin(body), "piece layout fields")
+    m = layout["code"]
+    _check_code(m, MAX_INDEXED_SNAPSHOT)
+    require(type(layout["pieces"]) is list and len(layout["pieces"]) == 7, "piece layout region count")
+    for metadata in layout["pieces"]:
+        pieces.check_manifest(metadata, 128 * m["w"])
 
 
 # ------------------------------------------------------------------- receipts

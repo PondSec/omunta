@@ -52,6 +52,7 @@
 - Native AQ7 certificate transfers can resume from missing parts after re-authenticating the same signed offer.
 - An 84-guardian scale probe records its startup failure on the shared four-core host. The probe now stops after a failed startup and signals its daemons together.
 - HEAL-001b adds bounded Merkle piece proofs for large fragment files, checked with a 65 MiB fragment in the lab.
+- The new Heal piece layout binds seven Merkle roots to the snapshot pin and validates codec digests while indexing. It is not enabled in the node transport yet.
 - An interim BASE-001d regression on `1e00f7c` passed 2,027 tests and all 30 v19 end-to-end checks. The tmpfs ENOSPC case was skipped on the test host.
 - Future AQ7 registry instances can buffer one authenticated COMMIT vote per eligible seat and deduplicate identical retransmissions within the existing global budget.
 - Future-message buffers release their entries when the ledger has already passed the instance.

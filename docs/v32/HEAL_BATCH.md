@@ -102,4 +102,8 @@ die Hashes im Merkle-Baum. Der Nachweis bindet Dateigröße und Stückindex.
 Der Empfänger prüft die exakte Stückgröße und einen logarithmischen Pfad
 gegen den erwarteten Root. Im Test ließ sich ein Fragment mit 65 MiB plus
 drei Byte stückweise verifizieren, ohne den ganzen Dateiinhalt zu halten.
-Die Integration in signierte Layouts und den Node-Abruf bleibt offen.
+Das separate Layout bindet sieben Stück-Roots an den Snapshot-Pin. Die
+Erzeugung berechnet die Roots und prüft zugleich die Codec-Digests. Der
+Layout-Prüfer erlaubt bis zu 256 MiB Snapshotdaten. Der Node verwendet
+weiterhin das bisherige Layout mit seiner 64-MiB-Grenze. Der Empfang des
+neuen Layouts und der speicherbegrenzte Import bleiben offen.

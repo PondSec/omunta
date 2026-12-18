@@ -81,5 +81,8 @@ peer authentication remain open.
 hashes in the Merkle tree. Each proof binds the file size and piece index.
 The receiver checks the exact piece length and a logarithmic path against
 the expected root. A test verified pieces from a fragment of 65 MiB plus
-three bytes without keeping the complete file in memory. Integration with
-signed layouts and node downloads remains open.
+three bytes without keeping the complete file in memory. A separate layout
+binds seven piece roots to the snapshot pin. Layout generation validates the
+codec digests in the same pass, and the new layout checker accepts snapshot
+metadata up to 256 MiB. The node still uses its existing 64 MiB layout.
+Receiving the new format and importing it with bounded memory remain open.
