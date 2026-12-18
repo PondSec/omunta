@@ -30,7 +30,7 @@ data.
 |---|---|
 | Adaptive Q7 quorum rule | [v32/aq7/README](v32/aq7/README.en.md), [ADAPTIVE_Q7](v32/aq7/ADAPTIVE_Q7.en.md), [MATHEMATICAL_PROOFS](v32/aq7/MATHEMATICAL_PROOFS.en.md), [MAXIMALITY](v32/aq7/MAXIMALITY.en.md), [FORMAL_VERIFICATION](v32/aq7/FORMAL_VERIFICATION.en.md) |
 | Risk and sizing | [THIRTY_YEAR_MODEL](v32/aq7/THIRTY_YEAR_MODEL.en.md), [CORRELATED_RISK](v32/aq7/CORRELATED_RISK.en.md), [TRUST_ASSUMPTIONS](v32/aq7/TRUST_ASSUMPTIONS.en.md) |
-| Proof of Continuous Capacity | [POCC](v32/aq7/POCC.en.md), [RESOURCE_MODEL](v32/aq7/RESOURCE_MODEL.en.md), [v31 Sybil and storage](v31/SYBIL_UND_SPEICHER.en.md) |
+| Proof of Continuous Capacity | [POCC](v32/aq7/POCC.en.md), [Sybil resistance](v32/aq7/SYBIL_RESISTANCE.en.md), [RESOURCE_MODEL](v32/aq7/RESOURCE_MODEL.en.md), [v31 Sybil and storage](v31/SYBIL_UND_SPEICHER.en.md) |
 | Rotation and admission | [ROTATION](v32/aq7/ROTATION.en.md), [RECONFIGURATION](v32/aq7/RECONFIGURATION.en.md), [diversity horizon](v32/ROTATION_HORIZONT.en.md) |
 | Economics and compensation | [ECONOMIC_SECURITY](v32/aq7/ECONOMIC_SECURITY.en.md), [full-node compensation](v32/VERGUETUNG.en.md), [service rotation profile](v32/PROTOCOL.en.md) |
 | Scaling | [size limits](v32/SKALIERUNG.en.md), [SCALING](v32/aq7/SCALING.en.md) |

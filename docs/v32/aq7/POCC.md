@@ -181,3 +181,10 @@ Kapazitätsformel, 64-GiB-Befund, Nicht-Verstärkung, exklusive Plotbindung, get
 Uplink, Tresor nicht gezählt, k unter Untergrenze, Probezeit, Verfügbarkeit und Ablauf,
 Reglermessung aus dem PoCC-Register, an Tickets gebundene echte Plots, Plotbindung an den registrierten Ticket-Schlüssel,
 Modell der Qualifikationswahrscheinlichkeit.
+
+## Im Protokollpfad (POCC-002)
+
+Das Laborprofil ist seit dem 18.12.2026 als genesis-gebundenes Profil `v32-pocc` in den Registry-Zustand
+übernommen: Plots prüft jede Replik, Bandbreite bescheinigt der per Beacon zugewiesene Sitz, Einheiten mit
+Haushaltsdeckel, gewichtete Guardian-Verlosung. Regeln in [PROTOCOL.md](../PROTOCOL.md#pocc-002--v32-pocc),
+Angriffssimulationen und Grenzen in [SYBIL_RESISTANCE.md](SYBIL_RESISTANCE.md).

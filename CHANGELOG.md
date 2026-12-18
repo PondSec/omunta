@@ -12,6 +12,9 @@
 # v0.32 PoCC in the consensus path on dev
 
 - POCC-002: opt-in genesis profile `v32-pocc` (Adaptive Q7, cohort cap) with Proof of Continuous Capacity in the registry: changes `pocc_ticket` (ticket key, ticket-bound chiapos plots, uplink group; guardian and ticket signatures) and `pocc_epoch` (chiapos proofs verified by every replica within `pocc_response_rounds` of the epoch beacon; bandwidth attestations only from the beacon-assigned guardian seat, complete groups, 30 permille group tolerance). Units are `min(pocc_unit_cap, C(S, B))`; qualification needs sustained units over the probation; successors are drawn by a unit-weighted lottery under the cohort cap; genesis credentials form their own cohort (ROT-001e). S0 defaults to one k = 32 plot. No other profile changes. See [protocol](docs/v32/PROTOCOL.md#pocc-002--v32-pocc).
+- POCC-002: multi-process probe (`tools/v32/pocc_multiprocess.py`, prober, uplink relays and provers as separate processes) through the real registry.
+- SYBIL-001, POCC-002: attack simulations `tools/v32/sybil_attacks.py` (identities per operator, lottery against 28/56/112 seats, dynamic rotation, self-dealing, plot recomputation, shared uplink, switching groups, prober capacity, large operators) and the evaluation docs/v32/aq7/SYBIL_RESISTANCE.md (German and English).
+- ROT-001e: simulator option `genesis_cohort` and `tools/v32/rot_genesis_cohort.py` compare the separate genesis cohort with rule F.
 
 # v0.32 vault, PoCC, rotation and money lab work on dev
 

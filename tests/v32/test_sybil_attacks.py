@@ -1,0 +1,74 @@
+"""SYBIL-001 / POCC-002: properties of the attack simulations
+(tools/v32/sybil_attacks.py, quick mode) and equivalence of the Monte Carlo
+draw with the consensus lottery ``ocgp.pocc.order``."""
+import sys
+from collections import Counter
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+pytest.importorskip("chiapos")
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "v32"))
+
+import sybil_attacks as S  # noqa: E402
+from omunta.ocgp import pocc as PO  # noqa: E402
+
+
+@pytest.fixture(scope="module")
+def quick(tmp_path_factory):
+    return S.main(["--quick", "--out", str(tmp_path_factory.mktemp("sybil") / "sybil.json")])
+
+
+def test_splitting_is_neutral_and_cap_only_hurts_one_big_credential(quick):
+    rows = {r["split"]: r for r in quick["identities"]["rows"]}
+    big = rows["1 x 40 (capped to 10)"]
+    assert big["counted_units"] == 10
+    for r in rows.values():
+        assert abs(r["measured_first_seat"] - r["expected_first_seat"]) < 0.06
+    assert big["expected_first_seat"] < rows["40 x 1"]["expected_first_seat"]
+
+
+def test_self_dealing_and_switching_give_nothing(quick):
+    assert quick["self_dealing"]["qualified_units"] == 0
+    rot = {r["identity_sets_sharing_one_unit"]: r["qualified_units_total"] for r in quick["switching"]["rotation"]}
+    assert rot[1] == 1 and rot[2] == rot[3] == rot[5] == 0
+    assert quick["switching"]["availability_slack_amplification"] < 1.02
+
+
+def test_shared_uplink_never_exceeds_honest_units(quick):
+    up = quick["uplink"]
+    assert up["max_overclaim"] == pytest.approx(0.0309, abs=1e-4)
+    for r in up["rows"]:
+        assert r["units_declared_group"] <= up["honest_units_for_uplink"]
+        assert r["units_separate_groups"] <= up["honest_units_for_uplink"]
+
+
+def test_lottery_seat_share_is_proportional(quick):
+    for r in quick["lottery"]["rows"]:
+        ratio = r["spread_over_7"]["seat_share"] / r["attacker_share"]
+        assert 0.75 < ratio < 1.25
+
+
+def test_replot_deadline_report(quick):
+    rp = quick["replot"]
+    assert rp["rows"][0]["k"] == 18 and rp["rows"][0]["proofs"] >= 4
+    assert rp["k32_cpu_single_thread_seconds_extrapolated"] > rp["deadline_seconds_normative"]
+    assert rp["fake_plots_per_gpu_per_epoch"] >= 1          # honest finding: a GPU can recompute plots
+
+
+def test_numpy_draw_matches_consensus_order():
+    w = {"a": 1, "b": 2, "c": 3, "d": 6}
+    trials = 3000
+    cons = Counter()
+    for t in range(trials):
+        cons.update(PO.order("c", f"s{t}", 1, "r", w, limit=2))
+    rng = np.random.default_rng(3)
+    arr = np.array([1, 2, 3, 6], dtype=float)
+    mc = Counter()
+    for _ in range(trials):
+        keys = np.log(rng.random(4)) / arr
+        for i in np.argsort(-keys)[:2]:
+            mc["abcd"[i]] += 1
+    for k in w:
+        assert abs(cons[k] - mc[k]) / trials < 0.06

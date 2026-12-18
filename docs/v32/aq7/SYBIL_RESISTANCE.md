@@ -1,0 +1,225 @@
+# Sybil-Resistenz mit PoCC im Protokollpfad (POCC-002, SYBIL-001)
+
+**Stand:** 18. Dezember 2026 · Profil `v32-pocc` (Forschungsprofil, nur über die Genesis wählbar)
+· Regeln: [PROTOCOL.md § POCC-002](../PROTOCOL.md#pocc-002--v32-pocc) · Code:
+[ocgp/pocc.py](../../../src/omunta/ocgp/pocc.py)
+
+## Kurzantwort
+
+**Ist das Netz damit Sybil-resistent?** Ja im Sinn von „Identitäten kosten echte Ressourcen und
+Aufteilen bringt nichts“. Nein im Sinn von „ein einzelner Betreiber kann nicht viele Sitze
+bekommen“.
+
+* **Was jetzt gilt (Tests und Messungen):** Eine Identität ohne gebundene Plots und ohne gemessenen
+  Upload bekommt keine Einheit, keine Qualifikation und kein Los. Jede Einheit verlangt 180 Epochen
+  lang fortlaufend einen eigenen k32-Plot (≈ 97,5 GiB) und 5 Mbit/s Upload im selben globalen
+  Messfenster. Aufteilen auf viele Schlüssel bringt nie mehr Sitze. Selbsthandel mit Tresor- oder
+  Dienstbelegen bringt nichts. Ein Uplink zählt nicht mehrfach, weder über mehrere Gruppen noch durch
+  Wechseln zwischen Epochen.
+* **Was nicht gilt (Douceur-Grenze):** Kein Protokoll ohne Personenidentität kann einen Betreiber mit
+  vielen Identitäten von vielen Betreibern unterscheiden. Ein Betreiber mit x % aller Einheiten bekommt
+  im Mittel x % der Sitze (gemessen: Verhältnis 0,98 bis 1,02). Bei 28 Sitzen blockiert ein Betreiber
+  mit 15 % der Kapazität die Lebendigkeit in rund 3 % der Sitzverteilungen, mit 25 % in rund 30 %.
+  Die Sicherheit hängt deshalb daran, dass ehrliche Teilnehmer die große Mehrheit der Kapazität stellen.
+  Die Netzgröße ändert den Anteil nicht, nur den Preis.
+* **Offene Punkte mit Gewicht:** Die Bandbreitenmessung ist eine Bescheinigung des zugewiesenen
+  Prüfer-Sitzes und kein Beweis. Ein globales Fenster begrenzt die Netzgröße auf die Download-Kapazität
+  der Prüfer (28 × 1 Gbit/s: 5.600 Einheiten). Eine schnelle GPU kann in der Antwortfrist etwa sieben
+  k32-Plots neu berechnen. WAN, komprimierte Plots und Beacon-Grinding sind nicht gemessen.
+
+## 1. Was umgesetzt ist
+
+| Baustein | Regel im Profil `v32-pocc` | Test |
+|---|---|---|
+| Plotbindung an den Ticketschlüssel | Plot-ID = `plot_id(Ticket, Index)`, exklusiv je Mitglied; Guardian- und Ticketsignatur; Ticket ≠ Guardian-Schlüssel; Neuregistrierung startet die Probezeit neu; Plots zählen erst ab der nächsten Epoche | `test_ticket_binding_rules`, `test_ticket_replay_on_another_head_is_rejected`, `test_qualification_needs_the_full_probation_and_restarts_on_new_ticket` |
+| Speicherbeweis in jeder Replik | chiapos-Beweise zu Beacon-Herausforderungen, ≥ 4 gültig, ein Versuch je Plot und Epoche, Antwortfrist 1 Runde | `test_response_deadline_and_beacon_binding`, `test_forged_and_truncated_proofs_do_not_count` |
+| Bandbreitenprobe | 4 s Vorlauf, 20 s Fenster, nur Bytes im Fenster; eine Bescheinigung je Gruppe vom per Beacon zugewiesenen Sitz; vollständige Gruppe; 30 ‰ Toleranz auf die Gruppensumme | `test_probe_needs_assigned_seat_and_complete_group`, `test_shared_uplink_is_split_never_multiplied`, Mehrprozesslauf |
+| Haushaltsdeckel | höchstens `pocc_unit_cap` = 10 Einheiten je Mitglied | `test_household_cap_limits_units_per_credential` |
+| Fortlaufende Kapazität | 98 % von 180 Epochen, Gültigkeit 2 Epochen | `test_lapse_expires_qualification` |
+| Guardian-Verlosung | gewichtete Ziehung ohne Zurücklegen nach Snapshot-Einheiten, Kohorten-Cap danach | `test_lottery_order_is_deterministic_and_proportional`, `test_pocc_qualified_member_wins_seat_unqualified_never` |
+| Gründerkohorte (ROT-001e) | Genesis-Mitglieder bilden eine eigene Kohorte | `test_genesis_cohort_is_separate`, `test_separate_genesis_cohort_ends_the_wait` |
+| Determinismus | Replay ab Genesis ergibt dieselbe Zustandswurzel | `test_replay_from_genesis_reproduces_pocc_state` |
+
+Alle Registry-Tests laufen mit echten ML-DSA-65-Signaturen und echten chiapos-Plots (k = 18,
+Laborparameter) in [tests/v32/test_pocc_protocol.py](../../../tests/v32/test_pocc_protocol.py).
+
+## 2. Einordnung der Aussagen
+
+| Aussage | Art | Beleg |
+|---|---|---|
+| Aufteilen bringt nie mehr Einheiten (Satz P1) | **bewiesen** | [MATHEMATICAL_PROOFS.md](MATHEMATICAL_PROOFS.md), Hypothesis-Test |
+| Aufteilen bringt nie mehr Sitze in der Verlosung | **bewiesen** (Ziehung proportional zum Gewicht) und **gemessen** mit `order()` | Abschnitt 3.1 |
+| Identität ohne Plot und Probe: 0 Einheiten | **getestet** in der Registry | `test_self_dealt_service_gives_no_units` |
+| Fremde Plots können weder gezählt noch blockiert werden | **getestet** (Plot-ID aus dem eigenen Ticket abgeleitet) | `test_ticket_binding_rules` |
+| Ein Uplink zählt in einem Fenster höchstens einmal plus 3,1 % | **gemessen** (Mehrprozess, Loopback) und in der Registry **getestet** | Abschnitte 3.5, 4 |
+| Wechselgruppen über Epochen qualifizieren nicht | **berechnet** mit der Konsensfunktion | Abschnitt 3.6 |
+| Seat-Anteil ≈ Einheitenanteil, Blockadewahrscheinlichkeiten | **modelliert** (Monte Carlo, angenommene Haushaltsverteilung) | Abschnitt 3.2 |
+| Prüfer messen ehrlich und gleichzeitig | **angenommen** | Abschnitt 5 |
+| Kosten je Einheit, Faktor für Profis | **angenommen** (economics.py) | Abschnitt 3.7 |
+| Neuberechnung eines k32-Plots in 80–90 s auf einer GPU | **externe Quelle** | [chia.net, 21.01.2023](https://www.chia.net/2023/01/21/gpu-plotting-is-real-and-very-fast/) |
+
+## 3. Angriffe und Ergebnisse
+
+Daten: [research/v32/sybil/sybil.json](../../../research/v32/sybil/sybil.json), Werkzeug
+[tools/v32/sybil_attacks.py](../../../tools/v32/sybil_attacks.py). Haushaltsverteilung wie in
+economics.py (1, 2, 4, 8 Einheiten mit 55/25/15/5 %), Regionen gleich verteilt.
+
+### 3.1 Viele Identitäten pro Betreiber
+
+Eine Region mit 100 Haushalten (211 Einheiten). Der Angreifer hat 40 Einheiten. 3.000 Ziehungen mit der
+Konsensfunktion `order()`:
+
+| Aufteilung | gezählte Einheiten | erwartet erster Sitz | gemessen erster Sitz | Anteil an 4 Sitzen |
+|---|---:|---:|---:|---:|
+| 1 Identität mit 40 (Deckel 10) | 10 | 4,5 % | 4,5 % | 4,3 % |
+| 4 × 10 | 40 | 15,9 % | 15,7 % | 15,0 % |
+| 8 × 5 | 40 | 15,9 % | 15,7 % | 15,7 % |
+| 40 × 1 | 40 | 15,9 % | 15,7 % | 15,9 % |
+
+Mehr Identitäten bringen nichts. Der Deckel nimmt nur der einzelnen großen Identität die Einheiten über
+10. Ein Großbetreiber muss also aufteilen und für jede Identität echte Ressourcen stellen.
+
+### 3.2 Großbetreiber gegen die Sitzverteilung (Douceur-Grenze)
+
+Unabhängige gewichtete Ziehung aller Sitze, 2.000 Wiederholungen, Angreifer wählt die beste
+Verteilung auf 1 bis 7 Regionen. Der Kohorten-Cap ist nicht berücksichtigt, die Werte gelten also für
+einen geduldigen Angreifer. Blockade = die übrigen Sitze erfüllen die AQ7-Regel nicht
+(7 × 4: mindestens 8 Sitze nötig). „≥ 10“ = mindestens die Zahl, ab der widersprüchliche Zertifikate
+möglich werden.
+
+| Anteil des Angreifers an allen Einheiten | 28 Sitze Blockade | 28 Sitze ≥ 10 | 56 Sitze Blockade | 112 Sitze Blockade |
+|---:|---:|---:|---:|---:|
+| 5 % | 0,0 % | 0,0 % | – | – |
+| 10 % | 0,5 % | 0,1 % | 0,0 % | 0,0 % |
+| 15 % | 3,2 % | 0,6 % | 0,1 % | 0,0 % |
+| 20 % | 13,1 % | 4,0 % | 0,9 % | 0,0 % |
+| 25 % | 31,3 % | 13,0 % | 8,0 % | 2,1 % |
+| 30 % | 53,5 % | 25,5 % | 30,0 % | 19,4 % |
+| 33 % | 66,6 % | 38,0 % | – | – |
+
+Werte für 10.000 Haushalte. 1.000 und 100.000 Haushalte liefern dieselben Anteile innerhalb der
+Monte-Carlo-Streuung, weil nur der Anteil zählt. Das Verhältnis Sitzanteil zu Einheitenanteil liegt in
+allen Läufen zwischen 0,98 und 1,02. Die Konzentration auf wenige Regionen bringt dem Angreifer kaum
+etwas (bestenfalls +1 bis +2 Prozentpunkte).
+
+**Folge:** PoCC macht Sitze teuer, aber nur proportional. Mit 28 Sitzen ist das Netz bereits bei
+10–15 % Angreiferkapazität messbar gefährdet. Größere Gremien senken die Streuung deutlich: 112 Sitze
+halten 20 % ohne beobachtete Blockade. Das stützt die Größenwahl aus [SCALING.md](SCALING.md) und ist kein
+Ersatz für eine ehrliche Kapazitätsmehrheit.
+
+### 3.3 Dynamische Rotation: Ansturm gegen Geduld
+
+Simulator `rotation26` mit der Regel des Profils (gewichtete Verlosung unter Kohorten-Cap 1,
+eigene Gründerkohorte, k = 1, 104 Wochen, Mittel über die zweite Hälfte):
+
+| Angreiferanteil | Ankunft | Identitäten | mittlerer Sitzanteil | höchstens Sitze | Wahlen mit ≥ 8 Sitzen |
+|---:|---|---:|---:|---:|---:|
+| 10 % | alle in Woche 1 | 17 | 2,9 % | 1 | 0 % |
+| 10 % | eine pro Woche | 17 | 9,9 % | 9 | 0,2 % |
+| 25 % | alle in Woche 1 | 50 | 3,3 % | 1 | 0 % |
+| 25 % | eine pro Woche | 50 | 26,3 % | 17 | 46,1 % |
+| 33 % | eine pro Woche | 73 | 34,3 % | 19 | 79,2 % |
+
+Der Kohorten-Cap stoppt einen Ansturm vollständig (Satz K1: eine Kohorte, ein Sitz). Ein geduldiger
+Angreifer erreicht seinen Kapazitätsanteil. Wegen der zeitlichen Korrelation der Rotation liegt er dabei
+lange über der Blockadegrenze.
+
+### 3.4 Eigenhandel
+
+Tresor- und Dienstbelege fließen nicht in die PoCC-Historie. Im Konsenszustand gibt es dafür kein Feld.
+10¹⁵ selbst gelieferte Tresor-Bytes und 10⁶ Dienstbelege ergeben 0 Einheiten.
+
+### 3.5 Geteilter Uplink
+
+Uplink 20 Mbit/s, B0 = 5 Mbit/s, ehrlich wären 4 Einheiten:
+
+| Identitäten | gemeinsam erklärte Gruppe | getrennte Gruppen im selben Fenster |
+|---:|---:|---:|
+| 1–4 | 1–4 Einheiten | 1–4 Einheiten |
+| 5–8 | 0 Einheiten | 0 Einheiten |
+
+Wer mehr Identitäten anmeldet, als der Uplink trägt, verliert alle. Der höchste Überanspruch durch die
+Toleranz beträgt 1000/970 − 1 = 3,1 %. Die Aufteilung U/K bei getrennten Gruppen ist die physikalische
+Voraussetzung. Der Mehrprozesslauf in Abschnitt 4 misst sie.
+
+### 3.6 Wechselgruppen und Plot-Neuberechnung
+
+* **Ein Uplink für mehrere Identitätsgruppen im Wechsel über Epochen:** Mit 2, 3 oder 5 Gruppen
+  qualifiziert keine (0 Einheiten), weil jede Gruppe 98 % der 180 Epochen braucht. Der Spielraum der
+  Verfügbarkeitsregel bringt höchstens 180/177 = +1,7 %.
+* **Mehrere Messfenster je Epoche** würden einen Uplink W-fach zählen. Das Profil verlangt deshalb ein
+  globales Fenster. Der Kontrolllauf mit getrennten Fenstern ließ alle vier Sybil-Identitäten bestehen.
+* **Plot-Neuberechnung:** gemessen (chiapos 2.0.12, ein Thread, Rechner unter Last) k = 18: 1,4 s,
+  k = 19: 2,5 s, k = 20: 4,8 s je Plot; 16 Herausforderungen beantworten: 0,07–0,12 s. Hochgerechnet
+  braucht ein k32-Plot auf einer CPU rund 31.000 s und ist in der Frist (höchstens 2 Runden = 600 s)
+  nicht neu zu berechnen. Eine GPU schafft laut chia.net 80–90 s je k32-Plot. Damit ersetzt eine GPU
+  etwa **7 Plots (≈ 683 GiB) Platte je Epoche**. Das ist teurer als die Platte selbst, aber nicht
+  unmöglich. Komprimierte Plots wurden nicht gemessen.
+
+### 3.7 Vorteil großer Betreiber in Geld (Annahmen)
+
+Mittlere Preise aus economics.py: 6,29 € je Einheit und Monat für einen Haushalt, Profi-Faktor 0,35.
+Für 1 % Blockadewahrscheinlichkeit je Sitzverteilung (28 Sitze) braucht ein Profi 15 % der Kapazität:
+
+| Haushalte | ehrliche Einheiten | Einheiten des Angreifers | Kosten Angreifer pro Monat | Kosten aller Ehrlichen pro Monat |
+|---:|---:|---:|---:|---:|
+| 1.000 | 1.954 | 345 | ≈ 760 € | ≈ 12.300 € |
+| 10.000 | 20.551 | 3.627 | ≈ 7.990 € | ≈ 129.400 € |
+| 100.000 | 205.986 | 36.350 | ≈ 80.100 € | ≈ 1,3 Mio. € |
+
+Ein Profi bekommt je Euro rund 2,9-mal so viele Sitze wie ein Haushalt. Das ist der eigentliche Hebel
+großer Betreiber und kein Protokollfehler. Gegen ihn hilft nur eine große ehrliche Basis, deren Platte und
+Leitung ohnehin vorhanden ist.
+
+## 4. Mehrprozesslauf
+
+[tools/v32/pocc_multiprocess.py](../../../tools/v32/pocc_multiprocess.py),
+[research/v32/sybil/multiprocess.json](../../../research/v32/sybil/multiprocess.json),
+[tests/v32/test_pocc_multiprocess.py](../../../tests/v32/test_pocc_multiprocess.py).
+Ein Prüferprozess, je physischem Uplink ein Relay-Prozess mit Token-Bucket und je Identität ein
+Prover-Prozess, also 15 Betriebssystemprozesse. Alle bekommen dieselbe Nonce, jeder Datenstrom ist
+SHAKE-256(Domäne | Nonce | Identität). Die Bescheinigungen gehen zusammen mit chiapos-Beweisen durch die
+echte Registry.
+
+| Uplink | Identitäten und Gruppen | gemessen je Identität | Einheiten in der Registry |
+|---|---|---:|---:|
+| ehrlich, 1 · B0 | 1 | ≈ 1,00 · B0 | 1 |
+| ehrlicher Haushalt, 2 · B0 | 2 in einer Gruppe | ≈ 1,00 · B0 | je 1 |
+| Sybil, 2 · B0 | 4 in 4 Gruppen | ≈ 0,5 · B0 | 0 |
+| Sybil, 2 · B0 | 3 in einer Gruppe | ≈ 0,67 · B0 | 0 |
+| Sybil, 2 · B0, **getrennte Fenster** | 4 in 4 Gruppen | ≈ 0,99 · B0 | wären 4 |
+
+Gemessen auf Loopback mit emulierten Uplinks, nicht im WAN.
+
+## 5. Grenzen und offene Probleme
+
+1. **Douceur-Grenze (grundsätzlich):** Ohne Personenidentität ist Proportionalität das Beste, was
+   erreichbar ist. Schlüssel, Regionen, IPs oder Tickets werden nie als unabhängige Menschen gezählt.
+2. **Prüfer sind eine Vertrauensannahme:** Die Registry prüft Signatur, Zuweisung und Vollständigkeit
+   der Gruppe, aber nicht, ob gleichzeitig und korrekt gemessen wurde. Ein bösartiger zugewiesener Sitz
+   kann einer Gruppe Bandbreite bescheinigen. Die Speicherbeweise sind dagegen vertrauenslos. Nächster
+   Schritt: mehrere Prüfer je Gruppe mit Median oder Mehrheitsregel.
+3. **Prüferkapazität:** Ein globales Fenster misst höchstens Σ Download / B0 Einheiten, bei
+   28 × 1 Gbit/s also 5.600 (≈ 2.700 Haushalte), bei 28 × 10 Gbit/s 56.000. Mehrere Fenster würden
+   Wechselgruppen wieder möglich machen. Ungelöst.
+4. **Antwortfrist rundengenau:** Bei 300-s-Runden liegt die Frist bei 300–600 s. Eine GPU ersetzt dann
+   etwa 7 Plots je Epoche. Kürzere Fristen brauchen Herausforderungen unterhalb der Runde, zum Beispiel
+   gekoppelt an die Probe. Komprimierte Plots sind nicht gemessen.
+5. **Beacon:** `H(Elternkopf, Epoche)` kann der Leiter des Schritts begrenzt beeinflussen (Grinding),
+   ebenso die Snapshot-Wurzel der Verlosung. Commit-Reveal wie in v0.30 ist nicht umgesetzt.
+6. **Aufnahme:** Mitglied wird man weiter über die Bestätigung der Guardians wie in `v32-adaptive-q7`.
+   PoCC entscheidet über Qualifikation und Losgewicht, nicht über die Aufnahme.
+7. **Regionen sind Selbstauskunft.** Die Simulation zeigt nur einen kleinen Vorteil durch Konzentration.
+8. **S0:** vorläufig ein k32-Plot. Die Entscheidung des Eigentümers steht aus.
+9. **Keine WAN-, Hardware- oder Feldmessung.** Kosten und Haushaltsverteilung sind Annahmen.
+
+## Reproduktion
+
+```
+pip install -e '.[test,research,v31-lab]'
+python -m pytest -q tests/v32/test_pocc_protocol.py tests/v32/test_pocc_multiprocess.py \
+    tests/v32/test_sybil_attacks.py tests/v32/test_rot_genesis_cohort.py
+python tools/v32/sybil_attacks.py          # etwa 3 Minuten auf 4 Kernen
+python tools/v32/pocc_multiprocess.py      # etwa 1 Minute
+python tools/v32/rot_genesis_cohort.py     # etwa 15 Minuten
+```

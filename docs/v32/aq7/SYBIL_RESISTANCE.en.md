@@ -1,0 +1,222 @@
+# Sybil resistance with PoCC in the protocol path (POCC-002, SYBIL-001)
+
+*English version of [SYBIL_RESISTANCE.md](SYBIL_RESISTANCE.md). If the two differ, the German file is the reference.*
+
+**As of:** 18 December 2026 · profile `v32-pocc` (research profile, selectable only via the genesis)
+· rules: [PROTOCOL.en.md § POCC-002](../PROTOCOL.en.md#pocc-002--v32-pocc) · code:
+[ocgp/pocc.py](../../../src/omunta/ocgp/pocc.py)
+
+## Short answer
+
+**Is the network Sybil-resistant now?** Yes in the sense that "identities cost real resources and
+splitting gains nothing". No in the sense that "a single operator cannot get many seats".
+
+* **What holds now (tests and measurements):** an identity without bound plots and without measured upload
+  gets no unit, no qualification and no lottery entry. Every unit needs, continuously for 180 epochs, its own
+  k32 plot (≈ 97.5 GiB) and 5 Mbit/s of upload in the same global measurement window. Splitting over many
+  keys never yields more seats. Self-dealing with vault or service receipts yields nothing. An uplink does
+  not count several times, neither through several groups nor by switching between epochs.
+* **What does not hold (Douceur bound):** no protocol without personal identity can tell one operator with
+  many identities from many operators. An operator with x % of all units gets x % of the seats on average
+  (measured ratio 0.98 to 1.02). With 28 seats an operator holding 15 % of the capacity blocks liveness in
+  about 3 % of seat configurations, with 25 % in about 30 %. Security therefore depends on honest
+  participants providing a large majority of the capacity. Network size does not change the share, only the
+  price.
+* **Open points that matter:** the bandwidth measurement is an attestation by the assigned prober seat, not
+  a proof. One global window limits the network size to the probers' download capacity (28 × 1 Gbit/s:
+  5,600 units). A fast GPU can recompute about seven k32 plots inside the response deadline. WAN,
+  compressed plots and beacon grinding are not measured.
+
+## 1. What is implemented
+
+| Component | Rule in profile `v32-pocc` | Test |
+|---|---|---|
+| Plot binding to the ticket key | plot id = `plot_id(ticket, index)`, exclusive per member; guardian and ticket signature; ticket ≠ guardian key; re-registration restarts probation; plots count only from the next epoch | `test_ticket_binding_rules`, `test_ticket_replay_on_another_head_is_rejected`, `test_qualification_needs_the_full_probation_and_restarts_on_new_ticket` |
+| Space proof in every replica | chiapos proofs for beacon challenges, ≥ 4 valid, one attempt per plot and epoch, response deadline 1 round | `test_response_deadline_and_beacon_binding`, `test_forged_and_truncated_proofs_do_not_count` |
+| Bandwidth probe | 4 s lead-in, 20 s window, only bytes inside the window; one attestation per group by the beacon-assigned seat; complete group; 30 ‰ tolerance on the group total | `test_probe_needs_assigned_seat_and_complete_group`, `test_shared_uplink_is_split_never_multiplied`, multi-process run |
+| Household cap | at most `pocc_unit_cap` = 10 units per member | `test_household_cap_limits_units_per_credential` |
+| Continuous capacity | 98 % of 180 epochs, validity 2 epochs | `test_lapse_expires_qualification` |
+| Guardian lottery | weighted draw without replacement by snapshot units, cohort cap afterwards | `test_lottery_order_is_deterministic_and_proportional`, `test_pocc_qualified_member_wins_seat_unqualified_never` |
+| Founder cohort (ROT-001e) | genesis members form their own cohort | `test_genesis_cohort_is_separate`, `test_separate_genesis_cohort_ends_the_wait` |
+| Determinism | replay from genesis gives the same state root | `test_replay_from_genesis_reproduces_pocc_state` |
+
+All registry tests run with real ML-DSA-65 signatures and real chiapos plots (k = 18, lab parameters) in
+[tests/v32/test_pocc_protocol.py](../../../tests/v32/test_pocc_protocol.py).
+
+## 2. Classification of the statements
+
+| Statement | Kind | Evidence |
+|---|---|---|
+| Splitting never yields more units (Theorem P1) | **proven** | [MATHEMATICAL_PROOFS.en.md](MATHEMATICAL_PROOFS.en.md), Hypothesis test |
+| Splitting never yields more seats in the lottery | **proven** (draw proportional to weight) and **measured** with `order()` | section 3.1 |
+| Identity without plot and probe: 0 units | **tested** in the registry | `test_self_dealt_service_gives_no_units` |
+| Foreign plots can neither be counted nor blocked | **tested** (plot id derived from the member's own ticket) | `test_ticket_binding_rules` |
+| One uplink counts at most once plus 3.1 % in a window | **measured** (multi-process, loopback) and **tested** in the registry | sections 3.5, 4 |
+| Switching groups across epochs does not qualify | **computed** with the consensus function | section 3.6 |
+| Seat share ≈ unit share, blocking probabilities | **modelled** (Monte Carlo, assumed household mix) | section 3.2 |
+| Probers measure honestly and simultaneously | **assumed** | section 5 |
+| Cost per unit, professional factor | **assumed** (economics.py) | section 3.7 |
+| Recomputing a k32 plot in 80–90 s on a GPU | **external source** | [chia.net, 2023-01-21](https://www.chia.net/2023/01/21/gpu-plotting-is-real-and-very-fast/) |
+
+## 3. Attacks and results
+
+Data: [research/v32/sybil/sybil.json](../../../research/v32/sybil/sybil.json), tool
+[tools/v32/sybil_attacks.py](../../../tools/v32/sybil_attacks.py). Household mix as in economics.py (1, 2, 4,
+8 units at 55/25/15/5 %), regions evenly distributed.
+
+### 3.1 Many identities per operator
+
+One region with 100 households (211 units). The attacker has 40 units. 3,000 draws with the consensus
+function `order()`:
+
+| Split | counted units | expected first seat | measured first seat | share of 4 seats |
+|---|---:|---:|---:|---:|
+| 1 identity with 40 (cap 10) | 10 | 4.5 % | 4.5 % | 4.3 % |
+| 4 × 10 | 40 | 15.9 % | 15.7 % | 15.0 % |
+| 8 × 5 | 40 | 15.9 % | 15.7 % | 15.7 % |
+| 40 × 1 | 40 | 15.9 % | 15.7 % | 15.9 % |
+
+More identities give nothing. The cap only removes the units above 10 from a single large identity. A large
+operator must therefore split and provide real resources for every identity.
+
+### 3.2 Large operator against the seat distribution (Douceur bound)
+
+Independent weighted draw of all seats, 2,000 repetitions, the attacker chooses the best distribution over
+1 to 7 regions. The cohort cap is ignored, so the values hold for a patient attacker. Blocking = the remaining
+seats do not satisfy the AQ7 rule (7 × 4: at least 8 seats needed). "≥ 10" = at least the number from which
+conflicting certificates become possible.
+
+| Attacker share of all units | 28 seats blocking | 28 seats ≥ 10 | 56 seats blocking | 112 seats blocking |
+|---:|---:|---:|---:|---:|
+| 5 % | 0.0 % | 0.0 % | – | – |
+| 10 % | 0.5 % | 0.1 % | 0.0 % | 0.0 % |
+| 15 % | 3.2 % | 0.6 % | 0.1 % | 0.0 % |
+| 20 % | 13.1 % | 4.0 % | 0.9 % | 0.0 % |
+| 25 % | 31.3 % | 13.0 % | 8.0 % | 2.1 % |
+| 30 % | 53.5 % | 25.5 % | 30.0 % | 19.4 % |
+| 33 % | 66.6 % | 38.0 % | – | – |
+
+Values for 10,000 households. 1,000 and 100,000 households give the same shares within the Monte Carlo
+spread, because only the share matters. The ratio of seat share to unit share lies between 0.98 and 1.02 in
+all runs. Concentrating on a few regions gains the attacker little (at best +1 to +2 percentage points).
+
+**Consequence:** PoCC makes seats expensive, but only proportionally. With 28 seats the network is
+measurably at risk from 10–15 % attacker capacity. Larger committees reduce the variance markedly: 112 seats
+show no blocking at 20 %. This supports the size choice in [SCALING.en.md](SCALING.en.md) and is no
+substitute for an honest capacity majority.
+
+### 3.3 Dynamic rotation: rush versus patience
+
+Simulator `rotation26` with the profile's rule (weighted lottery under cohort cap 1, separate founder cohort,
+k = 1, 104 weeks, mean over the second half):
+
+| Attacker share | arrival | identities | mean seat share | max seats | elections with ≥ 8 seats |
+|---:|---|---:|---:|---:|---:|
+| 10 % | all in week 1 | 17 | 2.9 % | 1 | 0 % |
+| 10 % | one per week | 17 | 9.9 % | 9 | 0.2 % |
+| 25 % | all in week 1 | 50 | 3.3 % | 1 | 0 % |
+| 25 % | one per week | 50 | 26.3 % | 17 | 46.1 % |
+| 33 % | one per week | 73 | 34.3 % | 19 | 79.2 % |
+
+The cohort cap stops a rush completely (Theorem K1: one cohort, one seat). A patient attacker reaches its
+capacity share. Because of the temporal correlation of rotation it then spends long periods above the
+blocking threshold.
+
+### 3.4 Self-dealing
+
+Vault and service receipts do not enter the PoCC history; the consensus state has no field for them.
+10¹⁵ self-supplied vault bytes and 10⁶ service receipts give 0 units.
+
+### 3.5 Shared uplink
+
+Uplink 20 Mbit/s, B0 = 5 Mbit/s, 4 units would be honest:
+
+| Identities | jointly declared group | separate groups in the same window |
+|---:|---:|---:|
+| 1–4 | 1–4 units | 1–4 units |
+| 5–8 | 0 units | 0 units |
+
+Whoever registers more identities than the uplink carries loses all of them. The largest over-claim through
+the tolerance is 1000/970 − 1 = 3.1 %. The split U/K for separate groups is the physical premise; the
+multi-process run in section 4 measures it.
+
+### 3.6 Switching groups and plot recomputation
+
+* **One uplink for several identity sets in turn across epochs:** with 2, 3 or 5 sets none qualifies
+  (0 units), because each set needs 98 % of the 180 epochs. The slack of the availability rule gains at most
+  180/177 = +1.7 %.
+* **Several measurement windows per epoch** would count one uplink W times. The profile therefore requires
+  one global window. The control run with separate windows let all four Sybil identities pass.
+* **Plot recomputation:** measured (chiapos 2.0.12, one thread, machine under load) k = 18: 1.4 s,
+  k = 19: 2.5 s, k = 20: 4.8 s per plot; answering 16 challenges: 0.07–0.12 s. Extrapolated, a k32 plot
+  needs about 31,000 s on a CPU and cannot be recomputed inside the deadline (at most 2 rounds = 600 s).
+  According to chia.net a GPU needs 80–90 s per k32 plot. One GPU thus replaces about **7 plots (≈ 683 GiB)
+  of disk per epoch**. That costs more than the disk itself, but is not impossible. Compressed plots were not
+  measured.
+
+### 3.7 Advantage of large operators in money (assumptions)
+
+Mid prices from economics.py: €6.29 per unit and month for a household, professional factor 0.35. For a 1 %
+blocking probability per seat configuration (28 seats) a professional needs 15 % of the capacity:
+
+| Households | honest units | attacker units | attacker cost per month | cost of all honest per month |
+|---:|---:|---:|---:|---:|
+| 1,000 | 1,954 | 345 | ≈ €760 | ≈ €12,300 |
+| 10,000 | 20,551 | 3,627 | ≈ €7,990 | ≈ €129,400 |
+| 100,000 | 205,986 | 36,350 | ≈ €80,100 | ≈ €1.3 million |
+
+A professional gets about 2.9 times as many seats per euro as a household. That is the real lever of large
+operators, not a protocol bug. Only a large honest base, whose disk and line already exist, counters it.
+
+## 4. Multi-process run
+
+[tools/v32/pocc_multiprocess.py](../../../tools/v32/pocc_multiprocess.py),
+[research/v32/sybil/multiprocess.json](../../../research/v32/sybil/multiprocess.json),
+[tests/v32/test_pocc_multiprocess.py](../../../tests/v32/test_pocc_multiprocess.py).
+One prober process, one relay process with a token bucket per physical uplink and one prover process per
+identity, 15 operating-system processes in total. All receive the same nonce; every data stream is
+SHAKE-256(domain | nonce | identity). The attestations go through the real registry together with chiapos
+proofs.
+
+| Uplink | identities and groups | measured per identity | units in the registry |
+|---|---|---:|---:|
+| honest, 1 · B0 | 1 | ≈ 1.00 · B0 | 1 |
+| honest household, 2 · B0 | 2 in one group | ≈ 1.00 · B0 | 1 each |
+| Sybil, 2 · B0 | 4 in 4 groups | ≈ 0.5 · B0 | 0 |
+| Sybil, 2 · B0 | 3 in one group | ≈ 0.67 · B0 | 0 |
+| Sybil, 2 · B0, **separate windows** | 4 in 4 groups | ≈ 0.99 · B0 | would be 4 |
+
+Measured on loopback with emulated uplinks, not over a WAN.
+
+## 5. Limits and open problems
+
+1. **Douceur bound (fundamental):** without personal identity, proportionality is the best achievable.
+   Keys, regions, IPs or tickets are never counted as independent people.
+2. **Probers are a trust assumption:** the registry checks signature, assignment and completeness of the
+   group, but not whether the measurement was simultaneous and correct. A malicious assigned seat can attest
+   bandwidth to a group. The space proofs, in contrast, are trustless. Next step: several probers per group
+   with a median or majority rule.
+3. **Prober capacity:** one global window measures at most Σ download / B0 units, i.e. 5,600 at
+   28 × 1 Gbit/s (≈ 2,700 households) and 56,000 at 28 × 10 Gbit/s. Several windows would make switching
+   groups possible again. Unsolved.
+4. **Round-granular deadline:** with 300 s rounds the deadline is 300–600 s. A GPU then replaces about
+   7 plots per epoch. Shorter deadlines need sub-round challenges, for example coupled to the probe.
+   Compressed plots are not measured.
+5. **Beacon:** the leader of the step can bias `H(parent head, epoch)` to a limited extent (grinding), as
+   well as the lottery's snapshot root. Commit-reveal as in v0.30 is not implemented.
+6. **Admission:** membership still comes from guardian endorsement as in `v32-adaptive-q7`. PoCC decides
+   qualification and lottery weight, not admission.
+7. **Regions are self-declared.** The simulation shows only a small gain from concentration.
+8. **S0:** provisionally one k32 plot. The owner's decision is pending.
+9. **No WAN, hardware or field measurement.** Costs and household mix are assumptions.
+
+## Reproduction
+
+```
+pip install -e '.[test,research,v31-lab]'
+python -m pytest -q tests/v32/test_pocc_protocol.py tests/v32/test_pocc_multiprocess.py \
+    tests/v32/test_sybil_attacks.py tests/v32/test_rot_genesis_cohort.py
+python tools/v32/sybil_attacks.py          # about 3 minutes on 4 cores
+python tools/v32/pocc_multiprocess.py      # about 1 minute
+python tools/v32/rot_genesis_cohort.py     # about 15 minutes
+```

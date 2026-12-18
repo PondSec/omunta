@@ -18,11 +18,11 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| P0 | 4 | 13 | 9 | 0 | 0 | 18 | 0 | 0 | 44 |
-| P1 | 12 | 3 | 8 | 0 | 6 | 5 | 0 | 0 | 34 |
-| P2 | 3 | 1 | 3 | 0 | 1 | 1 | 0 | 0 | 9 |
+| P0 | 4 | 12 | 10 | 0 | 0 | 18 | 0 | 0 | 44 |
+| P1 | 14 | 3 | 9 | 0 | 6 | 5 | 0 | 0 | 37 |
+| P2 | 4 | 1 | 3 | 0 | 1 | 1 | 0 | 0 | 10 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **20** | **17** | **21** | **0** | **7** | **24** | **1** | **0** | **90** |
+| **Summe** | **23** | **16** | **23** | **0** | **7** | **24** | **1** | **0** | **94** |
 
 Offene P0-Einträge (26): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
@@ -567,14 +567,62 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-18
 
 ### POCC-002 – PoCC im Protokollpfad (Profil `v32-pocc`)
-- Status: IN_ARBEIT
+- Status: IN_PRUEFUNG
 - Priorität: P0
 - Bereich: Zulassung, Konsens, Sybil
 - Abhängigkeiten: POCC-001, ROT-001e
 - Abnahme: Genesis-gebundenes Forschungsprofil, in dem jede Replik Ticket- und Plotbindung, chiapos-Beweise und Antwortfrist prüft, Bandbreitenproben nur vom per Beacon zugewiesenen Sitz mit vollständiger Gruppe und Gruppentoleranz annimmt, Einheiten mit Haushaltsdeckel bildet, Qualifikation an fortlaufende PoCC-Einheiten bindet, Sitze per einheitengewichteter Verlosung unter Kohorten-Cap vergibt und die Genesis-Kohorte trennt; Registry-Tests für jede Regel und Replay; Mehrprozesslauf; ehrliche Sybil-Auswertung.
-- Stand: Profil `v32-pocc` (aq7-Regel, Kohorten-Cap) mit 15 genesis-gebundenen Feldern in [core/params.py](src/omunta/core/params.py) und Zustand `s["ocgp"]["pocc"]` in [ocgp/pocc.py](src/omunta/ocgp/pocc.py). S0 vorläufig ein k32-Plot (Entscheidung des Eigentümers angefragt), Haushaltsdeckel 10 Einheiten. Änderungen `pocc_ticket` und `pocc_epoch`; Beweise werden in `Registry.apply` mit chiapos geprüft. 18 Registry-Tests mit echten ML-DSA-Signaturen und k18-Plots grün. Mehrprozesslauf ([tools/v32/pocc_multiprocess.py](tools/v32/pocc_multiprocess.py)): Prober, je Uplink ein Relay-Prozess mit Token-Bucket und je Mitglied ein Prover-Prozess (15 Prozesse) messen ein globales Fenster; die Bescheinigungen laufen mit chiapos-Beweisen durch die echte Registry. Ehrlich: 3 von 3 Mitgliedern je eine Einheit; Sybil mit vier Gruppen hinter einem 2·B0-Uplink und mit drei Mitgliedern in einer Gruppe: 0 Einheiten. Getrennte Fenster nacheinander ließen alle vier Sybil-Mitglieder bestehen. Die Registry kann die Gleichzeitigkeit nicht selbst prüfen (Annahme ehrlicher Prober).
-- Beleg: [tests/v32/test_pocc_protocol.py](tests/v32/test_pocc_protocol.py) , [tests/v32/test_pocc_multiprocess.py](tests/v32/test_pocc_multiprocess.py)
-- Restarbeit: Angriffssimulationen, Mehrprozesslauf, Dokumentation (SYBIL_RESISTANCE.md, PROTOCOL.md), Node-Werkzeuge für Prover und Prüfer.
+- Stand: Profil `v32-pocc` (aq7-Regel, Kohorten-Cap) mit 15 genesis-gebundenen Feldern in [core/params.py](src/omunta/core/params.py) und Zustand `s["ocgp"]["pocc"]` in [ocgp/pocc.py](src/omunta/ocgp/pocc.py). S0 vorläufig ein k32-Plot (Entscheidung des Eigentümers angefragt), Haushaltsdeckel 10 Einheiten. Änderungen `pocc_ticket` und `pocc_epoch`; Beweise werden in `Registry.apply` mit chiapos geprüft. 18 Registry-Tests mit echten ML-DSA-Signaturen und k18-Plots grün. Mehrprozesslauf ([tools/v32/pocc_multiprocess.py](tools/v32/pocc_multiprocess.py)): Prober, je Uplink ein Relay-Prozess mit Token-Bucket und je Mitglied ein Prover-Prozess (15 Prozesse) messen ein globales Fenster; die Bescheinigungen laufen mit chiapos-Beweisen durch die echte Registry. Ehrlich: 3 von 3 Mitgliedern je eine Einheit; Sybil mit vier Gruppen hinter einem 2·B0-Uplink und mit drei Mitgliedern in einer Gruppe: 0 Einheiten. Getrennte Fenster nacheinander ließen alle vier Sybil-Mitglieder bestehen. Die Registry kann die Gleichzeitigkeit nicht selbst prüfen (Annahme ehrlicher Prober). Angriffssimulationen ([tools/v32/sybil_attacks.py](tools/v32/sybil_attacks.py)): Aufteilen auf 4, 8 oder 40 Identitäten ändert den Sitzanteil nicht (gemessen mit `order()`), Sitzanteil/Einheitenanteil 0,98–1,02 bei 1.000 bis 100.000 Haushalten, Blockade bei 28 Sitzen mit 15 % Kapazität 3,2 %, mit 25 % 31,3 % (56 Sitze 8,0 %, 112 Sitze 2,1 %); Ansturm durch Kohorten-Cap auf einen Sitz begrenzt, geduldiger Angreifer erreicht seinen Anteil; Eigenhandel 0 Einheiten; Wechselgruppen qualifizieren nicht (+1,7 % Spielraum); GPU ersetzt in der Frist etwa 7 k32-Plots je Epoche; ein globales Fenster misst bei 28 × 1 Gbit/s höchstens 5.600 Einheiten. Auswertung [SYBIL_RESISTANCE.md](docs/v32/aq7/SYBIL_RESISTANCE.md) mit englischer Fassung.
+- Beleg: [tests/v32/test_pocc_protocol.py](tests/v32/test_pocc_protocol.py) , [tests/v32/test_pocc_multiprocess.py](tests/v32/test_pocc_multiprocess.py) , [tests/v32/test_sybil_attacks.py](tests/v32/test_sybil_attacks.py), [research/v32/sybil/sybil.json](research/v32/sybil/sybil.json), [research/v32/sybil/multiprocess.json](research/v32/sybil/multiprocess.json), [docs/v32/aq7/SYBIL_RESISTANCE.md](docs/v32/aq7/SYBIL_RESISTANCE.md)
+- Restarbeit: Eigentümerentscheidung S0; Folgeaufgaben POCC-002a bis POCC-002d; Node-Werkzeuge für Prover und Prüfer in omuntad; Profil ist ein Labor-Profil, kein Sicherheitsnachweis für ein öffentliches Netz.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
+
+### POCC-002a – Bandbreite von mehreren Prüfern je Gruppe
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Zulassung, Sybil
+- Abhängigkeiten: POCC-002
+- Abnahme: Mehrere per Beacon gewählte Prüfer-Sitze je Gruppe, Median- oder Mehrheitsregel in der Registry, Test mit einem bösartigen Prüfer.
+- Stand: Heute bescheinigt genau ein zugewiesener Sitz; ein bösartiger Sitz kann einer Gruppe Bandbreite zusprechen (SYBIL_RESISTANCE §5.2).
+- Beleg: [docs/v32/aq7/SYBIL_RESISTANCE.md](docs/v32/aq7/SYBIL_RESISTANCE.md)
+- Restarbeit: Regel entwerfen, Mehrprozesslauf mit mehreren Prüfern.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
+
+### POCC-002b – Prüferkapazität des globalen Messfensters
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Zulassung, Sybil
+- Abhängigkeiten: POCC-002
+- Abnahme: Verfahren, das mehr als Σ Prüfer-Download / B0 Einheiten misst, ohne Wechselgruppen zu ermöglichen, oder dokumentierte Netzobergrenze.
+- Stand: Ein globales Fenster misst bei 28 × 1 Gbit/s höchstens 5.600 Einheiten (≈ 2.700 Haushalte); mehrere Fenster vervielfachen einen Uplink (Mehrprozess-Kontrolllauf).
+- Beleg: [docs/v32/aq7/SYBIL_RESISTANCE.md](docs/v32/aq7/SYBIL_RESISTANCE.md)
+- Restarbeit: Varianten (Full Nodes als Prüfer, gestaffelte überlappende Fenster) bewerten.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
+
+### POCC-002c – Antwortfrist unterhalb der Runde und komprimierte Plots
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Zulassung, Sybil
+- Abhängigkeiten: POCC-002
+- Abnahme: Herausforderungen mit Frist im Sekundenbereich (z. B. an die Probe gekoppelt) und Messung komprimierter chiapos-Plots gegen die Frist.
+- Stand: Frist heute 1 Runde (300–600 s); eine GPU (80–90 s je k32-Plot, chia.net) ersetzt etwa 7 Plots je Epoche; komprimierte Plots nicht gemessen.
+- Beleg: [docs/v32/aq7/SYBIL_RESISTANCE.md](docs/v32/aq7/SYBIL_RESISTANCE.md)
+- Restarbeit: Entwurf, Messung auf echter Hardware.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
+
+### POCC-002d – Beacon ohne Leiter-Einfluss
+- Status: OFFEN
+- Priorität: P2
+- Bereich: Zulassung, Sybil
+- Abhängigkeiten: POCC-002
+- Abnahme: Commit-Reveal oder VDF-Beacon für PoCC-Herausforderungen und Verlosung mit Test gegen Grinding.
+- Stand: Beacon = H(Elternkopf, Epoche), Verlosung nach Snapshot-Wurzel; der Leiter des Schritts kann begrenzt wählen.
+- Beleg: [docs/v32/aq7/SYBIL_RESISTANCE.md](docs/v32/aq7/SYBIL_RESISTANCE.md)
+- Restarbeit: Verfahren aus v0.30 übernehmen oder neu bewerten.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -814,14 +862,14 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahmenachweis: `python -m pytest -q tests/v32/test_econ_defaults.py` und `python tools/v32/economics.py` prüfen und reproduzieren Planemission, Kostenkategorien, vollständige Szenarien und die getrennten Reservenaussagen.
 
 ### SYBIL-001 – Wirtschaftlich belastbare Sybil-Resistenz
-- Status: OFFEN
+- Status: IN_PRUEFUNG
 - Priorität: P1
 - Bereich: Zulassung (Forschung)
 - Abhängigkeiten: POCC-001
 - Abnahme: Kosten pro Identität ohne Kapital belegt oder Grenze dokumentiert; Schlüssel, Regionen, IPs oder Tickets nie als unabhängige Menschen gezählt.
-- Stand: OPEN seit v0.26 (Ziel 1); v0.31 empfiehlt Plots, nicht Tresor-Prüfungen ([docs/v31/SYBIL_UND_SPEICHER.md](docs/v31/SYBIL_UND_SPEICHER.md)).
-- Beleg: ausstehend
-- Restarbeit: nach POCC-001.
+- Stand: Seit POCC-002 im Profil `v32-pocc` umgesetzt und getestet: Jede Identität braucht fortlaufend einen eigenen k32-Plot und B0 im globalen Messfenster; Aufteilen bringt keine zusätzlichen Sitze; Identitäten ohne Ressourcen, Eigenhandel und Wechselgruppen bekommen nichts. Grenze dokumentiert (Douceur): Sitze proportional zur Kapazität, ein Betreiber mit 15 % der Kapazität blockiert bei 28 Sitzen 3,2 % der Sitzverteilungen; Profi zahlt je Einheit rund 35 % (Annahme). Schlüssel, Regionen, IPs und Tickets werden nirgends als Menschen gezählt.
+- Beleg: [docs/v32/aq7/SYBIL_RESISTANCE.md](docs/v32/aq7/SYBIL_RESISTANCE.md), [research/v32/sybil/sybil.json](research/v32/sybil/sybil.json), [tests/v32/test_pocc_protocol.py](tests/v32/test_pocc_protocol.py)
+- Restarbeit: Externe Prüfung der Bewertung; Feldmessung der Kosten; POCC-002a bis POCC-002d. Ein Labortest schließt diese Sicherheitsaufgabe nicht.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
@@ -1324,3 +1372,6 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | ROT-001e | OFFEN → IN_PRUEFUNG | Eigene Genesis-Kohorte im Simulator und im Profil v32-pocc; gegen F mit identischen Kriterien verglichen: früher Bewerber wartet 0 Wahlen, 308 Sitze längste offene Wartezeit 503 statt 32.255 Wahlen. | Eigentümerentscheidung |
 | 2026-12-18 | SCALE-001f | IN_ARBEIT | Im Stapelprofil verlangt die erste rechtzeitige Fragmentlieferung keine Einzelbestätigung. Der Wiederholungsversuch aktiviert den Altpfad. Tests prüfen beide Nachrichtenformen und tatsächlichen Fragmentbesitz. | Mehrprozess-Fallback messen und Teilnachrichten anbinden |
 | 2026-12-18 | SCALE-001i | IN_ARBEIT | AQ7-Collector reserviert pro Instanz und berechtigtem Sitz höchstens einen Eintrag für gültige Registry-COMMIT-Stimmen. Bei 56, 84 und 112 Sitzen entstehen Zertifikate ohne Neuzustellung. | Mehrprozessmessung unter kontrollierter Last |
+| 2026-12-18 | POCC-002 | IN_ARBEIT → IN_PRUEFUNG | Angriffssimulationen und Auswertung SYBIL_RESISTANCE (DE/EN): proportional, Aufteilen neutral, Eigenhandel und Wechselgruppen wirkungslos; Grenzen Douceur, Prüfervertrauen, Prüferkapazität, GPU-Neuberechnung. | S0-Entscheidung, POCC-002a–d |
+| 2026-12-18 | SYBIL-001 | OFFEN → IN_PRUEFUNG | Kosten je Identität an Plot und Upload gebunden, Grenze (Douceur, proportionaler Vorteil) mit Simulationen und Mehrprozesslauf dokumentiert. | externe Prüfung, Feldkosten |
+| 2026-12-18 | POCC-002a, POCC-002b, POCC-002c, POCC-002d | neu: OFFEN | Offene Punkte aus der Sybil-Auswertung: mehrere Prüfer, Prüferkapazität, kurze Antwortfrist und komprimierte Plots, Beacon ohne Leiter-Einfluss. | – |

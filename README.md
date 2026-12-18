@@ -55,16 +55,23 @@ open work, with status and evidence for every item, is [TODO.md](TODO.md).
 
 | Achieved in the lab | Still open |
 |---|---|
-| Certified payments, wallet, explorer, node | Sybil-resistant, open seat admission |
+| Certified payments, wallet, explorer, node | Seat admission without endorsement by existing guardians |
 | 28-guardian Q7 and AQ7 networks recovered from repeated failures and partitions | Networks above 64 seats |
 | Ledger recovery from fragments | Operation by independent participants |
 | Supply conservation verified to the atom | External security audit and legal review |
 | Proofs of the quorum rule (Z3, TLA+) | Long runs of 7 and 30 days |
+| PoCC in the protocol path (`v32-pocc`): plots verified by every replica, attested bandwidth probe, unit-weighted guardian lottery | Trustless bandwidth proof, prober capacity above ~5,600 units, WAN measurement |
 
 Large Adaptive Q7 genesis files store declarations individually and retain the same
 fingerprint. The node serves them in bounded API pages and the wallet verifies and caches
 the complete genesis. The 84-seat tests and outstanding network checks are described in the
 [scaling report](docs/v32/SKALIERUNG.en.md).
+
+Sybil resistance in the research profile `v32-pocc`: every seat candidate must keep ticket-bound
+chiapos plots and measured upload for 180 epochs, and splitting resources over many keys yields no
+extra seats. A single operator still gets seats in proportion to the capacity it provides (Douceur
+bound); with 28 seats, 15 % of all capacity blocks liveness in about 3 % of seat configurations.
+Details, measurements and open problems: [Sybil resistance](docs/v32/aq7/SYBIL_RESISTANCE.en.md).
 
 ## Quick start: local devnet in Docker
 
