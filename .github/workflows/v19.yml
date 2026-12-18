@@ -13,7 +13,7 @@ jobs:
       - run: apt-get update && apt-get install -y --no-install-recommends git   # checkout needs git for a real repository
       - uses: actions/checkout@v4
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
-      - run: pip install -e '.[test]'
+      - run: pip install -e '.[test,v31-lab]'
       - run: |
           OMUNTA_PQ_BACKEND=libcrypto python -c "from omunta.core import pq; print(pq.info())"
           OMUNTA_PQ_BACKEND=pyca python -c "from omunta.core import pq; print(pq.info())"
@@ -43,7 +43,7 @@ jobs:
       - run: apt-get update && apt-get install -y --no-install-recommends git libsodium-dev
       - uses: actions/checkout@v4
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
-      - run: pip install -e '.[test,research]' pytest-xdist
+      - run: pip install -e '.[test,research,v31-lab]' pytest-xdist
       - run: python -m pytest -q -n auto tests --ignore=tests/v19 --ignore=tests/v20 --ignore=tests/v21 --junitxml=pytest-full.xml
       - uses: actions/upload-artifact@v4
         if: always()

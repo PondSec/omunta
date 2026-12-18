@@ -20,9 +20,9 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 7 | 14 | 11 | 0 | 0 | 11 | 0 | 0 | 43 |
 | P1 | 14 | 2 | 2 | 0 | 7 | 2 | 0 | 0 | 27 |
-| P2 | 3 | 2 | 1 | 0 | 1 | 0 | 0 | 0 | 7 |
+| P2 | 2 | 2 | 1 | 0 | 1 | 1 | 0 | 0 | 7 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **25** | **18** | **15** | **0** | **8** | **13** | **1** | **0** | **80** |
+| **Summe** | **24** | **18** | **15** | **0** | **8** | **14** | **1** | **0** | **80** |
 
 Offene P0-Einträge (32): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [TODO-001b](#todo-001b--ci-job-für-pull-requests-und-pushes), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001b](#base-001b--ci-deckt-alle-aktuellen-suiten-ab), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [PAY-001g](#pay-001g--wartezeit-neuer-bei-vollem-service-pool-begrenzen), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [Q7-003b](#q7-003b--wiederaufnahme-nach-halt-im-28er-netz), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [ROT-001a](#rot-001a--diversitätshorizont-nachrechnen-307-wochen-bei-308-sitzen), [ROT-001b](#rot-001b--regelvergleich-mit-identischen-kriterien), [ROT-001c](#rot-001c--mandatsarten-und-sonderfälle-getrennt-testen), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
@@ -185,11 +185,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: CI
 - Abhängigkeiten: BASE-001a
 - Abnahme: `.github/workflows/v19.yml` bzw. ein neuer Workflow führt v22–v31, heal, field und todo aus; Lauf auf GitHub grün oder Fehler als Einträge geführt.
-- Stand: `.github/workflows/v19.yml`: schneller Job führt zusätzlich v22–v31, heal und field aus; neuer Job `full` führt alle historischen Suiten mit libsodium und Forschungsabhängigkeiten parallel aus; TLA- und Interop-Schritte unverändert. Auf GitHub noch nicht gelaufen (kein Push erlaubt).
+- Stand: GitHub-Lauf 50265802903 stoppte im schnellen Job mit Exitcode 2. Die Installation nur mit `.[test]` reproduziert zwei Sammelfehler in den v31-Modulen durch fehlendes NumPy. Beide Jobs installieren jetzt `v31-lab`, damit auch die chiapos-Tests ausgeführt werden. CPython-3.13-Wheels für NumPy und chiapos sind verfügbar.
 - Beleg: [.github/workflows/v19.yml](.github/workflows/v19.yml)
-- Restarbeit: Lauf auf GitHub nach Push prüfen; ggf. Laufzeit des schnellen Jobs anpassen.
+- Restarbeit: Korrigierten Lauf auf GitHub abnehmen und verbleibende Fehler oder Skips auswerten.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### BASE-001c – Fehlschläge der Gesamtsuite klären
 - Status: ERLEDIGT
@@ -232,16 +232,17 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Erwarteter Beleg: Pipeline-Link bzw. Konsolenausgabe mit Architektur `aarch64`.
 
 ### BASE-001f – Sporadischer Fehlschlag im Speichermarkt-Test
-- Status: OFFEN
+- Status: ERLEDIGT
 - Priorität: P2
 - Bereich: Tests
 - Abhängigkeiten: keine
-- Abnahme: Ursache des einmaligen Fehlschlags von `test_checks_pass_and_forged_leaf_fails` (Antwort eines anderen Fragments wurde akzeptiert) gefunden; Test deterministisch (fester Seed) oder Fehler im Modell behoben.
-- Stand: Einmal im parallelen Lauf aufgetreten, danach nicht reproduzierbar. Vermutung: zufällige Testdaten mit identischen Blättern in Füllbereichen; nicht belegt.
-- Beleg: [research/v32/flaky_storage_market.log](research/v32/flaky_storage_market.log)
-- Restarbeit: Seed protokollieren, Füllbereich der Fragmente prüfen.
+- Abnahme: Ursache des sporadischen Fehlschlags von `test_checks_pass_and_forged_leaf_fails` nachweisen und sicherstellen, dass der Test das geprüfte Blatt bei jedem Lauf tatsächlich verändert.
+- Stand: Der frische CI-Nachbau reproduzierte den Fehlschlag. Das getestete Füllblatt bestand bereits aus Nullbytes, die der Test durch dieselben Nullbytes ersetzte. Der Test kippt nun ein Bit und prüft zusätzlich einen deterministischen Füllblatt-Fall.
+- Beleg: [v31-Regressionstest](tests/v31/test_storage_market.py), [historischer Fehlschlag](research/v32/flaky_storage_market.log)
+- Restarbeit: keine
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
+- Abnahmenachweis: `python -m pytest -q tests/v31/test_storage_market.py` prüft die Annahme eines intakten Füllblatts und die Ablehnung nach Bitänderung.
 
 ### SCALE-001 – Größenlimits vor jeder Skalierung auflösen
 - Status: IN_ARBEIT
@@ -1119,3 +1120,5 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | SCALE-001f | IN_ARBEIT | Registry-Labor vergleicht identische Abrechnung für Einzelbelege und bestätigten AQ7-Stapel, auch bei Teillieferung. | Genesis-Profil, Belegabruf, Wiederanlauf und Multiprozess-Abnahme |
 | 2026-12-18 | ECON-001c | IN_PRUEFUNG | Kostenarten und Preisrückgänge für 100 bis 1.000.000 Teilnehmer modelliert. Nominelle Reserve und durchsetzbaren Verlust separat ausgewiesen. | Fachreview |
 | 2026-12-18 | PAY-001g | IN_PRUEFUNG | Knappe Aufgaben und einzelner Lieferausfall über 48 Runden geprüft, drei Parametersätze der sieben Altprofile gegen 5b70f2c verglichen. | Fachreview ungleichmäßiger Takte und Ausfälle |
+| 2026-12-18 | BASE-001b | IN_PRUEFUNG | Sammelfehler des schnellen CI-Jobs mit fehlendem NumPy reproduziert. v31-Laborabhängigkeiten in beiden Jobs explizit aktiviert. | Korrigierten GitHub-Lauf auswerten |
+| 2026-12-18 | BASE-001f | ERLEDIGT | Flaky-Test reproduziert. Nullbytes waren auf dem Füllblatt bereits der gültige Inhalt. Garantierte Bitänderung und deterministischer Füllblatt-Test hinzugefügt. | – |

@@ -77,8 +77,20 @@ def test_checks_pass_and_forged_leaf_fails(stored):
         other = S.respond(prep["fragments"][(f + 1) % S.N], prep["levels"][(f + 1) % S.N], idx)
         assert not S.verify_response(tx, f, idx, other)
         bad = list(good)
-        bad[-1] = (bytes(S.LEAF), bad[-1][1])
+        leaf, path = bad[-1]
+        bad[-1] = (bytes([leaf[0] ^ 1]) + leaf[1:], path)
         assert not S.verify_response(tx, f, idx, bad)
+
+
+def test_zero_padding_is_a_valid_leaf_until_modified():
+    prep = S.prepare(b"short blob")
+    tx = S.anchor(prep, owner="o", duration_epochs=1, fee=84)
+    padding = S.K - 1
+    response = S.respond(prep["fragments"][padding], prep["levels"][padding], [0])
+    leaf, path = response[0]
+    assert leaf == bytes(S.LEAF)
+    assert S.verify_response(tx, padding, [0], response)
+    assert not S.verify_response(tx, padding, [0], [(b"\x01" + leaf[1:], path)])
 
 
 def test_payout_conserves_fee(stored):
