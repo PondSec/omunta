@@ -461,3 +461,16 @@ At 35 units, redrawing each of 157,788 elections instead gives a vacuous
 union bound of one. A predictable cycle also allows targeted disruption.
 Adaptive corruption, membership changes and seed choice invalidate the
 fixed-roster probability argument. No estimate here applies to live PoCC.
+
+## 13. Conditional audit of a strict registry snapshot
+
+Call `omunta.audit.sybil.audit_control(registry, config_digest, control_by_key, max_colluding)`
+on a trusted registry. Supply the digest recorded when control was checked
+and a mapping of every eligible public key to its externally verified control
+domain. Reject incomplete evidence before calling. The function checks coverage
+and configuration freshness. It cannot authenticate labels or detect a sale
+of control. It returns separate sufficient conditions for static availability,
+honest quorum intersection and an honest majority in every possible assigned
+probe set. A false result means the bound is insufficient. Recheck after each
+change. The function does not enforce admission or predict future elections.
+See `tests/v32/test_sybil_audit.py`.

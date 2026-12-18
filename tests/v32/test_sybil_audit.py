@@ -1,0 +1,47 @@
+"""SYBIL-001: conditional static checks against real research registries."""
+import pytest
+
+from omunta.audit.sybil import audit_control
+from omunta.core.params import STRICT_POCC_PROFILE
+from pocc_world import PoccWorld
+
+
+@pytest.mark.parametrize("probers", [3, 15])
+def test_control_bounds(probers):
+    reg = PoccWorld(profile=STRICT_POCC_PROFILE, pocc_probers=probers).reg
+    cfg = reg.config()
+    labels = {key: f"lab-{i}" for i, (_, key) in enumerate(cfg.keys)}
+    for k in (1, 2, 7, 8, 9, 10):
+        result = audit_control(reg, cfg.digest, labels, k)
+        assert result["static_availability_bound"] == (k <= 7)
+        assert result["intersection_bound"] == (k < 10)
+        assert result["honest_probe_majority_bound"] == (k <= probers // 2)
+    for key in list(labels)[:8]:
+        labels[key] = "shared"
+    assert audit_control(reg, cfg.digest, labels, 1)["controlled"] == 8
+    with pytest.raises(ValueError, match="stale"):
+        audit_control(reg, "old", labels, 1)
+    labels.popitem()
+    with pytest.raises(ValueError, match="coverage"):
+        audit_control(reg, cfg.digest, labels, 1)
+
+
+def test_original_profile_cannot_claim_strict_bounds():
+    reg = PoccWorld().reg
+    with pytest.raises(ValueError, match="strict"):
+        audit_control(reg, reg.config().digest, {}, 1)
+
+
+def test_unavailable_seat_consumes_budget_and_changes_digest(monkeypatch):
+    from dataclasses import replace
+
+    reg = PoccWorld(profile=STRICT_POCC_PROFILE, pocc_probers=15).reg
+    old = reg.config()
+    cfg = replace(old, eligible=old.eligible - {old.keys[0][0]})
+    monkeypatch.setattr(reg, "config", lambda: cfg)
+    labels = {key: f"lab-{i}" for i, (_, key) in enumerate(cfg.keys[1:])}
+    with pytest.raises(ValueError, match="stale"):
+        audit_control(reg, old.digest, labels, 7)
+    r = audit_control(reg, cfg.digest, labels, 7)
+    assert r["unavailable"] == 1 and not r["static_availability_bound"]
+    assert r["honest_probe_majority_bound"] and r["intersection_bound"]

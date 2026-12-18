@@ -481,3 +481,16 @@ Die Budgets sind Beispiele. Bei 35 Einheiten und Neuauslosung in jeder der
 Zyklus erleichtert gezielte Störungen. Adaptive Übernahme, wechselnde
 Teilnahme und Seed-Wahl verletzen die Modellannahmen. Die Zahlen gelten
 nicht für den laufenden PoCC-Wahlpfad.
+
+## 13. Bedingte Prüfung eines strikten Registry-Zustands
+
+`omunta.audit.sybil.audit_control(registry, config_digest, control_by_key, max_colluding)`
+erwartet eine vertrauenswürdige Registry, den bei der Kontrollprüfung erfassten
+Konfigurationsdigest und für jeden zugelassenen öffentlichen Schlüssel eine
+extern geprüfte Kontrollgruppe. Unvollständige Belege vor dem Aufruf ablehnen.
+Die Funktion prüft Abdeckung und Konfigurationsstand. Sie kann weder Angaben
+beglaubigen noch einen Verkauf der Kontrolle erkennen. Sie liefert getrennte
+hinreichende Bedingungen für statische Verfügbarkeit, ehrliche Quorenschnittmenge
+und ehrliche Mehrheit in jeder möglichen Prüferzuweisung. Bei falsch reicht
+die Schranke nicht aus. Nach jeder Änderung erneut prüfen. Keine automatische
+Zulassungsregel oder Vorhersage künftiger Wahlen. Siehe `tests/v32/test_sybil_audit.py`.
