@@ -208,3 +208,8 @@ Messungen.
 
 [Einzelmessungen](../../research/v32/pay_registry_assignment.json) ·
 [Messprogramm](../../tools/v32/pay_assignment_scale.py)
+
+Ein separater Lauf mit 28 Guardians und zwei Full Nodes zertifizierte
+beide real übertragenen Fragmente in Registry-Schritt 1. Alle 30
+Prozesse bestätigten dieselbe Historie und die Geldmengenbilanz.
+[Rohdaten des Prozesslaufs](../../research/v32/scaling/process-delivery-batch-indexed-assignment.json)

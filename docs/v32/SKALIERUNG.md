@@ -270,3 +270,8 @@ finalisiert nach Freigabe des Kontexts bei 56, 84 und 112 Sitzen. Die
 `python -m pytest -q tests/v32/test_future_votes.py` führt diese Fälle
 mit der echten Konsensmaschine und einem simulierten Host aus. Die
 Ende-zu-Ende-Latenz hängt zusätzlich von der Zustellung zwischen Peers ab.
+
+Der Wiederholungslauf auf `173bbfd` verwendete die indizierte
+Zuweisung und verarbeitete 20 echte Bestätigungen in einem Stapel mit
+146.222 Byte. Die Registry vergütete zwei Lieferungen.
+[Rohdaten](../../research/v32/scaling/process-delivery-batch-indexed-assignment.json)

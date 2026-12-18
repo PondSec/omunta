@@ -236,3 +236,8 @@ Once the ledger advances past an instance, the next tick releases its entries.
 
 `python -m pytest -q tests/v32/test_future_votes.py` runs these cases with the real consensus machine and a simulated
 host. End-to-end latency additionally depends on delivery between peers.
+
+The repeat run on `173bbfd` used indexed assignment. It processed
+20 real acknowledgments in a 146,222-byte batch. The registry paid
+for two deliveries.
+[Raw output](../../research/v32/scaling/process-delivery-batch-indexed-assignment.json)

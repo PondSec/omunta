@@ -196,3 +196,8 @@ separate task.
 
 [Individual measurements](../../research/v32/pay_registry_assignment.json) ·
 [Benchmark tool](../../tools/v32/pay_assignment_scale.py)
+
+A separate run with 28 guardians and two full nodes certified both
+transferred fragments in registry step 1. All 30 processes agreed on
+the certified history and conserved supply.
+[Raw process data](../../research/v32/scaling/process-delivery-batch-indexed-assignment.json)
