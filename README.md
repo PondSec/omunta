@@ -101,6 +101,12 @@ development keys** inside a Docker volume. Stop with `docker compose down` (add 
 delete the state). A 16-guardian / 4-region network is `docker/compose.16-guardians.yml`;
 multi-host setups are described in [TESTNET_GUIDE.md](TESTNET_GUIDE.md).
 
+For a disposable partition test run `make v19-image` then
+`OMUNTA_API_PORT=0 python tools/v19/docker_partition.py`. The test creates a separate
+Compose project, disconnects one and then two guardians, checks progress and
+halt, reconnects both and requires matching heads on all five nodes. It removes
+its temporary containers, networks and volume on exit. This uses accelerated-test.
+
 ## Quick start: without Docker
 
 Requires Python ≥ 3.11 and either OpenSSL ≥ 3.5 as the system libcrypto or
