@@ -161,3 +161,18 @@ prüft Abbruch und beschädigte Fragmente. Die nächste Integrationsstufe
 verbindet die Dateien mit der fragmentweisen Übertragung, dem attestierten
 Layout und dem atomaren Ledger-Import. Der Node verwendet bis dahin seinen
 bisherigen Snapshot-Pfad.
+
+## 9. SCALE-001i · Frühe Commit-Stimmen
+
+Der AQ7-Collector erhält im Test alle gültig signierten Commit-Stimmen,
+bevor sein lokaler Kontext für die Instanz verfügbar wird. Bei 56 Sitzen
+gehen alle Stimmen in den Puffer und das Zertifikat entsteht beim Leeren
+des Puffers. Bei 84 Sitzen bleiben nur 64 Stimmen im Puffer, reichen im
+gemessenen Eingangsablauf jedoch aus. Bei 112 Sitzen bleiben ebenfalls
+64 Stimmen, unter der flachen Schwelle von 75. Ein Zertifikat entsteht
+erst nach erneuter Zustellung weiterer Stimmen.
+
+`python -m pytest -q tests/v32/test_future_votes.py` führt diese Fälle
+mit der echten Konsensmaschine und einem simulierten Host aus. Die Messung
+erfasst die nötige erneute Zustellung. Latenz und Fortschritt im Netz sind
+abhängig von Zustellung und Wiederholung durch die Peers.
