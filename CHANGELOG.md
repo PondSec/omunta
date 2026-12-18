@@ -34,6 +34,7 @@
 - HEAL-001d: SQLite replay sorts only row IDs, decodes coin decisions one at a time and retains only records waiting for a missing input.
 - SCALE-001i: Bounds fragment spool reads and validates the stored piece bitmap on restart.
 - SCALE-001i: Registry catch-up removes fragment buffers and files for records behind the certified cursor, including on restart.
+- PAY-001d: Certified service-rotation regression covers receipt persistence, late delivery, and the 54/46 split through restart.
 - SCALE-001h: Native registry catch-up preserves the selected fragment manifest across peer changes.
 - SCALE-001h: Native registry catch-up writes only the new staged fragment before updating its persistent piece list.
 - HEAL-001b: Heal startup removes interrupted upload staging files while retaining resumable recovery downloads.

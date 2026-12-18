@@ -128,3 +128,14 @@ echten Aufgaben je 300-s-Runde erhält jedes von N Mitgliedern im Mittel `4/N` A
 geplant wird. Ab etwa 10.000 dauerhaft aktiven Einheiten kommt eine Einheit unter diesen Annahmen nicht mehr
 regelmäßig (innerhalb von Wochen) an die Reihe. Abhilfe nur durch mehr echte Arbeit (z. B. Tresor-,
 Abruf- und Reparaturaufgaben) oder durch größere, gebündelte Aufgaben; nicht durch zusätzliche Emission.
+
+## Neustart und verspätete Lieferung im Rotationsprofil
+
+Ein Ledger-Test für `v32-service-rotation` speichert eine vollständig
+signierte Lieferquittung vor der Zertifizierung und öffnet SQLite erneut.
+Die nächste zertifizierte Runde vergütet die Lieferung genau einmal.
+Eine verspätete Wiederholung wird abgewiesen, und eine Runde ohne weitere
+Lieferung zahlt keinen Full-Node-Anteil aus. Die Warteschlange nimmt den
+nächsten Dienstleister auf. Nach einem zweiten Neustart stimmen der aktive
+Pool und die Geldmengenbilanz überein. Der Test prüft die Teilung 54/46
+atomscharf beim Dienstkonto.

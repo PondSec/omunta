@@ -122,3 +122,13 @@ work**: with four real tasks per 300 s round each of N members receives on avera
 however it is scheduled. From about 10,000 permanently active units a unit no longer gets a turn regularly
 (within weeks) under these assumptions. The only remedies are more real work (e.g. vault, retrieval and
 repair tasks) or larger, bundled tasks; not additional emission.
+
+## Restart and late delivery in the rotation profile
+
+A ledger test for `v32-service-rotation` stores a fully signed delivery
+receipt before certification and reopens SQLite. The next certified
+round pays for the delivery once. A late repeat is rejected, and a round
+without another delivery pays no Full Node share. The queue admits the
+next service operator. After another restart, the active pool and supply
+state agree. The test checks the 54/46 split to the atom on the service
+account.

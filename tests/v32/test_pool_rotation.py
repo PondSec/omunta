@@ -1,13 +1,17 @@
 """PAY-001g: FIFO admission under saturation, including independent replay."""
 from collections import Counter
+from contextlib import closing
 
 import pytest
 
 from ocgp_world import World
+from omunta import devnet
 from omunta.audit.cooperative import CooperativeAccounts
 from omunta.cli import service_registration
 from omunta.core import custody, params, pq, rewards
 from omunta.core.codec import H, Reject
+from omunta.core.registry import REGISTRY, step_value
+from omunta.ledger import Ledger
 
 PROFILE = "v32-service-rotation"
 
@@ -161,6 +165,63 @@ def test_genesis_capacity_and_legacy_saturation():
     op = register(w, 2)
     w.rounds(3)
     assert w.reg.s["ops"][op]["status"] == "service-exited"
+
+
+def test_rotation_receipt_survives_restart_and_late_receipt_is_not_paid(tmp_path):
+    w = World(profile=PROFILE, full=0, tasks=1, service_pool_max=1, service_queue_max=2,
+              service_admit_interval=2)
+    path = str(tmp_path / "rotation.sqlite3")
+    now = w.genesis["start_unix"]
+    ledger = Ledger(w.genesis, path, clock=lambda: now)
+    w.reg = ledger.reg
+
+    def certified(body, ready=None):
+        cfg = w.reg.config()
+        qc = devnet.sign_qc(cfg, w.seat_seeds(cfg), chain=w.chain, obj=REGISTRY,
+                           step=body["step"], parent=body["parent"], view=0, phase="commit", value=step_value(body))
+        return ledger._apply_registry({"body": body, "ready": ready, "qc": qc})
+
+    w.apply = certified
+    with closing(ledger):
+        keys = {kind: pq.new_seed() for kind in ("service", "payout")}
+        first = register(w, 10, keys)
+        next_member = register(w, 10)
+        w.rounds(2)
+        assert w.reg.s["service_pool"]["active"] == [first]
+        rnd = w.round_body()
+        slot = rnd["slot"]
+        now = w.genesis["start_unix"] + slot * w.params.round_seconds
+        assignment = w.reg.full_assignment(w.reg.s, slot)
+        assert assignment["operators"] == [first]
+        fragment, = custody.split(ledger.records[-1]["body"], 1)
+        digest = H([custody.DOMAIN, fragment.hex()])
+        statement = custody.message(assignment, first, digest)
+        ack = [rewards.DOMAIN, "received", H(statement)]
+        receipt = {"op": first, "content": digest, "signature": pq.sign(keys["service"], statement),
+                   "acknowledgments": [[seat, pq.sign(seed, ack)] for seat, seed in sorted(w.seat_seeds().items())]}
+        assert ledger.submit_delivery({"slot": slot, "receipt": receipt}, now)
+
+    ledger = Ledger(w.genesis, path, clock=lambda: now)
+    w.reg = ledger.reg
+    with closing(ledger):
+        rnd["full_service"] = [ledger.full_receipts[slot, first]]
+        paid = w.apply(w.base(rnd=rnd))["round"]
+        assert paid["full_delivered"] == [first]
+        operator = ledger.reg.s["ops"][first]
+        assert operator["minted"] == ledger.reg.s["last_reward_budget"]["full_paid"] > 0
+        assert operator["locked"] == operator["minted"] * 46 // 100
+        assert operator["available"] + operator["locked"] == operator["minted"]
+
+        with pytest.raises(Reject, match="outside the local intake window"):
+            ledger.submit_delivery({"slot": slot, "receipt": receipt}, now)
+        w.rounds(1)
+        assert ledger.reg.s["last_reward_budget"]["full_paid"] == 0
+        assert w.reg.s["service_pool"]["active"] == [next_member]
+        expected = ledger.supply()
+        assert expected["conserved"]
+    with closing(Ledger(w.genesis, path, clock=lambda: now)) as reopened:
+        assert reopened.supply() == expected
+        assert reopened.reg.s["service_pool"]["active"] == [next_member]
 
 
 @pytest.mark.parametrize(("options", "digest"), [

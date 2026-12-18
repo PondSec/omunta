@@ -451,8 +451,8 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abhängigkeiten: PAY-001c
 - Abnahme: Prototyp mit fairer Warteschlange, beweisbarer Maximalwartezeit unter Annahmen, atomgenauer Verteilung, Rundungsresten, begrenztem Nachrichtenaufwand; Tests zu fehlender Nachfrage, Verspätung, Austritt, Wiederaufnahme, Neustart; keine Emission für Online-Sein.
 - Stand: Forschungsprototyp mit FIFO, Rotation nach `term_tasks` und atomgenauer Aufteilung. Im 48-Runden-Vergleich mit gleicher Aufgabenzahl und drei ausgefallenen Lieferungen sinkt die Spanne der Zuteilung von 8–16 auf 11–13. Wartezeitschranke für vollständige Lieferungen hergeleitet.
-- Beleg: [src/omunta/research/service_rotation.py](src/omunta/research/service_rotation.py), [tests/v32/test_service_rotation.py](tests/v32/test_service_rotation.py), [docs/v32/VERGUETUNG.md](docs/v32/VERGUETUNG.md)
-- Restarbeit: Neustart und verspätete Bestätigung prüfen. Wirkung wiederholter Ausfälle auf Wartezeit und Eignung für ein eigenes Genesis-Profil untersuchen.
+- Beleg: [src/omunta/research/service_rotation.py](src/omunta/research/service_rotation.py), [tests/v32/test_service_rotation.py](tests/v32/test_service_rotation.py), [SQLite-Neustart](tests/v32/test_pool_rotation.py), [docs/v32/VERGUETUNG.md](docs/v32/VERGUETUNG.md)
+- Restarbeit: Im Genesis-Profil mit FIFO übersteht eine signierte Quittung den Neustart. Späte Wiederholung wird abgewiesen, eine Runde ohne Lieferung zahlt nicht. Der Test prüft 54/46, Poolfortschritt und Geldmenge nach zweitem Neustart. Ausfallverteilung und aufgabenbasierte Amtsdauer im Node weiter prüfen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1417,3 +1417,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | SCALE-001i | IN_ARBEIT | Node räumt Fragmentpuffer bei Wechsel auf reguläre Registry-Seiten und vor dem Wiederanlauf anhand des zertifizierten Cursors auf. | Weitere Mehrprozessmessungen |
 | 2026-12-18 | SCALE-001i | IN_ARBEIT | Beim Neustart liest der Registry-Abruf nur begrenzte Metadaten und Nutzdaten ein. Tests weisen ungültige Stückindizes und übergroße Ablagedateien ab. | Weitere Mehrprozessmessungen |
 | 2026-12-18 | SCALE-001h | IN_ARBEIT | Beim Quellenwechsel bindet der native Registry-Abruf weitere Stücke an das ursprüngliche Manifest. Abweichende Metadaten unter demselben Objekt-Digest werden zurückgewiesen. | Native Zertifikate oberhalb des Rahmenlimits übertragen |
+| 2026-12-18 | PAY-001d | IN_PRUEFUNG | Genesis-Rotationsprofil mit signierter Quittung über zwei SQLite-Neustarts geprüft. Späte Wiederholung und Runde ohne neue Leistung zahlen nichts. 54/46, Poolwechsel, Geldmenge stimmen. | Aufgabenbasierte Amtsdauer, Wallet und Reservefreigabe |
