@@ -32,6 +32,11 @@ folgt nach drei beziehungsweise fünf Runden ab Registrierung. Die vier
 Teilnehmer erhalten über den Messzeitraum jeweils 24 vergütete Aufgaben.
 Die Messung verwendet vollständige Lieferungen in einem isolierten Labor.
 
-Der Referenzdigest umfasst die Standardparameter der sieben bisherigen
-kooperativen Profile bei 15 Sekunden. Weitere historische Konfigurationen
-sind durch diesen Vergleich allein nicht abgedeckt.
+Bei einer Aufgabe und zwei aktiven Plätzen folgt die erste Zahlung im Test
+ein bis zwei Runden nach der Aufnahme. Von zwölf Aufgaben pro Betreiber wird
+eine Lieferung absichtlich ausgelassen. Diese Aufgabe bleibt unvergütet.
+Die nächste erfolgreiche Lieferung setzt die Fehlserie zurück.
+
+Der Vergleich mit `5b70f2c` umfasst je drei Parametersätze für die sieben
+bisherigen kooperativen Profile. Die Sätze variieren Rundendauer, Aufgabenzahl
+und Guardian-Gewicht.

@@ -53,7 +53,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 1. **HEAL-001d** – [Manifest](docs/v32/HEAL_BATCH.md) an zertifizierte Payouts und den AQ7-Import anbinden. Belegweiterleitung mit Empfängerprüfung erproben und die Snapshotgröße nach dem Importvergleich neu messen.
 2. **SCALE-001f / SCALE-001h** – [Labor](docs/v32/SKALIERUNG.md) an Genesis, Registry und Peer-Nachrichten anbinden. Belegverfügbarkeit bei Ausfall und Wiederanlauf über Prozesse prüfen.
-3. **PAY-001g** – [Rotationsprofil](docs/v32/PROTOCOL.md) bei weniger Aufgaben als aktiven Plätzen und mit zeitweiligen Lieferausfällen auf Aufgabengerechtigkeit prüfen.
+3. **PAY-001g** – [Rotationsprofil](docs/v32/PROTOCOL.md) mit ungleichmäßig langen Aufnahmetakten und unregelmäßigem Lieferausfall fachlich auf Aufgabengerechtigkeit prüfen.
 4. **HEAL-001b** – [dateibasierten Codec](docs/v32/SKALIERUNG.md) an signierte Layouts, Fragmentabruf und atomaren Ledger-Import anbinden.
 5. **ECON-001c** – [30-Jahre-Kostenmodell](docs/v32/aq7/ECONOMIC_SECURITY.md) fachlich gegen Preisannahmen und Grenzen der Durchsetzbarkeit prüfen.
 
@@ -457,9 +457,9 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Full-Node-Vergütung
 - Abhängigkeiten: PAY-001c
 - Abnahme: Neues, genesis-gebundenes Profil mit Rotation im Service-Pool; Test zeigt beschränkte Wartezeit eines Neuankömmlings bei vollem Pool ohne Fluktuation; Altprofile byte-identisch.
-- Stand: Genesis-Profil v32-service-rotation mit FIFO bei vollem Pool. In 48 Runden mit signierten Custody-Lieferungen Aufnahme nach zwei bzw. vier Runden und erste Zahlung nach drei bzw. fünf Runden ab Registrierung. Vier Teilnehmer liefern jeweils 24 vergütete Aufgaben. Unabhängige Abrechnung prüft jede Runde.
+- Stand: Genesis-Profil v32-service-rotation mit FIFO bei vollem Pool. Nach zwei bzw. vier Runden aufgenommen. Im 48-Runden-Labor wird bei zwei Plätzen und zwei Aufgaben jeweils 24-mal gezahlt. Bei einer Aufgabe wurde ein Ausfall erzeugt und blieb unvergütet, die spätere Lieferung setzte die Fehlserie zurück. Drei Parametersätze der sieben Altprofile bytegenau mit 5b70f2c verglichen.
 - Beleg: [Protokoll](docs/v32/PROTOCOL.md), [Tests](tests/v32/test_pool_rotation.py)
-- Restarbeit: Aufgabengerechtigkeit bei knappen Aufgaben und zeitweiligen Ausfällen sowie weitere Konfigurationen der Altprofile prüfen.
+- Restarbeit: Fachreview bei ungleichmäßigen Aufnahmetakten und wiederholten oder korrelierten Ausfällen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1118,3 +1118,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Dateicodec mit byte-identischen MSR- und RS-Fragmenten, Restore über 64 MiB, atomarer Dateiübernahme und geprüftem Neuversuch. | Signierte Layouts, Abruf und Ledger-Import |
 | 2026-12-18 | SCALE-001f | IN_ARBEIT | Registry-Labor vergleicht identische Abrechnung für Einzelbelege und bestätigten AQ7-Stapel, auch bei Teillieferung. | Genesis-Profil, Belegabruf, Wiederanlauf und Multiprozess-Abnahme |
 | 2026-12-18 | ECON-001c | IN_PRUEFUNG | Kostenarten und Preisrückgänge für 100 bis 1.000.000 Teilnehmer modelliert. Nominelle Reserve und durchsetzbaren Verlust separat ausgewiesen. | Fachreview |
+| 2026-12-18 | PAY-001g | IN_PRUEFUNG | Knappe Aufgaben und einzelner Lieferausfall über 48 Runden geprüft, drei Parametersätze der sieben Altprofile gegen 5b70f2c verglichen. | Fachreview ungleichmäßiger Takte und Ausfälle |
