@@ -31,7 +31,8 @@ RELAY_TYPES = frozenset(("proposal", "vote", "qc", "newview", "tx", "claim", "ac
                          "probation", "ready", "change", "freeze_report", "endorsement"))
 APP_TYPES = ("tx", "claim", "evidence", "accept", "probation", "ready", "change", "get_registry",
              "registry_records", "get_coins", "coin_records", "get_evidence", "evidence_records",
-             "full_delivery", "fragment", "fragment_ack", "status", "get_chunk", "chunk",
+             "full_delivery", "fragment", "fragment_ack", "delivery_batch_offer", "delivery_batch_ack",
+             "status", "get_chunk", "chunk",
              "freeze_report", "endorsement", "get_ocgp")
 OCGP_PULL_BATCH = 16  # messages per reply; repeated pulls fetch the rest
 SYNC_BUDGET = None    # tests may lower the page budget to force fragment transfer
@@ -123,6 +124,8 @@ class NodeLogic:
         try:
             out += self._duties(now)
             out += self.worker.send(now)
+            if self.worker.batch_receipts:
+                out += self.worker.offer_batch(now, self.seat(), self.signer)
             out += self.engine.tick(now)
             while self.ledger.outbox:
                 out.append(("all", self.ledger.outbox.pop(0)))
@@ -299,6 +302,12 @@ class NodeLogic:
     def _app_full_delivery(self, msg, now):
         require(fields(msg, "t delivery"), "delivery message")
         return [("all", msg)] if self.ledger.submit_delivery(msg["delivery"], now) else []
+
+    def _app_delivery_batch_offer(self, msg, now):
+        return self.worker.acknowledge_batch(msg, now, self.seat(), self.signer)
+
+    def _app_delivery_batch_ack(self, msg, now):
+        return self.worker.collect_batch(msg, now, self.seat(), self.signer)
 
     def _app_evidence(self, msg, now):
         require(fields(msg, "t proof"), "evidence message")

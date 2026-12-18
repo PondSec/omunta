@@ -343,7 +343,7 @@ class P2P:
             if inner.get("t") == "evidence":
                 await self._receive_evidence(conn, inner)
                 return
-            if inner.get("t") in ("full_delivery", "fragment"):
+            if inner.get("t") in ("full_delivery", "fragment", "delivery_batch_offer"):
                 if conn.delivery_rate.take() and self.delivery_rate.take():
                     await self.on_message(inner, conn)
                 return
@@ -363,7 +363,7 @@ class P2P:
                 else:
                     self._flood(inner, msg["ttl"] - 1, exclude=conn.peer_key, mark=False)
             await self.on_message(inner, conn)
-        elif msg["t"] in ("fragment", "fragment_ack", "full_delivery"):
+        elif msg["t"] in ("fragment", "fragment_ack", "full_delivery", "delivery_batch_offer", "delivery_batch_ack"):
             if conn.delivery_rate.take() and self.delivery_rate.take():
                 await self.on_message(msg, conn)
         elif msg["t"] == "peer":

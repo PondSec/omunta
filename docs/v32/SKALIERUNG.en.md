@@ -150,13 +150,19 @@ covers all locally known individual receipts of the slot. In the
 the two fragments and their common confirmation were produced from the certified allocation with the probe's
 disposable keys. The probe submits the finished receipt to a full node. Both deliveries were certified and paid in
 step 1. All processes agreed over the checked history, and the money supply was preserved. The batch measures 199,270
-bytes compared with 384,945 bytes for two individual receipts with the same 28 signers each. Automatic generation is
-still open, as are the partial messages for larger certificates. Reproduction with
+bytes compared with 384,945 bytes for two individual receipts with the same 28 signers each. Reproduce the pre-signed test with
 `python tools/v32/process_delivery_batch.py`.
 
 The collector processes at most one signature per seat and emits a sorted
 batch when it reaches the first quorum. Each valid signature increments one
 of seven regional counters before evaluating the AQ7 predicate.
+
+For automatic collection, the view-zero leader offers the deliveries it
+observed in sorted order. Other guardians acknowledge only fragments they
+observed and verified. A 30-process run certified both deliveries through
+this path in step 1. Individual receipts remain available when a batch is
+missing. Fallback traffic and partial messages for larger certificates
+remain to be tested.
 
 ## 8. HEAL-001b · File-based encoding
 

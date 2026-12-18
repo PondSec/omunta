@@ -215,6 +215,13 @@ rechecks persisted candidates at startup and removes them when the registry
 head changes. The proposer uses a batch when it covers all individual
 receipts it would otherwise include for that slot.
 
+In this profile the view-zero registry leader offers the sorted set of
+delivery receipts it observed. A guardian rechecks the proposal against the
+locally certified assignment and signs only if it observed each fragment.
+The leader emits a batch after AQ7 and can offer a larger set as more
+deliveries arrive. Individual receipts remain available when the batch
+coordinator cannot reach a quorum.
+
 ### 9.1 Emission round and time model
 
 `slot = ⌊(t − start_unix) / round_seconds⌋`. A round names `slot` and

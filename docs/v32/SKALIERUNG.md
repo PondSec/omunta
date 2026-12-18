@@ -173,12 +173,19 @@ fertigen Beleg bei einem Full Node ein. Beide Lieferungen wurden in Schritt 1
 zertifiziert und vergütet. Alle Prozesse stimmten im geprüften Verlauf überein,
 die Geldmenge blieb erhalten. Der Stapel misst 199.270 Byte gegenüber
 384.945 Byte für zwei Einzelbelege mit je denselben 28 Signaturgebern.
-Automatische Erzeugung bleibt offen, ebenso die Teilnachrichten für größere
-Zertifikate. Reproduktion mit `python tools/v32/process_delivery_batch.py`.
+Reproduktion des Tests mit fertigem Beleg über
+`python tools/v32/process_delivery_batch.py`.
 
 Der Collector verarbeitet höchstens eine Signatur je Sitz und erzeugt beim
 ersten Quorum einen kanonisch sortierten Stapel. Für jede Signatur aktualisiert
 er einen von sieben Regionalzählern und wendet das AQ7-Prädikat an.
+
+Für die automatische Erzeugung bietet der View-0-Leader seine beobachteten
+Lieferungen in sortierter Form an. Andere Guardians bestätigen nur Belege
+für Fragmente, die sie selbst gesehen und geprüft haben. Ein 30-Prozess-Lauf
+zertifizierte auf diesem Weg beide Lieferungen bereits in Schritt 1.
+Einzelbelege bleiben der Ersatzpfad. Dessen Nachrichtenlast und die
+Teilnachrichten für größere Zertifikate stehen noch zur Abnahme aus.
 
 ## 8. HEAL-001b · Dateibasierte Kodierung
 
