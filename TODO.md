@@ -1085,7 +1085,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Berichte zu Skalierung, Vergütung, Geldmodell, Heal, Vault, Grenzen, Testbericht, Abnahmematrix und Abschluss (Q7, PoCC, Rotation-Mathematik liefert der parallele Thread).
 - Stand: Vorhanden: SKALIERUNG, VERGUETUNG, ROTATION_HORIZONT, HEAL_UND_TRESOR_BESTAND, HEAL_BATCH, TRESOR_DIENST, TRESOR_VARIANTEN, FREIGABE, ECASH_SCHNITTSTELLEN, OMUNTA_ORG_STATUS_ENTWURF, ABSCHLUSSBERICHT; Geldmodell in aq7/ECONOMIC_SECURITY; Q7 und PoCC unter docs/v32/aq7; Testbericht unter research/v32. Neu: aus TODO.md erzeugte Abnahmematrix mit Generator und Test; Abschlussbericht um belegte Ergebnisse vom 2026-12-18 ergänzt (ECON, ROT, POCC, VAULT).
 - Beleg: [Abnahmematrix](docs/v32/ABNAHMEMATRIX.md), [Generator](tools/v32/acceptance_matrix.py), [Test](tests/v32/test_acceptance_matrix.py), [Abschlussbericht](docs/v32/ABSCHLUSSBERICHT.md), [Testbericht](research/v32/TEST_REPORT_V32.md)
-- Restarbeit: Testbericht nach der nächsten Gesamtregression erneuern; Q7-Wiederanlaufbericht (eigener Thread) verlinken; Review.
+- Restarbeit: Q7-Wiederanlaufbericht ist verlinkt, Abnahmematrix aktualisiert, Zwischenstand im Abschlussbericht belegt. Testbericht nach der nächsten Gesamtregression erneuern und Review durchführen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1406,3 +1406,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | HEAL-001c | IN_ARBEIT | Reproduktion: Registry übernimmt eine Gebühr, bevor der zugehörige Coin-Datensatz eintrifft. Empfang verifizierter Registry-Seiten übernimmt nun die eingebetteten Coin-Zertifikate. Test prüft fehlenden Eltern-Datensatz und Neustart. | Prozessprobe und vollständige Matrix |
 | 2026-12-18 | HEAL-001d | IN_ARBEIT | Snapshot-Import mit 1.024 echt signierten Zahlungen und separatem Replay je Lauf gemessen. Median-Spitzen-RSS 108.356 auf 90.824 KiB, Medianzeit 9,132 auf 10,062 s, gleicher Zustand und gleiche Ledgergröße. | Große Snapshots und Netzwerk-Recovery messen |
 | 2026-12-18 | HEAL-001c | IN_ARBEIT | Fragmentierte Registry-Datensätze übernehmen eingebettete Coin-Zertifikate wie reguläre Seiten. Regression prüft beide Wege. Nachlauf des ersten Fixes belegt eine verbleibende vorübergehende Abweichung auf einem Guardian. | Neue Prozessprobe und vollständige Matrix |
+| 2026-12-18 | DOC-001a | IN_PRUEFUNG | Abschlussbericht verlinkt die Q7-Prozessbelege und dokumentiert den Prüfstand mit Recovery-, Skalierungs- und RAM-Messungen. Abnahmematrix aus TODO neu erzeugt. | Endregression und Review |

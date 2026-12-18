@@ -95,7 +95,8 @@ python tools/v19/e2e_acceptance.py --report e2e-acceptance.md
 ## 9. Nachtrag 2026-12-18: Ergebnisse auf `dev`
 
 Nur Ergebnisse, die in [TODO.md](../../TODO.md) mit Test, Bericht oder Daten belegt sind. Den Status je Eintrag
-zeigt die erzeugte [Abnahmematrix](ABNAHMEMATRIX.md). Den Q7-Wiederanlauf (Q7-003b) beschreibt ein eigener Bericht.
+zeigt die erzeugte [Abnahmematrix](ABNAHMEMATRIX.md). Der Bericht zum Wiederanlauf enthält die Prozessdaten für Q7 und Adaptive Q7.
+[Q7-003b](aq7/TEST_REPORT.md#q7-003b--wiederanlauf-und-partition-mit-28-guardians)
 
 1. **Geld (ECON-001, IN_PRUEFUNG):** Die Erhaltung gilt jetzt auch über Guardian-Wechsel, Konfiskation, Recycling und
    Checkpoint-Wiederherstellung (ECON-001b). Alle 31 Halbierungsgrenzen und das Emissionsende sind exakt geprüft. Nach
@@ -116,3 +117,29 @@ zeigt die erzeugte [Abnahmematrix](ABNAHMEMATRIX.md). Den Q7-Wiederanlauf (Q7-00
 
 Grenzen unverändert: Alle neuen Messungen laufen auf einem Rechner (Loopback). Sie ersetzen keine WAN-, Hardware- oder
 Dauerläufe (PERF-001b–d).
+
+## 10. Prüfstand nach den Recovery- und Skalierungsarbeiten
+
+Ausgangscommit der Arbeiten `553b540`, hier dokumentierter Prüfstand
+`6b0a41d`. Q7-003b ist für 28 Guardians abgeschlossen. In sechs
+Neustart- und zwei Teilnetzproben mit 29 Prozessen zertifizierte das Netz
+nach dem Wiederanlauf wieder ohne widersprüchliche Historien. Die
+Wiederanlaufzeiten der sechs Neustarts lagen zwischen 19,3 und 293,9 s.
+[Prozessdaten](../../research/v32/scaling/q7-recovery-repeats.json)
+
+Der vollständige Zwischenlauf auf `1e00f7c` bestand 2.027 Tests mit
+einem tmpfs-Skip sowie 30 v19-Abnahmeschritte. Auf `6b0a41d` bestanden
+14 gezielte Zahlungs- und Fragmenttests und 30 v19-Abnahmeschritte.
+[Zwischenregression](../../research/v32/DEV_REGRESSION.md)
+
+Beim lokalen Import desselben 32,4-MB-Snapshots mit 1.024 Zahlungen sank
+der Median der Spitzen-RSS von 108.356 auf 90.824 KiB. Der Median der
+Importzeit stieg von 9,132 auf 10,062 s. Die Ledgerdateien waren jeweils
+17.051.648 Byte groß. [Einzelmessungen](../../research/v32/heal_snapshot_import_memory.json)
+
+Die 56-Sitze-Probe verfehlte auf dem Cloud-Rechner das Startkriterium
+von drei Schritten. Der Netzwerktransport größerer Snapshots, die
+vollständige Heal-Matrix und die Endregression bleiben offen. Die Messungen
+stützen weitere private Laborläufe im 28er-Netz. Für eine öffentliche
+Testnet-Freigabe fehlen unabhängige Prüfung, Feld- und Dauerläufe.
+[Skalierung](SKALIERUNG.md) · [Freigabekriterien](FREIGABE.md)
