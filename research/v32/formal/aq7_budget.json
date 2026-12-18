@@ -1,0 +1,987 @@
+{
+  "all_exact": true,
+  "geometries": [
+    {
+      "B": {
+        "0": {
+          "value": 10,
+          "witness_missing_a": [
+            1,
+            4,
+            4,
+            0,
+            0,
+            0,
+            0
+          ],
+          "witness_missing_b": [
+            1,
+            0,
+            0,
+            0,
+            0,
+            4,
+            4
+          ]
+        },
+        "1": {
+          "value": 6,
+          "witness_missing_a": [
+            0,
+            1,
+            4,
+            0,
+            4,
+            0,
+            0
+          ],
+          "witness_missing_b": [
+            0,
+            1,
+            0,
+            0,
+            0,
+            4,
+            4
+          ]
+        },
+        "2": {
+          "value": 2,
+          "witness_missing_a": [
+            0,
+            0,
+            4,
+            1,
+            4,
+            0,
+            0
+          ],
+          "witness_missing_b": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            4,
+            4
+          ]
+        }
+      },
+      "F": 8,
+      "N": 28,
+      "T": 19,
+      "byz_max": 9,
+      "byz_share": 0.3214,
+      "d": 3,
+      "g": {
+        "1": {
+          "blocking_witness": [
+            4,
+            0,
+            2,
+            0,
+            0,
+            3,
+            0
+          ],
+          "proved_tolerated": true,
+          "sharp": true,
+          "value": 4
+        },
+        "2": {
+          "blocking_witness": [
+            4,
+            4,
+            2,
+            0,
+            0,
+            0,
+            0
+          ],
+          "proved_tolerated": true,
+          "sharp": true,
+          "value": 1
+        }
+      },
+      "h": 7,
+      "n": 4,
+      "overlap": 10,
+      "r": 2,
+      "tau": 7,
+      "tau_share": 0.25
+    },
+    {
+      "B": {
+        "0": {
+          "value": 20,
+          "witness_missing_a": [
+            2,
+            8,
+            0,
+            8,
+            0,
+            0,
+            0
+          ],
+          "witness_missing_b": [
+            0,
+            0,
+            0,
+            0,
+            3,
+            7,
+            8
+          ]
+        },
+        "1": {
+          "value": 12,
+          "witness_missing_a": [
+            0,
+            0,
+            8,
+            2,
+            8,
+            0,
+            0
+          ],
+          "witness_missing_b": [
+            0,
+            0,
+            0,
+            2,
+            0,
+            8,
+            8
+          ]
+        },
+        "2": {
+          "value": 4,
+          "witness_missing_a": [
+            0,
+            0,
+            3,
+            7,
+            0,
+            8,
+            0
+          ],
+          "witness_missing_b": [
+            0,
+            0,
+            2,
+            1,
+            8,
+            0,
+            7
+          ]
+        }
+      },
+      "F": 16,
+      "N": 56,
+      "T": 38,
+      "byz_max": 19,
+      "byz_share": 0.3393,
+      "d": 7,
+      "g": {
+        "1": {
+          "blocking_witness": [
+            8,
+            8,
+            0,
+            0,
+            0,
+            0,
+            3
+          ],
+          "proved_tolerated": true,
+          "sharp": true,
+          "value": 10
+        },
+        "2": {
+          "blocking_witness": [
+            8,
+            8,
+            3,
+            0,
+            0,
+            0,
+            0
+          ],
+          "proved_tolerated": true,
+          "sharp": true,
+          "value": 2
+        }
+      },
+      "h": 17,
+      "n": 8,
+      "overlap": 20,
+      "r": 2,
+      "tau": 17,
+      "tau_share": 0.3036
+    },
+    {
+      "B": {
+        "0": {
+          "value": 30,
+          "witness_missing_a": [
+            0,
+            11,
+            11,
+            5,
+            0,
+            0,
+            0
+          ],
+          "witness_missing_b": [
+            0,
+            0,
+            0,
+            0,
+            5,
+            11,
+            11
+          ]
+        },
+        "1": {
+          "value": 18,
+          "witness_missing_a": [
+            0,
+            11,
+            11,
+            0,
+            5,
+            0,
+            0
+          ],
+          "witness_missing_b": [
+            0,
+            0,
+            0,
+            5,
+            0,
+            11,
+            11
+          ]
+        },
+        "2": {
+          "value": 6,
+          "witness_missing_a": [
+            0,
+            0,
+            5,
+            11,
+            0,
+            11,
+            0
+          ],
+          "witness_missing_b": [
+            0,
+            0,
+            5,
+            0,
+            11,
+            0,
+            11
+          ]
+        }
+      },
+      "F": 25,
+      "N": 84,
+      "T": 57,
+      "byz_max": 29,
+      "byz_share": 0.3452,
+      "d": 11,
+      "g": {
+        "1": {
+          "blocking_witness": [
+            12,
+            12,
+            0,
+            0,
+            0,
+            0,
+            4
+          ],
+          "proved_tolerated": true,
+          "sharp": true,
+          "value": 15
+        },
+        "2": {
+          "blocking_witness": [
+            12,
+            12,
+            4,
+            0,
+            0,
+            0,
+            0
+          ],
+          "proved_tolerated": true,
+          "sharp": true,
+          "value": 3
+        }
+      },
+      "h": 27,
+      "n": 12,
+      "overlap": 30,
+      "r": 2,
+      "tau": 27,
+      "tau_share": 0.3214
+    },
+    {
+      "B": {
+        "0": {
+          "value": 48,
+          "witness_missing_a": [
+            20,
+            4,
+            0,
+            20,
+            0,
+            2,
+            0
+          ],
+          "witness_missing_b": [
+            0,
+            8,
+            0,
+            0,
+            0,
+            18,
+            20
+          ]
+        },
+        "1": {
+          "value": 28,
+          "witness_missing_a": [
+            0,
+            0,
+            6,
+            20,
+            20,
+            0,
+            0
+          ],
+          "witness_missing_b": [
+            0,
+            0,
+            8,
+            0,
+            0,
+            18,
+            20
+          ]
+        },
+        "2": {
+          "value": 8,
+          "witness_missing_a": [
+            0,
+            0,
+            18,
+            0,
+            8,
+            20,
+            0
+          ],
+          "witness_missing_b": [
+            0,
+            0,
+            2,
+            20,
+            4,
+            0,
+            20
+          ]
+        }
+      },
+      "F": 42,
+      "N": 140,
+      "T": 94,
+      "byz_max": 47,
+      "byz_share": 0.3357,
+      "d": 17,
+      "g": {
+        "1": {
+          "blocking_witness": [
+            20,
+            0,
+            9,
+            0,
+            0,
+            0,
+            17
+          ],
+          "proved_tolerated": true,
+          "sharp": true,
+          "value": 25
+        },
+        "2": {
+          "blocking_witness": [
+            20,
+            20,
+            7,
+            0,
+            0,
+            0,
+            0
+          ],
+          "proved_tolerated": true,
+          "sharp": true,
+          "value": 6
+        }
+      },
+      "h": 42,
+      "n": 20,
+      "overlap": 48,
+      "r": 4,
+      "tau": 42,
+      "tau_share": 0.3
+    },
+    {
+      "B": {
+        "0": {
+          "value": 66,
+          "witness_missing_a": [
+            0,
+            0,
+            9,
+            28,
+            28,
+            0,
+            0
+          ],
+          "witness_missing_b": [
+            0,
+            0,
+            11,
+            0,
+            0,
+            26,
+            28
+          ]
+        },
+        "1": {
+          "value": 38,
+          "witness_missing_a": [
+            0,
+            28,
+            0,
+            11,
+            26,
+            0,
+            0
+          ],
+          "witness_missing_b": [
+            0,
+            0,
+            0,
+            9,
+            2,
+            26,
+            28
+          ]
+        },
+        "2": {
+          "value": 10,
+          "witness_missing_a": [
+            0,
+            0,
+            7,
+            2,
+            28,
+            28,
+            0
+          ],
+          "witness_missing_b": [
+            0,
+            0,
+            11,
+            26,
+            0,
+            0,
+            28
+          ]
+        }
+      },
+      "F": 58,
+      "N": 196,
+      "T": 131,
+      "byz_max": 65,
+      "byz_share": 0.3316,
+      "d": 24,
+      "g": {
+        "1": {
+          "blocking_witness": [
+            28,
+            24,
+            0,
+            12,
+            0,
+            0,
+            0
+          ],
+          "proved_tolerated": true,
+          "sharp": true,
+          "value": 35
+        },
+        "2": {
+          "blocking_witness": [
+            28,
+            28,
+            10,
+            0,
+            0,
+            0,
+            0
+          ],
+          "proved_tolerated": true,
+          "sharp": true,
+          "value": 9
+        }
+      },
+      "h": 59,
+      "n": 28,
+      "overlap": 66,
+      "r": 5,
+      "tau": 59,
+      "tau_share": 0.301
+    },
+    {
+      "B": {
+        "0": {
+          "value": 104,
+          "witness_missing_a": [
+            44,
+            18,
+            0,
+            40,
+            0,
+            0,
+            0
+          ],
+          "witness_missing_b": [
+            0,
+            0,
+            0,
+            0,
+            18,
+            40,
+            44
+          ]
+        },
+        "1": {
+          "value": 60,
+          "witness_missing_a": [
+            0,
+            0,
+            14,
+            44,
+            44,
+            0,
+            0
+          ],
+          "witness_missing_b": [
+            0,
+            0,
+            18,
+            0,
+            0,
+            40,
+            44
+          ]
+        },
+        "2": {
+          "value": 16,
+          "witness_missing_a": [
+            0,
+            0,
+            18,
+            40,
+            0,
+            44,
+            0
+          ],
+          "witness_missing_b": [
+            0,
+            0,
+            18,
+            0,
+            40,
+            0,
+            44
+          ]
+        }
+      },
+      "F": 92,
+      "N": 308,
+      "T": 206,
+      "byz_max": 103,
+      "byz_share": 0.3344,
+      "d": 37,
+      "g": {
+        "1": {
+          "blocking_witness": [
+            44,
+            37,
+            0,
+            19,
+            0,
+            0,
+            0
+          ],
+          "proved_tolerated": true,
+          "sharp": true,
+          "value": 55
+        },
+        "2": {
+          "blocking_witness": [
+            44,
+            44,
+            15,
+            0,
+            0,
+            0,
+            0
+          ],
+          "proved_tolerated": true,
+          "sharp": true,
+          "value": 14
+        }
+      },
+      "h": 92,
+      "n": 44,
+      "overlap": 104,
+      "r": 8,
+      "tau": 92,
+      "tau_share": 0.2987
+    },
+    {
+      "B": {
+        "0": {
+          "value": 142,
+          "witness_missing_a": [
+            16,
+            3,
+            3,
+            60,
+            51,
+            0,
+            6
+          ],
+          "witness_missing_b": [
+            16,
+            0,
+            0,
+            0,
+            9,
+            60,
+            54
+          ]
+        },
+        "1": {
+          "value": 82,
+          "witness_missing_a": [
+            0,
+            60,
+            60,
+            19,
+            0,
+            0,
+            0
+          ],
+          "witness_missing_b": [
+            0,
+            0,
+            0,
+            25,
+            0,
+            54,
+            60
+          ]
+        },
+        "2": {
+          "value": 22,
+          "witness_missing_a": [
+            0,
+            0,
+            0,
+            25,
+            60,
+            54,
+            0
+          ],
+          "witness_missing_b": [
+            0,
+            0,
+            60,
+            25,
+            0,
+            0,
+            54
+          ]
+        }
+      },
+      "F": 126,
+      "N": 420,
+      "T": 281,
+      "byz_max": 141,
+      "byz_share": 0.3357,
+      "d": 51,
+      "g": {
+        "1": {
+          "blocking_witness": [
+            60,
+            0,
+            0,
+            26,
+            0,
+            0,
+            51
+          ],
+          "proved_tolerated": true,
+          "sharp": true,
+          "value": 76
+        },
+        "2": {
+          "blocking_witness": [
+            60,
+            60,
+            20,
+            0,
+            0,
+            0,
+            0
+          ],
+          "proved_tolerated": true,
+          "sharp": true,
+          "value": 19
+        }
+      },
+      "h": 127,
+      "n": 60,
+      "overlap": 142,
+      "r": 10,
+      "tau": 127,
+      "tau_share": 0.3024
+    },
+    {
+      "B": {
+        "0": {
+          "value": 188,
+          "witness_missing_a": [
+            80,
+            33,
+            0,
+            73,
+            0,
+            0,
+            0
+          ],
+          "witness_missing_b": [
+            0,
+            0,
+            0,
+            0,
+            33,
+            73,
+            80
+          ]
+        },
+        "1": {
+          "value": 108,
+          "witness_missing_a": [
+            0,
+            0,
+            80,
+            73,
+            33,
+            0,
+            0
+          ],
+          "witness_missing_b": [
+            0,
+            33,
+            0,
+            0,
+            0,
+            73,
+            80
+          ]
+        },
+        "2": {
+          "value": 28,
+          "witness_missing_a": [
+            0,
+            0,
+            0,
+            33,
+            80,
+            73,
+            0
+          ],
+          "witness_missing_b": [
+            0,
+            0,
+            80,
+            33,
+            0,
+            0,
+            73
+          ]
+        }
+      },
+      "F": 168,
+      "N": 560,
+      "T": 374,
+      "byz_max": 187,
+      "byz_share": 0.3339,
+      "d": 68,
+      "g": {
+        "1": {
+          "blocking_witness": [
+            80,
+            0,
+            0,
+            34,
+            0,
+            68,
+            0
+          ],
+          "proved_tolerated": true,
+          "sharp": true,
+          "value": 101
+        },
+        "2": {
+          "blocking_witness": [
+            80,
+            80,
+            27,
+            0,
+            0,
+            0,
+            0
+          ],
+          "proved_tolerated": true,
+          "sharp": true,
+          "value": 26
+        }
+      },
+      "h": 169,
+      "n": 80,
+      "overlap": 188,
+      "r": 13,
+      "tau": 169,
+      "tau_share": 0.3018
+    },
+    {
+      "B": {
+        "0": {
+          "value": 282,
+          "witness_missing_a": [
+            39,
+            120,
+            0,
+            0,
+            120,
+            0,
+            0
+          ],
+          "witness_missing_b": [
+            50,
+            0,
+            0,
+            0,
+            0,
+            120,
+            109
+          ]
+        },
+        "1": {
+          "value": 162,
+          "witness_missing_a": [
+            0,
+            109,
+            120,
+            50,
+            0,
+            0,
+            0
+          ],
+          "witness_missing_b": [
+            0,
+            0,
+            0,
+            39,
+            0,
+            120,
+            120
+          ]
+        },
+        "2": {
+          "value": 42,
+          "witness_missing_a": [
+            0,
+            0,
+            39,
+            11,
+            120,
+            109,
+            0
+          ],
+          "witness_missing_b": [
+            0,
+            0,
+            39,
+            109,
+            0,
+            11,
+            120
+          ]
+        }
+      },
+      "F": 252,
+      "N": 840,
+      "T": 561,
+      "byz_max": 281,
+      "byz_share": 0.3345,
+      "d": 101,
+      "g": {
+        "1": {
+          "blocking_witness": [
+            120,
+            0,
+            0,
+            0,
+            51,
+            0,
+            101
+          ],
+          "proved_tolerated": true,
+          "sharp": true,
+          "value": 151
+        },
+        "2": {
+          "blocking_witness": [
+            120,
+            120,
+            40,
+            0,
+            0,
+            0,
+            0
+          ],
+          "proved_tolerated": true,
+          "sharp": true,
+          "value": 39
+        }
+      },
+      "h": 252,
+      "n": 120,
+      "overlap": 282,
+      "r": 20,
+      "tau": 252,
+      "tau_share": 0.3
+    }
+  ],
+  "tool": "z3 5.5.0"
+}
