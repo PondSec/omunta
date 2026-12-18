@@ -2,9 +2,12 @@
 (coin, txid) pairs. Never substitute this for a QC in the live ledger.
 The caller supplies the pinned genesis, verified epoch configuration and head.
 """
-from ..core import coins
 from copy import deepcopy
+from pathlib import Path
+import os
+import tempfile
 
+from ..core import coins
 from ..core.codec import H, MAX_ITEMS, fields, hexstr, integer, require
 from .epochs import Node, check_quorum, proposal_digest
 
@@ -115,18 +118,25 @@ def checkpoint_statement(snap, cfg, batches, claims):
 
 
 def finalized_checkpoint(node):
-    """Build the checkpoint offer from a lab replica with complete verified history."""
-    require(len(node.blocks) == node.height, "checkpoint needs complete verified history")
+    """Build the offer from verified blocks, with an optional certified prefix."""
+    base = 0
+    transactions = []
+    if node._checkpoint_payments is None:
+        require(len(node.blocks) == node.height, "checkpoint needs complete verified history")
+    else:
+        base, payments = node._checkpoint_payments
+        transactions.extend(payments)
     _, batches = finalized_manifest(node)
-    transactions = [tx for record in node.blocks for tx in record["block"]["txs"]]
+    transactions.extend(tx for record in node.blocks if record["block"]["height"] > base
+                        for tx in record["block"]["txs"])
     claims = [coin for tx in transactions for coin in tx["inputs"] if "claim" in coin["origin"]]
     checkpoint = {"snapshot": node.snapshot(), "batches": batches, "transactions": transactions,
                   "claims": sorted(claims, key=lambda coin: coin["id"])}
     return deepcopy(checkpoint)
 
 
-def restore_checkpoint(chain, genesis_cfg, policy, payout_of, checkpoint, signatures):
-    """Validate a checkpoint and return a separate AQ7 lab replica."""
+def restore_checkpoint(chain, genesis_cfg, policy, payout_of, checkpoint, signatures, db_path=None):
+    """Validate a checkpoint and optionally install it into a fresh lab database."""
     require(fields(checkpoint, "snapshot batches transactions claims"), "checkpoint fields")
     checkpoint = deepcopy(checkpoint)
     snap, batches, claims = checkpoint["snapshot"], checkpoint["batches"], checkpoint["claims"]
@@ -143,4 +153,21 @@ def restore_checkpoint(chain, genesis_cfg, policy, payout_of, checkpoint, signat
     _verify_payments(chain, decisions, transactions, {coin["id"]: coin for coin in claims})
     used_claims = {coin["id"] for tx in transactions for coin in tx["inputs"] if "claim" in coin["origin"]}
     require(used_claims == {coin["id"] for coin in claims}, "checkpoint payout coverage")
+    candidate._checkpoint_payments = (candidate.height, transactions)
+    if db_path is not None:
+        destination = Path(db_path)
+        with tempfile.TemporaryDirectory(dir=destination.parent) as tmp:
+            stage = Path(tmp) / "epoch.sqlite"
+            candidate.db = candidate._open_log(stage)
+            try:
+                candidate._log("checkpoint", {"checkpoint": checkpoint, "signatures": signatures})
+            finally:
+                candidate.db.close()
+            os.link(stage, destination)   # atomic publication without replacing a user's database
+            directory = os.open(destination.parent, os.O_RDONLY)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
+        candidate.db = candidate._open_log(destination)
     return candidate

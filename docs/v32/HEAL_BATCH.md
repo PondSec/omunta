@@ -41,17 +41,22 @@ ausgegebenen Payouts an das Entscheidungsmanifest. `restore_checkpoint`
 prüft diesen Beleg mit explizit vorgegebener Chain und Genesis. Der
 Empfänger prüft die Epochennachweise, das Checkpoint-Quorum und die
 Zahlungskörper samt Payout-Herkunft. Erst danach erhält er eine neue
-Laborreplik. Der Test stellt einen Checkpoint mit bereits verbrauchtem
-Payout wieder her, verwirft Änderungen an Zustand und Payout und setzt
-die Replik mit dem nächsten zertifizierten Block fort.
+Laborreplik. Mit einem Datenbankpfad installiert der Import den geprüften
+Checkpoint atomar in eine frische SQLite-Datei. Beim Neustart prüft der
+Knoten den Checkpoint erneut und spielt spätere zertifizierte Blöcke nach.
+Die wiederhergestellte Replik kann aus dem geprüften Zahlungspräfix und
+den neuen Blöcken einen Folge-Checkpoint bilden. Der Labortest vergleicht
+ihn mit dem Checkpoint eines Knotens, der die gesamte Historie verarbeitet
+hat. Ein ungültiger Beleg erzeugt keine Datenbank, und eine bestehende
+Datenbank bleibt erhalten.
 
 AQ7 finalisiert Mehrfacheingänge atomar, daher weist dieser Pfad Refund-Coins
 ab. Im bestehenden Node belegt eine Einzel-QC die Entscheidung für genau
 einen Eingang. Refunds und Belege für Wallets und Peers verwenden diese QCs
 weiterhin. Eine AQ7-Manifestunterschrift lässt sich nicht in die einzelnen
-Signaturen umwandeln. Für die Node-Integration fehlen der Transport
-vollständiger Belege, die dauerhafte atomare Übernahme und der
-Größenvergleich eines vollständigen Checkpoints.
+Signaturen umwandeln. Für die Integration in `omuntad` bleiben der
+Transport vollständiger Belege und der Größenvergleich eines vollständigen
+Checkpoints offen.
 
 ## SCALE-001h · Transportversuch
 

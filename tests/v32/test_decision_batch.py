@@ -6,6 +6,7 @@ from epoch_lab import CHAIN, Lab, payout_of, seed_of
 from omunta.core import coins, pq
 from omunta.core.codec import H, Reject, encode
 from omunta.v32 import decision_batch as batch
+from omunta.v32.epochs import Node
 
 
 def sign(cfg, message):
@@ -141,18 +142,23 @@ def test_restore_certified_checkpoint_with_spent_payout(tmp_path):
     statement = batch.checkpoint_statement(checkpoint["snapshot"], node.cfg, checkpoint["batches"], checkpoint["claims"])
     certificate = sign(node.cfg, statement)
     ctx = (CHAIN, lab.genesis, lab.policy, payout_of)
-    restored = batch.restore_checkpoint(*ctx, checkpoint, certificate)
+    path = tmp_path / "restored.sqlite"
+    restored = batch.restore_checkpoint(*ctx, checkpoint, certificate, db_path=path)
     assert restored.snapshot() == node.snapshot()
+    original = path.read_bytes()
+    with pytest.raises(FileExistsError):
+        batch.restore_checkpoint(*ctx, checkpoint, certificate, db_path=path)
+    assert path.read_bytes() == original
 
     with pytest.raises(Reject, match="another chain"):
         batch.restore_checkpoint(H(["foreign"]), *ctx[1:], checkpoint, certificate)
-    with pytest.raises(Reject, match="complete verified history"):
-        batch.finalized_checkpoint(restored)
     bad = deepcopy(checkpoint)
     unspent = next(iter(bad["snapshot"]["state"]["utxo"].values()))
     unspent["owner"] = H(["foreign owner"])
+    rejected = tmp_path / "rejected.sqlite"
     with pytest.raises(Reject, match="invalid signature"):
-        batch.restore_checkpoint(*ctx, bad, certificate)
+        batch.restore_checkpoint(*ctx, bad, certificate, db_path=rejected)
+    assert not rejected.exists()
     bad = deepcopy(checkpoint)
     bad["claims"][0] = dict(claim, amount=claim["amount"] + 1)
     with pytest.raises(Reject, match="invalid signature"):
@@ -161,6 +167,17 @@ def test_restore_certified_checkpoint_with_spent_payout(tmp_path):
     with pytest.raises(Reject, match="certified origin"):
         batch.restore_checkpoint(*ctx, bad, sign(node.cfg, bad_statement))
 
-    next_block, cert = lab.step()
+    output, = coins.output_coins(tx)
+    successor = coins.make_tx(CHAIN, [output], [{"owner": owner, "amount": output["amount"], "memo": None}],
+                              0, "43" * 16)
+    successor = coins.sign_tx(successor, {output["owner"]: seed_of("payout:" + recipient)})
+    next_block, cert = lab.step([successor])
     restored.accept_block(next_block, cert)
     assert restored.snapshot() == node.snapshot()
+    restored.db.close()
+    reopened = Node(*ctx, db_path=path)
+    try:
+        assert reopened.snapshot() == node.snapshot()
+        assert batch.finalized_checkpoint(reopened) == batch.finalized_checkpoint(node)
+    finally:
+        reopened.db.close()

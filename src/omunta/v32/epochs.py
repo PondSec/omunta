@@ -475,6 +475,7 @@ class Node:
         self.height = 0
         self.head = H([DOMAIN, "genesis", chain, genesis_cfg.digest])
         self.blocks = []
+        self._checkpoint_payments = None
         self.tcs = []
         self.measurements = []
         self.last_change_period = 0
@@ -482,28 +483,51 @@ class Node:
         self.halt = None
         self.db = None
         if db_path:
-            self.db = sqlite3.connect(db_path, isolation_level=None)
-            self.db.execute("PRAGMA synchronous=FULL")
-            self.db.execute("CREATE TABLE IF NOT EXISTS log (i INTEGER PRIMARY KEY, kind TEXT, body TEXT)")
-            self._replay()
+            self.db = self._open_log(db_path)
+            try:
+                self._replay()
+            except BaseException:
+                self.db.close()
+                raise
 
     # persistence: append-only log of verified inputs; replay re-verifies everything
+    @staticmethod
+    def _open_log(db_path):
+        db = sqlite3.connect(db_path, isolation_level=None)
+        try:
+            db.execute("PRAGMA synchronous=FULL")
+            db.execute("CREATE TABLE IF NOT EXISTS log (i INTEGER PRIMARY KEY, kind TEXT, body TEXT)")
+        except BaseException:
+            db.close()
+            raise
+        return db
+
     def _log(self, kind: str, body) -> None:
         if self.db is not None:
             self.db.execute("INSERT INTO log (kind, body) VALUES (?, ?)", (kind, json.dumps(body, sort_keys=True)))
 
     def _replay(self) -> None:
-        rows = self.db.execute("SELECT kind, body FROM log ORDER BY i").fetchall()
+        rows = self.db.execute("SELECT kind, body FROM log ORDER BY i")
         db, self.db = self.db, None
         try:
-            for kind, body in rows:
+            for index, (kind, body) in enumerate(rows):
                 b = json.loads(body)
-                if kind == "block":
+                if kind == "checkpoint":
+                    require(index == 0, "checkpoint must start the log")
+                    from .decision_batch import restore_checkpoint
+                    restored = restore_checkpoint(self.chain, self.genesis_cfg, self.policy, self.payout_of,
+                                                  b["checkpoint"], b["signatures"])
+                    for attr in ("cfg", "state", "height", "head", "blocks", "tcs", "measurements",
+                                 "last_change_period", "frozen", "_checkpoint_payments"):
+                        setattr(self, attr, getattr(restored, attr))
+                elif kind == "block":
                     self.accept_block(b["block"], b["cert"])
                 elif kind == "transition":
                     self.accept_transition(b)
                 elif kind == "freeze":
                     self.freeze(b)
+                else:
+                    require(False, "unknown epoch log record")
         finally:
             self.db = db
 
@@ -617,8 +641,7 @@ class Node:
         if snap["last_block"] is not None:
             n.blocks = [{"block": snap["last_block"], "cert": snap["last_cert"]}]
         if db_path:
-            n.db = sqlite3.connect(db_path, isolation_level=None)
-            n.db.execute("CREATE TABLE IF NOT EXISTS log (i INTEGER PRIMARY KEY, kind TEXT, body TEXT)")
+            n.db = n._open_log(db_path)
         return n
 
     def transition_status(self, commit_signers=(), ready_signers=(), proposal=None) -> dict:

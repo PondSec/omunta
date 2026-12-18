@@ -51,7 +51,7 @@ Indexprüfung mit `python tools/todo/todo_check.py diff --base HEAD --staged`.
 Im laufenden Auftrag jeden geprüften Commit mit `git push origin HEAD:dev` sichern.
 Kein Force-Push, kein Merge, main unberührt lassen.
 
-1. **HEAL-001d** – [AQ7-Checkpoint-Beleg](docs/v32/HEAL_BATCH.md) transportieren und dauerhaft atomar übernehmen. Größenvergleich mit vollständigem Checkpoint durchführen.
+1. **HEAL-001d** – [AQ7-Checkpoint-Beleg](docs/v32/HEAL_BATCH.md) über authentifizierte Peers transportieren und vollständige Checkpoint-Größen vergleichen.
 2. **SCALE-001f / SCALE-001h** – [Labor](docs/v32/SKALIERUNG.md) an Genesis, Registry und Peer-Nachrichten anbinden. Belegverfügbarkeit bei Ausfall und Wiederanlauf über Prozesse prüfen.
 3. **PAY-001d** – [Aufgabenbasierte Rotation](docs/v32/VERGUETUNG.md) mit Neustart und verspäteter Zustellung prüfen.
 4. **HEAL-001b** – [dateibasierten Codec](docs/v32/SKALIERUNG.md) in Snapshot-Erzeugung, Fragmentabruf und atomaren Ledger-Import übernehmen.
@@ -676,9 +676,9 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Snapshots, Skalierung
 - Abhängigkeiten: SCALE-001e
 - Abnahme: Snapshotgröße wächst nicht mehr um ein vollständiges Commit-Zertifikat je Coin-Entscheidung (z. B. Zertifikate über Stapel von Entscheidungen oder Verweis auf zertifizierte Registry-Schritte); weiterhin jede Entscheidung beim Import prüfbar; Größenmessung vorher/nachher.
-- Stand: Bisher höchstens 532 bzw. 49 Entscheidungen in 64 MiB. Im AQ7-Labor benötigen acht gemeinsam signierte Entscheidungen bei 308 Sitzen 2.043.679 statt 16.341.816 Byte. Der signierte Checkpoint bindet Zustand, Payout-Herkunft und Entscheidungsliste. Eine Laborreplik prüft den vollständigen Beleg, verwirft veränderte Payouts und setzt die Verarbeitung mit dem nächsten zertifizierten Block fort.
+- Stand: Bisher höchstens 532 bzw. 49 Entscheidungen in 64 MiB. Im AQ7-Labor benötigen acht gemeinsam signierte Entscheidungen bei 308 Sitzen 2.043.679 statt 16.341.816 Byte. Der signierte Laborcheckpoint wird atomar in SQLite installiert und beim Neustart erneut geprüft. Aus dem geprüften Zahlungspräfix und späteren Blöcken entsteht derselbe Folge-Checkpoint wie beim Replay der gesamten Historie.
 - Beleg: [Messung und Grenzen](docs/v32/HEAL_BATCH.md), [Manifesttest](tests/v32/test_decision_batch.py), [Ausgangswerte](research/v32/scale_limits.json)
-- Restarbeit: Dauerhaften atomaren Node-Import und Netzwerkweiterleitung vollständiger AQ7-Checkpoint-Belege anbinden. Snapshotgröße einschließlich aller Belege messen.
+- Restarbeit: Netzwerkweiterleitung vollständiger AQ7-Checkpoint-Belege und Import in `omuntad` anbinden. Snapshotgröße einschließlich aller Belege messen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1129,3 +1129,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | PAY-001g, PAY-001d | PAY-001g ERLEDIGT | Aufnahmefrist von 3/6 Runden mit neun übersprungenen Slots und drei Lieferausfällen bestätigt. Bei ungeradem Takt 8/12/12/16 Aufgaben beobachtet. | Zuteilungsfairness in PAY-001d |
 | 2026-12-18 | PAY-001d | IN_PRUEFUNG | Aufgabenbasierter Prototyp teilt im Vergleich 11/12/12/13 Aufgaben zu. Konservative Wartezeitschranke für vollständige Lieferungen dokumentiert. | Neustart, verspätete Zustellung und wiederholte Ausfälle |
 | 2026-12-18 | SCALE-001h | IN_ARBEIT | 336 Signaturen über den TCP-Peer-Rahmencodec übertragen. Abbruch nach erstem Teil und vollständiger Neuabruf geprüft. | omuntad-Integration und Prozessprüfung |
+| 2026-12-18 | HEAL-001d | IN_ARBEIT | Verifizierten AQ7-Checkpoint atomar in SQLite installiert, Neustart mit Folgeblock geprüft und identischen Folge-Checkpoint erzeugt. | Peer-Transport, omuntad-Import und Größenvergleich |
