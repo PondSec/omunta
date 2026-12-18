@@ -6,15 +6,15 @@ Trust assumptions, stated once
   written before any signature leaves the process) is authoritative for
   everything this key signed *from this disk*. Restoring a journal from a
   backup is never safe (A3) and is not detected by a local hash alone.
-* Freshness comes from the network, not from local files: the gate stays
-  closed until authenticated sessions to a double quorum of *other*
-  eligible seats (19 votes, 5 regions of 3, derived from the registry)
-  reported their certified step, the local ledger caught up to the
-  10th-highest reported step (at least one honest reporter is at or above
-  it with at most 9 faulty seats), and the certified history up to there
-  agrees with the journal: every certified commit that carries this
-  seat's signature must have the same row in the journal, and no journal
-  commit may contradict a certified value.
+* Freshness comes from authenticated peer reports of certified steps. The
+  reporting seats must satisfy the current registry geometry. An intact
+  Q7 or Adaptive Q7 restart can supply its own eligible seat for this
+  admission check, with no local sample in the freshness calculation.
+  The ledger must catch up to the (n - flat + 1)-th highest peer report
+  (at least one honest peer is at or above it within the fault bound).
+  Every certified commit carrying this seat's signature must have a
+  matching journal row, and no journal commit may contradict a certified
+  value.
 * After a lost ledger (heal restore, case 2) the operator must declare in
   ``signer.fence`` that the previous instance is permanently stopped. The
   gate then additionally refuses registry votes up to the fresh step and
@@ -31,6 +31,7 @@ import os
 import time
 
 from ..core.codec import integer
+from ..core.quorum import AQ7, Q7
 from ..core.registry import REGISTRY
 
 INIT_MARKER = "signer.init"     # written next to a freshly generated guardian key
@@ -132,7 +133,7 @@ class Gate:
     def observe(self, seat: str | None, status: object, now: float) -> None:
         """Status reply received over an authenticated session whose P2P key
         maps to ``seat`` in the current registry. Unsigned, but the channel
-        is ML-DSA authenticated; at most 9 faulty seats can lie."""
+        is ML-DSA authenticated; the freshness rank accounts for faulty seats."""
         if seat is None or type(status) is not dict or not integer(status.get("step")):
             return
         if seat == self.own_seat():
@@ -161,7 +162,12 @@ class Gate:
         independent = cfg.geometry.satisfied(others)
         if independent:
             fresh = self.fresh_seats(now)
-            if not cfg.geometry.satisfied(set(fresh)):
+            quorum_seats = set(fresh)
+            if not self.lost_ledger and own in cfg.eligible and cfg.geometry.rule in (Q7, AQ7):
+                # The local seat is vouched for by its intact ledger and the
+                # journal checked below. Only peers contribute freshness heights.
+                quorum_seats.add(own)
+            if not cfg.geometry.satisfied(quorum_seats):
                 self.state = "waiting-for-fresh-quorum"
                 return self.state
             steps = sorted(fresh.values(), reverse=True)

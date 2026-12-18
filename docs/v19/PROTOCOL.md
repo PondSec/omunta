@@ -175,6 +175,16 @@ Per (object, step) and view v:
 `n − F + 1` seats are seen in a higher view. Below a quorum of live guardians
 there is no progress; no timeout lowers any threshold.
 
+An intact signer restart on `v28-q7` or `v32-adaptive-q7` can include its
+own eligible seat when testing the startup quorum. Without it, that check
+would require an external quorum even when the network needs exactly this
+guardian to resume. The freshness target still uses only authenticated
+peer steps at rank `n − flat + 1` from the highest (rank 10 at 28 seats).
+The signer remains locked until the certified ledger has reached that target
+and its signing journal agrees with certified history. A lost-ledger restore
+still requires the independent peer quorum, fence, registry floor and coin
+quarantine. Voting and finalization continue to use the configured quorum.
+
 **Fresh-value checks** (only for values without a prepare certificate):
 local slot window and clock skew for rounds, and no censorship of pending
 valid evidence/claims the guardian knows about. Certified values are

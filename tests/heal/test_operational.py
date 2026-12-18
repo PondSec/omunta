@@ -17,6 +17,7 @@ from omunta import devnet, snapshot
 from omunta.consensus.signer import Signer, SignerLocked, SignerPaused, SignOnceViolation
 from omunta.core import messages as M, pq
 from omunta.core.codec import Reject
+from omunta.core.params import cooperative
 from omunta.core.registry import REGISTRY
 from omunta.heal import coding as ec, manifest as HM, node as HN, resume as RS
 from omunta.ledger import Ledger
@@ -387,6 +388,37 @@ def test_gate_needs_fresh_quorum_fence_and_catch_up(tmp_path, world):
         g2.observe(seat, {"step": step + 3}, now - 120)        # stale reports expire
     assert g2.poll(now) == "waiting-for-fresh-quorum"
     s.close()
+
+
+@pytest.mark.parametrize("profile", ["v28-q7", "v32-adaptive-q7"])
+def test_gate_restarts_pivotal_seat_only_with_intact_ledger(profile, tmp_path):
+    seats = devnet.make_operators([4] * 7)
+    me = next(op for op in seats if op.seat == "r2-g1")
+    key = pq.public_key(me.guardian_seed)
+    unavailable = {f"r{r}-g{i}" for r in (0, 1) for i in range(3)} | {"r2-g0"}
+    genesis = devnet.make_genesis(seats, params=cooperative(profile=profile))
+    with closing(Ledger(genesis)) as ledger, closing(Signer(
+        str(tmp_path / "journal.sqlite3"), me.guardian_seed, ledger.chain, create=True, locked="pending"
+    )) as signer:
+        remote = sorted(ledger.config().eligible - unavailable - {me.seat})
+        geometry = ledger.config().geometry
+        assert len(remote) == 20 and not geometry.satisfied(set(remote))
+        assert geometry.satisfied(set(remote) | {me.seat})
+        node = FakeNode(ledger, signer)
+        intact = RS.Gate(node, seat_key=key, lost_ledger=False, fenced=False)
+        restored = RS.Gate(node, seat_key=key, lost_ledger=True, fenced=True)
+        now = time.time()
+        for gate in (intact, restored):
+            for seat in remote[:-1]:
+                gate.observe(seat, {"step": ledger.reg.step}, now)
+            assert gate.poll(now) == "waiting-for-fresh-quorum"
+            gate.observe(remote[-1], {"step": ledger.reg.step}, now)
+        assert restored.poll(now) == "waiting-for-fresh-quorum"
+        ahead = RS.Gate(node, seat_key=key, lost_ledger=False, fenced=False)
+        for seat in remote:
+            ahead.observe(seat, {"step": ledger.reg.step + 1}, now)
+        assert ahead.poll(now) == "catching-up" and signer.locked == "pending"
+        assert intact.poll(now) == "open" and signer.locked is None
 
 
 def test_init_marker_written_with_guardian_key(tmp_path):
