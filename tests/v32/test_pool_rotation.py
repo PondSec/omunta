@@ -1,4 +1,6 @@
 """PAY-001g: FIFO admission under saturation, including independent replay."""
+from collections import Counter
+
 import pytest
 
 from ocgp_world import World
@@ -54,10 +56,14 @@ def test_fifo_at_capacity():
     assert w.reg.s["service_pool"]["counters"]["inactive"] > 0
 
 
-@pytest.mark.parametrize("task_limit", [1, 2])
-def test_saturated_pool_with_certified_deliveries(task_limit):
+@pytest.mark.parametrize(("task_limit", "interval", "skipped_slots", "outages"), [
+    (1, 2, {}, {12}),
+    (2, 2, {}, set()),
+    (1, 3, {0: 2, 5: 1, 12: 3, 25: 2, 40: 1}, {12, 13, 26}),
+])
+def test_saturated_pool_with_certified_deliveries(task_limit, interval, skipped_slots, outages):
     w = World(profile=PROFILE, full=0, tasks=task_limit, service_pool_max=2, service_queue_max=2,
-              service_admit_interval=2)
+              service_admit_interval=interval)
     audit = CooperativeAccounts(w.genesis)
     apply = w.apply
     last_body = None
@@ -74,7 +80,8 @@ def test_saturated_pool_with_certified_deliveries(task_limit):
     keys = {}
 
     def enroll(expiry):
-        member = {k: pq.new_seed() for k in ("service", "payout")}
+        key_index = (0, 1, 3, 2)[len(keys)]
+        member = {kind: bytes.fromhex(H(["pay-rotation-lab", key_index, kind])) for kind in ("service", "payout")}
         op = register(w, expiry, member)
         keys[op] = member["service"]
         return op
@@ -106,21 +113,22 @@ def test_saturated_pool_with_certified_deliveries(task_limit):
             assert budget["full_paid"] == budget["full_budget"] > 0
         return None
 
-    founders = (enroll(2), enroll(4))
-    for _ in range(4):
+    founders = (enroll(interval), enroll(2 * interval))
+    for _ in range(2 * interval):
         deliver_round()
     pool = w.reg.s["service_pool"]
     assert pool["active"] == sorted(founders)
     registered_at = w.reg.s["rounds"]
-    entrants = (enroll(6), enroll(8))
+    entrants = (enroll(registered_at + interval), enroll(registered_at + 2 * interval))
     first_admitted, first_paid = {}, {}
-    before = {op: w.reg.s["ops"][op]["service"] for op in keys}
-    withheld_by = None
+    before = {op: dict(w.reg.s["ops"][op]) for op in keys}
+    missed_by = Counter()
     for offset in range(48):
-        missed = deliver_round(withhold=task_limit == 1 and offset == 12)
+        w.slot += skipped_slots.get(offset, 0)
+        missed = deliver_round(withhold=offset in outages)
         if missed is not None:
-            withheld_by = missed
-            assert w.reg.s["service_pool"]["misses"][missed] == 1
+            missed_by[missed] += 1
+            assert w.reg.s["service_pool"]["misses"][missed] >= 1
         state = w.reg.s
         pool = state["service_pool"]
         assert len(pool["active"]) == len(pool["queue"]) == 2
@@ -129,14 +137,20 @@ def test_saturated_pool_with_certified_deliveries(task_limit):
                 first_admitted.setdefault(op, state["rounds"])
             if state["ops"][op]["minted"]:
                 first_paid.setdefault(op, state["rounds"])
-    assert [first_admitted[op] - registered_at for op in entrants] == [2, 4]
+    assert [first_admitted[op] - registered_at for op in entrants] == [interval, 2 * interval]
     wait_after_admission = [first_paid[op] - first_admitted[op] for op in entrants]
     assert all(1 <= wait <= (1 if task_limit == 2 else 2) for wait in wait_after_admission)
-    if withheld_by is not None:
-        assert pool["misses"][withheld_by] == 0
-    for op in keys:
-        expected = 12 * task_limit - int(op == withheld_by)
-        assert state["ops"][op]["service"] - before[op] == expected
+    assert state["skipped_slots"] == sum(skipped_slots.values())
+    assert sum(missed_by.values()) == len(outages)
+    assert all(pool["misses"][op] == 0 for op in missed_by)
+    assignments = {op: state["ops"][op]["assigned"] - before[op]["assigned"] for op in keys}
+    assert sum(assignments.values()) == 48 * task_limit
+    for op, assigned in assignments.items():
+        assert state["ops"][op]["service"] - before[op]["service"] == assigned - missed_by[op]
+    if interval == 2:
+        assert set(assignments.values()) == {12 * task_limit}
+    else:
+        assert sorted(assignments.values()) == [8, 12, 12, 16]
     assert pool["counters"]["inactive"] == pool["counters"]["expired"] == pool["counters"]["exited"] == 0
 
 

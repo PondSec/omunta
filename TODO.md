@@ -18,13 +18,13 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| P0 | 7 | 14 | 11 | 0 | 0 | 11 | 0 | 0 | 43 |
+| P0 | 7 | 14 | 10 | 0 | 0 | 12 | 0 | 0 | 43 |
 | P1 | 13 | 3 | 2 | 0 | 7 | 2 | 0 | 0 | 27 |
 | P2 | 2 | 2 | 1 | 0 | 1 | 1 | 0 | 0 | 7 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **23** | **19** | **15** | **0** | **8** | **14** | **1** | **0** | **80** |
+| **Summe** | **23** | **19** | **14** | **0** | **8** | **15** | **1** | **0** | **80** |
 
-Offene P0-Einträge (32): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [TODO-001b](#todo-001b--ci-job-für-pull-requests-und-pushes), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001b](#base-001b--ci-deckt-alle-aktuellen-suiten-ab), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [PAY-001g](#pay-001g--wartezeit-neuer-bei-vollem-service-pool-begrenzen), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [Q7-003b](#q7-003b--wiederaufnahme-nach-halt-im-28er-netz), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [ROT-001a](#rot-001a--diversitätshorizont-nachrechnen-307-wochen-bei-308-sitzen), [ROT-001b](#rot-001b--regelvergleich-mit-identischen-kriterien), [ROT-001c](#rot-001c--mandatsarten-und-sonderfälle-getrennt-testen), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
+Offene P0-Einträge (31): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [TODO-001b](#todo-001b--ci-job-für-pull-requests-und-pushes), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001b](#base-001b--ci-deckt-alle-aktuellen-suiten-ab), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [Q7-003b](#q7-003b--wiederaufnahme-nach-halt-im-28er-netz), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [ROT-001a](#rot-001a--diversitätshorizont-nachrechnen-307-wochen-bei-308-sitzen), [ROT-001b](#rot-001b--regelvergleich-mit-identischen-kriterien), [ROT-001c](#rot-001c--mandatsarten-und-sonderfälle-getrennt-testen), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
 Offene externe Abnahmen (8): [TODO-001e](#todo-001e--branchschutz-mit-verpflichtendem-statuscheck-aktivieren), [BASE-001e](#base-001e--gitlab-ci-und-arm64-images), [PERF-001b](#perf-001b--hardwaremessungen-pi-zero-2-w-pi-5-dell-i5-9500-proxmox), [PERF-001c](#perf-001c--privater-lauf-mit-zwei-dann-vier-unabhängigen-teilnehmern), [PERF-001d](#perf-001d--dauerläufe-7-und-30-tage), [RELEASE-001d](#release-001d--unabhängige-externe-sicherheitsprüfung), [RELEASE-001e](#release-001e--rechtliche-beurteilung-deutschlandeu-und-datenschutz), [RELEASE-001f](#release-001f--lizenzentscheidung)
 
@@ -53,7 +53,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 1. **HEAL-001d** – [AQ7-Checkpoint-Beleg](docs/v32/HEAL_BATCH.md) transportieren und dauerhaft atomar übernehmen. Größenvergleich mit vollständigem Checkpoint durchführen.
 2. **SCALE-001f / SCALE-001h** – [Labor](docs/v32/SKALIERUNG.md) an Genesis, Registry und Peer-Nachrichten anbinden. Belegverfügbarkeit bei Ausfall und Wiederanlauf über Prozesse prüfen.
-3. **PAY-001g** – [Rotationsprofil](docs/v32/PROTOCOL.md) mit ungleichmäßig langen Aufnahmetakten und unregelmäßigem Lieferausfall fachlich auf Aufgabengerechtigkeit prüfen.
+3. **PAY-001d** – [Gemessene Zuteilungsunwucht](docs/v32/PROTOCOL.md) bei ungeradem Aufnahmeintervall mit der aufgabenbasierten Rotation vergleichen.
 4. **HEAL-001b** – [dateibasierten Codec](docs/v32/SKALIERUNG.md) in Snapshot-Erzeugung, Fragmentabruf und atomaren Ledger-Import übernehmen.
 5. **ECON-001c** – [30-Jahre-Kostenmodell](docs/v32/aq7/ECONOMIC_SECURITY.md) fachlich gegen Preisannahmen und Grenzen der Durchsetzbarkeit prüfen.
 
@@ -424,9 +424,9 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Prototyp mit fairer Warteschlange, beweisbarer Maximalwartezeit unter Annahmen, atomgenauer Verteilung, Rundungsresten, begrenztem Nachrichtenaufwand; Tests zu fehlender Nachfrage, Verspätung, Austritt, Wiederaufnahme, Neustart; keine Emission für Online-Sein.
 - Stand: Forschungsprototyp mit Rotation nach `term_tasks`, FIFO, Round-Robin, Inaktivität nur für zugewiesene Fehlrunden und atomgenauer Aufteilung; 7 Tests: ohne Rotation Aushungern reproduziert, mit Rotation beschränkte Wartezeit und Fairness, Erhaltung bei fehlender Nachfrage, Austritt und Wiedereintritt. Nicht im Konsens.
 - Beleg: [src/omunta/research/service_rotation.py](src/omunta/research/service_rotation.py), [tests/v32/test_service_rotation.py](tests/v32/test_service_rotation.py), [docs/v32/VERGUETUNG.md](docs/v32/VERGUETUNG.md)
-- Restarbeit: Wartezeitschranke formal beweisen; Neustart/verspätete Bestätigung im Prototyp; Integration als Profil über PAY-001g.
+- Restarbeit: Wartezeitschranke formal beweisen. Neustart und verspätete Bestätigung im Prototyp prüfen. Im bestehenden Aufnahmeprofil wurden bei ungeradem Intervall 8, 12, 12 und 16 Aufgaben in 48 Runden zugeteilt. Aufgabenbasierte Rotation dagegen vergleichen.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### PAY-001e – Vergütungsanzeige im UI
 - Status: OFFEN
@@ -453,16 +453,17 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-17
 
 ### PAY-001g – Wartezeit Neuer bei vollem Service-Pool begrenzen
-- Status: IN_PRUEFUNG
+- Status: ERLEDIGT
 - Priorität: P0
 - Bereich: Full-Node-Vergütung
 - Abhängigkeiten: PAY-001c
 - Abnahme: Neues, genesis-gebundenes Profil mit Rotation im Service-Pool; Test zeigt beschränkte Wartezeit eines Neuankömmlings bei vollem Pool ohne Fluktuation; Altprofile byte-identisch.
-- Stand: Genesis-Profil v32-service-rotation mit FIFO bei vollem Pool. Nach zwei bzw. vier Runden aufgenommen. Im 48-Runden-Labor wird bei zwei Plätzen und zwei Aufgaben jeweils 24-mal gezahlt. Bei einer Aufgabe wurde ein Ausfall erzeugt und blieb unvergütet, die spätere Lieferung setzte die Fehlserie zurück. Drei Parametersätze der sieben Altprofile bytegenau mit 5b70f2c verglichen.
+- Stand: Genesis-Profil v32-service-rotation mit FIFO bei vollem Pool. Nach zwei bzw. vier Runden aufgenommen. Bei ungeradem Intervall auch mit neun übersprungenen Slots und drei Lieferausfällen nach drei bzw. sechs zertifizierten Runden aufgenommen. Drei Parametersätze der sieben Altprofile bytegenau mit 5b70f2c verglichen.
 - Beleg: [Protokoll](docs/v32/PROTOCOL.md), [Tests](tests/v32/test_pool_rotation.py)
-- Restarbeit: Fachreview bei ungleichmäßigen Aufnahmetakten und wiederholten oder korrelierten Ausfällen.
+- Restarbeit: Keine für die Aufnahmefrist. Aufgabengerechtigkeit ist unter PAY-001d offen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
+- Abnahmenachweis: `python -m pytest -q tests/v32/test_pool_rotation.py` prüft die Aufnahmefrist im gesättigten Pool bei mehreren Takten, übersprungenen Slots, Lieferausfällen und unveränderten historischen Parameterbytes.
 
 ### Q7-001 – Adaptive Q7 mathematisch unabhängig prüfen
 - Status: IN_ARBEIT
@@ -1125,3 +1126,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | SCALE-001i | IN_ARBEIT | Collectortest mit 56, 84 und 112 Sitzen. Bei 112 Sitzen braucht das Quorum nach Pufferverlust erneut zugestellte Stimmen. | Mehrprozessmessung und Pufferanpassung |
 | 2026-12-18 | HEAL-001d | IN_ARBEIT | Signierter AQ7-Checkpoint bindet Payouts und Zustand. Laborreplik prüft den vollständigen Beleg und übernimmt den nächsten zertifizierten Block. | Persistenz, Transport und vollständige Größenmessung |
 | 2026-12-18 | HEAL-001b | IN_ARBEIT | Node prüft staged Fragmente dateibasiert vor dem Austausch und liest beim MSR-Versand nur den angeforderten Chunk. | Dateibasierte Snapshot-Erzeugung, Abruf und Ledger-Import |
+| 2026-12-18 | PAY-001g, PAY-001d | PAY-001g ERLEDIGT | Aufnahmefrist von 3/6 Runden mit neun übersprungenen Slots und drei Lieferausfällen bestätigt. Bei ungeradem Takt 8/12/12/16 Aufgaben beobachtet. | Zuteilungsfairness in PAY-001d |

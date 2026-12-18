@@ -37,6 +37,14 @@ ein bis zwei Runden nach der Aufnahme. Von zwölf Aufgaben pro Betreiber wird
 eine Lieferung absichtlich ausgelassen. Diese Aufgabe bleibt unvergütet.
 Die nächste erfolgreiche Lieferung setzt die Fehlserie zurück.
 
+Mit einem Aufnahmeintervall von drei Runden, neun übersprungenen Slots und
+drei ausgefallenen Lieferungen werden die Neuankömmlinge nach drei und
+sechs zertifizierten Runden aufgenommen. Im zweiten 48-Runden-Szenario
+erhalten die vier Betreiber 8, 12, 12 und 16 Aufgaben. Bei ungeradem
+Intervall fällt der Wechsel der nach Kennung sortierten aktiven Menge
+wiederholt auf dieselbe Position im Zuteilungszyklus. Die Aufnahmefrist
+bleibt erhalten. Die ungleiche Aufgabenzahl wird unter PAY-001d bearbeitet.
+
 Der Vergleich mit `5b70f2c` umfasst je drei Parametersätze für die sieben
 bisherigen kooperativen Profile. Die Sätze variieren Rundendauer, Aufgabenzahl
 und Guardian-Gewicht.
