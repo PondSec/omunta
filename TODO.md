@@ -317,7 +317,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Tabelle aller Konstanten mit Fundstelle, Wirkung und Konflikt mit Zielgeometrien.
 - Stand: Inventar der festen Grenzen in SKALIERUNG.md §3. Mit echten signierten Guardian-Deklarationen liegen 56 Sitze bei 1.782.539 Bytes und 84 Sitze bei 2.673.093 Bytes für den kanonischen Genesis-Fingerprint-Eingang. Die Genesis-Erzeugung scheitert im zweiten Fall am Nachrichtenlimit.
 - Beleg: [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md)
-- Restarbeit: AQ7 berechnet den Fingerprint über dieselben kanonischen Bytes je Deklaration. Die Dateikodierung und Übernahme beim Node-Start vom Nachrichtencodec entkoppeln. Wallet-, Explorer- und Operator-UI-Listen auf große Größen testen; Wirkung von MAX_BUFFER_PER_INSTANCE messen (SCALE-001i).
+- Restarbeit: Die begrenzte AQ7-Datei mit einzelnen Deklarationszeilen lädt der Node mit unverändertem Fingerprint. Mehrprozessstart mit großen Genesis-Dateien prüfen und seitenweisen Abruf für API und Wallet anbinden. Explorer- und Operator-UI-Listen auf große Größen testen; Wirkung von MAX_BUFFER_PER_INSTANCE messen (SCALE-001i).
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
@@ -1294,3 +1294,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | BASE-001g | neu: ERLEDIGT | Profiltest leitet AQ7-Profile aus `AQ7_PROFILES` ab; Stapelprofil wurde fälschlich als Dual-Profil geprüft | – |
 | 2026-12-18 | DOC-003 | neu: IN_ARBEIT | Regeln zweisprachig; englische Fassungen für docs/v32 und docs/v32/aq7 | heal, v31, v028, research/v32, README |
 | 2026-12-18 | DOC-003 | IN_ARBEIT → IN_PRUEFUNG | englische Fassungen auch für docs/heal, docs/v31, docs/v028 und research/v32 (insgesamt 44); Dokumentationsindex und README auf die englischen Fassungen umgestellt | Durchsicht durch Eigentümer |
+| 2026-12-18 | SCALE-001d | IN_PRUEFUNG | Große AQ7-Genesis lässt sich in begrenzten Deklarationszeilen speichern und am selben Fingerprint laden. 84-Sitze-Datei, falscher Pin, Abbruch und zusätzliche Daten geprüft. | Mehrprozessstart, API und Wallet-Abruf |

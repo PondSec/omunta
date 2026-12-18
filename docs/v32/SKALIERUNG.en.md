@@ -48,7 +48,7 @@ most about 0.2 % and do not solve the problem.
 | `MAX_SEATS`, `MAX_REGIONS` | `core/quorum.py` | 64, 16 | blocks everything above 64 seats |
 | `Q7_SHAPE` | `core/quorum.py` | 7 × 4 | adaptive Q7 is task Q7-003 (parallel thread) |
 | `MAX_WIRE`, `MAX_FRAME`, `MAX_BODY` | `core/codec.py`, `node/transport.py`, `http.py` | 2 MiB | complete certificate too large from ≈ 316 seats |
-| Genesis in the message codec | `core/genesis.py` | 2 MiB | The canonical fingerprint input with real declarations measures 1,782,539 bytes at 56, 2,673,093 at 84, 3,563,711 at 112 and 4,454,335 at 140 seats. AQ7 now hashes the same bytes per declaration. Writing and reading large genesis files remain to be integrated. |
+| Genesis in the message codec | `core/genesis.py` | 2 MiB | The canonical fingerprint input with signed declarations measures 1,782,539 bytes at 56, 2,673,093 at 84, 3,563,711 at 112 and 4,454,335 at 140 seats. AQ7 hashes the same bytes per declaration and stores large local genesis files as individual records. API pagination remains open. |
 | `MAX_ITEMS` | `core/codec.py` | 16,384 | not critical for signature lists, but a limit for registry lists |
 | `MAX_TASKS`, `MAX_ROSTER` | `core/rewards.py` | 8, 64 | genesis roster list at most 64 |
 | `delivery_task_bound` | `core/rewards.py`, check in `core/genesis.py` | see table | default 4 not allowed from 56 seats |
@@ -183,8 +183,8 @@ The status API outputs `future_buffer_peak` as the highest measured occupancy in
 `future_buffer_dropped` as the cumulative discards since process start. The process probe summarizes the values of
 the running guardians per phase. A full buffer creates no instances for discarded messages. The upper limits of 64
 and 8,192 messages still apply. The process probe plans separate P2P and API port ranges even for networks with more
-than 95 guardians. The planning test covers 112 guardians and two full nodes. Process start at this size currently
-fails because of the file encoding of the genesis (§3).
+than 95 guardians. The planning test covers 112 guardians and two full nodes. The local genesis file was checked
+with 84 seats. A multi-process run at that size remains open.
 
 In the test the AQ7 collector receives all validly signed commit votes before its local context for the instance
 becomes available. At 56 seats all votes go into the buffer and the certificate arises when the buffer is flushed. At

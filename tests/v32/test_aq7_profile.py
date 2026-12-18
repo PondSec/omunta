@@ -2,6 +2,7 @@
 all other profiles, certificates with real ML-DSA signatures."""
 import json
 from hashlib import sha3_256
+from io import BytesIO
 
 import pytest
 
@@ -13,6 +14,7 @@ from omunta.core.codec import H, Reject, encode
 from omunta.core.quorum import AQ7, DUAL, Q7, Geometry, geometry
 from omunta.core.registry import REGISTRY, Registry
 from omunta.ocgp.transition import capacity_diagnosis
+from omunta.node.daemon import load_genesis
 
 
 def aq7_world(n=4, *, profile="v32-adaptive-q7", **kw):
@@ -58,15 +60,30 @@ def test_rule_bound_into_genesis_config_and_digest_domain():
     assert parsed["chain"] != w.reg.chain and parsed["geometry"].rule == Q7
 
 
-def test_aq7_genesis_fingerprint_uses_the_same_canonical_bytes():
+def test_aq7_genesis_fingerprint_uses_the_same_canonical_bytes(tmp_path):
     small = aq7_world().genesis
     assert G.fingerprint(small) == H([G.PROTOCOL, "genesis", small])
+    stream = BytesIO()
+    G.write_file(small, stream)
+    assert stream.getvalue() == encode(small)
     large = aq7_world(12).genesis
     expected = json.dumps([G.PROTOCOL, "genesis", large], sort_keys=True, separators=(",", ":"),
                           ensure_ascii=True).encode("ascii")
     assert G.fingerprint(large) == sha3_256(expected).hexdigest()
     with pytest.raises(Reject, match="message too large"):
         encode(large)
+    file = tmp_path / "genesis.json"
+    with file.open("wb") as stream:
+        G.write_file(large, stream)
+    assert file.read_bytes().startswith(G.AQ7_FILE_HEADER)
+    assert load_genesis(str(file), G.fingerprint(large)) == large
+    with pytest.raises(SystemExit, match="does not match the pinned"):
+        load_genesis(str(file), "a" * 64)
+    framed = file.read_bytes()
+    with pytest.raises(Reject, match="trailing genesis data"):
+        G.read_file(BytesIO(framed + b"{}\n"))
+    with pytest.raises(Reject, match="missing record"):
+        G.read_file(BytesIO(framed[:-1]))
 
 
 def test_delivery_receipt_bound_is_a_scaling_limit():

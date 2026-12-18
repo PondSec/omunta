@@ -36,6 +36,7 @@
 - SCALE-001i bounds the number of future-message buckets by allocating them only for accepted messages. The status API reports peak occupancy and dropped messages.
 - The process probe allocates distinct P2P and API ports for larger groups and multiple Full Nodes.
 - SCALE-001d computes the AQ7 genesis fingerprint incrementally from the canonical declaration bytes. Wire frame limits and the fingerprint format stay the same.
+- Large AQ7 local genesis files store bounded declaration records. The CLI, node and local wallet cache accept that format and retain the same genesis fingerprint.
 - SCALE-001f defines a separate delivery-batch signing domain that binds the genesis fingerprint, certified assignment and current AQ7 registry configuration.
 - SCALE-001f adds `v32-aq7-delivery-batch` for private research. Certified registry rounds can carry a verified delivery batch, with the same settlement and independent reserve replay as individual receipts.
 - The SCALE-001f opt-in profile accepts signed batches through existing delivery messages, persists the best candidate per intake slot, and includes it in proposals that cover all locally verified deliveries.

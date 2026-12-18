@@ -46,7 +46,7 @@ deshalb höchstens etwa 0,2 % und lösen das Problem nicht.
 | `MAX_SEATS`, `MAX_REGIONS` | `core/quorum.py` | 64, 16 | blockiert alles über 64 Sitze |
 | `Q7_SHAPE` | `core/quorum.py` | 7 × 4 | adaptive Q7 ist Aufgabe Q7-003 (paralleler Thread) |
 | `MAX_WIRE`, `MAX_FRAME`, `MAX_BODY` | `core/codec.py`, `node/transport.py`, `http.py` | 2 MiB | vollständiges Zertifikat ab ≈ 316 Sitzen zu groß |
-| Genesis im Nachrichtencodec | `core/genesis.py` | 2 MiB | Der kanonische Fingerprint-Eingang mit echten Deklarationen misst 1.782.539 Byte bei 56, 2.673.093 bei 84, 3.563.711 bei 112 und 4.454.335 bei 140 Sitzen. AQ7 hasht inzwischen dieselben Bytes je Deklaration. Schreiben und Lesen großer Genesis-Dateien bleiben zu integrieren. |
+| Genesis im Nachrichtencodec | `core/genesis.py` | 2 MiB | Der kanonische Fingerprint-Eingang mit echten Deklarationen misst 1.782.539 Byte bei 56, 2.673.093 bei 84, 3.563.711 bei 112 und 4.454.335 bei 140 Sitzen. AQ7 hasht dieselben Bytes je Deklaration und speichert große lokale Genesis-Dateien in einzelnen Datensätzen. Der seitenweise API-Abruf steht aus. |
 | `MAX_ITEMS` | `core/codec.py` | 16.384 | unkritisch für Signaturlisten, aber Grenze für Registry-Listen |
 | `MAX_TASKS`, `MAX_ROSTER` | `core/rewards.py` | 8, 64 | Rosterliste der Genesis höchstens 64 |
 | `delivery_task_bound` | `core/rewards.py`, Prüfung in `core/genesis.py` | s. Tabelle | Standard 4 ab 56 Sitzen unzulässig |
@@ -211,8 +211,8 @@ Guardians je Phase zusammen. Ein voller Puffer legt für verworfene Nachrichten
 keine Instanzen an. Die Obergrenzen von 64 und 8.192 Nachrichten gelten weiter.
 Die Prozessprobe plant getrennte P2P- und API-Portbereiche auch für Netze
 mit mehr als 95 Guardians. Der Planungstest deckt 112 Guardians und zwei
-Full Nodes ab. Der Prozessstart in dieser Größe scheitert derzeit an der
-Dateikodierung der Genesis (§3).
+Full Nodes ab. Die lokale Genesis-Dateikodierung ist mit 84 Sitzen geprüft.
+Ein Mehrprozesslauf in dieser Größe steht aus.
 
 Der AQ7-Collector erhält im Test alle gültig signierten Commit-Stimmen,
 bevor sein lokaler Kontext für die Instanz verfügbar wird. Bei 56 Sitzen

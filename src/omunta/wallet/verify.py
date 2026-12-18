@@ -66,15 +66,15 @@ class Verifier:
     def _genesis(self) -> dict:
         path = os.path.join(self.dir, "genesis.json")
         if os.path.exists(path):
-            g = decode(open(path, "rb").read())
+            with open(path, "rb") as f:
+                g = G.read_file(f)
         else:
             g = self.client.get("/v1/genesis")["genesis"]
-        G.validate(g)
-        require(G.fingerprint(g) == self.fingerprint,
+        require(G.validate(g)["chain"] == self.fingerprint,
                 "node serves a genesis that does not match the wallet's pinned fingerprint")
         if not os.path.exists(path):
             with open(path, "wb") as f:
-                f.write(encode(g))
+                G.write_file(g, f)
         return g
 
     def sync(self) -> dict:

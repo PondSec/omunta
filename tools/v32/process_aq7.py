@@ -52,7 +52,6 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 
 from omunta import devnet, keys as K  # noqa: E402
 from omunta.core import params as P, pq  # noqa: E402
-from omunta.core.codec import encode  # noqa: E402
 from omunta.core import genesis as G  # noqa: E402
 
 
@@ -101,11 +100,13 @@ class Net:
             K.write_key(os.path.join(d, "keys", "payout.key"), "payout", o.payout_seed)
             K.write_key(os.path.join(d, "keys", "p2p.key"), "p2p", o.p2p_seed)
         boot = json.dumps([f"{self.ips[s]}:{self.ports[s][0]}" for s in self.nodes[:7 * n:n]])
+        genesis_path = os.path.join(root, "genesis.json")
+        with open(genesis_path, "wb") as f:
+            G.write_file(g, f)
         for n in self.nodes:
             d = os.path.join(root, n)
             os.makedirs(d, exist_ok=True)
-            with open(os.path.join(d, "genesis.json"), "wb") as f:
-                f.write(encode(g))
+            os.link(genesis_path, os.path.join(d, "genesis.json"))
             ip, (p2p, api) = self.ips[n], self.ports[n]
             with open(os.path.join(d, "node.toml"), "w") as f:
                 f.write(f'''[node]

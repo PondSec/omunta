@@ -156,13 +156,14 @@ def cmd_assemble(a):
     g = G.assemble(a.network, _params(a.profile, a.round_seconds, a, seats=len(decls)), a.start or int(time.time()) + 60, decls,
                    a.nonce or os.urandom(32).hex(), full_rewards=_reward_roster(a))
     with open(a.output, "wb") as f:
-        f.write(encode(g))
+        G.write_file(g, f)
     _out({"genesis": a.output, "fingerprint": G.fingerprint(g),
           "next": "Every operator runs `omunta genesis verify` and compares this fingerprint out-of-band."})
 
 
 def cmd_verify(a):
-    g = decode(open(a.genesis, "rb").read().strip())
+    with open(a.genesis, "rb") as f:
+        g = G.read_file(f)
     parsed = G.validate(g)
     geo = parsed["geometry"]
     _out({"fingerprint": parsed["chain"], "network": g["network"], "profile": g["params"]["profile"],
@@ -212,7 +213,7 @@ def cmd_devnet(a):
         nodes.append((f"full{j}", d, None, len(ops) + j))
     for name, d, ep, i in nodes:
         with open(os.path.join(d, "genesis.json"), "wb") as f:
-            f.write(encode(g))
+            G.write_file(g, f)
         container = bool(a.host_pattern)
         listen_port = ep["port"] if ep else (a.p2p_base + i if not container else a.p2p_base)
         boot = [] if ep else [f"{x[2]['host']}:{x[2]['port']}" for x in nodes if x[2]][:4]

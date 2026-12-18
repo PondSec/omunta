@@ -73,9 +73,8 @@ def load_config(path: str | None) -> dict:
 
 def load_genesis(path: str, pinned: str) -> dict:
     with open(path, "rb") as f:
-        g = decode(f.read().strip())
-    G.validate(g)
-    fp = G.fingerprint(g)
+        g = G.read_file(f)
+    fp = G.validate(g)["chain"]
     if not pinned:
         raise SystemExit("refusing to start: [node] fingerprint (genesis fingerprint pin) is not configured. "
                          f"This genesis has fingerprint {fp}; verify it out-of-band before pinning it.")
