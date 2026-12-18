@@ -320,6 +320,12 @@ class Registry:
         eligible = {op: roster[op] for op in assignment["operators"]}
         return rewards.delivery(assignment, self.config(state["version"]), eligible, receipt)
 
+    def verify_delivery_batch(self, state, assignment, batch):
+        require(self.params.profile == AQ7_BATCH_PROFILE and fields(batch, "receipts acknowledgments"),
+                "full delivery batch fields or profile")
+        return registry_operators(self.chain, self.config(state["version"]), assignment, self.pool(state),
+                                  batch["receipts"], batch["acknowledgments"])
+
     def _round(self, s: dict, rnd: dict) -> dict:
         p = self.params
         expected = ROUND_FIELDS + (" full_service" if p.weighted_rewards else "")
@@ -336,9 +342,7 @@ class Registry:
             full_payers = assignment["operators"]
             receipts = rnd["full_service"]
             if p.profile == AQ7_BATCH_PROFILE and type(receipts) is dict:
-                require(fields(receipts, "receipts acknowledgments"), "full delivery batch fields")
-                earned = registry_operators(self.chain, self.config(s["version"]), assignment, self.pool(s),
-                                            receipts["receipts"], receipts["acknowledgments"])
+                earned = self.verify_delivery_batch(s, assignment, receipts)
             else:
                 require(type(receipts) is list and len(receipts) <= len(full_payers), "full delivery list bounds")
                 earned = [self.verify_delivery(s, slot, receipt) for receipt in receipts]

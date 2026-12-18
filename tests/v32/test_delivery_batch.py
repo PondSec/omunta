@@ -1,12 +1,16 @@
+from contextlib import closing
+
 import pytest
 
 from epoch_lab import CHAIN, Lab, seed_of
+from omunta import devnet
 from omunta.audit.reserve import ReserveAccounts
 from omunta.cli import service_registration
 from omunta.core import custody, pq, rewards
 from omunta.core.codec import H, Reject
 from omunta.core.params import AQ7_BATCH_PROFILE
-from omunta.core.registry import Registry, step_value
+from omunta.core.registry import REGISTRY, Registry, step_value
+from omunta.node.logic import NodeLogic
 from omunta.v32 import delivery_batch as batch, cert_parts, epochs
 from test_aq7_profile import aq7_world
 from test_decision_batch import sign
@@ -71,12 +75,20 @@ def test_batch_requires_opt_in_genesis():
 
 
 @pytest.mark.parametrize("withhold", [False, True])
-def test_detached_and_individual_receipts_have_identical_settlement(withhold):
+def test_detached_and_individual_receipts_have_identical_settlement(withhold, tmp_path):
     world = aq7_world(profile=AQ7_BATCH_PROFILE, tasks=2, service_admit_interval=1)
     detached = Registry(world.genesis)
     audit = ReserveAccounts(world.genesis)
+    records = []
+
+    def certified(body):
+        cfg = world.reg.config()
+        qc = devnet.sign_qc(cfg, world.seat_seeds(cfg), chain=world.chain, obj=REGISTRY,
+                            step=body["step"], parent=body["parent"], view=0, phase="commit", value=step_value(body))
+        return {"body": body, "ready": None, "qc": qc}
 
     def apply_both(body):
+        records.append(certified(body))
         baseline = world.apply(body)
         converted = detached.apply(body, step_value(body))
         assert converted == baseline
@@ -126,6 +138,26 @@ def test_detached_and_individual_receipts_have_identical_settlement(withhold):
     incomplete = dict(grouped, full_service={"receipts": rows, "acknowledgments": qc[:1]})
     with pytest.raises(Reject, match="delivery batch quorum"):
         detached.preview(world.base(rnd=incomplete))
+    path = str(tmp_path / "ledger.sqlite3")
+    now = world.genesis["start_unix"] + rnd["slot"] * world.params.round_seconds
+    node = NodeLogic(world.genesis, db_path=path, clock=lambda: now)
+    with closing(node.ledger) as ledger:
+        for record in records:
+            ledger._apply_registry(record)
+        message = {"t": "full_delivery", "delivery": {"slot": rnd["slot"], "batch": grouped["full_service"]}}
+        assert node.handle(message, now) == [("all", message)]
+        assert node.handle(message, now) == []
+
+    node = NodeLogic(world.genesis, db_path=path, clock=lambda: now)
+    with closing(node.ledger) as ledger:
+        proposal, _ = ledger.proposal(REGISTRY, ledger.reg.step, now)
+        assert proposal["round"]["full_service"] == grouped["full_service"]
+        body = world.base(rnd=grouped)
+        assert ledger._apply_registry(certified(body)) == detached.preview(body)[1]
+        assert not ledger.delivery_batches
+        assert ledger.db.execute("SELECT COUNT(*) FROM delivery_batches").fetchone()[0] == 0
+        assert ledger.supply()["conserved"]
+
     earned_before = {op: world.reg.s["ops"][op]["minted"] for op in recipients}
     body = world.base(rnd=grouped)
     effect = detached.apply(body, step_value(body))

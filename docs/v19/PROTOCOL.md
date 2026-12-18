@@ -208,7 +208,12 @@ the assigned operator's custody signature. The AQ7 acknowledgments sign a
 single digest of the sorted receipts, bound to the genesis fingerprint and
 the current configuration and assignment. The normal reward path credits
 only the operators whose receipts the batch proves. A round can carry the
-historical receipt list or one batch. The current proposer still emits lists.
+historical receipt list or one batch. The existing `full_delivery` message
+can deliver an already signed `{slot, batch}` envelope on the opt-in profile.
+The node keeps at most one candidate for each of the two intake slots. It
+rechecks persisted candidates at startup and removes them when the registry
+head changes. The proposer uses a batch when it covers all individual
+receipts it would otherwise include for that slot.
 
 ### 9.1 Emission round and time model
 

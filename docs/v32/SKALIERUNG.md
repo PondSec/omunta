@@ -153,7 +153,13 @@ eine eigene Labordomäne. Nur `v32-aq7-delivery-batch` akzeptiert das neue
 Format in zertifizierten Registry-Runden. Es verwendet den AQ7-Parametersatz
 und kann weiterhin Runden mit herkömmlichen Einzelbelegen verarbeiten.
 Der unabhängige Reserveprüfer spielt die Vergütung aus beiden Belegformen
-nach. Automatische Erzeugung und Abruf der Stapel über das Peer-Netz stehen aus.
+nach. Empfangene fertige Stapel können den bestehenden `full_delivery`-Pfad
+nutzen. Pro Slot wird höchstens ein geprüfter Kandidat gehalten, für den
+aktuellen und den unmittelbar nächsten Slot. SQLite speichert ihn bis zum
+nächsten zertifizierten Registry-Schritt. Der Proposer kann einen Stapel
+verwenden, wenn er alle lokal bekannten Einzelbelege des Slots abdeckt.
+Automatische Erzeugung, Teilnachrichten für größere Zertifikate und eine
+Abnahme mit mehreren Prozessen stehen aus.
 
 ## 8. HEAL-001b · Dateibasierte Kodierung
 

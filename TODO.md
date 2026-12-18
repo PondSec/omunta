@@ -329,7 +329,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Opt-in-Profil, genesis-gebunden; Tests zu Vollständigkeit, deterministischer Rekonstruktion, Duplikaten, Reihenfolge, Wiederanlauf und Speichergrenzen; Vergütungssemantik unverändert.
 - Stand: Separater AQ7-Laborstapel mit ursprünglichen Custody-Signaturen und gemeinsamer Bestätigung. Für dieselbe zertifizierte Zuteilung ergibt die Laboreinspeisung in die Registry bei voller und teilweiser Lieferung denselben Zahlungszustand wie Einzelquittungen. Für die spätere Profilintegration gibt es eine eigene Signaturdomäne für die an Genesis und Registry-Konfiguration gebundene Stapelbestätigung. Der Prüfer nutzt die native Konfigurationssicht und verlangt AQ7.
 - Beleg: [Versuch](docs/v32/SKALIERUNG.md), [Test](tests/v32/test_delivery_batch.py)
-- Restarbeit: `v32-aq7-delivery-batch` akzeptiert einen geprüften Stapel in der Registry. Erzeugung, Verfügbarkeit, Neustart und Zahlungsäquivalenz über den Mehrprozess-Netzwerkpfad sind noch zu prüfen.
+- Restarbeit: `v32-aq7-delivery-batch` prüft fertige Stapel im `full_delivery`-Pfad, lädt sie nach Neustart verifiziert aus SQLite und kann sie in einen Vorschlag übernehmen. Automatische Unterschriftensammlung, Teilnachrichten und die Zahlungsabnahme über mehrere Prozesse stehen aus.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1187,3 +1187,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | ROT-001e | neu: OFFEN | Bewerber aus der Genesis-Kohorte wartet unter F unbeschränkt, solange anderswo ein Gründer im Übergangsmandat sitzt; Test ergänzt. | Regelvergleich, Eigentümerentscheidung |
 | 2026-12-18 | SCALE-001f | IN_ARBEIT | Genesis-Profil aktiviert Stapelprüfung in der Registry. Vergütungs- und Reserveabrechnung stimmen bei voller und teilweiser Lieferung mit Einzelbelegen überein. | Erzeugung, Peer-Abruf und Prozessabnahme |
 | 2026-12-18 | POCC-001, VAULT-001b, VAULT-001c, ROT-001 | unverändert | CHANGELOG-Einträge für die Laborarbeiten nachgetragen; ROT-001 verweist auf ROT-001e. | – |
+| 2026-12-18 | SCALE-001f | IN_ARBEIT | Node nimmt vollständig signierte Lieferstapel über den bestehenden Nachrichtenpfad an. SQLite-Neustart, Vorschlag, Scope-Löschung und verifizierte Abrechnung geprüft. | Automatische Sammlung, Teilnachrichten und Prozessprüfung |
