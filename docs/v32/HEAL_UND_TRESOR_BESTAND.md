@@ -38,9 +38,8 @@ Ergebnisse aus dem Baseline-Lauf (heal, v24, v28 grün) und dem Nachlauf mit Ope
 | CLI split/join/store/get | `test_cli_split_join_store_get` | grün |
 
 **Trennung Heal-Checkpoint-Speicher und Dokumententresor:** Die Checkpoint-Ablage liegt in
-`src/omunta/heal/service.py` (Klasse `Vault`), der Dokumententresor in `src/omunta/research/vault*.py` und
-`storage_market.py`. Die Implementierungen sind getrennt, aber der gleiche Name `Vault` für beide ist
-verwechslungsträchtig; Umbenennung ist als VAULT-001e erfasst.
+`src/omunta/heal/service.py` (Klasse `CheckpointStore`), der Dokumententresor in `src/omunta/research/vault*.py` und
+`storage_market.py`. Für ältere Heal-Skripte bleibt der bisherige Importname `Vault` als Alias verfügbar.
 
 **Nicht vorhanden** (bestätigt): Tresordienst im Node, Speichern und Abrufen über die Wallet-Seite,
 Zeitlimit für Reparaturen, Halterauswahl über Proof-of-Space-Tickets (VAULT-001b, POCC-001).
