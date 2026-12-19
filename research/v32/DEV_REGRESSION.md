@@ -163,3 +163,27 @@ mit 20 multipliziert. Bei 3,880 Mbit/s Schwelle lag der höchste C-Median bei
 unverfälschten Einzelmediane 7,805 Mbit/s, aus den drei Empfängern zusammen rund
 8,002 Mbit/s. Die beiden Größen müssen nicht übereinstimmen. Beide werden vor den
 Einheiten geprüft. Das ist ein Loopback-Lauf, kein WAN- oder Gesamtsuitenbeleg.
+
+## BASE-001i / POCC-002a – Wiederholung mit kurzem Fenster
+
+[24 Loopback-Messungen](sybil/relay-skew.json), sechs Paare je Vergleich
+mit wechselnder Reihenfolge, paralleler Testlast und zwei CPU laut Quota.
+In `tools/v32/pocc_multiprocess.py` auf 50ed506 (old) und 23c2f55
+(pocc_multiprocess) jeweils
+`run(default_scenario(), b0=4000000, lead=0.5, window=2)` ausführen.
+Im zweiten Vergleich zweimal 23c2f55 verwenden, dabei nur in einer Variante
+in jedem gestarteten Relay die Klasse Bucket aus 50ed506 einsetzen
+(old-bucket gegenüber fifo).
+
+Jede Spalte enthält drei hochgerechnete Meldungen zu einer Identität.
+Erste Meldung mit 20 multiplizieren und Median bilden. Im alten Code
+überschritten zwei von sechs Fenstern 3.880.000 bit/s. In Paar 3 stieg der
+C3-Median von 1.941.504 auf 3.919.872 bit/s bei einer physischen Gesamtrate
+(Summe aller Einträge geteilt durch drei) von 8.011.776 bit/s.
+`python -m pytest -q tests/v32/test_pocc_multiprocess.py -k replay`
+prüft beide Zuteilungen. In beiden Reihen mit aktuellem FIFO lag der höchste
+überhöhte Median bei 2.211.840 bit/s. Allein der Austausch des Verteilers
+hob das Maximum auf 3.870.720, noch unter der Schwelle. Der Wettlauf um
+Tokens verstärkt die Ungleichverteilung. Eine alleinige Ursache des
+ursprünglichen Fehlers lässt sich daraus nicht ableiten. FIFO steuert den
+Laborablauf. Ein echter Sender kann eine Verbindung bevorzugen.

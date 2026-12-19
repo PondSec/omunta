@@ -147,3 +147,24 @@ group was multiplied by 20. The highest C median was 2.536 Mbit/s against a
 The raw median sum was 7.805 Mbit/s and combined receiver throughput about
 8.002 Mbit/s. These quantities need not agree. Both are checked before unit
 assertions. This is a loopback run. WAN and full regression remain separate.
+
+## BASE-001i / POCC-002a — replay of the short window
+
+[24 loopback measurements](sybil/relay-skew.json), six pairs per comparison
+with alternating order, concurrent test load and a two-CPU quota. Run
+`run(default_scenario(), b0=4000000, lead=0.5, window=2)` in
+`tools/v32/pocc_multiprocess.py` on 50ed506 (old) and 23c2f55 (pocc_multiprocess).
+For the second comparison use 23c2f55 twice, substituting only the 50ed506
+Bucket class inside each spawned relay (old-bucket versus fifo).
+
+Each column contains three scaled reports for one credential. Multiply
+the first by 20 and take the median. On the old code two of six windows
+crossed 3,880,000 bit/s. In pair 3 the C3 median rose from 1,941,504 to
+3,919,872 bit/s while the shared physical rate (sum of all entries divided
+by three) was 8,011,776 bit/s. Run
+`python -m pytest -q tests/v32/test_pocc_multiprocess.py -k replay`
+to verify both allocations. In both series with current FIFO the highest
+inflated median was 2,211,840 bit/s. Swapping only the bucket increased
+the maximum to 3,870,720, still below threshold. Racing for tokens increases
+skew. These samples cannot isolate the sole cause of the original failure.
+FIFO controls lab scheduling. A real sender can prioritize one link.
