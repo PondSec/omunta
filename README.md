@@ -82,10 +82,21 @@ Splitting across admission cohorts can help even with one seat rotated per elect
 In the 28-seat simulation, 15 % of all capacity blocks liveness in about 3 % of seat configurations. A
 committed guardian seat that withholds its beacon secret can still choose once between two lottery
 seeds; it is visible and barred.
-A [separate recovery experiment](docs/v32/aq7/SYBIL_RESISTANCE.en.md#16-pocc-002e--recovery-after-a-certified-cutoff) produced identical outputs with seven silent seats after certification. Four early omissions can prevent release in version 2. Version 3 covers seven static omissions if all honest groups are included on time. Its 13 receipt lists total about 10 MB at full capacity. Neither current profile uses this experiment.
+A [separate recovery experiment](docs/v32/aq7/SYBIL_RESISTANCE.en.md#16-pocc-002e--recovery-after-a-certified-cutoff) produced identical outputs with seven silent seats after certification. Four early omissions can prevent release in version 2. Version 3 covers seven static omissions if all honest groups are included on time. Its 13 receipt lists total about 10 MB at full capacity. No PoCC consensus profile uses this recovery experiment.
 The [Sybil assessment](docs/v32/aq7/SYBIL_RESISTANCE.en.md#18-sybil-001--economic-limit) establishes a conditional minimum of 2.2125 GB per qualified unit over 180 epochs in the strict default model.
 It guarantees no positive cash cost per identity. Keys, tickets, addresses and regions cannot establish independent operators. Public deployment remains unapproved.
 The [strict registry audit](src/omunta/audit/sybil.py) checks static seat and probe bounds against externally verified control groups.
+For unknown ownership use the [global unit election](docs/v32/PROTOCOL.en.md) in a **new isolated network**.
+Each qualified single-plot ticket has one entry and requires its own guardian key.
+Selection is global and permits several seats under common control. No operator labels are needed.
+The profile fixes 15 probers and replaces the cohort cap with a limit of one change per region.
+It does not establish an honest majority.
+
+```sh
+omunta devnet init --dir units-lab --sizes 4,4,4,4,4,4,4 --profile v32-pocc-units --full-nodes 0
+omunta genesis verify units-lab/r0-g0/genesis.json
+```
+
 The [offline seat planner](tools/v32/plan_control_rotation.py) rotates 28 seats among at least 42 independently verified control groups. Each group can hold one seat. Missing nominees stop the plan. This experiment cannot change a live committee.
 A [lab audit for fixed unit rotations](docs/v32/aq7/SYBIL_RESISTANCE.en.md#12-sybil-001a--fixed-unit-rotation-lab-only) checks coalition limits given externally established control groups.
 Details, measurements and open problems: [Sybil resistance](docs/v32/aq7/SYBIL_RESISTANCE.en.md).
