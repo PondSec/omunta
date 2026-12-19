@@ -19,10 +19,10 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 3 | 14 | 8 | 0 | 0 | 21 | 0 | 0 | 46 |
-| P1 | 8 | 8 | 14 | 0 | 6 | 9 | 0 | 0 | 45 |
+| P1 | 8 | 7 | 14 | 0 | 6 | 10 | 0 | 0 | 45 |
 | P2 | 3 | 1 | 5 | 0 | 1 | 3 | 0 | 0 | 13 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **15** | **23** | **28** | **0** | **7** | **33** | **1** | **0** | **107** |
+| **Summe** | **15** | **22** | **28** | **0** | **7** | **34** | **1** | **0** | **107** |
 
 Offene P0-Einträge (25): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [PAY-001h](#pay-001h--fehlende-aufnahme-vollständiger-service-quittungen-untersuchen), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit), [WAN-003](#wan-003--blockierte-sitzübergabe-und-ausfälle-im-privaten-testnetz)
 
@@ -472,16 +472,17 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-18
 
 ### PAY-001e – Vergütungsanzeige im UI
-- Status: IN_ARBEIT
+- Status: ERLEDIGT
 - Priorität: P1
 - Bereich: Operator-UI, Wallet
 - Abhängigkeiten: PAY-001d
 - Abnahme: UI zeigt letzte Aufgabe, nächsten erwartbaren Einsatz (falls berechenbar, sonst „unbekannt“), Status, bestätigte Arbeit, abrufbaren Betrag, gesperrte Reserve, Ablehnungsgrund; Browsertest.
-- Stand: Explorer zeigt Status, letzte beobachtete Aufgabe, geplanten Slot, bestätigte Arbeit, abrufbares Guthaben, Reserve und lokale Diagnose. Fehlende Beobachtungen bleiben unbekannt.
-- Beleg: [Explorer](src/omunta/explorer/static/app.js)
-- Restarbeit: Browsertest einchecken.
+- Stand: Explorer zeigt Status, letzte beobachtete Aufgabe, geplanten Slot, bestätigte Arbeit, abrufbares Guthaben, Reserve und lokale Diagnose. Fehlende Beobachtungen bleiben unbekannt. Chromium prüft den echten Explorer-Proxy mit synthetischen Knotenantworten und fehlender Historie.
+- Beleg: [Explorer](src/omunta/explorer/static/app.js) [Browsertest](tests/v32/test_explorer_operator.py)
+- Restarbeit: keine
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-22
+- Abnahmenachweis: Mit Playwright und Chromium: `python -m pytest -q tests/v32/test_explorer_operator.py` bestanden, einschließlich 1 Atom Reserve und unbekanntem Folgeslot.
 
 ### PAY-001f – Skalentests 100 bis 1.000.000 Teilnehmer
 - Status: IN_PRUEFUNG
@@ -1427,6 +1428,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-22 | PAY-001e | ERLEDIGT | Chromium prüft den echten Explorer-Proxy mit synthetischen Knotenantworten und fehlender Historie. | keine |
 | 2026-12-22 | PAY-001e | IN_ARBEIT | Explorer zeigt Status, letzte beobachtete Aufgabe, geplanten Slot, bestätigte Arbeit, abrufbares Guthaben, Reserve und lokale Diagnose. Fehlende Beobachtungen bleiben unbekannt. | Browsertest einchecken. |
 | 2026-12-22 | WEB-002 | IN_PRUEFUNG | Docker-Hintergrundstart und signierte Auszahlungsregel geprüft. ARM64-Beobachter nach VM-Neustart wieder aktiv. | Physische Neustarts unter den unterstützten Systemen. |
 | 2026-12-22 | WAN-003 | IN_ARBEIT | Übergabe in Registereintrag 860 auf zwei Replikaten bestätigt, danach 104 lückenlose Slots. | Archivgrenze und Dauerlauf. |
