@@ -40,3 +40,12 @@ def test_q7_and_dual_views():
     v = CV.view(w.reg, w.reg.config())
     assert v["regional_overlap"]["label"] == "UNKNOWN"
     _walk_labels(v)
+
+
+def test_live_profile_uses_registry_decision():
+    w = World((4,) * 7, full=0, profile="v32-aq7-live", tasks=1)
+    info = CV.view(w.reg, w.reg.config())["reconfiguration"]
+    assert info["phase"]["value"] == "idle"
+    assert info["policy"]["label"] == "COMPUTED"
+    assert "Awaiting" in info["blocked_reason"]["value"]
+    assert info["history"]["value"] == []
