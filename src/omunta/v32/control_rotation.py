@@ -1,0 +1,28 @@
+"""SYBIL-002. Frozen control-domain rotation for isolated 7x4 planning only."""
+from math import gcd
+
+
+def plan(order, election):
+    """Return seven regions, each indexed by permanent seat slot.
+
+    An independent process must certify and order eligible control domains
+    before scheduling. A four-row sliding window is mapped to fixed slots
+    by absolute row number, so incumbents never change their seat IDs.
+    """
+    if type(election) is not int or election < 0:
+        raise ValueError("expected nonnegative election")
+    if not isinstance(order, (tuple, list)) or any(
+        type(d) is not str or not d or d.strip() != d for d in order
+    ):
+        raise ValueError("expected ordered domain labels")
+    n = len(order)
+    if n < 42 or len(set(order)) != n:
+        raise ValueError("need at least 42 distinct control domains")
+    # Row t leaves at t+4. Its last member must miss the entire next
+    # incoming row t+5, whose last offset is 41 relative to row t.
+    regions = [[None] * 4 for _ in range(7)]
+    for row in range(election, election + 4):
+        for region in range(7):
+            regions[region][row % 4] = order[(7 * row + region) % n]
+    # Repeat when both the domain offset and the departing slot reset.
+    return {"period": 4 * n // gcd(n, 28), "regions": regions}
