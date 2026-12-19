@@ -3,7 +3,7 @@
 from . import keys
 from .core import pq
 from .core.codec import MAX_WIRE, decode, encode, hexstr, integer, require
-from .core.params import POCC_PROFILES
+from .core.params import POCC_PROFILES, UNIT_POCC_PROFILE
 from .ocgp import pocc as po
 from .v32.pocc_prover import Prover
 
@@ -27,6 +27,9 @@ def plots(paths, pub):
 def register(a, w):
     require(w["ticket"] is None or a.replace, "ticket exists, --replace restarts probation")
     require(1 <= len(a.group) <= po.MAX_GROUP and a.group.isascii(), "invalid group")
+    if w["profile"] == UNIT_POCC_PROFILE:
+        require(len(a.plot) == 1, "one plot per unit ticket")
+        require(w["guardian_seat"] is None, "seated unit cannot replace ticket")
     ticket = keys.read_key(a.ticket_key, "ticket")
     guardian = keys.read_key(a.guardian_key, "guardian")
     pub = pq.public_key(ticket)

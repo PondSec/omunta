@@ -73,6 +73,11 @@ def cmd_declare(a):
 
 def _params(profile, round_seconds, args=None, seats=None):
     probers = getattr(args, "pocc_probers", None)
+    if profile == P.UNIT_POCC_PROFILE:
+        if any(getattr(args, name, None) is not None for name in P.V26_FIELDS):
+            raise SystemExit("unit elections have no admission cohorts")
+        if probers not in (None, 15):
+            raise SystemExit("unit elections require 15 probers")
     if probers is not None and profile not in P.POCC_PROFILES:
         raise SystemExit("--pocc-probers requires a PoCC profile")
     if profile not in P.COOP_PROFILES and (getattr(args, "qualification_min_rounds", None) is not None
@@ -136,7 +141,7 @@ def _reward_roster(args):
 
 def _reward_options(parser):
     parser.add_argument("--pocc-probers", type=int, choices=range(1, 16, 2),
-                        help="PoCC genesis: assigned seats per uplink group (default 3)")
+                        help="PoCC genesis: assigned seats per uplink group (15 for unit elections, otherwise default 3)")
     parser.add_argument("--reward-model", choices=P.MODELS, default="weighted")
     parser.add_argument("--guardian-weight", choices=P.WEIGHTS, type=int, default=20)
     parser.add_argument("--guardian-floor", type=int, default=40, help="percentage in weighted experimental genesis")
