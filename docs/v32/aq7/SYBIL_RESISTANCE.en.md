@@ -408,6 +408,24 @@ exclusive control of a physical connection follows. A flat-rate subscription
 can make marginal traffic free. Independent WAN measurements must establish
 how much headroom and retry traffic are needed.
 
+### Cost of missing reports
+
+With k assigned seats, majority m and s missing reports, only m − s
+balanced streams contribute to the strict lower bound. If every seat
+receives its stream before deciding whether to report, the sender needs
+k × ⌈5,000,000 / (m − s)⌉ bit/s. Below a reporting majority no rate suffices.
+
+| Seats | Missing reports | Sender Mbit/s | GB over 180 × 24 s |
+|---:|---:|---:|---:|
+| 3 | 0 | 7.5 | 4.05 |
+| 3 | 1 | 15 | 8.1 |
+| 15 | 0 | 9.375 | 5.0625 |
+| 15 | 7 | 75 | 40.5 |
+
+These figures assume the same number of missing reports each epoch,
+equal unicast streams and no packet overhead. See
+`test_strict_balanced_sender_cost` and `test_strict_window_with_silent_receivers`.
+
 ## 12. SYBIL-001a – fixed unit rotation (lab only)
 
 The experiment relaxes §10 by assigning seats to distinct capacity units.

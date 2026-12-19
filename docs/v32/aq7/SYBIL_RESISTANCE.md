@@ -426,6 +426,24 @@ exklusive Kontrolle über eine Leitung. Bei einer Flatrate kann zusätzlicher
 Verkehr kostenlos sein. Unabhängige WAN-Messungen müssen nötige Reserven
 und Wiederholungsverkehr bestimmen.
 
+### Kosten fehlender Meldungen
+
+Bei k zugeteilten Sitzen, Mehrheit m und s fehlenden Meldungen tragen nur
+m − s gleich große Ströme zur strikten Untergrenze bei. Erhält jeder Sitz
+seinen Strom vor der Entscheidung über die Meldung, braucht der Sender
+k × ⌈5.000.000 / (m − s)⌉ bit/s. Ohne meldende Mehrheit genügt keine Rate.
+
+| Sitze | Fehlende Meldungen | Sender Mbit/s | GB über 180 × 24 s |
+|---:|---:|---:|---:|
+| 3 | 0 | 7,5 | 4,05 |
+| 3 | 1 | 15 | 8,1 |
+| 15 | 0 | 9,375 | 5,0625 |
+| 15 | 7 | 75 | 40,5 |
+
+Die Rechnung setzt in jeder Epoche gleich viele fehlende Meldungen sowie
+gleich große Unicast-Ströme ohne Paket-Overhead voraus. Siehe
+`test_strict_balanced_sender_cost` und `test_strict_window_with_silent_receivers`.
+
 ## 12. SYBIL-001a – Rotation fester Einheiten (nur Labor)
 
 Das Experiment lockert §10 durch Sitze für verschiedene Kapazitätseinheiten.
