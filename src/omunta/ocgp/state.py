@@ -26,6 +26,7 @@ from ..core import coins, pq
 from ..research.space_tickets import plot_id
 from ..core.params import STRICT_POCC_PROFILE, UNIT_POCC_PROFILE
 from ..core.certs import check_qc
+from ..core.params import AQ7_LIVE_PROFILE
 from ..core.codec import H, fields, hexstr, integer, require
 from . import messages as OM
 from . import launch_age
@@ -53,6 +54,9 @@ def initial(reg) -> dict:
         members[op] = _member(d["region"], 0, mandate=0)
         pool.append(op)
     extra = {}
+    if reg.params.profile == AQ7_LIVE_PROFILE:
+        from ..v32.live import initial as live_initial
+        extra["live"] = live_initial()
     if reg.params.pocc:
         from .pocc import initial as pocc_initial
         extra["pocc"] = pocc_initial()
@@ -174,7 +178,11 @@ class Cooperative:
                 o["counters"]["halted_elections"] += 1
                 o["halt"] = {"election": o["plan"]["election"], "reason": "plan not executed before next election"}
             if o["freeze"] is None:
-                o["plan"] = self.plan(s, e)
+                plan = None
+                if self.p.profile == AQ7_LIVE_PROFILE:
+                    from ..v32.live import resize
+                    plan = resize(self, s, e)
+                o["plan"] = plan or self.plan(s, e)
             events.append("election")
         return {"events": events}
 
@@ -667,6 +675,11 @@ class Cooperative:
         require(fz is not None and fz["sealed"] and plan is not None and plan["hash"] == ch["plan"] == fz["plan"],
                 "handover needs a sealed freeze of this plan")
         r = s["rounds"]
+        resize = "target_n" in plan
+        if resize:
+            from ..v32 import live
+            require(self.p.profile == AQ7_LIVE_PROFILE, "live AQ7 profile required")
+            new = live.begin(self, s, plan)
         for seat, out, incoming in plan["changes"]:
             st = s["seats"][seat]
             require(st["occupant"] == out, "seat changed since the plan")
@@ -716,6 +729,8 @@ class Cooperative:
             oo["exit_until"] = max(oo["exit_until"], r + self.p.lock_rounds)
             st["occupant"] = None
             o["counters"]["vacated"] = o["counters"].get("vacated", 0) + 1
+        if resize:
+            live.finish(s, plan, new)
         for seat, op in plan["overdue"]:
             o["members"][op]["overdue"] += 1
         o["plan"] = None
@@ -723,7 +738,7 @@ class Cooperative:
         o["halt"] = None
         o["counters"]["handovers"] += 1
         s["last_change_round"] = r
-        return {"kind": "handover", "new_keys": True, "changes": plan["changes"], "vacate": plan.get("vacate", [])}
+        return {"kind": "handover", "new_keys": True, **({"target_n": new.per_region} if resize else {}), "changes": plan["changes"], "vacate": plan.get("vacate", [])}
 
 
     # -------------------------------------------------------- invariants

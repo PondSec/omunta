@@ -40,3 +40,54 @@ def test_profile_is_genesis_bound():
     assert live.chain != Registry(original).chain
     with pytest.raises(Reject, match="cohort"):
         registry(P.AQ7_LIVE_PROFILE, cohort_seat_cap=layout(4).min_blocking_keys())
+
+
+def growth_world():
+    """Synthetic post-admission pool with one distinct admission cohort per candidate."""
+    from ocgp_world import World
+    from omunta.core.params import AQ7_LIVE_PROFILE
+    from omunta.ocgp.state import _member
+
+    w = World((4,) * 7, full=0, profile=AQ7_LIVE_PROFILE, cohort_rounds=1)
+    s = w.reg.s
+    o = s["ocgp"]
+    for i in range(84):
+        region = f"r{i % 7}"
+        a = w.new_applicant(region)
+        keys, cid = a["keys"], a["cid"]
+        declaration = dict(seat=None, region=region, label="candidate", tags=(), endpoint=None,
+                           guardian_key=keys["guardian"], payout_key=keys["payout"], p2p_key=keys["p2p"])
+        s["ops"][cid] = w.reg._new_op(declaration, "member", i + 1)
+        for role, key in keys.items():
+            s["lineage"][key] = [cid, role]
+        o["members"][cid] = _member(region, i + 1)
+        o["pool"].append(cid)
+    for election in range(6, 9):
+        for offset in (-4, 0):
+            s["rounds"] = 20 * election + offset
+            w.reg.ocgp.on_round(s, s["head"])
+    return w
+
+
+def test_live_growth_needs_new_quorum_and_preserves_old_config():
+    w = growth_world()
+    reg = w.reg
+    before = reg.config()
+    plan = reg.s["ocgp"]["plan"]
+    assert plan["target_n"] == 8 and len(plan["changes"]) == 28
+    w.step({"kind": "freeze", "plan": plan["hash"]}, with_round=False)
+    reports = [w.freeze_report(seat, []) for seat in sorted(before.eligible)]
+    w.step({"kind": "seal", "plan": plan["hash"], "reports": reports, "proofs": []}, with_round=False)
+    body = w.base({"kind": "handover", "plan": plan["hash"]})
+    ready = w.ready(body)
+    assert reg.geometry == layout(4)
+    with pytest.raises(Reject, match="readiness"):
+        w.apply(body, [row for row in ready if row[0] in before.eligible])
+    assert reg.config() == before and reg.geometry == layout(4)
+    w.apply(body, ready)
+    assert reg.config(0) == before
+    assert reg.geometry == reg.ocgp.geometry == reg.config().geometry == layout(8)
+    assert len(reg.config().eligible) == 56
+    assert all(reg.config().key_of[k] == v for k, v in before.keys)
+    w.step()
+    reg.check_invariants()

@@ -145,9 +145,10 @@ class Registry:
                 "minted": 0, "fees": 0, "recycled": 0, "penalty": 0, "claimed": 0, "claim_nonce": 0,
                 "conviction": None}
 
-    def _config(self, s: dict, version: int) -> ConfigView:
+    def _config(self, s: dict, version: int, geometry=None) -> ConfigView:
+        geometry = geometry or self.geometry
         keys, eligible = [], set()
-        for seat in self.geometry.seats:
+        for seat in geometry.seats:
             op = s["seats"][seat]["occupant"]
             if op is None:
                 keys.append((seat, None))
@@ -156,7 +157,7 @@ class Registry:
             keys.append((seat, o["keys"][-1][0]))
             if o["status"] == ACTIVE:
                 eligible.add(seat)
-        return ConfigView(version, self.geometry, tuple(keys), frozenset(eligible))
+        return ConfigView(version, geometry, tuple(keys), frozenset(eligible))
 
     def config(self, version: int | None = None) -> ConfigView:
         v = self.s["version"] if version is None else version
@@ -670,7 +671,11 @@ class Registry:
             # changes who may sign; only a handover creates a new configuration.
             eligibility_changed |= effects["change"].get("config", True)
         if eligibility_changed:
-            new_cfg = self._config(s, s["version"] + 1)
+            geometry = self.geometry
+            if "target_n" in (effects["change"] or {}):
+                from ..v32.live import layout
+                geometry = layout(effects["change"]["target_n"])
+            new_cfg = self._config(s, s["version"] + 1, geometry)
             require(new_cfg.capacity() or (effects["change"] or {}).get("kind") == "evict"
                     or effects["convictions"], "change would leave no quorum capacity (thresholds never shrink)")
             s["version"] += 1
@@ -707,6 +712,9 @@ class Registry:
             self.absorbed.add(a["txid"])
         if new_cfg is not None:
             self.configs.append(new_cfg)
+            self.geometry = new_cfg.geometry
+            if self.ocgp is not None:
+                self.ocgp.geometry = new_cfg.geometry
         if self.fee_proofs is not None:
             if old_cfg.version != s["version"]:
                 self.fee_proofs = seal_refs.FeeProofs()
