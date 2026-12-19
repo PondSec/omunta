@@ -30,9 +30,10 @@ def measure(path, ticket, index, repeats, compressed=False):
         produced = time.perf_counter_ns()
         count = _verify_plot(beacon, epoch, ticket, index, k, entries[0]["proofs"], p)
         end = time.perf_counter_ns()
+        margin = p.pocc_probe_seconds * 10**9 - (end - start)
         rows.append(dict(epoch=epoch, beacon=beacon, valid=count, prove_ns=produced - start,
-                         verify_ns=end - produced,
-                         passed=count >= p.pocc_min_proofs and end - start <= p.pocc_probe_seconds * 10**9))
+                         verify_ns=end - produced, margin_ns=margin,
+                         passed=count >= p.pocc_min_proofs and margin >= 0))
     return dict(chiapos=version("chiapos"), k=k, compression=level, bytes=path.stat().st_size,
                 window_s=p.pocc_probe_seconds, challenges=p.pocc_challenges, required=p.pocc_min_proofs,
                 passed=sum(r["passed"] for r in rows), samples=rows)

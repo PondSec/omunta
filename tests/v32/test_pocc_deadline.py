@@ -23,3 +23,28 @@ def test_local_probe_checks_compression_and_deadline(tmp_path, monkeypatch):
     result = bench.measure(path, ticket, 0, 1)
     assert result["k"] == 18 and result["compression"] == 0
     assert result["passed"] == 0 and result["samples"][0]["verify_ns"] == 1_000_000_001
+    assert result["samples"][0]["margin_ns"] == -1
+
+
+def test_exact_deadline_still_requires_verified_proofs(tmp_path, monkeypatch):
+    from unittest.mock import Mock
+
+    ticket, _ = bench.pq.keypair()
+    path = tmp_path / "clock.plot"
+    path.touch()
+    prover = Mock()
+    plot = Mock()
+    prover.provers = {0: plot}
+    plot.get_id.return_value = bench.plot_id(ticket, 0)
+    plot.get_compression_level.return_value = 0
+    plot.get_size.return_value = 18
+    prover.space_entries.return_value = [{"proofs": []}]
+    monkeypatch.setattr(bench, "Prover", lambda *args: prover)
+    p = bench.params.cooperative(300, profile="v32-pocc")
+    limit = p.pocc_probe_seconds * 10**9
+    ticks = iter([0, 1, limit, limit, limit + 1, 2 * limit - 1])
+    monkeypatch.setattr(bench.time, "perf_counter_ns", lambda: next(ticks))
+    counts = iter([p.pocc_min_proofs, p.pocc_min_proofs - 1])
+    monkeypatch.setattr(bench, "_verify_plot", lambda *args: next(counts))
+    result = bench.measure(path, ticket, 0, 2)
+    assert [(s["margin_ns"], s["passed"]) for s in result["samples"]] == [(0, True), (1, False)]

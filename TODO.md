@@ -638,11 +638,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Zulassung, Sybil
 - Abhängigkeiten: POCC-002
 - Abnahme: Herausforderungen mit Frist im Sekundenbereich (z. B. an die Probe gekoppelt) und Messung komprimierter chiapos-Plots gegen die Frist.
-- Stand: Frist heute 1 Runde (300–600 s); eine GPU (80–90 s je k32-Plot, chia.net) ersetzt etwa 7 Plots je Epoche; komprimierte Plots nicht gemessen. Lokale 20-s-Messung mit Registry-Verifikation, 20/20 unkomprimierte k18-Läufe bestanden ([Daten](research/v32/sybil/deadline-k18.json)).
+- Stand: Frist heute 1 Runde (300–600 s); eine GPU (80–90 s je k32-Plot, chia.net) ersetzt etwa 7 Plots je Epoche; komprimierte Plots nicht gemessen. Lokale 20-s-Messung mit Registry-Verifikation, 20/20 unkomprimierte k18-Läufe bestanden ([Daten](research/v32/sybil/deadline-k18.json)). Jede lokale Messung weist die verbleibende Zeit nach Verifikation in Nanosekunden aus. Grenztests bei −1, 0 und +1 ns prüfen die Frist und die unabhängige Mindestbeweiszahl.
 - Beleg: [docs/v32/aq7/SYBIL_RESISTANCE.md](docs/v32/aq7/SYBIL_RESISTANCE.md)
 - Restarbeit: Komprimierte ticketgebundene k32-Plots auf geeigneter Hardware messen. Gemeinsame späte Herausforderung und Zeitbelege prüfen.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-18
+- Aktualisiert: 2026-12-19
 
 ### POCC-002d – Beacon ohne Leiter-Einfluss
 - Status: IN_PRUEFUNG
@@ -1340,6 +1340,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | POCC-002e | IN_PRUEFUNG | Bedingten Nachweis für sieben frühe Ausfälle und Grenzen von Version 3 ergänzt. | Netz, Verwahrung, unabhängige Prüfung und Konsensintegration offen. |
 | 2026-12-18 | POCC-002g | ERLEDIGT | Abdeckung, Eindeutigkeit, Kosten und Grenzen in §17 dokumentiert. | Konsens und Netz bleiben POCC-002e. |
 | 2026-12-19 | POCC-002 | IN_PRUEFUNG | Im v32-Lauf scheiterte test_operator_envelopes an zwei chiapos-Lesezugriffen über das k18-Dateiende. Bei genau diesem 9998-Byte-Lesefehler überspringt der Laborprover die betroffene Herausforderung mit Warnung. Auf demselben Plot prüfte die Registry 15 von 15 gelieferten Beweisen bei geforderten vier. Fünf Operator-Tests bestanden. Andere Fehler und k32 bleiben unverändert. | WAN-Prüfung offen. |
+| 2026-12-19 | POCC-002c | IN_ARBEIT | Jede lokale Messung weist die verbleibende Zeit nach Verifikation in Nanosekunden aus. Grenztests bei −1, 0 und +1 ns prüfen die Frist und die unabhängige Mindestbeweiszahl. | Komprimiertes k32 fehlt. |
 | 2026-12-19 | POCC-002a | IN_PRUEFUNG | Abschnitt 11 dokumentiert Meldeausfälle und Nutzlast über 180 Epochen einschließlich Vorlauf. Unterhalb der Mehrheit genügt keine Senderate. | WAN-Prüfung offen. |
 | 2026-12-19 | POCC-002a | IN_PRUEFUNG | Vier Lastfälle des strikten Profils geprüft. Bei gleichmäßiger Übertragung und maximal zulässigem Schweigen steigt der Bedarf je Einheit von 7,5 auf 15 Mbit/s für drei Sitze und von 9,375 auf 75 Mbit/s für 15 Sitze. | WAN-Prüfung offen. |
 | 2026-12-19 | POCC-002a | IN_PRUEFUNG | strict_window_plan berechnet die nötige Nutzlast bei schweigenden Empfängern. Bytegenaue Schwellentests für 1 bis 15 Sitze und jede zulässige Ausfallzahl bestanden. | WAN-Prüfung offen. |
