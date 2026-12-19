@@ -1175,8 +1175,8 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Betrieb
 - Abhängigkeiten: PERF-001a, RELEASE-001a
 - Abnahme: Getrennte Netze, Zahlungen, Rotation, Neustart und Betrieb nach Ausscheiden der Gründer protokolliert.
-- Stand: Erster dokumentierter privater WAN-Lauf mit lokalem und externem Full Node. Drei zertifizierte Lieferungen nach sieben Ausfällen, ein bestätigter Claim. Alle 28 Guardians auf einem Host. Keine Betriebsfreigabe. 100 Zahlungen an einen zweiten Teilnehmer lokal geprüft und mit einem externen Full Node abgeglichen.
-- Beleg: [WAN-Lauf 01 mit Messdaten](research/v32/field/wan-01/README.md) [WAN-Lauf 02](research/v32/field/wan-02/README.md)
+- Stand: Erster dokumentierter privater WAN-Lauf mit lokalem und externem Full Node. Drei zertifizierte Lieferungen nach sieben Ausfällen, ein bestätigter Claim. Alle 28 Guardians auf einem Host. Keine Betriebsfreigabe. 100 Zahlungen an einen zweiten Teilnehmer lokal geprüft und mit einem externen Full Node abgeglichen. Startarchiv mit 62 Registereinträgen, 18 Claims und vier Transaktionen nachgespielt. Beim reinen Registerlauf fehlten Coin-Entscheidungen. Mit deren Belegen war die Geldmenge nach jedem Schritt ausgeglichen.
+- Beleg: [Startarchiv](research/v32/field/launch/README.md), [WAN-Lauf 01 mit Messdaten](research/v32/field/wan-01/README.md) [WAN-Lauf 02](research/v32/field/wan-02/README.md)
 - Restarbeit: Empfängeransicht, vier unabhängige Teilnehmer, Rotation, Neustart, Gründer-Austritt und getrennte Fehlerdomänen prüfen.
 - Verantwortlich: Eigentümer
 - Aktualisiert: 2026-12-19
@@ -1403,6 +1403,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-19 | PERF-001c | EXTERN | Genesis-Eckdaten und erste Transaktionen archiviert. Register- und Coin-Belege gemeinsam geprüft. | Unabhängige externe Abnahme bleibt offen. |
 | 2026-12-19 | UX-001b | OFFEN | Automatischen Full-Node-Beitritt ausdrücklich Omunta Core zugeordnet. Wallet-Betrieb bleibt separat unter UX-001c. | Core-Erststart ohne installierte Wallet prüfen. |
 | 2026-12-19 | UX-001b | OFFEN | Erststart mit automatischer P2P-Verbindung und optionaler Full-Node-Teilnahme ohne manuelle Konfiguration präzisiert. | Unbegleiteten Erststart und Wiederanlauf nachweisen. |
 | 2026-12-19 | UX-001b | OFFEN | Automatische Guardian-Suche, authentifizierter Verbindungsaufbau und Wiederverbindung als gemeinsames Ziel festgelegt. | WAN-Erstinstallation und Ausfälle testen. |
