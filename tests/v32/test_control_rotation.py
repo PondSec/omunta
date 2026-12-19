@@ -3,7 +3,7 @@ from collections import Counter
 
 import pytest
 
-from omunta.v32.control_rotation import plan
+from omunta.v32.control_rotation import allocation, plan
 
 
 @pytest.mark.parametrize("size", [42, 43, 48, 49, 56, 97])
@@ -35,3 +35,36 @@ def test_refuse_incomplete_or_ambiguous_orders():
     for t in [-1, True, 0.5]:
         with pytest.raises(ValueError):
             plan(order, t)
+
+
+@pytest.fixture
+def roster():
+    return [[f"d{i}", f"unit{i}", f"key{i}"] for i in range(43)]
+
+
+def test_recheck_only_scheduled_nominees(roster):
+    initial = allocation(roster, roster, 0)
+    # Departing nominees can lose eligibility without blocking successors.
+    next_term = allocation(roster, roster[7:35][::-1], 1, initial["seats"])
+    assert [r[0] for r in next_term["seats"]] == roster[28:35]
+    with pytest.raises(ValueError, match="missing"):
+        allocation(roster, roster[:34], 1, initial["seats"])
+
+
+@pytest.mark.parametrize("column", range(3))
+def test_no_aliases_or_substitutions(roster, column):
+    changed = [r[:] for r in roster]
+    changed[0][column] = "replacement"
+    with pytest.raises(ValueError, match="changed"):
+        allocation(roster, changed, 0)
+    changed[0][column] = changed[1][column]
+    for frozen, eligible in [(changed, roster), (roster, changed)]:
+        with pytest.raises(ValueError, match="duplicate"):
+            allocation(frozen, eligible, 0)
+
+
+def test_refuse_wrong_predecessor(roster):
+    prior = allocation(roster, roster, 0)["seats"]
+    for t, previous in [(0, prior), (1, None), (1, prior[::-1]), (2, prior)]:
+        with pytest.raises(ValueError, match="previous"):
+            allocation(roster, roster, t, previous)
