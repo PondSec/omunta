@@ -172,7 +172,7 @@ omunta net status --api http://127.0.0.1:18649
 | `omunta-explorer` | read-only explorer for one node's verified state |
 | `omunta-research-*` | historical v0.9–v0.18 research tools, **not** the current node |
 
-In the Explorer, **Rewards** shows the connected Full Node’s service balance, locked reserve and local delivery history since startup.
+In the Explorer, **Rewards** shows the connected Full Node’s service balance, locked reserve and local delivery history since startup. **Consensus** explains why PoCC seats cannot establish independent ownership.
 
 ## Repository layout
 

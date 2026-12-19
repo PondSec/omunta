@@ -625,6 +625,10 @@ views.consensus = async function () {
       [CT("nonq"), lv(d.max_non_quorum)], [CT("glob"), lv(d.global_overlap)], [CT("reg"), lv(d.regional_overlap, (v) => CT("regf")(v))],
       ...(d.parameters ? [[CT("params"), lv(d.parameters, (p) => `T=${p.T}, F=${p.F}, d=${p.d}, h=${p.h}, r=${p.r}`)], [CT("fmet"), lv(d.target_F_met)]] : [])])),
     card(CT("cap"), kv([[CT("capnow"), lv(d.capacity_now)], [CT("qual"), lv(d.qualified_capacity)]])),
+    ...(d.profile.startsWith("v32-pocc") ? [card(LANG === "de" ? "Grenzen der Sybil-Resistenz" : "Sybil resistance limits",
+      el("p", { class: "warn-text" }, LANG === "de"
+        ? "Der Anteil gemeinsam kontrollierter Kapazität ist unbekannt. Ein Betreiber kann mehrere Sitze kontrollieren. Weder getrennte Schlüssel noch volle Besetzung belegen unabhängige Betreiber. Kosten und Ausfallverhalten im WAN sind nicht unabhängig bestätigt."
+        : "The share of capacity under common control is unknown. One operator may control multiple seats. Separate keys and full occupancy do not establish independent ownership. WAN costs and failure behaviour lack independent verification."))] : []),
     card(CT("recon"), kv([[CT("ladder"), lv(r.ladder, (l) => l.join(" → "))], [CT("next"), lv(r.next, (x) => CT("nextf")(x))],
       [CT("blocked"), lv(r.blocked_reason)], [CT("policy"), lv(r.policy)]])),
     card(CT("model"), kv([[CT("frac"), lv(d.modelled_adversary_fraction, (f) => f || CT("none"))]])),
