@@ -44,3 +44,50 @@ def test_all_fourteen_seat_survivor_sets():
                     break
                 missed &= limits[r][3 - count]
             assert not missed
+
+
+def test_seven_early_dropouts_and_signed_cutoff():
+    import secrets
+    import pytest
+    from omunta.core import pq
+    from omunta.core.codec import MAX_WIRE, Reject, encode
+    from omunta.v32 import beacon_lab as lab, beacon_pairs as model
+
+    keys = [pq.keypair() for _ in range(28)]
+    roster = [k for k, _ in keys]
+    args = ("12" * 32, 1, "00" * 32, roster)
+    early = set(range(0, 14, 2))
+    batches, stores, original = [], [], []
+    for r, order in enumerate(model.ORDERS):
+        ctx = lab.context(*model.instance(*args, r))
+        values = {i: secrets.token_hex(32) for i in range(len(lab.GROUPS))}
+        original.append(values.items())
+        rows, retained = [], {}
+        for local, seat in enumerate(order):
+            if seat in early:
+                continue
+            held = {i: values[i] for i, group in enumerate(model.FAMILIES[r])
+                    if seat in group and group[0] not in early}
+            rows.append(lab.receipt(ctx, local, held, keys[seat][1]))
+            retained[seat] = held
+        stores.append(retained)
+        batches.append(rows)
+    sizes = [len(encode(rows)) for rows in batches]
+    print("receipt bytes", sum(sizes), "largest batch", max(sizes))
+    assert max(sizes) < MAX_WIRE < sum(sizes)
+    msg = model.cutoff_message(model.propose(*args, batches))
+    votes = [(seat, pq.sign(key, msg)) for seat, (_, key) in enumerate(keys) if seat not in early]
+    fixed = model.certified_freeze(*args, batches, votes)
+    expected = model.recover(fixed, original)
+    assert expected is not None
+    assert model.recover(fixed, [[item for held in store.values() for item in held.items()]
+                                 for store in stores]) == expected
+    assert model.recover(fixed, [[], *original[1:]]) is None
+    with pytest.raises(Reject, match="schedule"):
+        model.propose(*args, batches[:-1])
+    with pytest.raises(Reject, match="signature"):
+        model.propose(*args, list(reversed(batches)))
+    with pytest.raises(Reject, match="quorum"):
+        model.certified_freeze(*args, batches, votes[:18])
+    with pytest.raises(Reject, match="signer"):
+        model.certified_freeze(*args, batches, votes + votes[:1])

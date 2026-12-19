@@ -688,7 +688,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Zulassung, Sybil
 - Abhängigkeiten: POCC-002f
 - Abnahme: Sieben frühe Ausfälle bei vollständiger Zustellung zwischen ehrlichen Sitzen tolerieren, Abdeckung für jede Siebenerkoalition prüfen, signierten Stichtag und Wiederherstellung mit Nachrichtengrößen messen.
-- Stand: 13 gleichzeitige Paarungen in zwei Hälften. Jede Auswahl von 14 Sitzen enthält vier vollständige Paare einer Paarung. Zählargument und Bitmengentest über 40.116.600 Auswahlen.
+- Stand: 13 gleichzeitige Paarungen in zwei Hälften. Jede Auswahl von 14 Sitzen enthält vier vollständige Paare einer Paarung. Zählargument und Bitmengentest über 40.116.600 Auswahlen. Ein gemeinsames AQ7-Zertifikat bindet alle 13 Listen. Im Versuch mit sieben frühen Ausfällen: 5.617.016 Bytes Quittungen, größte Liste 469.894 Bytes.
 - Beleg: [Modell](src/omunta/v32/beacon_pairs.py), [Tests](tests/v32/test_beacon_pairs.py)
 - Restarbeit: Signierte Fixierung und Ausfallversuch.
 - Verantwortlich: Entwicklung
@@ -1336,6 +1336,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-18 | POCC-002g | IN_ARBEIT | Ein gemeinsames AQ7-Zertifikat bindet alle 13 Listen. Im Versuch mit sieben frühen Ausfällen: 5.617.016 Bytes Quittungen, größte Liste 469.894 Bytes. | Grenzfälle und vollständige Belegung prüfen. |
 | 2026-12-18 | POCC-002g | IN_ARBEIT | 13 Paarungen und Abdeckung aller 14er-Mengen geprüft. | Fixierung und Messung. |
 | 2026-12-18 | POCC-002f | ERLEDIGT | Modell mit 1.001 Gruppen, Z3 und 500 Paarvergleichen geprüft. | Integration unter POCC-002e. |
 | 2026-12-18 | POCC-002e | IN_PRUEFUNG | Version 2 mit 1.001 Vierergruppen von Paaren, drei frühe Paarverluste toleriert, vier können blockieren. 500 identische Wertepaare trotz sieben später Ausfälle, jeweils 0,576 Sitze. | Unabhängige Prüfung und Integration offen. |
