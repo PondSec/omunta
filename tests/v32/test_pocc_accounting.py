@@ -96,3 +96,19 @@ def test_strict_window_with_silent_receivers():
         for invalid in [True, -1, 0.5, (k + 1) // 2]:
             with pytest.raises(ValueError, match="majority"):
                 strict_window_plan(*args, silent=invalid)
+
+
+@pytest.mark.parametrize("k,silent,total_bps", [
+    (3, 0, 7_500_000), (3, 1, 15_000_000),
+    (15, 0, 9_375_000), (15, 7, 75_000_000),
+])
+def test_strict_balanced_sender_cost(k, silent, total_bps):
+    from omunta.core.params import STRICT_POCC_PROFILE, cooperative
+    from omunta.v32.pocc_accounting import strict_window_plan
+
+    p = cooperative(profile=STRICT_POCC_PROFILE, pocc_probers=k)
+    seats = list(range(k))
+    plan = strict_window_plan(p, dict.fromkeys(seats, 10**9), {"g": (1, seats)}, silent=silent)
+    assert sum(plan["bytes"].values()) * 8 == total_bps * p.pocc_probe_seconds
+    reports = [total_bps] * (k - silent)
+    assert supported_bps(reports, k) == p.pocc_b0_bps
