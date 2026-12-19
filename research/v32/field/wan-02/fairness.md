@@ -37,6 +37,13 @@ We had no local journal from the third participant. The sender was retired
 after verifying the payments. Later rounds have a different participant
 configuration and cannot serve as a matched control.
 
+In slot 40, after the burst ended, both remaining online participants
+received payment and their consecutive miss counters returned to zero.
+Three assignments were still issued because the retired operator remained
+registered. Its fourth consecutive miss left its share unpaid. The two
+successful deliveries earned 533,333,334 atoms in total. The remote node
+reported balanced supply. This recovery alone cannot establish causation.
+
 ## Resource pressure during the run
 
 A subsequent check of kernel and service-manager logs on all seven

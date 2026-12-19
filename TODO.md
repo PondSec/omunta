@@ -514,7 +514,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Full-Node-Vergütung
 - Abhängigkeiten: PAY-001b
 - Abnahme: Ankunftszeit vollständiger Quittungen gegenüber dem Vorschlag messen, Auslassungen mit und ohne parallele Zahlungen vergleichen und einen reproduzierbaren Test dokumentieren.
-- Stand: In Slot 36 drei von drei Lieferungen bezahlt. In Slots 37–39 bei 17, 43 und 42 Registerschritten zwischen den Runden null von neun bezahlt, drei Fehlversuche je Operator. Ein zertifizierter Claim zwischen Quittung und Runde entwertete im Labor alle alten Quittungen. Bei null, einer oder drei erneuten Lieferungen wurden genau null, eine oder drei bezahlt. Die Diagnose pro Slot kann eine Quittung für einen früheren Registerstand anzeigen. Die konkrete WAN-Ursache bleibt offen.
+- Stand: In Slot 36 drei von drei Lieferungen bezahlt. In Slots 37–39 bei 17, 43 und 42 Registerschritten zwischen den Runden null von neun bezahlt, drei Fehlversuche je Operator. Ein zertifizierter Claim zwischen Quittung und Runde entwertete im Labor alle alten Quittungen. Bei null, einer oder drei erneuten Lieferungen wurden genau null, eine oder drei bezahlt. Die Diagnose pro Slot kann eine Quittung für einen früheren Registerstand anzeigen. In Slot 40 nach Lastende erhielten beide verbliebenen Online-Teilnehmer wieder Vergütung. Der dritte Node war abgeschaltet. Die konkrete WAN-Ursache bleibt offen.
 - Beleg: [Registeranalyse mit Messdaten](research/v32/field/wan-02/fairness.md), [vier bestandene Regressionstests](tests/v32/test_service_head_change.py)
 - Restarbeit: Empfang und Vorschlagszeit pro Registerstand korrelieren. Gebührenlast und Claims getrennt variieren, Latenzgruppen, Vergütung und Inaktivitätszähler vergleichen. Keine Wiederverwendung veralteter Quittungen.
 - Verantwortlich: Entwicklung
@@ -1375,6 +1375,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-19 | PAY-001h | IN_ARBEIT | Slot 40 nach dem Zahlungslauf mit zwei bezahlten Lieferungen und zurückgesetzten Fehlzählern. | Kontrollvergleich mit gleicher Teilnehmerzahl. |
 | 2026-12-19 | BASE-001d | IN_PRUEFUNG | Auf ceaee13 liefen 1.052 ausgewählte Tests erfolgreich, ein tmpfs-Test entfiel. Separater E2E-Lauf 30/30. | Vollständiger Endlauf und isolierter Linux-Test. |
 | 2026-12-19 | PAY-001f | IN_PRUEFUNG | Native Zuweisung bis 65.536 Einträge zweimal mit gleicher Genesis gemessen. Rotationsprototyp separat bis eine Million simulierte Teilnehmer geprüft. | Betriebsgrenzen und Wartezeiten realer Teilnehmer. |
 | 2026-12-19 | PERF-001a | IN_ARBEIT | 100 serielle Wallet-Zahlungen mit Einzelzeiten für Annahme und lokale Finalität gemessen. | Kontrollierte Vorher-Nachher-Messung mit Ressourcenlimits und reproduzierbarem Lastgenerator. |
