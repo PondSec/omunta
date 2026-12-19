@@ -45,10 +45,10 @@ def roster():
 def test_recheck_only_scheduled_nominees(roster):
     initial = allocation(roster, roster, 0)
     # Departing nominees can lose eligibility without blocking successors.
-    next_term = allocation(roster, roster[7:35][::-1], 1, initial["seats"])
+    next_term = allocation(roster, roster[7:35][::-1], 1, initial)
     assert [r[0] for r in next_term["seats"]] == roster[28:35]
     with pytest.raises(ValueError, match="missing"):
-        allocation(roster, roster[:34], 1, initial["seats"])
+        allocation(roster, roster[:34], 1, initial)
 
 
 @pytest.mark.parametrize("column", range(3))
@@ -64,7 +64,18 @@ def test_no_aliases_or_substitutions(roster, column):
 
 
 def test_refuse_wrong_predecessor(roster):
-    prior = allocation(roster, roster, 0)["seats"]
-    for t, previous in [(0, prior), (1, None), (1, prior[::-1]), (2, prior)]:
+    prior = allocation(roster, roster, 0)
+    for t, previous in [(0, prior), (1, None), (1, dict(prior, seats=prior["seats"][::-1])), (2, prior)]:
         with pytest.raises(ValueError, match="previous"):
             allocation(roster, roster, t, previous)
+
+
+def test_bind_waiting_list_and_absolute_term(roster):
+    prior = allocation(roster, roster, 0)
+    reordered = roster[:35] + roster[35:][::-1]
+    with pytest.raises(ValueError, match="previous"):
+        allocation(reordered, reordered, 1, prior)
+    with pytest.raises(ValueError, match="previous"):
+        allocation(roster, roster, 1 + prior["period"], prior)
+    with pytest.raises(ValueError, match="previous"):
+        allocation(roster, roster, 1, dict(prior, election=False))

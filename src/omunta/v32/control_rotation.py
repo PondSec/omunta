@@ -1,4 +1,6 @@
 """SYBIL-002. Frozen control-domain rotation for isolated 7x4 planning only."""
+import hashlib
+import json
 from math import gcd
 
 
@@ -61,11 +63,21 @@ def allocation(frozen, eligible, election, previous=None):
     def bind(regions):
         return [[[d, *nominees[d]] for d in region] for region in regions]
 
-    expected = bind(plan(order, election - 1)["regions"]) if election else None
-    if previous != expected:
+    # Bind the waiting list too. Matching only incumbents permits a future
+    # row to be reordered or the next election number to skip a full cycle.
+    encoded = json.dumps(frozen, ensure_ascii=True, separators=(",", ":")).encode("ascii")
+    roster_id = hashlib.sha256(b"omunta/control-rotation/lab/v1\0" + encoded).hexdigest()
+
+    def state(t, schedule):
+        return {"election": t, "roster": roster_id, "period": schedule["period"],
+                "seats": bind(schedule["regions"])}
+
+    expected = state(election - 1, plan(order, election - 1)) if election else None
+    if previous != expected or (election and (type(previous["election"]) is not int
+                                               or type(previous["period"]) is not int)):
         raise ValueError("previous seats do not match frozen schedule")
     for region in result["regions"]:
         for domain in region:
             if current.get(domain) != nominees[domain]:
                 raise ValueError("scheduled nominee missing or changed")
-    return {"election": election, "period": result["period"], "seats": bind(result["regions"])}
+    return state(election, result)
