@@ -78,3 +78,28 @@ def test_global_units_reach_certified_handover(tmp_path):
     for seat, _, cid in plan["changes"]:
         assert w.reg.s["seats"][seat]["occupant"] == cid
         assert w.reg.config().key_of[seat] == w.reg.s["ops"][cid]["keys"][-1][0]
+
+
+def test_contested_global_draw_replaces_one_per_region(tmp_path):
+    w = PoccWorld(profile=P.UNIT_POCC_PROFILE, pocc_probation_epochs=1)
+    plots = Plots(tmp_path)
+    holders = {w.admit("r0"): plots.ticket() for _ in range(8)}
+    for cid, ticket in holders.items():
+        w.register(cid, ticket, cid[:12], settle=False)
+    target = (w.reg.s["ocgp"]["election"] + 2) * 20
+    w.until_round(target - 15)
+    for _ in range(2):
+        w.honest_epoch(holders, bw=10_000_000)
+    w.until_round(target)
+    state = w.reg.s
+    plan = state["ocgp"]["plan"]
+    changes = plan["changes"]
+    assert len(changes) == 7
+    assert {w.reg.geometry.region_of[s] for s, _, _ in changes} == set(dict(w.reg.geometry.regions))
+    ranking = w.reg.ocgp._unit_draw(state, state["ocgp"]["snapshot"], plan["election"])
+    assert set(ranking) == set(holders)
+    assert [cid for _, _, cid in changes] == ranking[:7]
+    w.execute_plan()
+    assert w.reg.s["ops"][ranking[-1]]["status"] == "member"
+    assert all(w.reg.s["ops"][cid]["status"] == "active" for cid in ranking[:7])
+    assert len(w.reg.config().eligible) == 28
