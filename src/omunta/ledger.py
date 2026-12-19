@@ -531,7 +531,9 @@ class Ledger:
                 self.reg.preview(body, ready, value=value)
                 if body["round"] is not None and fresh:
                     self._check_time(body["round"], now)
-                if fresh:
+                # A resize fixes three consecutive change-only steps. Evidence
+                # remains queued and the normal deadline resumes immediately.
+                if fresh and not self.reg.resize_phase():
                     self._check_no_censorship(body, now)
                 return value
             require(ready is None and obj in self.coins and obj not in self.spent, "coin instance")
@@ -589,6 +591,21 @@ class Ledger:
         s = self.reg.s
         base = {"chain": self.chain, "step": s["step"], "parent": s["head"], "version": s["version"],
                 "round": None, "evidence": [], "fees": [], "claims": [], "change": None}
+        phase = self.reg.resize_phase()
+        if phase:
+            if phase != "handover":
+                change = self.ocgp_change()
+                return (dict(base, change=change), None) if change else None
+            if not self._handover_dependencies_known():
+                return None
+            plan = s["ocgp"]["plan"]
+            body = dict(base, change={"kind": "handover", "plan": plan["hash"]})
+            cfg = self.reg.successor(body)
+            sigs = self.ready_sigs.get(step_value(body), {})
+            seats = cfg.eligible.intersection(sigs)
+            if not cfg.geometry.satisfied(seats):
+                return None
+            return body, [[seat, sigs[seat]] for seat in sorted(seats)]
         # A membership change that needs readiness is proposed alone, with a
         # canonical body every successor member can compute and sign.
         for key, ch in sorted(self.mem_change.items()):
