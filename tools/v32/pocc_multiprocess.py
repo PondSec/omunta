@@ -152,6 +152,31 @@ def relay(listen_port, targets, rate_bps, ready):
 
 
 # ------------------------------------------------------------------ prober
+def _receive(cid, c, nonce, lo, hi, timeout, clock=time.monotonic):
+    got, before, inside = bytearray(), 0, 0
+    c.settimeout(timeout)
+    try:
+        while True:
+            d = c.recv(65536)
+            now = clock()
+            if not d:
+                break
+            if now < lo:
+                before += len(d)
+            elif now <= hi:
+                inside += len(d)
+            got += d
+            if now > hi + 1:
+                break
+    except OSError:
+        pass
+    ok = bytes(got) == stream(nonce, cid, len(got))
+    c.close()
+    return {"bytes_before": before, "bytes_in_window": inside if ok else 0,
+            "bytes_rejected": 0 if ok else inside, "bytes_after": len(got) - before - inside,
+            "bytes": len(got), "content_ok": ok}
+
+
 def prober(port, expected, lead, window, out_q, ready, barrier, origin):
     srv = socket.socket()
     srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -176,28 +201,7 @@ def prober(port, expected, lead, window, out_q, ready, barrier, origin):
     lo, hi = t0 + lead, t0 + lead + window
 
     def read(cid, c):
-        got, before, inside = bytearray(), 0, 0
-        c.settimeout(lead + window + 5)
-        try:
-            while True:
-                d = c.recv(65536)
-                now = time.monotonic()
-                if not d:
-                    break
-                if now < lo:
-                    before += len(d)
-                elif now <= hi:
-                    inside += len(d)
-                got += d
-                if now > hi + 1:
-                    break
-        except OSError:
-            pass
-        ok = bytes(got) == stream(nonce, cid, len(got))
-        results[cid] = {"bytes_before": before, "bytes_in_window": inside if ok else 0,
-                        "bytes_rejected": 0 if ok else inside, "bytes_after": len(got) - before - inside,
-                        "bytes": len(got), "content_ok": ok}
-        c.close()
+        results[cid] = _receive(cid, c, nonce, lo, hi, lead + window + 5)
 
     ths = [threading.Thread(target=read, args=(cid, c)) for cid, c in conns.items()]
     for t in ths:

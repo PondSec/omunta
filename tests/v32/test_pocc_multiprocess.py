@@ -114,3 +114,16 @@ def test_export_preserves_window_counters(monkeypatch, tmp_path):
     runs = json.loads(path.read_text())["runs"]
     assert [r["sequential"] for r in runs] == [False, True]
     assert [r["raw"] for r in runs] == [rows, rows]
+
+
+def test_receipt_at_both_window_edges_counts():
+    from unittest.mock import Mock
+
+    data = MP.stream(b"x" * 32, "A", 10)
+    conn = Mock()
+    conn.recv.side_effect = [data[:1], data[1:3], data[3:6], data[6:], b""]
+    times = iter([0.99, 1, 6, 6.01, 6.02])
+    result = MP._receive("A", conn, b"x" * 32, 1, 6, 11, times.__next__)
+    assert result == dict(bytes_before=1, bytes_in_window=5, bytes_after=4,
+                          bytes_rejected=0, bytes=10, content_ok=True)
+    conn.close.assert_called_once()
