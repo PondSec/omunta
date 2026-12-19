@@ -111,12 +111,19 @@ const OUI = (() => {
   function closeNav() { document.body.classList.remove("nav-open"); for (const b of document.querySelectorAll("[data-nav-toggle]")) b.setAttribute("aria-expanded", "false"); }
   function wire() {
     hydrate();
+    if (localStorage.getItem("omunta-nav-collapsed") === "1") document.body.classList.add("nav-collapsed");
     syncThemeButtons();
     for (const b of document.querySelectorAll("[data-theme-toggle]")) b.addEventListener("click", toggleTheme);
     for (const b of document.querySelectorAll("[data-nav-toggle]")) {
       b.addEventListener("click", () => {
-        const open = document.body.classList.toggle("nav-open");
-        b.setAttribute("aria-expanded", String(open));
+        if (matchMedia("(max-width: 900px)").matches) {
+          const open = document.body.classList.toggle("nav-open");
+          b.setAttribute("aria-expanded", String(open));
+        } else {
+          const collapsed = document.body.classList.toggle("nav-collapsed");
+          localStorage.setItem("omunta-nav-collapsed", collapsed ? "1" : "0");
+          b.setAttribute("aria-expanded", String(!collapsed));
+        }
       });
     }
     document.addEventListener("click", (e) => {

@@ -104,6 +104,7 @@
         <a href="#send" data-view="send"><span data-icon="send"></span>Send</a>
         <a href="#receive" data-view="receive"><span data-icon="receive"></span>Receive</a>
         <a href="#activity" data-view="activity"><span data-icon="clock"></span>Activity</a>
+        <a href="#explorer" data-view="explorer"><span data-icon="blocks"></span>Explorer</a>
       </div>
       <div class="nav-group">
         <div class="nav-label">Security</div>
@@ -113,6 +114,9 @@
       <div class="nav-group">
         <div class="nav-label">For operators</div>
         <a href="#guardian" data-view="guardian"><span data-icon="shield"></span>Operator earnings</a>
+      </div>
+      <div class="nav-group expert-only">
+        <div class="nav-label">For experts</div>
         <a href="#network" data-view="network"><span data-icon="globe"></span>Network</a>
       </div>
     </nav>
@@ -237,6 +241,17 @@
       </div>
     </section>
 
+    <!-- block explorer -->
+    <section data-page="explorer" aria-labelledby="h-explorer" hidden>
+      <div class="page-head"><div><h1 id="h-explorer">Explorer</h1><p class="lead">Look up every block, payment and address of the network.</p></div></div>
+      <form id="chain-search" class="hero-search" role="search">
+        <span data-icon="search"></span>
+        <input id="chain-q" type="search" placeholder="Block number, transaction, address (omt…) or coin" aria-label="Search the blockchain" spellcheck="false" autocomplete="off">
+        <button class="btn primary" type="submit">Search</button>
+      </form>
+      <div id="chain"></div>
+    </section>
+
     <!-- operator earnings -->
     <section data-page="guardian" aria-labelledby="h-guardian" hidden>
       <div class="page-head"><div><h1 id="h-guardian">Operator earnings</h1><p class="lead">For people who run a node. See what your node has earned and when locked amounts are released.</p></div></div>
@@ -328,6 +343,7 @@
         <div class="field"><label>Theme</label>
           <div class="seg" id="theme-seg" role="group" aria-label="Theme"><button type="button" data-set-theme="light"><span data-icon="sun"></span> Light</button><button type="button" data-set-theme="dark"><span data-icon="moon"></span> Dark</button><button type="button" data-set-theme="system">System</button></div>
         </div>
+        <label class="check"><input type="checkbox" id="expert-toggle"> <span><strong>Expert view</strong><br><span class="hint">Shows technical pages and details such as the network status and raw block data.</span></span></label>
         <div class="field"><label for="settings-lang">Language</label><select id="settings-lang" class="language"><option value="de">Deutsch</option><option value="en">English</option></select></div>
       </div>
       <div class="card narrow"><h2>About this wallet</h2><dl class="kv" id="about"></dl></div>

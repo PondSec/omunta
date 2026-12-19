@@ -26,3 +26,10 @@
   #vault-new-out, #vault-new-out * { visibility: visible; }
   #vault-new-out { position: absolute; left: 0; top: 0; }
 }
+
+.hero-search { position: relative; display: flex; gap: .5rem; align-items: center; margin-bottom: 1.25rem; }
+.hero-search > svg.i { position: absolute; left: .85rem; top: 50%; transform: translateY(-50%); color: var(--muted); width: 18px; height: 18px; }
+.hero-search input { height: 46px; padding-left: 2.5rem; font-size: 1rem; flex: 1; }
+.hero-search .btn { height: 46px; }
+body:not(.expert) .expert-only { display: none !important; }
+.chain-back { margin-bottom: 1rem; }

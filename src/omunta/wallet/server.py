@@ -22,12 +22,15 @@ import ipaddress
 import logging
 import os
 import secrets
+import re
 import time
+import urllib.error
 
 from .. import __version__
 from ..core import params as P
 from ..core.codec import Reject
 from ..http import HTTPError, Response, Router, jsonr, serve, static_handler
+from ..explorer.server import ALLOWED as CHAIN_ALLOWED, QUERY as CHAIN_QUERY
 from .service import DEFAULT_FEE, WalletService
 
 STATIC = os.path.join(os.path.dirname(__file__), "static")
@@ -205,6 +208,24 @@ class WalletApp:
         @r.get("/api/network")
         async def network(req):
             return jsonr(await self.call(svc.verifier.client.get, "/v1/status"))
+
+        async def chain(req):
+            # read-only block explorer inside the wallet: the same node endpoints the explorer may show
+            path = "/v1/" + req.path[len("/api/chain/"):]
+            if not CHAIN_ALLOWED.match(path):
+                raise HTTPError(404, "not an explorer endpoint")
+            qs = "&".join(f"{k}={v[0]}" for k, v in sorted(req.query.items()))
+            if qs and not CHAIN_QUERY.match(qs):
+                raise HTTPError(400, "bad query")
+
+            def go():
+                try:
+                    return 200, svc.verifier.client.get(path + ("?" + qs if qs else ""))
+                except urllib.error.HTTPError as e:
+                    return e.code, {"error": f"node answered {e.code}"}
+            status, body = await self.call(go)
+            return jsonr(body, status)
+        r.routes.append(("GET", re.compile(r"^/api/chain/.+$"), chain))
 
         return r
 

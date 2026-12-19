@@ -108,3 +108,12 @@ def test_shared_design_files_are_identical_in_all_apps():
     for name in SHARED:
         texts = {app: (d / name).read_bytes() for app, d in APPS.items()}
         assert len(set(texts.values())) == 1, name
+
+
+def test_wallet_explorer_proxy_only_allows_explorer_endpoints():
+    """UX-001a: /api/chain/ forwards only the read-only endpoints the public explorer allows."""
+    from omunta.wallet import server
+    ok = ["/v1/status", "/v1/registry/steps", "/v1/registry/step/12", "/v1/tx/" + "a" * 64, "/v1/address/omt" + "b" * 72]
+    bad = ["/v1/submit", "/v1/registry/step/x", "/v1/claim", "/v1/tx/../status"]
+    assert all(server.CHAIN_ALLOWED.match(p) for p in ok)
+    assert not any(server.CHAIN_ALLOWED.match(p) for p in bad)
