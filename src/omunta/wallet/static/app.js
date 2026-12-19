@@ -81,7 +81,7 @@ const SYNC = {
   conflict: ["Safety stop", "bad"],
   "not-synchronized": ["Connecting…", "warn"],
 };
-const VIEW_TITLE = { overview: "Overview", send: "Send", receive: "Receive", activity: "Activity", guardian: "Operator earnings",
+const VIEW_TITLE = { overview: "Overview", send: "Send", receive: "Receive", activity: "Activity", explorer: "Explorer", guardian: "Operator earnings",
   vault: "Vault", network: "Network", settings: "Backup & settings" };
 
 // ---------------------------------------------------------------- gate
@@ -179,6 +179,7 @@ function route() {
   if (v === "settings") loadAbout();
   const tx = location.hash.match(/^#activity\/([0-9a-f]{64})$/);
   if (tx) showTx(tx[1]); else $("#tx-detail").hidden = true;
+  if (v === "explorer") { const [, sub, arg] = location.hash.slice(1).split("/"); showChain(sub, arg); }
   OUI.closeNav();
 }
 window.addEventListener("hashchange", route);
@@ -543,5 +544,127 @@ $("#form-vault-join").addEventListener("submit", async (ev) => {
     $("#vault-join-msg").textContent = L("Vault key restored. Owner ID: ") + r.owner;
   } catch (e) { $("#vault-join-msg").textContent = e.message; }
 });
+
+// ---------------------------------------------------------------- block explorer (read-only node data via /api/chain/)
+const chain = (path) => api("chain/" + path);
+const statBox = (label, value, sub) => el("div", { class: "card stat" }, el("div", { class: "stat-label" }, label), el("div", { class: "stat-value" }, value), sub ? el("div", { class: "stat-sub" }, sub) : "");
+const CHAIN_TX = { finalized: ["Confirmed", "ok"], pending: ["Pending", "warn"], "partially-committed": ["Partly confirmed", "warn"], failed: ["Failed", "bad"], "failed-refunded": ["Failed, refunded", "bad"] };
+const CHAIN_COIN = { unspent: ["unspent", "ok"], spent: ["spent", "neutral"], "in-flight": ["being spent", "warn"] };
+const ctx = (s) => { const [t, k] = CHAIN_TX[s] || [s, "neutral"]; return badge(t, k); };
+const ccoin = (s) => { const [t, k] = CHAIN_COIN[s] || [s, "warn"]; return badge(t, k); };
+const raw = (o) => el("details", { class: "box expert-only" }, el("summary", {}, L("Technical details (raw data)")), el("pre", { class: "json" }, JSON.stringify(o, null, 2)));
+const back = () => el("div", { class: "chain-back" }, el("a", { href: "#explorer", class: "btn ghost sm" }, icon("arrow-left"), L("Explorer overview")));
+function ctable(head, rows, numeric = []) {
+  return el("div", { class: "table-wrap" }, el("table", {},
+    el("thead", {}, el("tr", {}, head.map((h, i) => el("th", { scope: "col", class: numeric.includes(i) ? "num" : "" }, L(h))))),
+    el("tbody", {}, rows.map((r) => el("tr", {}, r.map((c, i) => el("td", { class: numeric.includes(i) ? "num" : "" }, c)))))));
+}
+const clink = (href, text) => el("a", { href, class: "mono" }, text);
+function blockRows(records) {
+  return el("ul", { class: "list" }, records.map((r) => el("li", { class: "clickable", tabindex: "0", role: "link", onclick: () => { location.hash = "#explorer/block/" + r.step; },
+    onkeydown: (e) => { if (e.key === "Enter") location.hash = "#explorer/block/" + r.step; } },
+    el("span", { class: "ico-round" }, icon("blocks")),
+    el("div", { class: "grow" }, el("div", { class: "title" }, L("Block ") + r.step),
+      el("div", { class: "meta" }, r.signers.length + L(" signatures"), r.evidence ? badge("fraud proof", "bad") : "")),
+    el("div", { class: "num" }, r.round ? fmt(r.round.reward) : "–"))));
+}
+const CHAIN_VIEWS = {
+  async home() {
+    const [s, steps, txs] = await Promise.all([chain("status"), chain("registry/steps?limit=10"), chain("txs?limit=8").catch(() => null)]);
+    const from = Math.max(0, s.step - 10);
+    return [
+      el("div", { class: "grid" }, statBox(L("Latest block"), s.step, s.registry.rounds + L(" rounds confirmed")),
+        statBox(L("Coins issued"), fmt(s.registry.issued)), statBox(L("Reward per round"), fmt(s.registry.current_reward)),
+        statBox(L("Active guardians"), s.registry.active)),
+      el("div", { class: "grid two" },
+        el("div", { class: "card" }, el("div", { class: "card-head" }, el("h2", {}, L("Latest blocks")), el("a", { href: "#explorer/blocks/" + from, class: "small" }, L("All blocks"))),
+          blockRows(steps.records.slice().reverse())),
+        el("div", { class: "card" }, el("h2", {}, L("Latest payments")),
+          txs && txs.recent.length ? el("ul", { class: "list" }, txs.recent.map((t) => el("li", { class: "clickable", onclick: () => { location.hash = "#explorer/tx/" + t.txid; } },
+            el("span", { class: "ico-round out" }, icon("send")),
+            el("div", { class: "grow" }, el("div", { class: "title mono" }, short(t.txid)), el("div", { class: "meta" }, ctx(t.status))),
+            el("div", { class: "num" }, fmt(t.amount))))) : el("p", { class: "empty" }, L("No payments yet.")))),
+      raw(s)];
+  },
+  async blocks(from) {
+    const d = await chain("registry/steps?limit=25&from=" + Number(from || 0));
+    const first = d.records.length ? d.records[0].step : 0;
+    return [back(), el("div", { class: "card" }, el("h2", {}, L("All blocks")), blockRows(d.records.slice().reverse()),
+      el("div", { class: "pager" },
+        first + 25 < d.total ? el("a", { href: "#explorer/blocks/" + (first + 25) }, L("← Newer")) : el("span"),
+        first > 0 ? el("a", { href: "#explorer/blocks/" + Math.max(0, first - 25) }, L("Older →")) : el("span")))];
+  },
+  async block(k) {
+    const d = await chain("registry/step/" + Number(k));
+    const b = d.record.body, qc = d.record.qc;
+    const dl = el("dl", { class: "kv" });
+    kv(dl, [["Block hash", el("span", { class: "mono wrap" }, qc.value)], ["Previous block", el("span", { class: "mono wrap" }, b.parent)],
+      ["Round", b.round ? "slot " + b.round.slot + " · " + b.round.issued_at : L("none")],
+      ["Fees", b.fees.length], ["Payouts", b.claims.length], ["Fraud proofs", b.evidence.length],
+      ["Membership change", b.change ? b.change.kind || Object.keys(b.change)[0] : L("none")],
+      ["Signed by", qc.sigs.map((x) => x[0]).join(", ")]]);
+    return [back(), el("div", { class: "grid" }, statBox(L("Block"), k), statBox(L("New coins"), b.round ? fmt(d.summary.round.reward) : "–"),
+        statBox(L("Confirmed by"), qc.sigs.length, L("guardian signatures"))),
+      el("div", { class: "card" }, el("h2", {}, L("Block details")), dl,
+        el("div", { class: "pager" }, Number(k) > 0 ? el("a", { href: "#explorer/block/" + (Number(k) - 1) }, L("← Previous block")) : el("span"),
+          el("a", { href: "#explorer/block/" + (Number(k) + 1) }, L("Next block →")))),
+      raw(d.record)];
+  },
+  async tx(id) {
+    const d = await chain("tx/" + id);
+    const ins = d.tx.inputs.map((c) => [clink("#explorer/coin/" + c.id, short(c.id)), clink("#explorer/address/" + c.owner, short(c.owner)), fmt(c.amount)]);
+    const outs = (d.outputs || []).map((o) => [clink("#explorer/coin/" + o.id, short(o.id)), clink("#explorer/address/" + o.owner, short(o.owner)), fmt(o.amount)]);
+    return [back(), el("div", { class: "grid" }, statBox(L("Status"), ctx(d.status)), statBox(L("Network fee"), fmt(d.fee))),
+      el("div", { class: "card" }, el("h2", {}, L("Transaction ID")), el("div", { class: "copy-field" }, el("code", {}, id))),
+      el("div", { class: "card" }, el("h2", {}, L("From (coins spent)")), ctable(["Coin", "Owner", "Amount"], ins, [2])),
+      el("div", { class: "card" }, el("h2", {}, L("To (new coins)")), outs.length ? ctable(["Coin", "Owner", "Amount"], outs, [2]) : el("p", { class: "muted" }, L("New coins appear once every spent coin is confirmed."))),
+      raw(d)];
+  },
+  async address(a) {
+    const d = await chain("address/" + a);
+    return [back(), el("div", { class: "card" }, el("h2", {}, L("Address")), el("div", { class: "copy-field" }, el("code", {}, a))),
+      el("div", { class: "grid" }, statBox(L("Balance (unspent)"), fmt(d.unspent), L("as reported by the node")), statBox(L("Coins"), d.coins.length)),
+      el("div", { class: "card" }, el("h2", {}, L("Coins of this address")), d.coins.length ? ctable(["Coin", "Amount", "Status", "Spent in"], d.coins.map((c) => [
+        clink("#explorer/coin/" + c.coin.id, short(c.coin.id)), fmt(c.coin.amount), ccoin(c.status), c.spent_by ? clink("#explorer/tx/" + c.spent_by, short(c.spent_by)) : "–"]), [1])
+        : el("p", { class: "empty" }, L("No coins."))), raw(d)];
+  },
+  async coin(id) {
+    const d = await chain("coin/" + id);
+    const dl = el("dl", { class: "kv" });
+    kv(dl, [["Coin ID", el("span", { class: "mono wrap" }, id)], ["Owner", clink("#explorer/address/" + d.coin.owner, d.coin.owner)],
+      ["Origin", Object.keys(d.coin.origin)[0]], ["Spent in", d.spent_by ? clink("#explorer/tx/" + d.spent_by, short(d.spent_by)) : "–"]]);
+    return [back(), el("div", { class: "grid" }, statBox(L("Amount"), fmt(d.coin.amount)), statBox(L("Status"), ccoin(d.status))),
+      el("div", { class: "card" }, el("h2", {}, L("Coin")), dl), raw(d)];
+  },
+};
+async function showChain(sub, arg) {
+  const box = $("#chain");
+  box.replaceChildren(el("p", { class: "muted" }, L("Loading…")));
+  try {
+    const fn = CHAIN_VIEWS[sub] || CHAIN_VIEWS.home;
+    box.replaceChildren(...await fn(arg));
+  } catch (e) {
+    box.replaceChildren(back(), el("div", { class: "card" }, el("div", { class: "empty" }, icon("search"), L("Not found."), el("span", { class: "hint" }, e.message))));
+  }
+}
+$("#chain-search").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const q = $("#chain-q").value.trim().toLowerCase();
+  if (!q) return;
+  if (/^\d+$/.test(q)) { location.hash = "#explorer/block/" + q; return; }
+  if (ADDRESS.test(q)) { location.hash = "#explorer/address/" + q; return; }
+  if (/^[0-9a-f]{64}$/.test(q)) {
+    for (const kind of "tx coin address".split(" ")) {
+      try { const d = await chain(kind + "/" + q); if (kind !== "address" || d.coins.length) { location.hash = "#explorer/" + kind + "/" + q; return; } } catch { /* try next */ }
+    }
+  }
+  $("#chain").replaceChildren(back(), el("div", { class: "card" }, el("div", { class: "empty" }, icon("search"),
+    L("Nothing found. Enter a block number, an address starting with omt, or a 64-character transaction or coin ID."))));
+});
+
+// ---------------------------------------------------------------- expert view
+function applyExpert(on) { document.body.classList.toggle("expert", on); $("#expert-toggle").checked = on; }
+applyExpert(localStorage.getItem("omunta-expert") === "1");
+$("#expert-toggle").addEventListener("change", (e) => { localStorage.setItem("omunta-expert", e.target.checked ? "1" : "0"); applyExpert(e.target.checked); });
 
 boot();

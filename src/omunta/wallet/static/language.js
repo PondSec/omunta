@@ -159,6 +159,28 @@ const german = {
   "Slips created. Give each person one slip. A single slip is worthless.": "Zettel erstellt. Gib jeder Person einen Zettel. Ein einzelner Zettel ist wertlos.",
   "Vault key restored. Owner ID: ": "Tresorschlüssel wiederhergestellt. Besitzer-ID: ",
 
+  // explorer inside the wallet, expert view
+  "Look up every block, payment and address of the network.": "Schlage jeden Block, jede Zahlung und jede Adresse des Netzes nach.",
+  "Block number, transaction, address (omt…) or coin": "Blocknummer, Transaktion, Adresse (omt…) oder Coin",
+  "Search the blockchain": "Blockchain durchsuchen", "Search": "Suchen",
+  "For experts": "Für Fachleute", "Expert view": "Expertenansicht",
+  "Shows technical pages and details such as the network status and raw block data.": "Zeigt technische Seiten und Details wie den Netzstatus und rohe Blockdaten.",
+  "Confirmed": "Bestätigt", "Pending": "Ausstehend", "Partly confirmed": "Teilweise bestätigt", "Failed": "Fehlgeschlagen",
+  "Failed, refunded": "Fehlgeschlagen, erstattet", "unspent": "nicht ausgegeben",
+  "Technical details (raw data)": "Technische Details (Rohdaten)", "Explorer overview": "Explorer-Übersicht",
+  "Block ": "Block ", "Block": "Block", " signatures": " Signaturen", "Latest block": "Neuester Block", " rounds confirmed": " Runden bestätigt",
+  "Coins issued": "Ausgegebene Coins", "Reward per round": "Vergütung je Runde", "Latest blocks": "Neueste Blöcke", "All blocks": "Alle Blöcke",
+  "Latest payments": "Neueste Zahlungen", "← Newer": "← Neuer", "Older →": "Älter →",
+  "Block hash": "Block-Hash", "Previous block": "Vorheriger Block", "Fees": "Gebühren", "Payouts": "Auszahlungen", "Fraud proofs": "Betrugsbeweise",
+  "Membership change": "Mitgliedsänderung", "Signed by": "Signiert von", "New coins": "Neue Coins", "Confirmed by": "Bestätigt von",
+  "guardian signatures": "Guardian-Signaturen", "Block details": "Blockdetails", "← Previous block": "← Vorheriger Block", "Next block →": "Nächster Block →",
+  "From (coins spent)": "Von (verwendete Coins)", "To (new coins)": "An (neue Coins)", "Owner": "Besitzer",
+  "New coins appear once every spent coin is confirmed.": "Neue Coins erscheinen, sobald jeder verwendete Coin bestätigt ist.",
+  "Balance (unspent)": "Guthaben (nicht ausgegeben)", "as reported by the node": "laut Knoten", "Coins": "Coins",
+  "Coins of this address": "Coins dieser Adresse", "Spent in": "Ausgegeben in", "No coins.": "Keine Coins.", "Coin ID": "Coin-ID",
+  "Not found.": "Nicht gefunden.",
+  "Nothing found. Enter a block number, an address starting with omt, or a 64-character transaction or coin ID.": "Nichts gefunden. Gib eine Blocknummer ein, eine Adresse, die mit omt beginnt, oder eine 64-stellige Transaktions- oder Coin-ID.",
+
   // network
   "Technical information about the test network this wallet is connected to.": "Technische Angaben zum Testnetz, mit dem diese Wallet verbunden ist.",
   "Network fingerprint": "Netz-Fingerabdruck", "Profile": "Profil", " (fast test timing)": " (beschleunigter Testtakt)",

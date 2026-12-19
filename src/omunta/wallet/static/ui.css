@@ -144,7 +144,9 @@ svg.i.xl { width: 28px; height: 28px; stroke-width: 1.5; }
 .topbar .search { flex: 0 1 460px; position: relative; margin: 0 auto; }
 .topbar .search svg.i { position: absolute; left: .65rem; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .topbar .search input { height: 32px; padding-left: 2rem; background: var(--surface); font-size: .88rem; }
-.nav-toggle { display: none; }
+/* the menu button collapses the side bar on wide screens and opens it as a drawer on narrow ones */
+body.nav-collapsed .shell { grid-template-columns: 0 minmax(0, 1fr); background: var(--bg); }
+body.nav-collapsed .sidebar { display: none; }
 
 .sidebar {
   grid-area: side; position: sticky; top: var(--topbar); align-self: start;
@@ -436,9 +438,9 @@ pre.json { background: var(--surface-2); border: 1px solid var(--line); border-r
 /* ------------------------------------------------------------------ responsive */
 @media (max-width: 900px) {
   .shell { grid-template-columns: minmax(0, 1fr); grid-template-areas: "top" "main" "status"; background: var(--bg); }
-  .nav-toggle { display: inline-flex; }
+  body.nav-collapsed .sidebar { display: flex; }
   .sidebar {
-    position: fixed; top: var(--topbar); left: 0; bottom: 0; width: min(300px, 86vw); height: auto; z-index: 30;
+    position: fixed; top: var(--topbar); left: 0; bottom: 0; width: min(300px, 86vw); height: calc(100vh - var(--topbar)); z-index: 30;
     transform: translateX(-102%); transition: transform .2s ease; border-right: 1px solid var(--line);
   }
   body.nav-open .sidebar { transform: none; }
