@@ -166,8 +166,31 @@ def export(ledger, *, compact=False) -> dict:
         if compact:
             snap["format"] = COMPACT
             snap["registry"]["configs"] = compact_configs(snap["registry"]["configs"])
-        encode(snap["registry"])   # canonical and bounded per part
+        if "live" in reg.s.get("ocgp", {}):
+            live_bytes(snap)
+        else:
+            encode(snap["registry"])   # canonical and bounded per part
         return snap
+
+
+def live_bytes(snap):
+    """Bound a local AQ7 checkpoint independently from the network frame limit."""
+    from .core.codec import _check
+    from .heal.manifest import snapshot_bytes
+    _check(snap)
+    return snapshot_bytes(snap)
+
+
+def load_live(raw):
+    import json
+    from .heal.manifest import MAX_SNAPSHOT
+    require(0 < len(raw) <= MAX_SNAPSHOT, "live checkpoint size")
+    try:
+        snap = json.loads(raw.decode("ascii"))
+        require(live_bytes(snap) == raw, "noncanonical live checkpoint")
+    except (ValueError, RecursionError, KeyError, TypeError) as exc:
+        raise Reject("invalid live checkpoint") from exc
+    return snap
 
 
 def attest(snap: dict, seat: str, seed: bytes) -> list:
@@ -176,7 +199,8 @@ def attest(snap: dict, seat: str, seed: bytes) -> list:
     return [seat, sig]
 
 
-def verify(snap: dict, genesis_chain: str, genesis_config: ConfigView, trusted: set[str] = frozenset()) -> dict:
+def verify(snap: dict, genesis_chain: str, genesis_config: ConfigView, trusted: set[str] = frozenset(),
+           *, live_aq7=False) -> dict:
     """Check a snapshot against the explicit checkpoint rule. Returns parsed parts."""
     require(fields(snap, FIELDS) and snap["format"] in (FORMAT, COMPACT), "snapshot fields")
     require(snap["chain"] == genesis_chain, "snapshot for another chain")
@@ -190,9 +214,14 @@ def verify(snap: dict, genesis_chain: str, genesis_config: ConfigView, trusted: 
     require([c.version for c in configs] == list(range(len(configs))), "configuration versions")
     require(configs[0].wire() == genesis_config.wire(), "first configuration differs from genesis")
     trust = {genesis_config.digest} | set(trusted)
-    # v0.28: the seat layout and the quorum rule never change after genesis;
-    # every carried configuration is checked under the genesis rule.
-    require(all(c.geometry == genesis_config.geometry for c in configs), "configuration geometry or quorum rule differs from genesis")
+    # Only the caller's validated genesis may enable a changed layout.
+    for previous, successor in zip(configs, configs[1:]):
+        if previous.geometry == successor.geometry:
+            continue
+        require(live_aq7, "configuration geometry or quorum rule differs from genesis")
+        from .v32.live import check_step
+        check_step(previous.geometry, successor.geometry)
+        require(successor.digest in trust, "untrusted AQ7 transition in snapshot")
     anchor = snap["anchor"]
     require(fields(anchor, "body ready qc") and type(anchor["body"]) is dict, "anchor record")
     body = anchor["body"]
@@ -224,6 +253,11 @@ def restore(ledger, snap: dict, parsed: dict) -> None:
     reg.s = state_unwire(r["s"])
     reg.absorbed = set(r["absorbed"])
     reg.configs = parsed["configs"]
+    reg.geometry = reg.configs[-1].geometry
+    if reg.ocgp is not None:
+        reg.ocgp.geometry = reg.geometry
+    require(set(reg.s["seats"]) == set(reg.geometry.seats), "snapshot seats differ from configuration")
+    require(reg._config(reg.s, reg.s["version"]) == reg.configs[-1], "snapshot roster differs from configuration")
     reg.vote_contexts = [tuple(v) for v in r["vote_contexts"]]
     reg.check_invariants()
     require(reg.state_root() == parsed["root"], "restored state root")

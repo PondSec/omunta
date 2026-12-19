@@ -25,7 +25,7 @@ from . import storage as S
 from .core import coins as C, evidence as ev, messages as M, pq
 from .core.certs import ConfigView, check_qc, check_ready
 from .core.codec import H, MAX_WIRE, Reject, decode, encode, fields, hexstr, integer, require
-from .core.params import AQ7_BATCH_PROFILE
+from .core.params import AQ7_BATCH_PROFILE, AQ7_LIVE_PROFILE
 from .core.registry import REGISTRY, Registry, step_value
 
 SCHEMA = """
@@ -118,7 +118,8 @@ class Ledger:
     def _install_snapshot(self, snap: dict, trusted: set, persist: bool) -> None:
         require(self.reg.fee_proofs is None, "seal references require full replay from genesis")
         from . import snapshot as SN
-        parsed = SN.verify(snap, self.chain, self.reg.configs[0], trusted)
+        parsed = SN.verify(snap, self.chain, self.reg.configs[0], trusted,
+                           live_aq7=self.params.profile == AQ7_LIVE_PROFILE)
         SN.restore(self, snap, parsed)
         if persist:
             SN.apply_coins(self, snap)
@@ -152,6 +153,9 @@ class Ledger:
         self.db.execute("CREATE TABLE IF NOT EXISTS snapshot(id INTEGER PRIMARY KEY CHECK(id=1), data BLOB NOT NULL, "
                         "trusted BLOB NOT NULL)")
         stored = self.db.execute("SELECT data, trusted FROM snapshot").fetchone()
+        live = self.params.profile == AQ7_LIVE_PROFILE
+        if live:
+            from . import snapshot as SN
         if snapshot is not None:
             require(stored is None and self.db.execute("SELECT COUNT(*) FROM registry").fetchone()[0] == 0,
                     "a snapshot can only start a new data directory")
@@ -160,10 +164,12 @@ class Ledger:
             # apply_coins; the stored copy only re-installs the registry part on
             # reopen. Keeping them out keeps large snapshots within MAX_WIRE.
             stored_snap = dict(snapshot, coin_records=[], evidence=[])
-            self.db.execute("INSERT INTO snapshot VALUES(1,?,?)", (S.store(stored_snap), S.store(sorted(trusted))))
+            data = SN.live_bytes(stored_snap) if live else S.store(stored_snap)
+            self.db.execute("INSERT INTO snapshot VALUES(1,?,?)", (data, S.store(sorted(trusted))))
             self.db.execute("INSERT INTO registry VALUES(?,?)", (snapshot["step"] - 1, S.store(snapshot["anchor"])))
         elif stored is not None:
-            self._install_snapshot(S.load(stored[0]), set(S.load(stored[1])), persist=False)
+            snap = SN.load_live(stored[0]) if live else S.load(stored[0])
+            self._install_snapshot(snap, set(S.load(stored[1])), persist=False)
         sealed_decisions = []
         for (rec,) in self.db.execute("SELECT record FROM registry WHERE step >= ? ORDER BY step",
                                       (self.reg.step,)):

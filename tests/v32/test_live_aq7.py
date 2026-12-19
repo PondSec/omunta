@@ -124,3 +124,40 @@ def test_shrink_after_six_shortfalls_and_keep_reserves():
         assert account["seat"] is None and account["exit_until"] >= 120 + w.params.lock_rounds
     w.step()
     w.reg.check_invariants()
+
+
+def test_snapshot_after_growth_requires_independent_trust(tmp_path):
+    from omunta import snapshot
+    from omunta.core import pq
+    from omunta.core.codec import MAX_WIRE
+    from omunta.ledger import Ledger
+    from test_resize_replay import certify
+
+    w = growth_world()
+    led = Ledger(w.genesis)
+    led.reg = w.reg
+    w.apply = lambda body, ready=None: certify(w, led, body, ready)
+    plan = w.reg.s["ocgp"]["plan"]["hash"]
+    w.step({"kind": "freeze", "plan": plan}, with_round=False)
+    reports = [w.freeze_report(seat, []) for seat in sorted(w.reg.config().eligible)]
+    w.step({"kind": "seal", "plan": plan, "reports": reports, "proofs": []}, with_round=False)
+    w.step({"kind": "handover", "plan": plan}, with_round=False)
+    w.step()
+    snap = snapshot.export(led, compact=True)
+    root, coins, configs = snapshot._digests(snap)
+    msg = snapshot.attestation_message(w.chain, w.reg.step, w.reg.head, root, coins, configs)
+    snap["attestations"] = [[seat, pq.sign(seed, msg)] for seat, seed in sorted(w.seat_seeds().items())]
+    assert len(snapshot.live_bytes(snap)) > MAX_WIRE
+    with pytest.raises(Reject, match="untrusted"):
+        Ledger(w.genesis, snapshot=snap)
+    trusted = {w.reg.config().digest}
+    with pytest.raises(Reject, match="geometry"):
+        snapshot.verify(snap, w.chain, w.reg.config(0), trusted)
+    path = str(tmp_path / "restored.db")
+    restored = Ledger(w.genesis, path, snapshot=snap, trusted_configs=trusted)
+    restored.close()
+    reopened = Ledger(w.genesis, path)
+    assert reopened.reg.geometry == reopened.reg.ocgp.geometry == layout(8)
+    assert reopened.reg.state_root() == root
+    reopened.close()
+    led.close()
