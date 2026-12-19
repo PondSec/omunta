@@ -16,7 +16,7 @@ from hashlib import sha3_256
 
 from . import pq
 from .codec import H, MAX_ITEMS, MAX_WIRE, canonical, decode, encode, fields, hexstr, integer, require
-from .params import AQ7_PROFILES, Params, parse as parse_params
+from .params import AQ7_LIVE_PROFILE, AQ7_PROFILES, Params, parse as parse_params
 from .quorum import Geometry, NAME, geometry
 from .rewards import MAX_ROSTER, delivery_task_bound
 
@@ -206,6 +206,12 @@ def validate(g: object) -> dict:
     # genesis profile (``Params.quorum_rule``); q7 refuses any layout other
     # than 7 regions x 4 seats, unknown profiles were refused by parse_params.
     geo = geometry(g["geometry"], params.quorum_rule)
+    if params.profile == AQ7_LIVE_PROFILE:
+        from ..v32.live import layout, POLICY
+        require(geo == layout(geo.per_region), "live AQ7 requires canonical seat names")
+        floor = layout(POLICY.floor_n)
+        require(params.cohort_seat_cap < floor.min_blocking_keys(), "cohort cap unsafe at AQ7 floor")
+        require(params.full_task_limit <= delivery_task_bound(floor.n), "delivery limit unsafe at AQ7 floor")
     if params.weighted_rewards:
         require(params.full_task_limit <= delivery_task_bound(geo.n), "too many delivery receipts for a bounded round")
     ops = g["operators"]
