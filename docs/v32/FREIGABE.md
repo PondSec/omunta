@@ -32,7 +32,7 @@ bleibt als Verfahrensliste für einen Build gültig; Abgleich in Abschnitt 5.
 | Ö1 | Privates Testnetz P1–P6 erfüllt, 30-Tage-Lauf ausgewertet | Auswertung | PERF-001d |
 | Ö2 | Alle P0-Einträge ERLEDIGT | TODO.md-Übersicht | alle P0 |
 | Ö3 | Faire, erreichbare Vergütung und beschränkte Wartezeit neuer Teilnehmer | Tests | PAY-001, PAY-001g |
-| Ö4 | Sybil-Annahmen ausdrücklich dokumentiert und in der UI sichtbar | Bericht, UI | SYBIL-001, UX-001 |
+| Ö4 | Sybil-Annahmen ausdrücklich dokumentiert und in der UI sichtbar | Bericht, UI | SYBIL-001, SYBIL-002, UX-001 |
 | Ö5 | Externe Sicherheitsprüfung ohne offene kritische Befunde | Prüfbericht | RELEASE-001d |
 | Ö6 | Rechtliche Beurteilung, Datenschutz, Impressum, Lizenz | schriftlich | RELEASE-001e, RELEASE-001f |
 | Ö7 | Reproduzierbare Builds, signierte Testartefakte, Prüfsummen | zwei identische Builds | RELEASE-001b |

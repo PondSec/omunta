@@ -34,7 +34,7 @@ stays valid as a procedure list for a build; comparison in section 5.
 | Ö1 | Private test network P1–P6 met, 30-day run evaluated | evaluation | PERF-001d |
 | Ö2 | All P0 entries ERLEDIGT | TODO.md overview | all P0 |
 | Ö3 | Fair, reachable compensation and bounded wait for new participants | tests | PAY-001, PAY-001g |
-| Ö4 | Sybil assumptions explicitly documented and visible in the UI | report, UI | SYBIL-001, UX-001 |
+| Ö4 | Sybil assumptions explicitly documented and visible in the UI | report, UI | SYBIL-001, SYBIL-002, UX-001 |
 | Ö5 | External security review without open critical findings | review report | RELEASE-001d |
 | Ö6 | Legal assessment, data protection, legal notice, licence | in writing | RELEASE-001e, RELEASE-001f |
 | Ö7 | Reproducible builds, signed test artifacts, checksums | two identical builds | RELEASE-001b |

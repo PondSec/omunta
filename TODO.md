@@ -19,10 +19,10 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 3 | 12 | 8 | 0 | 0 | 21 | 0 | 0 | 44 |
-| P1 | 9 | 5 | 12 | 0 | 6 | 8 | 0 | 0 | 40 |
+| P1 | 10 | 5 | 12 | 0 | 6 | 8 | 0 | 0 | 41 |
 | P2 | 3 | 1 | 5 | 0 | 1 | 3 | 0 | 0 | 13 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **16** | **18** | **26** | **0** | **7** | **32** | **1** | **0** | **100** |
+| **Summe** | **17** | **18** | **26** | **0** | **7** | **32** | **1** | **0** | **101** |
 
 Offene P0-Einträge (23): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
@@ -63,7 +63,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 |---|---|---|
 | Lokales Labor | **freigegeben für Forschung** | Tests und Labore laufen lokal mit Wegwerfschlüsseln; siehe BASE-001 für offene Fehler |
 | Privates Testnetz (eigene Rechner) | **nicht freigegeben** | RELEASE-001a, PERF-001c/d, BASE-001 grün in CI auf dem Endstand |
-| Öffentliches Testnetz | **nicht freigegeben** | SCALE-001, PAY-001, SYBIL-001, RELEASE-001d/e/f (externe Prüfung, Recht, Lizenz) |
+| Öffentliches Testnetz | **nicht freigegeben** | SCALE-001, PAY-001, SYBIL-001, SYBIL-002, RELEASE-001d/e/f (externe Prüfung, Recht, Lizenz) |
 | Mainnet | **nicht freigegeben** | alle P0, externe Prüfung, Rechtsklärung, unabhängige Betreiber (RELEASE-001), ECON-001 |
 
 ## Wiederaufnahme
@@ -955,6 +955,18 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-18
 - Abnahmenachweis: [§12](docs/v32/aq7/SYBIL_RESISTANCE.md), `python -m pytest -q tests/v32/test_unit_rotation.py` 12/12 einschließlich Grenzwerten 41, 31, 23 und 18 von 700 für vier Beispielbudgets.
 
+### SYBIL-002 – Sybil-Annahmen vor öffentlichem Netzbetrieb prüfen
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Zulassung und öffentliche Freigabe
+- Abhängigkeiten: SYBIL-001, POCC-001, POCC-002
+- Abnahme: Dokumentierte Entscheidung über Vollbesetzung, Mehrfachmandate und Nachweise gemeinsamer Kontrolle. Unabhängige Prüfung der Annahmen und WAN-Messungen zu ungleichen Strömen, Ausfällen, Prüfermehrheiten und tatsächlichen Kosten. Grenzen in der UI sichtbar (Ö4).
+- Stand: Gegenbeispiele und bedingte Laborgrenzen liegen vor. Kein Nachweis unabhängiger Betreiber, keine Freigabe für öffentliche Netze.
+- Beleg: [Grenzen §§9–14 und 18](docs/v32/aq7/SYBIL_RESISTANCE.md), [Ö4](docs/v32/FREIGABE.md)
+- Restarbeit: Sitzregel entscheiden, unabhängige Prüfung und WAN-Messprotokolle mit Betreiberzuordnung und Kostenbelegen einholen, UI prüfen.
+- Verantwortlich: Projektleitung und unabhängige Prüfung
+- Aktualisiert: 2026-12-19
+
 ### VAULT-001 – Vom lokalen Modell zum privaten Mehrprozess-Testnetz
 - Status: IN_ARBEIT
 - Priorität: P1
@@ -1337,6 +1349,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-19 | SYBIL-002 | OFFEN | Öffentliche Betriebsnachweise und Sitzentscheidung gesondert in Ö4 nachverfolgt. | Keine Netzfreigabe. |
 | 2026-12-19 | SYBIL-001 | IN_PRUEFUNG | §18 belegt die wirtschaftliche Grenze durch zwei Tarife bei identischen Nachweisen. Gleitende Zeitfenster dürfen nicht addiert werden. | Externe Nachweise offen. |
 | 2026-12-19 | SYBIL-001 | IN_PRUEFUNG | Die strikte Qualifikationsfunktion bestätigt 177 von 180 Epochen für eine, zwei und vier Einheiten. Je Einheit mindestens 2.212.500.000 Nutzbytes im Modell. Fehlende letzte Epoche ergibt trotz gleicher Gesamtmenge null Gewicht. | Externe Nachweise offen. |
 | 2026-12-19 | SYBIL-001 | IN_PRUEFUNG | Gleicher Registry-Digest, zwei externe Kontrollannahmen. Ein Betreiber kontrolliert je nach Annahme einen oder alle 28 Sitze. Alle drei statischen Grenzen wechseln im Test. | Externe Nachweise offen. |
