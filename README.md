@@ -86,6 +86,7 @@ A [separate recovery experiment](docs/v32/aq7/SYBIL_RESISTANCE.en.md#16-pocc-002
 The [Sybil assessment](docs/v32/aq7/SYBIL_RESISTANCE.en.md#18-sybil-001--economic-limit) establishes a conditional minimum of 2.2125 GB per qualified unit over 180 epochs in the strict default model.
 It guarantees no positive cash cost per identity. Keys, tickets, addresses and regions cannot establish independent operators. Public deployment remains unapproved.
 The [strict registry audit](src/omunta/audit/sybil.py) checks static seat and probe bounds against externally verified control groups.
+The [offline seat planner](tools/v32/plan_control_rotation.py) rotates 28 seats among at least 42 independently verified control groups. Each group can hold one seat. Missing nominees stop the plan. This experiment cannot change a live committee.
 A [lab audit for fixed unit rotations](docs/v32/aq7/SYBIL_RESISTANCE.en.md#12-sybil-001a--fixed-unit-rotation-lab-only) checks coalition limits given externally established control groups.
 Details, measurements and open problems: [Sybil resistance](docs/v32/aq7/SYBIL_RESISTANCE.en.md).
 

@@ -425,6 +425,16 @@ independent of who owns the new keys.
 
 ## 6.4 Admission and rotation today
 
+An offline planner studies a different trust assumption for 28 seats.
+An independent process verifies common control and freezes an ordered
+list of at least 42 distinct operator groups, each with one nominated
+unit and signing key. Each election advances a circular window of 28
+groups by seven positions. One seat changes per region. Every group
+gets equal time over a full cycle, irrespective of how many credentials
+it holds. A missing scheduled nominee stops the plan. This gives up
+unconditional filling of vacancies and capacity-proportional selection.
+False group labels invalidate the limit. The planner has no consensus role.
+
 In the reference profile, new guardians enter only through certified membership
 changes, that is, with the consent of the current quorum, after a probation in
 which they prove liveness. Founders are replaced gradually. A model that allows
