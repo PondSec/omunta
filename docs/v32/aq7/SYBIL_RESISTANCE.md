@@ -750,3 +750,52 @@ Die Prüfung braucht externe Belege für gemeinsame Kontrolle.
 Kontrollszenarien und die Qualifikationsgrenzen. Vor öffentlichem Betrieb
 bleiben die Sitzregel, unabhängige Prüfung und WAN-Belege offen. Keines
 der Profile garantiert Aufteilungsneutralität über Kohorten hinweg (§10).
+
+## 19. SYBIL-002 – Sitzregel für eine geprüfte Liste
+
+Für das isolierte Gremium mit 28 Sitzen gilt **höchstens ein gleichzeitiger
+Sitz je geprüfter Kontrollgruppe**. Kapazität begründet die Zulassung.
+Weitere Einheiten bringen keine zusätzlichen Amtszeiten. Damit entfallen
+proportionale Auswahl und bedingungslose Vollbesetzung (§10). Die Regel
+braucht eine externe Stelle oder ein Prüfverfahren, das gemeinsame Kontrolle
+erkennt. Sie löst das Sybil-Problem für einen offenen, erlaubnisfreien Zugang
+nicht.
+
+Vor der ersten Wahl wird die vollständige unabhängig geprüfte Reihenfolge
+mit einer qualifizierten Einheit und einem Signierschlüssel je Gruppe fixiert.
+Keine Gruppierung nach Selbstauskunft, Adressen, Tickets oder Schlüsseln.
+Ungeklärte Kontrolle ausschließen. Die Reihenfolge unabhängig von den
+Bewerbungen veröffentlichen und authentisieren. Der Planer prüft Konsistenz.
+Der SHA-256-Digest bindet die Warteliste. Er belegt weder Eigentum noch eine
+unvoreingenommene Anfangsreihenfolge.
+
+Bei N ≥ 42 Gruppen belegt Zeile r die Positionen (7r + j) modulo N für
+Regionen j = 0…6. Wahl t nutzt Zeilen t bis t + 3 auf festen Plätzen r
+modulo 4. Die 28 aufeinanderfolgenden Positionen sind verschieden. Bei jedem
+Übergang wechseln genau sieben. Auch bei der folgenden Wahl kann eine
+ausgeschiedene Zeile noch nicht zurückkehren, denn sechs Zeilen umfassen 42
+verschiedene Positionen. Die Periode beträgt 4N / ggT(N, 28), weil sowohl
+Listenversatz als auch Platzindex zurückkehren müssen. Jede Gruppe tritt
+gleich häufig ein und bleibt vier Wahlperioden, auch über die Zyklusgrenze.
+
+Nur synthetische Daten verwenden. Beide Eingaben sind JSON-Listen von
+Tripeln mit den Kennungen für Gruppe, Einheit und öffentlichen Signierschlüssel
+als Zeichenketten. Die erste Liste fixiert die Reihenfolge. Die zweite enthält
+die erneut geprüften zugelassenen Nominierungen der jeweiligen Wahl.
+Jede Kennung muss in ihrer Spalte eindeutig sein. Beispiel ab Projektwurzel:
+
+```sh
+python -c 'import json; print(json.dumps([[f"d{i}", f"u{i}", f"k{i}"] for i in range(43)]))' > frozen.json
+PYTHONPATH=src python tools/v32/plan_control_rotation.py frozen.json frozen.json --election 0 --probers 15 --faults 7 > term0.json
+PYTHONPATH=src python tools/v32/plan_control_rotation.py frozen.json frozen.json --election 1 --previous term0.json --probers 15 --faults 7 > term1.json
+```
+
+Das Beispiel nimmt unveränderte Zulassungen an. Vertrauenswürdigen Vorgänger
+und tatsächliche Anzahl verschiedener zugewiesener Prüfer verwenden.
+Absprachen und weitere Ausfälle zusammen zählen. Die statische Grenze liegt
+bei sieben mit 15 Prüfern und bei einem mit drei Prüfern. Diese Grenze ist
+eine Annahme. Fehlende Nominierungen oder ein unpassender Vorgänger stoppen
+die Planung. Kein stiller Ersatz, Neustart oder Verlängern abgelaufener
+Mandate. Wiederanlauf, Änderungen der Mitgliedschaft, unabhängige Prüfung und
+zertifizierte Übergabe bleiben Voraussetzungen für den Betrieb. Das Werkzeug
+signiert und übermittelt keine Konfiguration.

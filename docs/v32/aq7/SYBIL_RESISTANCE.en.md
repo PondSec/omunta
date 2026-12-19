@@ -713,3 +713,47 @@ Run `python -m pytest -q tests/v32/test_sybil_audit.py` for the two
 control scenarios and the qualification boundaries. Public deployment still
 requires a seat policy, independent review and WAN evidence. Neither profile
 guarantees split neutrality across cohorts (§10).
+
+## 19. SYBIL-002 – Seat policy for a verified roster
+
+For an isolated 28-seat committee choose **one concurrent seat per verified
+control group**. Capacity determines eligibility. Extra units confer no
+additional turns. This deliberately sacrifices proportional selection and
+unconditional occupancy (§10). The rule depends on an external authority or
+review process capable of detecting common control. It cannot provide open,
+permissionless Sybil resistance.
+
+Freeze the complete independently reviewed group list and its order before
+the first term. Specify one qualified unit and one signing key per group.
+Never infer groups from self-declarations, addresses, tickets or keys. Reject
+unresolved ownership. Publish and authenticate the order independently of
+candidate submissions. The planner checks consistency only. A SHA-256 digest
+binds the queue but cannot certify ownership or prevent a biased initial order.
+
+For N ≥ 42 groups, row r takes positions (7r + j) modulo N for regions
+j = 0…6. Term t uses rows t through t + 3, in permanent slots r modulo 4.
+The 28 consecutive positions are distinct. Exactly seven change at each
+transition. A departing row cannot return in the next incoming row either:
+six rows span 42 distinct positions. The period is 4N / gcd(N, 28) since
+both the queue offset and slot index must reset. Each group enters equally
+often and stays four terms, including across wraparound.
+
+Use synthetic data only. Both inputs are JSON arrays of triples containing
+the group, unit and public signing key identifiers as strings. The first
+input fixes order. The second lists the rechecked eligible nominees for that
+term. Each identifier must be unique in its column. Example from the repo root:
+
+```sh
+python -c 'import json; print(json.dumps([[f"d{i}", f"u{i}", f"k{i}"] for i in range(43)]))' > frozen.json
+PYTHONPATH=src python tools/v32/plan_control_rotation.py frozen.json frozen.json --election 0 --probers 15 --faults 7 > term0.json
+PYTHONPATH=src python tools/v32/plan_control_rotation.py frozen.json frozen.json --election 1 --previous term0.json --probers 15 --faults 7 > term1.json
+```
+
+The example assumes unchanged eligibility. Supply a trusted predecessor and
+the actual number of distinct assigned probers. Count collusion and all other
+failures together. With 15 probers the static limit is seven, with three it
+is one. This is a declared bound, not an observation. A missing nominee or
+mismatched predecessor stops planning. Never silently substitute a standby,
+start a fresh cycle or extend expired mandates. Recovery, changing membership,
+independent verification and a certified handover remain prerequisites for
+deployment. The tool neither signs nor submits a configuration.
