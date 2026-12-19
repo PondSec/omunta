@@ -1,6 +1,6 @@
 # Sybil-Resistenz mit PoCC im Protokollpfad (POCC-002, SYBIL-001)
 
-**Stand:** 18. Dezember 2026 · Profil `v32-pocc` (Forschungsprofil, nur über die Genesis wählbar)
+**Stand:** 19. Dezember 2026 · Profil `v32-pocc` (Forschungsprofil, nur über die Genesis wählbar)
 · Regeln: [PROTOCOL.md § POCC-002](../PROTOCOL.md#pocc-002--v32-pocc) · Code:
 [ocgp/pocc.py](../../../src/omunta/ocgp/pocc.py)
 
@@ -718,3 +718,35 @@ verbergende Commitments, dauerhafte Verwahrung und spätere Zustellung
 ehrlicher Öffnungen. Die Tests belegen weder Fortschritt im Netz noch
 Geheimhaltung, Betreiberunabhängigkeit oder Schutz bei adaptiven Fehlern.
 Beide aktiven Profile behalten die in §16 beschriebene Wahlmöglichkeit.
+
+## 18. SYBIL-001 – Wirtschaftliche Grenze
+
+**Das Protokoll garantiert keine positiven Mindestausgaben je Identität.**
+Ein zusätzlicher Schlüssel allein erhält keine Kapazität. Für eine
+qualifizierte Einheit im strikten Standardprofil folgt aus §§9–11 eine
+bedingte Ressourcenuntergrenze. Messen ehrliche Mehrheiten gleichzeitige,
+getrennte Ströme, müssen in 177 von 180 Epochen jeweils mindestens
+5.000.000 bit/s für 20 Sekunden belegt sein. Das ergibt mindestens
+2.212.500.000 Nutzbytes. Die letzte Epoche muss ebenfalls zählen.
+Die Menge gilt für ein gleitendes Fenster. Wer aufeinanderfolgende Fenster
+addiert, zählt überlappenden Verkehr mehrfach.
+
+Zwei Betreiber liefern dieselben signierten Nachweise. Einer mietet
+Kapazität nach Verbrauch. Der andere hat noch freie Speicher-, Rechen-,
+Strom- und Netzkapazität in einem Pauschalvertrag. Innerhalb des Kontingents
+bleibt seine Rechnung bei einer weiteren qualifizierten Einheit gleich.
+Beide verbrauchen reale Ressourcen und können unterschiedliche
+Opportunitätskosten haben. Die Registry kennt keinen der Verträge. Auch
+bei fehlerfreier Messung folgt keine positive Untergrenze für Geldzahlungen.
+
+Schlüssel, Tickets, IP-Adressen und Regionen belegen keine unabhängigen
+Menschen. In derselben Konfiguration mit 28 Sitzen kann ein Betreiber
+bei getrennter Kontrolle einen Sitz oder bei gemeinsamer Kontrolle alle
+28 Sitze halten. Der Konfigurationsdigest bleibt gleich. Die Aussagen über
+Verfügbarkeit, Quorenschnittmenge und Prüfermehrheiten ändern sich alle.
+Die Prüfung braucht externe Belege für gemeinsame Kontrolle.
+
+`python -m pytest -q tests/v32/test_sybil_audit.py` prüft beide
+Kontrollszenarien und die Qualifikationsgrenzen. Vor öffentlichem Betrieb
+bleiben die Sitzregel, unabhängige Prüfung und WAN-Belege offen. Keines
+der Profile garantiert Aufteilungsneutralität über Kohorten hinweg (§10).

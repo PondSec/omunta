@@ -2,7 +2,7 @@
 
 *English version of [SYBIL_RESISTANCE.md](SYBIL_RESISTANCE.md). If the two differ, the German file is the reference.*
 
-**As of:** 18 December 2026 · profile `v32-pocc` (research profile, selectable only via the genesis)
+**As of:** 19 December 2026 · profile `v32-pocc` (research profile, selectable only via the genesis)
 · rules: [PROTOCOL.en.md § POCC-002](../PROTOCOL.en.md#pocc-002--v32-pocc) · code:
 [ocgp/pocc.py](../../../src/omunta/ocgp/pocc.py)
 
@@ -683,3 +683,33 @@ hiding commitments, durable custody and eventual delivery of honest
 openings. The tests do not establish network liveness, secrecy, operator
 independence or security against adaptive faults. Both active profiles
 retain the withholding choice described in §16.
+
+## 18. SYBIL-001 – Economic limit
+
+**The protocol guarantees no positive minimum cash outlay per identity.**
+Creating an extra key alone earns no capacity. For a qualified unit in
+the strict default profile, §§9–11 give a conditional resource floor.
+With honest majorities measuring simultaneous disjoint streams, 177 of
+180 epochs must each support at least 5,000,000 bit/s for 20 seconds.
+That is at least 2,212,500,000 payload bytes. The latest epoch must also
+qualify. This volume covers one rolling window. Adjacent windows overlap,
+so adding their totals would count traffic twice.
+
+Consider two operators producing the same signed evidence. One rents
+capacity by the byte. The other already has idle storage, processing,
+power and connectivity under a fixed contract with spare allowance.
+Within that allowance the second operator's bill stays constant when
+one more unit qualifies. Both can consume real resources and face different
+opportunity costs. The registry observes neither contract. No positive
+cash floor follows even if every measurement is accurate.
+
+Keys, tickets, IP addresses and regions cannot establish independent people.
+Holding a 28-seat configuration fixed, one operator can control one seat
+under separate ownership or all 28 under common ownership. The configuration
+digest is identical. The conclusions about availability, quorum overlap and
+probe majorities all change. The audit requires external control evidence.
+
+Run `python -m pytest -q tests/v32/test_sybil_audit.py` for the two
+control scenarios and the qualification boundaries. Public deployment still
+requires a seat policy, independent review and WAN evidence. Neither profile
+guarantees split neutrality across cohorts (§10).
