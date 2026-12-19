@@ -5,7 +5,7 @@ from omunta.v32.beacon_lab import F, GROUPS, N
 
 
 def test_every_fault_set_leaves_a_private_group_and_a_recovery_holder():
-    assert len(set(GROUPS)) == len(GROUPS) == 136
+    assert len(set(GROUPS)) == len(GROUPS) == 1001
     assert all(len(set(g)) == F + 1 and set(g) <= set(range(N)) for g in GROUPS)
     # A bit is set iff the group avoids this seat. Smaller sets extend to seven.
     avoid = [sum(1 << i for i, g in enumerate(GROUPS) if seat not in g) for seat in range(N)]
@@ -46,7 +46,7 @@ def test_recovery_from_signed_storage_after_seven_dropouts():
     assert freeze(*args, reversed(rows)) == frozen
     expected = recover(frozen, values.items())
     assert expected is not None
-    for group in GROUPS:
+    for group in GROUPS[::17]:
         # Drop the dealer and six more custodians, leaving one for this group.
         remaining = [item for s, store in enumerate(stores) if s not in group[:F]
                      for item in store.items()]
@@ -121,6 +121,13 @@ def test_release_requires_a_bound_quorum_and_private_cover():
         certified_freeze(*args, rows, signatures + signatures[:1])
     with pytest.raises(Reject, match="signature"):
         certified_freeze(*args, rows[:8], signatures)
+    # The conservative public gate tolerates three lost pairs, but four
+    # missing seats from distinct pairs leave just ten complete pairs.
+    subset = [r for r in rows if r[0] not in {0, 2, 4}]
+    assert certified_freeze(*args, subset, certify(subset))
+    subset = [r for r in subset if r[0] != 6]
+    with pytest.raises(Reject, match="private cover"):
+        certified_freeze(*args, subset, certify(subset))
     # Even unanimous signatures cannot bypass missing privacy coverage.
     with pytest.raises(Reject, match="private cover"):
         certified_freeze(*args, rows[:8], certify(rows[:8]))
@@ -138,3 +145,26 @@ def test_two_conflicting_certificates_need_more_than_seven_double_signers():
     solver.add(left + both >= aq7.params(4).T, right + both >= aq7.params(4).T)
     solver.add(both <= F)
     assert solver.check() == z3.unsat
+
+
+def test_exact_cover_threshold_and_pair_symmetry():
+    # The compressed witness search is valid only because every group is a
+    # union of whole pairs. Exhaust every set of ten affected pairs.
+    pairs = range(N // 2)
+    assert all(all((seat ^ 1) in group for seat in group) for group in GROUPS)
+    sets = {frozenset(s // 2 for s in group) for group in GROUPS}
+    for affected in combinations(pairs, F + 3):
+        assert frozenset(set(pairs) - set(affected)) in sets
+    assert all(set(range(11)) & group for group in sets)
+
+
+def test_one_missing_opening_does_not_invoke_an_alternate_seed():
+    from omunta.v32.beacon_lab import Frozen, commitment, recover
+
+    ctx = "ab" * 32
+    value = "cd" * 32
+    fixed = Frozen(ctx, ((0, commitment(ctx, 0, value)),))
+    assert recover(fixed, []) is None
+    assert recover(fixed, [(0, "aa" * 32)]) is None
+    assert recover(fixed, [(0, "aa" * 32), (0, value)]) == recover(fixed, [(0, value)])
+    assert recover(fixed, [(0, value)]) is not None

@@ -539,3 +539,105 @@ Gruppen dieselben Sitze, passen nur 400 bzw. 1.600. Die Planung setzt gleiche
 Ströme, vollständige Meldungen und keinen Overhead voraus. Sie ist weder
 Zulassungsregel noch WAN-Messung. Reproduktion mit
 `python -m pytest tests/v32/test_pocc_accounting.py`.
+
+## 16. POCC-002e – Wiederherstellung nach zertifiziertem Stichtag
+
+**Nur Forschung.** Die aktuellen PoCC-Profile verwenden weiterhin Commit
+und Reveal. Das [Experiment](../../../src/omunta/v32/beacon_lab.py)
+repliziert Beiträge. Jeder Verwahrer kennt einen vollständigen Beitrag.
+Es implementiert weder Schwellensignaturen noch verteilte Schlüsselerzeugung.
+Eine unabhängige kryptografische Prüfung steht aus.
+
+### Verfahren und Annahmen
+
+Fest stehen 28 verschiedene öffentliche Schlüssel in zertifizierter
+Regionsreihenfolge, Chain, Zielepoche und Vorgängerwert. Vorausgesetzt
+sind insgesamt höchstens sieben fehlerhafte Sitze von der Verteilung bis
+zur Öffnung, authentifizierte vertrauliche Kanäle, dauerhafte Speicherung,
+unabhängiger ehrlicher Zufall, ein endgültiger Stichtag und rechtzeitige
+Zustellung danach. Ehrliche Sitze signieren je Kontext höchstens eine
+Fixierung, bewahren diese Entscheidung über Neustarts und öffnen erst nach
+Zertifizierung. Das Modell simuliert Speicherung und Transport im Arbeitsspeicher.
+
+1. Aufeinanderfolgende Sitze bilden Paare. Jede der 1.001 Kombinationen aus
+   vier Paaren hat acht Verwahrer. Der erste Sitz verteilt privat einen
+   frischen unabhängigen 32-Byte-Wert an seine Gruppe. Keine Wiederverwendung
+   zwischen Gruppen oder Epochen.
+2. Jeder Sitz signiert mit ML-DSA-65 eine Zeile domänengetrennter Bindungen an
+   geprüfte und gespeicherte Werte. Der Kontext bindet die gesamte Besetzung.
+   Nur acht identische Hashwerte bringen eine Gruppe in die sortierte Liste.
+   Zeilen vor Aufnahme prüfen. Nach Finalisierung bleibt die Liste unverändert.
+3. Vor jeder Freigabe prüft `certified_freeze` die Zeilen, die AQ7-Signaturen
+   auf den Listenhash und ob sieben Sitze alle aufgenommenen Beiträge kennen
+   könnten. In diesem Fall erfolgt keine Freigabe. `freeze` allein erzeugt
+   nur einen Vorschlag. Ein Quorum allein genügt nicht.
+4. Jeder Verwahrer darf öffnen. `recover` nur mit zertifizierter Liste
+   aufrufen. Ungültige und doppelte Öffnungen werden ignoriert. In den Hash
+   gehen Kontext und vollständige sortierte Liste aus Gruppen-IDs und Werten
+   ein. Weder Fristablauf, Ersatzwert, Teilmenge, Signaturbytes noch Elternkopf
+   verändern ihn. Bei einer Lücke gibt es kein Ergebnis. Keine Neuauslosung.
+
+### Bedingte Sicherheitsargumente
+
+* **Eindeutige Fixierung.** AQ7 verlangt mindestens 19 Stimmen. Zwei Quoren
+  überschneiden sich in mindestens 19 + 19 − 28 = 10 Sitzen. Bei sieben
+  fehlerhaften müssten mindestens drei ehrliche Sitze doppelt signieren.
+  Das widerspricht der Signierregel bei fälschungssicheren Signaturen und
+  kollisionsresistentem Hash.
+* **Bindung nach dem Stichtag.** Zwei verschiedene vollständige Eingabelisten
+  zu denselben zertifizierten Bindungen erfordern für mindestens einen Hash
+  zwei gültige Öffnungen. Unter der Bindungsannahme für SHA3-256 ist dies
+  praktisch ausgeschlossen. Reihenfolge und Wiederholung ändern nichts.
+  Zurückhalten erzeugt auch bei Kenntnis des Ergebnisses keinen zweiten Wert.
+* **Wiederherstellung.** Acht verschiedene Sitze quittieren jede aufgenommene
+  Gruppe. Selbst bei sieben Ausfällen bleibt mindestens ein ehrlicher
+  Verwahrer. Dessen Zustellung genügt je Gruppe. Acht Ausfälle in derselben
+  Gruppe können die Ausgabe verhindern. Diese Aussage gilt nach Fixierung.
+* **Geheimer Beitrag.** Sieben kompromittierte Sitze treffen höchstens sieben
+  Paare. Selbst wenn alle Gruppen von drei weiteren Paaren wegfallen, bleiben
+  vier unberührte Paare und damit eine rein ehrliche Gruppe. Bei beliebigen
+  Auslassungen prüft die öffentliche Abdeckung alle möglichen Koalitionen.
+  Ein Vertreter je Paar genügt wegen identischer Gruppenzugehörigkeit.
+  Jede akzeptierte Liste enthält damit eine rein ehrliche Gruppe. Bei
+  frischem Geheimnis, privater Zustellung und im Random-Oracle-Modell für
+  getrennte Bindungs- und Ausgabedomänen muss die verborgene Eingabe für
+  eine frühe Berechnung erraten werden. Das ist ein bedingtes Argument.
+  Ein maschineller Post-Quanten-Beweis für Unvorhersagbarkeit oder
+  Gleichverteilung liegt nicht vor.
+* **Vor dem Stichtag.** Vier fehlende Zeilen aus verschiedenen Paaren lassen
+  zehn Paare übrig. Sieben Sitze in sieben verbleibenden Paaren treffen
+  jede übrige Vierergruppe von Paaren. Die konservative Prüfung verweigert
+  dann die Freigabe. Auch weniger Netzfehler können Zeitannahmen verletzen.
+  Sieben späte Ausfälle sind keine Garantie für sieben Ausfälle in allen Phasen.
+
+Beim ersten Versuch mit 136 Gruppen genügte für das Scheitern der öffentlichen
+Abdeckung bereits das Fehlen von Sitz 0. Version 2 benötigt mehr Daten.
+Die [Tests](../../../tests/v32/test_beacon_lab.py) prüfen 1.184.040
+Siebener-Fehlermengen und alle 1.001 Ausschlüsse von zehn Paaren. Z3 prüft
+Abdeckung und Quorenschnitt. Weitere Tests behandeln signierte Fixierungen,
+widersprüchliche Angaben, Reihenfolge, alten Kontext, Ausfälle und die
+Ablehnung von Teilergebnissen.
+
+### Paarvergleich
+
+Mit den Extras research und test ausführen:
+`python -m pytest -q tests/v32/test_beacon_lab.py tests/v32/test_pocc_beacon.py`
+und `PYTHONPATH=src python tools/v32/pocc_recovery_check.py`.
+Die [Ergebnisse](../../../research/v32/sybil/beacon-recovery.json) nutzen
+die Belegung aus sybil.json (15,15 % kontrollierte Einheiten). Bei 500
+Versuchen erzielt die Referenz 0,608 von vier Sitzen mit einem Seed und
+0,956 bei freier Wahl aus zwei. Version 2 erzielt 0,576 mit allen Verwahrern
+und 0,576 bei sieben schweigenden Sitzen. Alle 500 Wertepaare sind exakt
+gleich. Die neuen Seeds unterscheiden sich von der Referenz. Nur innerhalb
+eines Paars ist der Effekt des Zurückhaltens isoliert. Die größte codierte
+Quittungsmenge umfasst 769.287 Bytes ohne private Verteilung, Stimmen zur
+Fixierung, Öffnungen und Transport.
+
+Der Versuch nutzt öffentliche synthetische Geheimnisse, vollständige
+signierte Zeilen und simulierte verbleibende Speicher. Er prüft die
+Wiederherstellung nach fester Fixierung. Separate Tests prüfen die
+AQ7-Freigabe. Geheimhaltung ist damit nicht messbar. Vor einer Aktivierung
+sind unabhängige Prüfung, vertrauliche Verteilung, dauerhafte Signier- und
+Speicherzustände, zuverlässige Einigung, Neustart und Rekonfiguration nötig.
+Frühe Verweigerung behandeln und unter realen Netzfehlern prüfen.
+Der endgültige Loswert darf keinen vom Leiter wählbaren Elternkopf enthalten.

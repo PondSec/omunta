@@ -517,3 +517,97 @@ group draws the same seats, only 400 or 1,600 respectively fit. This
 assumes equal streams, complete reports and no overhead. It is a planning
 bound, not an admission limit or measured WAN throughput. Reproduce with
 `python -m pytest tests/v32/test_pocc_accounting.py`.
+
+## 16. POCC-002e – recovery after a certified cutoff
+
+**Research result only.** The current PoCC profiles still use commit and
+reveal. The [experiment](../../../src/omunta/v32/beacon_lab.py) evaluates
+a different way of storing contributions. It uses replication, so one
+custodian knows an entire contribution. It does not implement a threshold
+signature, distributed key generation or an independent cryptographic audit.
+
+### Protocol and assumptions
+
+Fix 28 distinct public keys in certified region-major order, a chain, target
+epoch and previous output. Assume at most seven faulty seats in total from
+distribution through recovery, authenticated confidential channels, durable
+storage, honest independent randomness, one final cutoff and timely delivery
+after it. Honest seats sign at most one cutoff per context, persist this
+decision across restarts and release nothing before certification. These
+are hypotheses. The experiment simulates storage and transport in memory.
+
+1. Pair consecutive seats. Each of the 1,001 four-pair subsets has eight
+   custodians. Its first seat privately distributes a fresh independent
+   32-byte value to the group. Never reuse values between groups or epochs.
+2. Each seat signs one ML-DSA-65 row of domain-separated commitments to
+   the values it has checked and stored. The context binds the full roster.
+   A group enters the sorted frozen list only with eight identical digests.
+   Validate rows before inclusion. Withdrawals cannot change the final list.
+3. Before releasing anything, call `certified_freeze`. It checks the rows,
+   AQ7 signatures on the list digest, and whether seven seats could see
+   every included contribution. Reject if so. The lower-level `freeze`
+   constructs a candidate only. A matching quorum alone is insufficient.
+4. Any holder can publish an opening. Use `recover` only with the certified
+   list. Ignore invalid and duplicate openings. Hash the entire ordered
+   list of group IDs and values with its context. No timeout, alternative
+   seed, different subset, signature bytes or parent head enters this hash.
+   A missing value yields no result. Never restart the lottery on failure.
+
+### Conditional security arguments
+
+* **Cutoff uniqueness.** AQ7 needs at least 19 signatures. Two accepted
+  sets overlap in at least 19 + 19 − 28 = 10 seats. With seven faulty,
+  at least three honest signers would have to sign twice. This contradicts
+  the signing rule given unforgeability and collision resistance.
+* **Binding after cutoff.** Two different complete input lists for the
+  same certified commitments require different valid openings for at least
+  one digest. Under SHA3-256 binding this is infeasible. Ordering and
+  duplicate delivery have no influence. Withholding can yield no second
+  value, even if an attacker learns the intended result.
+* **Recovery.** Every included group has eight distinct storage receipts.
+  At least one belongs to an honest holder, even when seven go silent.
+  Delivery from those holders completes every group. Eight unavailable
+  members of one group can halt recovery. This argument starts after cutoff.
+* **Hidden contribution.** Seven compromised seats touch at most seven
+  pairs. Even after losing all groups incident to three other pairs, four
+  untouched pairs remain. Their group is honest. For arbitrary omissions,
+  the public coverage check enumerates possible coalitions, taking one
+  representative per pair because pair members have identical memberships.
+  An accepted list therefore contains an honest-only group. Assuming a
+  fresh secret, private delivery and the random-oracle model for the
+  separate commitment and output domains, the hidden input must be guessed
+  to evaluate the output early. This is a conditional argument, not a
+  machine proof of post-quantum unpredictability or uniformity.
+* **Before cutoff.** Four missing rows in distinct pairs leave ten pairs.
+  Seven seats in seven surviving pairs hit every remaining four-pair
+  group. The conservative gate then refuses release. Even fewer network
+  faults can break timing assumptions. Do not equate seven post-cutoff
+  failures with seven tolerated failures throughout the protocol.
+
+The first 136-group experiment failed the public coverage check with just
+seat 0 absent. Version 2 trades more payload for the stronger early bound.
+The [tests](../../../tests/v32/test_beacon_lab.py) enumerate 1,184,040
+seven-seat fault sets, check all 1,001 ten-pair exclusions, use Z3 for
+coverage and quorum intersection, and exercise signed cutoffs, equivocation,
+reordering, stale context, outages and refusal of partial results.
+
+### Paired experiment
+
+Run `python -m pytest -q tests/v32/test_beacon_lab.py tests/v32/test_pocc_beacon.py`
+and `PYTHONPATH=src python tools/v32/pocc_recovery_check.py` with the research
+and test extras. [Results](../../../research/v32/sybil/beacon-recovery.json)
+use the sybil.json population (15.15% controlled units). With 500 trials,
+the reference scores 0.608 seats out of four with one seed and 0.956 with
+the best of two. Version 2 scores 0.576 with all holders and 0.576 after
+seven go silent. All 500 paired outputs match exactly. The new seed stream
+differs from the reference. Only the within-pair comparison isolates the
+effect of withholding. The largest encoded receipt set was 769,287 bytes,
+excluding private distribution, cutoff votes, openings and transport.
+
+The benchmark uses public synthetic secrets, full signed rows and simulated
+surviving stores. It tests recovery after a fixed cutoff. Separate tests
+exercise the AQ7 release gate. It cannot measure secrecy. Before activation,
+independently review the construction, implement confidential delivery,
+durable signing and custody, reliable cutoff agreement, restart and
+reconfiguration. Address early refusal and test under real network faults.
+Never derive the final lottery seed from a leader-controlled parent.

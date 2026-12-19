@@ -508,6 +508,17 @@ against a seven-seat fault budget. Neither ownership evidence nor a stable
 roster follows from PoCC. Predictable rotations allow targeted disruption.
 This model is outside consensus.
 
+A separate beacon experiment fixes 1,001 contributions from groups of
+four seat pairs in a 28-seat roster when every receipt is present.
+A contribution requires eight matching signed storage receipts. A certified
+list must contain a group outside each possible coalition of seven seats.
+After this cutoff, seven silent seats leave at least one holder per group.
+Only the complete ordered opening list determines the output. A missing
+opening yields no output. Four early omissions in distinct pairs can
+prevent certification. This conditional result assumes private delivery,
+durable storage, honest randomness and a unique cutoff. The experiment
+has no effect on the deployed commit and reveal rule.
+
 \subsection{Limits that no resource formula removes}
 
 \begin{proposition}[No absolute cap under additive weights]\label{prop:additive}

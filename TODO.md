@@ -20,9 +20,9 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 3 | 12 | 8 | 0 | 0 | 21 | 0 | 0 | 44 |
 | P1 | 9 | 5 | 12 | 0 | 6 | 8 | 0 | 0 | 40 |
-| P2 | 3 | 2 | 4 | 0 | 1 | 1 | 0 | 0 | 11 |
+| P2 | 3 | 1 | 5 | 0 | 1 | 2 | 0 | 0 | 12 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **16** | **19** | **25** | **0** | **7** | **30** | **1** | **0** | **98** |
+| **Summe** | **16** | **18** | **26** | **0** | **7** | **31** | **1** | **0** | **99** |
 
 Offene P0-Einträge (23): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
@@ -658,16 +658,29 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 
 ### POCC-002e – Zurückhalte-Vorteil im Commit-Reveal-Beacon beseitigen
-- Status: IN_ARBEIT
+- Status: IN_PRUEFUNG
 - Priorität: P2
 - Bereich: Zulassung, Sybil
 - Abhängigkeiten: POCC-002d
 - Abnahme: Beacon, bei dem ein festgelegter Sitz durch Zurückhalten keinen zweiten Wert wählen kann (z. B. VDF oder Schwellensignatur aus einer geprüften Post-Quanten-Bibliothek), mit Test und Messung gegen sybil.json-Abschnitt beacon.
-- Stand: t verbündete festgelegte Sitze wählen unter 2^t Werten; ein Zurückhalter hebt bei 15 % Einheiten den Erwartungswert in einer Region von 0,61 auf 0,96 Sitze von 4. Sichtbar und mit Sperre, aber nicht verhindert. VDF und Threshold-ML-DSA bewertet (§8). 32 verschiedene gültige Signaturen. Modell mit 0,608 und 0,956 Plätzen reproduziert. Höheres Minimum erlaubt Ersatzwertwahl. Laborversuch mit 136 Gruppen zu acht Sitzen. Alle 1.184.040 Siebener-Fehlermengen und Z3 bestätigen eine vollständig ehrliche Gruppe sowie mindestens einen ehrlichen Sitz je Gruppe. ML-DSA-Sammelquittungen, eindeutige Fixierung und vollständige Öffnung in src/omunta/v32/beacon_lab.py. Alle 136 Gruppen mit jeweils sieben ausgefallenen Verwahrern geprüft. Öffentliche Prüfung exposure_witness erkennt eine potentiell vollständig informierte Siebenergruppe bei zensierter Fixierung. 128 Teilnahmefälle vor Stichtag einer festen Koalition geprüft. 500 Ziehungen mit öffentlicher Testbelegung: vollständige Öffnung und sieben schweigende Verwahrer liefern 500 identische Wertepaare, jeweils 0,654 Angreifersitze. Referenz 0,608 und 0,956. AQ7-Fixierung mit signierter Bindung und Z3-Quorenschnitt geprüft. Bei 136 Gruppen kann bereits eine vorab fehlende Quittung von Sitz 0 die öffentliche Abdeckungsprüfung verhindern.
-- Beleg: [docs/v32/aq7/SYBIL_RESISTANCE.md](docs/v32/aq7/SYBIL_RESISTANCE.md) §5.5, [research/v32/sybil/sybil.json](research/v32/sybil/sybil.json)
-- Restarbeit: Extern geprüftes eindeutiges Post-Quanten-Verfahren und Ausfalltests fehlen. Zurückhalten bleibt wirksam.
+- Stand: Beide bestehenden Profile lassen die Wahl durch Zurückhalten weiter zu. Der getrennte Laboransatz POCC-002f liefert nach zertifizierter Fixierung nur einen möglichen Wert. Sieben späte Ausfälle ändern ihn nicht. Vier fehlende Quittungszeilen in verschiedenen Paaren können die Fixierung verhindern. Keine Konsensaktivierung.
+- Beleg: [Sicherheitsargumente und Grenzen §§8,16](docs/v32/aq7/SYBIL_RESISTANCE.md), [Referenz](research/v32/sybil/sybil.json), [Paarvergleich](research/v32/sybil/beacon-recovery.json)
+- Restarbeit: Unabhängige Prüfung, vertraulicher Transport, dauerhafte Speicherung und Signiersperren, abgesicherter Stichtag, Behandlung früher Ausfälle, Neustart, Rekonfiguration und genesisgebundene Integration.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
+
+### POCC-002f – Replizierte Beacon-Beiträge im isolierten Modell
+- Status: ERLEDIGT
+- Priorität: P2
+- Bereich: Zulassung, Sybil
+- Abhängigkeiten: POCC-002d
+- Abnahme: Eindeutigkeit und Wiederherstellung nach festem Stichtag bei sieben Ausfällen im Modell prüfen, frühe Grenzen benennen und Vergleich mit sybil.json ausführen.
+- Stand: Erster Versuch mit 136 Gruppen anfällig für eine frühe Auslassung. Version 2 mit 1.001 Gruppen, signierten Speicherquittungen, AQ7-Fixierung und öffentlicher Abdeckungsprüfung. Alle 1.184.040 Siebenermengen und Z3 geprüft.
+- Beleg: [Modell](src/omunta/v32/beacon_lab.py), [Tests](tests/v32/test_beacon_lab.py), [Messung](tools/v32/pocc_recovery_check.py)
+- Restarbeit: Keine im isolierten Modell. Sicherheitsprüfung und Protokoll bleiben POCC-002e.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
+- Abnahmenachweis: 15/15 Beacon-Tests einschließlich bestehender Profile. 500/500 identische Wertepaare, 0,576 Sitze mit und ohne sieben schweigende Verwahrer, Referenz 0,608 bzw. 0,956. Befehle in §16.
 
 ### Q7-004 – Forschungspapier Adaptive Regional Byzantine Quorums
 - Status: OFFEN
@@ -1311,6 +1324,8 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-18 | POCC-002f | ERLEDIGT | Modell mit 1.001 Gruppen, Z3 und 500 Paarvergleichen geprüft. | Integration unter POCC-002e. |
+| 2026-12-18 | POCC-002e | IN_PRUEFUNG | Version 2 mit 1.001 Vierergruppen von Paaren, drei frühe Paarverluste toleriert, vier können blockieren. 500 identische Wertepaare trotz sieben später Ausfälle, jeweils 0,576 Sitze. | Unabhängige Prüfung und Integration offen. |
 | 2026-12-18 | POCC-002e | IN_ARBEIT | AQ7-Fixierung mit signierter Bindung und Z3-Quorenschnitt geprüft. Bei 136 Gruppen kann bereits eine vorab fehlende Quittung von Sitz 0 die öffentliche Abdeckungsprüfung verhindern. | Abdeckung bei Frühausfällen verbessern. |
 | 2026-12-18 | POCC-002e | IN_ARBEIT | 500 Ziehungen mit öffentlicher Testbelegung: vollständige Öffnung und sieben schweigende Verwahrer liefern 500 identische Wertepaare, jeweils 0,654 Angreifersitze. Referenz 0,608 und 0,956. | Fixierung absichern, Modellannahmen und Grenzen dokumentieren. |
 | 2026-12-18 | POCC-002e | IN_ARBEIT | Öffentliche Prüfung exposure_witness erkennt eine potentiell vollständig informierte Siebenergruppe bei zensierter Fixierung. 128 Teilnahmefälle vor Stichtag einer festen Koalition geprüft. | Rechtzeitige Aufnahme ehrlicher Quittungen unabhängig absichern. |

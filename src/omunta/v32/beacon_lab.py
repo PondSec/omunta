@@ -9,26 +9,11 @@ N = 28
 F = 7
 
 
-def _groups():
-    """Cover every possible set of 21 honest seats by an eight-seat subset."""
-    triples = [tuple(range(i, i + 3)) for i in range(0, 24, 3)]
-    buckets = triples + [(24, 25), (26, 27)]
-    for a, b, c in combinations(buckets, 3):
-        clean = a + b + c
-        if len(clean) >= 8:
-            yield clean[:8]
-        else:
-            # One triple and both pairs are clean. The seven other triples
-            # then have at most seven faults. If all are hit, each has one.
-            # If some are clean, another combination above already works.
-            other = next(t for t in triples if t != a)
-            for x in other:
-                yield tuple(sorted((*clean, x)))
-
-
-GROUPS = tuple(_groups())
-
-DOMAIN = "OMUNTA/POCC-002e/lab/1"
+# Every group is four whole pairs. Even after losing three pairs, no
+# seven seats can hit all four-pair subsets of the eleven remaining pairs.
+GROUPS = tuple(tuple(s for p in pairs for s in (2*p, 2*p + 1))
+               for pairs in combinations(range(N // 2), 4))
+DOMAIN = "OMUNTA/POCC-002e/lab/2"
 
 
 def context(chain, epoch, previous, roster):
@@ -89,7 +74,7 @@ def recover(frozen, messages):
         if not isinstance(item, (list, tuple)) or len(item) != 2:
             continue
         i, secret = item
-        if integer(i) and i in expected and hexstr(secret, 32):
+        if integer(i) and i in expected and i not in opened and hexstr(secret, 32):
             if commitment(frozen.ctx, i, secret) == expected[i]:
                 opened[i] = secret
     if not expected or opened.keys() != expected.keys():
@@ -106,7 +91,9 @@ def exposure_witness(frozen):
     included = sum(1 << i for i, _ in frozen.commitments)
     avoid = [sum(1 << i for i, group in enumerate(GROUPS) if seat not in group)
              for seat in range(N)]
-    for seats in combinations(range(N), F):
+    # Members of each pair occur together in every group. A hitting
+    # coalition needs at most one representative from any pair.
+    for seats in combinations(range(0, N, 2), F):
         a, b, c, d, e, f, g = seats
         if not (included & avoid[a] & avoid[b] & avoid[c] & avoid[d] & avoid[e] & avoid[f] & avoid[g]):
             return seats
