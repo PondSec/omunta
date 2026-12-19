@@ -139,3 +139,21 @@ def test_missing_stream_is_not_a_valid_proof(first):
     assert result["content_ok"] is False
     assert result["bytes"] == result["bytes_in_window"] == 0
     conn.close.assert_called_once()
+
+
+def test_result_timeout_reaps_all_workers():
+    from queue import Empty
+    from unittest.mock import Mock
+
+    ctx = Mock()
+    ctx.Queue.return_value.get.side_effect = Empty
+    workers = [Mock() for _ in range(3)]
+    ctx.Process.side_effect = workers
+    for worker in workers:
+        worker.is_alive.return_value = False
+    with pytest.raises(Empty):
+        MP._window({"a": {"rate": B0, "creds": ["A"]}}, B0, 1, 5, ctx, 1)
+    for worker in workers:
+        worker.terminate.assert_called_once()
+        worker.join.assert_called_once_with(5)
+    ctx.Queue.return_value.close.assert_called_once()

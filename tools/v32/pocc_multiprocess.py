@@ -222,17 +222,33 @@ def free_port():
 def _window(uplinks, b0, lead, window, ctx, probers):
     """One global window for {name: {"rate": bps, "creds": [...]}} measured by
     ``probers`` prober processes. Returns one result dict per prober."""
+    procs, queues = [], []
+    try:
+        return _measure(uplinks, b0, lead, window, ctx, probers, procs, queues)
+    finally:
+        for p in procs:
+            p.terminate()
+        for p in procs:
+            p.join(5)
+            if p.is_alive():
+                p.kill()
+                p.join()
+        for q in queues:
+            q.close()
+
+
+def _measure(uplinks, b0, lead, window, ctx, probers, procs, queues):
     creds = [c for u in uplinks.values() for c in u["creds"]]
-    ports, queues, procs = [], [], []
+    ports = []
     barrier, origin = ctx.Barrier(probers), ctx.Value("d", 0)
     for _ in range(probers):
         port, q, ev = free_port(), ctx.Queue(), ctx.Event()
         p = ctx.Process(target=prober, args=(port, creds, lead, window, q, ev, barrier, origin), daemon=True)
+        queues.append(q)
         p.start()
+        procs.append(p)
         ev.wait(10)
         ports.append(port)
-        queues.append(q)
-        procs.append(p)
     targets = [("127.0.0.1", port) for port in ports]
     # Supply data for the entire paced interval. At 1.02 B0 the old
     # B0-sized payload ran dry before the end of the measurement.
@@ -252,12 +268,7 @@ def _window(uplinks, b0, lead, window, ctx, probers):
             pp.start()
             procs.append(pp)
             ev2.wait(10)
-    res = [q.get(timeout=lead + window + 60) for q in queues]
-    for p in procs:
-        p.terminate()
-    for p in procs:
-        p.join(5)
-    return res
+    return [q.get(timeout=lead + window + 60) for q in queues]
 
 
 def run(scenario: dict, *, b0: int, lead: float, window: float, sequential=False, probers=3) -> dict:
