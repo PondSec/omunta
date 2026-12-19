@@ -202,3 +202,41 @@ einreichen. Reveal veröffentlicht das einmalige Geheimnis. Das Journal privat
 halten. Veraltete oder gefälschte Aufgaben können den Zeitpunkt falsch angeben.
 Vor der Offenlegung die zertifizierte Epoche prüfen. Der Node akzeptiert nur
 passende Öffnungen. Der Zurückhaltevorteil bleibt bestehen (POCC-002e).
+
+## SYBIL-002 · Globale Einheitenwahl
+
+`v32-pocc-units` ist nur bei Genesis eines isolierten Netzes wählbar.
+Das Profil nutzt AQ7, strikte Abrechnung ohne Toleranz mit Pflicht zur
+letzten abgeschlossenen Epoche, 15 Prüfer soweit Sitze verfügbar sind,
+positive Verfügbarkeit, einen Plot je Ticket, eine anrechenbare Einheit je
+Zulassung und einen Wechsel je Region. Beide V26-Kohortenfelder entfallen,
+`pocc_genesis_cohort = 0` ist fest. Die Zulassung samt regionalen Grenzen
+bleibt erhalten. Die Anmelderegion beschränkt die Auslosung nicht.
+Sitzregionen sind logische Quorumspositionen.
+
+Die Stichtagszeile enthält zusätzlich die qualifizierte Einheitenzahl und
+den kanonischen Hash des vollständigen registrierten Tickets oder null ohne
+Ticket. Zur Wahl sind genau eine Stichtagseinheit, unverändertes Ticket,
+aktuelle Qualifikation, Mitgliedsstatus und abgelaufene Sperrfrist nötig.
+Die PoCC-Lotterie nutzt Kette, Loswert der offenen Epoche, Wahlnummer,
+die Konstante `global-units` und die ticketgebundene Plot-ID in Hex.
+Alle Gewichte sind eins. Die globale Ziehung erfolgt ohne Zurücklegen.
+Doppelte Plot-IDs sind ausgeschlossen. Gewählte vor der Übergabe, aktive
+Sitzinhaber und Mitglieder in der Sperrfrist dürfen ihr Ticket nicht ersetzen.
+
+Jede Region bietet die erste Vakanz an, sonst den ersten anstehenden
+Widerruf, sonst den am längsten besetzten Sitz (bei Gleichstand zählt die
+bestehende Poolreihenfolge). Die Sortierung erfolgt nach dieser Kategorie,
+dann aufsteigend nach Mandatsbeginn (null bei Vakanzen), dann nach Sitz-ID.
+Die Einheiten werden in Losreihenfolge zugeordnet. Bei fehlender Nachfolge
+gelten die bisherigen Regeln für Überziehung und sichere Freistellung.
+Keine Ersatzvergabe an unqualifizierte Schlüssel. Planhash, Freeze, Seal und
+READY der Nachfolgekonfiguration bleiben verbindlich. Alte Profile bleiben
+unverändert.
+
+Die Grenze gilt je qualifizierter Einheit. Ein Betreiber kann alle Gewinner
+kontrollieren. Laufende Mandate erfordern nicht bei jeder Wahl neue Nachweise.
+Die Regel garantiert weder Betreiberunabhängigkeit noch einen unverzerrten
+Beacon, dauerhaften physischen Besitz oder Sicherheit im öffentlichen Netz.
+
+Nachlauf mit `python -m pytest -q tests/v32/test_unit_consensus.py`.

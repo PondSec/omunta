@@ -166,3 +166,37 @@ publishes the one-time secret. Never share the journal. A stale or forged
 work file can misrepresent time. Check the current certified epoch before
 revealing. The node only accepts a matching commitment. These commands do
 not remove the advantage of withholding a reveal (POCC-002e).
+
+## SYBIL-002 · Global unit elections
+
+Select `v32-pocc-units` only at genesis on an isolated network. The profile
+uses AQ7 and strict accounting (zero tolerance, latest closed epoch required),
+15 assigned probers subject to available seats, positive availability, one
+plot per ticket, one credited unit per credential and one replacement per
+region. It omits both V26 cohort fields and pins `pocc_genesis_cohort = 0`.
+Admission and its regional limits still apply. The region of admission does
+not constrain the lottery. Seat regions are logical quorum positions.
+
+The cutoff row appends the qualified unit count and the canonical hash of
+the complete registered ticket, or null without a ticket. At election time
+require exactly one cutoff unit, an unchanged ticket, current qualification,
+member status and expired cooldown. Use the existing PoCC lottery with the
+chain, open epoch lottery seed, election number, literal `global-units` and
+the ticket-bound plot ID in hex. Every weight is one. The order is global,
+without replacement. Plot IDs cannot appear twice. A pending winner, seated
+member or cooling member cannot replace its ticket.
+
+Each region offers its first vacancy, otherwise its first pending revocation,
+otherwise its longest-serving seat (existing pool order breaks ties).
+Order offers by category in that order, then by ascending mandate start
+(zero for vacancies), then by seat ID. Pair them with the ranked units.
+Unfilled occupied offers follow the existing overdue and safe vacation
+rules. No fallback to unqualified keys. The plan hash, freeze, seal and
+successor READY checks still apply. Old profiles keep their original rules.
+
+This limits seats per eligible unit, with no bound per operator. A single
+party may own every winner. Continuing service is not re-proven for every
+incumbent at each election. No operator independence, unbiased beacon,
+persistent physical ownership or public safety follows from this rule.
+
+Reproduce with `python -m pytest -q tests/v32/test_unit_consensus.py`.
