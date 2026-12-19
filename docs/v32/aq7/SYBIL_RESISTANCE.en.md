@@ -611,3 +611,51 @@ independently review the construction, implement confidential delivery,
 durable signing and custody, reliable cutoff agreement, restart and
 reconfiguration. Address early refusal and test under real network faults.
 Never derive the final lottery seed from a leader-controlled parent.
+
+## 17. POCC-002g – seven early omissions
+
+Version 3 is a separate 28-seat model. Split the seats into two halves of
+14. In each half schedule every pair exactly once in 13 simultaneous
+round-robin matchings. In each matching take all 1,001 choices of four
+pairs. Each group uses a fresh independent 32-byte secret shared privately
+among its eight members, even when membership repeats. A single AQ7 vote
+binds all 13 ordered lists with separate matching contexts.
+
+**Coverage proof.** Remove up to seven faulty seats and any hypothetical
+seven observers. Choose 14 of the remaining seats. If the first half
+contains a of them, they induce C(a,2) + C(14−a,2) ≥ 42 edges within the
+halves. At most three edges per matching would give at most 39. Hence one
+matching contains four intact pairs outside both sets. Their contribution
+is included if all honest-only groups deliver their receipts on time and
+the agreed list includes them. Each matching alone retains at least seven
+pairs after seven omissions. The observer set is a universal check on
+coverage, not a second fault budget. The verifier checks the actual lists
+against all 1,184,040 seven-seat coalitions before release.
+
+**Uniqueness and recovery.** For a fixed roster two certificates of at
+least 19 voters overlap in at least 10 seats. With at most seven static
+faults at least three honest voters would have to sign twice. The lab
+voter persists one digest per chain, epoch and key before signing. It
+requires a single intact local journal per key and a pinned roster and
+predecessor. Every included group has eight matching receipts, so at
+least one honest holder can supply the opening. Under binding commitments,
+authentic signatures and collision resistance, ordering all openings gives
+one output. Missing data stalls recovery. A split vote can stall agreement
+before certification. The journal cannot prevent rollback or key cloning.
+
+**Evidence.** Run `python -m pytest -qs tests/v32/test_beacon_pairs.py`.
+An independent bitset check covers all 40,116,600 fourteen-seat subsets
+using half symmetry. Signed tests exercise recovery, voting after reopening
+SQLite and a rejection despite AQ7 quorum when seats 6 through 13 are
+absent. Seats 17 through 22 and 27 then intersect every included group.
+Encoded receipts total 10,000,731 bytes at full capacity (largest list
+769,287) and 5,617,016 with seven early omissions in the fixture (largest
+469,894). Each list fits the wire limit separately. Totals exclude votes,
+secret distribution, openings and transport. The 500 trials in §16 apply
+only to version 2.
+
+This assumes confidential delivery, independent honest randomness,
+hiding commitments, durable custody and eventual delivery of honest
+openings. The tests do not establish network liveness, secrecy, operator
+independence or security against adaptive faults. Both active profiles
+retain the withholding choice described in §16.

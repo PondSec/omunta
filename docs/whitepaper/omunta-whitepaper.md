@@ -391,6 +391,15 @@ prevent certification. This conditional result assumes private delivery,
 durable storage, honest randomness and a unique cutoff. The experiment
 has no effect on the deployed commit and reveal rule.
 
+Version 3 combines 13 pairings in one certificate. Each pair within
+either half of the roster occurs once. After excluding seven faulty seats
+and any seven observers, any 14 remaining seats induce at least 42 pairs
+within the halves. Three per pairing would give only 39. Thus at least
+one group of four pairs avoids both sets. This assumes independent
+secrets and timely inclusion of all honest groups. Full receipts total
+about 10 MB. The model checks coverage and recovery. Agreement under
+network faults and secure storage remain open.
+
 ## 6.3 Limits that no formula removes
 
 Two results from the research notes frame what is achievable.

@@ -20,9 +20,9 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 3 | 12 | 8 | 0 | 0 | 21 | 0 | 0 | 44 |
 | P1 | 9 | 5 | 12 | 0 | 6 | 8 | 0 | 0 | 40 |
-| P2 | 3 | 2 | 5 | 0 | 1 | 2 | 0 | 0 | 13 |
+| P2 | 3 | 1 | 5 | 0 | 1 | 3 | 0 | 0 | 13 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **16** | **19** | **26** | **0** | **7** | **31** | **1** | **0** | **100** |
+| **Summe** | **16** | **18** | **26** | **0** | **7** | **32** | **1** | **0** | **100** |
 
 Offene P0-Einträge (23): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
@@ -663,9 +663,9 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Zulassung, Sybil
 - Abhängigkeiten: POCC-002d
 - Abnahme: Beacon, bei dem ein festgelegter Sitz durch Zurückhalten keinen zweiten Wert wählen kann (z. B. VDF oder Schwellensignatur aus einer geprüften Post-Quanten-Bibliothek), mit Test und Messung gegen sybil.json-Abschnitt beacon.
-- Stand: Beide bestehenden Profile lassen die Wahl durch Zurückhalten weiter zu. Der getrennte Laboransatz POCC-002f liefert nach zertifizierter Fixierung nur einen möglichen Wert. Sieben späte Ausfälle ändern ihn nicht. Vier fehlende Quittungszeilen in verschiedenen Paaren können die Fixierung verhindern. Keine Konsensaktivierung.
-- Beleg: [Sicherheitsargumente und Grenzen §§8,16](docs/v32/aq7/SYBIL_RESISTANCE.md), [Referenz](research/v32/sybil/sybil.json), [Paarvergleich](research/v32/sybil/beacon-recovery.json)
-- Restarbeit: Unabhängige Prüfung, vertraulicher Transport, dauerhafte Speicherung und Signiersperren, abgesicherter Stichtag, Behandlung früher Ausfälle, Neustart, Rekonfiguration und genesisgebundene Integration.
+- Stand: Beide bestehenden Profile lassen die Wahl durch Zurückhalten weiter zu. Der getrennte Laboransatz POCC-002f liefert nach zertifizierter Fixierung nur einen möglichen Wert. Sieben späte Ausfälle ändern ihn nicht. Vier fehlende Quittungszeilen in verschiedenen Paaren können die Fixierung verhindern. Version 3 (POCC-002g) deckt sieben frühe Ausfälle bei vollständiger ehrlicher Zustellung und Aufnahme ab. Keine Konsensaktivierung.
+- Beleg: [Sicherheitsargumente und Grenzen §§8,16,17](docs/v32/aq7/SYBIL_RESISTANCE.md), [Referenz](research/v32/sybil/sybil.json), [Paarvergleich](research/v32/sybil/beacon-recovery.json)
+- Restarbeit: Unabhängige Prüfung, vertraulicher Transport, dauerhafte Speicherung und Signiersperren, abgesicherter Stichtag, Einigung bei geteilten Stimmen, Neustart mit Verwahrungsdaten, Rekonfiguration und genesisgebundene Integration.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -683,16 +683,17 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahmenachweis: 15/15 Beacon-Tests einschließlich bestehender Profile. 500/500 identische Wertepaare, 0,576 Sitze mit und ohne sieben schweigende Verwahrer, Referenz 0,608 bzw. 0,956. Befehle in §16.
 
 ### POCC-002g – Frühzeitige Ausfälle im Beacon-Labor
-- Status: IN_ARBEIT
+- Status: ERLEDIGT
 - Priorität: P2
 - Bereich: Zulassung, Sybil
 - Abhängigkeiten: POCC-002f
 - Abnahme: Sieben frühe Ausfälle bei vollständiger Zustellung zwischen ehrlichen Sitzen tolerieren, Abdeckung für jede Siebenerkoalition prüfen, signierten Stichtag und Wiederherstellung mit Nachrichtengrößen messen.
-- Stand: 13 gleichzeitige Paarungen in zwei Hälften. Jede Auswahl von 14 Sitzen enthält vier vollständige Paare einer Paarung. Zählargument und Bitmengentest über 40.116.600 Auswahlen. Ein gemeinsames AQ7-Zertifikat bindet alle 13 Listen. Im Versuch mit sieben frühen Ausfällen: 5.617.016 Bytes Quittungen, größte Liste 469.894 Bytes. Bei Vollbesetzung 10.000.731 Bytes Quittungen, maximal 769.287 je Liste. Ohne die Sitze 6 bis 13 reicht AQ7, die Abdeckungsprüfung verweigert jedoch die Freigabe. Lokaler Stichtagswähler prüft die Abdeckung vor der Signatur. Die SQLite-Sperre pro Kette, Epoche und Schlüssel übersteht das Wiederöffnen. 19 Beacon-Tests bestanden.
+- Stand: 13 gleichzeitige Paarungen in zwei Hälften. Jede Auswahl von 14 Sitzen enthält vier vollständige Paare einer Paarung. Zählargument und Bitmengentest über 40.116.600 Auswahlen. Ein gemeinsames AQ7-Zertifikat bindet alle 13 Listen. Im Versuch mit sieben frühen Ausfällen: 5.617.016 Bytes Quittungen, größte Liste 469.894 Bytes. Bei Vollbesetzung 10.000.731 Bytes Quittungen, maximal 769.287 je Liste. Ohne die Sitze 6 bis 13 reicht AQ7, die Abdeckungsprüfung verweigert jedoch die Freigabe. Lokaler Stichtagswähler prüft die Abdeckung vor der Signatur. Die SQLite-Sperre pro Kette, Epoche und Schlüssel übersteht das Wiederöffnen. 19 Beacon-Tests bestanden. Abdeckung, Eindeutigkeit, Kosten und Grenzen in §17 dokumentiert.
 - Beleg: [Modell](src/omunta/v32/beacon_pairs.py), [Tests](tests/v32/test_beacon_pairs.py)
-- Restarbeit: Signierte Fixierung und Ausfallversuch.
+- Restarbeit: Keine im isolierten Modell. Netzbetrieb und Integration bleiben POCC-002e.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
+- Abnahmenachweis: [§17](docs/v32/aq7/SYBIL_RESISTANCE.md), `python -m pytest -qs tests/v32/test_beacon_pairs.py` prüft alle 40.116.600 Auswahlen, signierte Freigabe und Ablehnung sowie Nachrichtengrößen.
 
 ### Q7-004 – Forschungspapier Adaptive Regional Byzantine Quorums
 - Status: OFFEN
@@ -1336,6 +1337,8 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-18 | POCC-002e | IN_PRUEFUNG | Bedingten Nachweis für sieben frühe Ausfälle und Grenzen von Version 3 ergänzt. | Netz, Verwahrung, unabhängige Prüfung und Konsensintegration offen. |
+| 2026-12-18 | POCC-002g | ERLEDIGT | Abdeckung, Eindeutigkeit, Kosten und Grenzen in §17 dokumentiert. | Konsens und Netz bleiben POCC-002e. |
 | 2026-12-18 | POCC-002g | IN_ARBEIT | Lokaler Stichtagswähler prüft die Abdeckung vor der Signatur. Die SQLite-Sperre pro Kette, Epoche und Schlüssel übersteht das Wiederöffnen. 19 Beacon-Tests bestanden. | Nachweise und Annahmen dokumentieren. |
 | 2026-12-18 | POCC-002g | IN_ARBEIT | Bei Vollbesetzung 10.000.731 Bytes Quittungen, maximal 769.287 je Liste. Ohne die Sitze 6 bis 13 reicht AQ7, die Abdeckungsprüfung verweigert jedoch die Freigabe. | Nachweise dokumentieren. |
 | 2026-12-18 | POCC-002g | IN_ARBEIT | Ein gemeinsames AQ7-Zertifikat bindet alle 13 Listen. Im Versuch mit sieben frühen Ausfällen: 5.617.016 Bytes Quittungen, größte Liste 469.894 Bytes. | Grenzfälle und vollständige Belegung prüfen. |

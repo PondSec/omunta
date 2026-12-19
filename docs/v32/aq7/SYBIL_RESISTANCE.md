@@ -641,3 +641,55 @@ sind unabhängige Prüfung, vertrauliche Verteilung, dauerhafte Signier- und
 Speicherzustände, zuverlässige Einigung, Neustart und Rekonfiguration nötig.
 Frühe Verweigerung behandeln und unter realen Netzfehlern prüfen.
 Der endgültige Loswert darf keinen vom Leiter wählbaren Elternkopf enthalten.
+
+## 17. POCC-002g – sieben frühe Ausfälle
+
+Version 3 ist ein getrenntes Modell mit 28 Sitzen. Zwei Hälften mit je
+14 Sitzen bilden gleichzeitig 13 Paarungen nach dem Rundenturnierprinzip.
+Jedes Paar innerhalb einer Hälfte kommt genau einmal vor. Pro Paarung
+gibt es 1.001 Möglichkeiten, vier Paare zu wählen. Jede Achtergruppe
+erhält vertraulich ein eigenes unabhängiges 32-Byte-Geheimnis, auch bei
+wiederholter Zusammensetzung. Eine AQ7-Abstimmung bindet alle 13 geordneten
+Listen mit getrennten Kontexten.
+
+**Abdeckungsbeweis.** Entferne bis zu sieben fehlerhafte Sitze und sieben
+beliebige hypothetische Beobachter. Wähle 14 der übrigen Sitze. Liegen
+davon a in der ersten Hälfte, ergeben sich innerhalb der Hälften zusammen
+C(a,2) + C(14−a,2) ≥ 42 Kanten. Höchstens drei Kanten pro Paarung ergäben
+höchstens 39. Also enthält eine Paarung vier vollständige Paare außerhalb
+beider Mengen. Ihr Beitrag ist enthalten, sofern alle rein ehrlichen Gruppen
+rechtzeitig ihre Quittungen zustellen und die vereinbarte Liste sie aufnimmt.
+In jeder Paarung bleiben bei sieben Ausfällen mindestens sieben Paare intakt.
+Die hypothetischen Beobachter dienen der Abdeckungsprüfung. Das Fehlerbudget
+beträgt insgesamt sieben statische Sitze. Vor der Freigabe prüft das Modell
+die tatsächlichen Listen gegen alle 1.184.040 Siebenerkoalitionen.
+
+**Eindeutigkeit und Wiederherstellung.** Zwei Zertifikate mit je mindestens
+19 Stimmen haben bei fester Sitzliste mindestens zehn Sitze gemeinsam.
+Bei höchstens sieben Fehlern müssten mindestens drei ehrliche Sitze doppelt
+signieren. Der Laborwähler speichert vor der Signatur einen einzigen Hashwert
+pro Kette, Epoche und Schlüssel. Er setzt ein einziges intaktes lokales
+Journal je Schlüssel sowie festgelegte Sitzliste und Vorgänger voraus.
+Acht übereinstimmende Quittungen je Gruppe garantieren mindestens einen
+ehrlichen Verwahrer. Bei bindenden Commitments, authentischen Signaturen
+und Kollisionsresistenz ergibt die geordnete vollständige Öffnung genau
+einen Wert. Fehlende Daten verzögern die Ausgabe. Geteilte Stimmen können
+die Einigung vor dem Zertifikat blockieren. Das Journal schützt weder vor
+dem Zurücksetzen der Datenbank noch vor Schlüsselkopien.
+
+**Nachweis.** `python -m pytest -qs tests/v32/test_beacon_pairs.py` prüft
+mit Bitmengen und Symmetrie der Hälften alle 40.116.600 Teilmengen aus
+14 Sitzen. Signierte Tests prüfen Wiederherstellung, Abstimmung nach
+Wiederöffnen von SQLite und Ablehnung trotz AQ7-Quorum beim Ausfall der
+Sitze 6 bis 13. Dann treffen die Sitze 17 bis 22 und 27 jede enthaltene
+Gruppe. Die kodierten Quittungen benötigen bei Vollbesetzung 10.000.731
+Bytes (größte Liste 769.287), im Test mit sieben frühen Ausfällen 5.617.016
+Bytes (größte Liste 469.894). Jede Liste passt einzeln in eine Nachricht.
+Stimmen, geheime Verteilung, Öffnungen und Transport sind ausgenommen.
+Die 500 Versuche aus §16 gelten nur für Version 2.
+
+Vorausgesetzt sind vertrauliche Verteilung, unabhängiger ehrlicher Zufall,
+verbergende Commitments, dauerhafte Verwahrung und spätere Zustellung
+ehrlicher Öffnungen. Die Tests belegen weder Fortschritt im Netz noch
+Geheimhaltung, Betreiberunabhängigkeit oder Schutz bei adaptiven Fehlern.
+Beide aktiven Profile behalten die in §16 beschriebene Wahlmöglichkeit.
