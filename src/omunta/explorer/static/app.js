@@ -8,6 +8,34 @@ const main = () => $("#main");
 let LANG = localStorage.getItem("omunta-lang") || ((navigator.language || "en").startsWith("de") ? "de" : "en");
 const tr = (en, de) => (LANG === "de" ? de : en);
 
+async function localRewards(data) {
+  const de = LANG === "de";
+  const unknown = de ? "unbekannt" : "unknown";
+  const op = data.local_operator;
+  const title = de ? "Lokale Full Node" : "Local Full Node";
+  if (!op) return card(title, el("p", {}, de
+    ? "Kein lokales Dienstkonto für dieses Profil." : "No local service account for this profile."));
+  const [account, diagnosis] = await Promise.all([
+    get("guardian/" + op).catch(() => null),
+    get("rewards/diagnosis").catch(() => null),
+  ]);
+  const last = diagnosis?.operator === op ? diagnosis.rounds[0] : null;
+  const next = data.assignment?.operators.includes(op) ? data.assignment.slot : null;
+  const amount = (atoms) => atoms == null ? unknown : fmt(atoms);
+  return card(title, kv([
+    [de ? "Betreiber" : "Operator", op],
+    ["Status", account?.status ?? unknown],
+    [de ? "Letzte beobachtete Aufgabe (Slot)" : "Last observed task (slot)", last?.slot ?? unknown],
+    [de ? "Nächster Einsatz (Slot)" : "Next assignment (slot)", next ?? unknown],
+    [de ? "Bestätigte Arbeit" : "Confirmed deliveries", account?.service ?? unknown],
+    [de ? "Abrufbar" : "Claimable", amount(account?.available)],
+    [de ? "Gesperrte Reserve" : "Locked reserve", amount(account?.locked)],
+    [de ? "Ergebnis / Ablehnungsgrund" : "Outcome / rejection reason", last?.[LANG] ?? unknown],
+  ]), el("p", { class: "muted" }, de
+    ? "Aufgabe und Ergebnis beruhen auf lokalen Beobachtungen seit dem letzten Knotenstart. Der nächste Einsatz hängt vom aktuellen Registerstand ab."
+    : "Task and outcome reflect local observations since node startup. The next assignment depends on the current registry state."));
+}
+
 async function get(path) {
   const r = await fetch("/v1/" + path);
   const d = await r.json();
@@ -200,6 +228,7 @@ const views = {
     const policy = data.policy;
     const last = policy?.last;
     page(tr("Rewards", "Vergütung"), [HOME()], tr("How each round's reward is split between guardians and full nodes.", "Wie die Vergütung jeder Runde zwischen Guardians und Full Nodes aufgeteilt wird."),
+      await localRewards(data),
       card(tr("Rule fixed at network start", "Beim Netzstart festgelegte Regel"), kv([[tr("Profile", "Profil"), data.profile],
         [tr("Model", "Modell"), policy?.model ?? tr("legacy registry", "bisheriges Register")],
         [tr("Weights (guardian : full node)", "Gewichte (Guardian : Full Node)"), policy ? `${policy.guardian_weight} : ${policy.full_node_weight}` : "–"],
