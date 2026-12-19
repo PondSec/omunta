@@ -8,7 +8,7 @@ from omunta.heal.routes import Map, advertisement
 from omunta.heal.rejoin import seal, restore_guardian, ReturnQueue
 from omunta import snapshot
 from omunta.ledger import Ledger
-from omunta.heal.service import Vault, Holder, prepare, statement
+from omunta.heal.service import CheckpointStore, Holder, prepare, statement
 
 if not __debug__:
     raise RuntimeError("Assertions required")
@@ -29,7 +29,7 @@ def demo(root):
         )
         for o in ops
     }
-    vault = Vault(root / "vault", net.g, cfg, holders)
+    vault = CheckpointStore(root / "vault", net.g, cfg, holders)
     allseats = set(holders)
 
     def candidate(parent, active):

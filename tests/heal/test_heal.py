@@ -7,7 +7,7 @@ from omunta.core import pq
 from omunta.core.codec import Reject
 from omunta.heal import coding as ec
 from omunta.heal.geometry import plan
-from omunta.heal.service import Vault, Holder, prepare, statement
+from omunta.heal.service import CheckpointStore, Holder, prepare, statement
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "v20"))
 from test_stabilization import Chain
@@ -84,7 +84,7 @@ def lab(tmp_path, sample):
         )
         for o in ops
     }
-    v = Vault(tmp_path / "meta", c.genesis, cfg, h)
+    v = CheckpointStore(tmp_path / "meta", c.genesis, cfg, h)
 
     def candidate(index=0, parent=None, b=0):
         s = snaps[index]

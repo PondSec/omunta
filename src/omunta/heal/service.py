@@ -114,7 +114,7 @@ class Holder:
             return b"".join(chunks)
 
 
-class Vault:
+class CheckpointStore:
     def __init__(self, root, genesis, config, holders):
         self.genesis = genesis
         self.chain = Ledger(genesis).chain
@@ -466,3 +466,7 @@ class Vault:
         except BaseException:
             ledger.close()
             raise
+
+
+# Keep historical lab scripts and external imports working.
+Vault = CheckpointStore
