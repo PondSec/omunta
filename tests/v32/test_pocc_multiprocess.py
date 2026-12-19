@@ -170,3 +170,19 @@ def test_start_timeout_stops_at_failed_worker(stage, role):
     assert ctx.Process.call_count == stage + 1
     assert ctx.Process.return_value.terminate.call_count == stage + 1
     ctx.Queue.return_value.get.assert_not_called()
+
+
+@pytest.mark.parametrize("factor,expected", [(1, 0), (20, 1)])
+def test_replay_legacy_c3_rate_skew(tmp_path, factor, expected):
+    """50ed506 loopback replay, pass 3. Inflation selects the faster honest link."""
+    w = PoccWorld(pocc_b0_bps=B0)
+    cid = w.admit("r0")
+    ticket = Plots(tmp_path).ticket(1)
+    w.register(cid, ticket, "gC3", settle=False)
+    w.to_epoch_open()
+    w.to_epoch_open()
+    reports = dict(zip(w.assigned("gC3"), [1_941_504 * factor, 1_781_760, 3_919_872]))
+    probe = w.probe("gC3", 0, {cid: B0}, reports=reports)
+    w.evidence(w.space(cid, ticket), [probe])
+    w.to_epoch_open()
+    assert w.book["history"][cid][-1] == expected
