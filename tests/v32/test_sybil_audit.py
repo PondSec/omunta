@@ -45,3 +45,18 @@ def test_unavailable_seat_consumes_budget_and_changes_digest(monkeypatch):
     r = audit_control(reg, cfg.digest, labels, 7)
     assert r["unavailable"] == 1 and not r["static_availability_bound"]
     assert r["honest_probe_majority_bound"] and r["intersection_bound"]
+
+
+def test_same_registry_allows_opposite_control_assumptions():
+    """Neither the public keys nor their regional assignments identify operators."""
+    reg = PoccWorld(profile=STRICT_POCC_PROFILE, pocc_probers=15).reg
+    cfg = reg.config()
+    separate = {key: f"lab-{i}" for i, (_, key) in enumerate(cfg.keys)}
+    shared = dict.fromkeys(separate, "one-operator")
+    low = audit_control(reg, cfg.digest, separate, 1)
+    high = audit_control(reg, cfg.digest, shared, 1)
+    assert low["config"] == high["config"] == reg.config().digest
+    assert (low["controlled"], high["controlled"]) == (1, 28)
+    for bound in ("static_availability_bound", "intersection_bound", "honest_probe_majority_bound"):
+        assert low[bound] is True
+        assert high[bound] is False
