@@ -54,7 +54,7 @@ Laborparameter) in [tests/v32/test_pocc_protocol.py](../../../tests/v32/test_poc
 | Ein Uplink zählt in einem Fenster höchstens einmal plus 3,1 % | **gemessen** (Mehrprozess, Loopback) und in der Registry **getestet** | Abschnitte 3.5, 4 |
 | Wechselgruppen über Epochen qualifizieren nicht | **berechnet** mit der Konsensfunktion | Abschnitt 3.6 |
 | Seat-Anteil ≈ Einheitenanteil, Blockadewahrscheinlichkeiten | **modelliert** (Monte Carlo, angenommene Haushaltsverteilung) | Abschnitt 3.2 |
-| Ein lügender oder schweigender Prüfer von drei ändert nichts | **getestet** (Registry und Mehrprozesslauf) | Abschnitt 4, 5 |
+| Bei zwei gleichen ehrlichen Meldungen kann der dritte Sitz den Median nicht verändern | **getestet** (Registry und Mehrprozesslauf) | Abschnitt 4, 5 |
 | Die Mehrheit der zugewiesenen Prüfer misst ehrlich und gleichzeitig | **angenommen** | Abschnitt 5 |
 | Kosten je Einheit, Faktor für Profis | **angenommen** (economics.py) | Abschnitt 3.7 |
 | Neuberechnung eines k32-Plots in 80–90 s auf einer GPU | **externe Quelle** | [chia.net, 21.01.2023](https://www.chia.net/2023/01/21/gpu-plotting-is-real-and-very-fast/) |
@@ -208,10 +208,17 @@ echte Registry.
 | Sybil, 2 · B0 | 3 in einer Gruppe | ≈ 0,67 · B0 | 0 |
 | Sybil, 2 · B0, **getrennte Fenster** | 4 in 4 Gruppen | ≈ 0,99 · B0 | wären 4 |
 
-Dasselbe Ergebnis gilt, wenn ein Prüfer lügt: Bläht er die Sybil-Gruppen um das Zwanzigfache auf oder
+In diesem gleichmäßigen Versuch gilt dasselbe Ergebnis, wenn ein Prüfer lügt: Bläht er die Sybil-Gruppen um das Zwanzigfache auf oder
 meldet er für ehrliche Gruppen 0, bleiben die Einheiten unverändert
 (`test_global_window_through_the_registry`, parametrisiert). Zwei von drei lügenden Prüfern setzen sich
 durch (`test_two_dishonest_probers_of_three_win`).
+
+Weichen die ehrlichen Meldungen voneinander ab, kann der dritte Sitz den
+Median zwischen beiden Werten verschieben. Im [kurzen Messfenster](../../../research/v32/DEV_REGRESSION.md)
+lag eine ehrliche Meldung unter und die andere über 3,88 Mbit/s. Durch
+Überhöhung der dritten Meldung stieg C3 in `v32-pocc` von null auf eine
+Einheit. Dieselben Meldungen ergaben in `v32-pocc-strict` null Einheiten
+(`test_replay_legacy_c3_rate_skew`).
 
 Gemessen auf Loopback mit emulierten Uplinks, nicht im WAN.
 

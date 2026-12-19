@@ -55,7 +55,7 @@ All registry tests run with real ML-DSA-65 signatures and real chiapos plots (k 
 | One uplink counts at most once plus 3.1 % in a window | **measured** (multi-process, loopback) and **tested** in the registry | sections 3.5, 4 |
 | Switching groups across epochs does not qualify | **computed** with the consensus function | section 3.6 |
 | Seat share ≈ unit share, blocking probabilities | **modelled** (Monte Carlo, assumed household mix) | section 3.2 |
-| One lying or silent prober out of three changes nothing | **tested** (registry and multi-process run) | sections 4, 5 |
+| With two equal honest reports, the third seat cannot change the median | **tested** (registry and multi-process run) | sections 4, 5 |
 | A majority of the assigned probers measures honestly and simultaneously | **assumed** | section 5 |
 | Cost per unit, professional factor | **assumed** (economics.py) | section 3.7 |
 | Recomputing a k32 plot in 80–90 s on a GPU | **external source** | [chia.net, 2023-01-21](https://www.chia.net/2023/01/21/gpu-plotting-is-real-and-very-fast/) |
@@ -205,9 +205,15 @@ proofs.
 | Sybil, 2 · B0 | 3 in one group | ≈ 0.67 · B0 | 0 |
 | Sybil, 2 · B0, **separate windows** | 4 in 4 groups | ≈ 0.99 · B0 | would be 4 |
 
-The result is the same when one prober lies: if it inflates the Sybil groups twentyfold or reports 0 for
+In this balanced run the result is the same when one prober lies: if it inflates the Sybil groups twentyfold or reports 0 for
 the honest groups, the units stay unchanged (`test_global_window_through_the_registry`, parametrized). Two
 lying probers out of three prevail (`test_two_dishonest_probers_of_three_win`).
+
+When the honest reports differ, the third seat can move the median between
+them. In the [short-window replay](../../../research/v32/DEV_REGRESSION.en.md)
+the two honest reports straddled the 3.88 Mbit/s threshold. Inflating the
+third report changed C3 from zero to one unit in `v32-pocc`. The same
+reports yielded zero in `v32-pocc-strict` (`test_replay_legacy_c3_rate_skew`).
 
 Measured on loopback with emulated uplinks, not over a WAN.
 

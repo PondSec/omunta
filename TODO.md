@@ -613,11 +613,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Zulassung, Sybil
 - Abhängigkeiten: POCC-002
 - Abnahme: Mehrere per Beacon gewählte Prüfer-Sitze je Gruppe, Median- oder Mehrheitsregel in der Registry, Test mit einem bösartigen Prüfer.
-- Stand: Umgesetzt im Profil v32-pocc: Genesis-Feld pocc_probers (3, ungerade, 1–15); prober_seats wählt k verschiedene Sitze per H(Domäne, Chain, Beacon, Gruppe, j); Eintrag {group, members, reports}, jeder Bericht von einem zugewiesenen Sitz, höchstens einmal; mindestens m = ⌊k/2⌋+1 Berichte; gezählt wird der m-größte Wert (majority_total). Ein Lügner oder Schweiger von drei ändert nichts (Registry-Tests zu hoch/zu niedrig/fehlend, Mehrprozesslauf mit 3 Prüferprozessen, 17 Prozesse, ein Prüfer bläht Sybil-Gruppen ×20 auf oder meldet ehrliche mit 0: Einheiten unverändert). Zwei von drei Lügnern setzen sich durch; je Gruppe bei Sitzanteil q etwa 3q²−2q³ (25 %: 15,6 %). Konservative Untergrenze für ungleiche Ströme im Labor geprüft (tests/v32/test_pocc_accounting.py). Drei ehrliche gleichmäßige Ströme erfordern 7,275 Mbit/s. Kein Konsenswechsel.
+- Stand: Umgesetzt im Profil v32-pocc: Genesis-Feld pocc_probers (3, ungerade, 1–15); prober_seats wählt k verschiedene Sitze per H(Domäne, Chain, Beacon, Gruppe, j); Eintrag {group, members, reports}, jeder Bericht von einem zugewiesenen Sitz, höchstens einmal; mindestens m = ⌊k/2⌋+1 Berichte; gezählt wird der m-größte Wert (majority_total). Bei gleichen ehrlichen Meldungen ändert ein Lügner oder Schweiger von drei nichts (Registry-Tests zu hoch/zu niedrig/fehlend, Mehrprozesslauf mit 3 Prüferprozessen, 17 Prozesse, ein Prüfer bläht Sybil-Gruppen ×20 auf oder meldet ehrliche mit 0: Einheiten unverändert). Bei ungleichen Meldungen kann ein Sitz die Zuteilung ändern (BASE-001i, C3). Zwei von drei Lügnern setzen sich durch; je Gruppe bei Sitzanteil q etwa 3q²−2q³ (25 %: 15,6 %). Konservative Untergrenze für ungleiche Ströme im Labor geprüft (tests/v32/test_pocc_accounting.py). Drei ehrliche gleichmäßige Ströme erfordern 7,275 Mbit/s. Kein Konsenswechsel.
 - Beleg: [tests/v32/test_pocc_protocol.py](tests/v32/test_pocc_protocol.py) (test_one_dishonest_prober_of_three_changes_nothing, test_two_dishonest_probers_of_three_win, test_majority_total_and_prober_assignment, test_pocc_probers_parameter_is_odd_and_bounded), [tests/v32/test_pocc_multiprocess.py](tests/v32/test_pocc_multiprocess.py), [research/v32/sybil/multiprocess.json](research/v32/sybil/multiprocess.json), [docs/v32/aq7/SYBIL_RESISTANCE.md](docs/v32/aq7/SYBIL_RESISTANCE.md) §4 und §5.2; Reproduktion: python -m pytest -q tests/v32/test_pocc_protocol.py tests/v32/test_pocc_multiprocess.py
 - Restarbeit: BASE-001i bleibt offen. Verweigerungsrisiko, Kosten, gleichzeitige disjunkte Übertragung und verteilte WAN-Prüfer bewerten.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-18
+- Aktualisiert: 2026-12-19
 
 ### POCC-002b – Prüferkapazität des globalen Messfensters
 - Status: ERLEDIGT
@@ -1339,6 +1339,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 |---|---|---|---|---|
 | 2026-12-18 | POCC-002e | IN_PRUEFUNG | Bedingten Nachweis für sieben frühe Ausfälle und Grenzen von Version 3 ergänzt. | Netz, Verwahrung, unabhängige Prüfung und Konsensintegration offen. |
 | 2026-12-18 | POCC-002g | ERLEDIGT | Abdeckung, Eindeutigkeit, Kosten und Grenzen in §17 dokumentiert. | Konsens und Netz bleiben POCC-002e. |
+| 2026-12-19 | POCC-002a | IN_PRUEFUNG | Median-Garantie in beiden Sprachfassungen auf übereinstimmende ehrliche Meldungen begrenzt. | WAN-Prüfung offen. |
 | 2026-12-19 | BASE-001i | IN_PRUEFUNG | Der Registry-Test liest die archivierten C3-Werte direkt. Mit derselben Überhöhung erhält v32-pocc-strict null Einheiten. | WAN und Vergleich der Verteiler offen. |
 | 2026-12-19 | BASE-001i | IN_PRUEFUNG | 24 Loopback-Messungen in [Rohdaten](research/v32/sybil/relay-skew.json). Schwelle mit überhöhter Meldung auf 50ed506 zweimal erreicht, mit FIFO in zwölf Versuchen nie. | WAN und Vergleich der Verteiler offen. |
 | 2026-12-19 | BASE-001i | IN_PRUEFUNG | Die Wiederholung mit 50ed506 reproduziert die C3-Zuteilung. Registry-Test mit gemessenen 1941504, 1781760 und 3919872 bit/s ergibt null Einheiten, mit erster Meldung mal 20 eine Einheit. | WAN und historische Ursache offen. |
