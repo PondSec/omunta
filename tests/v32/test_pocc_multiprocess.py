@@ -172,16 +172,23 @@ def test_start_timeout_stops_at_failed_worker(stage, role):
     ctx.Queue.return_value.get.assert_not_called()
 
 
-@pytest.mark.parametrize("factor,expected", [(1, 0), (20, 1)])
-def test_replay_legacy_c3_rate_skew(tmp_path, factor, expected):
+@pytest.mark.parametrize("profile,factor,expected", [
+    ("v32-pocc", 1, 0), ("v32-pocc", 20, 1), ("v32-pocc-strict", 20, 0),
+])
+def test_replay_legacy_c3_rate_skew(tmp_path, profile, factor, expected):
     """50ed506 loopback replay, pass 3. Inflation selects the faster honest link."""
-    w = PoccWorld(pocc_b0_bps=B0)
+    w = PoccWorld(profile=profile, pocc_b0_bps=B0)
     cid = w.admit("r0")
     ticket = Plots(tmp_path).ticket(1)
     w.register(cid, ticket, "gC3", settle=False)
     w.to_epoch_open()
     w.to_epoch_open()
-    reports = dict(zip(w.assigned("gC3"), [1_941_504 * factor, 1_781_760, 3_919_872]))
+    path = Path(__file__).resolve().parents[2] / "research/v32/sybil/relay-skew.json"
+    runs = json.loads(path.read_text())["runs"]
+    rows = next(r["rows"] for r in runs if r["pair"] == 3 and r["variant"] == "old")
+    rates = [row[2] for row in rows]
+    rates[0] *= factor
+    reports = dict(zip(w.assigned("gC3"), rates))
     probe = w.probe("gC3", 0, {cid: B0}, reports=reports)
     w.evidence(w.space(cid, ticket), [probe])
     w.to_epoch_open()
