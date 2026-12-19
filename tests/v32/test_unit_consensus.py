@@ -36,6 +36,8 @@ def test_global_units_reach_certified_handover(tmp_path):
     holders = {a: plots.ticket(), b: plots.ticket()}
     for cid, ticket in holders.items():
         w.register(cid, ticket, cid[:12], settle=False)
+    with pytest.raises(Reject, match="one plot"):
+        w.step(w.ticket_change(a, holders[a], "more", plots=[[0, 18], [1, 18]]), with_round=False)
     w.to_epoch_open()
     target = (w.reg.s["ocgp"]["election"] + 2) * 20
     while w.reg.s["rounds"] < target - 5:
@@ -45,6 +47,25 @@ def test_global_units_reach_certified_handover(tmp_path):
     assert {cid for _, _, cid in plan["changes"]} == {a, b}
     assert len({w.reg.geometry.region_of[s] for s, _, _ in plan["changes"]}) == 2
     assert w.reg.ocgp.plan(w.reg.s, plan["election"]) == plan
+    state = copy.deepcopy(w.reg.s)
+    snapshot = state["ocgp"]["snapshot"]
+    draw = w.reg.ocgp._unit_draw
+    term = plan["election"]
+    winners = draw(state, snapshot, term)
+    assert set(winners) == {a, b}
+    # Neither a preferred region nor admission order buys a different draw.
+    snapshot["pool"].reverse()
+    for cid in holders:
+        state["ocgp"]["members"][cid]["region"] = "r0"
+    assert draw(state, snapshot, term) == winners
+    # Keep the units numerically qualified while changing the binding.
+    state["ocgp"]["pocc"]["tickets"][a]["group"] = "other"
+    assert draw(state, snapshot, term) == [b]
+    state["ocgp"]["pocc"]["history"][b][-1] = 0
+    assert draw(state, snapshot, term) == []
+    state["ocgp"]["pocc"]["history"][b][-1] = 1
+    state["ocgp"]["members"][b]["cooldown_until"] = term
+    assert draw(state, snapshot, term) == []
     with pytest.raises(Reject, match="awaiting handover"):
         w.register(a, holders[a], "again", settle=False)
     with pytest.raises(Reject):
