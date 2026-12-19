@@ -757,3 +757,31 @@ mismatched predecessor stops planning. Never silently substitute a standby,
 start a fresh cycle or extend expired mandates. Recovery, changing membership,
 independent verification and a certified handover remain prerequisites for
 deployment. The tool neither signs nor submits a configuration.
+
+## 20. SYBIL-002 – Unknown ownership in consensus
+
+Use [the global unit election](../PROTOCOL.en.md) for unknown ownership.
+Section 19 is an offline comparison and supplies no inputs to consensus.
+The new genesis profile `v32-pocc-units` removes the admission-cohort cap
+from the election. Each eligible single-plot ticket has its own credential
+and signing key. An operator can win several seats through several qualified
+units. The rule does not fill vacancies with unqualified candidates.
+
+Fix the chain, seed, election, offered seats and eligible plot IDs. Relabel
+the operators behind the IDs in any way. The ordered winning IDs are
+identical because the comparison never reads those labels. Under a uniform
+ranking of N eligible units, an unknown coalition with A units wins an
+expected kA/N of k newly awarded seats by linearity of expectation.
+With eight units competing for seven seats, every pair wins at least one
+seat and can win both. Their expected combined count is 1.75 under that
+model. This is a property of new awards, not the composition of all 28
+seats over time.
+
+This argument does not cover changing which plots qualify, manufacturing
+credits, selectively participating, or influencing the beacon. Admission
+still limits entries per region. The previous cohort limit on concentrated
+entry no longer applies. A single operator holding all qualifying resources
+could eventually control the entire committee. The static AQ7 and probe
+bounds are conditional on faulty **seats**. Treat common control as unknown
+in risk scenarios. Neither the offline ownership audit nor a claimed number
+of independent operators is a prerequisite for these elections.

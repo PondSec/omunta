@@ -799,3 +799,33 @@ die Planung. Kein stiller Ersatz, Neustart oder Verlängern abgelaufener
 Mandate. Wiederanlauf, Änderungen der Mitgliedschaft, unabhängige Prüfung und
 zertifizierte Übergabe bleiben Voraussetzungen für den Betrieb. Das Werkzeug
 signiert und übermittelt keine Konfiguration.
+
+## 20. SYBIL-002 – Unbekannte Betreiber im Konsens
+
+Bei unbekannter Kontrolle gilt die [globale Einheitenwahl](../PROTOCOL.md).
+Abschnitt 19 ist ein Offline-Vergleich und liefert keine Konsenseingaben.
+Das neue Genesis-Profil `v32-pocc-units` hebt die Kohortengrenze für die
+Wahl auf. Jedes zugelassene Einzelplot-Ticket hat eine eigene Zulassung und
+einen eigenen Signierschlüssel. Ein Betreiber kann mit mehreren qualifizierten
+Einheiten mehrere Sitze gewinnen. Unqualifizierte Kandidaten füllen keine
+Vakanzen.
+
+Bei fester Kette, Zufallswert, Wahlnummer, angebotenen Sitzen und
+qualifizierten Plot-IDs bleibt die Gewinnerreihenfolge bei jeder Änderung
+der dahinterstehenden Eigentümerzuordnung identisch. Der Vergleich liest
+diese Zuordnung nie. Bei gleichverteilter Rangfolge von N Einheiten gewinnt
+eine unbekannte Koalition mit A Einheiten nach Linearität des Erwartungswerts
+im Mittel kA/N der k neu vergebenen Sitze. Bei acht Einheiten für sieben
+Plätze gewinnt jedes Paar mindestens einen Sitz und kann beide gewinnen.
+Der Erwartungswert beträgt im Modell 1,75. Diese Aussage betrifft die
+Neuvergabe und lässt sich nicht auf alle 28 laufenden Mandate übertragen.
+
+Die Rechnung umfasst weder Änderungen der zugelassenen Plotmenge noch
+vorgetäuschte Gutschriften, selektive Teilnahme oder Einfluss auf den Beacon.
+Regionale Zulassungsgrenzen bleiben bestehen. Die frühere Begrenzung
+gleichzeitiger Eintritte über Kohorten entfällt. Ein Betreiber mit allen
+qualifizierten Ressourcen könnte langfristig das ganze Gremium kontrollieren.
+Die statischen AQ7- und Prüfergrenzen setzen Schranken für fehlerhafte
+**Sitze** voraus. Gemeinsame Kontrolle bleibt in Risikoszenarien unbekannt.
+Weder der Offline-Nachweis noch eine behauptete Zahl unabhängiger Betreiber
+ist Voraussetzung für diese Wahlen.
