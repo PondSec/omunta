@@ -60,3 +60,26 @@ def test_same_registry_allows_opposite_control_assumptions():
     for bound in ("static_availability_bound", "intersection_bound", "honest_probe_majority_bound"):
         assert low[bound] is True
         assert high[bound] is False
+
+
+def test_strict_payload_floor_tracks_qualified_units_not_key_count():
+    from omunta.core.params import cooperative
+    from omunta.v32.pocc import qualified_from_history
+
+    p = cooperative(profile=STRICT_POCC_PROFILE)
+    per_epoch = p.pocc_b0_bps * p.pocc_probe_seconds // 8
+    window = p.pocc_probation_epochs
+
+    def weight(history):
+        return qualified_from_history(history, window, p.pocc_availability_permille,
+                                      p.pocc_validity_epochs)
+
+    assert window == 180
+    for units in (1, 2, 4):
+        history = [0] * 3 + [units] * 177
+        assert weight(history) == units
+        assert sum(history) * per_epoch == units * 2_212_500_000
+        assert weight(history[1:]) == 0  # incomplete history
+        assert weight([0] * 4 + [units] * 176) == 0
+        assert weight(history[1:] + [0]) == 0  # same payload, expired
+        assert weight(history[:-1] + [1]) == 1
