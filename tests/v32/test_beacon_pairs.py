@@ -91,3 +91,52 @@ def test_seven_early_dropouts_and_signed_cutoff():
         model.certified_freeze(*args, batches, votes[:18])
     with pytest.raises(Reject, match="signer"):
         model.certified_freeze(*args, batches, votes + votes[:1])
+
+
+def test_full_capacity_and_eight_early_omissions_with_live_quorum():
+    import secrets
+    import pytest
+    from omunta.core import aq7, pq
+    from omunta.core.codec import MAX_WIRE, Reject, encode
+    from omunta.v32 import beacon_lab as lab, beacon_pairs as model
+
+    keys = [pq.keypair() for _ in range(28)]
+    args = ("34" * 32, 2, "12" * 32, [k[0] for k in keys])
+    batches, opened = [], []
+    for r, order in enumerate(model.ORDERS):
+        ctx = lab.context(*model.instance(*args, r))
+        values = {i: secrets.token_hex(32) for i in range(len(lab.GROUPS))}
+        opened.append(values)
+        batches.append([lab.receipt(ctx, local, {i: values[i] for i, g in enumerate(lab.GROUPS)
+                                                if local in g}, keys[seat][1])
+                        for local, seat in enumerate(order)])
+    sizes = [len(encode(rows)) for rows in batches]
+    print("full receipt bytes", sum(sizes), "largest batch", max(sizes))
+    assert max(sizes) < MAX_WIRE < sum(sizes)
+    full = model.propose(*args, batches)
+    msg = model.cutoff_message(full)
+    votes = [(seat, pq.sign(key, msg)) for seat, (_, key) in enumerate(keys)]
+    fixed = model.certified_freeze(*args, batches, votes)
+    expected = model.recover(fixed, [v.items() for v in opened])
+    assert expected is not None
+    silent = set(model.FAMILIES[0][0][:7])
+    remaining = [[(i, value) for i, value in values.items() if set(groups[i]) - silent]
+                 for values, groups in zip(opened, model.FAMILIES)]
+    assert model.recover(fixed, remaining) == expected
+
+    # Eight withdrawals still leave AQ7 capacity, but the survivors contain
+    # a seven-seat coalition intersecting every complete custody group.
+    lost = set(range(6, 14))
+    assert aq7.accept([4 - sum(s // 4 == r for s in lost) for r in range(7)], 4)
+    reduced = [[row for row in rows if order[row[0]] not in lost]
+               for rows, order in zip(batches, model.ORDERS)]
+    proposal = model.propose(*args, reduced)
+    witness = set(model.exposure_witness(proposal))
+    assert len(witness) == 7 and witness.isdisjoint(lost)
+    assert all(witness.intersection(groups[i])
+               for groups, part in zip(model.FAMILIES, proposal.parts) for i, _ in part.commitments)
+    # Negative fixture deliberately signs a conflicting, unsafe proposal.
+    bad_msg = model.cutoff_message(proposal)
+    unsafe = [(s, pq.sign(k, bad_msg)) for s, (_, k) in enumerate(keys) if s not in lost]
+    with pytest.raises(Reject, match="private cover"):
+        model.certified_freeze(*args, reduced, unsafe)
