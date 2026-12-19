@@ -157,3 +157,16 @@ def test_result_timeout_reaps_all_workers():
         worker.terminate.assert_called_once()
         worker.join.assert_called_once_with(5)
     ctx.Queue.return_value.close.assert_called_once()
+
+
+@pytest.mark.parametrize("stage,role", [(0, "prober"), (1, "relay"), (2, "prover")])
+def test_start_timeout_stops_at_failed_worker(stage, role):
+    from unittest.mock import Mock
+
+    ctx = Mock()
+    ctx.Event.return_value.wait.side_effect = [True] * stage + [False]
+    with pytest.raises(TimeoutError, match=role):
+        MP._window({"a": {"rate": B0, "creds": ["A"]}}, B0, 1, 5, ctx, 1)
+    assert ctx.Process.call_count == stage + 1
+    assert ctx.Process.return_value.terminate.call_count == stage + 1
+    ctx.Queue.return_value.get.assert_not_called()

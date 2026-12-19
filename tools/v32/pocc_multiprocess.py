@@ -247,7 +247,8 @@ def _measure(uplinks, b0, lead, window, ctx, probers, procs, queues):
         queues.append(q)
         p.start()
         procs.append(p)
-        ev.wait(10)
+        if not ev.wait(10):
+            raise TimeoutError(f"prober on port {port} did not start")
         ports.append(port)
     targets = [("127.0.0.1", port) for port in ports]
     # Supply data for the entire paced interval. At 1.02 B0 the old
@@ -260,14 +261,16 @@ def _measure(uplinks, b0, lead, window, ctx, probers, procs, queues):
         p = ctx.Process(target=relay, args=(rp, targets, u["rate"], ev), daemon=True)
         p.start()
         procs.append(p)
-        ev.wait(10)
+        if not ev.wait(10):
+            raise TimeoutError(f"relay for {name} did not start")
         for cid in u["creds"]:
             ev2 = ctx.Event()
             pp = ctx.Process(target=prover, args=(("127.0.0.1", rp), cid, nbytes, ev2, pace, probers),
                              daemon=True)
             pp.start()
             procs.append(pp)
-            ev2.wait(10)
+            if not ev2.wait(10):
+                raise TimeoutError(f"prover for {cid} did not start")
     return [q.get(timeout=lead + window + 60) for q in queues]
 
 
