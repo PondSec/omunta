@@ -519,9 +519,14 @@ class P2P:
             return
         if self.addrbook.accept_announcement(b, time.time(), msg):
             self.stats["announcements"] += 1
-            for k, c in list(self.conns.items()):
-                if c is not conn:
-                    c.enqueue(msg)
+            targets = [c for k, c in self.conns.items() if c is not conn and k != b["key"]]
+            # Each origin already advertises to all direct peers. Repeating
+            # every endpoint on every mesh edge costs cubic traffic.
+            if self.routing == "v24" and len(targets) > self.fanout:
+                targets = random.sample(targets, self.fanout)
+            data = encode(msg)
+            for target in targets:
+                target.enqueue(msg, data)
 
     def pick_candidates(self, now: float) -> list:
         """Outbound candidates chosen by local measurements (bootstrap.choose)."""
