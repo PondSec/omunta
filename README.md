@@ -51,6 +51,7 @@ controls it. See the whitepaper, Section 6, and [KNOWN_LIMITATIONS.md](KNOWN_LIM
 
 Omunta is a **private research testnet**. In the [first documented private WAN run](research/v32/field/wan-01/README.md),
 an invited full node delivered service over the Internet and claimed test units.
+A [second run](research/v32/field/wan-02/README.md) measured 100 sequential wallet payments and checked them against a remote replica.
 All 28 guardians still shared one physical host. The single authoritative list of
 open work, with status and evidence for every item, is [TODO.md](TODO.md).
 
