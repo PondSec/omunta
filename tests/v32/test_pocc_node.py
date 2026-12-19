@@ -161,3 +161,31 @@ def test_beacon_restart_and_reveal_window(tmp_path, capsys):
         cli.main(reveal)
     w.to_epoch_open()
     assert w.book["rand"]["status"] == "ok" and not w.book["counters"]["withheld"]
+
+
+def test_lab_tail_read_preserves_challenge_indices(tmp_path, monkeypatch):
+    from unittest.mock import Mock
+    from omunta.v32 import pocc_prover as mod
+
+    path = tmp_path / "tail.plot"
+    path.write_bytes(bytes(1024))
+    disk = Mock()
+    disk.get_size.return_value = 18
+    disk.get_full_proof.return_value = b"proof"
+    prover = object.__new__(mod.Prover)
+    prover.pub, prover.paths, prover.provers = "ticket", {0: path}, {0: disk}
+    monkeypatch.setattr(mod.T, "epoch_challenges", lambda *args: [b"a", b"b"])
+    tail = RuntimeError("badbit or failbit after reading size 9998 at position 512")
+    disk.get_qualities_for_challenge.side_effect = [tail, [b"quality"]]
+    with pytest.warns(RuntimeWarning, match="challenge 0 omitted"):
+        row, = prover.space_entries("id", "beacon", 0, 2)
+    assert row["proofs"] == [[1, b"proof".hex()]]
+    disk.get_full_proof.assert_called_once_with(b"b", 0)
+    for k, size, error in [(32, 1024, tail), (18, 512, tail), (18, 10510, tail),
+                           (18, 1024, RuntimeError("disk unavailable"))]:
+        path.write_bytes(bytes(size))
+        disk.get_size.return_value = k
+        disk.get_qualities_for_challenge.side_effect = error
+        with pytest.raises(RuntimeError) as caught:
+            prover.space_entries("id", "beacon", 0, 2)
+        assert caught.value is error

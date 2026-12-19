@@ -8,9 +8,11 @@ a ``pocc_epoch`` change exactly as ``ocgp.pocc`` verifies it.
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 import time
+import warnings
 
 from ..research import space_tickets as T
 
@@ -38,6 +40,7 @@ class Prover:
 
     def __init__(self, ticket_pub: str, plots: dict):
         from chiapos import DiskProver
+        self.paths = dict(plots)
         self.pub = ticket_pub
         self.provers = {i: DiskProver(p) for i, p in plots.items()}
         for i, pr in self.provers.items():
@@ -55,7 +58,20 @@ class Prover:
             pr = self.provers[i]
             proofs = []
             for j, ch in enumerate(T.epoch_challenges(beacon, self.pub, i, epoch, challenges)):
-                for x in range(len(pr.get_qualities_for_challenge(ch))):
+                try:
+                    qualities = pr.get_qualities_for_challenge(ch)
+                except RuntimeError as exc:
+                    # chiapos can request a full block across EOF on small lab plots.
+                    # Never synthesize a proof or renumber the remaining challenges.
+                    match = re.fullmatch(r"badbit or failbit after reading size 9998 at position ([0-9]+)", str(exc))
+                    if not match or pr.get_size() != 18:
+                        raise
+                    offset = int(match[1])
+                    if not offset < os.path.getsize(self.paths[i]) < offset + 9998:
+                        raise
+                    warnings.warn(f"k18 plot {i}, challenge {j} omitted: {exc}", RuntimeWarning)
+                    continue
+                for x in range(len(qualities)):
                     proofs.append([j, bytes(pr.get_full_proof(ch, x)).hex()])
             out.append({"cred": cid, "index": i, "proofs": proofs[:4 * challenges]})
         return out
