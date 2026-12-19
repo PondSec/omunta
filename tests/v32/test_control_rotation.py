@@ -79,3 +79,31 @@ def test_bind_waiting_list_and_absolute_term(roster):
         allocation(roster, roster, 1 + prior["period"], prior)
     with pytest.raises(ValueError, match="previous"):
         allocation(roster, roster, 1, dict(prior, election=False))
+
+
+def test_planner_handover_and_fault_budget(tmp_path, roster):
+    import json
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    tool = Path(__file__).resolve().parents[2] / "tools/v32/plan_control_rotation.py"
+    source = tmp_path / "source.json"
+    previous = tmp_path / "previous.json"
+    source.write_text(json.dumps(roster))
+
+    def run(probers, faults, term, *extra):
+        return subprocess.run([sys.executable, str(tool), str(source), str(source),
+                               "--probers", str(probers), "--faults", str(faults),
+                               "--election", str(term), *extra], text=True, capture_output=True)
+
+    initial = run(15, 7, 0)
+    assert initial.returncode == 0, initial.stderr
+    previous.write_text(initial.stdout)
+    second = run(15, 7, 1, "--previous", str(previous))
+    assert json.loads(second.stdout)["election"] == 1
+    assert run(3, 1, 0).returncode == 0
+    for bad in [run(15, 8, 0), run(3, 2, 0), run(15, 7, 1), run(15, -1, 0)]:
+        assert bad.returncode == 2 and not bad.stdout
+    previous.write_text('{"election":0,' + initial.stdout[1:])
+    assert "duplicate JSON field" in run(15, 7, 1, "--previous", str(previous)).stderr

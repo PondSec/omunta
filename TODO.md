@@ -962,7 +962,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Zulassung und öffentliche Freigabe
 - Abhängigkeiten: SYBIL-001, POCC-001, POCC-002
 - Abnahme: Dokumentierte Entscheidung über Vollbesetzung, Mehrfachmandate und Nachweise gemeinsamer Kontrolle. Unabhängige Prüfung der Annahmen und WAN-Messungen zu ungleichen Strömen, Ausfällen, Prüfermehrheiten und tatsächlichen Kosten. Grenzen in der UI sichtbar (Ö4).
-- Stand: Gegenbeispiele und bedingte Laborgrenzen liegen vor. Kein Nachweis unabhängiger Betreiber, keine Freigabe für öffentliche Netze. Isolierter Planer für 7 × 4 feste Sitzpositionen mit höchstens einem Sitz je belegter Kontrollgruppe. Sechs volle Zyklen für 42 bis 97 Gruppen einschließlich Übergang zum Zyklusanfang geprüft. Jeder geplante Sitz ist an Kontrollgruppe, Einheit und Schlüssel gebunden. Falsche Vorbelegung, doppelte Nominierung und fehlende erneute Qualifikation stoppen den Übergang. Der Plan bindet auch die Warteliste und die absolute Wahlzahl an den Vorgänger. Umordnung unbesetzter Plätze und Sprünge über ganze Perioden werden abgelehnt.
+- Stand: Gegenbeispiele und bedingte Laborgrenzen liegen vor. Kein Nachweis unabhängiger Betreiber, keine Freigabe für öffentliche Netze. Isolierter Planer für 7 × 4 feste Sitzpositionen mit höchstens einem Sitz je belegter Kontrollgruppe. Sechs volle Zyklen für 42 bis 97 Gruppen einschließlich Übergang zum Zyklusanfang geprüft. Jeder geplante Sitz ist an Kontrollgruppe, Einheit und Schlüssel gebunden. Falsche Vorbelegung, doppelte Nominierung und fehlende erneute Qualifikation stoppen den Übergang. Der Plan bindet auch die Warteliste und die absolute Wahlzahl an den Vorgänger. Umordnung unbesetzter Plätze und Sprünge über ganze Perioden werden abgelehnt. CLI prüft das gemeinsame Fehlerbudget vor der Ausgabe. Mit 15 Prüfern höchstens sieben Fehler, mit drei höchstens einer. Ungültige Eingaben liefern keinen Plan.
 - Beleg: [Grenzen §§9–14 und 18](docs/v32/aq7/SYBIL_RESISTANCE.md), [Ö4](docs/v32/FREIGABE.md)
 - Restarbeit: Sitzregel entscheiden, unabhängige Prüfung und WAN-Messprotokolle mit Betreiberzuordnung und Kostenbelegen einholen, UI prüfen.
 - Verantwortlich: Projektleitung und unabhängige Prüfung
@@ -1350,6 +1350,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-19 | SYBIL-002 | IN_ARBEIT | CLI prüft das gemeinsame Fehlerbudget vor der Ausgabe. Mit 15 Prüfern höchstens sieben Fehler, mit drei höchstens einer. Ungültige Eingaben liefern keinen Plan. | Externe Belege und WAN offen. |
 | 2026-12-19 | SYBIL-002 | IN_ARBEIT | Der Plan bindet auch die Warteliste und die absolute Wahlzahl an den Vorgänger. Umordnung unbesetzter Plätze und Sprünge über ganze Perioden werden abgelehnt. | Externe Belege und WAN offen. |
 | 2026-12-19 | SYBIL-002 | IN_ARBEIT | Jeder geplante Sitz ist an Kontrollgruppe, Einheit und Schlüssel gebunden. Falsche Vorbelegung, doppelte Nominierung und fehlende erneute Qualifikation stoppen den Übergang. | Externe Belege und WAN offen. |
 | 2026-12-19 | SYBIL-002 | IN_ARBEIT | Isolierter Planer für 7 × 4 feste Sitzpositionen mit höchstens einem Sitz je belegter Kontrollgruppe. Sechs volle Zyklen für 42 bis 97 Gruppen einschließlich Übergang zum Zyklusanfang geprüft. | Externe Belege und WAN offen. |
