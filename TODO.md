@@ -577,8 +577,8 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Konsens, Node
 - Abhängigkeiten: Q7-003, SCALE-001f
 - Abnahme: omuntad führt den in der Laborengine geprüften Übergang (COMMIT/READY, Linie, Journal) Ende-zu-Ende im Mehrprozess-Netz aus, inklusive Absturz während des Übergangs.
-- Stand: Kanonische Geometrien und benachbarte Größen für die Live-Übergabe geprüft. Alle acht Stufenwechsel in beiden Richtungen getestet. Das explizite Forschungsprofil v32-aq7-live bindet die Regel an die Genesis und prüft Kohortengrenze und Lieferlimit an der kleinsten Stufe. SQLite bindet die READY-Erklärung an den Schritt. Nach Neustart liefert der Unterzeichner dieselbe Signatur und lehnt widersprüchliche Erklärungen ab.
-- Beleg: [Geometrietest](tests/v32/test_live_aq7.py) [Genesis](src/omunta/core/genesis.py) [Journaltest](tests/v32/test_resize_journal.py)
+- Stand: Kanonische Geometrien und benachbarte Größen für die Live-Übergabe geprüft. Alle acht Stufenwechsel in beiden Richtungen getestet. Das explizite Forschungsprofil v32-aq7-live bindet die Regel an die Genesis und prüft Kohortengrenze und Lieferlimit an der kleinsten Stufe. SQLite bindet die READY-Erklärung an den Schritt. Nach Neustart liefert der Unterzeichner dieselbe Signatur und lehnt widersprüchliche Erklärungen ab. Der Controller bewertet aufeinanderfolgende Wahlstichtage und plant nur vollständige Nachfolgebesetzungen mit globaler Kohortengrenze.
+- Beleg: [Geometrietest](tests/v32/test_live_aq7.py) [Genesis](src/omunta/core/genesis.py) [Journaltest](tests/v32/test_resize_journal.py) [Planer](src/omunta/v32/live.py)
 - Restarbeit: Live-Übergabe, Absturz und Wiederanlauf im Mehrprozessnetz prüfen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-22
@@ -1430,6 +1430,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-22 | Q7-003a | IN_ARBEIT | Der Controller bewertet aufeinanderfolgende Wahlstichtage und plant nur vollständige Nachfolgebesetzungen mit globaler Kohortengrenze. | Live-Übergabe, Absturz und Wiederanlauf im Mehrprozessnetz prüfen. |
 | 2026-12-22 | Q7-003a | IN_ARBEIT | SQLite bindet die READY-Erklärung an den Schritt. Nach Neustart liefert der Unterzeichner dieselbe Signatur und lehnt widersprüchliche Erklärungen ab. | Live-Übergabe, Absturz und Wiederanlauf im Mehrprozessnetz prüfen. |
 | 2026-12-22 | Q7-003a | IN_ARBEIT | Das explizite Forschungsprofil v32-aq7-live bindet die Regel an die Genesis und prüft Kohortengrenze und Lieferlimit an der kleinsten Stufe. | Live-Übergabe, Absturz und Wiederanlauf im Mehrprozessnetz prüfen. |
 | 2026-12-22 | Q7-003a | IN_ARBEIT | Kanonische Geometrien und benachbarte Größen für die Live-Übergabe geprüft. Alle acht Stufenwechsel in beiden Richtungen getestet. | Live-Übergabe, Absturz und Wiederanlauf im Mehrprozessnetz prüfen. |
