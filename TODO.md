@@ -1150,11 +1150,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Leistung
 - Abhängigkeiten: SCALE-001a
 - Abnahme: Reproduzierbarer Workload, Messung vor und nach Änderungen, begrenzte Ressourcen.
-- Stand: 100 serielle Wallet-Zahlungen mit Einzelzeiten für Annahme und lokale Finalität gemessen.
-- Beleg: [WAN-Lauf 02](research/v32/field/wan-02/README.md)
-- Restarbeit: Kontrollierte Vorher-Nachher-Messung mit Ressourcenlimits und reproduzierbarem Lastgenerator.
+- Stand: 100 serielle Wallet-Zahlungen mit Einzelzeiten für Annahme und lokale Finalität gemessen. Begrenzte AQ7-Messung mit echten ML-DSA-65-Signaturen, SQLite und festen Sitzgrößen. Eine Aufwärmrunde, danach standardmäßig 100 Blöcke.
+- Beleg: [WAN-Lauf 02](research/v32/field/wan-02/README.md), [Messskript](tools/v32/local_finality.py)
+- Restarbeit: Vorher-/Nachher-Messwerte dokumentieren.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-19
+- Aktualisiert: 2026-12-22
 
 ### WAN-003 – Blockierte Sitzübergabe und Ausfälle im privaten Testnetz
 - Status: IN_ARBEIT
@@ -1429,6 +1429,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-22 | PERF-001a | IN_ARBEIT | Begrenzte AQ7-Messung mit echten ML-DSA-65-Signaturen, SQLite und festen Sitzgrößen. Eine Aufwärmrunde, danach standardmäßig 100 Blöcke. | Vorher-/Nachher-Messwerte dokumentieren. |
 | 2026-12-22 | VAULT-001e | ERLEDIGT | Deutsche und englische Bestandsaufnahme und Recovery-Dokumentation aktualisiert. | keine |
 | 2026-12-22 | VAULT-001e | IN_ARBEIT | Die Heal-Ablage heißt CheckpointStore. Der bisherige Import bleibt ein Alias. Laborwerkzeuge und Tests nutzen den neuen Namen. | Benennung in der Dokumentation angleichen. |
 | 2026-12-22 | SYBIL-002 | IN_ARBEIT | Chromium prüft den deutschen und englischen Hinweis mit der Konsensansicht des Einheitenprofils. | Ausfallannahmen und Wechsel unter Last prüfen, unabhängige Prüfung und WAN-Messungen zu Strömen, Prüfermehrheiten, Ausfällen und Kosten einholen. |
