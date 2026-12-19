@@ -3,38 +3,63 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Omunta Explorer – private testnet</title>
+<meta name="color-scheme" content="light dark">
+<title>Omunta Explorer</title>
+<link rel="icon" href="omunta-dark.png">
+<link rel="stylesheet" href="/ui.css">
 <link rel="stylesheet" href="/app.css">
+<script src="/ui.js"></script>
 <script src="/app.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="testnet-banner" role="note">Private research testnet · read-only explorer · test units have no intended monetary value</div>
-<div class="app explorer">
+<div class="shell explorer">
   <header class="topbar">
-    <a class="brand" href="#/" id="home"><img class="logo-mark on-dark" src="omunta-light.png" alt="" aria-hidden="true"><img class="logo-mark on-light" src="omunta-dark.png" alt="" aria-hidden="true"><span class="brand-name">Omunta</span><span>Explorer</span></a>
+    <button class="btn ghost icon nav-toggle" type="button" data-nav-toggle aria-label="Menu" aria-expanded="false"><span data-icon="menu"></span></button>
+    <a class="brand" href="#/" id="home"><img class="logo-mark on-dark" src="omunta-light.png" alt="" aria-hidden="true"><img class="logo-mark on-light" src="omunta-dark.png" alt="" aria-hidden="true"><span class="brand-name">Omunta</span><span class="brand-sub hide-sm">Explorer</span></a>
+    <nav class="crumbs hide-sm" id="crumbs" aria-label="Location"></nav>
     <form class="search" id="search" role="search">
-      <label class="sr" for="q">Search by step, transaction, coin, guardian operator or address</label>
-      <input id="q" placeholder="Step number, tx id, coin id, operator id or omt… address" spellcheck="false" autocomplete="off">
+      <span data-icon="search"></span>
+      <input id="q" type="search" placeholder="Search block, transaction, address…" aria-label="Search" spellcheck="false" autocomplete="off">
     </form>
-    <div id="sync" class="sync" role="status" aria-live="polite"><span class="dot"></span><span class="label">…</span></div>
-    <div class="top-actions"><button class="btn ghost" id="lang" aria-label="Sprache wechseln / switch language">DE</button><button class="btn ghost" id="theme" aria-label="Toggle dark or light theme">Theme</button></div>
+    <span class="top-spacer show-sm"></span>
+    <div class="top-actions">
+      <button class="btn ghost icon show-sm" type="button" id="search-open" aria-label="Search"><span data-icon="search"></span></button>
+      <div id="sync" class="sync hide-sm" role="status" aria-live="polite"><span class="dot"></span><span class="label">…</span></div>
+      <select id="lang" class="compact" aria-label="Language"><option value="de">DE</option><option value="en">EN</option></select>
+      <button class="btn ghost icon" type="button" id="theme" data-theme-toggle aria-label="Switch between light and dark"></button>
+    </div>
   </header>
-  <nav class="side" aria-label="Explorer sections">
-    <a href="#/" data-nav="">Dashboard</a>
-    <a href="#/steps" data-nav="steps">Registry chain</a>
-    <a href="#/txs" data-nav="txs">Payments</a>
-    <a href="#/emissions" data-nav="emissions">Emission</a>
-    <a href="#/rewards" data-nav="rewards">Rewards · Vergütung</a>
-    <a href="#/guardians" data-nav="guardians">Guardians</a>
-    <a href="#/economics" data-nav="economics" id="nav-econ">Economic Security</a>
-    <a href="#/decentralization" data-nav="decentralization" id="nav-dec">Decentralization</a>
-    <a href="#/consensus" data-nav="consensus" id="nav-cons">Consensus &amp; Decentralization</a>
-    <a href="#/evidence" data-nav="evidence">Fraud proofs</a>
-    <a href="#/quorum" data-nav="quorum">Quorum geometry</a>
-    <a href="#/network" data-nav="network">Node &amp; peers</a>
-  </nav>
-  <main id="main" tabindex="-1"><p class="muted">Loading…</p></main>
+  <aside class="sidebar">
+    <nav class="side" aria-label="Explorer sections">
+      <div class="nav-group">
+        <div class="nav-label" id="lbl-explore">Explore</div>
+        <a href="#/" data-nav=""><span data-icon="home"></span><span>Overview</span></a>
+        <a href="#/steps" data-nav="steps"><span data-icon="blocks"></span><span>Blocks</span></a>
+        <a href="#/txs" data-nav="txs"><span data-icon="send"></span><span>Payments</span></a>
+        <a href="#/guardians" data-nav="guardians"><span data-icon="users"></span><span>Guardians</span></a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label" id="lbl-network">Network</div>
+        <a href="#/emissions" data-nav="emissions"><span data-icon="coins"></span><span>New coins</span></a>
+        <a href="#/rewards" data-nav="rewards"><span data-icon="award"></span><span>Rewards</span></a>
+        <a href="#/network" data-nav="network"><span data-icon="server"></span><span>Node &amp; connections</span></a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label" id="lbl-research">For experts</div>
+        <a href="#/economics" data-nav="economics" id="nav-econ"><span data-icon="scale"></span><span>Economic Security</span></a>
+        <a href="#/decentralization" data-nav="decentralization" id="nav-dec"><span data-icon="share"></span><span>Decentralization</span></a>
+        <a href="#/consensus" data-nav="consensus" id="nav-cons"><span data-icon="merge"></span><span>Consensus &amp; Decentralization</span></a>
+        <a href="#/evidence" data-nav="evidence"><span data-icon="file-alert"></span><span>Fraud proofs</span></a>
+        <a href="#/quorum" data-nav="quorum"><span data-icon="target"></span><span>Voting thresholds</span></a>
+      </div>
+    </nav>
+    <div class="side-foot">
+      <div class="testnet-banner" role="note"><span data-icon="info"></span><span id="testnet-note">Test network. Read only. Amounts are not real money.</span></div>
+    </div>
+  </aside>
+  <main id="main" class="content" tabindex="-1"><div class="page"><p class="muted">Loading…</p></div></main>
+  <footer class="statusbar"><span><span data-icon="server"></span><span id="status-node">–</span></span><span class="grow"></span><span class="hide-sm">Omunta Explorer</span></footer>
 </div>
 </body>
 </html>

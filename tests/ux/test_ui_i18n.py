@@ -10,7 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2] / "src" / "omunta"
 APPS = {"wallet": ROOT / "wallet" / "static", "explorer": ROOT / "explorer" / "static", "node": ROOT / "node" / "static"}
 SHARED = ("ui.css", "ui.js")
-CSP_CLEAN = ("wallet",)  # apps already moved to the shared design system
+CSP_CLEAN = ("wallet", "explorer")  # apps already moved to the shared design system
 # text that is the same in both languages (brand, units, symbols, sample values, language names)
 SAME = {"Omunta", "Wallet", "Explorer", "OMT", "O", "/", "…", "–", "Deutsch", "English", "omt…", "0.00", "System",
         "Status", "Version", "Coin"}

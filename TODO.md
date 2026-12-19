@@ -1083,9 +1083,9 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: UI
 - Abhängigkeiten: UX-001
 - Abnahme: Gemeinsames flaches Designsystem (`ui.css`, `ui.js`, identisch in Wallet, Explorer und Betreiberkonsole) mit Hell- und Dunkelmodus, Seitenleiste, Statusleiste und mobiler Navigation; Standardansichten der Wallet in einfacher Sprache ohne Fachbegriffe, Technik nur aufklappbar; jede Beschriftung in Deutsch und Englisch (statisch geprüft); strenge CSP ohne Inline-Stile; die von den Browserlaboren genutzten Element-IDs bleiben erhalten; Senden, Empfangen per QR und Verlauf im lokalen Devnet im Browser durchgespielt.
-- Stand: Wallet umgestellt (Übersicht mit Guthaben und letzter Aktivität, Senden in drei Schritten mit Prüfseite, Empfangen mit QR, Verlauf mit Detailansicht, Tresor in drei Schritten, Sicherung und Darstellung). Fehler behoben: Die Wallet-Oberfläche verlangte Adressen mit dem Präfix `omunta`, echte Adressen beginnen mit `omt` (wallet/address.py); Senden an echte Adressen war dadurch im Browser unmöglich. Explorer und Betreiberkonsole folgen.
+- Stand: Wallet umgestellt (Übersicht mit Guthaben und letzter Aktivität, Senden in drei Schritten mit Prüfseite, Empfangen mit QR, Verlauf mit Detailansicht, Tresor in drei Schritten, Sicherung und Darstellung). Fehler behoben: Die Wallet-Oberfläche verlangte Adressen mit dem Präfix `omunta`, echte Adressen beginnen mit `omt` (wallet/address.py); Senden an echte Adressen war dadurch im Browser unmöglich. Explorer umgestellt: Übersicht mit zentraler Suche, Blockliste und Blockdetail (Registerschritte als Blöcke), Zahlungs-, Adress- und Coin-Seiten, alle Ansichten DE/EN; Explorer-Suche nimmt echte `omt…`-Adressen an; Diagramm ohne Inline-Stile (CSP); Dezentralisierungsseite meldet fehlende Kennzahlen verständlich statt mit Skriptfehler. Betreiberkonsole folgt.
 - Beleg: [tests/ux/test_ui_i18n.py](tests/ux/test_ui_i18n.py); Browserlauf im lokalen Devnet (4 Guardians, 1 Full Node): QR-Import, Zahlung 1,25 OMT von Wallet A nach B, Status „Abgeschlossen“, Wallet B zeigt den Eingang.
-- Restarbeit: Explorer (Blockliste, Blockdetail, Suche, vollständig DE/EN), Betreiberkonsole, Browserlabore an neue Texte anpassen, README und Website-Status.
+- Restarbeit: Betreiberkonsole, Browserlabore an neue Texte anpassen, README und Website-Status.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-19
 
@@ -1362,6 +1362,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-19 | UX-001a | IN_ARBEIT | Explorer im neuen Design: Blöcke mit Detailseite, zentrale Suche (Block, Transaktion, `omt…`-Adresse, Coin, Betreiber), alle Ansichten DE/EN, keine Inline-Stile mehr. | Betreiberkonsole, README. |
 | 2026-12-19 | UX-001a | IN_ARBEIT | Gemeinsames Designsystem und neue Wallet-Oberfläche in einfacher Sprache, DE/EN vollständig, hell/dunkel, mobil. Wallet akzeptiert jetzt echte `omt…`-Adressen (vorher fälschlich `omunta…`). | Explorer, Betreiberkonsole, README. |
 | 2026-12-19 | SYBIL-002 | IN_ARBEIT | §20 trennt feste Gewinner-IDs von unbekannten Betreiberanteilen. Unter gleichverteilter Rangfolge beträgt der Erwartungswert für A von N zugelassenen Einheiten bei k Neuvergaben kA/N. Keine Aussage über unabhängige Betreiber. | Externe Belege und WAN offen. |
 | 2026-12-19 | SYBIL-002 | IN_ARBEIT | README enthält den geprüften Genesis-Aufruf. Website und neu gebautes Whitepaper unterscheiden das Konsensprofil ohne Eigentümerdaten vom externen Offline-Vergleich. | Externe Belege und WAN offen. |

@@ -271,6 +271,7 @@ label { font-weight: 550; font-size: .86rem; color: var(--text); }
 .card.narrow, .narrow { max-width: 640px; }
 .card.center { text-align: center; }
 .section-title { font-size: .8rem; color: var(--muted); font-weight: 600; margin: 1.75rem 0 .6rem; }
+.grid > .card, .grid > .stat { margin-top: 0 !important; }
 .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .grid.two { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
 .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
