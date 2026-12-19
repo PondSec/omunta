@@ -37,6 +37,22 @@ We had no local journal from the third participant. The sender was retired
 after verifying the payments. Later rounds have a different participant
 configuration and cannot serve as a matched control.
 
+## Resource pressure during the run
+
+A subsequent check of kernel and service-manager logs on all seven
+1,280 MiB guardian VMs identified two out-of-memory kills on the same VM.
+Two distinct guardian services were killed at 22:22:10 and 22:23:52 UTC.
+Each was started again three seconds later. Start time alone does not
+establish when either had caught up. The other six guests had no such
+kernel entries in the current boot. Post-run available memory ranged
+from roughly 30 to 64 MiB per guest.
+
+The first two failed service rounds had already closed on the sender
+before these kills. The events overlap the lead-up to slot 39. Memory
+pressure is a confounder for the field run, independent of the controlled
+receipt tests. Host-level CPU and memory samples alone missed the kills.
+Future comparisons need guest-level memory and restart monitoring.
+
 ## Mechanism and reproducer
 
 [Assignment construction](../../../../src/omunta/core/custody.py) binds the

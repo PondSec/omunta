@@ -1132,9 +1132,9 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Leistung
 - Abhängigkeiten: PERF-001a
 - Abnahme: Messprotokolle mit Strombedarf, RAM, Last und k=32-Plot-Erstellung je Gerät.
-- Stand: CPU und RAM der sieben Guardian-VMs während des Zahlungslaufs auf Proxmox erfasst.
-- Beleg: [WAN-Lauf 02](research/v32/field/wan-02/README.md)
-- Restarbeit: Gerätereihen mit Stromverbrauch und k=32-Plot-Erstellung fehlen.
+- Stand: CPU und RAM der sieben Guardian-VMs auf Proxmox erfasst. Zwei Guardian-Dienste durch Speichermangel beendet und jeweils nach drei Sekunden neu gestartet.
+- Beleg: [WAN-Lauf 02](research/v32/field/wan-02/README.md), [Speicherdruck](research/v32/field/wan-02/fairness.md)
+- Restarbeit: Speicherreserve prüfen, Lasttest mit Gastmetriken wiederholen und Gerätereihen mit Stromverbrauch und k=32-Plot-Erstellung ergänzen.
 - Verantwortlich: Eigentümer
 - Aktualisiert: 2026-12-19
 - Rolle: Eigentümer mit Zugriff auf die Geräte
@@ -1378,7 +1378,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-19 | BASE-001d | IN_PRUEFUNG | Auf ceaee13 liefen 1.052 ausgewählte Tests erfolgreich, ein tmpfs-Test entfiel. Separater E2E-Lauf 30/30. | Vollständiger Endlauf und isolierter Linux-Test. |
 | 2026-12-19 | PAY-001f | IN_PRUEFUNG | Native Zuweisung bis 65.536 Einträge zweimal mit gleicher Genesis gemessen. Rotationsprototyp separat bis eine Million simulierte Teilnehmer geprüft. | Betriebsgrenzen und Wartezeiten realer Teilnehmer. |
 | 2026-12-19 | PERF-001a | IN_ARBEIT | 100 serielle Wallet-Zahlungen mit Einzelzeiten für Annahme und lokale Finalität gemessen. | Kontrollierte Vorher-Nachher-Messung mit Ressourcenlimits und reproduzierbarem Lastgenerator. |
-| 2026-12-19 | PERF-001b | EXTERN | CPU und RAM der sieben Guardian-VMs während des Zahlungslaufs auf Proxmox erfasst. | Gerätereihen mit Stromverbrauch und k=32-Plot-Erstellung fehlen. |
+| 2026-12-19 | PERF-001b | EXTERN | CPU und RAM der sieben Guardian-VMs auf Proxmox erfasst. Zwei Guardian-Dienste durch Speichermangel beendet und jeweils nach drei Sekunden neu gestartet. | Speicherreserve prüfen, Lasttest mit Gastmetriken wiederholen und Gerätereihen mit Stromverbrauch und k=32-Plot-Erstellung ergänzen. |
 | 2026-12-19 | PERF-001c | EXTERN | 100 Zahlungen an einen zweiten Teilnehmer lokal geprüft und mit einem externen Full Node abgeglichen. | Empfängeransicht, vier unabhängige Teilnehmer, Rotation, Neustart, Gründer-Austritt und getrennte Fehlerdomänen prüfen. |
 | 2026-12-19 | PAY-001h | IN_ARBEIT | 0/9 unter Last. Entwertung nach Registerwechsel in vier Labortests untersucht. | Annahmezeit und Auswahl beim Leader prüfen. |
 | 2026-12-19 | PERF-001c | EXTERN | Erster privater WAN-Lauf mit externem Full Node. Messdaten zu Erreichbarkeit, Replikaten, Lieferungen und Claim. | Vier Teilnehmer, Zahlungen, Rotation, Neustart und Gründer-Austritt offen. |
