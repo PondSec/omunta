@@ -1,18 +1,21 @@
-:root{color-scheme:dark;--bg:#0b1520;--fg:#ebf3fc;--accent:#82e7cf;--muted:#afc6db;--card:#122435;--line:#264359;--line2:#3c6179;--input:#0f1b28;--btn:#79ebce;--btnfg:#072c32;--warn:#ffcf80;font:16px/1.5 system-ui;background:var(--bg);color:var(--fg)}
-body{max-width:1080px;margin:auto;padding:3vw}
-header,#metrics,.metrics,form{display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
-header{align-items:center;color:var(--accent);letter-spacing:.14em}
-h1{font-size:clamp(2rem,4vw,3rem);margin-bottom:0}
-p,li,label,small{color:var(--muted);overflow-wrap:anywhere}
-article,section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
-article{flex:1 1 190px}
-article b{display:block;font-size:1.28rem;overflow-wrap:anywhere}
-section{margin-top:20px}h2{margin-top:0}
-label{flex:1 1 260px}label:last-of-type{flex-basis:100%}
-input,button,select{accent-color:var(--btn);padding:10px;border:1px solid var(--line2);border-radius:7px;background:var(--input);font:inherit;max-width:100%;box-sizing:border-box}
-input[type=text],input[type=number]{display:block;width:100%}
-button{color:var(--btnfg);background:var(--btn);font-weight:650;cursor:pointer}
-#notice{color:var(--warn)}input[type=checkbox]{width:18px;height:18px;vertical-align:middle}
-@media (prefers-color-scheme: light){:root:not([data-theme=dark]){color-scheme:light;--bg:#f4f7fa;--fg:#0d1b2a;--accent:#0b6e5c;--muted:#3d5266;--card:#ffffff;--line:#c9d6e2;--line2:#9bb0c3;--input:#ffffff;--btn:#0b6e5c;--btnfg:#ffffff;--warn:#8a5300}}
-:root[data-theme=light]{color-scheme:light;--bg:#f4f7fa;--fg:#0d1b2a;--accent:#0b6e5c;--muted:#3d5266;--card:#ffffff;--line:#c9d6e2;--line2:#9bb0c3;--input:#ffffff;--btn:#0b6e5c;--btnfg:#ffffff;--warn:#8a5300}
-input,select{color:var(--fg)}#consLab{color:var(--warn);font-weight:600}
+/* Omunta operator console – page-specific styles on top of ui.css. */
+.metrics, .metric-group .grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); margin-bottom: 1rem; }
+#metrics { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1rem; }
+.metric-group h2 { margin-bottom: .9rem; }
+article.metric { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: .75rem .9rem; min-width: 0; }
+article.metric small { display: block; color: var(--muted); font-size: .78rem; line-height: 1.35; margin-bottom: .2rem; }
+article.metric b { display: block; font-size: 1.05rem; font-weight: 600; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; line-height: 1.35; }
+.metric-group.key article.metric { background: var(--surface); }
+.metric-group.key article.metric b { font-size: 1.35rem; }
+#notice:empty { display: none; }
+section.card { margin-top: 1rem; scroll-margin-top: calc(var(--topbar) + 1rem); }
+.settings-form { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .9rem 1rem; align-items: end; }
+.settings-form label { display: flex; flex-direction: column; gap: .35rem; font-weight: 500; }
+.settings-form label.check { flex-direction: row; align-items: center; gap: .6rem; padding: .55rem .7rem; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface-2); }
+.settings-form label.wide { grid-column: 1 / -1; }
+.settings-form > button { justify-self: start; }
+#openActions form { display: flex; gap: .75rem; flex-wrap: wrap; align-items: end; margin-bottom: .75rem; }
+#openActions form label { display: flex; flex-direction: column; gap: .3rem; flex: 1 1 200px; }
+#apps li .btn, #apps li button { margin-left: .4rem; }
+#history:empty::after, #apps:empty::after { content: "–"; color: var(--muted); }
+article.metric.long b { font-size: .88rem !important; font-weight: 500; }

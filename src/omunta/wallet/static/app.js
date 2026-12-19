@@ -1,10 +1,11 @@
 // Omunta Wallet UI. Talks only to the local wallet process (same origin).
 // All data is rendered with textContent (never innerHTML) to rule out XSS.
+// Every visible label goes through labelFor() (language.js), so German and English stay complete.
 "use strict";
 
-const ATOMS = 100000000n;
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
+const L = (k) => labelFor(k);
 
 // ---------------------------------------------------------------- token
 (function takeToken() {
@@ -34,14 +35,8 @@ async function api(path, body) {
 }
 
 // ---------------------------------------------------------------- helpers
-function fmt(atoms) {
-  const a = BigInt(atoms);
-  const neg = a < 0n;
-  const v = neg ? -a : a;
-  const whole = (v / ATOMS).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-  const frac = (v % ATOMS).toString().padStart(8, "0");
-  return (neg ? "−" : "") + whole + "." + frac + " OMT";
-}
+const fmt = (atoms, opts) => OUI.amount(atoms, language, opts);
+const fmtFull = (atoms) => OUI.amount(atoms, language, { full: true });
 function el(tag, attrs, ...kids) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
@@ -49,11 +44,13 @@ function el(tag, attrs, ...kids) {
     else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
     else e.setAttribute(k, v);
   }
-  for (const k of kids) e.append(k instanceof Node ? k : document.createTextNode(String(k ?? "")));
+  for (const k of kids.flat()) if (k !== null && k !== undefined && k !== false) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
   return e;
 }
+const icon = (n, c) => OUI.icon(n, c);
 const short = (h) => (h && h.length > 20 ? h.slice(0, 10) + "…" + h.slice(-8) : h || "");
-function badge(text, kind) { return el("span", { class: "badge " + kind }, labelFor(text)); }
+const normAmount = (s) => s.trim().replace(/\s/g, "").replace(",", ".");
+function badge(text, kind) { return el("span", { class: "badge " + kind }, L(text)); }
 function toast(msg) {
   const t = $("#toast");
   t.textContent = msg;
@@ -63,38 +60,29 @@ function toast(msg) {
 }
 function kv(dl, rows) {
   dl.replaceChildren();
-  for (const [k, v] of rows) dl.append(el("dt", {}, labelFor(k)), el("dd", {}, v instanceof Node ? v : String(v)));
+  for (const [k, v, cls] of rows) dl.append(el("dt", {}, L(k)), el("dd", cls ? { class: cls } : {}, v instanceof Node ? v : String(v)));
 }
 const STATE_BADGE = {
-  "unspent-per-node": ["unspent (per node)", "ok"], "spending-in-flight": ["spending…", "warn"],
-  "spent-final": ["spent", "info"], "refunded": ["refunded", "info"], "spent-unverified": ["spent (unverified)", "warn"],
-  "stale-node-data": ["stale view · veralteter Stand", "warn"],
-  "conflicting-data": ["inconsistent data · widersprüchliche Daten", "bad"],
-  "state-unknown": ["unknown · unbekannt", "warn"],
+  "unspent-per-node": ["available", "ok"], "spending-in-flight": ["being spent", "warn"],
+  "spent-final": ["spent", "neutral"], "refunded": ["returned", "info"], "spent-unverified": ["spent, not yet checked", "warn"],
+  "stale-node-data": ["possibly outdated", "warn"],
+  "conflicting-data": ["contradicting data", "bad"],
+  "state-unknown": ["unknown", "warn"],
 };
-const ORIGIN_BADGE = { verified: ["verified", "ok"], "unverified-origin": ["not verified", "warn"] };
+const ORIGIN_BADGE = { verified: ["checked", "ok"], "unverified-origin": ["not checked", "warn"] };
 const TX_BADGE = {
-  finalized: ["final", "ok"], pending: ["pending", "warn"], "failed-refunded": ["failed · refunded", "bad"],
-  unverified: ["unverified", "warn"],
+  finalized: ["Completed", "ok"], pending: ["In progress", "warn"], "failed-refunded": ["Failed, money returned", "bad"],
+  unverified: ["Not yet checked", "warn"],
 };
 const SYNC = {
-  synchronized: ["Synchronized · verified", "ok"],
-  "verified-but-possibly-stale": ["Verified, possibly stale", "warn"],
-  unreachable: ["Node unreachable", "bad"],
-  conflict: ["CONFLICT – safety halt", "bad"],
-  "not-synchronized": ["Not synchronized", "warn"],
+  synchronized: ["Up to date", "ok"],
+  "verified-but-possibly-stale": ["Possibly outdated", "warn"],
+  unreachable: ["No connection", "bad"],
+  conflict: ["Safety stop", "bad"],
+  "not-synchronized": ["Connecting…", "warn"],
 };
-
-// ---------------------------------------------------------------- theme
-function applyTheme(t) { if (t) document.documentElement.dataset.theme = t; }
-applyTheme(localStorage.getItem("omunta-theme"));
-function toggleTheme() {
-  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-  const cur = document.documentElement.dataset.theme || (dark ? "dark" : "light");
-  const next = cur === "dark" ? "light" : "dark";
-  localStorage.setItem("omunta-theme", next);
-  applyTheme(next);
-}
+const VIEW_TITLE = { overview: "Overview", send: "Send", receive: "Receive", activity: "Activity", guardian: "Operator earnings",
+  vault: "Vault", network: "Network", settings: "Backup & settings" };
 
 // ---------------------------------------------------------------- gate
 let STATE = null;
@@ -103,24 +91,28 @@ async function boot() {
     STATE = await api("state");
   } catch (e) {
     $("#gate").hidden = false;
-    $("#gate-error").textContent = token() ? labelFor("Cannot reach the wallet: ") + e.message
-      : labelFor("Open the wallet using the token in wallet-ui.token.");
+    $("#gate-title").textContent = L("Wallet not reachable");
+    $("#gate-lead").textContent = token() ? L("The wallet program on this computer does not answer. Is it running?")
+      : L("Open the wallet with the link from the start command. It contains a one-time access key (wallet-ui.token).");
+    $("#gate-error").textContent = token() ? e.message : "";
     return;
   }
-  $("#gate-net").textContent = labelFor("Network ") + short(STATE.network_fingerprint) + labelFor(" · node ") + STATE.node;
+  $("#gate-net").textContent = L("Test network ") + short(STATE.network_fingerprint);
   if (STATE.unlocked) return enterApp();
   $("#gate").hidden = false;
   $("#app").hidden = true;
   $("#form-unlock").hidden = !STATE.exists;
   $("#onboard").hidden = STATE.exists;
-  $("#gate-title").textContent = STATE.exists ? labelFor("Unlock wallet") : labelFor("Set up wallet");
+  $("#gate-title").textContent = STATE.exists ? L("Unlock wallet") : L("Welcome to Omunta");
+  $("#gate-lead").textContent = STATE.exists ? L("Enter your password to open your wallet.")
+    : L("Create a new wallet or restore one you already have.");
   (STATE.exists ? $("#unlock-pass") : $("#create-pass")).focus();
 }
 function gateError(e) { $("#gate-error").textContent = e.message || String(e); }
 
 $("#form-unlock").addEventListener("submit", async (ev) => {
   ev.preventDefault();
-  try { await api("unlock", { passphrase: $("#unlock-pass").value }); $("#unlock-pass").value = ""; enterApp(); }
+  try { await api("unlock", { passphrase: $("#unlock-pass").value }); $("#unlock-pass").value = ""; $("#gate-error").textContent = ""; enterApp(); }
   catch (e) { gateError(e); }
 });
 for (const [tab, form, other, otherForm] of [["#tab-create", "#form-create", "#tab-restore", "#form-restore"],
@@ -128,19 +120,22 @@ for (const [tab, form, other, otherForm] of [["#tab-create", "#form-create", "#t
   $(tab).addEventListener("click", () => {
     $(tab).setAttribute("aria-selected", "true"); $(other).setAttribute("aria-selected", "false");
     $(form).hidden = false; $(otherForm).hidden = true;
+    $("#gate-error").textContent = "";
   });
 }
 $("#form-create").addEventListener("submit", async (ev) => {
   ev.preventDefault();
-  if ($("#create-pass").value !== $("#create-pass2").value) return gateError(new Error(labelFor("Passphrases differ.")));
+  if ($("#create-pass").value !== $("#create-pass2").value) return gateError(new Error(L("The two passwords are not the same.")));
   try {
     const r = await api("create", { passphrase: $("#create-pass").value });
     $("#create-pass").value = $("#create-pass2").value = "";
     $("#onboard").hidden = true;
     $("#recovery").hidden = false;
+    $("#gate-error").textContent = "";
     $("#gate .language").disabled = true;
     $("#recovery-code").textContent = r.recovery_code;
-    $("#gate-title").textContent = labelFor("Wallet created");
+    $("#gate-title").textContent = L("Your recovery code");
+    $("#gate-lead").textContent = L("Your wallet is ready. One last important step:");
   } catch (e) { gateError(e); }
 });
 $("#recovery-ok").addEventListener("change", (e) => { $("#recovery-done").disabled = !e.target.checked; });
@@ -155,7 +150,7 @@ $("#form-restore").addEventListener("submit", async (ev) => {
 });
 
 // ---------------------------------------------------------------- app shell
-let OV = null, timer = null;
+let OV = null, timer = null, VIEW = "overview", failures = 0;
 function enterApp() {
   $("#gate").hidden = true;
   $("#app").hidden = false;
@@ -163,23 +158,30 @@ function enterApp() {
   refresh();
   clearInterval(timer);
   timer = setInterval(refresh, 5000);
+  if (STATE) {
+    $("#status-net").lastChild.textContent = L("Test network ") + short(STATE.network_fingerprint) + " · " + L("node ") + STATE.node;
+    $("#status-lock").textContent = L("Locks itself after ") + Math.round(STATE.idle_lock_seconds / 60) + L(" min without use");
+  }
 }
 function route() {
   const view = (location.hash.slice(1) || "overview").split("/")[0];
   const known = $$("[data-page]").map((s) => s.dataset.page);
   const v = known.includes(view) ? view : "overview";
+  VIEW = v;
   for (const s of $$("[data-page]")) s.hidden = s.dataset.page !== v;
   for (const a of $$(".side a")) {
     if (a.dataset.view === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   }
-  if (v === "activity") loadHistory();
+  $("#crumb").textContent = L(VIEW_TITLE[v]);
+  document.title = L(VIEW_TITLE[v]) + " – Omunta Wallet";
+  if (v === "overview" || v === "activity") loadHistory();
   if (v === "network") loadNetwork();
   if (v === "settings") loadAbout();
   const tx = location.hash.match(/^#activity\/([0-9a-f]{64})$/);
-  if (tx) showTx(tx[1]);
+  if (tx) showTx(tx[1]); else $("#tx-detail").hidden = true;
+  OUI.closeNav();
 }
 window.addEventListener("hashchange", route);
-$("#theme").addEventListener("click", toggleTheme);
 $("#lock").addEventListener("click", async () => { await api("lock", {}); clearInterval(timer); OV = null; boot(); });
 
 async function refresh() {
@@ -187,36 +189,41 @@ async function refresh() {
     OV = await api("overview");
   } catch (e) {
     if (/locked/.test(e.message)) { clearInterval(timer); return boot(); }
-    setSync("unreachable", e.message);
+    // one slow answer is normal while the wallet verifies new certificates; report a lost connection only after two
+    setSync(++failures > 1 ? "unreachable" : "not-synchronized", e.message);
     return;
   }
+  failures = 0;
   setSync(OV.sync.sync, OV.sync.error);
   $("#conflict").hidden = OV.sync.sync !== "conflict";
   renderOverview();
   renderReceive();
   renderGuardian();
+  if (VIEW === "overview") loadHistory();
 }
 function setSync(state, err) {
   const [label, kind] = SYNC[state] || [state, "warn"];
   const s = $("#sync");
   s.className = "sync " + kind;
-  s.querySelector(".label").textContent = labelFor(label) + (OV && OV.sync && OV.sync.verified_step !== undefined
-    ? labelFor(" · step ") + OV.sync.verified_step : "");
-  s.title = err || "";
+  s.querySelector(".label").textContent = L(label);
+  const step = OV && OV.sync && OV.sync.verified_step !== undefined ? L("Checked up to step ") + OV.sync.verified_step : "";
+  s.title = [step, err].filter(Boolean).join(" · ");
 }
 
 function renderOverview() {
   const b = OV.balance;
-  $("#bal-spendable").textContent = fmt(b.spendable);
-  $("#bal-coins").textContent = b.coins + labelFor(" coin(s) · largest ") + fmt(b.largest_coin);
+  $("#bal-spendable").replaceChildren(fmt(b.spendable, { unit: false }), el("span", { class: "unit" }, "OMT"));
+  $("#side-balance").textContent = fmt(b.spendable);
+  $("#send-available").textContent = fmt(b.spendable);
+  $("#bal-coins").textContent = L("Right now there are ") + b.coins + L(" coin(s); the largest is ") + fmt(b.largest_coin) + ".";
   $("#bal-unverified").textContent = fmt(b.unverified_incoming);
   $("#bal-pending").textContent = fmt(b.pending_outgoing);
   const tb = $("#coins tbody");
   tb.replaceChildren();
   const rows = OV.coins.filter((r) => r.state !== "spent-final");
   for (const r of rows) {
-    const [ol, ok] = ORIGIN_BADGE[r.origin] || [r.origin, "info"];
-    const [sl, sk] = STATE_BADGE[r.state] || [r.state, "info"];
+    const [ol, ok] = ORIGIN_BADGE[r.origin] || [r.origin, "neutral"];
+    const [sl, sk] = STATE_BADGE[r.state] || [r.state, "neutral"];
     tb.append(el("tr", {}, el("td", { class: "mono", title: r.coin.id }, short(r.coin.id)),
       el("td", { class: "num" }, fmt(r.coin.amount)), el("td", {}, badge(ol, ok)), el("td", {}, badge(sl, sk))));
   }
@@ -229,7 +236,7 @@ function renderReceive() {
   const sel = $("#addr-select");
   const addrs = OV.addresses;
   if (sel.options.length !== addrs.length) {
-    sel.replaceChildren(...addrs.map((a) => el("option", { value: a.index }, (a.label || labelFor("Address ") + a.index) + " · " + short(a.address))));
+    sel.replaceChildren(...addrs.map((a) => el("option", { value: a.index }, addrLabel(a) + " · " + short(a.address))));
     sel.value = String(selected);
   }
   const a = addrs[selected] || addrs[0];
@@ -239,6 +246,12 @@ function renderReceive() {
     $("#addr-kem").textContent = a.kem_public;
     drawQR(a.address);
   }
+}
+function addrLabel(a) {
+  // stored labels are "Address N" from older versions; show them in the current language
+  const m = /^Address (\d+)$/.exec(a.label || "");
+  if (!a.label || m || a.label === "Main") return a.index === 0 ? L("Main address") : L("Address ") + (m ? m[1] : a.index);
+  return a.label;
 }
 function drawQR(text) {
   const c = $("#qr"), ctx = c.getContext("2d");
@@ -251,19 +264,24 @@ function drawQR(text) {
 }
 $("#addr-select").addEventListener("change", (e) => { selected = Number(e.target.value); renderReceive(); });
 $("#addr-copy").addEventListener("click", async () => {
-  try { await navigator.clipboard.writeText($("#addr-full").textContent); toast(labelFor("Address copied")); }
-  catch { toast(labelFor("Copy failed – select the address manually")); }
+  try { await navigator.clipboard.writeText($("#addr-full").textContent); toast(L("Address copied")); }
+  catch { toast(L("Copying did not work. Please select the address and copy it by hand.")); }
 });
 $("#addr-new").addEventListener("click", async () => {
-  const label = labelFor("Address ") + OV.addresses.length;
-  const r = await api("address", { label });
-  selected = r.addresses.length - 1;
-  await refresh();
-  toast(labelFor("New address created"));
+  try {
+    const r = await api("address", { label: "Address " + OV.addresses.length });
+    selected = r.addresses.length - 1;
+    await refresh();
+    toast(L("New address created"));
+  } catch (e) { toast(e.message); }
 });
 
 // ---------------------------------------------------------------- send
 let pendingSend = null;
+const ADDRESS = /^omt[0-9a-f]{72}$/;
+function sendStep(n) {
+  $$("#send-steps li").forEach((li, i) => { li.className = i < n ? "done" : i === n ? "on" : ""; });
+}
 $("#send-qr").addEventListener("change", async (event) => {
   const file = event.target.files[0];
   if (!file) return;
@@ -271,7 +289,7 @@ $("#send-qr").addEventListener("change", async (event) => {
   error.textContent = "";
   let bitmap;
   try {
-    if (file.size > 2 * 1024 * 1024) throw new Error("Use a QR image under 2 MiB. · QR-Bild unter 2 MiB wählen.");
+    if (file.size > 2 * 1024 * 1024) throw new Error(L("The picture is too large. Please choose a QR image under 2 MB."));
     bitmap = await createImageBitmap(file);
     const canvas = document.createElement("canvas");
     const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height));
@@ -281,10 +299,9 @@ $("#send-qr").addEventListener("change", async (event) => {
     ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
     const data = jsQR(pixels.data, canvas.width, canvas.height)?.data.trim().toLowerCase();
-    if (!data || !/^omunta[0-9a-f]{72}$/.test(data)) {
-      throw new Error("Enter a OMT address manually. · OMUNTA-Adresse manuell eingeben.");
-    }
+    if (!data || !ADDRESS.test(data)) throw new Error(L("No Omunta address found in this picture. Please type the address instead."));
     $("#send-to").value = data;
+    toast(L("Address taken from the QR code"));
   } catch (e) {
     error.textContent = e.message;
   } finally {
@@ -296,73 +313,119 @@ $("#send-fee").placeholder = "0.0001";
 $("#form-send").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   $("#send-error").textContent = "";
-  const to = $("#send-to").value.trim(), amount = $("#send-amount").value.trim();
-  const fee = $("#send-fee").value.trim() || "0.0001";
-  if (!/^omunta[0-9a-f]{72}$/.test(to)) { $("#send-error").textContent = labelFor("This is not a valid OMT address."); return; }
+  const to = $("#send-to").value.trim().toLowerCase(), amount = normAmount($("#send-amount").value);
+  const fee = normAmount($("#send-fee").value) || "0.0001";
+  if (!ADDRESS.test(to)) { $("#send-error").textContent = L("This is not a valid Omunta address. It starts with “omt” and is 75 characters long."); return; }
+  if (!/^[0-9]+(\.[0-9]{1,8})?$/.test(amount) || /^0+(\.0+)?$/.test(amount)) { $("#send-error").textContent = L("Please enter an amount, for example 1.5."); return; }
+  if (!/^[0-9]+(\.[0-9]{1,8})?$/.test(fee)) { $("#send-error").textContent = L("Please enter a valid fee."); return; }
   try {
     const p = await api("plan", { amount, fee });
     pendingSend = { to, amount, fee, memo: $("#send-memo").value, memo_key: $("#send-memokey").value.trim() };
-    kv($("#send-summary"), [["To", el("span", { class: "mono" }, to)], ["Amount", amount + " OMT"], ["Fee", fmt(p.fee)],
-      ["Inputs", p.inputs + labelFor(" coin(s)")], ["Change back to you", fmt(p.change)],
-      ["Memo", pendingSend.memo ? labelFor("encrypted (ML-KEM-768)") : labelFor("none")]]);
-    $("#form-send").hidden = true; $("#send-review").hidden = false; $("#send-confirm").focus();
-  } catch (e) { $("#send-error").textContent = e.message; }
+    const total = p.total !== undefined ? BigInt(p.total) - BigInt(p.change) : null;
+    kv($("#send-summary"), [["To", el("span", { class: "mono wrap" }, to)],
+      ["Amount", fmt(toAtoms(amount))], ["Network fee", fmt(p.fee)],
+      ...(total !== null ? [["Total", fmt(total), "total"]] : []),
+      ["Change back to you", fmt(p.change)],
+      ["Message", pendingSend.memo ? L("private (encrypted)") : L("none")],
+      ["Coins used", p.inputs]]);
+    $("#form-send").hidden = true; $("#send-review").hidden = false; sendStep(1); $("#send-confirm").focus();
+  } catch (e) { $("#send-error").textContent = friendlyError(e.message); }
 });
-$("#send-back").addEventListener("click", () => { $("#send-review").hidden = true; $("#form-send").hidden = false; });
+function toAtoms(s) {
+  const [w, f = ""] = s.split(".");
+  return (BigInt(w) * 100000000n + BigInt((f + "00000000").slice(0, 8))).toString();
+}
+function friendlyError(msg) {
+  if (/insufficient|not enough|exceeds/i.test(msg)) return L("Your available balance is not enough for this amount and the fee.") + " (" + msg + ")";
+  return msg;
+}
+$("#send-back").addEventListener("click", () => { $("#send-review").hidden = true; $("#form-send").hidden = false; sendStep(0); });
 $("#send-confirm").addEventListener("click", async () => {
   $("#send-confirm").disabled = true;
   try {
     const r = await api("send", { ...pendingSend, confirm: true });
     $("#send-review").hidden = true;
+    sendStep(2);
     const box = $("#send-result");
-    box.replaceChildren(el("h2", {}, labelFor("Payment submitted")),
-      el("p", {}, "Status: ", badge("pending", "warn"), " " + labelFor("The wallet marks it final only after it has verified the COMMIT certificates of every input.")),
-      el("p", {}, el("a", { href: "#activity/" + r.txid }, labelFor("Track transaction") + " " + short(r.txid))),
-      el("button", { class: "btn", onclick: () => { box.hidden = true; $("#form-send").reset(); $("#form-send").hidden = false; } }, labelFor("New payment")));
+    box.replaceChildren(
+      el("div", { class: "result-icon" }, icon("check")),
+      el("h2", {}, L("Payment is on its way")),
+      el("p", { class: "muted" }, L("It is usually completed within a few seconds. The wallet marks it as completed only after it has checked the confirmations itself.")),
+      el("p", {}, badge("In progress", "warn")),
+      el("div", { class: "btn-row" },
+        el("a", { class: "btn", href: "#activity/" + r.txid }, icon("clock"), L("Follow the payment")),
+        el("button", { class: "btn primary", type: "button", onclick: () => { box.hidden = true; $("#form-send").reset(); $("#form-send").hidden = false; sendStep(0); } }, L("New payment"))));
     box.hidden = false;
     refresh();
   } catch (e) {
-    $("#send-review").hidden = true; $("#form-send").hidden = false; $("#send-error").textContent = e.message;
+    $("#send-review").hidden = true; $("#form-send").hidden = false; sendStep(0); $("#send-error").textContent = friendlyError(e.message);
   } finally { $("#send-confirm").disabled = false; }
 });
 
 // ---------------------------------------------------------------- activity
+function txLabel(h) {
+  return h.direction === "out" ? L("Sent") : h.origin === "claim" ? L("Operator payout") : h.origin === "refund" ? L("Returned to you") : L("Received");
+}
+function historyRow(h) {
+  const [sl, sk] = TX_BADGE[h.status] || [h.status, "neutral"];
+  const out = h.direction === "out";
+  const li = el("li", h.txid ? { class: "clickable", tabindex: "0", role: "link" } : {},
+    el("span", { class: "ico-round " + (h.status === "failed-refunded" ? "bad" : out ? "out" : "in") }, icon(out ? "send" : "receive")),
+    el("div", { class: "grow" }, el("div", { class: "title" }, txLabel(h)),
+      el("div", { class: "meta" }, badge(sl, sk), el("span", { class: "mono hide-sm" }, short(h.txid || h.coin)))),
+    el("div", { class: "num title" + (out ? "" : " amount-in") }, (out ? "−" : "+") + fmt(h.amount)));
+  if (h.txid) {
+    const go = () => { location.hash = "#activity/" + h.txid; };
+    li.addEventListener("click", go);
+    li.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+  }
+  return li;
+}
+const HIST = new Map();
 async function loadHistory() {
-  const tb = $("#history tbody");
   try {
     const r = await api("history");
-    tb.replaceChildren();
-    for (const h of r.items) {
-      const [sl, sk] = TX_BADGE[h.status] || [h.status, "info"];
-      const label = h.direction === "out" ? labelFor("Sent") : h.origin === "claim" ? labelFor("Guardian claim") : h.origin === "refund" ? labelFor("Refund") : labelFor("Received");
-      const row = el("tr", h.txid ? { class: "clickable", tabindex: "0" } : {},
-        el("td", {}, label), el("td", { class: "num" }, (h.direction === "out" ? "−" : "+") + fmt(h.amount)),
-        el("td", {}, badge(sl, sk)), el("td", { class: "mono" }, short(h.txid || h.coin)));
-      if (h.txid) {
-        const go = () => { location.hash = "#activity/" + h.txid; };
-        row.addEventListener("click", go);
-        row.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
-      }
-      tb.append(row);
-    }
+    for (const h of r.items) if (h.txid) HIST.set(h.txid, h);
+    $("#history-list").replaceChildren(...r.items.map(historyRow));
     $("#history-empty").hidden = r.items.length > 0;
-  } catch (e) { toast(e.message); }
+    $("#recent").replaceChildren(...r.items.slice(0, 5).map(historyRow));
+    $("#recent-empty").hidden = r.items.length > 0;
+  } catch (e) { if (!/locked/.test(e.message)) toast(e.message); }
 }
 async function showTx(tid) {
   const box = $("#tx-detail");
   box.hidden = false;
-  box.replaceChildren(el("p", { class: "muted" }, labelFor("Loading…")));
+  box.replaceChildren(el("p", { class: "muted" }, L("Loading…")));
   try {
     const d = await api("tx/" + tid);
+    if (!HIST.has(tid)) await loadHistory();
+    const h = HIST.get(tid);
+    const code = Object.keys(TX_BADGE).find((k) => (d.wallet_status || "").startsWith(k)) || (h && h.status);
+    const [sl, sk] = TX_BADGE[code] || [d.wallet_status || "unknown", "neutral"];
+    const mine = new Set((OV ? OV.addresses : []).map((a) => a.address.slice(3, 67)));
+    const out = h ? h.direction === "out" : false;
     const dl = el("dl", { class: "kv" });
-    kv(dl, [["Transaction", d.txid], ["Wallet verification", d.wallet_status], ["Node status", d.server_status || labelFor("unknown")],
-      ["Inputs", d.tx ? d.tx.inputs.length : "?"], ["Fee", d.tx ? fmt(d.tx.fee) : "?"],
-      ["Outputs", d.tx ? d.tx.outputs.map((o) => fmt(o.amount) + " → " + short(o.owner)).join(", ") : "?"]]);
-    box.replaceChildren(el("h2", {}, "Transaction"), dl);
+    kv(dl, [["Status", badge(sl, sk)],
+      ...(d.tx ? [["Network fee", fmt(d.tx.fee)]] : []),
+      ...(d.tx ? d.tx.outputs.map((o) => mine.has(o.owner)
+        ? (out ? ["Change back to you", fmt(o.amount)] : ["To you", fmt(o.amount)])
+        : ["To", el("span", {}, fmt(o.amount) + " → ", el("span", { class: "mono" }, short(o.owner)))]) : [])]);
+    const tech = el("dl", { class: "kv" });
+    kv(tech, [["Transaction ID", el("span", { class: "mono wrap" }, d.txid)], ["Checked by this wallet", d.wallet_status],
+      ["Status reported by the node", d.server_status || L("unknown")], ["Coins used", d.tx ? d.tx.inputs.length : "–"]]);
+    box.replaceChildren(
+      el("div", { class: "card-head" }, el("h2", {}, L("Payment details")), el("a", { href: "#activity", class: "btn ghost sm" }, icon("x"), L("Close"))),
+      ...(h ? [el("div", { class: "tx-head" },
+        el("span", { class: "ico-round " + (out ? "out" : "in") }, icon(out ? "send" : "receive")),
+        el("div", { class: "stat" }, el("div", { class: "stat-label" }, txLabel(h)),
+          el("div", { class: "stat-value" + (out ? "" : " amount-in") }, (out ? "−" : "+") + fmt(h.amount))))] : []),
+      dl,
+      el("details", { class: "disclosure" }, el("summary", {}, L("Technical details")), tech));
   } catch (e) { box.replaceChildren(el("p", { class: "error" }, e.message)); }
 }
 
-// ---------------------------------------------------------------- guardian
+// ---------------------------------------------------------------- guardian (operator earnings)
+const G_STATUS = { active: "active", probation: "on probation", candidate: "candidate", retired: "retired", banned: "excluded", evicted: "removed", exiting: "leaving" };
 function renderGuardian() {
   const g = OV.guardian;
   $("#guardian-none").hidden = !!g;
@@ -370,19 +433,19 @@ function renderGuardian() {
   if (!g) return;
   $("#g-available").textContent = fmt(g.available);
   $("#g-locked").textContent = fmt(g.locked);
-  $("#g-status").textContent = g.status;
-  $("#g-seat").textContent = g.seat === null ? labelFor("no seat") : labelFor("seat ") + g.seat + labelFor(" · round ") + g.current_round;
+  $("#g-status").textContent = L(G_STATUS[g.status] || g.status);
+  $("#g-seat").textContent = g.seat === null ? L("no seat") : L("seat ") + g.seat + L(" · round ") + g.current_round;
   const policy = g.reward_policy;
-  kv($("#g-earn"), [["Role · Rolle", g.role], ["Emission earned · Emissionsgutschrift", fmt(g.minted)],
-    ["Fees earned · Gebühren", fmt(g.fees)], ["Recycling earned · Recycling", fmt(g.recycled)],
-    ["Claimed · Ausgezahlt", fmt(g.claimed)], ["Confiscated · Eingezogen", fmt(g.penalty)],
-    ["Payable audit credit · Auszahlbare Auditgutschrift", fmt(g.audit_payable_atoms)],
-    ...(g.qualification ? [["Delivered / assigned · Geliefert / zugewiesen", g.qualification.delivered + " / " + g.qualification.assigned],
-      ["Rounds · Runden", g.qualification.rounds + " / " + g.qualification.target_rounds],
-      ["Activation · Aufnahme", "Disabled · Gesperrt"]] : []),
-    ...(policy ? [["Genesis model · Genesis-Modell", policy.model],
-      ["Guardian to Full Node weight · Gewicht", `${policy.guardian_weight} : 1`],
-      ["Guardian floor · Mindestanteil", policy.model === "weighted" ? `${policy.guardian_floor_percent} %` : "–"]] : [])]);
+  kv($("#g-earn"), [["Role", g.role], ["From new coins", fmt(g.minted)],
+    ["From fees", fmt(g.fees)], ["From recycling", fmt(g.recycled)],
+    ["Already paid out", fmt(g.claimed)], ["Taken away (penalty)", fmt(g.penalty)],
+    ["Audit credit ready to pay out", fmt(g.audit_payable_atoms)],
+    ...(g.qualification ? [["Delivered / assigned tasks", g.qualification.delivered + " / " + g.qualification.assigned],
+      ["Observed rounds", g.qualification.rounds + " / " + g.qualification.target_rounds],
+      ["Admission", L("not possible yet")]] : []),
+    ...(policy ? [["Reward model", policy.model],
+      ["Guardian to Full Node weight", `${policy.guardian_weight} : 1`],
+      ["Guardian minimum share", policy.model === "weighted" ? `${policy.guardian_floor_percent} %` : "–"]] : [])]);
   const tb = $("#g-releases tbody");
   tb.replaceChildren(...g.releases.map(([r, a]) => el("tr", {}, el("td", {}, r), el("td", { class: "num" }, fmt(a)))));
 }
@@ -397,19 +460,21 @@ async function loadNetwork() {
   try {
     const s = await api("network");
     const n = OV && OV.network;
-    kv($("#net"), [["Network", s.network], ["Genesis fingerprint", s.genesis_fingerprint], ["Profile", s.profile + (s.accelerated ? labelFor(" (accelerated test timing)") : "")],
-      ["Registry step", s.step], ["Rounds certified", s.registry.rounds], ["Current reward", fmt(s.registry.current_reward)],
+    kv($("#net"), [["Network", s.network], ["Network fingerprint", el("span", { class: "mono wrap" }, s.genesis_fingerprint)],
+      ["Profile", s.profile + (s.accelerated ? L(" (fast test timing)") : "")],
+      ["Registry step", s.step], ["Certified rounds", s.registry.rounds], ["Current reward per round", fmt(s.registry.current_reward)],
       ["Issued so far", fmt(s.registry.issued)], ["Maximum supply", fmt(s.registry.max_supply)], ["Recycling pool", fmt(s.registry.pool)],
-      ["Active guardians", s.registry.active], ["Peers of the node", s.peers_connected],
-      ["Local supply check · Lokale Bilanz", s.supply.conserved ? labelFor("holds") : labelFor("discrepancy")],
-      ["Global coin coverage · Globale Coin-Abdeckung", s.coin_sync?.global_completeness ?? labelFor("unknown")],
+      ["Active guardians", s.registry.active], ["Connections of the node", s.peers_connected],
+      ["Local supply check", s.supply.conserved ? L("balanced") : L("discrepancy")],
+      ["Global coin coverage", s.coin_sync?.global_completeness ?? L("unknown")],
       ["Signature", s.crypto.signature + " via " + s.crypto.backend],
-      ["Verified locally by wallet", n ? labelFor("step ") + OV.sync.verified_step : labelFor("no")]]);
+      ["Checked locally by this wallet", n ? L("up to step ") + OV.sync.verified_step : L("no")]]);
   } catch (e) { kv($("#net"), [["Error", e.message]]); }
 }
 async function loadAbout() {
-  kv($("#about"), [["Version", STATE.version], ["Node", STATE.node], ["Pinned genesis", STATE.network_fingerprint],
-    ["Auto-lock", Math.round(STATE.idle_lock_seconds / 60) + labelFor(" min idle")]]);
+  kv($("#about"), [["Version", STATE.version], ["Node", STATE.node], ["Network fingerprint", el("span", { class: "mono wrap" }, STATE.network_fingerprint)],
+    ["Automatic lock", L("after ") + Math.round(STATE.idle_lock_seconds / 60) + L(" min without use")]]);
+  syncThemeSeg();
 }
 $("#form-backup").addEventListener("submit", async (ev) => {
   ev.preventDefault();
@@ -419,11 +484,31 @@ $("#form-backup").addEventListener("submit", async (ev) => {
     const a = el("a", { href: URL.createObjectURL(blob), download: "omunta-wallet-backup.json" });
     document.body.append(a); a.click(); a.remove();
     $("#backup-pass").value = "";
-    $("#backup-msg").textContent = labelFor("Encrypted backup downloaded.");
+    $("#backup-msg").textContent = L("Backup downloaded. Keep the file and its password in a safe place.");
   } catch (e) { $("#backup-msg").textContent = e.message; }
 });
+function syncThemeSeg() {
+  const t = document.documentElement.dataset.theme || "system";
+  for (const b of $$("[data-set-theme]")) b.setAttribute("aria-pressed", String(b.dataset.setTheme === t));
+}
+for (const b of $$("[data-set-theme]")) b.addEventListener("click", () => { OUI.setTheme(b.dataset.setTheme); syncThemeSeg(); });
+$("#theme").addEventListener("click", () => setTimeout(syncThemeSeg));
 
 // ---------------------------------------------------------------- vault keys (v0.31 research)
+const VTABS = [["#vtab-new", "#vpanel-new"], ["#vtab-split", "#form-vault-split"], ["#vtab-join", "#form-vault-join"]];
+for (const [tab] of VTABS) {
+  $(tab).addEventListener("click", () => {
+    for (const [t, p] of VTABS) { const on = t === tab; $(t).setAttribute("aria-selected", String(on)); $(p).hidden = !on; }
+  });
+}
+function vaultExplain() {
+  const t = Number($("#vault-t").value), n = Number($("#vault-n").value);
+  $("#vault-explain").textContent = t > n ? L("You cannot need more slips than you create.")
+    : L("Any ") + t + L(" of the ") + n + L(" slips open the vault. With fewer, nothing can be learned about the key.");
+}
+$("#vault-t").addEventListener("change", vaultExplain);
+$("#vault-n").addEventListener("change", vaultExplain);
+vaultExplain();
 $("#vault-new").addEventListener("click", async () => {
   try {
     const r = await api("vault/new", {});
@@ -439,12 +524,12 @@ $("#form-vault-split").addEventListener("submit", async (ev) => {
   list.replaceChildren();
   $("#vault-split-msg").textContent = "";
   const t = Number($("#vault-t").value), n = Number($("#vault-n").value);
-  if (t > n) { $("#vault-split-msg").textContent = labelFor("Needed slips cannot exceed the number of slips."); return; }
+  if (t > n) { $("#vault-split-msg").textContent = L("You cannot need more slips than you create."); return; }
   try {
     const r = await api("vault/split", { code: $("#vault-split-code").value, t, n });
     for (const s of r.shares) list.append(el("li", {}, s));
     $("#vault-split-code").value = "";
-    $("#vault-split-msg").textContent = labelFor("Slips created. Each one alone is useless.");
+    $("#vault-split-msg").textContent = L("Slips created. Give each person one slip. A single slip is worthless.");
   } catch (e) { $("#vault-split-msg").textContent = e.message; }
 });
 $("#form-vault-join").addEventListener("submit", async (ev) => {
@@ -455,7 +540,7 @@ $("#form-vault-join").addEventListener("submit", async (ev) => {
     const r = await api("vault/join", { shares });
     $("#vault-join-code").textContent = r.code;
     $("#vault-join-in").value = "";
-    $("#vault-join-msg").textContent = labelFor("Owner id ") + r.owner;
+    $("#vault-join-msg").textContent = L("Vault key restored. Owner ID: ") + r.owner;
   } catch (e) { $("#vault-join-msg").textContent = e.message; }
 });
 

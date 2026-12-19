@@ -19,10 +19,10 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 3 | 12 | 8 | 0 | 0 | 21 | 0 | 0 | 44 |
-| P1 | 9 | 6 | 11 | 0 | 6 | 9 | 0 | 0 | 41 |
+| P1 | 9 | 6 | 12 | 0 | 6 | 9 | 0 | 0 | 42 |
 | P2 | 3 | 1 | 5 | 0 | 1 | 3 | 0 | 0 | 13 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **16** | **19** | **25** | **0** | **7** | **33** | **1** | **0** | **101** |
+| **Summe** | **16** | **19** | **26** | **0** | **7** | **33** | **1** | **0** | **102** |
 
 Offene P0-Einträge (23): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
@@ -1077,6 +1077,18 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-17
 
+### UX-001a – Web-Apps neu gestaltet: Designsystem, einfache Sprache, DE/EN
+- Status: IN_PRUEFUNG
+- Priorität: P1
+- Bereich: UI
+- Abhängigkeiten: UX-001
+- Abnahme: Gemeinsames flaches Designsystem (`ui.css`, `ui.js`, identisch in Wallet, Explorer und Betreiberkonsole) mit Hell- und Dunkelmodus, Seitenleiste, Statusleiste und mobiler Navigation; Standardansichten der Wallet in einfacher Sprache ohne Fachbegriffe, Technik nur aufklappbar; jede Beschriftung in Deutsch und Englisch (statisch geprüft); strenge CSP ohne Inline-Stile; die von den Browserlaboren genutzten Element-IDs bleiben erhalten; Senden, Empfangen per QR und Verlauf im lokalen Devnet im Browser durchgespielt.
+- Stand: Wallet umgestellt (Übersicht mit Guthaben und letzter Aktivität, Senden in drei Schritten mit Prüfseite, Empfangen mit QR, Verlauf mit Detailansicht, Tresor in drei Schritten, Sicherung und Darstellung). Fehler behoben: Die Wallet-Oberfläche verlangte Adressen mit dem Präfix `omunta`, echte Adressen beginnen mit `omt` (wallet/address.py); Senden an echte Adressen war dadurch im Browser unmöglich. Explorer umgestellt: Übersicht mit zentraler Suche, Blockliste und Blockdetail (Registerschritte als Blöcke), Zahlungs-, Adress- und Coin-Seiten, alle Ansichten DE/EN; Explorer-Suche nimmt echte `omt…`-Adressen an; Diagramm ohne Inline-Stile (CSP); Dezentralisierungsseite meldet fehlende Kennzahlen verständlich statt mit Skriptfehler. Betreiberkonsole umgestellt: Kennzahlen in Gruppen (Auf einen Blick, Wahl und Übergabe, Guthaben, Qualifikation, Ressourcen), Seitenleiste zu Auszahlung, Teilnahme, Wahl und Konsens, lesbare Bestätigung beim Speichern statt JSON; alle von den Laboren geprüften Texte und IDs unverändert. Im Devnet geprüft: Einstellungen speichern ergibt „Angenommen“, Sprachwechsel auf „Node management“.
+- Beleg: [tests/ux/test_ui_i18n.py](tests/ux/test_ui_i18n.py); Browserlauf im lokalen Devnet (4 Guardians, 1 Full Node): QR-Import, Zahlung 1,25 OMT von Wallet A nach B, Status „Abgeschlossen“, Wallet B zeigt den Eingang.
+- Restarbeit: Docker-Browserlabore (tools/v20, v21, v24) auf dem Endstand erneut laufen lassen; Website-Status bei Gelegenheit nachziehen.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-19
+
 ### PERF-001 – Skalierung, Hardware und Dauerbetrieb
 - Status: OFFEN
 - Priorität: P1
@@ -1350,6 +1362,9 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-19 | UX-001a | IN_PRUEFUNG | Betreiberkonsole im neuen Design mit gruppierten Kennzahlen und lesbarer Bestätigung; README beschreibt die neuen Oberflächen. | Docker-Browserlabore erneut laufen lassen. |
+| 2026-12-19 | UX-001a | IN_ARBEIT | Explorer im neuen Design: Blöcke mit Detailseite, zentrale Suche (Block, Transaktion, `omt…`-Adresse, Coin, Betreiber), alle Ansichten DE/EN, keine Inline-Stile mehr. | Betreiberkonsole, README. |
+| 2026-12-19 | UX-001a | IN_ARBEIT | Gemeinsames Designsystem und neue Wallet-Oberfläche in einfacher Sprache, DE/EN vollständig, hell/dunkel, mobil. Wallet akzeptiert jetzt echte `omt…`-Adressen (vorher fälschlich `omunta…`). | Explorer, Betreiberkonsole, README. |
 | 2026-12-19 | SYBIL-002 | IN_ARBEIT | §20 trennt feste Gewinner-IDs von unbekannten Betreiberanteilen. Unter gleichverteilter Rangfolge beträgt der Erwartungswert für A von N zugelassenen Einheiten bei k Neuvergaben kA/N. Keine Aussage über unabhängige Betreiber. | Externe Belege und WAN offen. |
 | 2026-12-19 | SYBIL-002 | IN_ARBEIT | README enthält den geprüften Genesis-Aufruf. Website und neu gebautes Whitepaper unterscheiden das Konsensprofil ohne Eigentümerdaten vom externen Offline-Vergleich. | Externe Belege und WAN offen. |
 | 2026-12-19 | SYBIL-002 | IN_ARBEIT | Protokoll beschreibt Stichtagsbindung, globale Rangfolge, Sitzpriorität, Übergabe und Ausfallgrenzen der Einheitenwahl in beiden Sprachen. | Externe Belege und WAN offen. |

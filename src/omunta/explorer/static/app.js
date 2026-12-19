@@ -1,9 +1,12 @@
-// Omunta Explorer – read-only, hash-routed SPA. Renders with textContent only.
+// Omunta Explorer – read-only, hash-routed block explorer. Renders with textContent only.
+// Every label is given in English and German via tr(en, de); the language switch re-renders the page.
 "use strict";
 
 const ATOMS = 100000000n;
 const $ = (s) => document.querySelector(s);
 const main = () => $("#main");
+let LANG = localStorage.getItem("omunta-lang") || ((navigator.language || "en").startsWith("de") ? "de" : "en");
+const tr = (en, de) => (LANG === "de" ? de : en);
 
 async function get(path) {
   const r = await fetch("/v1/" + path);
@@ -11,11 +14,7 @@ async function get(path) {
   if (!r.ok) throw new Error(d.error || "HTTP " + r.status);
   return d;
 }
-function fmt(atoms) {
-  const v = BigInt(atoms);
-  const whole = (v / ATOMS).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
-  return whole + "." + (v % ATOMS).toString().padStart(8, "0") + " OMT";
-}
+const fmt = (atoms) => OUI.amount(atoms, LANG);
 function el(tag, attrs, ...kids) {
   const e = document.createElement(tag);
   for (const [k, v] of Object.entries(attrs || {})) {
@@ -23,13 +22,14 @@ function el(tag, attrs, ...kids) {
     else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
     else e.setAttribute(k, v);
   }
-  for (const k of kids.flat()) e.append(k instanceof Node ? k : document.createTextNode(String(k ?? "")));
+  for (const k of kids.flat()) if (k !== null && k !== undefined && k !== false) e.append(k instanceof Node ? k : document.createTextNode(String(k)));
   return e;
 }
 const short = (h) => (typeof h === "string" && h.length > 20 ? h.slice(0, 10) + "…" + h.slice(-6) : String(h ?? ""));
 const link = (href, text, mono = true) => el("a", { href, class: mono ? "mono" : "" }, text);
 const badge = (t, k) => el("span", { class: "badge " + k }, t);
 const card = (title, ...kids) => el("div", { class: "card" }, title ? el("h2", {}, title) : "", ...kids);
+const empty = (text) => el("p", { class: "empty" }, text);
 function kv(rows) {
   const dl = el("dl", { class: "kv" });
   for (const [k, v] of rows) dl.append(el("dt", {}, k), el("dd", {}, v instanceof Node ? v : String(v)));
@@ -40,122 +40,158 @@ function table(head, rows, numeric = []) {
     el("thead", {}, el("tr", {}, head.map((h, i) => el("th", { scope: "col", class: numeric.includes(i) ? "num" : "" }, h)))),
     el("tbody", {}, rows.map((r) => el("tr", {}, r.map((c, i) => el("td", { class: numeric.includes(i) ? "num" : "" }, c)))))));
 }
-function page(title, crumbs, ...kids) {
+function stat(label, value, sub) {
+  return el("div", { class: "card stat" }, el("div", { class: "stat-label" }, label), el("div", { class: "stat-value" }, value), sub ? el("div", { class: "stat-sub" }, sub) : "");
+}
+const HOME = () => ["#/", tr("Overview", "Übersicht")];
+function page(title, crumbs, lead, ...kids) {
   const m = main();
-  m.replaceChildren(
-    crumbs ? el("div", { class: "crumbs" }, crumbs.flatMap(([h, t], i) => [i ? " / " : "", link(h, t, false)])) : "",
-    el("h1", {}, title), ...kids);
+  m.replaceChildren(el("div", { class: "page" },
+    el("div", { class: "page-head" }, el("div", {}, el("h1", {}, title), lead ? el("p", { class: "lead" }, lead) : "")), ...kids));
+  const c = $("#crumbs");
+  c.replaceChildren(...[...(crumbs || []), [null, title]].flatMap(([h, t], i) => [
+    el("span", { class: "sep" }, "/"), h ? el("a", { href: h }, t) : el("span", { class: "here" }, t)]));
   document.title = title + " – Omunta Explorer";
   m.focus({ preventScroll: true });
+  window.scrollTo(0, 0);
 }
-const json = (o) => el("details", {}, el("summary", {}, "Raw JSON"), el("pre", { class: "json" }, JSON.stringify(o, null, 2)));
-const NODE_NOTE = "Shown as verified by the connected node. Run your own node or use the wallet's local verification for independent assurance.";
-const STATUS = { active: "ok", probation: "warn", candidate: "info", retired: "info", banned: "bad", evicted: "bad", exiting: "warn" };
+const json = (o) => el("details", { class: "box" }, el("summary", {}, tr("Technical details (raw data)", "Technische Details (Rohdaten)")), el("pre", { class: "json" }, JSON.stringify(o, null, 2)));
+const NODE_NOTE = () => el("p", { class: "callout neutral" }, OUI.icon("info"), el("span", {}, tr(
+  "These figures come from the connected node. For independent proof, run your own node or use the wallet, which checks confirmations itself.",
+  "Diese Zahlen stammen vom verbundenen Knoten. Für einen unabhängigen Nachweis betreibe einen eigenen Knoten oder nutze die Wallet, die Bestätigungen selbst prüft.")));
+const STATUS = { active: "ok", probation: "warn", candidate: "info", retired: "neutral", banned: "bad", evicted: "bad", exiting: "warn" };
+const STATUS_T = { active: ["active", "aktiv"], probation: ["on probation", "auf Probe"], candidate: ["candidate", "Kandidat"], retired: ["retired", "ausgeschieden"],
+  banned: ["excluded", "ausgeschlossen"], evicted: ["removed", "entfernt"], exiting: ["leaving", "tritt aus"] };
+const gstatus = (s) => badge(STATUS_T[s] ? tr(...STATUS_T[s]) : s, STATUS[s] || "neutral");
 const TXS = { finalized: "ok", pending: "warn", "partially-committed": "warn", failed: "bad", "failed-refunded": "bad" };
+const TXS_T = { finalized: ["Confirmed", "Bestätigt"], pending: ["Pending", "Ausstehend"], "partially-committed": ["Partly confirmed", "Teilweise bestätigt"],
+  failed: ["Failed", "Fehlgeschlagen"], "failed-refunded": ["Failed, refunded", "Fehlgeschlagen, erstattet"] };
+const txstatus = (s) => badge(TXS_T[s] ? tr(...TXS_T[s]) : s, TXS[s] || "neutral");
+const COIN_T = { unspent: ["unspent", "nicht ausgegeben"], spent: ["spent", "ausgegeben"], "in-flight": ["being spent", "wird ausgegeben"], locked: ["locked", "gebunden"] };
+const coinstatus = (s) => badge(COIN_T[s] ? tr(...COIN_T[s]) : s, s === "unspent" ? "ok" : s === "spent" ? "neutral" : "warn");
+const ORIGIN_T = { claim: ["payout", "Auszahlung"], tx: ["payment", "Zahlung"], refund: ["refund", "Erstattung"], genesis: ["genesis", "Genesis"] };
+const searchBox = () => {
+  const input = el("input", { type: "search", placeholder: tr("Block number, transaction, address (omt…), coin or operator", "Blocknummer, Transaktion, Adresse (omt…), Coin oder Betreiber"), "aria-label": tr("Search", "Suchen"), spellcheck: "false", autocomplete: "off" });
+  return el("form", { class: "hero-search", role: "search", onsubmit: (ev) => { ev.preventDefault(); search(input.value); } },
+    OUI.icon("search"), input, el("button", { class: "btn primary", type: "submit" }, tr("Search", "Suchen")));
+};
 
 // ---------------------------------------------------------------- views
 const views = {
   async ""() {
-    const [s, sup, steps] = await Promise.all([get("status"), get("supply"), get("registry/steps?limit=10")]);
+    const [s, sup, steps, txs] = await Promise.all([get("status"), get("supply"), get("registry/steps?limit=8"), get("txs?limit=6").catch(() => null)]);
     const pct = Number((BigInt(sup.issued) * 10000n) / BigInt(sup.max_supply)) / 100;
-    page("Dashboard", null,
-      el("p", { class: "note" }, NODE_NOTE),
-      el("div", { class: "grid kpis" },
-        el("div", { class: "card kpi" }, el("div", { class: "kpi-label" }, "Registry step"), el("div", { class: "kpi-value" }, s.step),
-          el("div", { class: "kpi-sub" }, "slot " + s.registry.last_slot + " · " + s.registry.rounds + " rounds certified")),
-        el("div", { class: "card kpi" }, el("div", { class: "kpi-label" }, "Issued"), el("div", { class: "kpi-value" }, fmt(sup.issued)),
-          el("div", { class: "kpi-sub" }, pct.toFixed(2) + " % of the maximum " + fmt(sup.max_supply))),
-        el("div", { class: "card kpi" }, el("div", { class: "kpi-label" }, "Current reward / round"), el("div", { class: "kpi-value" }, fmt(sup.current_reward)),
-          el("div", { class: "kpi-sub" }, "next halving at slot " + sup.next_halving_slot)),
-        el("div", { class: "card kpi" }, el("div", { class: "kpi-label" }, "Active guardians"), el("div", { class: "kpi-value" }, s.registry.active),
-          el("div", { class: "kpi-sub" }, s.registry.candidates + " candidate(s) · " + s.registry.banned.length + " banned"))),
-      card("Supply accounting", kv([
-        ["Invariant", sup.conserved ? badge("issued = credits + reserves + pool + coins + in-flight + fees", "ok") : badge("VIOLATED", "bad")],
-        ["Available credits", fmt(sup.available_credits)], ["Locked guardian reserves", fmt(sup.locked_reserves)],
-        ["Recycling pool", fmt(sup.recycling_pool)], ["Unspent coins", fmt(sup.unspent_coins)], ["In flight", fmt(sup.in_flight)],
-        ["Confiscated (to pool, never burned)", fmt(sup.confiscated)], ["Burned", fmt(sup.burned)],
-        ["Unissued (no eligible earners)", fmt(sup.unissued)]])),
-      card("Latest registry steps", stepTable(steps.records.slice().reverse()),
-        el("div", { class: "pager" }, link("#/steps", "All steps →", false))));
+    page(tr("Omunta Explorer", "Omunta Explorer"), null, tr("Look up blocks, payments and addresses of the Omunta test network.", "Blöcke, Zahlungen und Adressen des Omunta-Testnetzes nachschlagen."),
+      searchBox(),
+      el("div", { class: "grid" },
+        stat(tr("Latest block", "Neuester Block"), s.step, s.registry.rounds + tr(" rounds confirmed", " Runden bestätigt")),
+        stat(tr("Coins issued", "Ausgegebene Coins"), fmt(sup.issued), pct.toFixed(2) + tr(" % of the maximum", " % des Maximums")),
+        stat(tr("Reward per round", "Vergütung je Runde"), fmt(sup.current_reward), tr("halves at slot ", "halbiert sich bei Slot ") + sup.next_halving_slot),
+        stat(tr("Active guardians", "Aktive Guardians"), s.registry.active, s.registry.candidates + tr(" candidates · ", " Kandidaten · ") + s.registry.banned.length + tr(" excluded", " ausgeschlossen"))),
+      el("div", { class: "grid two" },
+        el("div", { class: "card" }, el("div", { class: "card-head" }, el("h2", {}, tr("Latest blocks", "Neueste Blöcke")), link("#/steps", tr("All blocks", "Alle Blöcke"), false)),
+          blockList(steps.records.slice().reverse())),
+        el("div", { class: "card" }, el("div", { class: "card-head" }, el("h2", {}, tr("Latest payments", "Neueste Zahlungen")), link("#/txs", tr("All payments", "Alle Zahlungen"), false)),
+          txs && txs.recent.length ? txList(txs.recent.slice(0, 6)) : empty(tr("No payments yet.", "Noch keine Zahlungen.")))),
+      card(tr("Money supply check", "Prüfung der Geldmenge"),
+        el("p", { class: "muted" }, tr("Every coin ever issued must be accounted for. Nothing is burned and nothing is created outside the schedule.",
+          "Jeder ausgegebene Coin muss nachweisbar sein. Nichts wird vernichtet, nichts außerhalb des Plans erzeugt.")),
+        kv([[tr("Balance check", "Mengenprüfung"), sup.conserved ? badge(tr("balanced", "ausgeglichen"), "ok") : badge(tr("VIOLATED", "VERLETZT"), "bad")],
+          [tr("Not yet paid out to operators", "Noch nicht an Betreiber ausgezahlt"), fmt(sup.available_credits)], [tr("Locked operator reserves", "Gesperrte Betreiberreserven"), fmt(sup.locked_reserves)],
+          [tr("Recycling pool", "Recycling-Pool"), fmt(sup.recycling_pool)], [tr("Unspent coins", "Nicht ausgegebene Coins"), fmt(sup.unspent_coins)], [tr("Payments in progress", "Laufende Zahlungen"), fmt(sup.in_flight)],
+          [tr("Confiscated (to the pool, never burned)", "Eingezogen (in den Pool, nie vernichtet)"), fmt(sup.confiscated)], [tr("Burned", "Vernichtet"), fmt(sup.burned)],
+          [tr("Not issued (nobody eligible)", "Nicht ausgegeben (niemand berechtigt)"), fmt(sup.unissued)]])),
+      NODE_NOTE());
   },
 
   async steps(q) {
     const from = q.get("from");
     const d = await get("registry/steps?limit=25" + (from ? "&from=" + from : ""));
     const first = d.records.length ? d.records[0].step : 0;
-    page("Registry chain", [["#/", "Dashboard"]],
-      el("p", { class: "muted" }, "One serial chain for emission, fees, claims, membership and convictions. Payments live in independent coin histories."),
-      card(null, stepTable(d.records.slice().reverse()),
+    page(tr("Blocks", "Blöcke"), [HOME()],
+      tr("Each block is confirmed by the guardians and records new coins, fees, payouts and membership changes. Payments themselves are confirmed coin by coin.",
+        "Jeder Block wird von den Guardians bestätigt und hält neue Coins, Gebühren, Auszahlungen und Mitgliedsänderungen fest. Zahlungen selbst werden Coin für Coin bestätigt."),
+      el("div", { class: "card" }, blockTable(d.records.slice().reverse()),
         el("div", { class: "pager" },
-          first > 0 ? link("#/steps?from=" + Math.max(0, first - 25), "← Older", false) : "",
-          first + 25 < d.total ? link("#/steps?from=" + (first + 25), "Newer →", false) : "")));
+          first + 25 < d.total ? link("#/steps?from=" + (first + 25), tr("← Newer", "← Neuer"), false) : el("span"),
+          first > 0 ? link("#/steps?from=" + Math.max(0, first - 25), tr("Older →", "Älter →"), false) : el("span"))));
   },
 
   async step(q, k) {
     const d = await get("registry/step/" + k);
     const b = d.record.body, qc = d.record.qc;
-    page("Registry step " + k, [["#/", "Dashboard"], ["#/steps", "Registry chain"]],
-      card("Summary", kv([
-        ["Value", el("span", { class: "mono" }, qc.value)], ["Parent", el("span", { class: "mono" }, b.parent)],
-        ["Config version", b.version], ["View", qc.view],
-        ["Round", b.round ? "slot " + b.round.slot + " · issued at " + b.round.issued_at + " · reward " + fmt(d.summary.round.reward) : "no round (change-only step)"],
-        ["Fees absorbed", b.fees.length], ["Claims", b.claims.length], ["Fraud proofs", b.evidence.length],
-        ["Membership change", b.change ? b.change.kind || Object.keys(b.change)[0] : "none"],
-        ["COMMIT signers", el("span", {}, qc.sigs.map((s) => s[0]).join(", "))]])),
+    page(tr("Block ", "Block ") + k, [HOME(), ["#/steps", tr("Blocks", "Blöcke")]], null,
+      el("div", { class: "grid" },
+        stat(tr("New coins", "Neue Coins"), b.round ? fmt(d.summary.round.reward) : "–", b.round ? "slot " + b.round.slot : tr("no round in this block", "keine Runde in diesem Block")),
+        stat(tr("Confirmed by", "Bestätigt von"), qc.sigs.length, tr("guardian signatures", "Guardian-Signaturen")),
+        stat(tr("Fees · payouts", "Gebühren · Auszahlungen"), b.fees.length + " · " + b.claims.length),
+        stat(tr("Fraud proofs", "Betrugsbeweise"), b.evidence.length)),
+      card(tr("Block details", "Blockdetails"), kv([
+        [tr("Block hash", "Block-Hash"), el("span", { class: "mono wrap" }, qc.value)], [tr("Previous block", "Vorheriger Block"), Number(k) > 0 ? link("#/step/" + (Number(k) - 1), short(b.parent)) : el("span", { class: "mono" }, short(b.parent))],
+        [tr("Configuration version", "Konfigurationsversion"), b.version], [tr("Voting view", "Abstimmungsrunde"), qc.view],
+        [tr("Round", "Runde"), b.round ? "slot " + b.round.slot + " · " + b.round.issued_at : tr("none (change only)", "keine (nur Änderung)")],
+        [tr("Membership change", "Mitgliedsänderung"), b.change ? b.change.kind || Object.keys(b.change)[0] : tr("none", "keine")],
+        [tr("Signed by", "Signiert von"), el("span", {}, qc.sigs.map((s) => s[0]).join(", "))]])),
       el("div", { class: "pager" },
-        Number(k) > 0 ? link("#/step/" + (Number(k) - 1), "← Previous", false) : "",
-        link("#/step/" + (Number(k) + 1), "Next →", false)),
-      card("Certificate and body", json(d.record)));
+        Number(k) > 0 ? link("#/step/" + (Number(k) - 1), tr("← Previous block", "← Vorheriger Block"), false) : el("span"),
+        link("#/step/" + (Number(k) + 1), tr("Next block →", "Nächster Block →"), false)),
+      json(d.record));
   },
 
   async txs() {
     const d = await get("txs?limit=50");
-    const rows = (list) => list.map((t) => [link("#/tx/" + t.txid, short(t.txid)), t.inputs, t.outputs, fmt(t.amount), fmt(t.fee),
-      badge(t.status, TXS[t.status] || "info")]);
-    page("Payments", [["#/", "Dashboard"]],
-      el("p", { class: "muted" }, "Each input coin is finalized by its own COMMIT certificate. A multi-input payment is final only when every input committed to it; otherwise the inputs are refunded."),
-      card("Pending at this node (mempool, not yet committed)", d.pending.length ? table(["Transaction", "Status"], d.pending.map((t) => [link("#/tx/" + t.txid, short(t.txid)), badge("pending", "warn")])) : el("p", { class: "empty" }, "None")),
-      card("Recent", d.recent.length ? table(["Transaction", "Inputs", "Outputs", "Amount", "Fee", "Status"], rows(d.recent), [3, 4]) : el("p", { class: "empty" }, "None")));
+    page(tr("Payments", "Zahlungen"), [HOME()],
+      tr("A payment is confirmed when every coin it spends is confirmed. If one cannot be confirmed, all of them are refunded.",
+        "Eine Zahlung ist bestätigt, wenn jeder verwendete Coin bestätigt ist. Klappt das bei einem nicht, werden alle erstattet."),
+      card(tr("Waiting at this node", "Wartend bei diesem Knoten"), d.pending.length ? table([tr("Transaction", "Transaktion"), tr("Status", "Status")], d.pending.map((t) => [link("#/tx/" + t.txid, short(t.txid)), txstatus("pending")])) : empty(tr("Nothing waiting.", "Nichts wartet."))),
+      card(tr("Recent payments", "Letzte Zahlungen"), d.recent.length ? table([tr("Transaction", "Transaktion"), tr("Coins in", "Coins ein"), tr("Coins out", "Coins aus"), tr("Amount", "Betrag"), tr("Fee", "Gebühr"), tr("Status", "Status")],
+        d.recent.map((t) => [link("#/tx/" + t.txid, short(t.txid)), t.inputs, t.outputs, fmt(t.amount), fmt(t.fee), txstatus(t.status)]), [3, 4]) : empty(tr("No payments yet.", "Noch keine Zahlungen."))));
   },
 
   async tx(q, id) {
     const d = await get("tx/" + id);
     const ins = d.tx.inputs.map((c) => {
       const cert = d.certificates[c.id];
-      const st = !cert ? badge("no certificate yet", "warn") : cert.value === id ? badge("committed to this tx", "ok") : badge("committed elsewhere", "bad");
+      const st = !cert ? badge(tr("not confirmed yet", "noch nicht bestätigt"), "warn") : cert.value === id ? badge(tr("confirmed for this payment", "für diese Zahlung bestätigt"), "ok") : badge(tr("used elsewhere", "anderweitig verwendet"), "bad");
       return [link("#/coin/" + c.id, short(c.id)), link("#/address/" + c.owner, short(c.owner)), fmt(c.amount), st];
     });
-    const outs = (d.outputs || []).map((o) => [link("#/coin/" + o.id, short(o.id)), link("#/address/" + o.owner, short(o.owner)), fmt(o.amount), o.memo ? "encrypted memo" : ""]);
-    page("Transaction", [["#/", "Dashboard"], ["#/txs", "Payments"]],
-      card("Summary", kv([["Id", el("span", { class: "mono" }, id)], ["Status", badge(d.status, TXS[d.status] || "info")],
-        ["Fee", fmt(d.fee) + (d.fee_absorbed ? " (absorbed by the registry)" : "")]])),
-      card("Inputs", table(["Coin", "Owner", "Amount", "Certificate"], ins, [2])),
-      card("Outputs", outs.length ? table(["Coin", "Owner", "Amount", ""], outs, [2]) : el("p", { class: "muted" }, "Outputs exist only after every input committed.")),
-      card(null, json(d)));
+    const outs = (d.outputs || []).map((o) => [link("#/coin/" + o.id, short(o.id)), link("#/address/" + o.owner, short(o.owner)), fmt(o.amount), o.memo ? tr("private message", "private Nachricht") : ""]);
+    const total = (d.outputs || []).reduce((s, o) => s + BigInt(o.amount), 0n);
+    page(tr("Payment", "Zahlung"), [HOME(), ["#/txs", tr("Payments", "Zahlungen")]], null,
+      el("div", { class: "grid" }, stat(tr("Status", "Status"), txstatus(d.status)), stat(tr("Amount moved", "Bewegter Betrag"), d.outputs && d.outputs.length ? fmt(total) : "–"),
+        stat(tr("Fee", "Gebühr"), fmt(d.fee), d.fee_absorbed ? tr("collected in a block", "in einem Block verbucht") : "")),
+      card(tr("Transaction ID", "Transaktions-ID"), el("div", { class: "copy-field" }, el("code", {}, id))),
+      card(tr("From (coins spent)", "Von (verwendete Coins)"), table([tr("Coin", "Coin"), tr("Owner", "Besitzer"), tr("Amount", "Betrag"), tr("Confirmation", "Bestätigung")], ins, [2])),
+      card(tr("To (new coins)", "An (neue Coins)"), outs.length ? table([tr("Coin", "Coin"), tr("Owner", "Besitzer"), tr("Amount", "Betrag"), ""], outs, [2]) : el("p", { class: "muted" }, tr("New coins appear once every spent coin is confirmed.", "Neue Coins erscheinen, sobald jeder verwendete Coin bestätigt ist."))),
+      json(d));
   },
 
   async coin(q, id) {
     const d = await get("coin/" + id);
-    page("Coin", [["#/", "Dashboard"]],
-      card("Coin", kv([["Id", el("span", { class: "mono" }, id)], ["Owner", link("#/address/" + d.coin.owner, d.coin.owner)],
-        ["Amount", fmt(d.coin.amount)], ["Origin", Object.keys(d.coin.origin)[0]], ["Status", d.status],
-        ["Spent by", d.spent_by ? link("#/tx/" + d.spent_by, d.spent_by) : "–"]])), card(null, json(d)));
+    const o = Object.keys(d.coin.origin)[0];
+    page(tr("Coin", "Coin"), [HOME()], tr("A coin is a single amount owned by one address.", "Ein Coin ist ein einzelner Betrag, der einer Adresse gehört."),
+      el("div", { class: "grid" }, stat(tr("Amount", "Betrag"), fmt(d.coin.amount)), stat(tr("Status", "Status"), coinstatus(d.status)), stat(tr("Origin", "Herkunft"), ORIGIN_T[o] ? tr(...ORIGIN_T[o]) : o)),
+      card(null, kv([[tr("Coin ID", "Coin-ID"), el("span", { class: "mono wrap" }, id)], [tr("Owner", "Besitzer"), link("#/address/" + d.coin.owner, d.coin.owner)],
+        [tr("Spent in", "Ausgegeben in"), d.spent_by ? link("#/tx/" + d.spent_by, d.spent_by) : "–"]])), json(d));
   },
 
   async address(q, a) {
     const d = await get("address/" + a);
-    page("Address", [["#/", "Dashboard"]],
-      card(null, kv([["Owner key id", el("span", { class: "mono" }, d.owner)], ["Unspent (per node)", fmt(d.unspent)], ["Coins", d.coins.length]])),
-      card("Coins", d.coins.length ? table(["Coin", "Amount", "Status", "Spent by"], d.coins.map((c) => [
-        link("#/coin/" + c.coin.id, short(c.coin.id)), fmt(c.coin.amount), c.status, c.spent_by ? link("#/tx/" + c.spent_by, short(c.spent_by)) : "–"]), [1])
-        : el("p", { class: "empty" }, "No coins.")));
+    page(tr("Address", "Adresse"), [HOME()], null,
+      card(null, el("div", { class: "copy-field" }, el("code", {}, a))),
+      el("div", { class: "grid" }, stat(tr("Balance (unspent)", "Guthaben (nicht ausgegeben)"), fmt(d.unspent), tr("as reported by the node", "laut Knoten")), stat(tr("Coins", "Coins"), d.coins.length)),
+      card(tr("Coins of this address", "Coins dieser Adresse"), d.coins.length ? table([tr("Coin", "Coin"), tr("Amount", "Betrag"), tr("Status", "Status"), tr("Spent in", "Ausgegeben in")], d.coins.map((c) => [
+        link("#/coin/" + c.coin.id, short(c.coin.id)), fmt(c.coin.amount), coinstatus(c.status), c.spent_by ? link("#/tx/" + c.spent_by, short(c.spent_by)) : "–"]), [1])
+        : empty(tr("No coins.", "Keine Coins."))),
+      card(null, kv([[tr("Owner key ID", "Schlüssel-ID des Besitzers"), el("span", { class: "mono wrap" }, d.owner)]])));
   },
 
   async emissions() {
     const d = await get("emissions?limit=50");
-    page("Emission", [["#/", "Dashboard"]],
-      el("p", { class: "muted" }, "Rewards follow the slot schedule (20 OMT, halving every 420 420 slots). Each round pays guardians whose service is proven by signatures on the previous step; 54 % becomes claimable, 46 % enters the locked reserve."),
-      card(null, table(["Step", "Slot", "Issued at", "Reward", "Earners", "Probation"], d.rounds.slice(0, 60).map((r) => [
+    page(tr("New coins", "Neue Coins"), [HOME()],
+      tr("New coins follow a fixed schedule: 20 OMT per round, halving every 420 420 slots. Each round pays the guardians that proved their service; 54 % can be paid out, 46 % goes into a locked reserve.",
+        "Neue Coins folgen einem festen Plan: 20 OMT je Runde, Halbierung alle 420 420 Slots. Jede Runde bezahlt die Guardians, die ihren Dienst nachgewiesen haben; 54 % sind auszahlbar, 46 % gehen in eine gesperrte Reserve."),
+      card(null, table([tr("Block", "Block"), "Slot", tr("Issued at", "Ausgegeben um"), tr("Reward", "Vergütung"), tr("Paid guardians", "Bezahlte Guardians"), tr("On probation", "Auf Probe")], d.rounds.slice(0, 60).map((r) => [
         link("#/step/" + r.step, r.step, false), r.slot, r.issued_at, fmt(r.reward), r.service.length, r.probation.length]), [3])));
   },
 
@@ -163,86 +199,99 @@ const views = {
     const data = await get("rewards");
     const policy = data.policy;
     const last = policy?.last;
-    page("Reward accounting · Vergütung", [["#/", "Dashboard"]],
-      card("Genesis policy · Genesis-Regel", kv([["Profile · Profil", data.profile],
-        ["Model · Modell", policy?.model ?? "legacy registry / bisheriges Register"],
-        ["Weights · Gewichte", policy ? `${policy.guardian_weight} : ${policy.full_node_weight}` : "–"],
-        ["Guardian floor · Mindestanteil", ["weighted", "weighted-cursor"].includes(policy?.model) ? `${policy.guardian_floor_percent} %` : "–"],
-        ["Approved Full Node operators · Freigegebene Betreiber", policy?.registered_full_operators ?? 0],
-        ["Payable audit credit · Auszahlbare Auditgutschrift", fmt(data.audit_payable_atoms)]])),
-      ...(data.assignment?.tasks ? [card("Next fragments · Nächste Fragmente",
-        table(["Operator", "Range · Bereich", "Task · Auftrag"], Object.entries(data.assignment.tasks).map(([op,task]) =>
-          [link("#/guardian/" + op, op.slice(0,14)), task.index, task.id.slice(0,16)])))] : []),
-      ...(last ? [card("Certified slot · Zertifizierter Slot", kv([["Slot", last.slot],
-        ["Guardian budget · Budget", fmt(last.guardian_budget)], ["Full Node budget · Budget", fmt(last.full_budget)],
-        ["Guardian paid · Gebucht", fmt(last.guardian_paid)], ["Full Node paid · Gebucht", fmt(last.full_paid)],
-        ["Verified deliveries · Geprüfte Lieferungen", `${last.full_delivered} / ${last.full_assigned}`]]))] : []));
+    page(tr("Rewards", "Vergütung"), [HOME()], tr("How each round's reward is split between guardians and full nodes.", "Wie die Vergütung jeder Runde zwischen Guardians und Full Nodes aufgeteilt wird."),
+      card(tr("Rule fixed at network start", "Beim Netzstart festgelegte Regel"), kv([[tr("Profile", "Profil"), data.profile],
+        [tr("Model", "Modell"), policy?.model ?? tr("legacy registry", "bisheriges Register")],
+        [tr("Weights (guardian : full node)", "Gewichte (Guardian : Full Node)"), policy ? `${policy.guardian_weight} : ${policy.full_node_weight}` : "–"],
+        [tr("Guardian minimum share", "Mindestanteil Guardians"), ["weighted", "weighted-cursor"].includes(policy?.model) ? `${policy.guardian_floor_percent} %` : "–"],
+        [tr("Approved full node operators", "Freigegebene Full-Node-Betreiber"), policy?.registered_full_operators ?? 0],
+        [tr("Audit credit ready to pay out", "Auszahlbare Prüfgutschrift"), fmt(data.audit_payable_atoms)]])),
+      ...(data.assignment?.tasks ? [card(tr("Next data fragments", "Nächste Datenfragmente"),
+        table([tr("Operator", "Betreiber"), tr("Range", "Bereich"), tr("Task", "Auftrag")], Object.entries(data.assignment.tasks).map(([op, task]) =>
+          [link("#/guardian/" + op, op.slice(0, 14)), task.index, task.id.slice(0, 16)])))] : []),
+      ...(last ? [card(tr("Last confirmed slot", "Zuletzt bestätigter Slot"), kv([["Slot", last.slot],
+        [tr("Guardian budget", "Guardian-Budget"), fmt(last.guardian_budget)], [tr("Full node budget", "Full-Node-Budget"), fmt(last.full_budget)],
+        [tr("Paid to guardians", "An Guardians gezahlt"), fmt(last.guardian_paid)], [tr("Paid to full nodes", "An Full Nodes gezahlt"), fmt(last.full_paid)],
+        [tr("Verified deliveries", "Geprüfte Lieferungen"), `${last.full_delivered} / ${last.full_assigned}`]]))] : []));
   },
 
   async guardians() {
     const d = await get("guardians");
-    page("Guardians", [["#/", "Dashboard"]],
-      el("p", { class: "note" }, "Seats are identities declared in genesis or admitted by certified membership changes. Declared regions and tags are not proof of independent operators."),
-      card(null, table(["Seat", "Label", "Status", "Region", "Available", "Locked reserve", "Last service"], d.guardians.map((g) => [
-        g.seat || "–", link("#/guardian/" + g.op, g.label || short(g.op), false), badge(g.status, STATUS[g.status] || "info"),
+    page(tr("Guardians", "Guardians"), [HOME()],
+      tr("Guardians confirm the blocks of the network. Declared regions and labels are self-reported and do not prove independent operators.",
+        "Guardians bestätigen die Blöcke des Netzes. Angegebene Regionen und Namen sind Selbstauskünfte und belegen keine unabhängigen Betreiber."),
+      card(null, table([tr("Seat", "Sitz"), tr("Name", "Name"), tr("Status", "Status"), tr("Region", "Region"), tr("Ready to pay out", "Auszahlbar"), tr("Locked reserve", "Gesperrte Reserve"), tr("Last service", "Letzter Dienst")], d.guardians.map((g) => [
+        g.seat || "–", link("#/guardian/" + g.op, g.label || short(g.op), false), gstatus(g.status),
         g.region, fmt(g.available), fmt(g.locked), g.last_service_round]), [4, 5])));
   },
 
   async guardian(q, op) {
     const g = await get("guardian/" + op);
-    page(g.label || "Guardian", [["#/", "Dashboard"], ["#/guardians", "Guardians"]],
-      card("Identity", kv([["Operator", el("span", { class: "mono" }, g.op)], ["Seat", g.seat || "–"], ["Region", g.region],
-        ["Status", badge(g.status, STATUS[g.status] || "info")], ["Current signing key", el("span", { class: "mono" }, g.current_key_id)],
-        ["P2P key", el("span", { class: "mono" }, g.p2p_key_id)], ["Admitted at round", g.admitted_round],
-        ["Conviction", g.conviction ? JSON.stringify(g.conviction) : "none"]])),
-      card("Earnings and reserve", kv([["Emission", fmt(g.minted)], ["Fees", fmt(g.fees)], ["Recycling", fmt(g.recycled)],
-        ["Available to claim", fmt(g.available)], ["Locked reserve", fmt(g.locked)], ["Claimed", fmt(g.claimed)],
-        ["Confiscated", fmt(g.penalty)]])),
-      card("Key history", table(["Key id", "From version", "To version"], g.keys.map((k) => [el("span", { class: "mono" }, short(k.key_id)), k.from_version ?? "genesis", k.to_version ?? "current"]))),
-      card("Upcoming reserve releases", g.upcoming_releases.length ? table(["Round", "Amount"], g.upcoming_releases.slice(0, 20).map(([r, a]) => [r, fmt(a)]), [1]) : el("p", { class: "empty" }, "None")));
+    page(g.label || "Guardian", [HOME(), ["#/guardians", tr("Guardians", "Guardians")]], null,
+      el("div", { class: "grid" }, stat(tr("Status", "Status"), gstatus(g.status)), stat(tr("Ready to pay out", "Auszahlbar"), fmt(g.available)), stat(tr("Locked reserve", "Gesperrte Reserve"), fmt(g.locked))),
+      card(tr("Identity", "Identität"), kv([[tr("Operator", "Betreiber"), el("span", { class: "mono wrap" }, g.op)], [tr("Seat", "Sitz"), g.seat || "–"], [tr("Region", "Region"), g.region],
+        [tr("Current signing key", "Aktueller Signaturschlüssel"), el("span", { class: "mono wrap" }, g.current_key_id)],
+        [tr("Network key", "Netzwerkschlüssel"), el("span", { class: "mono wrap" }, g.p2p_key_id)], [tr("Admitted in round", "Aufgenommen in Runde"), g.admitted_round],
+        [tr("Conviction", "Verurteilung"), g.conviction ? JSON.stringify(g.conviction) : tr("none", "keine")]])),
+      card(tr("Earnings and reserve", "Einnahmen und Reserve"), kv([[tr("From new coins", "Aus neuen Coins"), fmt(g.minted)], [tr("From fees", "Aus Gebühren"), fmt(g.fees)], [tr("From recycling", "Aus Recycling"), fmt(g.recycled)],
+        [tr("Already paid out", "Bereits ausgezahlt"), fmt(g.claimed)], [tr("Confiscated", "Eingezogen"), fmt(g.penalty)]])),
+      card(tr("Key history", "Schlüsselverlauf"), table([tr("Key ID", "Schlüssel-ID"), tr("From version", "Ab Version"), tr("To version", "Bis Version")], g.keys.map((k) => [el("span", { class: "mono" }, short(k.key_id)), k.from_version ?? "genesis", k.to_version ?? tr("current", "aktuell")]))),
+      card(tr("Upcoming reserve releases", "Nächste Reservefreigaben"), g.upcoming_releases.length ? table([tr("Round", "Runde"), tr("Amount", "Betrag")], g.upcoming_releases.slice(0, 20).map(([r, a]) => [r, fmt(a)]), [1]) : empty(tr("None", "Keine"))));
   },
 
   async evidence() {
     const d = await get("evidence");
-    page("Fraud proofs", [["#/", "Dashboard"]],
-      el("p", { class: "muted" }, "Only cryptographic proofs count: two conflicting signatures by the same key. A certified conviction bans the identity and all its keys and moves its locked reserve into the recycling pool. Accusations without proof have no effect."),
-      card("Certified convictions", d.convictions.length ? table(["Operator", "Seat", "Confiscated to pool", "Proof"], d.convictions.map((c) => [
-        link("#/guardian/" + c.op, short(c.op)), c.seat || "–", fmt(c.confiscated), el("span", { class: "mono" }, short(c.evidence))]), [2]) : el("p", { class: "empty" }, "None")),
-      card("Verified locally · Lokal geprüft", d.pending_local.length ? json(d.pending_local) : el("p", { class: "empty" }, "None")));
+    page(tr("Fraud proofs", "Betrugsbeweise"), [HOME()],
+      tr("Only cryptographic proof counts: two conflicting signatures from the same key. A confirmed conviction excludes the identity and moves its locked reserve into the recycling pool. Accusations without proof have no effect.",
+        "Es zählt nur ein kryptografischer Beweis: zwei widersprüchliche Signaturen desselben Schlüssels. Eine bestätigte Verurteilung schließt die Identität aus und verschiebt ihre gesperrte Reserve in den Recycling-Pool. Vorwürfe ohne Beweis bleiben wirkungslos."),
+      card(tr("Certified convictions", "Bestätigte Verurteilungen (Certified convictions)"), d.convictions.length ? table([tr("Operator", "Betreiber"), tr("Seat", "Sitz"), tr("Moved to pool", "In den Pool verschoben"), tr("Proof", "Beweis")], d.convictions.map((c) => [
+        link("#/guardian/" + c.op, short(c.op)), c.seat || "–", fmt(c.confiscated), el("span", { class: "mono" }, short(c.evidence))]), [2]) : empty(tr("None", "Keine"))),
+      card(tr("Checked locally, not yet in a block", "Lokal geprüft, noch in keinem Block"), d.pending_local.length ? json(d.pending_local) : empty(tr("None", "Keine"))));
   },
 
   async quorum() {
     const d = await get("quorum");
-    page("Quorum geometry", [["#/", "Dashboard"]],
-      el("p", { class: "note" }, d.interpretation),
-      card("Thresholds of the current configuration", kv([["Config version", d.version], ["Seats", d.seats], ["Regions", d.regions + " (" + d.region_sizes.join(", ") + ")"],
-        ...(d.quorum_rule === "q7" ? [["Quorum rule", "Q7 (v28-q7): " + d.rule], ["Minimum signers", d.flat_threshold + " of " + d.seats],
-          ["Regional / local thresholds", "not applicable to Q7 · nicht unterstützt"]] :
-        [["Flat threshold", d.flat_threshold + " of " + d.seats], ["Regional threshold", d.regional_threshold + " of " + d.regions + " regions"],
-        ["Local thresholds", d.local_thresholds.join(", ")]]),
-        ["Keys needed for two conflicting certificates", d.combined_min_conflict_keys + " (exact minimum)"],
-        ["Keys that can block progress", d.min_blocking_keys], ["Eligible seats", d.eligible_seats.join(", ")]])),
-      card("Declared dependency exposure", kv([["Basis", d.dependency_exposure.declared_only ? "self-declared tags only (not verified)" : "measured"],
-        ["Smallest shared dependency that could break safety", d.dependency_exposure.safety_break ? JSON.stringify(d.dependency_exposure.safety_break) : "none declared"],
-        ["…that could stop liveness", d.dependency_exposure.liveness_break ? JSON.stringify(d.dependency_exposure.liveness_break) : "none declared"]])));
+    page(tr("Voting thresholds", "Abstimmungsschwellen"), [HOME()], d.interpretation,
+      card(tr("Thresholds of the current configuration", "Schwellen der aktuellen Konfiguration"), kv([[tr("Configuration version", "Konfigurationsversion"), d.version], [tr("Seats", "Sitze"), d.seats], [tr("Regions", "Regionen"), d.regions + " (" + d.region_sizes.join(", ") + ")"],
+        ...(d.quorum_rule === "q7" ? [[tr("Quorum rule", "Quorumsregel"), "Q7 (v28-q7): " + d.rule], [tr("Minimum signers", "Mindestzahl Signaturen"), d.flat_threshold + tr(" of ", " von ") + d.seats],
+          [tr("Regional / local thresholds", "Regionale / lokale Schwellen"), tr("not used by Q7", "bei Q7 nicht verwendet")]] :
+        [[tr("Flat threshold", "Einfache Schwelle"), d.flat_threshold + tr(" of ", " von ") + d.seats], [tr("Regional threshold", "Regionale Schwelle"), d.regional_threshold + tr(" of ", " von ") + d.regions + tr(" regions", " Regionen")],
+        [tr("Local thresholds", "Lokale Schwellen"), d.local_thresholds.join(", ")]]),
+        [tr("Keys needed for two conflicting confirmations", "Schlüssel für zwei widersprüchliche Bestätigungen"), d.combined_min_conflict_keys + tr(" (exact minimum)", " (exaktes Minimum)")],
+        [tr("Keys that can stop progress", "Schlüssel, die den Fortschritt stoppen können"), d.min_blocking_keys], [tr("Eligible seats", "Berechtigte Sitze"), d.eligible_seats.join(", ")]])),
+      card(tr("Declared shared dependencies", "Angegebene gemeinsame Abhängigkeiten"), kv([[tr("Basis", "Grundlage"), d.dependency_exposure.declared_only ? tr("self-declared tags only (not verified)", "nur Selbstauskünfte (nicht geprüft)") : tr("measured", "gemessen")],
+        [tr("Smallest shared dependency that could break safety", "Kleinste gemeinsame Abhängigkeit, die die Sicherheit brechen könnte"), d.dependency_exposure.safety_break ? JSON.stringify(d.dependency_exposure.safety_break) : tr("none declared", "keine angegeben")],
+        [tr("…that could stop progress", "…die den Fortschritt stoppen könnte"), d.dependency_exposure.liveness_break ? JSON.stringify(d.dependency_exposure.liveness_break) : tr("none declared", "keine angegeben")]])));
   },
 
   async network() {
     const [s, p, g] = await Promise.all([get("status"), get("peers"), get("genesis")]);
-    page("Node & peers", [["#/", "Dashboard"]],
-      card("Connected node", kv([["Name", s.name], ["Role", s.role], ["Network", s.network], ["Profile", s.profile],
-        ["Genesis fingerprint", el("span", { class: "mono" }, s.genesis_fingerprint)], ["Signature", s.crypto.signature + " (" + s.crypto.backend + ", " + s.crypto.openssl + ")"],
-        ["Classical fallback", s.crypto.classical_fallback ? "YES" : "none"], ["Safety halt", Object.keys(s.halted).length ? badge("HALTED", "bad") : "no"],
-        ["Global coin coverage · Globale Coin-Abdeckung", s.coin_sync?.global_completeness ?? "unknown"]])),
-      card("Peers of this node", el("p", { class: "muted small" }, p.note),
-        table(["Address", "Role", "P2P key", "Direction"], p.connected.map((x) => [x.addr, x.role, el("span", { class: "mono" }, short(x.key_id)), x.outbound ? "outbound" : "inbound"]))),
-      card("Genesis", kv([["Network", g.genesis.network], ["Protocol", g.genesis.protocol],
-        ["Start", new Date(g.genesis.start_unix * 1000).toISOString()], ["Genesis operators", g.genesis.operators.length],
-        ["Premine", fmt(g.genesis.premine)], ["Founder allocation", fmt(g.genesis.founder_allocation)]]), json(g.genesis)));
+    page(tr("Node & connections", "Knoten & Verbindungen"), [HOME()], null,
+      card(tr("Connected node", "Verbundener Knoten"), kv([[tr("Name", "Name"), s.name], [tr("Role", "Rolle"), s.role], [tr("Network", "Netz"), s.network], [tr("Profile", "Profil"), s.profile],
+        [tr("Network fingerprint", "Netz-Fingerabdruck"), el("span", { class: "mono wrap" }, s.genesis_fingerprint)], [tr("Signature", "Signatur"), s.crypto.signature + " (" + s.crypto.backend + ", " + s.crypto.openssl + ")"],
+        [tr("Classical fallback", "Klassischer Ersatz"), s.crypto.classical_fallback ? tr("YES", "JA") : tr("none", "keiner")], [tr("Safety stop", "Sicherheitsstopp"), Object.keys(s.halted).length ? badge(tr("STOPPED", "GESTOPPT"), "bad") : tr("no", "nein")],
+        [tr("Global coin coverage", "Globale Coin-Abdeckung"), s.coin_sync?.global_completeness ?? tr("unknown", "unbekannt")]])),
+      card(tr("Connections of this node", "Verbindungen dieses Knotens"), el("p", { class: "hint" }, p.note),
+        table([tr("Address", "Adresse"), tr("Role", "Rolle"), tr("Network key", "Netzwerkschlüssel"), tr("Direction", "Richtung")], p.connected.map((x) => [x.addr, x.role, el("span", { class: "mono" }, short(x.key_id)), x.outbound ? tr("outgoing", "ausgehend") : tr("incoming", "eingehend")]))),
+      card(tr("Network start (genesis)", "Netzstart (Genesis)"), kv([[tr("Network", "Netz"), g.genesis.network], [tr("Protocol", "Protokoll"), g.genesis.protocol],
+        [tr("Start", "Start"), new Date(g.genesis.start_unix * 1000).toLocaleString(LANG === "de" ? "de-DE" : "en-GB")], [tr("Founding operators", "Gründungsbetreiber"), g.genesis.operators.length],
+        [tr("Premine", "Vorab-Ausgabe"), fmt(g.genesis.premine)], [tr("Founder allocation", "Gründeranteil"), fmt(g.genesis.founder_allocation)]])), json(g.genesis));
   },
 };
 
-
+function blockList(records) {
+  return el("ul", { class: "list" }, records.map((r) => el("li", {},
+    el("span", { class: "ico-round" }, OUI.icon("blocks")),
+    el("div", { class: "grow" }, el("div", { class: "title" }, link("#/step/" + r.step, tr("Block ", "Block ") + r.step, false)),
+      el("div", { class: "meta" }, r.signers.length + tr(" signatures", " Signaturen"), r.evidence ? badge(tr("fraud proof", "Betrugsbeweis"), "bad") : "", r.change ? badge(r.change, "info") : "")),
+    el("div", { class: "num" }, r.round ? fmt(r.round.reward) : "–"))));
+}
+function txList(list) {
+  return el("ul", { class: "list" }, list.map((t) => el("li", {},
+    el("span", { class: "ico-round out" }, OUI.icon("send")),
+    el("div", { class: "grow" }, el("div", { class: "title" }, link("#/tx/" + t.txid, short(t.txid))), el("div", { class: "meta" }, txstatus(t.status))),
+    el("div", { class: "num" }, fmt(t.amount)))));
+}
 // ---------------------------------------------------------------- v0.25 economic security (DE/EN)
 const I18N = {
   en: {
@@ -280,7 +329,6 @@ const I18N = {
     S: { UNKNOWN: "UNBEKANNT", INSUFFICIENT_DATA: "UNZUREICHENDE DATEN", BELOW_TARGET: "UNTER ZIEL", MODEL_TARGET_MET: "MODELLZIEL ERREICHT (nur Modell)", OBSERVED_TARGET_MET: "BEOBACHTETES ZIEL ERREICHT", GUARANTEED: "GARANTIERT" },
   },
 };
-let LANG = localStorage.getItem("omunta-lang") || ((navigator.language || "en").startsWith("de") ? "de" : "en");
 const T = (k) => I18N[LANG][k] ?? I18N.en[k] ?? k;
 // German renderings of fixed English sentences returned by /v1/economics; unknown text is shown unchanged.
 const API_DE = {
@@ -333,9 +381,9 @@ function lineChart(rows, series) {
   add("text", { x: L, y: H - 6, class: "axis" }, xmin); add("text", { x: W - R, y: H - 6, "text-anchor": "end", class: "axis" }, xmax + " " + T("round"));
   for (const s of series) {
     const pts = rows.map((r) => `${X(r.rounds).toFixed(1)},${Y(Number(BigInt(r[s.key] ?? 0) / 1000000n) / 100).toFixed(1)}`).join(" ");
-    add("polyline", { points: pts, fill: "none", stroke: `var(${s.color})`, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" });
+    add("polyline", { points: pts, fill: "none", class: "stroke-" + s.cls, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" });
   }
-  const cross = add("line", { y1: Tp, y2: H - B, stroke: "var(--muted)", "stroke-width": 1, visibility: "hidden" });
+  const cross = add("line", { y1: Tp, y2: H - B, class: "cross", "stroke-width": 1, visibility: "hidden" });
   const wrap = el("div", { class: "chart" });
   const tip = el("div", { class: "tip", hidden: "" });
   const hit = add("rect", { x: L, y: Tp, width: W - L - R, height: H - Tp - B, fill: "transparent" });
@@ -345,14 +393,14 @@ function lineChart(rows, series) {
     let best = rows[0];
     for (const r of rows) if (Math.abs(X(r.rounds) - x) < Math.abs(X(best.rounds) - x)) best = r;
     cross.setAttribute("x1", X(best.rounds)); cross.setAttribute("x2", X(best.rounds)); cross.setAttribute("visibility", "visible");
-    tip.replaceChildren(el("div", {}, T("round") + " " + best.rounds), ...series.map((s) => el("div", {}, el("i", { style: `display:inline-block;width:10px;height:3px;background:var(${s.color});margin-right:4px;vertical-align:middle` }), s.label + ": " + maybe(best[s.key]))));
+    tip.replaceChildren(el("div", {}, T("round") + " " + best.rounds), ...series.map((s) => el("div", {}, el("i", { class: "swatch " + s.cls }), s.label + ": " + maybe(best[s.key]))));
     tip.hidden = false;
     tip.style.left = Math.min(box.width - 220, (X(best.rounds) / W) * box.width + 12) + "px"; tip.style.top = "8px";
   });
   hit.addEventListener("mouseleave", () => { tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
   wrap.append(svg, tip);
   return el("div", {},
-    el("div", { class: "legend" }, series.map((s) => el("span", {}, el("i", { style: `background:var(${s.color})` }), s.label))),
+    el("div", { class: "legend" }, series.map((s) => el("span", {}, el("i", { class: s.cls }), s.label))),
     wrap,
     el("details", {}, el("summary", {}, T("tableView")),
       table([T("round"), ...series.map((s) => s.label)], rows.map((r) => [r.rounds, ...series.map((s) => maybe(r[s.key]))]), series.map((_, i) => i + 1))));
@@ -375,7 +423,7 @@ views.economics = async function (q) {
   const cond = sec.conditional_guarantee;
   const hist = d.history || [];
   const cq = d.concentration.quorum, mand = d.concentration.mandates;
-  page(T("title"), [["#/", "Dashboard"]],
+  page(T("title"), [HOME()], null,
     el("p", { class: "note" }, T("intro")),
     card(T("status"), el("div", { class: "esi-status" }, badge(I18N[LANG].S[sec.status] || sec.status, ESI_BADGE[sec.status] || "warn"),
       el("div", {}, el("strong", {}, "ESI ≥ " + sec.target), el("ul", {}, sec.reasons.map((r) => el("li", {}, TA(r)))))),
@@ -396,8 +444,8 @@ views.economics = async function (q) {
       table([T("group"), T("succ"), T("lower")], Object.entries(st.groups).map(([g, r]) => [g, r.successes + " / " + r.trials, r.lower]), [1, 2]))
       : el("p", { class: "empty" }, T("noMeas"))),
     card(T("history"), hist.length > 1 ? lineChart(hist, [
-      { key: "locked", label: T("locked"), color: "--series-1" }, { key: "bound", label: T("boundS"), color: "--series-2" },
-      { key: "pool", label: T("poolS"), color: "--series-3" }]) : el("p", { class: "empty" }, T("noHistory"))),
+      { key: "locked", label: T("locked"), color: "--series-1", cls: "s1" }, { key: "bound", label: T("boundS"), color: "--series-2", cls: "s2" },
+      { key: "pool", label: T("poolS"), color: "--series-3", cls: "s3" }]) : el("p", { class: "empty" }, T("noHistory"))),
     card(T("conc"), kv([[T("overlap"), cq.min_quorum_overlap], [T("block"), cq.min_blocking_keys], [T("avail"), cq.required_available_seats + " / " + cq.seats],
       [T("nonq"), cq.max_non_quorum], [T("vlow"), sec.recapture.v_lower ?? "–"],
       ...(mand ? [[T("mand"), mand.credentials_with_mandate + " / " + mand.credentials], [T("maxm"), mand.max_mandates_one_credential], [T("hhi"), mand.hhi_mandates]] : [])]),
@@ -459,6 +507,12 @@ function haltRow(label, f) {
 views.decentralization = async function () {
   const d = await get("decentralization");
   const S = d.seats, Qr = d.quorum, R = d.rotation, M = d.mandates, C = d.cohorts, K = d.concentration, E = d.esi_impact;
+  if (!S || !Qr || !K || !E) {
+    page(DT("title"), [HOME()], null, card(null, el("div", { class: "empty" }, OUI.icon("info"),
+      tr("The connected network does not publish these figures. They exist only in the research profiles from v0.26 on.",
+        "Das verbundene Netz veröffentlicht diese Kennzahlen nicht. Es gibt sie nur in den Forschungsprofilen ab v0.26."))), json(d));
+    return;
+  }
   const legend = el("div", { class: "prov-legend" }, d.statuses.map((st) => el("span", {}, pbadge(st), " ", PROV_TIP[LANG][st])));
   const sections = [
     el("p", { class: "note" }, DT("intro")),
@@ -488,7 +542,7 @@ views.decentralization = async function () {
   if (d.simulated) sections.push(card(DT("sim"), el("p", {}, pbadge(d.simulated.status), " ", d.simulated.source),
     d.simulated.value ? table([DT("sModel"), DT("sPop"), DT("sGroup"), DT("sWait"), DT("sNever")], d.simulated.value.map((r) => [r.model, r.population, r.max_group_seats ?? "–", r.mean_wait ?? "–", r.never_share ?? "–"]), [1, 2, 3, 4]) : ""));
   sections.push(el("p", { class: "hint" }, d.note), json(d));
-  page(DT("title"), [["#/", "Dashboard"]], ...sections);
+  page(DT("title"), [HOME()], null, ...sections);
 };
 
 
@@ -550,24 +604,41 @@ views.consensus = async function () {
     card(CT("open"), el("ul", {}, (d.open_problems[LANG] || d.open_problems.en).map((t) => el("li", {}, t)))),
     json(d),
   ];
-  page(CT("title"), [["#/", "Dashboard"]], ...sections);
+  page(CT("title"), [HOME()], null, ...sections);
 };
 
-function applyLang() {
-  document.documentElement.lang = LANG;
-  $("#lang").textContent = LANG === "de" ? "EN" : "DE";
-  $("#nav-econ").textContent = T("nav");
-  $("#nav-dec").textContent = DT("nav");
-  $("#nav-cons").textContent = CT("nav");
-}
-$("#lang").addEventListener("click", () => { LANG = LANG === "de" ? "en" : "de"; localStorage.setItem("omunta-lang", LANG); applyLang(); route(); });
-applyLang();
-
-function stepTable(records) {
-  return table(["Step", "Round", "Reward", "Fees", "Claims", "Proofs", "Change", "Signers"], records.map((r) => [
+function blockTable(records) {
+  return table([tr("Block", "Block"), tr("Round", "Runde"), tr("New coins", "Neue Coins"), tr("Fees", "Gebühren"), tr("Payouts", "Auszahlungen"), tr("Proofs", "Beweise"), tr("Change", "Änderung"), tr("Signatures", "Signaturen")], records.map((r) => [
     link("#/step/" + r.step, r.step, false), r.round ? "slot " + r.round.slot : "–", r.round ? fmt(r.round.reward) : "–",
     r.fees, r.claims, r.evidence ? badge(r.evidence, "bad") : 0, r.change || "–", r.signers.length]), [2]);
 }
+
+// ---------------------------------------------------------------- language, navigation labels
+const NAV = {
+  "": ["Overview", "Übersicht"], steps: ["Blocks", "Blöcke"], txs: ["Payments", "Zahlungen"], emissions: ["New coins", "Neue Coins"],
+  rewards: ["Rewards", "Vergütung"], guardians: ["Guardians", "Guardians"], evidence: ["Fraud proofs", "Betrugsbeweise"],
+  quorum: ["Voting thresholds", "Abstimmungsschwellen"], network: ["Node & connections", "Knoten & Verbindungen"],
+};
+function applyLang() {
+  document.documentElement.lang = LANG;
+  $("#lang").value = LANG;
+  for (const a of document.querySelectorAll(".side a[data-nav]")) {
+    const n = NAV[a.dataset.nav];
+    if (n) a.lastChild.textContent = tr(...n);
+  }
+  $("#nav-econ").lastChild.textContent = T("nav");
+  $("#nav-dec").lastChild.textContent = DT("nav");
+  $("#nav-cons").lastChild.textContent = CT("nav");
+  for (const [sel, en, de] of [["#lbl-explore", "Explore", "Entdecken"], ["#lbl-network", "Network", "Netz"], ["#lbl-research", "For experts", "Für Fachleute"],
+    ["#testnet-note", "Test network. Read only. Amounts are not real money.", "Testnetz. Nur lesen. Die Beträge sind kein echtes Geld."]]) $(sel).textContent = tr(en, de);
+  $("#q").placeholder = tr("Search block, transaction, address…", "Block, Transaktion, Adresse suchen…");
+  $("#q").setAttribute("aria-label", tr("Search", "Suchen"));
+  $("#theme").setAttribute("aria-label", tr("Switch between light and dark", "Zwischen hell und dunkel wechseln"));
+  $("#lang").setAttribute("aria-label", tr("Language", "Sprache"));
+  document.querySelector(".skip").textContent = tr("Skip to content", "Zum Inhalt springen");
+}
+$("#lang").addEventListener("change", () => { LANG = $("#lang").value; localStorage.setItem("omunta-lang", LANG); applyLang(); route(); pollSync(); });
+applyLang();
 
 // ---------------------------------------------------------------- router
 async function route() {
@@ -580,42 +651,41 @@ async function route() {
   }
   const fn = views[name || ""];
   try {
-    if (!fn) throw new Error("Unknown page");
+    if (!fn) throw new Error(tr("Unknown page", "Unbekannte Seite"));
     await fn(new URLSearchParams(qs || ""), arg);
   } catch (e) {
-    page("Not available", [["#/", "Dashboard"]], card(null, el("p", { class: "error" }, e.message)));
+    page(tr("Not available", "Nicht verfügbar"), [HOME()], null, card(null, el("p", { class: "error" }, e.message)));
   }
 }
 window.addEventListener("hashchange", route);
 
-$("#search").addEventListener("submit", async (ev) => {
-  ev.preventDefault();
-  const q = $("#q").value.trim().toLowerCase();
-  if (/^\d+$/.test(q)) location.hash = "#/step/" + q;
-  else if (/^omunta[0-9a-f]{72}$/.test(q)) location.hash = "#/address/" + q;
-  else if (/^[0-9a-f]{64}$/.test(q)) {
+// ---------------------------------------------------------------- search: block number, address, transaction, coin, operator
+async function search(text) {
+  const q = text.trim().toLowerCase();
+  if (!q) return;
+  if (/^\d+$/.test(q)) { location.hash = "#/step/" + q; return; }
+  if (/^omt[0-9a-f]{72}$/.test(q)) { location.hash = "#/address/" + q; return; }
+  if (/^[0-9a-f]{64}$/.test(q)) {
     for (const [kind, path] of [["tx", "tx/"], ["coin", "coin/"], ["guardian", "guardian/"], ["address", "address/"]]) {
       try { const d = await get(path + q); if (kind !== "address" || d.coins.length) { location.hash = "#/" + kind + "/" + q; return; } } catch { /* try next */ }
     }
-    page("Not found", null, card(null, el("p", {}, "No transaction, coin, guardian or address with this id is known to the node.")));
-  } else page("Not found", null, card(null, el("p", {}, "Enter a step number, a 64-hex id or a omt… address.")));
-});
-
-const t = localStorage.getItem("omunta-theme"); if (t) document.documentElement.dataset.theme = t;
-$("#theme").addEventListener("click", () => {
-  const dark = matchMedia("(prefers-color-scheme: dark)").matches;
-  const cur = document.documentElement.dataset.theme || (dark ? "dark" : "light");
-  const next = cur === "dark" ? "light" : "dark";
-  localStorage.setItem("omunta-theme", next); document.documentElement.dataset.theme = next;
-});
+    page(tr("Nothing found", "Nichts gefunden"), [HOME()], null, card(null, el("div", { class: "empty" }, OUI.icon("search"),
+      tr("The node knows no transaction, coin, guardian or address with this ID.", "Der Knoten kennt keine Transaktion, keinen Coin, Guardian oder keine Adresse mit dieser ID."))));
+  } else page(tr("Nothing found", "Nichts gefunden"), [HOME()], null, card(null, el("div", { class: "empty" }, OUI.icon("search"),
+    tr("Enter a block number, an address starting with omt, or a 64-character ID of a transaction, coin or operator.",
+      "Gib eine Blocknummer ein, eine Adresse, die mit omt beginnt, oder eine 64-stellige ID einer Transaktion, eines Coins oder Betreibers."))));
+}
+$("#search").addEventListener("submit", (ev) => { ev.preventDefault(); search($("#q").value); $("#q").blur(); });
+$("#search-open").addEventListener("click", () => { $("#search").classList.toggle("open"); $("#q").focus(); });
 
 async function pollSync() {
   try {
     const s = await get("status");
     const halted = Object.keys(s.halted).length > 0;
     $("#sync").className = "sync " + (halted ? "bad" : "ok");
-    $("#sync .label").textContent = halted ? "SAFETY HALT" : "Node " + s.name + " · step " + s.step;
-  } catch { $("#sync").className = "sync bad"; $("#sync .label").textContent = "Node unreachable"; }
+    $("#sync .label").textContent = halted ? tr("Safety stop", "Sicherheitsstopp") : tr("Block ", "Block ") + s.step;
+    $("#status-node").textContent = tr("Node ", "Knoten ") + s.name + " · " + s.profile;
+  } catch { $("#sync").className = "sync bad"; $("#sync .label").textContent = tr("Node unreachable", "Knoten nicht erreichbar"); }
 }
 pollSync(); setInterval(pollSync, 5000);
 route();

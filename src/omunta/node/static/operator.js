@@ -14,13 +14,21 @@ async function api(path,body){
   return obj;
 }
 function error(e){$("notice").textContent=tr("Fehler · ","Error · ")+e.message}
+let group_target=null;
+function group(title,key=false){
+  const sec=document.createElement("section"),h=document.createElement("h2"),g=document.createElement("div");
+  sec.className="card metric-group"+(key?" key":"");h.textContent=title;g.className="grid";
+  sec.append(h,g);$("metrics").append(sec);group_target=g;
+}
 function metric(label,value,target="metrics"){
-  const item=document.createElement("article");
+  const item=document.createElement("article");item.className="metric";
   const title=document.createElement("small"),data=document.createElement("b");
-  title.textContent=label;data.textContent=value??"–";item.append(title,data);$(target).append(item);
+  title.textContent=label;data.textContent=value??"–";item.append(title,data);
+  if(String(value??"").length>40)item.classList.add("long");
+  (target==="metrics"&&group_target?group_target:$(target)).append(item);
 }
 const omt=a=>a==null?null:(a/1e8).toFixed(8);
-function button(text,handler){const b=document.createElement("button");b.type="button";b.textContent=text;b.onclick=handler;return b}
+function button(text,handler,primary=false){const b=document.createElement("button");b.type="button";b.className="btn"+(primary?" primary":" sm");b.textContent=text;b.onclick=handler;return b}
 function field(name,label,value=""){const l=document.createElement("label"),i=document.createElement("input");
   i.name=name;i.value=value;l.append(label,i);return l}
 const LBL={OBSERVED:["beobachtet","observed"],COMPUTED:["berechnet","computed"],SIMULATED:["simuliert","simulated"],
@@ -130,11 +138,24 @@ function form(s){
   for(const [id,title] of Object.entries(names)){
     const label=document.createElement("label"),input=document.createElement("input");
     input.name=id;
-    if(typeof s[id]==="boolean"){input.type="checkbox";input.checked=s[id];label.append(input,title)}
-    else{input.type=typeof s[id]==="number"?"number":"text";input.value=s[id];label.append(title,input)}
+    if(typeof s[id]==="boolean"){input.type="checkbox";input.checked=s[id];label.className="check";label.append(input,title)}
+    else{input.type=typeof s[id]==="number"?"number":"text";input.value=s[id];label.append(title,input);if(id==="payout_address")label.className="wide"}
     f.append(label);
   }
-  const save=document.createElement("button");save.textContent=tr("Änderungen prüfen","Review settings");f.append(save);
+  const save=document.createElement("button");save.className="btn primary";save.textContent=tr("Änderungen prüfen","Review settings");f.append(save);
+}
+function staticLabels(s){
+  const n=s.node,halted=Object.keys(n.halted).length>0;
+  for(const [id,de,en] of [["navOverview","Übersicht","Overview"],["navPay","Auszahlung","Payout"],["navManage","Teilnahme","Participation"],
+    ["navOpen","Wahl & Bewerbungen","Election & applications"],["navCons","Konsens","Consensus"],["brandSub","Betreiber","Operator"],
+    ["policyLabel","Signierte JSON-Datei laden","Load signed JSON file"],["historyTitle","Bisherige Auszahlungen","Payout history"],
+    ["labNote","Labornetz mit Testeinheiten ohne Geldwert. Nur Wegwerfschlüssel verwenden.","Lab network with test units of no monetary value. Use disposable keys only."]])$(id).textContent=tr(de,en);
+  $("sideName").textContent=n.name;$("sideRole").textContent=n.role;
+  $("statusText").textContent=n.name+" · "+n.role+" · "+tr("Schritt ","step ")+n.step+" · "+n.peers+" Peers";
+  $("sync").className="sync "+(halted?"bad":"ok");
+  $("sync").querySelector(".label").textContent=halted?tr("Sicherheitsstopp","Safety halt"):tr("Läuft · Schritt ","Running · step ")+n.step;
+  $("navOpenLink").hidden=!s.open;
+  document.title=tr("Omunta · Betreiber","Omunta · Operator");
 }
 async function refresh(reset=false){
   const s=await api("state");current=s;
@@ -142,12 +163,15 @@ async function refresh(reset=false){
   $("title").textContent=tr("Knotenverwaltung","Node management");
   $("network").textContent=n.name+" · "+n.role+" · "+n.fingerprint+" / "+(s.operator||"–");
   $("metrics").replaceChildren();
+  staticLabels(s);
+  group(tr("Auf einen Blick","At a glance"),true);
   metric(tr("Zertifizierte Schritte","Certified steps"),n.step);metric("Peers",n.peers);
   metric(tr("Offene Coin-Abhängigkeiten","Pending coin dependencies"),n.coin_sync.pending_dependencies);
   metric(tr("Globale Vollständigkeit","Global coverage"),tr("Unbekannt","Unknown"));
   metric(tr("Sicherheitsstopp","Safety halt"),Object.keys(n.halted).length);
   metric(tr("Aktive Guardians","Active Guardians"),r.active);
   if(r.ocgp && s.governance){
+    group(tr("Wahl und Übergabe","Election and handover"));
     const g=r.ocgp, local=s.governance;
     const phase=g.sealed?tr("Versiegelt","Sealed"):
       g.frozen?tr("Eingefroren","Frozen"):g.plan?tr("Geplant","Planned"):tr("Ausstehend","Pending");
@@ -168,6 +192,7 @@ async function refresh(reset=false){
     }
   }
   const policy=r.reward_policy;
+  group(tr("Guthaben und Vergütung","Balance and rewards"));
   if(policy){
     metric(tr("Vergütungsmodell","Reward model"),policy.model);
     if(policy.model!=="fixed-70-30"){
@@ -189,6 +214,7 @@ async function refresh(reset=false){
   metric(tr("Recycling · Atome","Recycling · atoms"),r.pool);
   metric(tr("Offene Lieferbelege im Netzspeicher","Receipts in local pool"),s.pending_receipts);
   if(q&&!(s.open&&s.open.open_service)){
+    group(tr("Qualifikation","Qualification"));
     metric(tr("Geliefert / zugewiesen","Delivered / assigned"),q.delivered+" / "+q.assigned);
     metric(tr("Beobachtete Runden","Observed rounds"),q.rounds+" / "+q.target_rounds);
     const labels={independent_availability:tr("Verfügbarkeit","Availability"),sync_certificate:tr("Synchronisationsnachweis","Sync proof"),
@@ -199,6 +225,7 @@ async function refresh(reset=false){
   $("manage").textContent=tr("Teilnahme und Zeitplan","Participation and schedule");
   $("pay").textContent=tr("Auszahlung","Payout");$("claim").textContent=tr("Jetzt abrufen","Claim now");
   $("hint").textContent=tr("Signierte Zielrichtlinie als JSON laden. Keine privaten Schlüssel hochladen.","Load signed destination policy JSON. Never upload private keys.");
+  group(tr("Aufträge und Ressourcen","Tasks and resources"));
   metric(tr("Auftrag im aktuellen Slot","Current slot assignment"),s.duty?.id);
   if(s.duty)metric("Slot "+s.duty.slot,s.duty.receipt?tr("Beleg vorhanden","Receipt present"):tr("Ausstehend","Outstanding"));
   metric(tr("Prozess · CPU-Sekunden","Process · CPU seconds"),s.resources.cpu_seconds);
@@ -222,7 +249,9 @@ async function submit(path,body,review){
 $("settings").onsubmit=e=>{
   e.preventDefault();const obj={};
   for(const el of e.target.elements)if(el.name)obj[el.name]=el.type==="checkbox"?el.checked:el.type==="number"?el.valueAsNumber:el.value;
-  submit("settings",obj,JSON.stringify(obj,null,2));
+  const names=[...e.target.querySelectorAll("label")].map(l=>[l.querySelector("input").name,l.textContent.trim()]);
+  const yes=tr("ja","yes"),no=tr("nein","no");
+  submit("settings",obj,tr("Diese Einstellungen speichern?","Save these settings?")+"\n\n"+names.map(([k,t])=>t+": "+(typeof obj[k]==="boolean"?(obj[k]?yes:no):(obj[k]===""?"–":obj[k]))).join("\n"));
 };
 $("policy").onchange=async e=>{
   try{const file=e.target.files[0];if(!file||file.size>16384)throw Error("JSON ≤ 16 KiB");
@@ -239,9 +268,6 @@ $("policy").onchange=async e=>{
   }catch(err){error(err)}finally{e.target.value=""}
 };
 $("claim").onclick=()=>submit("claim",current.settings.payout_address,tr("Gesamtes verfügbares Guthaben an ","All available credit to ")+current.settings.payout_address+"?");
-$("lang").onchange=()=>refresh(true).catch(error);
-{const t=localStorage.getItem("omunta-operator-theme");if(t)document.documentElement.dataset.theme=t;
- $("theme").onclick=()=>{const dark=matchMedia("(prefers-color-scheme: dark)").matches;
-   const cur=document.documentElement.dataset.theme||(dark?"dark":"light");const next=cur==="dark"?"light":"dark";
-   localStorage.setItem("omunta-operator-theme",next);document.documentElement.dataset.theme=next};}
+$("lang").value=localStorage.getItem("omunta-lang")==="en"?"en":"de";
+$("lang").onchange=()=>{localStorage.setItem("omunta-lang",$("lang").value);document.documentElement.lang=$("lang").value;refresh(true).catch(error)};
 refresh(true).catch(error);setInterval(()=>refresh().catch(error),10000);
