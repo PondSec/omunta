@@ -19,10 +19,10 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 3 | 13 | 8 | 0 | 0 | 21 | 0 | 0 | 45 |
-| P1 | 8 | 7 | 12 | 0 | 6 | 9 | 0 | 0 | 42 |
+| P1 | 10 | 7 | 12 | 0 | 6 | 9 | 0 | 0 | 44 |
 | P2 | 3 | 1 | 5 | 0 | 1 | 3 | 0 | 0 | 13 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **15** | **21** | **26** | **0** | **7** | **33** | **1** | **0** | **103** |
+| **Summe** | **17** | **21** | **26** | **0** | **7** | **33** | **1** | **0** | **105** |
 
 Offene P0-Einträge (24): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [PAY-001h](#pay-001h--fehlende-aufnahme-vollständiger-service-quittungen-untersuchen), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
@@ -1102,6 +1102,32 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-19
 
+### UX-001b – Guardians automatisch finden und verbinden
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Netzwerk und UI
+- Abhängigkeiten: UX-001
+- Abnahme: Auf einem frisch installierten Gerät hinter einem gewöhnlichen Heimrouter genügt „Netzwerk beitreten“ im gewählten Netzprofil oder eine einzige verifizierte Einladung ins private Testnetz. Der Full Node findet die aktiven Guardians, prüft ihre Identitäten und baut selbstständig ausgehende P2P-Verbindungen auf. Kein Terminal, keine Bearbeitung von Konfigurationsdateien, keine manuelle Eingabe von Endpunkten oder Schlüsseln, keine Portfreigabe und kein VPN erforderlich.
+- Stand: Einladungen und automatische Verbindungen zu hinterlegten Guardian-Adressen sind vorhanden. Im WAN-Lauf war der Seed erreichbar, während zunächst keine direkte Guardian-Verbindung bestand. Die öffentlichen Endpunkte mussten separat zugeordnet werden.
+- Beleg: [Erster WAN-Lauf](research/v32/field/wan-01/README.md), [Verbindungsaufbau](src/omunta/node/daemon.py), [Bootstrap](src/omunta/node/bootstrap.py)
+- Restarbeit: Über mehrere unabhängige Einstiegspunkte aktuelle, authentifizierte Adressen ermitteln und gegen den zertifizierten Guardian-Satz prüfen. Bei Adresswechsel, Rotation, Neustart und Netzwechsel automatisch neu verbinden. Veraltete Angaben und falsche Identitäten verwerfen. Schutzgrenzen für Adressgruppen beibehalten. In der App getrennt anzeigen, ob die Synchronisation läuft und wie viele Guardians tatsächlich verbunden sind. Bei fehlender Verbindung einen verständlichen Grund und eine Aktion zum erneuten Versuch anbieten.
+- Prüffälle: Im privaten Referenznetz mit 28 erreichbaren Guardians alle 28 authentifizierten Verbindungen nachweisen. Nur Seed erreichbar, Ausfall eines Einstiegspunkts, geänderte Adresse und falscher Schlüssel separat testen. Nach Wiederverbindung eine zugeteilte Aufgabe bis zur zertifizierten Lieferung verfolgen. Keine Vergütung allein aus der Verbindungszahl ableiten.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-19
+
+### UX-001c – Wallet ohne eigenen Full Node direkt online nutzen
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Wallet und UI
+- Abhängigkeiten: UX-001
+- Abnahme: Nach Installation und Erstellen oder Wiederherstellen der Wallet über WLAN und Mobilfunk automatisch synchronisieren, Guthaben und Verlauf prüfen, empfangen und senden. Kein eigener Full Node, keine Operator-ID, keine Service-Anmeldung, keine manuelle API-Adresse, kein SSH-Tunnel, VPN oder Router-Eingriff erforderlich. Der Betrieb eines eigenen Nodes bleibt freiwillig.
+- Stand: Die Wallet nutzt eine konfigurierte Node-API und prüft Belege lokal. Im privaten Testnetz funktionierte der Wechsel vom lokalen Full Node zu einem externen Full Node über einen gesicherten Tunnel. Die automatische Auswahl für Endnutzer fehlt.
+- Beleg: [Wallet-Verbindung](src/omunta/wallet/server.py), [lokale Verifikation](src/omunta/wallet/verify.py), [Zahlungsversand](src/omunta/wallet/service.py)
+- Restarbeit: Mehrere unabhängig betriebene, per TLS abgesicherte Wallet-Endpunkte automatisch auswählen und bei Ausfall wechseln. Nur benötigte Datendienste zulassen, keine Verwaltungsfunktionen veröffentlichen. Netzbindung, lokale Signatur und Belegprüfung erhalten. Private Schlüssel und Wiederherstellungsdaten bleiben auf dem Gerät. Adressabfragen minimieren und Datenschutzfolgen erklären. Eigenen Endpunkt optional anbieten.
+- Prüffälle: Frische Installation ohne lokale Dienste, Wechsel von WLAN zu Mobilfunk, Ausfall während des Sendens, veralteter Stand, falsches Netz und ungültiger Beleg. Kein doppelter Versand beim Wechsel. Offline den letzten geprüften Stand kennzeichnen und nach Rückkehr automatisch aufholen. Zahlungsbestätigung mit einer zweiten Wallet abgleichen.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-19
+
 ### PERF-001 – Skalierung, Hardware und Dauerbetrieb
 - Status: OFFEN
 - Priorität: P1
@@ -1375,6 +1401,8 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-19 | UX-001b | OFFEN | Automatische Guardian-Suche, authentifizierter Verbindungsaufbau und Wiederverbindung als gemeinsames Ziel festgelegt. | WAN-Erstinstallation und Ausfälle testen. |
+| 2026-12-19 | UX-001c | OFFEN | Wallet ohne eigenen Node mit automatischer Endpunktauswahl beschrieben. | Sicheren Wechsel und Zahlungsablauf über WLAN und Mobilfunk umsetzen und prüfen. |
 | 2026-12-19 | PAY-001h | IN_ARBEIT | Slot 40 nach dem Zahlungslauf mit zwei bezahlten Lieferungen und zurückgesetzten Fehlzählern. | Kontrollvergleich mit gleicher Teilnehmerzahl. |
 | 2026-12-19 | BASE-001d | IN_PRUEFUNG | Auf ceaee13 liefen 1.052 ausgewählte Tests erfolgreich, ein tmpfs-Test entfiel. Separater E2E-Lauf 30/30. | Vollständiger Endlauf und isolierter Linux-Test. |
 | 2026-12-19 | PAY-001f | IN_PRUEFUNG | Native Zuweisung bis 65.536 Einträge zweimal mit gleicher Genesis gemessen. Rotationsprototyp separat bis eine Million simulierte Teilnehmer geprüft. | Betriebsgrenzen und Wartezeiten realer Teilnehmer. |
