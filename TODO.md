@@ -565,11 +565,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Konsens
 - Abhängigkeiten: Q7-001
 - Abnahme: Wie im Gesamtauftrag §4 Q7-003 (Profil `v32-adaptive-q7`, Genesis-Bindung, Übergänge 28 → … → 840, kontrolliertes Warten, Alt-Commit-Befund).
-- Stand: Profil `v32-adaptive-q7` mit eigener Geometrie-Domäne `OMUNTA/v0.32/geometry` (bindet Regel und Sitze je Region); alte Profile unverändert. Laborengine [src/omunta/v32/epochs.py](src/omunta/v32/epochs.py): COMMIT durch altes Quorum, READY durch neues, Übergangszertifikate als Linie, Sign-once-Journal, SafetyHalt mit Doppelsignatur-Beleg, offene Transaktionen werden übertragen, Reserve 54/46 ohne Burn. Deterministischer Regler [src/omunta/v32/controller.py](src/omunta/v32/controller.py) mit Hysterese und Warten mit Begründung. Echtes Mehrprozess-Netz 28 Sitze (omuntad): Fortschritt bei h = 7 Ausfällen, Halt bei 8, aber **keine Wiederaufnahme** nach Neustart eines Sitzes binnen 360 s (Q7-003b). omuntad selbst kann die Größe noch nicht live ändern (Q7-003a).
-- Beleg: [docs/v32/aq7/RECONFIGURATION.md](docs/v32/aq7/RECONFIGURATION.md), [tests/v32/test_reconfig.py](tests/v32/test_reconfig.py), [tests/v32/test_aq7_profile.py](tests/v32/test_aq7_profile.py), [tools/v32/process_aq7.py](tools/v32/process_aq7.py), [research/v32/scaling/process-aq7-28.json](research/v32/scaling/process-aq7-28.json)
-- Restarbeit: Q7-003a, Q7-003b; Mehrprozess-Netz 56 Sitze; Alt-Commit-Befund aus docs/v028 §8 Nr. 1 gegen die neue Engine prüfen.
+- Stand: Profil `v32-adaptive-q7` mit eigener Geometrie-Domäne `OMUNTA/v0.32/geometry` (bindet Regel und Sitze je Region); alte Profile unverändert. Laborengine [src/omunta/v32/epochs.py](src/omunta/v32/epochs.py): COMMIT durch altes Quorum, READY durch neues, Übergangszertifikate als Linie, Sign-once-Journal, SafetyHalt mit Doppelsignatur-Beleg, offene Transaktionen werden übertragen, Reserve 54/46 ohne Burn. Deterministischer Regler [src/omunta/v32/controller.py](src/omunta/v32/controller.py) mit Hysterese und Warten mit Begründung. Echtes Mehrprozess-Netz 28 Sitze (omuntad): Fortschritt bei h = 7 Ausfällen, Halt bei 8, aber **keine Wiederaufnahme** nach Neustart eines Sitzes binnen 360 s (Q7-003b). omuntad selbst kann die Größe noch nicht live ändern (Q7-003a). Auf vier CPU-Kernen erreichten alle 57 Prozesse innerhalb von 600 Sekunden nur einen statt drei Schritten. Der Knoten speichert jetzt bis zu 1.024 geprüfte öffentliche Schlüssel-IDs für die wiederholte Einordnung der Peers.
+- Beleg: [docs/v32/aq7/RECONFIGURATION.md](docs/v32/aq7/RECONFIGURATION.md), [tests/v32/test_reconfig.py](tests/v32/test_reconfig.py), [tests/v32/test_aq7_profile.py](tests/v32/test_aq7_profile.py), [tools/v32/process_aq7.py](tools/v32/process_aq7.py), [research/v32/scaling/process-aq7-28.json](research/v32/scaling/process-aq7-28.json) [Mesh-Tests](tests/v32/test_aq7_mesh.py)
+- Restarbeit: Q7-003a, 56er-Prozessnetz und Alt-Commit-Prüfung.
 - Verantwortlich: Thread „Build v0.32 Adaptive Q7 und PoCC“
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-22
 
 ### Q7-003a – Live-Rekonfiguration in omuntad
 - Status: IN_ARBEIT
@@ -1430,6 +1430,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-22 | Q7-003 | IN_ARBEIT | Auf vier CPU-Kernen erreichten alle 57 Prozesse innerhalb von 600 Sekunden nur einen statt drei Schritten. Der Knoten speichert jetzt bis zu 1.024 geprüfte öffentliche Schlüssel-IDs für die wiederholte Einordnung der Peers. | Q7-003a, 56er-Prozessnetz und Alt-Commit-Prüfung. |
 | 2026-12-22 | Q7-003a | IN_ARBEIT | Der Snapshot-Test bestätigt die Wiederherstellung von 56 Sitzen nach erneutem Öffnen. Fremde Nachfolger und Größenänderungen ohne Live-Profil werden abgelehnt. Lokale Checkpoints verwenden das Heal-Limit, Netzrahmen bleiben unverändert. | Live-Übergabe, Absturz und Wiederanlauf im Mehrprozessnetz prüfen. |
 | 2026-12-22 | Q7-003a | IN_ARBEIT | 84 signierte Anträge im Labor, versiegelte Übergabe, 28 gespeicherte READY-Stimmen, Neustart eines Nachfolgers und erneutes Replay bis zur identischen Zustandswurzel bestanden. | Live-Übergabe, Absturz und Wiederanlauf im Mehrprozessnetz prüfen. |
 | 2026-12-22 | Q7-003a | IN_ARBEIT | Der Knoten hält Frei- und Übergabeschritte getrennt von Emission und Zahlungen und wartet auf READY der neuen Konfiguration. Ausstehende Belege bleiben vorgemerkt. | Live-Übergabe, Absturz und Wiederanlauf im Mehrprozessnetz prüfen. |

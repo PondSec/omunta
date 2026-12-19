@@ -359,6 +359,13 @@ def verify(pub: object, message: object, sig: object) -> bool:
 
 def key_id(pub: str) -> str:
     """Short stable identifier (SHA3-256 of the raw public key)."""
+    require(type(pub) is str and len(pub) == 2 * DSA_PUB, "ML-DSA public key format")
+    return _public_id(pub)
+
+
+@lru_cache(maxsize=1024)
+def _public_id(pub: str) -> str:
+    """A relay repeatedly classifies the same authenticated peers and roster."""
     require(valid_public(pub), "ML-DSA public key format")
     return hashlib.sha3_256(bytes.fromhex(pub)).hexdigest()
 
