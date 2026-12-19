@@ -18,11 +18,11 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| P0 | 3 | 13 | 9 | 0 | 0 | 21 | 0 | 0 | 46 |
+| P0 | 2 | 14 | 9 | 0 | 0 | 21 | 0 | 0 | 46 |
 | P1 | 8 | 6 | 14 | 0 | 6 | 11 | 0 | 0 | 45 |
 | P2 | 3 | 1 | 5 | 0 | 1 | 3 | 0 | 0 | 13 |
 | P3 | 0 | 0 | 1 | 0 | 0 | 1 | 1 | 0 | 3 |
-| **Summe** | **14** | **20** | **29** | **0** | **7** | **36** | **1** | **0** | **107** |
+| **Summe** | **13** | **21** | **29** | **0** | **7** | **36** | **1** | **0** | **107** |
 
 Offene P0-Einträge (25): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [PAY-001h](#pay-001h--fehlende-aufnahme-vollständiger-service-quittungen-untersuchen), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit), [WAN-003](#wan-003--blockierte-sitzübergabe-und-ausfälle-im-privaten-testnetz)
 
@@ -572,16 +572,16 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-17
 
 ### Q7-003a – Live-Rekonfiguration in omuntad
-- Status: OFFEN
+- Status: IN_ARBEIT
 - Priorität: P0
 - Bereich: Konsens, Node
 - Abhängigkeiten: Q7-003, SCALE-001f
 - Abnahme: omuntad führt den in der Laborengine geprüften Übergang (COMMIT/READY, Linie, Journal) Ende-zu-Ende im Mehrprozess-Netz aus, inklusive Absturz während des Übergangs.
-- Stand: nur in der Laborengine umgesetzt; der Node lehnt Größenänderungen ab.
-- Beleg: ausstehend
-- Restarbeit: Integration in node/logic.py und Genesis-Konfiguration.
+- Stand: Kanonische Geometrien und benachbarte Größen für die Live-Übergabe geprüft. Alle acht Stufenwechsel in beiden Richtungen getestet.
+- Beleg: [Geometrietest](tests/v32/test_live_aq7.py)
+- Restarbeit: Live-Übergabe, Absturz und Wiederanlauf im Mehrprozessnetz prüfen.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-22
 
 ### Q7-003b – Wiederaufnahme nach Halt im 28er-Netz
 - Status: ERLEDIGT
@@ -1430,6 +1430,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-22 | Q7-003a | IN_ARBEIT | Kanonische Geometrien und benachbarte Größen für die Live-Übergabe geprüft. Alle acht Stufenwechsel in beiden Richtungen getestet. | Live-Übergabe, Absturz und Wiederanlauf im Mehrprozessnetz prüfen. |
 | 2026-12-22 | PAY-001h | IN_PRUEFUNG | Zehn Laborfälle mit 30 Annahmezeiten dokumentiert. | Die konkrete Ursache in WAN-Slots 37–39 anhand von Empfang und Vorschlagszeit pro Registerstand prüfen. |
 | 2026-12-22 | PAY-001h | IN_ARBEIT | Der Test misst pro Betreiber und Registerstand die tatsächliche Annahmezeit relativ zum Vorschlagsbeginn mit einer monotonen Uhr. | Empfang und Vorschlagszeit pro Registerstand korrelieren. Gebührenlast und Claims getrennt variieren, Latenzgruppen, Vergütung und Inaktivitätszähler vergleichen. Keine Wiederverwendung veralteter Quittungen. |
 | 2026-12-22 | PAY-001h | IN_ARBEIT | Ein eigener Gebührenschritt entwertet wie ein Claim alle drei Quittungen. In vier Varianten zählen nur die vor dem Vorschlag erneuerten Lieferungen. | Empfang und Vorschlagszeit pro Registerstand korrelieren. Gebührenlast und Claims getrennt variieren, Latenzgruppen, Vergütung und Inaktivitätszähler vergleichen. Keine Wiederverwendung veralteter Quittungen. |
