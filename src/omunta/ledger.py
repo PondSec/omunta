@@ -90,6 +90,7 @@ class Ledger:
         self.delivery_batches: dict[int, dict] = {}
         self.genesis_accepts: dict[str, str] = {}
         self.probation: dict[int, dict] = {}   # step -> {op: sig}
+        self._resize_successor = None
         self.ready_sigs: dict[str, dict] = {}  # body value -> {seat: sig}
         self.ocgp_transport_blocker = None
         self._completion_sizes: dict[str, int] = {}
@@ -604,9 +605,7 @@ class Ledger:
                 return (dict(base, change=change), None) if change else None
             if not self._handover_dependencies_known():
                 return None
-            plan = s["ocgp"]["plan"]
-            body = dict(base, change={"kind": "handover", "plan": plan["hash"]})
-            cfg = self.reg.successor(body)
+            body, cfg = self._resize_body()
             sigs = self.ready_sigs.get(step_value(body), {})
             seats = cfg.eligible.intersection(sigs)
             if not cfg.geometry.satisfied(seats):
@@ -960,6 +959,7 @@ class Ledger:
                 self.mem_change[H(h)] = h
         if ch.get("kind") == "handover":
             self.ocgp_transport_blocker = None
+            self._resize_successor = None
             self.freeze_reports.clear()
             if persist:
                 self._clear_pending()
@@ -1232,8 +1232,23 @@ class Ledger:
             if not known and self.reg.ocgp is not None:
                 self._persist_pending("ready", value, seat, {"sig": sig})
 
+    def _resize_body(self):
+        """Reconstruct the only permitted handover even after checkpoint import."""
+        state = self.reg.s
+        plan = state["ocgp"]["plan"]
+        body = dict(chain=self.chain, step=state["step"], parent=state["head"], version=state["version"],
+                    round=None, evidence=[], fees=[], claims=[], change=dict(kind="handover", plan=plan["hash"]))
+        # Repeated READY messages refer to one immutable committed parent.
+        # Verification of the final proposal still recomputes all effects.
+        key = step_value(body)
+        if self._resize_successor is None or self._resize_successor[0] != key:
+            self._resize_successor = (key, self.reg.successor(body))
+        return body, self._resize_successor[1]
+
     def pending_ready_bodies(self) -> list:
         """Canonical change-only bodies needing readiness at the current step."""
+        if self.reg.resize_phase() == "handover":
+            return [self._resize_body()] if self._handover_dependencies_known() else []
         out = []
         s = self.reg.s
         for ch in self.mem_change.values():

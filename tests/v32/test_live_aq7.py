@@ -130,6 +130,7 @@ def test_snapshot_after_growth_requires_independent_trust(tmp_path):
     from omunta import snapshot
     from omunta.core import pq
     from omunta.core.codec import MAX_WIRE
+    from omunta.core.registry import step_value
     from omunta.ledger import Ledger
     from test_resize_replay import certify
 
@@ -141,6 +142,18 @@ def test_snapshot_after_growth_requires_independent_trust(tmp_path):
     w.step({"kind": "freeze", "plan": plan}, with_round=False)
     reports = [w.freeze_report(seat, []) for seat in sorted(w.reg.config().eligible)]
     w.step({"kind": "seal", "plan": plan, "reports": reports, "proofs": []}, with_round=False)
+    sealed = snapshot.export(led, compact=True)
+    message = snapshot.attestation_message(w.chain, w.reg.step, w.reg.head, *snapshot._digests(sealed))
+    sealed["attestations"] = [[seat, pq.sign(seed, message)] for seat, seed in sorted(w.seat_seeds().items())]
+    waiting = Ledger(w.genesis, snapshot=sealed)
+    assert not waiting.mem_change
+    body, successor = waiting.pending_ready_bodies()[0]
+    assert successor.geometry == layout(8)
+    assert waiting.pending_ready_bodies()[0][1] is successor
+    for seat, signature in w.ready(body):
+        waiting.add_ready(step_value(body), seat, signature)
+    assert waiting.build_registry_body(99999)[0] == body
+    waiting.close()
     w.step({"kind": "handover", "plan": plan}, with_round=False)
     w.step()
     snap = snapshot.export(led, compact=True)
