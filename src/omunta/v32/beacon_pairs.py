@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from itertools import combinations
 
 from ..core import aq7, pq
-from ..core.codec import H, integer, require
+from ..core.codec import H, hexstr, integer, require
 from . import beacon_lab as lab
 from .beacon_lab import GROUPS
 
@@ -25,6 +25,7 @@ FAMILIES = tuple(tuple(tuple(order[s] for s in g) for g in GROUPS) for order in 
 
 def instance(chain, epoch, previous, roster, r):
     """Reuse the v2 receipt format, with a separate context per pairing."""
+    require(hexstr(chain, 32) and integer(r, 0, len(ORDERS) - 1), "pairing context")
     return H([DOMAIN, chain, r]), epoch, previous, [roster[s] for s in ORDERS[r]]
 
 
@@ -79,3 +80,27 @@ def recover(candidate, openings):
     if None in values:
         return None
     return H([DOMAIN, "output", values])
+
+
+def sign_cutoff(chain, epoch, previous, roster, batches, seat, key, journal):
+    """Lab voter with a local epochs.Journal and externally pinned epoch inputs.
+
+    Lock the public key, not its position. Neither a different previous value
+    nor a different roster may open a second slot for the same chain/epoch.
+    """
+    roster = tuple(roster)
+    candidate = propose(chain, epoch, previous, roster, batches)
+    require(integer(seat, 0, lab.N - 1) and pq.public_key(key) == roster[seat], "wrong voter")
+    require(exposure_witness(candidate) is None, "insufficient private cover")
+    message = cutoff_message(candidate)
+    slot = H([DOMAIN, "vote", chain, epoch, roster[seat]])
+    digest = H(message)
+    db = journal.db
+    db.execute("CREATE TABLE IF NOT EXISTS beacon_vote (slot TEXT PRIMARY KEY, digest TEXT NOT NULL)")
+    # Journal uses autocommit and synchronous=FULL. Commit before signing,
+    # even if a crash interrupts the call between insertion and publication.
+    require(not db.in_transaction and db.isolation_level is None, "journal must autocommit")
+    db.execute("INSERT INTO beacon_vote VALUES (?, ?) ON CONFLICT(slot) DO NOTHING", (slot, digest))
+    row = db.execute("SELECT digest FROM beacon_vote WHERE slot=?", (slot,)).fetchone()
+    require(row == (digest,), "conflicting cutoff")
+    return seat, pq.sign(key, message)

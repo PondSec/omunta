@@ -93,7 +93,7 @@ def test_seven_early_dropouts_and_signed_cutoff():
         model.certified_freeze(*args, batches, votes + votes[:1])
 
 
-def test_full_capacity_and_eight_early_omissions_with_live_quorum():
+def test_full_capacity_and_eight_early_omissions_with_live_quorum(tmp_path):
     import secrets
     import pytest
     from omunta.core import aq7, pq
@@ -140,3 +140,29 @@ def test_full_capacity_and_eight_early_omissions_with_live_quorum():
     unsafe = [(s, pq.sign(k, bad_msg)) for s, (_, k) in enumerate(keys) if s not in lost]
     with pytest.raises(Reject, match="private cover"):
         model.certified_freeze(*args, reduced, unsafe)
+
+    from omunta.v32.epochs import Journal
+
+    path = str(tmp_path / "voter.sqlite")
+    voter = Journal(path)
+    try:
+        with pytest.raises(Reject, match="private cover"):
+            model.sign_cutoff(*args, reduced, 0, keys[0][1], voter)
+        with pytest.raises(Reject, match="wrong voter"):
+            model.sign_cutoff(*args, batches, 0, keys[1][1], voter)
+        with pytest.raises(Reject, match="pairing context"):
+            model.instance("bad", *args[1:], 0)
+        _, signature = model.sign_cutoff(*args, batches, 0, keys[0][1], voter)
+        assert pq.verify(keys[0][0], msg, signature)
+    finally:
+        voter.close()
+    voter = Journal(path)
+    try:
+        _, retry = model.sign_cutoff(*args, batches, 0, keys[0][1], voter)
+        assert pq.verify(keys[0][0], msg, retry)
+        # One missing receipt changes the list but preserves private cover.
+        different = [batches[0][:-1], *batches[1:]]
+        with pytest.raises(Reject, match="conflicting cutoff"):
+            model.sign_cutoff(*args, different, 0, keys[0][1], voter)
+    finally:
+        voter.close()
