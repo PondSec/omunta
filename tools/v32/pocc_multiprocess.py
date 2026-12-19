@@ -170,7 +170,7 @@ def _receive(cid, c, nonce, lo, hi, timeout, clock=time.monotonic):
                 break
     except OSError:
         pass
-    ok = bytes(got) == stream(nonce, cid, len(got))
+    ok = bool(got) and bytes(got) == stream(nonce, cid, len(got))
     c.close()
     return {"bytes_before": before, "bytes_in_window": inside if ok else 0,
             "bytes_rejected": 0 if ok else inside, "bytes_after": len(got) - before - inside,

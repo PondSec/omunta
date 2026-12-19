@@ -127,3 +127,15 @@ def test_receipt_at_both_window_edges_counts():
     assert result == dict(bytes_before=1, bytes_in_window=5, bytes_after=4,
                           bytes_rejected=0, bytes=10, content_ok=True)
     conn.close.assert_called_once()
+
+
+@pytest.mark.parametrize("first", [b"", TimeoutError()])
+def test_missing_stream_is_not_a_valid_proof(first):
+    from unittest.mock import Mock
+
+    conn = Mock()
+    conn.recv.side_effect = [first]
+    result = MP._receive("A", conn, b"x" * 32, 1, 6, 11)
+    assert result["content_ok"] is False
+    assert result["bytes"] == result["bytes_in_window"] == 0
+    conn.close.assert_called_once()
