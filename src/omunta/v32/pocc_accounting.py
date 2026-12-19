@@ -18,12 +18,13 @@ def supported_bps(reports, k):
     return sum(ordered[:quorum]) // k
 
 
-def strict_window_plan(params, downloads, assignments):
+def strict_window_plan(params, downloads, assignments, *, silent=0):
     """Minimum balanced payload per assigned receiver for strict PoCC.
 
     downloads maps eligible seats to usable bit/s. assignments maps each
     group to (claimed units, actual assigned seats). A necessary load check
-    under equal streams, no overhead and complete honest reports.
+    under equal streams and no overhead. Up to silent assigned seats per
+    group may receive their share but fail to report it.
     """
     from ..core.params import STRICT_POCC_PROFILE
 
@@ -34,6 +35,9 @@ def strict_window_plan(params, downloads, assignments):
     seconds = params.pocc_probe_seconds
     k = min(params.pocc_probers, len(downloads))
     majority = k // 2 + 1
+    if type(silent) is not int or not 0 <= silent <= k - majority:
+        raise ValueError("insufficient reports for a majority")
+    contributing = majority - silent  # missing reports occupy the lowest slots
     load = dict.fromkeys(downloads, 0)
     for units, seats in assignments.values():
         if type(units) is not int or units < 1:
@@ -42,7 +46,7 @@ def strict_window_plan(params, downloads, assignments):
             raise ValueError("invalid assigned roster")
         # Each seat reports k times its own floored bit/s. The smallest
         # majority must cover the claim without any tolerance.
-        rate = (units * params.pocc_b0_bps + majority - 1) // majority
+        rate = (units * params.pocc_b0_bps + contributing - 1) // contributing
         for seat in seats:
             load[seat] += (rate * seconds + 7) // 8
     excess = {seat: size - downloads[seat] * seconds // 8 for seat, size in load.items()}

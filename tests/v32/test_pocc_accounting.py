@@ -78,3 +78,21 @@ def test_strict_plan_rounds_up_to_actual_byte_boundary():
         for n in (size - 1, size):
             reports = [k * (8 * n // 7)] * k
             assert (supported_bps(reports, k) >= p.pocc_b0_bps) == (n == size)
+
+
+def test_strict_window_with_silent_receivers():
+    from omunta.core.params import STRICT_POCC_PROFILE, cooperative
+    from omunta.v32.pocc_accounting import strict_window_plan
+
+    p = cooperative(profile=STRICT_POCC_PROFILE, pocc_probers=15, pocc_probe_seconds=7)
+    for k in range(1, 16):
+        seats = list(range(k))
+        args = p, dict.fromkeys(seats, 10**9), {"g": (1, seats)}
+        for silent in range((k - 1) // 2 + 1):
+            size = strict_window_plan(*args, silent=silent)["bytes"][0]
+            for n in (size - 1, size):
+                reports = [k * (8 * n // 7)] * (k - silent)
+                assert (supported_bps(reports, k) >= p.pocc_b0_bps) == (n == size)
+        for invalid in [True, -1, 0.5, (k + 1) // 2]:
+            with pytest.raises(ValueError, match="majority"):
+                strict_window_plan(*args, silent=invalid)
