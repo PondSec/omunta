@@ -1019,6 +1019,13 @@ class Ledger:
                     self._halt(cid, "conflicting finality certificates for coin", rec)
                     raise SafetyHalt(cid)
                 return
+            if self.params.profile == AQ7_LIVE_PROFILE:
+                if cid in self.halted:
+                    raise SafetyHalt(cid)
+                constraint = self.reg.s["ocgp"]["carry"].get(cid)
+                if constraint and constraint["value"] != tid:
+                    self._halt(cid, "finality certificate conflicts with sealed AQ7 carry", rec)
+                    raise SafetyHalt(cid)
             if persist and self.db is not None:
                 seq = self.db.execute("SELECT COALESCE(MAX(seq),0)+1 FROM coin_decisions").fetchone()[0]
                 self.db.execute("INSERT INTO coin_decisions VALUES(?,?,?)", (cid, S.store(rec), seq))

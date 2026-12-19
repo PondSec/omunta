@@ -33,7 +33,7 @@ def down_seats(pattern: str) -> set:
 class SignedLab:
     def __init__(self, profile: str, path: str, *, rotation_k=2, admissions=2, candidates=(0, 1, 2)):
         kw = dict(rotation_k=rotation_k, admissions_per_election=admissions)
-        if profile in ("v26-decentralized", "v28-q7"):
+        if profile in ("v26-decentralized", "v28-q7", "v32-aq7-live"):
             kw["cohort_rounds"] = 1
         self.w = World((4,) * 7, full=0, profile=profile, **kw)
         self.path = path
