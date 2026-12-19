@@ -110,8 +110,10 @@ docker compose up -d --build
 docker compose logs wallet | grep "Open http"   # wallet URL with a one-time session token
 ```
 
-* Wallet UI: <http://127.0.0.1:8650> (use the URL from the log)
-* Explorer: <http://127.0.0.1:8660>
+* Wallet UI: <http://127.0.0.1:8650> (use the URL from the log): balance, send in three
+  steps with a review page, receive by QR code, activity, vault and backup, in plain language
+* Explorer: <http://127.0.0.1:8660>: blocks with detail pages and one search for block
+  numbers, transactions, `omt…` addresses, coins and operators
 * Node API: <http://127.0.0.1:8645/v1/status>
 
 This starts 4 guardians, 1 full node, the wallet and the explorer with the
@@ -119,6 +121,9 @@ This starts 4 guardians, 1 full node, the wallet and the explorer with the
 development keys** inside a Docker volume. Stop with `docker compose down` (add `-v` to
 delete the state). A 16-guardian / 4-region network is `docker/compose.16-guardians.yml`;
 multi-host setups are described in [TESTNET_GUIDE.md](TESTNET_GUIDE.md).
+
+Wallet, explorer and operator console share one flat design system with light and dark
+mode and are complete in German and English (`tests/ux`).
 
 For a disposable partition test run `make v19-image` then
 `OMUNTA_API_PORT=0 python tools/v19/docker_partition.py`. The test creates a separate

@@ -1,10 +1,53 @@
 <!doctype html>
-<html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Omunta · Operator</title><link rel="stylesheet" href="style.css">
-<body><header><strong><img src="omunta-light.png" alt="" aria-hidden="true" style="height:1.4rem;vertical-align:middle"> Omunta / LAB</strong><span><select id="lang" aria-label="Sprache / language"><option value="de">Deutsch</option><option value="en">English</option></select> <button type="button" id="theme" aria-label="Hell oder dunkel / light or dark">◐</button></span></header>
-<main><h1 id="title"></h1><p id="network"></p><div id="metrics"></div>
-<section id="open" hidden><h2 id="openTitle"></h2><div id="openMetrics" class="metrics"></div><div id="openActions"></div><h3 id="appsTitle"></h3><ol id="apps"></ol></section>
-<section id="cons"><h2 id="consTitle"></h2><p id="consLab"></p><div id="consMetrics" class="metrics"></div><h3 id="consAssumTitle"></h3><ul id="consAssum"></ul><h3 id="consOpenTitle"></h3><ul id="consOpen"></ul></section>
-<section><h2 id="manage"></h2><form id="settings"></form></section>
-<section><h2 id="pay"></h2><p id="hint"></p><input type="file" id="policy" accept=".json"><button id="claim"></button><p id="notice" role="status"></p><ol id="history"></ol></section>
-</main><script src="operator.js"></script></body></html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Omunta · Operator</title>
+<link rel="icon" href="omunta-dark.png">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="style.css">
+<script src="ui.js"></script>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <button class="btn ghost icon nav-toggle" type="button" data-nav-toggle aria-label="Menü / Menu" aria-expanded="false"><span data-icon="menu"></span></button>
+    <span class="brand"><img class="logo-mark on-dark" src="omunta-light.png" alt="" aria-hidden="true"><img class="logo-mark on-light" src="omunta-dark.png" alt="" aria-hidden="true"><span class="brand-name">Omunta</span><span class="brand-sub hide-sm" id="brandSub">Betreiber</span></span>
+    <span class="top-spacer"></span>
+    <div id="sync" class="sync" role="status" aria-live="polite"><span class="dot"></span><span class="label">…</span></div>
+    <div class="top-actions">
+      <select id="lang" class="compact" aria-label="Sprache / language"><option value="de">Deutsch</option><option value="en">English</option></select>
+      <button type="button" class="btn ghost icon" id="theme" data-theme-toggle aria-label="Hell oder dunkel / light or dark"></button>
+    </div>
+  </header>
+  <aside class="sidebar">
+    <nav class="side" aria-label="Bereiche / sections">
+      <div class="side-switch"><span class="avatar">N</span><span class="t"><strong id="sideName">–</strong><span id="sideRole">–</span></span></div>
+      <div class="nav-group">
+        <a href="#top" data-sec="top"><span data-icon="gauge"></span><span id="navOverview">Übersicht</span></a>
+        <a href="#paySection" data-sec="paySection"><span data-icon="wallet"></span><span id="navPay">Auszahlung</span></a>
+        <a href="#manageSection" data-sec="manageSection"><span data-icon="settings"></span><span id="navManage">Teilnahme</span></a>
+        <a href="#open" data-sec="open" id="navOpenLink"><span data-icon="vote"></span><span id="navOpen">Wahl &amp; Bewerbungen</span></a>
+        <a href="#cons" data-sec="cons"><span data-icon="merge"></span><span id="navCons">Konsens</span></a>
+      </div>
+    </nav>
+    <div class="side-foot"><div class="testnet-banner" role="note"><span data-icon="info"></span><span id="labNote">Labornetz mit Testeinheiten ohne Geldwert.</span></div></div>
+  </aside>
+  <main id="top" class="content" tabindex="-1"><div class="page">
+    <div class="page-head"><div><h1 id="title"></h1><p class="lead mono small" id="network"></p></div></div>
+    <p id="notice" role="status" class="callout warn"></p>
+    <div id="metrics"></div>
+    <section id="paySection" class="card"><div class="card-head"><div><h2 id="pay"></h2><p class="sub" id="hint"></p></div></div>
+      <div class="btn-row"><label class="file-pick"><input type="file" id="policy" accept=".json"><span class="btn"><span data-icon="upload"></span><span id="policyLabel">JSON laden</span></span></label><button id="claim" class="btn primary" type="button"></button></div>
+      <h3 id="historyTitle"></h3><ol id="history" class="list"></ol></section>
+    <section id="manageSection" class="card"><h2 id="manage"></h2><form id="settings" class="settings-form"></form></section>
+    <section id="open" class="card" hidden><h2 id="openTitle"></h2><div id="openMetrics" class="metrics"></div><div id="openActions" class="stack"></div><h3 id="appsTitle"></h3><ol id="apps" class="list"></ol></section>
+    <section id="cons" class="card"><h2 id="consTitle"></h2><p id="consLab" class="callout warn"></p><div id="consMetrics" class="metrics"></div><h3 id="consAssumTitle"></h3><ul id="consAssum"></ul><h3 id="consOpenTitle"></h3><ul id="consOpen"></ul></section>
+  </div></main>
+  <footer class="statusbar"><span><span data-icon="server"></span><span id="statusText">–</span></span><span class="grow"></span><span class="hide-sm">Omunta Operator</span></footer>
+</div>
+<script src="operator.js"></script>
+</body>
+</html>
