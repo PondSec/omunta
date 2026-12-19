@@ -99,3 +99,18 @@ def test_separate_windows_would_multiply_one_uplink():
     r = MP.run({"sybil-c": MP.default_scenario()["sybil-c"]}, b0=B0, lead=1.0, window=5.0, sequential=True)
     passed = sum(rate * 1000 // 970 >= B0 for rate in r["rates"].values())     # median of 3 probers
     assert passed == 4, r["per_prober"]
+
+
+def test_export_preserves_window_counters(monkeypatch, tmp_path):
+    path = tmp_path / "measurement.json"
+    rows = [{"A": {"bytes_in_window": 73, "bytes_before": 5, "bytes_after": 11}}]
+
+    def sample(*args, sequential, **kwargs):
+        return dict(raw=rows, rates={}, per_prober=[], attestations={}, sequential=sequential,
+                    probers=1, processes=3)
+
+    monkeypatch.setattr(MP, "run", sample)
+    MP.main(["--repeat", "1", "--out", str(path)])
+    runs = json.loads(path.read_text())["runs"]
+    assert [r["sequential"] for r in runs] == [False, True]
+    assert [r["raw"] for r in runs] == [rows, rows]

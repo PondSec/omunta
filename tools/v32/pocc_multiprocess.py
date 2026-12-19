@@ -315,7 +315,7 @@ def main(argv=None):
     for i in range(a.repeat):
         for seq in (False, True):
             r = run(default_scenario(), b0=SCENARIO_B0, lead=a.lead, window=a.window, sequential=seq)
-            runs.append({k: r[k] for k in ("rates", "per_prober", "attestations", "sequential", "probers", "processes")})
+            runs.append({k: r[k] for k in ("rates", "per_prober", "raw", "attestations", "sequential", "probers", "processes")})
             print(json.dumps({"run": i, "sequential": seq, "rates": r["rates"]}))
     out = {"label": "MEASURED (loopback, emulated uplinks via relay processes, separate OS processes)",
            "b0_bps": SCENARIO_B0, "lead_s": a.lead, "window_s": a.window, "scenario": default_scenario(), "runs": runs}

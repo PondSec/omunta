@@ -278,7 +278,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Regression, PoCC
 - Abhängigkeiten: BASE-001d, POCC-002a
 - Abnahme: Wiederholte vollständige Läufe protokollieren die tatsächlich zugeteilten Einheiten und den erfassten aggregierten Durchsatz. Ursachen für Abweichungen zwischen Einzel- und Gesamtläufen sind belegt.
-- Stand: Auf c3c2c11 erhielt eine von vier Identitäten im gemeinsam gemessenen Fenster eine Einheit, während der Test null erwartete. Der folgende Test der aggregierten Rate wurde dadurch nicht erreicht. Auf 3a730f5 waren fünf isolierte Fälle grün. Im Gesamtlauf mit POCC-002a auf 50ed506 meldete die Variante inflate-sybil dieselbe Abweichung. Gemeinsamer Zeitursprung und FIFO-Reservierung. Lastlauf inflate-sybil mit drei Meldungen, Median, Abstand und Aggregat in [Messdaten](research/v32/sybil/inflate-sybil.json): C erhielt 0 Einheiten, 8,002 Mbit/s empfangen. Die Prozessprobe trennt Bytes vor, im und nach dem Fenster sowie verworfene Nutzdaten. Der Test bilanziert jeden einzelnen Strom.
+- Stand: Auf c3c2c11 erhielt eine von vier Identitäten im gemeinsam gemessenen Fenster eine Einheit, während der Test null erwartete. Der folgende Test der aggregierten Rate wurde dadurch nicht erreicht. Auf 3a730f5 waren fünf isolierte Fälle grün. Im Gesamtlauf mit POCC-002a auf 50ed506 meldete die Variante inflate-sybil dieselbe Abweichung. Gemeinsamer Zeitursprung und FIFO-Reservierung. Lastlauf inflate-sybil mit drei Meldungen, Median, Abstand und Aggregat in [Messdaten](research/v32/sybil/inflate-sybil.json): C erhielt 0 Einheiten, 8,002 Mbit/s empfangen. Die Prozessprobe trennt Bytes vor, im und nach dem Fenster sowie verworfene Nutzdaten. Der Test bilanziert jeden einzelnen Strom. Der JSON-Export speichert die Bytebilanz für gemeinsame und getrennte Fenster.
 - Beleg: [Festgehaltener Regressionslauf](research/v32/DEV_REGRESSION.md), [PoCC-Prozessfälle](tests/v32/test_pocc_multiprocess.py)
 - Restarbeit: Wiederholte Gesamtläufe und WAN-Prüfung. Ursache auf 50ed506 ungeklärt.
 - Verantwortlich: Entwicklung
@@ -1339,6 +1339,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 |---|---|---|---|---|
 | 2026-12-18 | POCC-002e | IN_PRUEFUNG | Bedingten Nachweis für sieben frühe Ausfälle und Grenzen von Version 3 ergänzt. | Netz, Verwahrung, unabhängige Prüfung und Konsensintegration offen. |
 | 2026-12-18 | POCC-002g | ERLEDIGT | Abdeckung, Eindeutigkeit, Kosten und Grenzen in §17 dokumentiert. | Konsens und Netz bleiben POCC-002e. |
+| 2026-12-19 | BASE-001i | IN_PRUEFUNG | Der JSON-Export speichert die Bytebilanz für gemeinsame und getrennte Fenster. | WAN und historische Ursache offen. |
 | 2026-12-18 | POCC-002g | IN_ARBEIT | Lokaler Stichtagswähler prüft die Abdeckung vor der Signatur. Die SQLite-Sperre pro Kette, Epoche und Schlüssel übersteht das Wiederöffnen. 19 Beacon-Tests bestanden. | Nachweise und Annahmen dokumentieren. |
 | 2026-12-18 | POCC-002g | IN_ARBEIT | Bei Vollbesetzung 10.000.731 Bytes Quittungen, maximal 769.287 je Liste. Ohne die Sitze 6 bis 13 reicht AQ7, die Abdeckungsprüfung verweigert jedoch die Freigabe. | Nachweise dokumentieren. |
 | 2026-12-18 | POCC-002g | IN_ARBEIT | Ein gemeinsames AQ7-Zertifikat bindet alle 13 Listen. Im Versuch mit sieben frühen Ausfällen: 5.617.016 Bytes Quittungen, größte Liste 469.894 Bytes. | Grenzfälle und vollständige Belegung prüfen. |
