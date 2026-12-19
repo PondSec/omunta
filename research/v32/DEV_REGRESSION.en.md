@@ -168,3 +168,18 @@ inflated median was 2,211,840 bit/s. Swapping only the bucket increased
 the maximum to 3,870,720, still below threshold. Racing for tokens increases
 skew. These samples cannot isolate the sole cause of the original failure.
 FIFO controls lab scheduling. A real sender can prioritize one link.
+
+## 2026-12-19 · Registry results under concurrent load
+
+[Per-receiver rates and allocations](sybil/registry-runs.json) from three
+`python -m pytest -qs tests/v32` runs and one isolated run of
+`tests/v32/test_pocc_multiprocess.py`. Each run shared one measured
+window across three reporting modes. All twelve allocations agreed.
+A, B1 and B2 received one unit each. C1–C4 and D1–D3 received zero.
+The physical C rate was 8,000,305.67 bit/s in all four windows.
+The sums of C medians ranged from 7,992,114 to 8,001,944 bit/s.
+
+The middle suite failed on stale Heal digests and a k18 read across EOF.
+The affected tests passed after the fixes. The final suite passed 395 tests.
+The checkout changed during testing. The revision marks the start of
+each run. Repository-wide regression and WAN checks remain open.

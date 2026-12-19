@@ -187,3 +187,19 @@ hob das Maximum auf 3.870.720, noch unter der Schwelle. Der Wettlauf um
 Tokens verstärkt die Ungleichverteilung. Eine alleinige Ursache des
 ursprünglichen Fehlers lässt sich daraus nicht ableiten. FIFO steuert den
 Laborablauf. Ein echter Sender kann eine Verbindung bevorzugen.
+
+## 2026-12-19 · Registry-Ergebnisse unter paralleler Last
+
+[Empfängerraten und Zuteilungen](sybil/registry-runs.json) aus drei Läufen
+von `python -m pytest -qs tests/v32` und einem isolierten Lauf von
+`tests/v32/test_pocc_multiprocess.py`. Je Lauf nutzten drei Meldevarianten
+dasselbe Messfenster. Alle zwölf Zuteilungen stimmten überein.
+A, B1 und B2 erhielten je eine Einheit, C1–C4 und D1–D3 null.
+Die physische C-Rate betrug in allen vier Fenstern 8.000.305,67 bit/s.
+Die Summen der C-Mediane lagen zwischen 7.992.114 und 8.001.944 bit/s.
+
+Im mittleren Lauf scheiterten die Heal-Prüfsummen und ein k18-Zugriff über
+das Dateiende. Die betroffenen Tests bestanden nach den Korrekturen.
+Im letzten Lauf bestanden 395 Tests. Während der Tests änderte sich der
+Arbeitsbaum. Die Revision bezeichnet den jeweiligen Startstand.
+Repositoryweite Regression und WAN-Prüfung bleiben offen.
