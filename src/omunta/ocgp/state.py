@@ -23,7 +23,8 @@ three certified steps: ``freeze`` and ``seal`` (old configuration) and
 from __future__ import annotations
 
 from ..core import coins, pq
-from ..core.params import STRICT_POCC_PROFILE
+from ..research.space_tickets import plot_id
+from ..core.params import STRICT_POCC_PROFILE, UNIT_POCC_PROFILE
 from ..core.certs import check_qc
 from ..core.codec import H, fields, hexstr, integer, require
 from . import messages as OM
@@ -156,6 +157,9 @@ class Cooperative:
                 # v32-pocc: the lottery weight (qualified units) is fixed at the cutoff
                 for row in pool:
                     row.append(self.pocc.units_now(s, row[0]))
+                    if self.p.profile == UNIT_POCC_PROFILE:
+                        ticket = o["pocc"]["tickets"].get(row[0])
+                        row.append(H(ticket) if ticket else None)
             o["snapshot"] = {"election": e, "cutoff": r, "parent": parent, "step": s["step"],
                              "version": s["version"], "pool": pool,
                              "root": OM.snapshot_root(self.chain, e, r, parent, pool)}
@@ -178,6 +182,22 @@ class Cooperative:
         return st == ACTIVE or (st == MEMBER and self.qualified(s, cid))
 
     # -------------------------------------------------------------- plan
+    def _unit_draw(self, s, snapshot, election):
+        """One global draw. Only the same qualified ticket can survive cutoff."""
+        o = s["ocgp"]
+        by_unit = {}
+        for cid, _, _, _, units, binding in snapshot["pool"]:
+            ticket = o["pocc"]["tickets"].get(cid)
+            if (units != 1 or not ticket or H(ticket) != binding or not self.qualified(s, cid)
+                    or self.cooling(o["members"][cid], election)):
+                continue
+            unit = plot_id(ticket["pub"], ticket["plots"][0][0]).hex()
+            require(unit not in by_unit, "duplicate election unit")
+            by_unit[unit] = cid
+        ranking = PO.order(self.chain, self.pocc.lottery_seed(s), election, "global-units",
+                           dict.fromkeys(by_unit, 1))
+        return [by_unit[unit] for unit in ranking]
+
     def plan(self, s: dict, e: int):
         """Deterministic plan for election e from the snapshot taken at S_e.
 
@@ -195,6 +215,8 @@ class Cooperative:
         in_snapshot = {row[0] for row in snap["pool"]}
         changes, overdue = [], []
         term = {}
+        global_units = self.p.profile == UNIT_POCC_PROFILE
+        unit_slots = []
         capped = self.p.cohort_cap
         if capped:
             # v0.26: one global cohort count over every active seat of the
@@ -214,6 +236,15 @@ class Cooperative:
             forced = [(seat, op) for seat, op in active if o["members"][op]["revoke_pending"]]
             due = sorted((x for x in active if x not in forced),
                          key=lambda x: (o["members"][x[1]]["mandate_since"], pos.get(x[1], 1 << 30)))
+            if global_units:
+                # A single transition per region, including vacancies and revocations.
+                # Prioritize vacancies, then pending removals, then longest service.
+                if vacant:
+                    unit_slots.append((0, 0, vacant[0], None))
+                elif forced or due:
+                    seat, op = (forced or due)[0]
+                    unit_slots.append((1 if forced else 2, o["members"][op]["mandate_since"], seat, op))
+                continue
             candidates = sorted((cid for cid in in_snapshot
                                  if o["members"].get(cid, {}).get("region") == region
                                  and s["ops"][cid]["status"] == MEMBER and self.qualified(s, cid)
@@ -242,6 +273,13 @@ class Cooperative:
                 changes.append([seat, out, incoming])
             for seat, op in slots[len(candidates):]:
                 if op is not None:
+                    overdue.append([seat, op])
+        if global_units:
+            winners = self._unit_draw(s, snap, e)
+            for i, (_, _, seat, op) in enumerate(sorted(unit_slots)):
+                if i < len(winners):
+                    changes.append([seat, op, winners[i]])
+                elif op is not None:
                     overdue.append([seat, op])
         vacate = self.expired_mandates(s, changes, overdue) if self.p.open_service else []
         if vacate:

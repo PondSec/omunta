@@ -26,9 +26,9 @@ def strict_window_plan(params, downloads, assignments, *, silent=0):
     under equal streams and no overhead. Up to silent assigned seats per
     group may receive their share but fail to report it.
     """
-    from ..core.params import STRICT_POCC_PROFILE
+    from ..core.params import STRICT_POCC_PROFILES
 
-    if params.profile != STRICT_POCC_PROFILE or not downloads:
+    if params.profile not in STRICT_POCC_PROFILES or not downloads:
         raise ValueError("strict profile and eligible downloads required")
     if any(type(rate) is not int or rate < 0 for rate in downloads.values()):
         raise ValueError("invalid payload budget")

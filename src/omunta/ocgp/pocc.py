@@ -51,7 +51,7 @@ space and upload can claim, and makes every claimed unit cost real resources.
 from __future__ import annotations
 
 from ..core import pq
-from ..core.params import STRICT_POCC_PROFILE
+from ..core.params import STRICT_POCC_PROFILES, UNIT_POCC_PROFILE
 from ..v32.pocc_accounting import supported_bps
 from ..core.codec import H, hexstr, integer, require
 from ..research import space_tickets as T
@@ -294,6 +294,12 @@ class PoCC:
                 "ticket key is used by another credential or as a guardian key")
         require(type(group) is str and 1 <= len(group) <= MAX_GROUP, "uplink group")
         require(type(plots) is list and 1 <= len(plots) <= MAX_PLOTS, "plot list")
+        if self.p.profile == UNIT_POCC_PROFILE:
+            require(len(plots) == 1, "one plot per unit ticket")
+            plan = o["plan"]
+            require(s["ops"][cid]["status"] == MEMBER and not self.coop.cooling(o["members"][cid], o["election"]),
+                    "seated or cooling unit")
+            require(not plan or all(c != cid for _, _, c in plan["changes"]), "unit awaiting handover")
         idx = []
         for item in plots:
             require(type(item) is list and len(item) == 2 and integer(item[0], 0, 1 << 20)
@@ -370,7 +376,7 @@ class PoCC:
                 seen.add(seat)
                 totals.append(t_bps)
             claimed = sum(m[1] for m in mem)
-            if self.p.profile == STRICT_POCC_PROFILE:
+            if self.p.profile in STRICT_POCC_PROFILES:
                 require(len(totals) > len(assigned) // 2, "probe needs a majority")
                 total = supported_bps(totals, len(assigned))
             else:

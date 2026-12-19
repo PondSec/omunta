@@ -34,9 +34,12 @@ class Plots:
 class PoccWorld(World):
     def __init__(self, *, profile="v32-pocc", **kw):
         values = {**LAB, **kw}
-        if profile == "v32-pocc-strict":
+        if profile in ("v32-pocc-strict", "v32-pocc-units"):
             values["pocc_validity_epochs"] = kw.get("pocc_validity_epochs", 1)
-        values.setdefault("cohort_rounds", 40)
+        if profile == "v32-pocc-units":
+            values["pocc_unit_cap"] = 1
+        else:
+            values.setdefault("cohort_rounds", 40)
         values.setdefault("admissions_per_election", 16)
         super().__init__((4,) * 7, full=0, profile=profile, **values)
 
