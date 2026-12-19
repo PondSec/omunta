@@ -83,6 +83,8 @@ In the 28-seat simulation, 15 % of all capacity blocks liveness in about 3 % of 
 committed guardian seat that withholds its beacon secret can still choose once between two lottery
 seeds; it is visible and barred.
 A [separate recovery experiment](docs/v32/aq7/SYBIL_RESISTANCE.en.md#16-pocc-002e--recovery-after-a-certified-cutoff) produced identical outputs with seven silent seats after certification. Four early omissions can prevent release in version 2. Version 3 covers seven static omissions if all honest groups are included on time. Its 13 receipt lists total about 10 MB at full capacity. Neither current profile uses this experiment.
+The [Sybil assessment](docs/v32/aq7/SYBIL_RESISTANCE.en.md#18-sybil-001--economic-limit) establishes a conditional minimum of 2.2125 GB per qualified unit over 180 epochs in the strict default model.
+It guarantees no positive cash cost per identity. Keys, tickets, addresses and regions cannot establish independent operators. Public deployment remains unapproved.
 The [strict registry audit](src/omunta/audit/sybil.py) checks static seat and probe bounds against externally verified control groups.
 A [lab audit for fixed unit rotations](docs/v32/aq7/SYBIL_RESISTANCE.en.md#12-sybil-001a--fixed-unit-rotation-lab-only) checks coalition limits given externally established control groups.
 Details, measurements and open problems: [Sybil resistance](docs/v32/aq7/SYBIL_RESISTANCE.en.md).

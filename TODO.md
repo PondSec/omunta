@@ -19,10 +19,10 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 3 | 12 | 8 | 0 | 0 | 21 | 0 | 0 | 44 |
-| P1 | 10 | 5 | 12 | 0 | 6 | 8 | 0 | 0 | 41 |
+| P1 | 10 | 5 | 11 | 0 | 6 | 9 | 0 | 0 | 41 |
 | P2 | 3 | 1 | 5 | 0 | 1 | 3 | 0 | 0 | 13 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **17** | **18** | **26** | **0** | **7** | **32** | **1** | **0** | **101** |
+| **Summe** | **17** | **18** | **25** | **0** | **7** | **33** | **1** | **0** | **101** |
 
 Offene P0-Einträge (23): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
@@ -931,16 +931,17 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahmenachweis: `python -m pytest -q tests/v32/test_econ_defaults.py` und `python tools/v32/economics.py` prüfen und reproduzieren Planemission, Kostenkategorien, vollständige Szenarien und die getrennten Reservenaussagen.
 
 ### SYBIL-001 – Wirtschaftlich belastbare Sybil-Resistenz
-- Status: IN_PRUEFUNG
+- Status: ERLEDIGT
 - Priorität: P1
 - Bereich: Zulassung (Forschung)
 - Abhängigkeiten: POCC-001
 - Abnahme: Kosten pro Identität ohne Kapital belegt oder Grenze dokumentiert; Schlüssel, Regionen, IPs oder Tickets nie als unabhängige Menschen gezählt.
 - Stand: Das optionale Genesis-Profil `v32-pocc-strict` begrenzt die Gutschrift bei ehrlicher Prüfermehrheit und disjunkten gleichzeitigen Strömen (9,9-Mbit/s-Gegenbeispiel: null statt drei Einheiten). Die letzte abgeschlossene Epoche begrenzt das Gewicht an Stichtag und Wahl. Im strikten Standard mindestens 2,2125 GB beobachtete Nutzdaten je qualifizierter Einheit unter diesen Annahmen, 4,05 GB im gleichmäßigen Modelllauf. Keine positiven Geldgrenzkosten garantiert. Schlüssel, Regionen, IPs und Tickets belegen keine unabhängigen Menschen. Keine allgemeine Sitzproportionalität: Bei zwei freien Sitzen können zwei Kohorten die Aufteilung begünstigen (7.002 statt 6.000 Sitze bei Gewicht 2 gegen 2). Auch bei einem Wechsel pro Wahl hielten sie im Modell 430 von 2.000 Mal gleichzeitig zwei Sitze. §10 belegt den grundlegenden Zielkonflikt. Registry-Test mit 15 zugewiesenen Prüfern: sieben Übertreibungen begrenzt, sieben Auslassungen reduzieren 4,8 auf 0,6 Mbit/s, acht Lügner können eine Einheit vortäuschen. Konfigurationsgebundene Prüfung in src/omunta/audit/sybil.py trennt statische Verfügbarkeit, Quorenschnittmenge und Prüfermehrheit (§13). Vier Tests bestanden. Docker-TCP-Messung (§14) zweimal durchgeführt. Beide Registry-Profile mit k18 geprüft. 3,3 Mbit/s ungleich verteilt ergibt strikt null, ursprünglich eine Einheit. Separater Docker-Test tools/v19/docker_partition.py (accelerated-test): 3→10 mit einem getrennten Guardian, 14 s Stillstand mit zwei, gemeinsamer Stand 23 nach Wiederverbindung. Gleicher Registry-Digest, zwei externe Kontrollannahmen. Ein Betreiber kontrolliert je nach Annahme einen oder alle 28 Sitze. Alle drei statischen Grenzen wechseln im Test. Die strikte Qualifikationsfunktion bestätigt 177 von 180 Epochen für eine, zwei und vier Einheiten. Je Einheit mindestens 2.212.500.000 Nutzbytes im Modell. Fehlende letzte Epoche ergibt trotz gleicher Gesamtmenge null Gewicht. §18 belegt die wirtschaftliche Grenze durch zwei Tarife bei identischen Nachweisen. Gleitende Zeitfenster dürfen nicht addiert werden.
-- Beleg: [Analyse §§9–11](docs/v32/aq7/SYBIL_RESISTANCE.md), [Simulation](research/v32/sybil/sybil.json), [Rotation und Vollbesetzung](tests/v32/test_sybil_attacks.py), [Registry und Replay](tests/v32/test_pocc_protocol.py), [Bandbreitenbudget](tests/v32/test_pocc_accounting.py)
-- Restarbeit: Entscheidung über Vollbesetzung, Mehrfachmandate oder extern belegte gemeinsame Kontrolle. Unabhängige Prüfung der Annahmen und WAN-Messungen zu ungleichen Strömen, Ausfällen, Prüfermehrheiten und tatsächlichen Kosten. Keine Freigabe für öffentliche Netze.
+- Beleg: [Wirtschaftliche Grenze §18](docs/v32/aq7/SYBIL_RESISTANCE.md), [Kontrollszenarien](tests/v32/test_sybil_audit.py), [Analyse §§9–11](docs/v32/aq7/SYBIL_RESISTANCE.md), [Simulation](research/v32/sybil/sybil.json), [Rotation und Vollbesetzung](tests/v32/test_sybil_attacks.py), [Registry und Replay](tests/v32/test_pocc_protocol.py), [Bandbreitenbudget](tests/v32/test_pocc_accounting.py)
+- Restarbeit: Keine zur dokumentierten wirtschaftlichen Grenze. Sitzentscheidung, WAN-Kosten, unabhängige Prüfung und öffentliche Freigabe bleiben unter SYBIL-002 offen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-19
+- Abnahmenachweis: [§18](docs/v32/aq7/SYBIL_RESISTANCE.md) belegt die Grenze über identische Nachweise mit unterschiedlichen Grenzausgaben. 75 Tests bestanden mit `python -m pytest -q -rs tests/v32/test_sybil_attacks.py tests/v32/test_sybil_audit.py tests/v32/test_unit_rotation.py tests/v32/test_pocc_accounting.py tests/v32/test_pocc_protocol.py`. Keine Identitäts- oder Netzsicherheitsgarantie.
 
 ### SYBIL-001a – Aufteilungsneutrale Rotation im Labor
 - Status: ERLEDIGT
@@ -950,7 +951,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Gleiche Sitzbelegung je Betreiber bei beliebiger Aufteilung fester Einheiten, je Region ein Wechsel und eine Wahl Pause. Risiken für AQ7 und Prüfermehrheiten beziffern.
 - Stand: Feste Permutation eindeutiger Einheiten, Schlüsselzuordnung erst nach der Platzvergabe. 256 Zuordnungen von vier Einheiten über sechs Wahlen geprüft. Mehrere Sitze je Betreiber möglich. Kein Konsensprofil. 78.125 regionale Ausfallvektoren mit AQ7 ausgewertet. Exakte Einzelwahlrisiken und Vereinigungsgrenze für einen festen Zyklus. Zyklusprüfung ermittelt die stärkste Koalition je Wahl aus vorausgesetzten Kontrollgruppen und meldet das erste Maximum. Grenze sieben von 28. Prüfbefehl tools/v32/audit_unit_rotation.py mit Exitcodes für Grenze, Überschreitung und Eingabefehler (§12).
 - Beleg: [Modell](src/omunta/v32/unit_rotation.py), [Tests](tests/v32/test_unit_rotation.py)
-- Restarbeit: Keine im festen Labormodell. Protokoll und unabhängige Prüfung bleiben bei SYBIL-001.
+- Restarbeit: Keine im festen Labormodell. Protokoll und unabhängige Prüfung bleiben bei SYBIL-002.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 - Abnahmenachweis: [§12](docs/v32/aq7/SYBIL_RESISTANCE.md), `python -m pytest -q tests/v32/test_unit_rotation.py` 12/12 einschließlich Grenzwerten 41, 31, 23 und 18 von 700 für vier Beispielbudgets.
@@ -1349,6 +1350,8 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-19 | SYBIL-001 | ERLEDIGT | Forschungsabnahme über dokumentierte wirtschaftliche Grenze. 75 Tests bestanden. README und beide Statusseiten benennen die Einschränkung. | Öffentliches Netz bleibt unter SYBIL-002 gesperrt. |
+| 2026-12-19 | SYBIL-001a | ERLEDIGT | Verweis auf die Betriebsprüfung aktualisiert. Rotationstests erneut bestanden. | SYBIL-002 bleibt offen. |
 | 2026-12-19 | SYBIL-002 | OFFEN | Öffentliche Betriebsnachweise und Sitzentscheidung gesondert in Ö4 nachverfolgt. | Keine Netzfreigabe. |
 | 2026-12-19 | SYBIL-001 | IN_PRUEFUNG | §18 belegt die wirtschaftliche Grenze durch zwei Tarife bei identischen Nachweisen. Gleitende Zeitfenster dürfen nicht addiert werden. | Externe Nachweise offen. |
 | 2026-12-19 | SYBIL-001 | IN_PRUEFUNG | Die strikte Qualifikationsfunktion bestätigt 177 von 180 Epochen für eine, zwei und vier Einheiten. Je Einheit mindestens 2.212.500.000 Nutzbytes im Modell. Fehlende letzte Epoche ergibt trotz gleicher Gesamtmenge null Gewicht. | Externe Nachweise offen. |
