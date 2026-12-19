@@ -176,7 +176,7 @@ def prober(port, expected, lead, window, out_q, ready, barrier, origin):
     lo, hi = t0 + lead, t0 + lead + window
 
     def read(cid, c):
-        got, inside, ok = bytearray(), 0, True
+        got, before, inside = bytearray(), 0, 0
         c.settimeout(lead + window + 5)
         try:
             while True:
@@ -184,7 +184,9 @@ def prober(port, expected, lead, window, out_q, ready, barrier, origin):
                 now = time.monotonic()
                 if not d:
                     break
-                if lo <= now <= hi:
+                if now < lo:
+                    before += len(d)
+                elif now <= hi:
                     inside += len(d)
                 got += d
                 if now > hi + 1:
@@ -192,7 +194,9 @@ def prober(port, expected, lead, window, out_q, ready, barrier, origin):
         except OSError:
             pass
         ok = bytes(got) == stream(nonce, cid, len(got))
-        results[cid] = {"bytes_in_window": inside if ok else 0, "bytes": len(got), "content_ok": ok}
+        results[cid] = {"bytes_before": before, "bytes_in_window": inside if ok else 0,
+                        "bytes_rejected": 0 if ok else inside, "bytes_after": len(got) - before - inside,
+                        "bytes": len(got), "content_ok": ok}
         c.close()
 
     ths = [threading.Thread(target=read, args=(cid, c)) for cid, c in conns.items()]

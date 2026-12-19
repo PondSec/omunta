@@ -32,6 +32,10 @@ def measured():
 def test_processes_and_content(measured):
     assert measured["processes"] == 3 + 4 + 10 and measured["probers"] == 3
     assert all(r["content_ok"] for rj in measured["raw"] for r in rj.values())
+    for row in measured["raw"]:
+        for r in row.values():
+            assert r["bytes_rejected"] == 0
+            assert r["bytes_before"] + r["bytes_in_window"] + r["bytes_after"] == r["bytes"]
 
 
 @pytest.mark.parametrize("liar", [None, "inflate-sybil", "deflate-honest"])

@@ -278,11 +278,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Regression, PoCC
 - Abhängigkeiten: BASE-001d, POCC-002a
 - Abnahme: Wiederholte vollständige Läufe protokollieren die tatsächlich zugeteilten Einheiten und den erfassten aggregierten Durchsatz. Ursachen für Abweichungen zwischen Einzel- und Gesamtläufen sind belegt.
-- Stand: Auf c3c2c11 erhielt eine von vier Identitäten im gemeinsam gemessenen Fenster eine Einheit, während der Test null erwartete. Der folgende Test der aggregierten Rate wurde dadurch nicht erreicht. Auf 3a730f5 waren fünf isolierte Fälle grün. Im Gesamtlauf mit POCC-002a auf 50ed506 meldete die Variante inflate-sybil dieselbe Abweichung. Gemeinsamer Zeitursprung und FIFO-Reservierung. Lastlauf inflate-sybil mit drei Meldungen, Median, Abstand und Aggregat in [Messdaten](research/v32/sybil/inflate-sybil.json): C erhielt 0 Einheiten, 8,002 Mbit/s empfangen.
+- Stand: Auf c3c2c11 erhielt eine von vier Identitäten im gemeinsam gemessenen Fenster eine Einheit, während der Test null erwartete. Der folgende Test der aggregierten Rate wurde dadurch nicht erreicht. Auf 3a730f5 waren fünf isolierte Fälle grün. Im Gesamtlauf mit POCC-002a auf 50ed506 meldete die Variante inflate-sybil dieselbe Abweichung. Gemeinsamer Zeitursprung und FIFO-Reservierung. Lastlauf inflate-sybil mit drei Meldungen, Median, Abstand und Aggregat in [Messdaten](research/v32/sybil/inflate-sybil.json): C erhielt 0 Einheiten, 8,002 Mbit/s empfangen. Die Prozessprobe trennt Bytes vor, im und nach dem Fenster sowie verworfene Nutzdaten. Der Test bilanziert jeden einzelnen Strom.
 - Beleg: [Festgehaltener Regressionslauf](research/v32/DEV_REGRESSION.md), [PoCC-Prozessfälle](tests/v32/test_pocc_multiprocess.py)
 - Restarbeit: Wiederholte Gesamtläufe und WAN-Prüfung. Ursache auf 50ed506 ungeklärt.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-18
+- Aktualisiert: 2026-12-19
 
 ### SCALE-001 – Größenlimits vor jeder Skalierung auflösen
 - Status: IN_ARBEIT
@@ -1371,6 +1371,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | SYBIL-001 | IN_PRUEFUNG | Genesis-Profil v32-pocc-strict begrenzt Bandbreite ohne Toleranz bei ehrlicher Prüfermehrheit und disjunkten gleichzeitigen Strömen (tests/v32/test_pocc_protocol.py). | Verweigerung, Rotation und WAN prüfen. |
 | 2026-12-18 | SYBIL-001 | IN_PRUEFUNG | Vier Sitze, ein Wechsel je Wahl und eine Wahl Pause: zwei getrennte Kohorten halten in 430 von 2.000 Modellwahlen beide Sitze gleichzeitig, eine Kohorte nie. | Gegenmaßnahmen und WAN-Kosten prüfen. |
 | 2026-12-18 | SYBIL-001 | IN_PRUEFUNG | Zwei freie Sitze mit Kohortenfilter in tests/v32/test_sybil_attacks.py: gleiche Kohorte 6.000, verschiedene 7.002. | Reguläre Rotation prüfen. |
+| 2026-12-19 | BASE-001i | IN_PRUEFUNG | Die Prozessprobe trennt Bytes vor, im und nach dem Fenster sowie verworfene Nutzdaten. Der Test bilanziert jeden einzelnen Strom. | WAN und historische Ursache offen. |
 | 2026-12-18 | POCC-002e | IN_ARBEIT | VDF und Threshold-ML-DSA bewertet (§8). 32 verschiedene gültige Signaturen. Modell mit 0,608 und 0,956 Plätzen reproduziert. Höheres Minimum erlaubt Ersatzwertwahl. | Extern geprüftes eindeutiges Post-Quanten-Verfahren und Ausfalltests fehlen. Zurückhalten bleibt wirksam. |
 | 2026-12-18 | POCC-002c | IN_ARBEIT | Lokale 20-s-Messung mit Registry-Verifikation, 20/20 unkomprimierte k18-Läufe bestanden ([Daten](research/v32/sybil/deadline-k18.json)). | Komprimierte ticketgebundene k32-Plots auf geeigneter Hardware messen. Gemeinsame späte Herausforderung und Zeitbelege prüfen. |
 | 2026-12-18 | POCC-002a | IN_PRUEFUNG | Konservative Untergrenze für ungleiche Ströme im Labor geprüft (tests/v32/test_pocc_accounting.py). Drei ehrliche gleichmäßige Ströme erfordern 7,275 Mbit/s. Kein Konsenswechsel. | BASE-001i bleibt offen. Verweigerungsrisiko, Kosten, gleichzeitige disjunkte Übertragung und verteilte WAN-Prüfer bewerten. |
