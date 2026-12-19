@@ -1135,11 +1135,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Betrieb
 - Abhängigkeiten: PERF-001a, RELEASE-001a
 - Abnahme: Getrennte Netze, Zahlungen, Rotation, Neustart und Betrieb nach Ausscheiden der Gründer protokolliert.
-- Stand: nicht begonnen
-- Beleg: ausstehend
-- Restarbeit: Teilnehmer und Rechner durch den Eigentümer; keine Kontaktaufnahme durch Entwicklung.
+- Stand: Erster dokumentierter privater WAN-Lauf mit lokalem und externem Full Node. Drei zertifizierte Lieferungen nach sieben Ausfällen, ein bestätigter Claim. Alle 28 Guardians auf einem Host. Keine Betriebsfreigabe.
+- Beleg: [WAN-Lauf 01 mit Messdaten](research/v32/field/wan-01/README.md)
+- Restarbeit: Vier unabhängige Teilnehmer, Zahlungen zwischen Teilnehmern, Rotation, Neustart und Gründer-Austritt prüfen. Getrennte Betreiber und Fehlerdomänen belegen.
 - Verantwortlich: Eigentümer
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-19
 - Rolle: Eigentümer und von ihm eingeladene Teilnehmer
 - Verfahren: TESTNET_GUIDE.md, danach Auswertungsskript.
 - Erwarteter Beleg: Laufprotokoll und Auswertung unter `research/v32/field/`.
@@ -1363,6 +1363,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-19 | PERF-001c | EXTERN | Erster privater WAN-Lauf mit externem Full Node. Messdaten zu Erreichbarkeit, Replikaten, Lieferungen und Claim. | Vier Teilnehmer, Zahlungen, Rotation, Neustart und Gründer-Austritt offen. |
 | 2026-12-19 | UX-001a | IN_PRUEFUNG | Explorer in der Wallet (Blöcke, Suche nach Block, Adresse, Transaktion, Coin) über nur lesenden Proxy `/api/chain/`; Expertenansicht als Schalter; Menüknopf funktioniert jetzt auch am Desktop. Im Devnet per Browser geprüft. | Docker-Browserlabore. |
 | 2026-12-19 | UX-001a | IN_PRUEFUNG | Betreiberkonsole im neuen Design mit gruppierten Kennzahlen und lesbarer Bestätigung; README beschreibt die neuen Oberflächen. | Docker-Browserlabore erneut laufen lassen. |
 | 2026-12-19 | UX-001a | IN_ARBEIT | Explorer im neuen Design: Blöcke mit Detailseite, zentrale Suche (Block, Transaktion, `omt…`-Adresse, Coin, Betreiber), alle Ansichten DE/EN, keine Inline-Stile mehr. | Betreiberkonsole, README. |

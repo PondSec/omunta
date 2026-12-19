@@ -49,15 +49,16 @@ controls it. See the whitepaper, Section 6, and [KNOWN_LIMITATIONS.md](KNOWN_LIM
 
 ## Status
 
-Omunta is a **private research testnet**. Everything runs in laboratory networks with
-disposable keys on machines controlled by the author. The single authoritative list of
+Omunta is a **private research testnet**. In the [first documented private WAN run](research/v32/field/wan-01/README.md),
+an invited full node delivered service over the Internet and claimed test units.
+All 28 guardians still shared one physical host. The single authoritative list of
 open work, with status and evidence for every item, is [TODO.md](TODO.md).
 
 | Achieved in the lab | Still open |
 |---|---|
 | Certified payments, wallet, explorer, node | Seat admission without endorsement by existing guardians |
 | 28-guardian Q7 and AQ7 networks recovered from repeated failures and partitions | Networks above 64 seats |
-| Ledger recovery from fragments | Operation by independent participants |
+| Ledger recovery from fragments | Four independent participants and operation after founder exit |
 | Supply conservation verified to the atom | External security audit and legal review |
 | Proofs of the quorum rule (Z3, TLA+) | Long runs of 7 and 30 days |
 | PoCC in the protocol path (`v32-pocc`): plots verified by every replica, bandwidth attested by a majority of three assigned probers, unit-weighted guardian lottery seeded by a commit-reveal beacon | Trustless bandwidth proof, prober capacity above ~5,600 units, WAN measurement |
