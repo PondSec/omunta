@@ -18,13 +18,13 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| P0 | 4 | 13 | 9 | 0 | 0 | 17 | 0 | 0 | 43 |
-| P1 | 13 | 3 | 7 | 0 | 6 | 5 | 0 | 0 | 34 |
-| P2 | 3 | 1 | 3 | 0 | 1 | 1 | 0 | 0 | 9 |
+| P0 | 3 | 12 | 8 | 0 | 0 | 21 | 0 | 0 | 44 |
+| P1 | 9 | 6 | 11 | 0 | 6 | 9 | 0 | 0 | 41 |
+| P2 | 3 | 1 | 5 | 0 | 1 | 3 | 0 | 0 | 13 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **21** | **17** | **20** | **0** | **7** | **23** | **1** | **0** | **89** |
+| **Summe** | **16** | **19** | **25** | **0** | **7** | **33** | **1** | **0** | **101** |
 
-Offene P0-Einträge (26): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001d](#scale-001d--weitere-feste-grenzen-inventarisieren), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001a](#pay-001a--rollen-und-anspruchsgründe), [PAY-001b](#pay-001b--pfad-bis-zur-wallet-gutschrift-messen), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [Q7-003b](#q7-003b--wiederaufnahme-nach-halt-im-28er-netz), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
+Offene P0-Einträge (23): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
 Offene externe Abnahmen (7): [TODO-001e](#todo-001e--branchschutz-mit-verpflichtendem-statuscheck-aktivieren), [BASE-001e](#base-001e--gitlab-ci-und-arm64-images), [PERF-001b](#perf-001b--hardwaremessungen-pi-zero-2-w-pi-5-dell-i5-9500-proxmox), [PERF-001c](#perf-001c--privater-lauf-mit-zwei-dann-vier-unabhängigen-teilnehmern), [PERF-001d](#perf-001d--dauerläufe-7-und-30-tage), [RELEASE-001d](#release-001d--unabhängige-externe-sicherheitsprüfung), [RELEASE-001e](#release-001e--rechtliche-beurteilung-deutschlandeu-und-datenschutz)
 
@@ -34,7 +34,7 @@ Blockiert (0): keine
 
 ### P0-Blocker in Worten
 
-- **SCALE-001:** Jede Geometrie über 64 Sitze scheitert an `MAX_SEATS`; ab 196 Sitzen passt keine Lieferbestätigung in die Rundengrenze (Standard: vier), ab ≈ 316 Sitzen kein vollständiges Zertifikat in einen 2-MiB-Rahmen (SCALE-001h). Formatentwurf liegt vor, Implementierung offen (SCALE-001f).
+- **SCALE-001:** Adaptive Q7 kann größere Geometrien anlegen. Das Einzelquittungsformat reserviert ab 196 Sitzen keinen Platz mehr je Runde. Ab ≈ 316 Signaturen passt eine vollständige Signaturliste nicht in einen 2-MiB-Rahmen (SCALE-001h). Das experimentelle Stapelprofil läuft mit 28 Guardians (SCALE-001f).
 - **HEAL-001d:** Jeder ausgegebene Coin steht mit eigenem Zertifikat im Snapshot; nach höchstens 532 (28 Sitze) bzw. 49 (308 Sitze) Coin-Entscheidungen verweigert der Proposer Checkpoints. Heal ist zudem fest auf 7 × 4 (HEAL-001e).
 - **PAY-001:** Qualifikation nur bis 2.073 (W = 4) bzw. 4.147 (W = 8) aktive Mitglieder erreichbar; bei vollem Pool unbeschränkte Wartezeit für Neue (PAY-001g). Rotationsprototyp belegt die Lösung im Modell; die Grenze bleibt das Arbeitsvolumen.
 - **Q7-001 … Q7-003, POCC-001:** in dev integriert, siehe [AQ7-Bericht](docs/v32/aq7/ABSCHLUSSBERICHT.md). Q7-002 in Prüfung; neu offen: Q7-001a (formales Modell), Q7-003a (Live-Rekonfiguration), Q7-003b (keine Wiederaufnahme nach Halt im 28er-Netz).
@@ -63,7 +63,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 |---|---|---|
 | Lokales Labor | **freigegeben für Forschung** | Tests und Labore laufen lokal mit Wegwerfschlüsseln; siehe BASE-001 für offene Fehler |
 | Privates Testnetz (eigene Rechner) | **nicht freigegeben** | RELEASE-001a, PERF-001c/d, BASE-001 grün in CI auf dem Endstand |
-| Öffentliches Testnetz | **nicht freigegeben** | SCALE-001, PAY-001, SYBIL-001, RELEASE-001d/e/f (externe Prüfung, Recht, Lizenz) |
+| Öffentliches Testnetz | **nicht freigegeben** | SCALE-001, PAY-001, SYBIL-001, SYBIL-002, RELEASE-001d/e/f (externe Prüfung, Recht, Lizenz) |
 | Mainnet | **nicht freigegeben** | alle P0, externe Prüfung, Rechtsklärung, unabhängige Betreiber (RELEASE-001), ECON-001 |
 
 ## Wiederaufnahme
@@ -212,7 +212,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Tests
 - Abhängigkeiten: BASE-001a
 - Abnahme: Vollständige Regression, `make v19-e2e`, Manifestprüfung, TODO-Prüfung und `git diff --check` auf dem letzten Commit; Testzahlen beziehen sich genau auf diesen Stand.
-- Stand: Auf 12a4527 alle 1.874 Fälle gesammelt, 1.873 bestanden, ein tmpfs-Skip, keine Fehler. E2E 30/30, beide Manifeste und TODO-Prüfung bestanden. Ausgangsfehler im Profiltest, sieben veraltete Heal-Hashes und Dateilimit des Plotters korrigiert.
+- Stand: Auf 1e00f7c alle 2.028 Fälle gesammelt: 2.027 bestanden, ein tmpfs-Skip, keine Fehler. E2E 30/30, beide Manifeste, TODO-Prüfung und Git-Whitespace-Prüfung bestanden. Auf c3c2c11 bestanden 2.061 von 2.063 Fällen. Ein tmpfs-Skip und eine PoCC-Abweichung (BASE-001i). E2E 30/30 und alle Prüfsummen bestanden. Auf 50ed506 folgten 2.079 bestandene Tests, erneut ein tmpfs-Skip und eine PoCC-Abweichung in der Variante inflate-sybil. E2E 30/30. Die Endabnahme bleibt ausstehend.
 - Beleg: [Ausgangslauf, Nachlauf, Endlauf und Reproduktion](research/v32/DEV_REGRESSION.md)
 - Restarbeit: ENOSPC auf isoliertem Linux mit tmpfs-Mount-Rechten nachholen, bei Codeänderungen wiederholen.
 - Verantwortlich: Entwicklung
@@ -253,11 +253,37 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abhängigkeiten: SCALE-001f
 - Abnahme: `tests/v28/test_q7_profile.py::test_cooperative_genesis_rules_by_profile` grün auf dev, ohne die Prüfung abzuschwächen.
 - Stand: Seit dem Profil `v32-aq7-delivery-batch` (SCALE-001f) steht in `COOP_PROFILES` ein zweites AQ7-Profil. Der Test kannte nur `v32-adaptive-q7` und baute für das Stapelprofil eine 3 × 4-Welt, die die Genesis korrekt mit „aq7 needs exactly 7 regions“ ablehnt. Erstmals sichtbar im GitHub-Job `test` auf PR #11 (vorher lief keine CI). Der Test leitet die AQ7-Profile jetzt aus `P.AQ7_PROFILES` ab und prüft für jedes die Regel AQ7 in der 7 × 4-Geometrie.
-- Beleg: [tests/v28/test_q7_profile.py](tests/v28/test_q7_profile.py)
+- Beleg: [Geometrie je Profil](tests/v28/test_q7_profile.py) und [Regel je registriertem AQ7-Profil](tests/v32/test_aq7_profile.py). Der AQ7-Test akzeptiert nach der Synchronisation auch `v32-pocc` und prüft dessen Regel mit.
 - Abnahmenachweis: `PYTHONPATH=src python3 -m pytest -q tests/v28/test_q7_profile.py` → 18 bestanden (vorher 1 fehlgeschlagen, auch auf sauberem dev 576a9bb).
 - Restarbeit: keine.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
+
+### BASE-001h – Legacy-Polling und Neustart unabhängig von Nachrichtenreihenfolge prüfen
+- Status: ERLEDIGT
+- Priorität: P1
+- Bereich: Regression
+- Abhängigkeiten: BASE-001b
+- Abnahme: Quarantäne und erster zertifizierter Schritt vor und nach Neustart geprüft. Beide Ereignisse müssen innerhalb der bestehenden Frist eintreten.
+- Stand: GitHub-Lauf 50340377970 zeigte Quarantäne bei Ledgerhöhe 0. Beleg und zertifizierter Datensatz können in dieser Reihenfolge eintreffen. Der Legacy-Test wartet vor dem Neustart auf beide Ereignisse.
+- Beleg: [CI-Auswertung](research/v32/DEV_REGRESSION.md), [Polling-Test](tests/test_poea.py)
+- Restarbeit: CI-Gesamtlauf des aktuellen Stands unter BASE-001d.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
+- Abnahmenachweis: Gezielter Polling- und Neustarttest zwölfmal in getrennten pytest-Prozessen bestanden.
+
+### BASE-001i – Mehrprozessmessung für gemeinsame PoCC-Bandbreite nachprüfen
+- Status: IN_PRUEFUNG
+- Priorität: P1
+- Bereich: Regression, PoCC
+- Abhängigkeiten: BASE-001d, POCC-002a
+- Abnahme: Wiederholte vollständige Läufe protokollieren die tatsächlich zugeteilten Einheiten und den erfassten aggregierten Durchsatz. Ursachen für Abweichungen zwischen Einzel- und Gesamtläufen sind belegt.
+- Stand: Auf c3c2c11 erhielt eine von vier Identitäten im gemeinsam gemessenen Fenster eine Einheit, während der Test null erwartete. Der folgende Test der aggregierten Rate wurde dadurch nicht erreicht. Auf 3a730f5 waren fünf isolierte Fälle grün. Im Gesamtlauf mit POCC-002a auf 50ed506 meldete die Variante inflate-sybil dieselbe Abweichung. Gemeinsamer Zeitursprung und FIFO-Reservierung. Lastlauf inflate-sybil mit drei Meldungen, Median, Abstand und Aggregat in [Messdaten](research/v32/sybil/inflate-sybil.json): C erhielt 0 Einheiten, 8,002 Mbit/s empfangen. Die Prozessprobe trennt Bytes vor, im und nach dem Fenster sowie verworfene Nutzdaten. Der Test bilanziert jeden einzelnen Strom. Der JSON-Export speichert die Bytebilanz für gemeinsame und getrennte Fenster. Ein deterministischer Empfangstest prüft beide inklusiven Fenstergrenzen und die Zuordnung unmittelbar benachbarter Blöcke. Verbindungsende und Timeout ohne Nutzdaten ergeben jetzt content_ok=false und null Messbytes. Bei ausbleibendem Messergebnis räumt der Treiber Prüfer, Relays, Sender und Warteschlangen auch im Fehlerpfad auf. Fehlt die Startbestätigung eines Prüfers, Relays oder Senders, bricht der Versuch mit Angabe der Rolle ab. Alle drei Fälle sind getestet. Die Wiederholung mit 50ed506 reproduziert die C3-Zuteilung. Registry-Test mit gemessenen 1941504, 1781760 und 3919872 bit/s ergibt null Einheiten, mit erster Meldung mal 20 eine Einheit. 24 Loopback-Messungen in [Rohdaten](research/v32/sybil/relay-skew.json). Schwelle mit überhöhter Meldung auf 50ed506 zweimal erreicht, mit FIFO in zwölf Versuchen nie. Der Registry-Test liest die archivierten C3-Werte direkt. Mit derselben Überhöhung erhält v32-pocc-strict null Einheiten. Drei v32-Läufe und isolierter Prozesslauf mit [Einheiten und Durchsatz](research/v32/sybil/registry-runs.json). Letzter v32-Lauf 395 bestanden. In allen zwölf Varianten A, B1 und B2 je eine Einheit, C und D null.
+- Beleg: [Festgehaltener Regressionslauf](research/v32/DEV_REGRESSION.md), [PoCC-Prozessfälle](tests/v32/test_pocc_multiprocess.py)
+- Restarbeit: Wiederholte repositoryweite Gesamtläufe und WAN-Prüfung. Ungleichverteilung reproduziert, Anteil weiterer Timing-Effekte offen.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-19
+
 ### SCALE-001 – Größenlimits vor jeder Skalierung auflösen
 - Status: IN_ARBEIT
 - Priorität: P0
@@ -310,16 +336,17 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahmenachweis: Monotonie von dual und q7 erschöpfend geprüft; Ergebnis und Zeuge identisch zur Referenz für 7 × 4 (q7, dual) und drei weitere Geometrien; bestehende Heal- und Q7×Heal-Tests (288) grün.
 
 ### SCALE-001d – Weitere feste Grenzen inventarisieren
-- Status: IN_PRUEFUNG
+- Status: ERLEDIGT
 - Priorität: P0
 - Bereich: Serialisierung, Registry, Snapshots, APIs, UI
 - Abhängigkeiten: keine
 - Abnahme: Tabelle aller Konstanten mit Fundstelle, Wirkung und Konflikt mit Zielgeometrien.
-- Stand: Inventar der festen Grenzen in SKALIERUNG.md §3. Mit echten signierten Guardian-Deklarationen liegen 56 Sitze bei 1.782.539 Bytes und 84 Sitze bei 2.673.093 Bytes für den kanonischen Genesis-Fingerprint-Eingang. Die Genesis-Erzeugung scheitert im zweiten Fall am Nachrichtenlimit.
+- Stand: Das Inventar in SKALIERUNG.md §3 benennt Geometrie, Codec, Genesis-Seiten, Registry, Transport, Snapshots, Konsenspuffer und APIs mit ihren jeweiligen Grenzen. Die 84-Sitze-Genesis überschreitet als Ganzes 2 MiB. Dateiformat und API teilen die Deklarationen auf und erhalten den Fingerprint.
 - Beleg: [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md)
-- Restarbeit: AQ7 berechnet den Fingerprint über dieselben kanonischen Bytes je Deklaration. Die Dateikodierung und Übernahme beim Node-Start vom Nachrichtencodec entkoppeln. Wallet-, Explorer- und Operator-UI-Listen auf große Größen testen; Wirkung von MAX_BUFFER_PER_INSTANCE messen (SCALE-001i).
+- Restarbeit: Mehrprozess-Freigabe unter SCALE-001g, Konsenspuffer unter SCALE-001i und die Anzeige großer Listen unter UX-001.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
+- Abnahmenachweis: Beide Sprachfassungen führen die Konstanten mit Wirkung und Folgetickets auf. Lokaler 84-Sitze-Genesis-Abruf mit echtem Daemon und geprüftem Fingerprint ist in §3 belegt.
 
 ### SCALE-001e – Begrenztes Format für umfangreiche signierte Belege entwerfen
 - Status: IN_PRUEFUNG
@@ -341,7 +368,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Opt-in-Profil, genesis-gebunden; Tests zu Vollständigkeit, deterministischer Rekonstruktion, Duplikaten, Reihenfolge, Wiederanlauf und Speichergrenzen; Vergütungssemantik unverändert.
 - Stand: Separater AQ7-Laborstapel mit ursprünglichen Custody-Signaturen und gemeinsamer Bestätigung. Für dieselbe zertifizierte Zuteilung ergibt die Laboreinspeisung in die Registry bei voller und teilweiser Lieferung denselben Zahlungszustand wie Einzelquittungen. Für die spätere Profilintegration gibt es eine eigene Signaturdomäne für die an Genesis und Registry-Konfiguration gebundene Stapelbestätigung. Der Prüfer nutzt die native Konfigurationssicht und verlangt AQ7.
 - Beleg: [Versuch](docs/v32/SKALIERUNG.md), [Test](tests/v32/test_delivery_batch.py)
-- Restarbeit: Fertiger Beleg über einen von zwei Full Nodes eingereicht und mit 28 Guardian-Prozessen zertifiziert. Zwei Lieferungen vergütet und Geldmenge erhalten. [Prozessbeleg](research/v32/scaling/process-delivery-batch.json). Automatische Unterschriftensammlung und Teilnachrichten über den Mehrprozesspfad prüfen.
+- Restarbeit: 30 Prozesse zertifizierten zwei tatsächlich übertragene Fragmente mit 19 automatisch gesammelten Bestätigungen. [Messlauf](research/v32/scaling/process-delivery-batch-automatic.json), reproduzierbar mit `tools/v32/process_delivery_batch.py --automatic`. Ein [zweiter Lauf](research/v32/scaling/process-delivery-batch-fallback.json) bestätigte den Ersatzpfad bei ausgefallenem Koordinator. Ein dritter Lauf mit indizierter Zuweisung bestätigte erneut zwei automatische Lieferungen auf 30 Prozessen. Neustart vor Zertifizierung und Teilnachrichten weiter prüfen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -363,9 +390,9 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Protokoll, Transport
 - Abhängigkeiten: SCALE-001e
 - Abnahme: Zertifikate mit mehr Signaturen als ein Rahmen fasst werden in begrenzten Teilnachrichten übertragen, vollständig rekonstruiert und geprüft; Tests zu Duplikaten, fremden Teilen, Reihenfolge, Abbruch und Speichergrenze.
-- Stand: Ab ca. 316 Signaturen reicht ein Rahmen nicht. AQ7-Labor rekonstruiert über die TCP-Peer-Rahmen 336 Signaturen aus elf Teilen. Signierte Ankündigungen binden Quelle, Runde, Aussage, Anzahl und Digest. Abbruch gibt den Puffer frei. Neuverbindung und erneuter Abruf sind über Loopback geprüft.
+- Stand: Ab ca. 316 Signaturen reicht ein Rahmen nicht. Der Rahmenversuch rekonstruiert 336 Signaturen aus elf Teilen für Laborzertifikate und native Registry-COMMIT-Zertifikate. Die Domänen binden Quelle, Runde und Konfiguration getrennt. Abbruch und erneuter Abruf über Loopback geprüft.
 - Beleg: [Transportversuch](docs/v32/HEAL_BATCH.md), [Test](tests/v32/test_cert_parts.py), [Ausgangswerte](research/v32/scale_limits.json)
-- Restarbeit: Protokoll an den authentifizierten omuntad-Nachrichtenpfad anbinden und Verhalten über mehrere Prozesse prüfen.
+- Restarbeit: Der native Registry-Abruf schreibt zwischengespeicherte Stücke einmalig an ihre Dateiposition. Neustart prüft die gespeicherten Stücke erneut. Beim Quellenwechsel kontrolliert der Empfänger das ursprüngliche Teilmanifest. Höchstens zwei gleichzeitige Downloads pro Aussage und Runde belegen Speicher. Der native Rahmenversuch setzt den Teilabruf nach Verbindungsabbruch beim ersten fehlenden Stück fort. Diesen Pfad an authentifizierte omuntad-Peers anbinden und Verhalten über mehrere Prozesse prüfen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -375,9 +402,9 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Konsens
 - Abhängigkeiten: SCALE-001a
 - Abnahme: Messung, ob `MAX_BUFFER_PER_INSTANCE = 64` bei mehr Sitzen früh eintreffende Stimmen verwirft und den Fortschritt verzögert; ggf. Grenze an die Geometrie binden.
-- Stand: Gültig signierte frühe Stimmen am AQ7-Collector mit 56, 84 und 112 Sitzen gemessen. 84 Sitze verlieren 20 Stimmen und zertifizieren im gemessenen Ablauf. 112 Sitze verlieren 48 Stimmen und brauchen erneut zugestellte Stimmen für das Quorum. Bei global vollem Puffer entstehen keine leeren Instanzen mehr. API und Prozessprobe erfassen Pufferhöchststand und verworfene Nachrichten.
+- Stand: Der alte Puffer verwarf im Collectortest 20 frühe Stimmen bei 84 Sitzen und 48 bei 112. Authentifizierte frühe AQ7-Registry-COMMIT-Stimmen belegen jetzt je Instanz höchstens einen Eintrag pro Sitz. Der Collector zertifiziert bei 56, 84 und 112 Sitzen nach Leeren des Puffers ohne erneute Zustellung. Andere Nachrichten bleiben im allgemeinen Puffer; Gesamtgrenze und Quorum bleiben wirksam.
 - Beleg: [Collectortest](tests/v32/test_future_votes.py), [Messumfang](docs/v32/SKALIERUNG.md)
-- Restarbeit: Latenz und Wiederholung im Mehrprozessnetz messen und je nach Ergebnis Puffergrenzen für AQ7 anpassen. Die Prozessprobe plant getrennte Adress- und Portbereiche für 112 Guardians und zwei Full Nodes. Die aktuelle Genesis-Serialisierung blockiert bereits den Prozessstart mit 84 Sitzen; siehe SCALE-001d.
+- Restarbeit: Registry-Abruf verwirft veraltete Fragmentpuffer bei neuen Schritten und vor dem Laden beim Neustart. Metadaten, Nutzdaten und Anzahl konkurrierender Abrufe bleiben beim Neustart begrenzt. Die Vier-CPU-Probe mit 56 Guardians und einem Full Node zertifizierte auf allen 57 Ledgern einen Schritt, erreichte aber nicht das Kriterium von drei Schritten innerhalb der Startfrist. Die 84-Sitze-Probe zertifizierte keinen Schritt. Beide Pufferbereiche geben den Speicher überholter Instanzen frei. Weitere Messungen mit kontrollierter Last durchführen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -394,28 +421,30 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-17
 
 ### PAY-001a – Rollen und Anspruchsgründe
-- Status: IN_PRUEFUNG
+- Status: ERLEDIGT
 - Priorität: P0
 - Bereich: Full-Node-Vergütung
 - Abhängigkeiten: keine
 - Abnahme: Dokument trennt Full Node, registrierten Dienstanbieter, Bewerber, aktiven Dienstanbieter und Guardian, mit Codeverweisen; Doppelrollen und Doppelzahlung geprüft.
 - Stand: Fünf Rollen mit Anspruchsgrund und Codeverweisen beschrieben; doppelte Bezahlung derselben Lieferung ist durch eindeutige sortierte Empfänger je Runde ausgeschlossen; Doppelrollen mit getrennten Schlüsseln sind möglich und nicht verhinderbar.
-- Beleg: [docs/v32/VERGUETUNG.md](docs/v32/VERGUETUNG.md)
-- Restarbeit: Doppelrollen-Fall (Guardian und Dienstkonto derselben Person) als Test festhalten.
+- Beleg: [Rollen und Ansprüche](docs/v32/VERGUETUNG.md), [Doppelrollen-Test](tests/v32/test_pool_rotation.py)
+- Restarbeit: keine für Rollen und Doppelzahlung.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
+- Abnahmenachweis: Labortest führt zwei getrennte Konten mit derselben Wallet-Adresse. Die Registry weist die doppelte Lieferung und den wiederholten Claim ab. Ein zugewiesenes Dienstkonto ohne Leistung erhält keine Vergütung.
 
 ### PAY-001b – Pfad bis zur Wallet-Gutschrift messen
-- Status: OFFEN
+- Status: ERLEDIGT
 - Priorität: P0
 - Bereich: Full-Node-Vergütung
 - Abhängigkeiten: PAY-001a
 - Abnahme: Ein Test oder Labor zeigt jede Station mit Runde und Betrag bis zur Gutschrift und Reservefreigabe.
-- Stand: nicht begonnen
-- Beleg: ausstehend
-- Restarbeit: Messung.
+- Stand: Zertifizierter Laborpfad im Profil v32-service-rotation. Eine Lieferung zahlt 800.000.000 Atome in Slot 2. Die Wallet verifiziert 432.000.000 Atome aus Eintrag 6 und 368.000.000 Atome nach Reservefreigabe aus Eintrag 9.
+- Beleg: [Bericht und Beträge](docs/v32/VERGUETUNG.md), [Wallet-Replay](tests/v32/test_pool_rotation.py)
+- Restarbeit: Mehrrechner- und Dauerläufe werden in den Feldtests nachgewiesen.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
+- Abnahmenachweis: Wallet prüft beide Claims über die zertifizierte Registry. Auszahlung vor Freigabe wird abgelehnt. Die Geldmengenbilanz bleibt in Node und Wallet identisch.
 
 ### PAY-001c – Erreichbarkeit der Qualifikation
 - Status: ERLEDIGT
@@ -437,8 +466,8 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abhängigkeiten: PAY-001c
 - Abnahme: Prototyp mit fairer Warteschlange, beweisbarer Maximalwartezeit unter Annahmen, atomgenauer Verteilung, Rundungsresten, begrenztem Nachrichtenaufwand; Tests zu fehlender Nachfrage, Verspätung, Austritt, Wiederaufnahme, Neustart; keine Emission für Online-Sein.
 - Stand: Forschungsprototyp mit FIFO, Rotation nach `term_tasks` und atomgenauer Aufteilung. Im 48-Runden-Vergleich mit gleicher Aufgabenzahl und drei ausgefallenen Lieferungen sinkt die Spanne der Zuteilung von 8–16 auf 11–13. Wartezeitschranke für vollständige Lieferungen hergeleitet.
-- Beleg: [src/omunta/research/service_rotation.py](src/omunta/research/service_rotation.py), [tests/v32/test_service_rotation.py](tests/v32/test_service_rotation.py), [docs/v32/VERGUETUNG.md](docs/v32/VERGUETUNG.md)
-- Restarbeit: Neustart und verspätete Bestätigung prüfen. Wirkung wiederholter Ausfälle auf Wartezeit und Eignung für ein eigenes Genesis-Profil untersuchen.
+- Beleg: [src/omunta/research/service_rotation.py](src/omunta/research/service_rotation.py), [tests/v32/test_service_rotation.py](tests/v32/test_service_rotation.py), [SQLite-Neustart](tests/v32/test_pool_rotation.py), [docs/v32/VERGUETUNG.md](docs/v32/VERGUETUNG.md)
+- Restarbeit: Im Genesis-Profil mit FIFO übersteht eine signierte Quittung den Neustart. Späte Wiederholung wird abgewiesen, eine Runde ohne Lieferung zahlt nicht. Der Test prüft 54/46, Poolfortschritt und Geldmenge nach zweitem Neustart. Ausfallverteilung und aufgabenbasierte Amtsdauer im Node weiter prüfen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -461,10 +490,10 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abhängigkeiten: PAY-001d
 - Abnahme: Echte Laufzeitgrenzen getrennt von synthetischen Modellen; Nachweis bzw. dokumentierte Grenze, ob jede aktive Einheit regelmäßig an die Reihe kommt.
 - Stand: Prototyp gemessen bei 100 … 1.000.000 Teilnehmern (≤ 0,006 ms je Runde, Registrierung 1 Mio. in 0,7 s); Modell: ab etwa 10.000 aktiven Einheiten kein regelmäßiger Einsatz, weil das Arbeitsvolumen (4 Aufgaben je Runde) nicht reicht. Messung und Modell getrennt ausgewiesen.
-- Beleg: [tools/v32/pay_rotation_scale.py](tools/v32/pay_rotation_scale.py), [research/v32/pay_rotation_scale.json](research/v32/pay_rotation_scale.json)
-- Restarbeit: Messung im echten Registry-Pfad (nicht nur Prototyp) und mit zusätzlichen Arbeitsarten nach VAULT-001.
+- Beleg: [tools/v32/pay_rotation_scale.py](tools/v32/pay_rotation_scale.py), [research/v32/pay_rotation_scale.json](research/v32/pay_rotation_scale.json), [Native Zuweisungsmessung](research/v32/pay_registry_assignment.json)
+- Restarbeit: Die Registry berechnet die Zuweisung einmal je zertifizierter Runde und nutzt sie für alle Lieferbelege. Die dynamische Registry liest nur die ausgewählten Dienstkonten aus der sortierten Liste. Die native Auswahl wurde mit synthetischen Dienstpools bis 65.536 gemessen. Ein 30-Prozess-Lauf bestätigt Vergütung und Geldmenge nach der Änderung. Registrierung und Netzbetrieb großer Pools sowie zusätzliche Arbeitsarten nach VAULT-001 weiter prüfen.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### PAY-001g – Wartezeit Neuer bei vollem Service-Pool begrenzen
 - Status: ERLEDIGT
@@ -542,16 +571,17 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-17
 
 ### Q7-003b – Wiederaufnahme nach Halt im 28er-Netz
-- Status: IN_ARBEIT
+- Status: ERLEDIGT
 - Priorität: P0
 - Bereich: Konsens, Lebendigkeit
 - Abhängigkeiten: keine
 - Abnahme: Nach Halt durch h + 1 Ausfälle und Neustart eines Sitzes läuft das Netz in reproduzierbar begrenzter Zeit weiter; Ursache dokumentiert und getestet.
 - Stand: Im AQ7-Mehrprozesslauf hatte der zurückgekehrte Sitz dieselbe View und 20 frische Sitzmeldungen, blieb aber durch das unabhängige Startquorum gesperrt. Die 20 anderen Sitze scheitern am regionalen Quorum, das mit dem zurückgekehrten Sitz wieder erreichbar ist. Q7/AQ7 dürfen den eigenen berechtigten Sitz beim Start mit intaktem Ledger mitzählen. Die Aufholhöhe kommt weiter von authentifizierten Peers. Signaturjournalprüfung, Restore-Sperren und Konsensquorum bleiben wirksam.
 - Beleg: [Prozessmessungen für Q7 und AQ7](docs/v32/aq7/TEST_REPORT.md#q7-003b--wiederanlauf-und-partition-mit-28-guardians), [Regressionstest für beide Profile](tests/heal/test_operational.py), [Startfreigabe](docs/v19/PROTOCOL.md#8-consensus)
-- Restarbeit: Die Basisläufe stehen für beide Profile. AQ7 hat im Pilot nach dem Neustart wieder zertifiziert und nach einer 14/14-Partition in 21,74 s fortgesetzt. Die Übergangsdiagnose erklärt den regionalen Defizitwert für 28 und 56 AQ7-Sitze. Wiederholte Neustarts und Wiederanlaufzeiten beider Profile auswerten sowie die Q7-Partition dokumentieren.
+- Restarbeit: keine für das geprüfte 28er-Szenario. Größere Netze und Live-Rekonfiguration bleiben in Q7-003a und SCALE-001g.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
+- Abnahmenachweis: [Sechs Neustarts und zwei 14/14-Partitionen im 29-Prozess-Netz](research/v32/scaling/q7-recovery-repeats.json) auf 9c70f94. Bei acht fehlenden Guardians sicherer Halt, nach Neustart eines Guardians 19,3 bis 293,9 s bis zu neuer Finalisierung auf allen erreichbaren Knoten. Beide Wiedervereinigungen erfolgreich. Kein abweichender zertifizierter Verlauf in den geprüften Historien.
 
 ### POCC-001 – Proof of Continuous Capacity (Ressourcenmodell)
 - Status: IN_ARBEIT
@@ -561,9 +591,109 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Wie im Gesamtauftrag §5 POCC-001 (Forschungsprofil, Mindestgrößen, k=32-Widerspruch, Superadditivität von C, Prototypen für Speicher- und Bandbreitenbelege, 1,75-MiB-Probe, Auswahl ohne Identitätsannahme).
 - Stand: Isoliertes Laborprofil `v32-pocc-lab` (kein Genesis-Profil) in [src/omunta/v32/pocc.py](src/omunta/v32/pocc.py): C(S,B) = min(⌊S/S0⌋, ⌊B/B0⌋), Superadditivität (Aufteilen bringt nie mehr Einheiten) per Hypothesis geprüft; chiapos-Plots an v0.31-Ticketschlüssel gebunden, exklusive Plotbindung, gleichzeitige Bandbreitenproben je Gruppe, Probezeit 180 Epochen, 98 % Verfügbarkeit, Ablauf, kein OMT-Pfand; Tresorspeicher zählt nicht. Befund: k=32-Plot ≈ 97,5 GiB > S0 = 64 GiB, also ist 64 GiB mit echtem Proof-of-Space k ≥ 32 nicht vereinbar. Auswahlvergleich A–F simuliert. Register bindet Plot-IDs an den registrierten Ticket-Schlüssel: fremde Plot-IDs zählen nicht und können nicht mehr durch frühere Meldung blockiert werden. Ohne chiapos überspringt die Testdatei nur noch den Plot-Test statt aller Tests. 1,75-MiB-Probe über TCP mit emuliertem gemeinsamem Uplink gemessen: gleichzeitig nie mehr Bestehende als `⌊U·T/(8·Bytes)⌋`, nacheinander alle. Genau an der Grenze scheitern ehrliche Prover (6 von 10), daher ist eine Toleranz nötig. 1,75 MiB in 5 s belegen nur 2,94 Mbit/s statt B0 = 5 Mbit/s. Für B0 braucht die Probe 12,5 MB je Einheit und Tag. Auf Wunsch des Eigentümers wurde die beste Probe gesucht und gewählt: 4 s Vorlauf, 20 s Messfenster, nur dort ankommende Bytes zählen, 30 ‰ Toleranz auf die Gruppensumme, 15 MB je Einheit. Überanspruch höchstens 3,1 % statt 17 % mit Frist ab Nonce. Ehrliche Gruppen erreichten mindestens 97,9 %, Sybil- und Wechselgruppen bekamen keine Einheit.
 - Beleg: [docs/v32/aq7/POCC.md](docs/v32/aq7/POCC.md), [docs/v32/aq7/ECONOMIC_SECURITY.md](docs/v32/aq7/ECONOMIC_SECURITY.md), [tests/v32/test_pocc.py](tests/v32/test_pocc.py), [Probenmessung](tools/v32/pocc_probe.py), [Probendaten](research/v32/pocc_probe.json), [Probentests](tests/v32/test_pocc_probe.py), [Fristmessung](research/v32/pocc_probe_tolerance.json), [Fenstermessung](research/v32/pocc_probe_window.json), [Fensterwerkzeug](tools/v32/pocc_probe_window.py), [tools/v32/selection.py](tools/v32/selection.py), [research/v32/selection/selection.json](research/v32/selection/selection.json), [research/v32/economics/economics.json](research/v32/economics/economics.json)
-- Restarbeit: WAN-Messung der gewählten Probe mit echter Staukontrolle; Bandbreitenbeweis ohne vertrauenswürdige Prüfer bleibt offenes Forschungsproblem; Entscheidung S0 ≥ 97,5 GiB oder kleinere k (Eigentümer).
+- Restarbeit: WAN-Messung der gewählten Probe mit echter Staukontrolle; Bandbreitenbeweis ohne vertrauenswürdige Prüfer bleibt offenes Forschungsproblem. S0-Entscheidung getroffen (2026-12-18): ein k32-Plot je Einheit, umgesetzt im Profil v32-pocc (POCC-002).
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
+
+### POCC-002 – PoCC im Protokollpfad (Profil `v32-pocc`)
+- Status: IN_PRUEFUNG
+- Priorität: P0
+- Bereich: Zulassung, Konsens, Sybil
+- Abhängigkeiten: POCC-001, ROT-001e
+- Abnahme: Genesis-gebundenes Forschungsprofil, in dem jede Replik Ticket- und Plotbindung, chiapos-Beweise und Antwortfrist prüft, Bandbreitenproben nur vom per Beacon zugewiesenen Sitz mit vollständiger Gruppe und Gruppentoleranz annimmt, Einheiten mit Haushaltsdeckel bildet, Qualifikation an fortlaufende PoCC-Einheiten bindet, Sitze per einheitengewichteter Verlosung unter Kohorten-Cap vergibt und die Genesis-Kohorte trennt; Registry-Tests für jede Regel und Replay; Mehrprozesslauf; ehrliche Sybil-Auswertung.
+- Stand: Profil `v32-pocc` (aq7-Regel, Kohorten-Cap) mit 15 genesis-gebundenen Feldern in [core/params.py](src/omunta/core/params.py) und Zustand `s["ocgp"]["pocc"]` in [ocgp/pocc.py](src/omunta/ocgp/pocc.py). S0 vorläufig ein k32-Plot (Entscheidung des Eigentümers angefragt), Haushaltsdeckel 10 Einheiten. Änderungen `pocc_ticket` und `pocc_epoch`; Beweise werden in `Registry.apply` mit chiapos geprüft. 18 Registry-Tests mit echten ML-DSA-Signaturen und k18-Plots grün. Mehrprozesslauf ([tools/v32/pocc_multiprocess.py](tools/v32/pocc_multiprocess.py)): Prober, je Uplink ein Relay-Prozess mit Token-Bucket und je Mitglied ein Prover-Prozess (15 Prozesse) messen ein globales Fenster; die Bescheinigungen laufen mit chiapos-Beweisen durch die echte Registry. Ehrlich: 3 von 3 Mitgliedern je eine Einheit; Sybil mit vier Gruppen hinter einem 2·B0-Uplink und mit drei Mitgliedern in einer Gruppe: 0 Einheiten. Getrennte Fenster nacheinander ließen alle vier Sybil-Mitglieder bestehen. Die Registry kann die Gleichzeitigkeit nicht selbst prüfen (Annahme ehrlicher Prober). Angriffssimulationen ([tools/v32/sybil_attacks.py](tools/v32/sybil_attacks.py)): Aufteilen auf 4, 8 oder 40 Identitäten ergab in dieser Stichprobe ähnliche Sitzanteile (gemessen mit `order()`), Sitzanteil/Einheitenanteil 0,98–1,02 bei 1.000 bis 100.000 Haushalten, Blockade bei 28 Sitzen mit 15 % Kapazität 3,2 %, mit 25 % 31,3 % (56 Sitze 8,0 %, 112 Sitze 2,1 %); Ansturm durch Kohorten-Cap auf einen Sitz begrenzt, geduldiger Angreifer erreicht seinen Anteil; Eigenhandel 0 Einheiten; Wechselgruppen qualifizieren nicht (+1,7 % Spielraum); GPU ersetzt in der Frist etwa 7 k32-Plots je Epoche; ein globales Fenster misst bei 28 × 1 Gbit/s höchstens 5.600 Einheiten. Auswertung [SYBIL_RESISTANCE.md](docs/v32/aq7/SYBIL_RESISTANCE.md) mit englischer Fassung. S0 am 18.12.2026 vom Eigentümer bestätigt: eine Einheit = ein k32-Plot (≈ 97,5 GiB); Standardwert `pocc_s0_bytes` bleibt. Prover verwirft fremde Plots auch mit python -O (test_pocc_deadline.py). CLI --pocc-probers für Genesis und Devnet. 28 lokale Genesis-Dateien mit gleicher Prüfsumme und 15 Prüfern verifiziert. GET /v1/pocc?cred=ID liefert öffentliche Aufgaben je Zulassung, einschließlich Frist und Prüferzuweisung. Registry-Test und E2E 30/30 bestanden. omunta pocc keygen/plot/register/prove mit lokalem k18-Plot und Registry verifiziert. report/combine signieren lokal gemessene Bytezahlen und prüfen Sitz, Mehrheit, Signatur und Mitglieder vor der Einreichung. Registry-Test mit manipulierten Raten. Commit/Reveal mit privatem Journal, Wiederaufnahme und Fristprüfung auf Basis lokaler Node-Daten. Strikter omuntad nahm das Commitment in den Mempool auf. Registry-Test prüft die Öffnung. Im v32-Lauf scheiterte test_operator_envelopes an zwei chiapos-Lesezugriffen über das k18-Dateiende. Bei genau diesem 9998-Byte-Lesefehler überspringt der Laborprover die betroffene Herausforderung mit Warnung. Auf demselben Plot prüfte die Registry 15 von 15 gelieferten Beweisen bei geforderten vier. Fünf Operator-Tests bestanden. Andere Fehler und k32 bleiben unverändert.
+- Beleg: [tests/v32/test_pocc_protocol.py](tests/v32/test_pocc_protocol.py) , [tests/v32/test_pocc_multiprocess.py](tests/v32/test_pocc_multiprocess.py) , [tests/v32/test_sybil_attacks.py](tests/v32/test_sybil_attacks.py), [research/v32/sybil/sybil.json](research/v32/sybil/sybil.json), [research/v32/sybil/multiprocess.json](research/v32/sybil/multiprocess.json), [docs/v32/aq7/SYBIL_RESISTANCE.md](docs/v32/aq7/SYBIL_RESISTANCE.md)
+- Restarbeit: Folgeaufgaben POCC-002a bis POCC-002e; automatische Messung und Übermittlung im Node fehlen, lokale Werkzeuge verfügbar; Profil ist ein Labor-Profil, kein Sicherheitsnachweis für ein öffentliches Netz.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-19
+
+### POCC-002a – Bandbreite von mehreren Prüfern je Gruppe
+- Status: IN_PRUEFUNG
+- Priorität: P1
+- Bereich: Zulassung, Sybil
+- Abhängigkeiten: POCC-002
+- Abnahme: Mehrere per Beacon gewählte Prüfer-Sitze je Gruppe, Median- oder Mehrheitsregel in der Registry, Test mit einem bösartigen Prüfer.
+- Stand: Umgesetzt im Profil v32-pocc: Genesis-Feld pocc_probers (3, ungerade, 1–15); prober_seats wählt k verschiedene Sitze per H(Domäne, Chain, Beacon, Gruppe, j); Eintrag {group, members, reports}, jeder Bericht von einem zugewiesenen Sitz, höchstens einmal; mindestens m = ⌊k/2⌋+1 Berichte; gezählt wird der m-größte Wert (majority_total). Bei gleichen ehrlichen Meldungen ändert ein Lügner oder Schweiger von drei nichts (Registry-Tests zu hoch/zu niedrig/fehlend, Mehrprozesslauf mit 3 Prüferprozessen, 17 Prozesse, ein Prüfer bläht Sybil-Gruppen ×20 auf oder meldet ehrliche mit 0: Einheiten unverändert). Bei ungleichen Meldungen kann ein Sitz die Zuteilung ändern (BASE-001i, C3). Zwei von drei Lügnern setzen sich durch; je Gruppe bei Sitzanteil q etwa 3q²−2q³ (25 %: 15,6 %). Konservative Untergrenze für ungleiche Ströme im Labor geprüft (tests/v32/test_pocc_accounting.py). Drei ehrliche gleichmäßige Ströme erfordern 7,275 Mbit/s. Kein Konsenswechsel. strict_window_plan berechnet die nötige Nutzlast bei schweigenden Empfängern. Bytegenaue Schwellentests für 1 bis 15 Sitze und jede zulässige Ausfallzahl bestanden. Vier Lastfälle des strikten Profils geprüft. Bei gleichmäßiger Übertragung und maximal zulässigem Schweigen steigt der Bedarf je Einheit von 7,5 auf 15 Mbit/s für drei Sitze und von 9,375 auf 75 Mbit/s für 15 Sitze. Abschnitt 11 dokumentiert Meldeausfälle und Nutzlast über 180 Epochen einschließlich Vorlauf. Unterhalb der Mehrheit genügt keine Senderate.
+- Beleg: [tests/v32/test_pocc_protocol.py](tests/v32/test_pocc_protocol.py) (test_one_dishonest_prober_of_three_changes_nothing, test_two_dishonest_probers_of_three_win, test_majority_total_and_prober_assignment, test_pocc_probers_parameter_is_odd_and_bounded), [tests/v32/test_pocc_multiprocess.py](tests/v32/test_pocc_multiprocess.py), [research/v32/sybil/multiprocess.json](research/v32/sybil/multiprocess.json), [docs/v32/aq7/SYBIL_RESISTANCE.md](docs/v32/aq7/SYBIL_RESISTANCE.md) §4 und §5.2; Reproduktion: python -m pytest -q tests/v32/test_pocc_protocol.py tests/v32/test_pocc_multiprocess.py
+- Restarbeit: BASE-001i bleibt offen. Verweigerungsrisiko, Kosten, gleichzeitige disjunkte Übertragung und verteilte WAN-Prüfer bewerten.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-19
+
+### POCC-002b – Prüferkapazität des globalen Messfensters
+- Status: ERLEDIGT
+- Priorität: P1
+- Bereich: Zulassung, Sybil
+- Abhängigkeiten: POCC-002
+- Abnahme: Verfahren, das mehr als Σ Prüfer-Download / B0 Einheiten misst, ohne Wechselgruppen zu ermöglichen, oder dokumentierte Netzobergrenze.
+- Stand: Im ursprünglichen Modell misst ein globales Fenster bei 28 × 1 Gbit/s höchstens 5.600 Einheiten (≈ 2.700 Haushalte); mehrere Fenster vervielfachen einen Uplink (Mehrprozess-Kontrolllauf). Planungsgrenze je Prüfer und Gegenbeispiel zur Gleichverteilung dokumentiert (600 statt 5.600 bei einem Trio). Striktes Profil bei gleichmäßigen Strömen: 3.733 bzw. 2.986 Einheiten mit 3 bzw. 15 Prüfern.
+- Beleg: [docs/v32/aq7/SYBIL_RESISTANCE.md](docs/v32/aq7/SYBIL_RESISTANCE.md)
+- Restarbeit: Keine für die dokumentierte Obergrenze. Reale Lastverteilung und asymmetrische Ströme im WAN unter POCC-001 und POCC-002a prüfen.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
+- Abnahmenachweis: [§15](docs/v32/aq7/SYBIL_RESISTANCE.md), [Fensterplanung](src/omunta/v32/pocc_accounting.py), `python -m pytest -q tests/v32/test_pocc_accounting.py` 9/9 einschließlich Bytegrenze, Konzentration und verkürzter Zuweisung.
+
+### POCC-002c – Antwortfrist unterhalb der Runde und komprimierte Plots
+- Status: IN_ARBEIT
+- Priorität: P1
+- Bereich: Zulassung, Sybil
+- Abhängigkeiten: POCC-002
+- Abnahme: Herausforderungen mit Frist im Sekundenbereich (z. B. an die Probe gekoppelt) und Messung komprimierter chiapos-Plots gegen die Frist.
+- Stand: Frist heute 1 Runde (300–600 s); eine GPU (80–90 s je k32-Plot, chia.net) ersetzt etwa 7 Plots je Epoche; komprimierte Plots nicht gemessen. Lokale 20-s-Messung mit Registry-Verifikation, 20/20 unkomprimierte k18-Läufe bestanden ([Daten](research/v32/sybil/deadline-k18.json)). Jede lokale Messung weist die verbleibende Zeit nach Verifikation in Nanosekunden aus. Grenztests bei −1, 0 und +1 ns prüfen die Frist und die unabhängige Mindestbeweiszahl.
+- Beleg: [docs/v32/aq7/SYBIL_RESISTANCE.md](docs/v32/aq7/SYBIL_RESISTANCE.md)
+- Restarbeit: Komprimierte ticketgebundene k32-Plots auf geeigneter Hardware messen. Gemeinsame späte Herausforderung und Zeitbelege prüfen.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-19
+
+### POCC-002d – Beacon ohne Leiter-Einfluss
+- Status: IN_PRUEFUNG
+- Priorität: P2
+- Bereich: Zulassung, Sybil
+- Abhängigkeiten: POCC-002
+- Abnahme: Commit-Reveal oder VDF-Beacon für PoCC-Herausforderungen und Verlosung mit Test gegen Grinding.
+- Stand: Umgesetzt im Profil v32-pocc: Änderungen pocc_commit (Sitz legt sich in Epoche e−2 signiert fest) und pocc_reveal (erste Hälfte von e−1, selbstprüfend); R_e = H(Geheimnisse) ab pocc_beacon_min_reveals (1), sonst sichtbarer Fallback aus R_{e−1}; kein Blockinhalt in R. Verlosung und Prüferzuweisung nutzen R_e, Herausforderungen H(R_e, Elternkopf) für Unvorhersagbarkeit. Verlosung mit einem Schlüssel je Kandidat (exaktes Efraimidis–Spirakis in Ganzzahlen). Tickets zählen ab e+2, damit Gruppen vor dem Aufdecken feststehen. Zurückhaltende Sitze werden gezählt und pocc_probation_epochs gesperrt. Gemessen (sybil.json, beacon): Best-of-N-Seeds bei 15 % Einheiten 0,61→0,96/1,29/1,94/2,47 Sitze von 4 für N=2/4/16/64 (vorher großes N für den Vorschlagenden); Teilmengen-Grinding alt 0,66→1,60, neu 0,58=0,58.
+- Beleg: [tests/v32/test_pocc_beacon.py](tests/v32/test_pocc_beacon.py), [tools/v32/sybil_attacks.py](tools/v32/sybil_attacks.py) Abschnitt beacon, [research/v32/sybil/sybil.json](research/v32/sybil/sybil.json), [docs/v32/aq7/SYBIL_RESISTANCE.md](docs/v32/aq7/SYBIL_RESISTANCE.md) §5.5, [docs/v32/PROTOCOL.md](docs/v32/PROTOCOL.md); Reproduktion: python -m pytest -q tests/v32/test_pocc_beacon.py; python tools/v32/sybil_attacks.py
+- Restarbeit: Zurückhalten bleibt ein Vorteil (2^t Werte für t verbündete Sitze), siehe POCC-002e; Herausforderungen bleiben über den Elternkopf begrenzt wählbar; externe Prüfung.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
+
+
+### POCC-002e – Zurückhalte-Vorteil im Commit-Reveal-Beacon beseitigen
+- Status: IN_PRUEFUNG
+- Priorität: P2
+- Bereich: Zulassung, Sybil
+- Abhängigkeiten: POCC-002d
+- Abnahme: Beacon, bei dem ein festgelegter Sitz durch Zurückhalten keinen zweiten Wert wählen kann (z. B. VDF oder Schwellensignatur aus einer geprüften Post-Quanten-Bibliothek), mit Test und Messung gegen sybil.json-Abschnitt beacon.
+- Stand: Beide bestehenden Profile lassen die Wahl durch Zurückhalten weiter zu. Der getrennte Laboransatz POCC-002f liefert nach zertifizierter Fixierung nur einen möglichen Wert. Sieben späte Ausfälle ändern ihn nicht. Vier fehlende Quittungszeilen in verschiedenen Paaren können die Fixierung verhindern. Version 3 (POCC-002g) deckt sieben frühe Ausfälle bei vollständiger ehrlicher Zustellung und Aufnahme ab. Keine Konsensaktivierung.
+- Beleg: [Sicherheitsargumente und Grenzen §§8,16,17](docs/v32/aq7/SYBIL_RESISTANCE.md), [Referenz](research/v32/sybil/sybil.json), [Paarvergleich](research/v32/sybil/beacon-recovery.json)
+- Restarbeit: Unabhängige Prüfung, vertraulicher Transport, dauerhafte Speicherung und Signiersperren, abgesicherter Stichtag, Einigung bei geteilten Stimmen, Neustart mit Verwahrungsdaten, Rekonfiguration und genesisgebundene Integration.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
+
+### POCC-002f – Replizierte Beacon-Beiträge im isolierten Modell
+- Status: ERLEDIGT
+- Priorität: P2
+- Bereich: Zulassung, Sybil
+- Abhängigkeiten: POCC-002d
+- Abnahme: Eindeutigkeit und Wiederherstellung nach festem Stichtag bei sieben Ausfällen im Modell prüfen, frühe Grenzen benennen und Vergleich mit sybil.json ausführen.
+- Stand: Erster Versuch mit 136 Gruppen anfällig für eine frühe Auslassung. Version 2 mit 1.001 Gruppen, signierten Speicherquittungen, AQ7-Fixierung und öffentlicher Abdeckungsprüfung. Alle 1.184.040 Siebenermengen und Z3 geprüft.
+- Beleg: [Modell](src/omunta/v32/beacon_lab.py), [Tests](tests/v32/test_beacon_lab.py), [Messung](tools/v32/pocc_recovery_check.py)
+- Restarbeit: Keine im isolierten Modell. Sicherheitsprüfung und Protokoll bleiben POCC-002e.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
+- Abnahmenachweis: 15/15 Beacon-Tests einschließlich bestehender Profile. 500/500 identische Wertepaare, 0,576 Sitze mit und ohne sieben schweigende Verwahrer, Referenz 0,608 bzw. 0,956. Befehle in §16.
+
+### POCC-002g – Frühzeitige Ausfälle im Beacon-Labor
+- Status: ERLEDIGT
+- Priorität: P2
+- Bereich: Zulassung, Sybil
+- Abhängigkeiten: POCC-002f
+- Abnahme: Sieben frühe Ausfälle bei vollständiger Zustellung zwischen ehrlichen Sitzen tolerieren, Abdeckung für jede Siebenerkoalition prüfen, signierten Stichtag und Wiederherstellung mit Nachrichtengrößen messen.
+- Stand: 13 gleichzeitige Paarungen in zwei Hälften. Jede Auswahl von 14 Sitzen enthält vier vollständige Paare einer Paarung. Zählargument und Bitmengentest über 40.116.600 Auswahlen. Ein gemeinsames AQ7-Zertifikat bindet alle 13 Listen. Im Versuch mit sieben frühen Ausfällen: 5.617.016 Bytes Quittungen, größte Liste 469.894 Bytes. Bei Vollbesetzung 10.000.731 Bytes Quittungen, maximal 769.287 je Liste. Ohne die Sitze 6 bis 13 reicht AQ7, die Abdeckungsprüfung verweigert jedoch die Freigabe. Lokaler Stichtagswähler prüft die Abdeckung vor der Signatur. Die SQLite-Sperre pro Kette, Epoche und Schlüssel übersteht das Wiederöffnen. 19 Beacon-Tests bestanden. Abdeckung, Eindeutigkeit, Kosten und Grenzen in §17 dokumentiert.
+- Beleg: [Modell](src/omunta/v32/beacon_pairs.py), [Tests](tests/v32/test_beacon_pairs.py)
+- Restarbeit: Keine im isolierten Modell. Netzbetrieb und Integration bleiben POCC-002e.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
+- Abnahmenachweis: [§17](docs/v32/aq7/SYBIL_RESISTANCE.md), `python -m pytest -qs tests/v32/test_beacon_pairs.py` prüft alle 40.116.600 Auswahlen, signierte Freigabe und Ablehnung sowie Nachrichtengrößen.
 
 ### Q7-004 – Forschungspapier Adaptive Regional Byzantine Quorums
 - Status: OFFEN
@@ -665,14 +795,14 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-17
 
 ### ROT-001e – Bewerber der Genesis-Kohorte bei Übergangsmandaten
-- Status: OFFEN
+- Status: IN_PRUEFUNG
 - Priorität: P1
 - Bereich: Rotation
 - Abhängigkeiten: ROT-001b
 - Abnahme: Regelvorschlag (eigene Kohorte für Bewerber vor Ablauf der Genesis-Kohorte oder Gründer nach dem Übergang nicht mitzählen) mit identischen Kriterien gegen F verglichen; Wartezeit früher Bewerber beschränkt oder Grenze dokumentiert; Entscheidung des Eigentümers; nur in einem neuen, an die Genesis gebundenen Profil.
-- Stand: Befund mit Test belegt: Unter F mit Cap 1 bekommt ein in Runde 0 aufgenommener Bewerber kein Mandat, solange ein Gründer in einer anderen Region mangels Nachfolger im Übergangsmandat bleibt. Im Test sind es 399 Wahlen ohne Mandat, obwohl seine Region vollständig erneuert wird. Erst nach Bewerbungen in der Gründerregion endet die Wartezeit nach mehr als 300 Wahlen. Das erklärt die im 308-Sitze-Lauf von ROT-001a seit rund 320 Wochen offenen Bewerbungen. Keine Regel geändert.
-- Beleg: [Test](tests/v32/test_rot_genesis_cohort.py), [Horizontmessung](docs/v32/ROTATION_HORIZONT.md)
-- Restarbeit: Regelvarianten im Vergleichswerkzeug ergänzen und vergleichen; Eigentümerentscheidung.
+- Stand: Befund mit Test belegt: Unter F mit Cap 1 bekommt ein in Runde 0 aufgenommener Bewerber kein Mandat, solange ein Gründer in einer anderen Region mangels Nachfolger im Übergangsmandat bleibt (399 Wahlen ohne Mandat im Test). Regelvorschlag „eigene Genesis-Kohorte“ umgesetzt: im Simulator als `genesis_cohort` und im neuen Genesis-Profil `v32-pocc` als `pocc_genesis_cohort = 1` (POCC-002). Vergleich mit identischen Ankünften und Kriterien wie ROT-001b ([Werkzeug](tools/v32/rot_genesis_cohort.py), [Daten](research/v32/rot_genesis_cohort.json)): früher Bewerber wartet 0 statt unbeschränkt viele Wahlen (F und gewichtete Verlosung); 308 Sitze, 320 Wochen: längste offene Wartezeit 503 statt 32.255 Wahlen, bedient 2.847 statt 2.840, Gini 0,726 statt 0,730, Gründer-Horizont unverändert (erste Konfiguration ohne Gründer Wahl 31.062 statt 30.981). 7 × 4, 52 Wochen, zwei Seeds: längste abgeschlossene Wartezeit unter F 2.731/2.751 statt 2.903/2.886, Kohorten-Cap außerhalb der Gründerkohorte nie überschritten. Andere Profile unverändert.
+- Beleg: [Test](tests/v32/test_rot_genesis_cohort.py), [Horizontmessung](docs/v32/ROTATION_HORIZONT.md), [Vergleich](research/v32/rot_genesis_cohort.json)
+- Restarbeit: Entscheidung des Eigentümers, ob die Regel in einem künftigen Netzprofil gilt.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -709,21 +839,21 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Begrenzte, verifizierbare Stückelung mit atomarer Übernahme; Tests zu Abbruch, Wiederaufnahme, falschen Stücken und Rückwärtskompatibilität.
 - Stand: Der Node erzeugt die bisherige Snapshot-Datei und die sieben Fragmente byte-identisch mit dateibasiertem Codec. Er versendet einzelne Chunks und verwendet geprüfte Stücke bei einem Neuversuch wieder. Acht Guardians übernahmen im 29-Prozess-Lauf auf 17d7e4f einen rekonstruierten Ledger und erreichten denselben Zustand. Die Prüfsumme von `tests/heal/test_operational.py` in `HEAL-SHA256SUMS` war nach c66b3a3 veraltet und ist korrigiert; `test_heal_manifest_matches_release` und `sha256sum -c HEAL-SHA256SUMS` sind wieder grün. Weil 33cbeb5 `src/omunta/ledger.py` erneut ohne Prüfsumme änderte, aktualisiert `tools/heal/heal_sums.py write` jetzt alle gelisteten Prüfsummen; der Schritt steht in der Commit-Reihenfolge unter „Nächste fünf“.
 - Beleg: [docs/v32/SKALIERUNG.md](docs/v32/SKALIERUNG.md), [Dateicodec-Tests](tests/heal/test_stream.py), [Abruf und Import](tests/heal/test_operational.py)
-- Restarbeit: Begrenzte JSON-Dekodierung und versioniertes Stück-Merkle-Layout für mehr als 64 MiB. Prozessabnahme für Wiederaufnahme nach einem Abrufabbruch.
+- Restarbeit: Versionierter Stück-Merkle-Index und eigener Layout-Digest geprüft. Die Layout-Erzeugung vergleicht Stücke und Codec-Digest auf demselben Datenstrom. Recovery verwendet einen wiederverwendbaren SQLite-Kandidaten und räumt abgebrochene Importe auf. Der Abrufpfad belegt vor Prüfung des Limits keinen neuen Fragmentplatz. Nach 15 Minuten ohne Aktivität räumt die Integritätsprüfung unvollständige Fragmentdateien und ihre Plätze auf. Beim Neustart werden die verwaisten Uploads entfernt, während Recovery-Downloads für den Neuversuch erhalten bleiben. Die Integritätsprüfung lokal gehaltener Fragmente liest Dateien mit begrenztem Puffer. Reparaturen aus derselben Region laden auch nach einem Quellenwechsel in dieselbe vorläufige Datei. Die Fünf-Fragmente-Reparatur rekonstruiert das Zielfragment dateibasiert und streifenweise. 42 gezielte Tests und 30 v19-Abnahmeschritte sind bestanden. Auch die schnelle MSR-Reparatur lädt Hilfsstücke dateibasiert und baut das Ziel streifenweise. Halter synchronisieren Fragment und Zielverzeichnisse vor der Speicherquittung. Annahme der neuen Layouts und Teilnachweise in der Node-Übertragung, begrenzte JSON-Dekodierung und Prozessabnahme stehen aus.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
 ### HEAL-001c – 21-Paar-Prozessmatrix auf dem Endstand wiederholen
-- Status: OFFEN
+- Status: IN_ARBEIT
 - Priorität: P1
 - Bereich: Heal
 - Abhängigkeiten: HEAL-001b
 - Abnahme: `python tools/heal/process_probe.py --all-pairs --cases 1,2,3,4,5,6,7 --first-only 3,4,6` auf dem finalen Code, alle Paare PASS oder Fehler als Einträge.
-- Stand: Lauf A lief vor `82ce450`, nur drei Paare danach wiederholt.
-- Beleg: ausstehend
-- Restarbeit: etwa 100 Minuten Laufzeit.
+- Stand: Lauf A lief vor `82ce450`, nur drei Paare danach wiederholt. Die Probe wertet eine unbeobachtete Unterbrechung und einen fortschreitenden Minderheitslauf jetzt als Fehler.
+- Beleg: [Prozessprobe](tools/heal/process_probe.py), [Rohdaten für Paar 0–1](research/v32/heal_recovery_quorum_1ebadf8.jsonl), [Diagnose](research/v32/heal_recovery_supply_b48e95a.jsonl), [Nachlauf](research/v32/heal_recovery_supply_630917e.jsonl), [Störprobe mit beiden Importpfaden](research/v32/heal_recovery_supply_6b0a41d.jsonl), [Fragmentreparatur](research/v32/heal_fragment_repair_1190b32.jsonl), [Datei-MSR](research/v32/heal_fragment_msr_036c7e6.jsonl), [Fünf-Fragmente-Pfad](research/v32/heal_fragment_five_977c45f.jsonl)
+- Restarbeit: vollständige Matrix auf dem Endstand. Die Probe erfasst für neue Abweichungen Knoten, Summanden und Differenz in Atomen. Alle acht restaurierten Ledger meldeten vorübergehend 30.000 Atome über dem ausgegebenen Bestand. Der Registry-Abruf übernimmt eingebettete Coin-Zertifikate für absorbierte Gebühren. Fehlt der Eltern-Datensatz, bleibt der verifizierte Beleg im begrenzten Abhängigkeitspuffer. In der Prozessprobe auf 630917e meldete ein Guardian kurzzeitig eine verbleibende Differenz von 60.000 Atomen. Auch der fragmentierte Registry-Abruf verarbeitet nun dieselben Zertifikate. In einem Nachlauf auf 6b0a41d waren beide Stichproben nach Wiederaufnahme auf allen 29 Knoten ausgeglichen. Fall 7 auf 1190b32 reparierte alle fünf beschädigten Halter. Zwei nutzten die dateibasierte Regionskopie, drei die MSR-Halbstücke. Die Probe erzwingt im optionalen Fünf-Fragmente-Fall einen zusätzlichen Helferausfall und verlangt, dass alle beschädigten Halter reparieren. Die Probe mit Dateicodec bestätigte Regional- und MSR-Reparaturen in 8,29 s sowie den Fünf-Fragmente-Pfad in 16,66 s bei Ausfall einer Helferregion. Beide Läufe reparierten alle fünf Halter und endeten mit übereinstimmenden Ledgern. Auf weitere Regionspaare ausweiten.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### HEAL-001d – Snapshot-Wachstum durch ein Zertifikat je ausgegebenem Coin
 - Status: IN_ARBEIT
@@ -732,8 +862,8 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abhängigkeiten: SCALE-001e
 - Abnahme: Snapshotgröße wächst nicht mehr um ein vollständiges Commit-Zertifikat je Coin-Entscheidung (z. B. Zertifikate über Stapel von Entscheidungen oder Verweis auf zertifizierte Registry-Schritte); weiterhin jede Entscheidung beim Import prüfbar; Größenmessung vorher/nachher.
 - Stand: Bisher höchstens 532 bzw. 49 Entscheidungen in 64 MiB. Im AQ7-Labor benötigen acht gemeinsam signierte Entscheidungen bei 308 Sitzen 2.043.679 statt 16.341.816 Byte. Der signierte Laborcheckpoint wird atomar in SQLite installiert und beim Neustart erneut geprüft. Aus dem geprüften Zahlungspräfix und späteren Blöcken entsteht derselbe Folge-Checkpoint wie beim Replay der gesamten Historie.
-- Beleg: [Messung und Grenzen](docs/v32/HEAL_BATCH.md), [Manifesttest](tests/v32/test_decision_batch.py), [Ausgangswerte](research/v32/scale_limits.json)
-- Restarbeit: Netzwerkweiterleitung vollständiger AQ7-Checkpoint-Belege und Import in `omuntad` anbinden. Snapshotgröße einschließlich aller Belege messen.
+- Beleg: [Messung und Grenzen](docs/v32/HEAL_BATCH.md), [Manifesttest](tests/v32/test_decision_batch.py), [Ausgangswerte](research/v32/scale_limits.json), [Replay-Messung](research/v32/heal_replay_memory.json), [Snapshot-Import-RAM](research/v32/heal_snapshot_import_memory.json)
+- Restarbeit: SQLite-Replay sortiert nur Zeilen-IDs, dekodiert Datensätze einzeln und puffert nur noch nicht anwendbare Entscheidungen. Heal gibt den ersten Ledger und Snapshot vor dem Replay frei. Netzwerkweiterleitung vollständiger AQ7-Checkpoint-Belege und Import in `omuntad` anbinden. Snapshotgröße einschließlich aller Belege messen. Der lokale Replay-Vergleich mit 1.024 echt signierten Zahlungen ist in den Einzelmessungen dokumentiert.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -801,16 +931,42 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahmenachweis: `python -m pytest -q tests/v32/test_econ_defaults.py` und `python tools/v32/economics.py` prüfen und reproduzieren Planemission, Kostenkategorien, vollständige Szenarien und die getrennten Reservenaussagen.
 
 ### SYBIL-001 – Wirtschaftlich belastbare Sybil-Resistenz
-- Status: OFFEN
+- Status: ERLEDIGT
 - Priorität: P1
 - Bereich: Zulassung (Forschung)
 - Abhängigkeiten: POCC-001
 - Abnahme: Kosten pro Identität ohne Kapital belegt oder Grenze dokumentiert; Schlüssel, Regionen, IPs oder Tickets nie als unabhängige Menschen gezählt.
-- Stand: OPEN seit v0.26 (Ziel 1); v0.31 empfiehlt Plots, nicht Tresor-Prüfungen ([docs/v31/SYBIL_UND_SPEICHER.md](docs/v31/SYBIL_UND_SPEICHER.md)).
-- Beleg: ausstehend
-- Restarbeit: nach POCC-001.
+- Stand: Das optionale Genesis-Profil `v32-pocc-strict` begrenzt die Gutschrift bei ehrlicher Prüfermehrheit und disjunkten gleichzeitigen Strömen (9,9-Mbit/s-Gegenbeispiel: null statt drei Einheiten). Die letzte abgeschlossene Epoche begrenzt das Gewicht an Stichtag und Wahl. Im strikten Standard mindestens 2,2125 GB beobachtete Nutzdaten je qualifizierter Einheit unter diesen Annahmen, 4,05 GB im gleichmäßigen Modelllauf. Keine positiven Geldgrenzkosten garantiert. Schlüssel, Regionen, IPs und Tickets belegen keine unabhängigen Menschen. Keine allgemeine Sitzproportionalität: Bei zwei freien Sitzen können zwei Kohorten die Aufteilung begünstigen (7.002 statt 6.000 Sitze bei Gewicht 2 gegen 2). Auch bei einem Wechsel pro Wahl hielten sie im Modell 430 von 2.000 Mal gleichzeitig zwei Sitze. §10 belegt den grundlegenden Zielkonflikt. Registry-Test mit 15 zugewiesenen Prüfern: sieben Übertreibungen begrenzt, sieben Auslassungen reduzieren 4,8 auf 0,6 Mbit/s, acht Lügner können eine Einheit vortäuschen. Konfigurationsgebundene Prüfung in src/omunta/audit/sybil.py trennt statische Verfügbarkeit, Quorenschnittmenge und Prüfermehrheit (§13). Vier Tests bestanden. Docker-TCP-Messung (§14) zweimal durchgeführt. Beide Registry-Profile mit k18 geprüft. 3,3 Mbit/s ungleich verteilt ergibt strikt null, ursprünglich eine Einheit. Separater Docker-Test tools/v19/docker_partition.py (accelerated-test): 3→10 mit einem getrennten Guardian, 14 s Stillstand mit zwei, gemeinsamer Stand 23 nach Wiederverbindung. Gleicher Registry-Digest, zwei externe Kontrollannahmen. Ein Betreiber kontrolliert je nach Annahme einen oder alle 28 Sitze. Alle drei statischen Grenzen wechseln im Test. Die strikte Qualifikationsfunktion bestätigt 177 von 180 Epochen für eine, zwei und vier Einheiten. Je Einheit mindestens 2.212.500.000 Nutzbytes im Modell. Fehlende letzte Epoche ergibt trotz gleicher Gesamtmenge null Gewicht. §18 belegt die wirtschaftliche Grenze durch zwei Tarife bei identischen Nachweisen. Gleitende Zeitfenster dürfen nicht addiert werden.
+- Beleg: [Wirtschaftliche Grenze §18](docs/v32/aq7/SYBIL_RESISTANCE.md), [Kontrollszenarien](tests/v32/test_sybil_audit.py), [Analyse §§9–11](docs/v32/aq7/SYBIL_RESISTANCE.md), [Simulation](research/v32/sybil/sybil.json), [Rotation und Vollbesetzung](tests/v32/test_sybil_attacks.py), [Registry und Replay](tests/v32/test_pocc_protocol.py), [Bandbreitenbudget](tests/v32/test_pocc_accounting.py)
+- Restarbeit: Keine zur dokumentierten wirtschaftlichen Grenze. Sitzentscheidung, WAN-Kosten, unabhängige Prüfung und öffentliche Freigabe bleiben unter SYBIL-002 offen.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-19
+- Abnahmenachweis: [§18](docs/v32/aq7/SYBIL_RESISTANCE.md) belegt die Grenze über identische Nachweise mit unterschiedlichen Grenzausgaben. 75 Tests bestanden mit `python -m pytest -q -rs tests/v32/test_sybil_attacks.py tests/v32/test_sybil_audit.py tests/v32/test_unit_rotation.py tests/v32/test_pocc_accounting.py tests/v32/test_pocc_protocol.py`. Keine Identitäts- oder Netzsicherheitsgarantie.
+
+### SYBIL-001a – Aufteilungsneutrale Rotation im Labor
+- Status: ERLEDIGT
+- Priorität: P1
+- Bereich: Zulassung (Forschung)
+- Abhängigkeiten: SYBIL-001
+- Abnahme: Gleiche Sitzbelegung je Betreiber bei beliebiger Aufteilung fester Einheiten, je Region ein Wechsel und eine Wahl Pause. Risiken für AQ7 und Prüfermehrheiten beziffern.
+- Stand: Feste Permutation eindeutiger Einheiten, Schlüsselzuordnung erst nach der Platzvergabe. 256 Zuordnungen von vier Einheiten über sechs Wahlen geprüft. Mehrere Sitze je Betreiber möglich. Kein Konsensprofil. 78.125 regionale Ausfallvektoren mit AQ7 ausgewertet. Exakte Einzelwahlrisiken und Vereinigungsgrenze für einen festen Zyklus. Zyklusprüfung ermittelt die stärkste Koalition je Wahl aus vorausgesetzten Kontrollgruppen und meldet das erste Maximum. Grenze sieben von 28. Prüfbefehl tools/v32/audit_unit_rotation.py mit Exitcodes für Grenze, Überschreitung und Eingabefehler (§12).
+- Beleg: [Modell](src/omunta/v32/unit_rotation.py), [Tests](tests/v32/test_unit_rotation.py)
+- Restarbeit: Keine im festen Labormodell. Protokoll und unabhängige Prüfung bleiben bei SYBIL-002.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
+- Abnahmenachweis: [§12](docs/v32/aq7/SYBIL_RESISTANCE.md), `python -m pytest -q tests/v32/test_unit_rotation.py` 12/12 einschließlich Grenzwerten 41, 31, 23 und 18 von 700 für vier Beispielbudgets.
+
+### SYBIL-002 – Sybil-Annahmen vor öffentlichem Netzbetrieb prüfen
+- Status: IN_ARBEIT
+- Priorität: P1
+- Bereich: Zulassung und öffentliche Freigabe
+- Abhängigkeiten: SYBIL-001, POCC-001, POCC-002
+- Abnahme: Dokumentierte Entscheidung über Vollbesetzung, Mehrfachmandate und Grenzen bei unbekannter gemeinsamer Kontrolle. Unabhängige Prüfung der Annahmen und WAN-Messungen zu ungleichen Strömen, Ausfällen, Prüfermehrheiten und tatsächlichen Kosten. Grenzen in der UI sichtbar (Ö4).
+- Stand: Gegenbeispiele und bedingte Laborgrenzen liegen vor. Kein Nachweis unabhängiger Betreiber, keine Freigabe für öffentliche Netze. Isolierter Planer für 7 × 4 feste Sitzpositionen mit höchstens einem Sitz je belegter Kontrollgruppe. Sechs volle Zyklen für 42 bis 97 Gruppen einschließlich Übergang zum Zyklusanfang geprüft. Jeder geplante Sitz ist an Kontrollgruppe, Einheit und Schlüssel gebunden. Falsche Vorbelegung, doppelte Nominierung und fehlende erneute Qualifikation stoppen den Übergang. Der Plan bindet auch die Warteliste und die absolute Wahlzahl an den Vorgänger. Umordnung unbesetzter Plätze und Sprünge über ganze Perioden werden abgelehnt. CLI prüft das gemeinsame Fehlerbudget vor der Ausgabe. Mit 15 Prüfern höchstens sieben Fehler, mit drei höchstens einer. Ungültige Eingaben liefern keinen Plan. Whitepaper, README und beide Statusseiten benennen die zusätzliche Vertrauensannahme und die Beschränkung auf isolierte Planung. PDF und Webfassung neu gebaut. Entscheidung im isolierten Modell (§19): ein gleichzeitiges Mandat je extern belegter Kontrollgruppe. Bei fehlender Zulassung keine Neubesetzung. 89 Tests bestanden. Das Beispiel mit 43 Gruppen ergibt 172 Wahlen je Zyklus. Neue Genesis v32-pocc-units wählt global je qualifizierter Plot-Einheit mit eigenem Sitzschlüssel, ohne Betreiberlabels, Regionsvorteil bei der Ziehung oder Kohortendeckel. Zwei Registry-Instanzen erreichen nach Freeze, Seal und READY denselben Zustand. Der ältere Kontrollgruppenplaner bleibt ein getrennter Vergleich. CLI weist Kohortenparameter, abweichende Prüferzahl und mehrere Plots im Einheitenprofil zurück. Genesis mit 28 Sitzen erstellt und verifiziert, 75 Regressionstests und drei CLI-Tests bestanden. Negativtests im neuen Profil prüfen geänderte Ticketbindung, abgelaufene Leistung, Sperrfrist und mehrere Plots. Weder Reihenfolge des Snapshots noch Anmelderegion verändert die Ziehung. Umkämpfte Wahl mit acht qualifizierten Einheiten aus derselben Anmelderegion. Sieben Gewinner übernehmen je eine andere Sitzregion, Platz acht bleibt Mitglied, alle 28 Sitze bleiben stimmberechtigt. Protokoll beschreibt Stichtagsbindung, globale Rangfolge, Sitzpriorität, Übergabe und Ausfallgrenzen der Einheitenwahl in beiden Sprachen. README enthält den geprüften Genesis-Aufruf. Website und neu gebautes Whitepaper unterscheiden das Konsensprofil ohne Eigentümerdaten vom externen Offline-Vergleich. §20 trennt feste Gewinner-IDs von unbekannten Betreiberanteilen. Unter gleichverteilter Rangfolge beträgt der Erwartungswert für A von N zugelassenen Einheiten bei k Neuvergaben kA/N. Keine Aussage über unabhängige Betreiber.
+- Beleg: [Konsenstest](tests/v32/test_unit_consensus.py), [Planer](tools/v32/plan_control_rotation.py), [Zyklustests](tests/v32/test_control_rotation.py), [Grenzen §§9–14 und 18](docs/v32/aq7/SYBIL_RESISTANCE.md), [Ö4](docs/v32/FREIGABE.md)
+- Restarbeit: Anteil gemeinsam kontrollierter Kapazität als unbekannt behandeln, Ausfallannahmen und Wechsel unter Last prüfen, unabhängige Prüfung und WAN-Messprotokolle mit Ausfall- und Kostendaten bei unbekannter Kontrolle einholen, UI prüfen.
+- Verantwortlich: Projektleitung und unabhängige Prüfung
+- Aktualisiert: 2026-12-19
 
 ### VAULT-001 – Vom lokalen Modell zum privaten Mehrprozess-Testnetz
 - Status: IN_ARBEIT
@@ -1010,7 +1166,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Berichte zu Skalierung, Vergütung, Geldmodell, Heal, Vault, Grenzen, Testbericht, Abnahmematrix und Abschluss (Q7, PoCC, Rotation-Mathematik liefert der parallele Thread).
 - Stand: Vorhanden: SKALIERUNG, VERGUETUNG, ROTATION_HORIZONT, HEAL_UND_TRESOR_BESTAND, HEAL_BATCH, TRESOR_DIENST, TRESOR_VARIANTEN, FREIGABE, ECASH_SCHNITTSTELLEN, OMUNTA_ORG_STATUS_ENTWURF, ABSCHLUSSBERICHT; Geldmodell in aq7/ECONOMIC_SECURITY; Q7 und PoCC unter docs/v32/aq7; Testbericht unter research/v32. Neu: aus TODO.md erzeugte Abnahmematrix mit Generator und Test; Abschlussbericht um belegte Ergebnisse vom 2026-12-18 ergänzt (ECON, ROT, POCC, VAULT).
 - Beleg: [Abnahmematrix](docs/v32/ABNAHMEMATRIX.md), [Generator](tools/v32/acceptance_matrix.py), [Test](tests/v32/test_acceptance_matrix.py), [Abschlussbericht](docs/v32/ABSCHLUSSBERICHT.md), [Testbericht](research/v32/TEST_REPORT_V32.md)
-- Restarbeit: Testbericht nach der nächsten Gesamtregression erneuern; Q7-Wiederanlaufbericht (eigener Thread) verlinken; Review.
+- Restarbeit: Q7-Wiederanlaufbericht ist verlinkt, Abnahmematrix aktualisiert, Zwischenstand im Abschlussbericht belegt. Testbericht nach der nächsten Gesamtregression erneuern und Review durchführen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
@@ -1051,16 +1207,16 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-17
 
 ### RELEASE-001b – Reproduzierbare Builds und gehashte Abhängigkeiten
-- Status: OFFEN
+- Status: IN_PRUEFUNG
 - Priorität: P1
 - Bereich: Freigabe
 - Abhängigkeiten: keine
 - Abnahme: Zwei unabhängige Builds ergeben identische Artefakte; Abhängigkeiten mit Hashes gepinnt (ROADMAP G8, KNOWN_LIMITATIONS Nr. 14).
-- Stand: nur SBOM und Prüfsummen
-- Beleg: ausstehend
-- Restarbeit: Build-Vergleich.
+- Stand: Zwei isolierte Builds derselben Revision erzeugen byte-identische Wheels und kanonische Quellarchive. Ein Wheel aus dem Quellarchiv stimmt ebenfalls überein. Build- und CPython-3.12-Laufzeitpakete für Linux x86-64/AArch64 und macOS arm64 sind mit SHA256 gepinnt. Native x86-64-Installation und ML-DSA-65-Signaturtest sind grün.
+- Beleg: [Paketwerkzeug](tools/release/build_package.py), [Build-Hashes](requirements-build.txt), [Laufzeit-Hashes](requirements-runtime-python312.txt), [Build-Messung](research/v32/release_package_reproducibility.json)
+- Restarbeit: Reproduzierbare Container-Artefakte und unabhängige Hardware-Builds. AArch64 und macOS auf echten Geräten ausführen.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-18
 
 ### RELEASE-001c – Statusentwurf für Omunta.org
 - Status: IN_PRUEFUNG
@@ -1194,6 +1350,84 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-19 | SYBIL-002 | IN_ARBEIT | §20 trennt feste Gewinner-IDs von unbekannten Betreiberanteilen. Unter gleichverteilter Rangfolge beträgt der Erwartungswert für A von N zugelassenen Einheiten bei k Neuvergaben kA/N. Keine Aussage über unabhängige Betreiber. | Externe Belege und WAN offen. |
+| 2026-12-19 | SYBIL-002 | IN_ARBEIT | README enthält den geprüften Genesis-Aufruf. Website und neu gebautes Whitepaper unterscheiden das Konsensprofil ohne Eigentümerdaten vom externen Offline-Vergleich. | Externe Belege und WAN offen. |
+| 2026-12-19 | SYBIL-002 | IN_ARBEIT | Protokoll beschreibt Stichtagsbindung, globale Rangfolge, Sitzpriorität, Übergabe und Ausfallgrenzen der Einheitenwahl in beiden Sprachen. | Externe Belege und WAN offen. |
+| 2026-12-19 | SYBIL-002 | IN_ARBEIT | Umkämpfte Wahl mit acht qualifizierten Einheiten aus derselben Anmelderegion. Sieben Gewinner übernehmen je eine andere Sitzregion, Platz acht bleibt Mitglied, alle 28 Sitze bleiben stimmberechtigt. | Externe Belege und WAN offen. |
+| 2026-12-19 | SYBIL-002 | IN_ARBEIT | Negativtests im neuen Profil prüfen geänderte Ticketbindung, abgelaufene Leistung, Sperrfrist und mehrere Plots. Weder Reihenfolge des Snapshots noch Anmelderegion verändert die Ziehung. | Externe Belege und WAN offen. |
+| 2026-12-19 | SYBIL-002 | IN_ARBEIT | CLI weist Kohortenparameter, abweichende Prüferzahl und mehrere Plots im Einheitenprofil zurück. Genesis mit 28 Sitzen erstellt und verifiziert, 75 Regressionstests und drei CLI-Tests bestanden. | Externe Belege und WAN offen. |
+| 2026-12-19 | SYBIL-002 | IN_ARBEIT | Neue Genesis v32-pocc-units wählt global je qualifizierter Plot-Einheit mit eigenem Sitzschlüssel, ohne Betreiberlabels, Regionsvorteil bei der Ziehung oder Kohortendeckel. Zwei Registry-Instanzen erreichen nach Freeze, Seal und READY denselben Zustand. Der ältere Kontrollgruppenplaner bleibt ein getrennter Vergleich. | Externe Belege und WAN offen. |
+| 2026-12-19 | SYBIL-002 | IN_ARBEIT | Entscheidung im isolierten Modell (§19): ein gleichzeitiges Mandat je extern belegter Kontrollgruppe. Bei fehlender Zulassung keine Neubesetzung. 89 Tests bestanden. Das Beispiel mit 43 Gruppen ergibt 172 Wahlen je Zyklus. | Externe Belege und WAN offen. |
+| 2026-12-19 | SYBIL-002 | IN_ARBEIT | Whitepaper, README und beide Statusseiten benennen die zusätzliche Vertrauensannahme und die Beschränkung auf isolierte Planung. PDF und Webfassung neu gebaut. | Externe Belege und WAN offen. |
+| 2026-12-19 | SYBIL-002 | IN_ARBEIT | CLI prüft das gemeinsame Fehlerbudget vor der Ausgabe. Mit 15 Prüfern höchstens sieben Fehler, mit drei höchstens einer. Ungültige Eingaben liefern keinen Plan. | Externe Belege und WAN offen. |
+| 2026-12-19 | SYBIL-002 | IN_ARBEIT | Der Plan bindet auch die Warteliste und die absolute Wahlzahl an den Vorgänger. Umordnung unbesetzter Plätze und Sprünge über ganze Perioden werden abgelehnt. | Externe Belege und WAN offen. |
+| 2026-12-19 | SYBIL-002 | IN_ARBEIT | Jeder geplante Sitz ist an Kontrollgruppe, Einheit und Schlüssel gebunden. Falsche Vorbelegung, doppelte Nominierung und fehlende erneute Qualifikation stoppen den Übergang. | Externe Belege und WAN offen. |
+| 2026-12-19 | SYBIL-002 | IN_ARBEIT | Isolierter Planer für 7 × 4 feste Sitzpositionen mit höchstens einem Sitz je belegter Kontrollgruppe. Sechs volle Zyklen für 42 bis 97 Gruppen einschließlich Übergang zum Zyklusanfang geprüft. | Externe Belege und WAN offen. |
+| 2026-12-19 | SYBIL-001 | ERLEDIGT | Forschungsabnahme über dokumentierte wirtschaftliche Grenze. 75 Tests bestanden. README und beide Statusseiten benennen die Einschränkung. | Öffentliches Netz bleibt unter SYBIL-002 gesperrt. |
+| 2026-12-19 | SYBIL-001a | ERLEDIGT | Verweis auf die Betriebsprüfung aktualisiert. Rotationstests erneut bestanden. | SYBIL-002 bleibt offen. |
+| 2026-12-19 | SYBIL-002 | OFFEN | Öffentliche Betriebsnachweise und Sitzentscheidung gesondert in Ö4 nachverfolgt. | Keine Netzfreigabe. |
+| 2026-12-19 | SYBIL-001 | IN_PRUEFUNG | §18 belegt die wirtschaftliche Grenze durch zwei Tarife bei identischen Nachweisen. Gleitende Zeitfenster dürfen nicht addiert werden. | Externe Nachweise offen. |
+| 2026-12-19 | SYBIL-001 | IN_PRUEFUNG | Die strikte Qualifikationsfunktion bestätigt 177 von 180 Epochen für eine, zwei und vier Einheiten. Je Einheit mindestens 2.212.500.000 Nutzbytes im Modell. Fehlende letzte Epoche ergibt trotz gleicher Gesamtmenge null Gewicht. | Externe Nachweise offen. |
+| 2026-12-19 | SYBIL-001 | IN_PRUEFUNG | Gleicher Registry-Digest, zwei externe Kontrollannahmen. Ein Betreiber kontrolliert je nach Annahme einen oder alle 28 Sitze. Alle drei statischen Grenzen wechseln im Test. | Externe Nachweise offen. |
+| 2026-12-18 | POCC-002e | IN_PRUEFUNG | Bedingten Nachweis für sieben frühe Ausfälle und Grenzen von Version 3 ergänzt. | Netz, Verwahrung, unabhängige Prüfung und Konsensintegration offen. |
+| 2026-12-18 | POCC-002g | ERLEDIGT | Abdeckung, Eindeutigkeit, Kosten und Grenzen in §17 dokumentiert. | Konsens und Netz bleiben POCC-002e. |
+| 2026-12-19 | POCC-002 | IN_PRUEFUNG | Im v32-Lauf scheiterte test_operator_envelopes an zwei chiapos-Lesezugriffen über das k18-Dateiende. Bei genau diesem 9998-Byte-Lesefehler überspringt der Laborprover die betroffene Herausforderung mit Warnung. Auf demselben Plot prüfte die Registry 15 von 15 gelieferten Beweisen bei geforderten vier. Fünf Operator-Tests bestanden. Andere Fehler und k32 bleiben unverändert. | WAN-Prüfung offen. |
+| 2026-12-19 | POCC-002c | IN_ARBEIT | Jede lokale Messung weist die verbleibende Zeit nach Verifikation in Nanosekunden aus. Grenztests bei −1, 0 und +1 ns prüfen die Frist und die unabhängige Mindestbeweiszahl. | Komprimiertes k32 fehlt. |
+| 2026-12-19 | POCC-002a | IN_PRUEFUNG | Abschnitt 11 dokumentiert Meldeausfälle und Nutzlast über 180 Epochen einschließlich Vorlauf. Unterhalb der Mehrheit genügt keine Senderate. | WAN-Prüfung offen. |
+| 2026-12-19 | POCC-002a | IN_PRUEFUNG | Vier Lastfälle des strikten Profils geprüft. Bei gleichmäßiger Übertragung und maximal zulässigem Schweigen steigt der Bedarf je Einheit von 7,5 auf 15 Mbit/s für drei Sitze und von 9,375 auf 75 Mbit/s für 15 Sitze. | WAN-Prüfung offen. |
+| 2026-12-19 | POCC-002a | IN_PRUEFUNG | strict_window_plan berechnet die nötige Nutzlast bei schweigenden Empfängern. Bytegenaue Schwellentests für 1 bis 15 Sitze und jede zulässige Ausfallzahl bestanden. | WAN-Prüfung offen. |
+| 2026-12-19 | POCC-002a | IN_PRUEFUNG | Median-Garantie in beiden Sprachfassungen auf übereinstimmende ehrliche Meldungen begrenzt. | WAN-Prüfung offen. |
+| 2026-12-19 | BASE-001i | IN_PRUEFUNG | Drei v32-Läufe und isolierter Prozesslauf mit [Einheiten und Durchsatz](research/v32/sybil/registry-runs.json). Letzter v32-Lauf 395 bestanden. In allen zwölf Varianten A, B1 und B2 je eine Einheit, C und D null. | WAN und Vergleich der Verteiler offen. |
+| 2026-12-19 | BASE-001i | IN_PRUEFUNG | Der Registry-Test liest die archivierten C3-Werte direkt. Mit derselben Überhöhung erhält v32-pocc-strict null Einheiten. | WAN und Vergleich der Verteiler offen. |
+| 2026-12-19 | BASE-001i | IN_PRUEFUNG | 24 Loopback-Messungen in [Rohdaten](research/v32/sybil/relay-skew.json). Schwelle mit überhöhter Meldung auf 50ed506 zweimal erreicht, mit FIFO in zwölf Versuchen nie. | WAN und Vergleich der Verteiler offen. |
+| 2026-12-19 | BASE-001i | IN_PRUEFUNG | Die Wiederholung mit 50ed506 reproduziert die C3-Zuteilung. Registry-Test mit gemessenen 1941504, 1781760 und 3919872 bit/s ergibt null Einheiten, mit erster Meldung mal 20 eine Einheit. | WAN und historische Ursache offen. |
+| 2026-12-19 | BASE-001i | IN_PRUEFUNG | Fehlt die Startbestätigung eines Prüfers, Relays oder Senders, bricht der Versuch mit Angabe der Rolle ab. Alle drei Fälle sind getestet. | WAN und historische Ursache offen. |
+| 2026-12-19 | BASE-001i | IN_PRUEFUNG | Bei ausbleibendem Messergebnis räumt der Treiber Prüfer, Relays, Sender und Warteschlangen auch im Fehlerpfad auf. | WAN und historische Ursache offen. |
+| 2026-12-19 | BASE-001i | IN_PRUEFUNG | Verbindungsende und Timeout ohne Nutzdaten ergeben jetzt content_ok=false und null Messbytes. | WAN und historische Ursache offen. |
+| 2026-12-19 | BASE-001i | IN_PRUEFUNG | Ein deterministischer Empfangstest prüft beide inklusiven Fenstergrenzen und die Zuordnung unmittelbar benachbarter Blöcke. | WAN und historische Ursache offen. |
+| 2026-12-19 | BASE-001i | IN_PRUEFUNG | Der JSON-Export speichert die Bytebilanz für gemeinsame und getrennte Fenster. | WAN und historische Ursache offen. |
+| 2026-12-18 | POCC-002g | IN_ARBEIT | Lokaler Stichtagswähler prüft die Abdeckung vor der Signatur. Die SQLite-Sperre pro Kette, Epoche und Schlüssel übersteht das Wiederöffnen. 19 Beacon-Tests bestanden. | Nachweise und Annahmen dokumentieren. |
+| 2026-12-18 | POCC-002g | IN_ARBEIT | Bei Vollbesetzung 10.000.731 Bytes Quittungen, maximal 769.287 je Liste. Ohne die Sitze 6 bis 13 reicht AQ7, die Abdeckungsprüfung verweigert jedoch die Freigabe. | Nachweise dokumentieren. |
+| 2026-12-18 | POCC-002g | IN_ARBEIT | Ein gemeinsames AQ7-Zertifikat bindet alle 13 Listen. Im Versuch mit sieben frühen Ausfällen: 5.617.016 Bytes Quittungen, größte Liste 469.894 Bytes. | Grenzfälle und vollständige Belegung prüfen. |
+| 2026-12-18 | POCC-002g | IN_ARBEIT | 13 Paarungen und Abdeckung aller 14er-Mengen geprüft. | Fixierung und Messung. |
+| 2026-12-18 | POCC-002f | ERLEDIGT | Modell mit 1.001 Gruppen, Z3 und 500 Paarvergleichen geprüft. | Integration unter POCC-002e. |
+| 2026-12-18 | POCC-002e | IN_PRUEFUNG | Version 2 mit 1.001 Vierergruppen von Paaren, drei frühe Paarverluste toleriert, vier können blockieren. 500 identische Wertepaare trotz sieben später Ausfälle, jeweils 0,576 Sitze. | Unabhängige Prüfung und Integration offen. |
+| 2026-12-18 | POCC-002e | IN_ARBEIT | AQ7-Fixierung mit signierter Bindung und Z3-Quorenschnitt geprüft. Bei 136 Gruppen kann bereits eine vorab fehlende Quittung von Sitz 0 die öffentliche Abdeckungsprüfung verhindern. | Abdeckung bei Frühausfällen verbessern. |
+| 2026-12-18 | POCC-002e | IN_ARBEIT | 500 Ziehungen mit öffentlicher Testbelegung: vollständige Öffnung und sieben schweigende Verwahrer liefern 500 identische Wertepaare, jeweils 0,654 Angreifersitze. Referenz 0,608 und 0,956. | Fixierung absichern, Modellannahmen und Grenzen dokumentieren. |
+| 2026-12-18 | POCC-002e | IN_ARBEIT | Öffentliche Prüfung exposure_witness erkennt eine potentiell vollständig informierte Siebenergruppe bei zensierter Fixierung. 128 Teilnahmefälle vor Stichtag einer festen Koalition geprüft. | Rechtzeitige Aufnahme ehrlicher Quittungen unabhängig absichern. |
+| 2026-12-18 | POCC-002e | IN_ARBEIT | ML-DSA-Sammelquittungen, eindeutige Fixierung und vollständige Öffnung in src/omunta/v32/beacon_lab.py. Alle 136 Gruppen mit jeweils sieben ausgefallenen Verwahrern geprüft. | Grenzen der Fixierung und Vergleich mit sybil.json prüfen. |
+| 2026-12-18 | POCC-002e | IN_ARBEIT | Laborversuch mit 136 Gruppen zu acht Sitzen. Alle 1.184.040 Siebener-Fehlermengen und Z3 bestätigen eine vollständig ehrliche Gruppe sowie mindestens einen ehrlichen Sitz je Gruppe. | Signierte Speicherung und Öffnung am festen Stichtag prüfen. |
+| 2026-12-18 | POCC-002b | ERLEDIGT | Dokumentierte Netzobergrenze einschließlich strikter Fensterplanung geprüft. | WAN separat unter POCC-001 und POCC-002a. |
+| 2026-12-18 | POCC-002 | IN_PRUEFUNG | Commit/Reveal mit privatem Journal, Wiederaufnahme und Fristprüfung auf Basis lokaler Node-Daten. Strikter omuntad nahm das Commitment in den Mempool auf. Registry-Test prüft die Öffnung. | Absichtliches Zurückhalten bleibt möglich (POCC-002e). |
+| 2026-12-18 | POCC-002 | IN_PRUEFUNG | report/combine signieren lokal gemessene Bytezahlen und prüfen Sitz, Mehrheit, Signatur und Mitglieder vor der Einreichung. Registry-Test mit manipulierten Raten. | Messwerte müssen unabhängig geprüft werden. |
+| 2026-12-18 | POCC-002 | IN_PRUEFUNG | omunta pocc keygen/plot/register/prove mit lokalem k18-Plot und Registry verifiziert. | Prüferwerkzeug und externe Tests fehlen. |
+| 2026-12-18 | POCC-002 | IN_PRUEFUNG | GET /v1/pocc?cred=ID liefert öffentliche Aufgaben je Zulassung, einschließlich Frist und Prüferzuweisung. Registry-Test und E2E 30/30 bestanden. | Lokale Werkzeuge anbinden. |
+| 2026-12-18 | POCC-002 | IN_PRUEFUNG | CLI --pocc-probers für Genesis und Devnet. 28 lokale Genesis-Dateien mit gleicher Prüfsumme und 15 Prüfern verifiziert. | Prover und Prüfer anbinden. |
+| 2026-12-18 | POCC-002 | IN_PRUEFUNG | Prover verwirft fremde Plots auch mit python -O (test_pocc_deadline.py). | Node-Werkzeuge und Folgeaufgaben. |
+| 2026-12-18 | SYBIL-001 | IN_PRUEFUNG | Separater Docker-Test tools/v19/docker_partition.py (accelerated-test): 3→10 mit einem getrennten Guardian, 14 s Stillstand mit zwei, gemeinsamer Stand 23 nach Wiederverbindung. | Keine PoCC-WAN-Abnahme. |
+| 2026-12-18 | SYBIL-001 | IN_PRUEFUNG | Docker-TCP-Messung (§14) zweimal durchgeführt. Beide Registry-Profile mit k18 geprüft. 3,3 Mbit/s ungleich verteilt ergibt strikt null, ursprünglich eine Einheit. | Anwendungsverzögerung auf einem Host, WAN bleibt offen. |
+| 2026-12-18 | SYBIL-001 | IN_PRUEFUNG | Konfigurationsgebundene Prüfung in src/omunta/audit/sybil.py trennt statische Verfügbarkeit, Quorenschnittmenge und Prüfermehrheit (§13). Vier Tests bestanden. | Reale Kontrollgruppen und WAN-Ausfälle unabhängig belegen. |
+| 2026-12-18 | SYBIL-001a | ERLEDIGT | Feste Einheiten, Zyklusprüfung und exakte Einzelwahlrisiken in §12 reproduziert. | Keine Übertragung auf die Protokollwahl. |
+| 2026-12-18 | SYBIL-001a | IN_PRUEFUNG | Prüfbefehl tools/v32/audit_unit_rotation.py mit Exitcodes für Grenze, Überschreitung und Eingabefehler (§12). | Risikotabelle ergänzen. |
+| 2026-12-18 | SYBIL-001a | IN_PRUEFUNG | Zyklusprüfung ermittelt die stärkste Koalition je Wahl aus vorausgesetzten Kontrollgruppen und meldet das erste Maximum. Grenze sieben von 28. | Externe Zuordnung ist keine Protokolleigenschaft. |
+| 2026-12-18 | SYBIL-001a | IN_PRUEFUNG | 78.125 regionale Ausfallvektoren mit AQ7 ausgewertet. Exakte Einzelwahlrisiken und Vereinigungsgrenze für einen festen Zyklus. | Grenzen und Voraussetzungen dokumentieren. |
+| 2026-12-18 | SYBIL-001a | IN_PRUEFUNG | Rotation fester Einheiten gegen alle 256 Zuordnungen geprüft. | AQ7-Risiko berechnen. |
+| 2026-12-18 | SYBIL-001 | IN_PRUEFUNG | Registry-Test mit 15 zugewiesenen Prüfern: sieben Übertreibungen begrenzt, sieben Auslassungen reduzieren 4,8 auf 0,6 Mbit/s, acht Lügner können eine Einheit vortäuschen. | Anteil kontrollierter Sitze begrenzen. |
+| 2026-12-18 | SYBIL-001 | IN_PRUEFUNG | Keine allgemeine Sitzproportionalität. Grenze und Prüfbedingungen in §§9–11 zusammengeführt. | Sitzmodell, unabhängige Prüfung und WAN-Kosten bleiben offen. |
+| 2026-12-18 | SYBIL-001 | IN_PRUEFUNG | Strikter Standard je Einheit: mindestens 2,2125 GB beobachtete Nutzdaten unter §9, gleichmäßiger Modelllauf 4,05 GB (§11). | Unabhängige WAN-Messung, externe Prüfung und Entscheid zum Sitzmodell fehlen. |
+| 2026-12-18 | SYBIL-001 | IN_PRUEFUNG | §10 zeigt die Grenze: zwei verschiedene Gewinner bei Vollbesetzung, Gewicht 2+1, nach Aufteilung 4/3 statt 1 Sitz im Erwartungswert. | Vertrauens- und Quorummodell unabhängig prüfen. |
+| 2026-12-18 | SYBIL-001 | IN_PRUEFUNG | Striktes Wahlgewicht höchstens die zuletzt nachgewiesenen Einheiten an Stichtag und Wahl. Laufende Mandate bleiben bestehen. | Mehrplatzvorteil und WAN-Ausfälle bewerten. |
+| 2026-12-18 | SYBIL-001 | IN_PRUEFUNG | Signierte Meldungen 6/6/100 ergeben strikt 4 Mbit/s, 6/6/fehlend nur 2. Zwei Lügner können weiterhin überhöhen. Replay beider Profile stimmt überein. | Unabhängige Messungen fehlen. |
+| 2026-12-18 | SYBIL-001 | IN_PRUEFUNG | Genesis-Profil v32-pocc-strict begrenzt Bandbreite ohne Toleranz bei ehrlicher Prüfermehrheit und disjunkten gleichzeitigen Strömen (tests/v32/test_pocc_protocol.py). | Verweigerung, Rotation und WAN prüfen. |
+| 2026-12-18 | SYBIL-001 | IN_PRUEFUNG | Vier Sitze, ein Wechsel je Wahl und eine Wahl Pause: zwei getrennte Kohorten halten in 430 von 2.000 Modellwahlen beide Sitze gleichzeitig, eine Kohorte nie. | Gegenmaßnahmen und WAN-Kosten prüfen. |
+| 2026-12-18 | SYBIL-001 | IN_PRUEFUNG | Zwei freie Sitze mit Kohortenfilter in tests/v32/test_sybil_attacks.py: gleiche Kohorte 6.000, verschiedene 7.002. | Reguläre Rotation prüfen. |
+| 2026-12-19 | BASE-001i | IN_PRUEFUNG | Die Prozessprobe trennt Bytes vor, im und nach dem Fenster sowie verworfene Nutzdaten. Der Test bilanziert jeden einzelnen Strom. | WAN und historische Ursache offen. |
+| 2026-12-18 | POCC-002e | IN_ARBEIT | VDF und Threshold-ML-DSA bewertet (§8). 32 verschiedene gültige Signaturen. Modell mit 0,608 und 0,956 Plätzen reproduziert. Höheres Minimum erlaubt Ersatzwertwahl. | Extern geprüftes eindeutiges Post-Quanten-Verfahren und Ausfalltests fehlen. Zurückhalten bleibt wirksam. |
+| 2026-12-18 | POCC-002c | IN_ARBEIT | Lokale 20-s-Messung mit Registry-Verifikation, 20/20 unkomprimierte k18-Läufe bestanden ([Daten](research/v32/sybil/deadline-k18.json)). | Komprimierte ticketgebundene k32-Plots auf geeigneter Hardware messen. Gemeinsame späte Herausforderung und Zeitbelege prüfen. |
+| 2026-12-18 | POCC-002a | IN_PRUEFUNG | Konservative Untergrenze für ungleiche Ströme im Labor geprüft (tests/v32/test_pocc_accounting.py). Drei ehrliche gleichmäßige Ströme erfordern 7,275 Mbit/s. Kein Konsenswechsel. | BASE-001i bleibt offen. Verweigerungsrisiko, Kosten, gleichzeitige disjunkte Übertragung und verteilte WAN-Prüfer bewerten. |
+| 2026-12-18 | SYBIL-001 | IN_PRUEFUNG | Registry mit synthetischen ungleichen Strömen: 3 Einheiten bei 9,9 Mbit/s. Gegenbeispiel vor Kohortenfilterung: Gewicht 2 gegen 2, zwei Plätze, aufgeteilt 7.002 statt 6.000 Plätze bei 6.000 Seeds. | Mehrplatzvorteil begrenzen, asymmetrische Ströme, externe Prüfung und WAN-Kosten untersuchen. |
+| 2026-12-18 | BASE-001i | IN_PRUEFUNG | Gemeinsamer Zeitursprung und FIFO-Reservierung. Lastlauf inflate-sybil mit drei Meldungen, Median, Abstand und Aggregat in [Messdaten](research/v32/sybil/inflate-sybil.json): C erhielt 0 Einheiten, 8,002 Mbit/s empfangen. | Wiederholte repositoryweite Gesamtläufe und WAN-Prüfung. Ungleichverteilung reproduziert, Anteil weiterer Timing-Effekte offen. |
+| 2026-12-18 | POCC-002b | IN_PRUEFUNG | Planungsgrenze je Prüfer und Gegenbeispiel zur Gleichverteilung dokumentiert (600 statt 5.600 bei einem Trio). | Lastverteilung und asymmetrische Ströme im WAN prüfen. |
 | 2026-12-17 | TODO-001 | neu: IN_ARBEIT | TODO.md als einzige Liste angelegt; offene Punkte aus ROADMAP, KNOWN_LIMITATIONS, docs/v26/NEXT_STEPS, docs/v028 §8, docs/heal/STATUS §5 und docs/v31 übernommen | CI, Regeln, Verlinkung |
 | 2026-12-17 | Q7-001, Q7-002, Q7-003, POCC-001 | neu: IN_ARBEIT | dem parallelen Thread „Build v0.32 Adaptive Q7 und PoCC“ (`dev-adaptive-q7`) zugeordnet | Ergebnisse beim Zusammenführen eintragen |
 | 2026-12-17 | TODO-001a, TODO-001c, TODO-001d | → ERLEDIGT | Prüfer, Hook und Regeln mit 30 Tests belegt | – |
@@ -1294,3 +1528,75 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | BASE-001g | neu: ERLEDIGT | Profiltest leitet AQ7-Profile aus `AQ7_PROFILES` ab; Stapelprofil wurde fälschlich als Dual-Profil geprüft | – |
 | 2026-12-18 | DOC-003 | neu: IN_ARBEIT | Regeln zweisprachig; englische Fassungen für docs/v32 und docs/v32/aq7 | heal, v31, v028, research/v32, README |
 | 2026-12-18 | DOC-003 | IN_ARBEIT → IN_PRUEFUNG | englische Fassungen auch für docs/heal, docs/v31, docs/v028 und research/v32 (insgesamt 44); Dokumentationsindex und README auf die englischen Fassungen umgestellt | Durchsicht durch Eigentümer |
+| 2026-12-18 | SCALE-001d | IN_PRUEFUNG | Große AQ7-Genesis lässt sich in begrenzten Deklarationszeilen speichern und am selben Fingerprint laden. 84-Sitze-Datei, falscher Pin, Abbruch und zusätzliche Daten geprüft. | Mehrprozessstart, API und Wallet-Abruf |
+| 2026-12-18 | Q7-003b | ERLEDIGT | Beide Profile pausieren bei acht Ausfällen und laufen in jeweils drei Wiederholungen nach Rückkehr eines Sitzes weiter. Beide 14/14-Partitionen heilen mit übereinstimmenden zertifizierten Verläufen. | – |
+| 2026-12-18 | SCALE-001d | IN_PRUEFUNG | Genesis-API liefert bei großen AQ7-Dateien einen Kopf und Seiten mit höchstens 16 Deklarationen. 84-Sitze-Abruf bleibt je Antwort unter 2 MiB und rekonstruiert den vollständigen Fingerprint. | Wallet-Abruf und Mehrprozessmessung |
+| 2026-12-18 | SCALE-001d | IN_PRUEFUNG | Wallet lädt 84 Deklarationen von einem echten lokalen Daemon, prüft Fingerprint vor atomarer Dateiübernahme und verwirft falsche Seiten oder abgebrochene Cache-Schreibvorgänge. | Mehrprozess-Konsens und UI bei großen Geometrien |
+| 2026-12-18 | SCALE-001h | IN_ARBEIT | Native AQ7-Registry-COMMIT-Zertifikate über begrenzte Teile rekonstruiert und vom eigentlichen Quorumprüfer verifiziert. Wiederverbindung nach Abbruch mit 336 Signaturen geprüft. | omuntad-Integration und Prozessprüfung |
+| 2026-12-18 | SCALE-001i | IN_ARBEIT | 84-Sitze-Probe dokumentiert Startgrenze im Vier-CPU-Labor. Probe stoppt jetzt nach verfehlter Startfrist und signalisiert alle Daemons vor der gemeinsamen Wartefrist. | Wiederholung mit kontrollierter Last und Pufferdiagnose |
+| 2026-12-18 | SCALE-001h | IN_ARBEIT | Je Aussage und Runde sind zwei parallele Zertifikatsabrufe erlaubt. Eine dritte Quelle wartet auf Abschluss oder Abbruch; Speicher wächst damit linear zur Zertifikatsgröße. | Teilabruf nach Abbruch und Daemon-Routing |
+| 2026-12-18 | SCALE-001h | IN_ARBEIT | Native Registry-Zertifikate nach Verbindungsabbruch ab dem ersten fehlenden Teil abgerufen. Abweichendes Wiederholungsangebot abgewiesen, vollständiges Quorum nach Zusammenbau geprüft. | omuntad-Routing und Prozessprüfung |
+| 2026-12-18 | SCALE-001f | IN_ARBEIT | Collector sammelt pro Lieferstapel je Sitz eine gültige Bestätigung. AQ7-Regionalzähler werden inkrementell gepflegt und treffen dieselbe Entscheidung wie die Registry. | Automatische Angebote und Antworten im Node |
+| 2026-12-18 | SCALE-001f | IN_ARBEIT | omuntad sammelt Lieferbestätigungen automatisch. Guardians bestätigen nur selbst beobachtete Fragmente. 28 Guardians und zwei Full Nodes nahmen einen automatisch signierten Stapel mit beiden Lieferungen in Schritt 1 auf. | Wiederholbare Probe, Fallback-Last und Teilnachrichten |
+| 2026-12-18 | BASE-001g | ERLEDIGT | Nach Integration von v32-pocc prüft der AQ7-Profiltest die Regel aller registrierten AQ7-Profile einschließlich des neuen Profils. | – |
+| 2026-12-18 | POCC-002 | neu: IN_ARBEIT | Genesis-Profil `v32-pocc`: Ticket-/Plotbindung, chiapos-Prüfung in jeder Replik, Antwortfrist, zugewiesene Bandbreitenprober, Haushaltsdeckel, PoCC-Qualifikation, gewichtete Guardian-Verlosung, eigene Genesis-Kohorte; 18 Registry-Tests. | Simulationen, Mehrprozesslauf, Doku |
+| 2026-12-18 | POCC-002 | IN_ARBEIT | Mehrprozesslauf mit Prober-, Relay- und Prover-Prozessen durch die Registry: ehrliche Mitglieder je eine Einheit, Sybil-Gruppen hinter einem Uplink keine; getrennte Fenster vervielfachen einen Uplink. | Simulationen, Doku |
+| 2026-12-18 | SCALE-001f | IN_ARBEIT | Reproduzierbare Mehrprozessprobe mit automatischer Sammlung vergütet zwei Lieferungen. 19 Bestätigungen, 139.591 Byte, übereinstimmende Historie und atomgenaue Geldmenge. | Fallback, Neustart und Teilnachrichten |
+| 2026-12-18 | ROT-001e | OFFEN → IN_PRUEFUNG | Eigene Genesis-Kohorte im Simulator und im Profil v32-pocc; gegen F mit identischen Kriterien verglichen: früher Bewerber wartet 0 Wahlen, 308 Sitze längste offene Wartezeit 503 statt 32.255 Wahlen. | Eigentümerentscheidung |
+| 2026-12-18 | SCALE-001f | IN_ARBEIT | Im Stapelprofil verlangt die erste rechtzeitige Fragmentlieferung keine Einzelbestätigung. Der Wiederholungsversuch aktiviert den Altpfad. Tests prüfen beide Nachrichtenformen und tatsächlichen Fragmentbesitz. | Mehrprozess-Fallback messen und Teilnachrichten anbinden |
+| 2026-12-18 | SCALE-001i | IN_ARBEIT | AQ7-Collector reserviert pro Instanz und berechtigtem Sitz höchstens einen Eintrag für gültige Registry-COMMIT-Stimmen. Bei 56, 84 und 112 Sitzen entstehen Zertifikate ohne Neuzustellung. | Mehrprozessmessung unter kontrollierter Last |
+| 2026-12-18 | HEAL-001b | IN_ARBEIT | Dateiindex und einzeln prüfbare Merkle-Pfade für ein Fragment über 65 MiB geprüft. Falsche Daten, vertauschte Positionen, unpassende Pfade und unvollständige Dateien werden abgewiesen. | Layout-Signatur, Node-Abruf und Prozessabnahme |
+| 2026-12-18 | BASE-001d | IN_PRUEFUNG | Vollständige Zwischenregression auf 1e00f7c mit 2.027 bestandenen Tests, einem tmpfs-Skip und 30/30 E2E-Schritten. Beide Manifeste und TODO geprüft. | Auf dem tatsächlichen Endstand wiederholen |
+| 2026-12-18 | POCC-002 | IN_ARBEIT → IN_PRUEFUNG | Angriffssimulationen und Auswertung SYBIL_RESISTANCE (DE/EN): proportional, Aufteilen neutral, Eigenhandel und Wechselgruppen wirkungslos; Grenzen Douceur, Prüfervertrauen, Prüferkapazität, GPU-Neuberechnung. | S0-Entscheidung, POCC-002a–d |
+| 2026-12-18 | SYBIL-001 | OFFEN → IN_PRUEFUNG | Kosten je Identität an Plot und Upload gebunden, Grenze (Douceur, proportionaler Vorteil) mit Simulationen und Mehrprozesslauf dokumentiert. | externe Prüfung, Feldkosten |
+| 2026-12-18 | POCC-002a, POCC-002b, POCC-002c, POCC-002d | neu: OFFEN | Offene Punkte aus der Sybil-Auswertung: mehrere Prüfer, Prüferkapazität, kurze Antwortfrist und komprimierte Plots, Beacon ohne Leiter-Einfluss. | – |
+| 2026-12-18 | SCALE-001i | IN_ARBEIT | Puffer überholter Instanzen geben ihre belegten Plätze frei. Regression deckt beide Pufferbereiche ab. Eine 56-Sitze-Probe erreichte auf 57 Ledgern einen Schritt, verfehlte aber das Startkriterium von drei Schritten. | Mehrprozessmessung mit kontrollierter Last |
+| 2026-12-18 | HEAL-001b | IN_ARBEIT | Versioniertes Heal-Layout bindet je Region einen Stück-Merkle-Root an den Snapshot-Pin. Lokale Erzeugung prüft zugleich den Codec-Digest. Altformat behält seine Grenze; neues Layout prüft Metadaten über 64 MiB separat. | Node-Transport und begrenzter Snapshot-Import |
+| 2026-12-18 | HEAL-001b | IN_ARBEIT | Node-Recovery verwendet einen festen SQLite-Kandidaten. Neuversuch räumt verwaiste Datenbankdateien auf und behält verifizierte Fragmentstücke. | Neuer Stücktransport und begrenzter Snapshot-Import |
+| 2026-12-18 | HEAL-001d | IN_ARBEIT | Beim Neustart dekodiert der Ledger gespeicherte Coin-Entscheidungen einzeln. Snapshot-Test vergleicht den Endzustand mit vollständigem Replay und prüft die schrittweise Verarbeitung. | Vollständiger Belegtransport und Größenmessungen |
+| 2026-12-18 | HEAL-001c | OFFEN → IN_ARBEIT | Prozessprobe verlangt für Fall 4 einen ausgewählten Checkpoint vor dem Abbruch. Finalisierung unter Quorumverlust in Fall 6 führt jetzt zum Fehler. | Wiederholung auf dem Endstand |
+| 2026-12-18 | HEAL-001d | IN_ARBEIT | Beim Replay sortiert SQLite nur Zeilen-IDs und lädt die Zertifikate danach einzeln. Reihenfolge und Verifikation bleiben erhalten. | Rohmessungen belegen, Belegtransport integrieren |
+| 2026-12-18 | HEAL-001d | IN_ARBEIT | 1.024 verkettete Zahlungen mit echten Signaturen verglichen. Median-Spitzen-RSS 68.244 auf 67.712 KiB, Wiederanlauf 1,932 auf 2,146 s, gleicher Registry-Kopf und Coin-Präfix bei erhaltener Geldmenge. | Große Snapshots und Netzwerk-Recovery messen |
+| 2026-12-18 | BASE-001h | neu: ERLEDIGT | Legacy-PoEA-Test wartet auf Quarantäne und Ledger-Fortschritt vor Neustart. CI-Log belegt das Eintreffen des Belegs vor dem zertifizierten Datensatz. | CI-Endstand unter BASE-001d |
+| 2026-12-18 | HEAL-001c | IN_ARBEIT | 29-Prozess-Probe auf 1ebadf8: acht Recovery-Jobs in 31,27 s, kein Fortschritt unter Quorumverlust, gleicher zertifizierter Schritt 31 und gleiche Geldmenge nach Konvergenz. Eine Zwischenstichprobe nach Fall 4 war vorübergehend unausgeglichen. | Matrix und Diagnose der Zwischenstichprobe |
+| 2026-12-18 | HEAL-001c | IN_ARBEIT | Diagnose erfasst je Knoten eine Geldmengenprobe mit Differenz in Atomen. Stichprobe und aggregierte Kennzahlen verwenden dieselben API-Antworten. | Wiederholung mit Diagnose und vollständige Matrix |
+| 2026-12-18 | HEAL-001d | IN_ARBEIT | Snapshot-Import gibt den ersten geprüften Ledger und das dekodierte Dokument vor dem unabhängigen Replay frei. Zustandsvergleich bleibt erhalten. | Vollständigen Import und Prozess-RAM messen |
+| 2026-12-18 | HEAL-001c | IN_ARBEIT | Diagnose auf b48e95a isoliert die Zwischenabweichung auf acht restaurierte Ledger mit jeweils 30.000 zusätzlichen Atomen in der lokalen Bilanz. Bei Schritt 20 stimmen alle 29 Bilanzen wieder überein. | Ursache und vollständige Matrix |
+| 2026-12-18 | HEAL-001c | IN_ARBEIT | Reproduktion: Registry übernimmt eine Gebühr, bevor der zugehörige Coin-Datensatz eintrifft. Empfang verifizierter Registry-Seiten übernimmt nun die eingebetteten Coin-Zertifikate. Test prüft fehlenden Eltern-Datensatz und Neustart. | Prozessprobe und vollständige Matrix |
+| 2026-12-18 | HEAL-001d | IN_ARBEIT | Snapshot-Import mit 1.024 echt signierten Zahlungen und separatem Replay je Lauf gemessen. Median-Spitzen-RSS 108.356 auf 90.824 KiB, Medianzeit 9,132 auf 10,062 s, gleicher Zustand und gleiche Ledgergröße. | Große Snapshots und Netzwerk-Recovery messen |
+| 2026-12-18 | HEAL-001c | IN_ARBEIT | Fragmentierte Registry-Datensätze übernehmen eingebettete Coin-Zertifikate wie reguläre Seiten. Regression prüft beide Wege. Nachlauf des ersten Fixes belegt eine verbleibende vorübergehende Abweichung auf einem Guardian. | Neue Prozessprobe und vollständige Matrix |
+| 2026-12-18 | DOC-001a | IN_PRUEFUNG | Abschlussbericht verlinkt die Q7-Prozessbelege und dokumentiert den Prüfstand mit Recovery-, Skalierungs- und RAM-Messungen. Abnahmematrix aus TODO neu erzeugt. | Endregression und Review |
+| 2026-12-18 | POCC-002 | IN_PRUEFUNG | Eigentümerentscheidung: S0 = ein k32-Plot (≈ 97,5 GiB) für v32-pocc bestätigt. | POCC-002a–d |
+| 2026-12-18 | HEAL-001c | IN_ARBEIT | Erneute Störprobe auf 6b0a41d: acht Ledger in 31,65 s wiederhergestellt. Auf allen 29 Knoten waren die erste und letzte Stichprobe ausgeglichen. | Weitere Regionspaare und vollständige Matrix |
+| 2026-12-18 | HEAL-001b | IN_ARBEIT | Fragmentempfang prüft das Limit vor der Belegung. Ein abgelehnter Abruf verändert weder Puffer noch Dateisystem. Bereits begonnene Übertragungen laufen am Limit weiter. | Abgebrochene Übertragungen zuverlässig freigeben |
+| 2026-12-18 | HEAL-001b | IN_ARBEIT | Leerlaufbereinigung gibt nach 15 Minuten unvollständige Dateien und Abrufplätze frei. Regression schützt laufende und jüngst aktive Schreibvorgänge. | Verwaiste Dateien nach Neustart erkennen, Teilnachweise anbinden |
+| 2026-12-18 | HEAL-001b | IN_ARBEIT | Beim Neustart entfernt der Node verwaiste Upload-Dateien anhand ihres festen Namensformats. Prüfbare Recovery-Downloads bleiben auf der Platte. | Teilnachweise und begrenzte Snapshot-Dekodierung |
+| 2026-12-18 | POCC-002a | IN_PRUEFUNG | Mehrere Prüfer je Gruppe mit Mehrheitswert in Registry und Mehrprozesslauf; ein bösartiger Prüfer von drei wirkungslos | Prüfermehrheit bleibt Annahme; WAN offen |
+| 2026-12-18 | SCALE-001h | IN_ARBEIT | Nativer Registry-Abruf schreibt je Teil nur neue Nutzdaten. Rechnerischer Schreibaufwand am 2-MiB-Limit 14 auf 1,75 MiB zuzüglich Metadaten. Test prüft Wiederaufnahme mit beschädigtem Teil. | Geteilte native Zertifikate oberhalb des Rahmenlimits |
+| 2026-12-18 | SCALE-001i | IN_ARBEIT | Node räumt Fragmentpuffer bei Wechsel auf reguläre Registry-Seiten und vor dem Wiederanlauf anhand des zertifizierten Cursors auf. | Weitere Mehrprozessmessungen |
+| 2026-12-18 | SCALE-001i | IN_ARBEIT | Beim Neustart liest der Registry-Abruf nur begrenzte Metadaten und Nutzdaten ein. Tests weisen ungültige Stückindizes und übergroße Ablagedateien ab. | Weitere Mehrprozessmessungen |
+| 2026-12-18 | SCALE-001h | IN_ARBEIT | Beim Quellenwechsel bindet der native Registry-Abruf weitere Stücke an das ursprüngliche Manifest. Abweichende Metadaten unter demselben Objekt-Digest werden zurückgewiesen. | Native Zertifikate oberhalb des Rahmenlimits übertragen |
+| 2026-12-18 | PAY-001d | IN_PRUEFUNG | Genesis-Rotationsprofil mit signierter Quittung über zwei SQLite-Neustarts geprüft. Späte Wiederholung und Runde ohne neue Leistung zahlen nichts. 54/46, Poolwechsel, Geldmenge stimmen. | Aufgabenbasierte Amtsdauer, Wallet und Reservefreigabe |
+| 2026-12-18 | BASE-001d, BASE-001i | IN_PRUEFUNG | Vollständiger Lauf auf c3c2c11: 2.061 bestanden, ein tmpfs-Skip, eine PoCC-Abweichung. E2E 30/30. Fünf PoCC-Fälle auf 3a730f5 gezielt grün. | Gesamtlauf des aktuellen Stands unter vergleichbarer Last |
+| 2026-12-18 | PAY-001b | OFFEN → ERLEDIGT | Signierter Laborpfad vom Fragment zur Wallet: 432.000.000 Atome in Registry-Eintrag 6 und 368.000.000 Atome in Eintrag 9 nach Freigabe. Wallet und Node stimmen atomgenau überein. | Mehrrechner- und Dauerläufe separat |
+| 2026-12-18 | PAY-001a | IN_PRUEFUNG → ERLEDIGT | Guardian und getrenntes Dienstkonto erhalten je die passende Vergütung an dieselbe Wallet-Adresse. Doppelte Quittung und wiederholter Claim abgewiesen, keine Vergütung ohne Lieferung. | – |
+| 2026-12-18 | PAY-001f | IN_PRUEFUNG | Registry verwendet pro Runde eine gemeinsame Zuweisung für signierte Lieferungen. Tests im vollen Pool zählen einen Aufruf und prüfen die unveränderte Bilanz im unabhängigen Replay. | Laufzeit nach Poolgröße messen |
+| 2026-12-18 | PAY-001f | IN_PRUEFUNG | Dynamische Custody-Auswahl nutzt den zertifiziert sortierten Dienstpool. Vier Aufgaben benötigen vier indizierte Lesezugriffe, im Test identische Aufgaben-Digests und Empfänger. | Laufzeitvergleich mit wachsenden Pools |
+| 2026-12-18 | PAY-001f | IN_PRUEFUNG | Reale Registry-Auswahl mit synthetischem Pool verglichen. 65.536 aktive Konten: 12.926,99 auf 36,66 µs im Median. Zuweisungs-Digests stimmen je Größe überein. | Registrierung und Mehrprozessbetrieb separat messen |
+| 2026-12-18 | PAY-001f, SCALE-001f | IN_PRUEFUNG / IN_ARBEIT | 30 Prozesse mit indizierter Zuweisung vergüten zwei automatisch gelieferte Fragmente. 20 Bestätigungen, 146.222 Byte, übereinstimmende Historie und erhaltene Geldmenge. | Größere Netze, Neustart und Teilnachrichten |
+| 2026-12-18 | HEAL-001b | IN_ARBEIT | Node prüft lokale Fragmentdateien mit begrenztem Lesepuffer und unverändertem SHA3-384-Digest. Test prüft beschädigtes installiertes Fragment. | Dateibasierte Reparatur und neues Stückformat |
+| 2026-12-18 | HEAL-001b | IN_ARBEIT | Reparatur aus derselben Region lädt auf Platte und verwendet vorhandene Stücke beim Quellenwechsel weiter. Das vollständig verifizierte Fragment wird atomar installiert. | Prozessprobe, speicherbegrenzte Querreparatur und neues Stückformat |
+| 2026-12-18 | HEAL-001b | IN_ARBEIT | Node-Reparatur aus fünf Regionen rekonstruiert nur das Ziel in eine Datei. Tests prüfen Daten- und Paritätsfragmente, beide Codes und beschädigte Quellen. | Schnelle MSR-Reparatur ebenfalls dateibasiert machen |
+| 2026-12-18 | BASE-001d, BASE-001i | IN_PRUEFUNG | Gesamtlauf mit POCC-002a auf 50ed506: 2.079 bestanden, ein tmpfs-Skip, erneut PoCC-Abweichung bei inflate-sybil. E2E 30/30. | Einzelraten, Schwellabstand und Gesamtgrenze nachmessen |
+| 2026-12-18 | HEAL-001b | IN_ARBEIT | Datei-Rekonstruktion für die Fünf-Fragmente-Reparatur im Node abgeschlossen. 42 gezielte Tests und 30 v19-Abnahmeschritte bestanden. | Schnelle MSR-Reparatur und Wiederholung der Prozessmatrix |
+| 2026-12-18 | POCC-002d | IN_PRUEFUNG | Commit-Reveal-Wert für Verlosung und Prüfer, Schlüssel je Kandidat, Sperre für Zurückhalter; Grinding alt gegen neu gemessen | Zurückhalte-Vorteil (POCC-002e) |
+| 2026-12-18 | POCC-002e | OFFEN | Neue Aufgabe: Zurückhalte-Vorteil im Commit-Reveal-Beacon (gemessen in POCC-002d). | VDF/Schwellenverfahren bewerten |
+| 2026-12-18 | HEAL-001c | IN_ARBEIT | 29-Prozess-Probe Fall 7 reparierte alle fünf Fragmente. Zwei Regionskopien à 390.272 Byte, drei MSR-Reparaturen à 1.170.816 Byte. Abschließende Historie und Geldmenge stimmen überein. | Vollständige Matrix |
+| 2026-12-18 | HEAL-001b | IN_ARBEIT | Schnelle MSR-Reparatur prüft sechs dateibasierte Halbstücke und rekonstruiert ein Zielfragment in beschränkten Streifen. Referenzvergleich und beschädigter Helfer getestet. | Prozessprobe der file-basierten Reparaturen und neues Stückformat |
+| 2026-12-18 | HEAL-001c | IN_ARBEIT | Prozessprobe verlangt für Fall 7 Reparatur aller fünf beschädigten Halter. Die Variante mit zusätzlichem Helferausfall erwartet den dateibasierten Fünf-Fragmente-Pfad. | Prozesslauf beider Varianten und vollständige Matrix |
+| 2026-12-18 | HEAL-001b | IN_ARBEIT | Halter synchronisieren die verifizierte Fragmentdatei und Zielverzeichnisse vor der Speicherquittung. Test prüft die Reihenfolge nach der atomaren Installation. | Neue Stücklayouts im Node und begrenzte Snapshot-Dekodierung |
+| 2026-12-18 | POCC-002a | IN_PRUEFUNG | Übergabe für die parallele PoCC-Arbeit: Abweichung in inflate-sybil auf 50ed506 und fehlende Durchsatzmessung unter BASE-001i verlinkt. | Prober-Messwerte und Aggregat im selben Lauf erfassen |
+| 2026-12-18 | RELEASE-001b | OFFEN → IN_PRUEFUNG | Zwei getrennte Python-Paketbuilds ergeben nach deterministischer Archivierung identische Wheels und Quellarchive. Build-Abhängigkeiten mit SHA256 fixiert. | Laufzeit- und Container-Artefakte sowie unabhängige Rechner |
+| 2026-12-18 | HEAL-001c | IN_ARBEIT | Reale 29-Prozess-Proben bestätigen die dateibasierte MSR-Reparatur und den Fünf-Fragmente-Pfad bei zusätzlichem Helferausfall. Alle beschädigten Halter repariert und gemeinsame Geldmengenbilanz. | Vollständige 21-Paar-Matrix |
+| 2026-12-18 | RELEASE-001b | IN_PRUEFUNG | CPython-3.12-Laufzeitpakete für Linux x86-64/AArch64 und macOS arm64 auf Version und SHA256 fixiert. Download für alle Ziele verifiziert, Installation und ML-DSA-65 auf Linux x86-64 bestanden. | Hardwareläufe und reproduzierbare Container |
+| 2026-12-18 | SCALE-001d | IN_PRUEFUNG → ERLEDIGT | Aktuelles Grenzinventar für Genesis, Transport, Heal, Konsenspuffer und Oberfläche in beiden Sprachfassungen abgeglichen. Der lokale 84-Sitze-Genesis-Abruf ist dokumentiert. | Mehrprozess-Freigabe, Puffer und UI in SCALE-001g, SCALE-001i und UX-001 |

@@ -1,0 +1,61 @@
+{
+  "build_dependencies": {
+    "setuptools": "80.9.0",
+    "wheel": "0.45.1"
+  },
+  "commit": "251da704c55e1684006abaf70d493ee74c80be6b",
+  "host": {
+    "arch": "x86_64",
+    "python": "3.12.14",
+    "system": "Linux",
+    "zlib": "1.3.2"
+  },
+  "runs": {
+    "1": {
+      "omunta-0.26.0-py3-none-any.whl": {
+        "bytes": 678792,
+        "sha256": "8ba1fb523eec3a757dab33ecfefb0663cd8e9ff14ef24afae512d61dcd493b01"
+      },
+      "omunta-0.26.0.tar.gz": {
+        "bytes": 652116,
+        "sha256": "dae69f04944925abaf4df3d228847de43a5d61f4e20fb69828e2ae79ed1ade11"
+      }
+    },
+    "2": {
+      "omunta-0.26.0-py3-none-any.whl": {
+        "bytes": 678792,
+        "sha256": "8ba1fb523eec3a757dab33ecfefb0663cd8e9ff14ef24afae512d61dcd493b01"
+      },
+      "omunta-0.26.0.tar.gz": {
+        "bytes": 652079,
+        "sha256": "63e87a3735c1d1b5efaf3e92d64b21890c32c88599650cbe767875fdd8de8b46"
+      }
+    },
+    "normalized-1": {
+      "omunta-0.26.0-py3-none-any.whl": {
+        "bytes": 678792,
+        "sha256": "189d81a655663b09a7aeb4d1cf817fab05802b0e979c433ce77687f4e39fe264"
+      },
+      "omunta-0.26.0.tar.gz": {
+        "bytes": 638655,
+        "sha256": "7e215b19dfe469e1f221db5c2e6ff855a2f5ac2c49fc15da6ab4ee4aeeff0eb7"
+      }
+    },
+    "normalized-2": {
+      "omunta-0.26.0-py3-none-any.whl": {
+        "bytes": 678792,
+        "sha256": "189d81a655663b09a7aeb4d1cf817fab05802b0e979c433ce77687f4e39fe264"
+      },
+      "omunta-0.26.0.tar.gz": {
+        "bytes": 638655,
+        "sha256": "7e215b19dfe469e1f221db5c2e6ff855a2f5ac2c49fc15da6ab4ee4aeeff0eb7"
+      }
+    },
+    "wheel-from-sdist-022": {
+      "omunta-0.26.0-py3-none-any.whl": {
+        "bytes": 678792,
+        "sha256": "189d81a655663b09a7aeb4d1cf817fab05802b0e979c433ce77687f4e39fe264"
+      }
+    }
+  }
+}

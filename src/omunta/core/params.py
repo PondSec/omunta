@@ -48,18 +48,23 @@ MIN_RESERVE_ATOMS = ATOMS
 MATURITY_PERCENT = 80          # candidate must hold 80 % of the nominal reserve
 SERVICE_PERCENT = 90           # and have served 90 % of probation rounds
 AQ7_BATCH_PROFILE = "v32-aq7-delivery-batch"
+POCC_PROFILE = "v32-pocc"
+STRICT_POCC_PROFILE = "v32-pocc-strict"
+UNIT_POCC_PROFILE = "v32-pocc-units"
+STRICT_POCC_PROFILES = (STRICT_POCC_PROFILE, UNIT_POCC_PROFILE)
+POCC_PROFILES = (POCC_PROFILE, *STRICT_POCC_PROFILES)
 PROFILES = ("testnet", "accelerated-test", "v20-conservative", "v20-experiment", "v20-weighted-experiment", "v21-custody",
-            "v23-cooperative", "v24-open", "v24-objective", "v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE)
+            "v23-cooperative", "v24-open", "v24-objective", "v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE, *POCC_PROFILES)
 # v0.24: cooperative profiles. "v24-open" adds the certified open service pool and
 # binding mandate terms; "v24-objective" (experimental) additionally replaces
 # discretionary endorsement by objective, capacity-limited admission.
-COOP_PROFILES = ("v23-cooperative", "v24-open", "v24-objective", "v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE)
-V24_PROFILES = ("v24-open", "v24-objective", "v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE)
+COOP_PROFILES = ("v23-cooperative", "v24-open", "v24-objective", "v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE, *POCC_PROFILES)
+V24_PROFILES = ("v24-open", "v24-objective", "v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE, *POCC_PROFILES)
 # v0.25: "v25-secure" = v24-open plus exclusive reserve obligations (core/reserve.py).
-V25_PROFILES = ("v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE)
+V25_PROFILES = ("v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE, *POCC_PROFILES)
 # v0.26: "v26-decentralized" = v25-secure plus cohort-capped successor selection
 # (ocgp/selection.py). Both parameters are genesis-pinned like every other field.
-V26_PROFILES = ("v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE)
+V26_PROFILES = ("v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE, POCC_PROFILE, STRICT_POCC_PROFILE)
 # v0.28: "v28-q7" = v26-decentralized (same economics, admission, cohort cap and
 # election policy) with the Q7 certificate rule for exactly 7 regions x 4 seats
 # (core/quorum.py, docs/v028/Q7.md). Only for new private test networks; no
@@ -69,7 +74,26 @@ Q7_PROFILES = ("v28-q7",)
 # the adaptive rule aq7 for 7 regions x n seats (n = 4, 8, 12, ...; core/aq7.py,
 # docs/v32/ADAPTIVE_Q7.md). Geometry changes only through certified
 # reconfiguration (omunta.v32.reconfig). Lab profile, not for public networks.
-AQ7_PROFILES = ("v32-adaptive-q7", AQ7_BATCH_PROFILE)
+AQ7_PROFILES = ("v32-adaptive-q7", AQ7_BATCH_PROFILE, *POCC_PROFILES)
+# v0.32 research: "v32-pocc" = v32-adaptive-q7 plus Proof of Continuous Capacity in
+# the consensus path (ocgp/pocc.py, docs/v32/aq7/SYBIL_RESISTANCE.md): ticket-bound
+# chiapos plots verified by every replica, attested concurrent bandwidth probes,
+# qualification only with sustained PoCC units, a per-credential household cap,
+# a unit-weighted guardian lottery under the v0.26 cohort cap and a separate
+# genesis cohort (ROT-001e). Lab profile, not for public networks.
+POCC_FIELDS = ("pocc_epoch_rounds", "pocc_response_rounds", "pocc_probation_epochs", "pocc_availability_permille",
+               "pocc_validity_epochs", "pocc_s0_bytes", "pocc_b0_bps", "pocc_min_k", "pocc_challenges",
+               "pocc_min_proofs", "pocc_unit_cap", "pocc_probe_seconds", "pocc_probe_lead_seconds",
+               "pocc_probe_tolerance_permille", "pocc_genesis_cohort", "pocc_probers",
+               "pocc_beacon_min_reveals")
+# S0 = one uncompressed k = 32 chiapos plot (0.762 * 32 * 2^32 bytes, about 97.5 GiB):
+# 64 GiB cannot hold a single admitted plot (POCC-001). Household cap 10 units,
+# about 1 TiB and 50 Mbit/s (v0.31 recommendation 1 to 4 TiB).
+POCC_DEFAULTS = dict(pocc_epoch_rounds=288, pocc_response_rounds=1, pocc_probation_epochs=180,
+                     pocc_availability_permille=980, pocc_validity_epochs=2, pocc_s0_bytes=int(0.762 * 32 * (1 << 32)),
+                     pocc_b0_bps=5_000_000, pocc_min_k=32, pocc_challenges=16, pocc_min_proofs=4, pocc_unit_cap=10,
+                     pocc_probe_seconds=20, pocc_probe_lead_seconds=4, pocc_probe_tolerance_permille=30,
+                     pocc_genesis_cohort=1, pocc_probers=3, pocc_beacon_min_reveals=1)
 V26_FIELDS = ("cohort_rounds", "cohort_seat_cap")
 # One admission cohort = 7 days at 300 s rounds; at most one seat per cohort.
 V26_DEFAULTS = dict(cohort_rounds=2016, cohort_seat_cap=1)
@@ -184,6 +208,23 @@ class Params:
     evidence_window: int | None = None
     cohort_rounds: int | None = None
     cohort_seat_cap: int | None = None
+    pocc_epoch_rounds: int | None = None
+    pocc_response_rounds: int | None = None
+    pocc_probation_epochs: int | None = None
+    pocc_availability_permille: int | None = None
+    pocc_validity_epochs: int | None = None
+    pocc_s0_bytes: int | None = None
+    pocc_b0_bps: int | None = None
+    pocc_min_k: int | None = None
+    pocc_challenges: int | None = None
+    pocc_min_proofs: int | None = None
+    pocc_unit_cap: int | None = None
+    pocc_probe_seconds: int | None = None
+    pocc_probe_lead_seconds: int | None = None
+    pocc_probe_tolerance_permille: int | None = None
+    pocc_genesis_cohort: int | None = None
+    pocc_probers: int | None = None
+    pocc_beacon_min_reveals: int | None = None
 
     def __post_init__(self):
         require(self.profile in PROFILES, "unknown parameter profile")
@@ -228,6 +269,30 @@ class Params:
             require(integer(self.cohort_seat_cap, 1, 64), "cohort_seat_cap")
         else:
             require(all(getattr(self, field) is None for field in V26_FIELDS), "cohort parameters require v26-decentralized")
+        if self.pocc:
+            require(integer(self.pocc_epoch_rounds, 2, 10 * PROBATION_ROUNDS)
+                    and integer(self.pocc_response_rounds, 1, self.pocc_epoch_rounds), "PoCC epoch/response rounds")
+            require(integer(self.pocc_probation_epochs, 1, 10_000) and integer(self.pocc_availability_permille, 0, 1000)
+                    and integer(self.pocc_validity_epochs, 1, 1000), "PoCC probation/availability/validity")
+            require(integer(self.pocc_s0_bytes, 1) and integer(self.pocc_b0_bps, 1), "PoCC S0/B0")
+            require(integer(self.pocc_min_k, 18, 50) and integer(self.pocc_challenges, 1, 64)
+                    and integer(self.pocc_min_proofs, 1, 1024), "PoCC proof parameters")
+            require(integer(self.pocc_unit_cap, 1, 1024), "PoCC household cap")
+            require(integer(self.pocc_probe_seconds, 1, 3600) and integer(self.pocc_probe_lead_seconds, 0, 600)
+                    and integer(self.pocc_probe_tolerance_permille, 0, 200), "PoCC probe window")
+            if self.profile in STRICT_POCC_PROFILES:
+                require(self.pocc_probe_tolerance_permille == 0, "strict PoCC requires zero tolerance")
+                require(self.pocc_validity_epochs == 1, "strict PoCC requires latest epoch")
+            if self.profile == UNIT_POCC_PROFILE:
+                require(self.pocc_unit_cap == 1 and self.rotation_k == 1, "one unit and one regional replacement")
+                require(self.pocc_genesis_cohort == 0, "unit elections have no cohorts")
+                require(self.pocc_probers == 15, "unit elections require 15 probers")
+                require(self.pocc_availability_permille > 0, "positive unit availability")
+            require(self.pocc_genesis_cohort in (0, 1) and type(self.pocc_genesis_cohort) is int, "PoCC genesis cohort rule")
+            require(integer(self.pocc_probers, 1, 15) and self.pocc_probers % 2 == 1, "PoCC probers per group (odd)")
+            require(integer(self.pocc_beacon_min_reveals, 1, 64), "PoCC beacon minimum reveals")
+        else:
+            require(all(getattr(self, field) is None for field in POCC_FIELDS), "PoCC parameters require v32-pocc")
         fixed = dict(initial_reward=INITIAL_REWARD, halving_interval=HALVING_INTERVAL,
                      reserve_percent=RESERVE_PERCENT, recycle_cap=RECYCLE_CAP_PER_ROUND,
                      max_rounds_per_slot=MAX_ROUNDS_PER_SLOT, max_supply=MAX_SUPPLY_ATOMS)
@@ -271,6 +336,8 @@ class Params:
             drop |= set(V25_FIELDS)
         if not self.cohort_cap:
             drop |= set(V26_FIELDS)
+        if not self.pocc:
+            drop |= set(POCC_FIELDS)
         return {k: v for k, v in obj.items() if k not in drop}
 
     @property
@@ -314,6 +381,11 @@ class Params:
         return self.profile in V26_PROFILES
 
     @property
+    def pocc(self) -> bool:
+        """v0.32 research: PoCC qualification, household cap and guardian lottery (ocgp/pocc.py)."""
+        return self.profile in POCC_PROFILES
+
+    @property
     def quorum_rule(self) -> str:
         """v0.28: certificate rule pinned by the genesis profile."""
         if self.profile in AQ7_PROFILES:
@@ -333,10 +405,11 @@ def parse(w: object) -> Params:
     v24 = profile in V24_PROFILES
     v25 = profile in V25_PROFILES
     v26 = profile in V26_PROFILES
+    pocc = profile in POCC_PROFILES
     expected = (f for f in Params.__dataclass_fields__
                 if (weighted or f not in REWARD_FIELDS) and (coop or f not in OCGP_FIELDS)
                 and (v24 or f not in V24_FIELDS) and (v25 or f not in V25_FIELDS)
-                and (v26 or f not in V26_FIELDS))
+                and (v26 or f not in V26_FIELDS) and (pocc or f not in POCC_FIELDS))
     require(fields(w, " ".join(expected)), "parameter fields")
     return Params(**w)
 
@@ -398,6 +471,13 @@ def cooperative(round_seconds: int = ROUND_SECONDS, *, weight=20, floor=40, task
         values.update(V25_DEFAULTS)
     if profile in V26_PROFILES:
         values.update(V26_DEFAULTS)
+    if profile in POCC_PROFILES:
+        values.update(POCC_DEFAULTS)
+        if profile in STRICT_POCC_PROFILES:
+            values["pocc_probe_tolerance_permille"] = 0
+            values["pocc_validity_epochs"] = 1
+        if profile == UNIT_POCC_PROFILE:
+            values.update(pocc_unit_cap=1, pocc_genesis_cohort=0, pocc_probers=15)
     values.update(ocgp)
     model = "weighted-cursor"
     if profile in V24_PROFILES:

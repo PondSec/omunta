@@ -1,7 +1,9 @@
 """v0.32 profile ``v32-adaptive-q7``: rule binding, isolation from v28-q7 and
 all other profiles, certificates with real ML-DSA signatures."""
+import asyncio
 import json
 from hashlib import sha3_256
+from io import BytesIO
 
 import pytest
 
@@ -9,10 +11,14 @@ from ocgp_world import World
 from omunta import devnet, snapshot
 from omunta.core import genesis as G, params as P, pq
 from omunta.core.certs import ConfigView, check_qc, qc_message
-from omunta.core.codec import H, Reject, encode
+from omunta.core.codec import H, MAX_WIRE, Reject, encode
 from omunta.core.quorum import AQ7, DUAL, Q7, Geometry, geometry
 from omunta.core.registry import REGISTRY, Registry
 from omunta.ocgp.transition import capacity_diagnosis
+from omunta.http import HTTPError, Request
+from omunta.node.api import build
+from omunta.node.daemon import load_genesis
+from omunta.node.logic import NodeLogic
 
 
 def aq7_world(n=4, *, profile="v32-adaptive-q7", **kw):
@@ -32,7 +38,8 @@ def test_profile_equals_v28_except_rule():
     p = P.cooperative(15, profile="v32-adaptive-q7")
     assert p.quorum_rule == AQ7 and p.cohort_cap and p.reserve_obligations
     assert P.parse(p.wire()) == p
-    assert P.AQ7_PROFILES == ("v32-adaptive-q7", P.AQ7_BATCH_PROFILE)
+    assert {"v32-adaptive-q7", P.AQ7_BATCH_PROFILE, P.POCC_PROFILE} <= set(P.AQ7_PROFILES)
+    assert all(P.cooperative(15, profile=name).quorum_rule == AQ7 for name in P.AQ7_PROFILES)
     assert not set(P.AQ7_PROFILES) & set(P.Q7_PROFILES)
 
 
@@ -58,15 +65,56 @@ def test_rule_bound_into_genesis_config_and_digest_domain():
     assert parsed["chain"] != w.reg.chain and parsed["geometry"].rule == Q7
 
 
-def test_aq7_genesis_fingerprint_uses_the_same_canonical_bytes():
+def test_aq7_genesis_fingerprint_uses_the_same_canonical_bytes(tmp_path):
     small = aq7_world().genesis
     assert G.fingerprint(small) == H([G.PROTOCOL, "genesis", small])
+    stream = BytesIO()
+    G.write_file(small, stream)
+    assert stream.getvalue() == encode(small)
     large = aq7_world(12).genesis
     expected = json.dumps([G.PROTOCOL, "genesis", large], sort_keys=True, separators=(",", ":"),
                           ensure_ascii=True).encode("ascii")
     assert G.fingerprint(large) == sha3_256(expected).hexdigest()
     with pytest.raises(Reject, match="message too large"):
         encode(large)
+    file = tmp_path / "genesis.json"
+    with file.open("wb") as stream:
+        G.write_file(large, stream)
+    assert file.read_bytes().startswith(G.AQ7_FILE_HEADER)
+    assert load_genesis(str(file), G.fingerprint(large)) == large
+    with pytest.raises(SystemExit, match="does not match the pinned"):
+        load_genesis(str(file), "a" * 64)
+    framed = file.read_bytes()
+    with pytest.raises(Reject, match="trailing genesis data"):
+        G.read_file(BytesIO(framed + b"{}\n"))
+    with pytest.raises(Reject, match="missing record"):
+        G.read_file(BytesIO(framed[:-1]))
+
+
+def test_large_genesis_api_serves_bounded_declaration_pages():
+    genesis = aq7_world(12).genesis
+    router = build(NodeLogic(genesis))
+
+    def get(path, start=None):
+        query = {} if start is None else {"from": [str(start)]}
+        handler, _ = router.match("GET", path)
+        result = asyncio.run(handler(Request("GET", path, query, {}, b"", None)))
+        assert len(result.body) <= MAX_WIRE
+        return json.loads(result.body)
+
+    descriptor = get("/v1/genesis")
+    assert descriptor["operators_total"] == 84 and "operators" not in descriptor["genesis"]
+    operators = []
+    while len(operators) < descriptor["operators_total"]:
+        page = get("/v1/genesis/operators", len(operators))
+        assert page["fingerprint"] == descriptor["fingerprint"]
+        assert page["from"] == len(operators)
+        assert 0 < len(page["operators"]) <= G.DECLARATIONS_PER_PAGE
+        operators.extend(page["operators"])
+    assembled = dict(descriptor["genesis"], operators=operators)
+    assert assembled == genesis and G.fingerprint(assembled) == descriptor["fingerprint"]
+    with pytest.raises(HTTPError, match="invalid genesis operator offset"):
+        get("/v1/genesis/operators", -1)
 
 
 def test_delivery_receipt_bound_is_a_scaling_limit():

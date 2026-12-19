@@ -4,7 +4,9 @@ import pytest
 
 from epoch_lab import CHAIN, Lab, seed_of
 from omunta.core import pq
+from omunta.core.certs import check_qc, qc_message
 from omunta.core.codec import H, MAX_WIRE, Reject, canonical, encode
+from omunta.core.registry import REGISTRY
 from omunta.node.transport import Conn
 from omunta.v32 import cert_parts as parts, decision_batch
 from omunta.v32.cert_transfer import CertificateSource, receive_certificate
@@ -53,12 +55,14 @@ def test_authenticated_source_and_round_bound_downloads(tmp_path):
     msg = decision_batch.statement(CHAIN, cfg, 10, H(["head"]), [[H([1]), H([2])]])
     sigs = sign(cfg, msg)
     pin, frames = parts.split(cfg, msg, sigs)
-    first, other = cfg.view.geometry.seats[:2]
+    first, other, spare = cfg.view.geometry.seats[:3]
     round_number = 22
     offer = parts.announcement(cfg, msg, round_number, first, len(sigs), pin)
     signature = pq.sign(seed_of(cfg.holders[0]), offer)
     other_offer = parts.announcement(cfg, msg, round_number, other, len(sigs), pin)
     other_signature = pq.sign(seed_of(cfg.holders[1]), other_offer)
+    spare_offer = parts.announcement(cfg, msg, round_number, spare, len(sigs), pin)
+    spare_signature = pq.sign(seed_of(cfg.holders[2]), spare_offer)
 
     downloads = parts.RoundDownloads(cfg, msg, round_number)
     with pytest.raises(Reject, match="announcement signature"):
@@ -72,6 +76,8 @@ def test_authenticated_source_and_round_bound_downloads(tmp_path):
     downloads.open(other, len(sigs), pin, other_signature)
     with pytest.raises(Reject, match="already downloading"):
         downloads.open(first, len(sigs), pin, signature)
+    with pytest.raises(Reject, match="download slots full"):
+        downloads.open(spare, len(sigs), pin, spare_signature)
     downloads.add(first, frames[0])
     assert downloads.buffered_bytes(first) == len(frames[0])
     assert downloads.buffered_bytes(other) == 0
@@ -79,6 +85,8 @@ def test_authenticated_source_and_round_bound_downloads(tmp_path):
         downloads.finish(first)
     with pytest.raises(Reject, match="no download"):
         downloads.add(first, frames[1])
+    downloads.open(spare, len(sigs), pin, spare_signature)
+    downloads.abort(spare)
 
     downloads.open(first, len(sigs), pin, signature)
     for frame in reversed(frames):
@@ -96,12 +104,19 @@ def test_authenticated_source_and_round_bound_downloads(tmp_path):
         downloads.open(first, len(sigs), pin, signature)
 
 
-def test_large_certificate_reconnects_over_peer_frames(tmp_path):
-    cfg = Lab(n0=48, max_candidates_per_region=48, workdir=str(tmp_path)).genesis
-    msg = decision_batch.statement(CHAIN, cfg, 10, H(["head"]), [[H([1]), H([2])]])
-    sigs = sign(cfg, msg)
-    seat = cfg.view.geometry.seats[0]
-    offer = CertificateSource(cfg, msg, 10, seat, seed_of(cfg.holders[0]), sigs)
+@pytest.mark.parametrize("registry", [False, True])
+def test_large_certificate_reconnects_over_peer_frames(tmp_path, registry):
+    epoch = Lab(n0=48, max_candidates_per_region=48, workdir=str(tmp_path)).genesis
+    cfg = epoch.view if registry else epoch
+    qc = {"chain": CHAIN, "obj": REGISTRY, "step": 10, "parent": H(["head"]), "version": epoch.view.version,
+          "config": epoch.view.digest, "view": 0, "phase": "commit", "value": H(["record"])}
+    msg = qc_message(qc) if registry else decision_batch.statement(CHAIN, epoch, 10, H(["head"]), [[H([1]), H([2])]])
+    sigs = sign(epoch, msg)
+    seat = epoch.view.geometry.seats[0]
+    offer = CertificateSource(cfg, msg, 10, seat, seed_of(epoch.holders[0]), sigs)
+    if registry:
+        lab_pin, _ = parts.split(epoch, msg, sigs)
+        assert offer.offer["pin"] != lab_pin
     with pytest.raises(Reject, match="certificate request"):
         offer.respond({"t": "aq7_cert_get", "pin": H(["foreign pin"]), "i": 0})
 
@@ -132,7 +147,7 @@ def test_large_certificate_reconnects_over_peer_frames(tmp_path):
             reader, writer = await asyncio.open_connection(*address)
             peer = Conn(reader, writer, outbound=True, addr=address)
             try:
-                return await receive_certificate(peer, downloads, seat, timeout=5)
+                return await receive_certificate(peer, downloads, seat, timeout=5, resume=registry)
             finally:
                 peer.close()
                 await writer.wait_closed()
@@ -141,11 +156,22 @@ def test_large_certificate_reconnects_over_peer_frames(tmp_path):
             address = server.sockets[0].getsockname()
             with pytest.raises(asyncio.IncompleteReadError):
                 await retrieve(address)
-            with pytest.raises(Reject, match="no download"):
-                downloads.buffered_bytes(seat)
-            assert await retrieve(address) == sigs
+            if registry:
+                assert downloads.buffered_bytes(seat) == len(offer.frames[0])
+                changed = H(["different retry pin"])
+                alternative = parts.announcement(cfg, msg, 10, seat, len(sigs), changed)
+                with pytest.raises(Reject, match="different retry offer"):
+                    downloads.open(seat, len(sigs), changed, pq.sign(seed_of(epoch.holders[0]), alternative), resume=True)
+            else:
+                with pytest.raises(Reject, match="no download"):
+                    downloads.buffered_bytes(seat)
+            assembled = await retrieve(address)
+            assert assembled == sigs
+            if registry:
+                check_qc(dict(qc, sigs=assembled), cfg, chain=CHAIN, obj=REGISTRY, step=10,
+                         parent=qc["parent"], phase="commit", value=qc["value"])
 
-        assert requests == [[0, 1], list(range(len(offer.frames)))]
+        assert requests == [[0, 1], list(range(int(registry), len(offer.frames)))]
         assert max(replies) < MAX_WIRE // 2
 
     asyncio.run(exchange())

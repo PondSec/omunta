@@ -32,7 +32,7 @@ bleibt als Verfahrensliste für einen Build gültig; Abgleich in Abschnitt 5.
 | Ö1 | Privates Testnetz P1–P6 erfüllt, 30-Tage-Lauf ausgewertet | Auswertung | PERF-001d |
 | Ö2 | Alle P0-Einträge ERLEDIGT | TODO.md-Übersicht | alle P0 |
 | Ö3 | Faire, erreichbare Vergütung und beschränkte Wartezeit neuer Teilnehmer | Tests | PAY-001, PAY-001g |
-| Ö4 | Sybil-Annahmen ausdrücklich dokumentiert und in der UI sichtbar | Bericht, UI | SYBIL-001, UX-001 |
+| Ö4 | Sybil-Annahmen ausdrücklich dokumentiert und in der UI sichtbar | Bericht, UI | SYBIL-001, SYBIL-002, UX-001 |
 | Ö5 | Externe Sicherheitsprüfung ohne offene kritische Befunde | Prüfbericht | RELEASE-001d |
 | Ö6 | Rechtliche Beurteilung, Datenschutz, Impressum, Lizenz | schriftlich | RELEASE-001e, RELEASE-001f |
 | Ö7 | Reproduzierbare Builds, signierte Testartefakte, Prüfsummen | zwei identische Builds | RELEASE-001b |
@@ -92,3 +92,49 @@ der Tresor speichert verschlüsselte Fragmente fremder Nutzer, deren Inhalt Betr
 5. Wirkung der fehlenden Lizenz auf Beiträge Dritter und auf die Weitergabe von Binärdateien.
 
 Keine dieser Fragen wird von der Entwicklung entschieden.
+
+## Python-Paketbuild (RELEASE-001b)
+
+Zwei frische Arbeitsverzeichnisse und getrennte Python-Umgebungen
+lieferten auf Commit `251da70` identische Wheels. Die beiden
+ursprünglichen setuptools-Quellarchive enthielten dieselben Dateien
+und Inhalte. Ihre Zeitstempel unterschieden sich.
+
+Das Paketwerkzeug setzt die Zeitbasis auf den festgehaltenen Commit
+und vereinheitlicht Reihenfolge und Metadaten im Quellarchiv. Zwei
+Builds mit verschiedenen Python-Hash-Seeds ergaben anschließend
+byte-identische Wheels und Quellarchive. Aus dem kanonischen
+Quellarchiv mit Dateimodus-Maske 022 extrahiert entstand dasselbe
+Wheel erneut.
+
+```bash
+python -m pip install --require-hashes -r requirements-build.txt
+python tools/release/build_package.py --revision 251da70 --out ./release-artifacts
+```
+
+Der Vergleich lief auf einem x86-64-Rechner. Die Lockdatei pinnt
+Build-Abhängigkeiten. Plattformabhängige Laufzeitabhängigkeiten und
+Container-Artefakte benötigen eigene Hash-Sätze und Nachweise auf
+unabhängigen Rechnern.
+
+[Build-Messprotokoll](../../research/v32/release_package_reproducibility.json)
+
+### Gehashte Laufzeitpakete für CPython 3.12
+
+Die Laufzeit-Lockdatei fixiert `cryptography`, `cffi` und `pycparser`.
+Der Paketdownload mit Hashprüfung wurde für Linux x86-64 und AArch64
+ab glibc 2.34 sowie macOS arm64 ab Version 11 geprüft. Damit stehen
+Zielpakete für den Dell-/Proxmox-Linux-Pfad, 64-Bit-Raspberry-Pi-Systeme
+und Apple Silicon bereit.
+
+```bash
+python3.12 -m pip install --only-binary=:all: --require-hashes -r requirements-runtime-python312.txt
+python3.12 -m pip install --no-deps ./release-artifacts/omunta-*.whl
+```
+
+Der lokale x86-64-Installationstest bestand `pip check`,
+`omuntad --version` und einen ML-DSA-65-Signaturtest. Die AArch64-
+und macOS-Pakete wurden anhand ihrer Ziel-Tags und Hashes geprüft.
+Ausführung auf den jeweiligen Geräten und Container-Nachweise stehen aus.
+
+[Laufzeit-Lockdatei](../../requirements-runtime-python312.txt)

@@ -25,6 +25,15 @@ to guardians).
 not deliver (`on_round`: loop over `assigned`). An account that was never assigned has
 `assigned = delivered = 0`; the 95 % rate is met, the minimum of 100 deliveries is not.
 
+
+A test runs a guardian and a separate service account that both pay
+out to the same wallet address. The guardian earns its seat share and
+the service account earns one share for a certified fragment. The
+registry rejects a duplicate receipt and a repeated claim. The other
+assigned service account earns zero atoms without delivery.
+
+[Dual-role regression](../../tests/v32/test_pool_rotation.py)
+
 ## 2. Is the qualification reachable? (PAY-001c)
 
 Tool [tools/v32/pay_qualification.py](../../tools/v32/pay_qualification.py), result
@@ -122,3 +131,73 @@ work**: with four real tasks per 300 s round each of N members receives on avera
 however it is scheduled. From about 10,000 permanently active units a unit no longer gets a turn regularly
 (within weeks) under these assumptions. The only remedies are more real work (e.g. vault, retrieval and
 repair tasks) or larger, bundled tasks; not additional emission.
+
+## Restart and late delivery in the rotation profile
+
+A ledger test for `v32-service-rotation` stores a fully signed delivery
+receipt before certification and reopens SQLite. The next certified
+round pays for the delivery once. A late repeat is rejected, and a round
+without another delivery pays no Full Node share. The queue admits the
+next service operator. After another restart, the active pool and supply
+state agree. The test checks the 54/46 split to the atom on the service
+account.
+
+## Wallet verification through reserve release (PAY-001b)
+
+The signed lab test uses the `v32-service-rotation` genesis profile with
+a three-round lock. The wallet reads certified registry records through
+an in-process test response and independently verifies both claims
+against its pinned genesis.
+
+| Stage | Certified point | Amount |
+|---|---|---:|
+| Verified fragment delivery | Slot 2, third certified round | 800,000,000 atoms |
+| Claim of spendable share | Registry record 6 | 432,000,000 atoms |
+| Reserve maturity | Sixth certified round | 368,000,000 atoms |
+| Claim of matured reserve | Registry record 9 | 368,000,000 atoms |
+
+A claim against the locked reserve is rejected before maturity. The wallet
+verifies the full 800,000,000 atoms. Its independent replay agrees with
+the node. This lab uses accelerated rounds and one host.
+
+[Registry and wallet test](../../tests/v32/test_pool_rotation.py)
+
+## Reusing the certified assignment (PAY-001f)
+
+The registry computes one task assignment per round and reuses it when
+checking individual signed deliveries. The custody path also skips the
+unused slot-based assignment. The saturated-pool test certifies up to
+two deliveries per round, counts real calls inside the registry and
+still compares settlement and counters with independent replay.
+
+The dynamic registry uses the active service IDs in their existing
+certified order. An assignment of four tasks reads four entries even
+when the active pool is larger. Selection cost depends on the number
+of tasks.
+
+## Native assignment timing
+
+Each pool size ran 128 native registry assignments of four tasks.
+The table reports the median of three measured medians in microseconds.
+Both revisions used the same genesis and synthetic service pool.
+Assignment digests matched byte for byte for each pool size.
+
+| Active service accounts | Before (µs) | After (µs) |
+|---:|---:|---:|
+| 100 | 44.00 | 36.78 |
+| 1,000 | 117.28 | 36.64 |
+| 10,000 | 1,558.86 | 36.62 |
+| 65,536 | 12,926.99 | 36.66 |
+
+The benchmark uses the native registry assignment routine on an in-memory
+synthetic pool. A regression suite ran concurrently on the same host.
+Measuring multi-process operation and large-pool registration remains a
+separate task.
+
+[Individual measurements](../../research/v32/pay_registry_assignment.json) ·
+[Benchmark tool](../../tools/v32/pay_assignment_scale.py)
+
+A separate run with 28 guardians and two full nodes certified both
+transferred fragments in registry step 1. All 30 processes agreed on
+the certified history and conserved supply.
+[Raw process data](../../research/v32/scaling/process-delivery-batch-indexed-assignment.json)

@@ -13,9 +13,9 @@ REGIONS = range(7)
 SLICE = 4096
 
 
-def _read_rows(stream, start, width, offset, size, *, pad=False):
+def _read_rows(stream, start, width, offset, size, *, pad=False, row_count=ROWS):
     rows = []
-    for row in range(ROWS):
+    for row in range(row_count):
         stream.seek(start + row * width + offset)
         data = stream.read(size)
         if pad:
@@ -103,12 +103,56 @@ def verify_fragment(manifest, region, stream):
     return digest
 
 
+def verify_helper(manifest, target, region, stream):
+    """Verify a complete MSR half against its target-bound digest."""
+    if os.fstat(stream.fileno()).st_size != ROWS // 2 * manifest["w"]:
+        raise ValueError("bad helper")
+    stream.seek(0)
+    if file_digest(stream, "sha3_384").hexdigest() != manifest["halves"][str(target)][str(region)]:
+        raise ValueError("bad helper")
+
+
+def rebuild_msr_file(manifest, helpers, target, destination: Path):
+    """Reconstruct one fragment by reading bounded stripes from six helper files."""
+    if manifest["codec"] != "MSR" or type(target) is not int or target not in REGIONS \
+            or set(helpers) != set(REGIONS) - {target}:
+        raise ValueError("missing helper")
+    width = manifest["w"]
+    with tempfile.TemporaryDirectory(dir=destination.parent) as tmp, ExitStack() as stack:
+        files = {i: stack.enter_context(path.open("rb")) for i, path in helpers.items()}
+        for i, source in files.items():
+            verify_helper(manifest, target, i, source)
+        staged = Path(tmp) / "msr-fragment"
+        with staged.open("w+b") as output:
+            for offset in range(0, width, SLICE):
+                size = min(SLICE, width - offset)
+                columns = {i: _read_rows(source, 0, width, offset, size, row_count=ROWS // 2)
+                           for i, source in files.items()}
+                rows = coding.repair_half_rows(target, columns)
+                _write_rows(output, 0, width, offset, size, rows)
+            output.flush()
+            verify_fragment(manifest, target, output)
+            os.fsync(output.fileno())
+        staged.replace(destination)
+
+
 def restore_file(manifest, fragments, destination: Path):
     """Verify five staged fragments and atomically replace a snapshot file.
 
     The caller supplies an authenticated manifest. An interruption leaves
     the previous destination and the input fragments available for retry.
     """
+    _reconstruct_file(manifest, fragments, destination, region=None)
+
+
+def rebuild_fragment_file(manifest, fragments, region: int, destination: Path):
+    """Rebuild and verify a single region fragment from five complete files."""
+    if type(region) is not int or region not in REGIONS:
+        raise ValueError("invalid fragment region")
+    _reconstruct_file(manifest, fragments, destination, region=region)
+
+
+def _reconstruct_file(manifest, fragments, destination: Path, *, region):
     mode, length, width = manifest["codec"], manifest["bytes"], manifest["w"]
     if (mode not in ("MSR", "RS") or length <= 0 or width != (length + DATA * ROWS - 1) // (DATA * ROWS)
             or len(fragments) != DATA or not set(fragments) <= set(REGIONS)):
@@ -118,17 +162,22 @@ def restore_file(manifest, fragments, destination: Path):
         for i, stream in files.items():
             verify_fragment(manifest, i, stream)
 
-        staged = Path(tmp) / "snapshot"
+        regions = range(DATA) if region is None else (region,)
+        staged = Path(tmp) / "reconstructed"
         with staged.open("w+b") as output:
             for offset in range(0, width, SLICE):
                 size = min(SLICE, width - offset)
                 columns = {i: _read_rows(stream, 0, width, offset, size) for i, stream in files.items()}
                 columns.update(coding.solve(columns, mode))
-                for i in range(DATA):
-                    _write_rows(output, i * ROWS * width, width, offset, size, columns[i])
-            output.truncate(length)
-            output.seek(0)
-            if file_digest(output, "sha3_384").hexdigest() != manifest["root"]:
-                raise ValueError("wrong state")
+                for position, i in enumerate(regions):
+                    _write_rows(output, position * ROWS * width, width, offset, size, columns[i])
+            if region is None:
+                output.truncate(length)
+                output.seek(0)
+                if file_digest(output, "sha3_384").hexdigest() != manifest["root"]:
+                    raise ValueError("wrong state")
+            else:
+                output.flush()
+                verify_fragment(manifest, region, output)
             os.fsync(output.fileno())
         staged.replace(destination)

@@ -75,6 +75,8 @@ Cases:
 Procedure: first one region pair with all cases, then all 21 pairs. Cases 3, 4 and 6 do not depend on the pair and
 only run for the first pair.
 
+The repeat probe counts case 4 as an interrupted recovery only after the affected process selects a checkpoint. In case 6 the pair run fails if another step finalizes while quorum is unavailable.
+
 ### 3.1 Run A: all 21 pairs (`research/heal/process/all-pairs/`)
 
 Commit `eaef3a40545a576b9b945f1172a3e076ac4ad467` · version 0.24.0 · profile accelerated-test (devnet init)\
@@ -214,6 +216,80 @@ payments, as expected.
 
 Context: all times come from 29 processes on 4 CPUs over loopback, with an accelerated profile. They are no prediction
 for seven real sites.
+
+### 3.4 Process probe with stricter criteria
+
+On `1ebadf8`, 28 guardians and one full node ran over loopback TLS in the
+`accelerated-test` profile. Case 4 deleted eight ledgers and their local
+fragments. One holder rebuilt its index, another was throttled, and a
+recovering guardian restarted while fetching pieces for its selected
+checkpoint. All eight jobs reported completion in 31.27 s. The immediate
+supply sample temporarily had `conserved: false` in the aggregate. This
+probe did not isolate the cause.
+
+In case 6 the network lacked quorum. The registry stayed at step 15 during
+the 40 s observation window. Once the nodes returned it reached step 17
+after 16.30 s. At the end, all 29 ledgers agreed at step 31 and conserved
+supply. The run covered two cases on pair 0–1.
+
+Newer runs record the affected node, the difference in atoms, and the contributing balances for each imbalance. All metrics in a sample come from the same API responses.
+
+[Raw output](../../research/v32/heal_recovery_quorum_1ebadf8.jsonl)
+
+On `b48e95a` all eight case 4 jobs completed within 35.27 s. Immediately
+afterward the local balances of the eight restored nodes each exceeded
+issued supply by 30,000 atoms. The other 21 nodes reported conserved supply
+in the same round of API queries. At step 20 all 29 balances conserved
+supply again and their certified registry value matched.
+
+[Diagnostic run](../../research/v32/heal_recovery_supply_b48e95a.jsonl)
+
+The registry can absorb fees from a certified payment before the receiver
+obtains the corresponding coin record. The focused test reproduced a local
+difference equal to the fee. Registry pages now send their embedded coin
+certificates through the existing verified coin import. When input data is
+still unknown, the bounded persistent dependency queue holds the pending
+record. The tests cover the complete receive path and a restart before the
+missing parent arrives.
+
+On `630917e`, one restored guardian still reported a temporary imbalance
+of 60,000 atoms after case 4. At step 20 all 29 balances conserved supply
+again. Fragmented registry records now use the same verified coin import.
+The focused test exercises both transfer paths and checks wallet credit
+and supply after restarting.
+
+[Diagnostic run after the first fix](../../research/v32/heal_recovery_supply_630917e.jsonl)
+
+On `6b0a41d` the same disturbed-recovery scenario restored all eight
+ledgers in 31.65 s. All 29 nodes reported conserved supply and matched
+certified history in both the first post-recovery and final samples.
+The measurement covers one region pair.
+
+[Diagnostic run with both import paths](../../research/v32/heal_recovery_supply_6b0a41d.jsonl)
+
+On `1190b32`, all five affected nodes repaired their fragments in case 7.
+Two used a file-backed same-region copy and three used MSR helper halves.
+The observed transfers were 390,272 and 1,170,816 bytes per repair,
+respectively. All 29 nodes agreed on certified history and conserved
+supply at the end.
+
+[Raw case 7 data](../../research/v32/heal_fragment_repair_1190b32.jsonl)
+
+Case 7 requires confirmed repairs on all five damaged holders. The
+`--case7-helper-outage` variant keeps another region offline during
+retrieval and requires an observed five-fragment repair. All holders
+then return before the final agreement checks.
+
+On `036c7e6`, five damaged holders repaired their fragments in 8.29 s.
+Three used a file-backed same-region copy and two used file-backed
+MSR repair. With an additional helper outage on `977c45f`, all five
+repairs took 16.66 s. Three used the five-fragment path and two used
+a same-region copy. Measured bytes include earlier fetch attempts.
+After both runs all 29 nodes agreed on certified history and conserved
+supply.
+
+[MSR probe](../../research/v32/heal_fragment_msr_036c7e6.jsonl) ·
+[Five-fragment probe](../../research/v32/heal_fragment_five_977c45f.jsonl)
 
 ## 4 · Comparison of the methods
 

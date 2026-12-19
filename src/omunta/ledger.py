@@ -161,9 +161,13 @@ class Ledger:
                                       (self.reg.step,)):
             effects = self._apply_registry(S.load(rec), persist=False)
             sealed_decisions.extend((effects.get("change") or {}).get("decided", []))
-        pending = [S.load(r) for (r,) in self.db.execute("SELECT record FROM coin_decisions ORDER BY seq")]
+        # Sort identifiers so SQLite does not retain certificate blobs in its sorter.
+        ordered_ids = self.db.execute("SELECT rowid FROM coin_decisions ORDER BY seq")
+        records = self.db.cursor()
+        pending = (S.load(records.execute("SELECT record FROM coin_decisions WHERE rowid=?", row).fetchone()[0])
+                   for row in ordered_ids)
         progress = True
-        while pending and progress:
+        while progress:
             progress, rest = False, []
             for r in pending:
                 if r["coin"] in self.coins:
@@ -171,8 +175,10 @@ class Ledger:
                     progress = True
                 else:
                     rest.append(r)
+            if not rest:
+                break
             pending = rest
-        require(not pending, "stored coin decision without known coin (corrupt database)")
+        require(not rest, "stored coin decision without known coin (corrupt database)")
         # Replay persisted Coin rows in their original order first. A crash
         # can leave the certified seal on disk without all of its Coin rows.
         self._apply_sealed_decisions(sealed_decisions)

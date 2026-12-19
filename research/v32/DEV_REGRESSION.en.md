@@ -60,3 +60,126 @@ Branch protection remains an external administration task.
 - [GitHub test run on 07b4a61](https://github.com/PondSec/omunta/actions/runs/50266627477)
 - [TODO workflow in PR #8](https://github.com/PondSec/omunta/actions/runs/50160090130)
 - [TODO workflow on the push to dev](https://github.com/PondSec/omunta/actions/runs/50271693526)
+
+## Interim regression after genesis and scaling work
+
+The clean tree at `1e00f7c84b040bb820122ff8f92cb4c446450a32` ran on Python
+3.12 with four pytest workers. Of 2,028 cases, 2,027 passed. The ENOSPC test
+skipped because the host barred a bounded tmpfs mount. The suite took
+1,180.20 s. All 30 v19 end-to-end checks passed in 113 s. Both manifests,
+the TODO check and the Git whitespace check passed on the same revision.
+
+An earlier run at `4b30c8a` had 2,001 passes, one skip and one failing profile
+test. The test treated the new AQ7 batch profile as dual. Commit `3d07168`
+checks the geometry for every registered AQ7 profile.
+
+## Two later CI failures
+
+The full job on `402fd20` failed in the AQ7 profile test. Its expected
+list still contained two profiles after `v32-pocc` was added. The fix
+uses the shared profile list. All four GitHub jobs passed on `7bb05dc`.
+
+In legacy PoEA polling on `1fcf81f`, the last node received evidence from
+step zero before the first certified record. Local quarantine was already
+active while the ledger still showed step zero. The test stopped waiting
+on the first event. It now waits within the existing deadline for both
+events and still checks quarantine and ledger height after restarting.
+
+- [Profile test on 402fd20](https://github.com/PondSec/omunta/actions/runs/50341333873)
+- [Passing run on 7bb05dc](https://github.com/PondSec/omunta/actions/runs/50343788996)
+- [Legacy polling on 1fcf81f](https://github.com/PondSec/omunta/actions/runs/50340377970)
+
+## Interim regression after the recovery follow-up
+
+The archived commit `c3c2c1117da90d0dbd4f2cb6d4be26e861966615`
+collected 2,063 cases in the complete pytest suite with three workers.
+It passed 2,061 tests in 820.72 s. The tmpfs ENOSPC case skipped because
+mount permission was unavailable. In
+`tests/v32/test_pocc_multiprocess.py::test_global_window_through_the_registry`,
+one of four identities sharing an uplink earned one unit during the
+common bandwidth window. The test expected zero. It stopped before
+checking the aggregate rate. BASE-001i tracks this result.
+
+On the newer `3a730f5`, which includes POCC-002a, all five cases in the
+same test file passed in a focused run in 63.55 s. That revision still
+needs a full regression under comparable load.
+
+The separate v19 acceptance test on the archived `c3c2c11` passed all
+30 steps in 84 s. The source manifest covered 1,982 files. Heal and
+research checksums, the TODO check and Git whitespace checks passed.
+
+## Full regression with POCC-002a
+
+On `50ed506`, three workers ran 2,081 cases in 1,126.34 s. Of those,
+2,079 passed. The bounded tmpfs could still not be mounted. One PoCC
+case failed again. In
+`test_global_window_through_the_registry[inflate-sybil]`, one of four
+identities earned one unit. The other two variants of the test passed.
+The failing case stopped before the aggregate throughput assertion.
+
+With at most one faulty prober, the median of three reports lies between
+the two honest readings. This property places no requirement on how
+individual connections divide their shared uplink. The next measurement
+needs to record the individual rates, their margins to the eligibility
+threshold, and aggregate throughput. The failure remains open.
+
+The v19 end-to-end acceptance run on the same archived revision passed
+all 30 steps in 73 s. The TODO check, source manifest, Heal and research
+checksums, and Git whitespace check passed.
+
+## BASE-001i / POCC-002a – targeted rerun after f6fa30f
+
+Four competing CPU load processes with a four-core quota. Before the change only
+three of four identities passed in separate windows. With FIFO but no catch-up,
+honest participants also failed under concurrent load (A reported 3.355 / 3.355 /
+3.318 Mbit/s). Neither result establishes the historical cause on 50ed506.
+
+Each chunk now reserves one transmission slot on the shared uplink. The relay
+allows at most 50 ms of catch-up credit after scheduling delays. Probers share a
+monotonic time origin. Senders have enough data for the full interval at 1.02 B0.
+Tests use the lab tool's 1 s lead and 5 s window. Tolerance remains 30 permille.
+Rerun under CPU load with
+`python -m pytest -q -s 'tests/v32/test_pocc_multiprocess.py::test_global_window_through_the_registry[inflate-sybil]'`.
+
+[Measurement in bit/s](sybil/inflate-sybil.json). The first report in each Sybil
+group was multiplied by 20. The highest C median was 2.536 Mbit/s against a
+3.880 Mbit/s threshold. A, B1 and B2 each earned one unit, all C and D earned zero.
+The raw median sum was 7.805 Mbit/s and combined receiver throughput about
+8.002 Mbit/s. These quantities need not agree. Both are checked before unit
+assertions. This is a loopback run. WAN and full regression remain separate.
+
+## BASE-001i / POCC-002a — replay of the short window
+
+[24 loopback measurements](sybil/relay-skew.json), six pairs per comparison
+with alternating order, concurrent test load and a two-CPU quota. Run
+`run(default_scenario(), b0=4000000, lead=0.5, window=2)` in
+`tools/v32/pocc_multiprocess.py` on 50ed506 (old) and 23c2f55 (pocc_multiprocess).
+For the second comparison use 23c2f55 twice, substituting only the 50ed506
+Bucket class inside each spawned relay (old-bucket versus fifo).
+
+Each column contains three scaled reports for one credential. Multiply
+the first by 20 and take the median. On the old code two of six windows
+crossed 3,880,000 bit/s. In pair 3 the C3 median rose from 1,941,504 to
+3,919,872 bit/s while the shared physical rate (sum of all entries divided
+by three) was 8,011,776 bit/s. Run
+`python -m pytest -q tests/v32/test_pocc_multiprocess.py -k replay`
+to verify both allocations. In both series with current FIFO the highest
+inflated median was 2,211,840 bit/s. Swapping only the bucket increased
+the maximum to 3,870,720, still below threshold. Racing for tokens increases
+skew. These samples cannot isolate the sole cause of the original failure.
+FIFO controls lab scheduling. A real sender can prioritize one link.
+
+## 2026-12-19 · Registry results under concurrent load
+
+[Per-receiver rates and allocations](sybil/registry-runs.json) from three
+`python -m pytest -qs tests/v32` runs and one isolated run of
+`tests/v32/test_pocc_multiprocess.py`. Each run shared one measured
+window across three reporting modes. All twelve allocations agreed.
+A, B1 and B2 received one unit each. C1–C4 and D1–D3 received zero.
+The physical C rate was 8,000,305.67 bit/s in all four windows.
+The sums of C medians ranged from 7,992,114 to 8,001,944 bit/s.
+
+The middle suite failed on stale Heal digests and a k18 read across EOF.
+The affected tests passed after the fixes. The final suite passed 395 tests.
+The checkout changed during testing. The revision marks the start of
+each run. Repository-wide regression and WAN checks remain open.

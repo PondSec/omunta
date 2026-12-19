@@ -16,11 +16,14 @@ from __future__ import annotations
 
 import json
 import os
+import tempfile
 import time
 import urllib.request
+from contextlib import suppress
 
 from ..core import coins as C, genesis as G, params as P
-from ..core.codec import MAX_WIRE, Reject, decode, encode, hexstr, require
+from ..core.codec import MAX_WIRE, Reject, decode, encode, hexstr, integer, require
+from ..core.quorum import geometry
 from ..ledger import Ledger, SafetyHalt
 
 STALE_AFTER = 3  # rounds without new registry steps
@@ -66,16 +69,46 @@ class Verifier:
     def _genesis(self) -> dict:
         path = os.path.join(self.dir, "genesis.json")
         if os.path.exists(path):
-            g = decode(open(path, "rb").read())
+            with open(path, "rb") as f:
+                g = G.read_file(f)
         else:
-            g = self.client.get("/v1/genesis")["genesis"]
-        G.validate(g)
-        require(G.fingerprint(g) == self.fingerprint,
+            g = self._fetch_genesis()
+        require(G.validate(g)["chain"] == self.fingerprint,
                 "node serves a genesis that does not match the wallet's pinned fingerprint")
         if not os.path.exists(path):
-            with open(path, "wb") as f:
-                f.write(encode(g))
+            fd, temporary = tempfile.mkstemp(prefix=".genesis-", dir=self.dir)
+            try:
+                with os.fdopen(fd, "wb") as f:
+                    G.write_file(g, f)
+                    f.flush()
+                    os.fsync(f.fileno())
+                os.replace(temporary, path)
+            finally:
+                with suppress(FileNotFoundError):
+                    os.unlink(temporary)
         return g
+
+    def _fetch_genesis(self) -> dict:
+        response = self.client.get("/v1/genesis")
+        genesis = response["genesis"]
+        if "operators_total" not in response:
+            return genesis
+        require(response.get("fingerprint") == self.fingerprint
+                and type(genesis) is dict and "operators" not in genesis, "wrong paged genesis header")
+        params = P.parse(genesis.get("params"))
+        require(params.profile in P.AQ7_PROFILES, "paged genesis requires AQ7")
+        seats = geometry(genesis.get("geometry"), params.quorum_rule).n
+        require(integer(response["operators_total"], seats, seats), "wrong genesis operator count")
+        declarations = []
+        while len(declarations) < seats:
+            offset = len(declarations)
+            page = self.client.get(f"/v1/genesis/operators?from={offset}")
+            rows = page.get("operators")
+            require(page.get("fingerprint") == self.fingerprint and integer(page.get("from"), offset, offset)
+                    and type(rows) is list and 0 < len(rows) <= min(G.DECLARATIONS_PER_PAGE, seats - offset),
+                    "wrong genesis declaration page")
+            declarations.extend(rows)
+        return dict(genesis, operators=declarations)
 
     def sync(self) -> dict:
         """Fetch and verify new registry steps. Returns a sync-state summary."""

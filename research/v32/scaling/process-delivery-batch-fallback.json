@@ -1,0 +1,33 @@
+{
+  "full_nodes": 2,
+  "guardians": 28,
+  "observations": {
+    "fallback": {
+      "common_history": true,
+      "conserved": true,
+      "coordinator": "r4-g3",
+      "deliveries_paid": 2,
+      "guardian_batch_ack_frames_sent": 47,
+      "guardian_legacy_ack_frames_sent": 54,
+      "mode": "missing-coordinator",
+      "processes": 29,
+      "verified_step": 1
+    },
+    "intact": {
+      "acknowledgments": 21,
+      "agreed_history": true,
+      "batch_bytes": 152853,
+      "conserved": true,
+      "deliveries_paid": 2,
+      "guardian_batch_ack_frames_sent": 102,
+      "guardian_legacy_ack_frames_sent": 0,
+      "mode": "automatic",
+      "processes": 30,
+      "profile": "v32-aq7-delivery-batch",
+      "verified_step": 1
+    }
+  },
+  "profile": "v32-aq7-delivery-batch",
+  "round_seconds": 25,
+  "transport_count_scope": "cumulative frames up to the API observation after registry step 1"
+}

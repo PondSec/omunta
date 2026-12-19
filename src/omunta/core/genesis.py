@@ -15,7 +15,7 @@ import re
 from hashlib import sha3_256
 
 from . import pq
-from .codec import H, MAX_ITEMS, encode, fields, hexstr, integer, require
+from .codec import H, MAX_ITEMS, MAX_WIRE, canonical, decode, encode, fields, hexstr, integer, require
 from .params import AQ7_PROFILES, Params, parse as parse_params
 from .quorum import Geometry, NAME, geometry
 from .rewards import MAX_ROSTER, delivery_task_bound
@@ -26,6 +26,9 @@ NETWORK = re.compile(r"[a-z0-9][a-z0-9.-]{2,47}")
 MAX_TAGS = 8
 TAG = re.compile(r"[a-z0-9][a-z0-9:._/-]{0,63}")
 LABEL = re.compile(r"[ -~]{1,64}")
+AQ7_FILE_HEADER = b"OMUNTA/v32/aq7-genesis-lines/1\n"
+DECLARATION_BYTES = 64 * 1024
+DECLARATIONS_PER_PAGE = 16
 
 
 def declaration_message(d: dict) -> list:
@@ -125,6 +128,64 @@ def _aq7_document(g: dict):
             yield encode(declaration)
         yield b"]"
     yield b"}"
+
+
+def uses_genesis_pages(g: dict, envelope_bytes: int) -> bool:
+    if g["params"]["profile"] not in AQ7_PROFILES:
+        return False
+    remaining = MAX_WIRE - envelope_bytes
+    for part in _aq7_document(g):
+        remaining -= len(part)
+        if remaining < 0:
+            return True
+    return False
+
+
+def write_file(g: dict, stream) -> None:
+    """Keep the existing JSON format when it fits, otherwise write bounded AQ7 records."""
+    if g.get("params", {}).get("profile") not in AQ7_PROFILES:
+        stream.write(encode(g))
+        return
+    parts = []
+    total = 0
+    for part in _aq7_document(g):
+        total += len(part)
+        if total > MAX_WIRE:
+            break
+        parts.append(part)
+    else:
+        stream.writelines(parts)
+        return
+    header = {key: val for key, val in g.items() if key != "operators"}
+    stream.write(AQ7_FILE_HEADER)
+    stream.write(encode(header) + b"\n")
+    for declaration in g["operators"]:
+        raw = encode(declaration)
+        require(len(raw) <= DECLARATION_BYTES, "genesis declaration file size")
+        stream.write(raw + b"\n")
+
+
+def read_file(stream) -> dict:
+    """Reconstruct the original genesis document from local, bounded records."""
+    first = stream.read(len(AQ7_FILE_HEADER))
+    if first != AQ7_FILE_HEADER:
+        raw = first + stream.read(MAX_WIRE + 1 - len(first))
+        require(len(raw) <= MAX_WIRE, "genesis JSON file size")
+        return decode(raw.strip())
+    header = _read_file_record(stream, MAX_WIRE)
+    require(type(header) is dict and "operators" not in header, "AQ7 genesis file header")
+    params = parse_params(header.get("params"))
+    require(params.profile in AQ7_PROFILES, "large genesis file requires an AQ7 profile")
+    geo = geometry(header.get("geometry"), params.quorum_rule)
+    declarations = [_read_file_record(stream, DECLARATION_BYTES) for _ in range(geo.n)]
+    require(not stream.read(1), "unexpected trailing genesis data")
+    return dict(header, operators=declarations)
+
+
+def _read_file_record(stream, limit):
+    raw = stream.readline(limit + 2)
+    require(len(raw) <= limit + 1 and raw.endswith(b"\n"), "genesis file record size or missing record")
+    return canonical(raw[:-1])
 
 
 def validate(g: object) -> dict:

@@ -61,7 +61,7 @@ def classify(m: object) -> str:
 class Assembler:
     """Collect fragments for objects the local cursor needs."""
 
-    def __init__(self, directory: str | None):
+    def __init__(self, directory: str | None, *, needed=None):
         self.dir = directory
         if directory:
             os.makedirs(directory, mode=0o700, exist_ok=True)
@@ -70,41 +70,57 @@ class Assembler:
         self.stats = {"fragments": 0, "duplicates": 0, "rejected": 0, "protocol_invalid": 0,
                       "completed": 0, "failed_final": 0, "resumed": 0}
         if directory:
-            self._resume()
+            self._resume(needed)
 
     # ---------------------------------------------------------- persistence
     def _paths(self, digest):
         return os.path.join(self.dir, digest + ".part"), os.path.join(self.dir, digest + ".json")
 
-    def _resume(self):
+    def _resume(self, needed):
+        max_parts = -(-MAX_WIRE // FRAGMENT)
+        # Allow the fixed envelope, a hexadecimal digest and an index per part.
+        metadata_limit = 1024 + 100 * max_parts
         for name in sorted(os.listdir(self.dir)):
             if not name.endswith(".json"):
                 continue
             digest = name[:-5]
             part, meta = self._paths(digest)
             try:
-                with open(meta) as f:
-                    state = json.load(f)
-                require(classify(state["m"]) == "ok" and state["m"]["digest"] == digest, "spool manifest")
-                have = set(state["have"])
+                with open(meta, "rb") as f:
+                    raw = f.read(metadata_limit + 1)
+                require(len(raw) <= metadata_limit, "spool metadata size")
+                state = json.loads(raw)
+                require(fields(state, "m have"), "spool fields")
+                m = state["m"]
+                require(classify(m) == "ok" and m["digest"] == digest, "spool manifest")
+                if needed is not None and not needed(m["kind"], m["index"]):
+                    self._drop(digest)
+                    continue
+                require(self._room_for(m), "too many competing spool manifests")
+                bits = state["have"]
+                require(type(bits) is list and len(bits) <= len(m["hashes"])
+                        and all(integer(i, 0, len(m["hashes"]) - 1) for i in bits), "spool bitmap")
+                have = set(bits)
                 with open(part, "rb") as f:
-                    buf = bytearray(f.read())
-                require(len(buf) == state["m"]["size"], "spool size")
+                    buf = bytearray(f.read(m["size"] + 1))
+                require(len(buf) == m["size"], "spool size")
                 for i in list(have):     # never trust a fragment on disk without its hash
-                    if sha3_256(bytes(buf[i * FRAGMENT:(i + 1) * FRAGMENT])).hexdigest() != state["m"]["hashes"][i]:
+                    if sha3_256(bytes(buf[i * FRAGMENT:(i + 1) * FRAGMENT])).hexdigest() != m["hashes"][i]:
                         have.discard(i)
-                self.parts[digest] = {"m": state["m"], "have": have, "buf": buf}
+                self.parts[digest] = {"m": m, "have": have, "buf": buf}
                 self.stats["resumed"] += 1
-            except (OSError, ValueError, KeyError, TypeError, Reject):
+            except (OSError, ValueError, KeyError, TypeError, RecursionError):
                 self._drop(digest)
 
-    def _save(self, digest):
+    def _save(self, digest, index, data):
         if not self.dir:
             return
         p = self.parts[digest]
         part, meta = self._paths(digest)
-        with open(part, "wb") as f:
-            f.write(p["buf"])
+        with open(part, "r+b" if os.path.exists(part) else "w+b") as f:
+            f.truncate(p["m"]["size"])
+            f.seek(index * FRAGMENT)
+            f.write(data)
             f.flush()
             os.fsync(f.fileno())
         tmp = meta + ".tmp"
@@ -124,6 +140,11 @@ class Assembler:
                     pass
 
     # --------------------------------------------------------------- intake
+    def _room_for(self, m):
+        ident = (m["kind"], m["index"])
+        count = sum((p["m"]["kind"], p["m"]["index"]) == ident for p in self.parts.values())
+        return count < MAX_MANIFESTS_PER_OBJECT
+
     def wanted(self, kind: str, index: int) -> list:
         """Missing fragment numbers of every open manifest for this object."""
         out = []
@@ -132,6 +153,12 @@ class Assembler:
             if (m["kind"], m["index"]) == (kind, index):
                 out += [(m, i) for i in range(len(m["hashes"])) if i not in p["have"]]
         return out
+
+    def discard_obsolete(self, needed) -> None:
+        for digest, pending in list(self.parts.items()):
+            m = pending["m"]
+            if not needed(m["kind"], m["index"]):
+                self._drop(digest)
 
     def add(self, msg: dict, need) -> bytes | None:
         """Accept one fragment. ``need(kind, index)`` says whether the cursor
@@ -146,6 +173,8 @@ class Assembler:
         digest = m["digest"]
         require(digest not in self.bad, "manifest failed final verification before")
         require(need(m["kind"], m["index"]), "object not needed")
+        p = self.parts.get(digest)
+        require(p is None or m == p["m"], "fragment manifest changed during transfer")
         i = msg["i"]
         require(i < len(m["hashes"]) and hexstr(msg["data"]), "fragment index")
         data = bytes.fromhex(msg["data"])
@@ -153,10 +182,9 @@ class Assembler:
         if len(data) != expected or sha3_256(data).hexdigest() != m["hashes"][i]:
             self.stats["rejected"] += 1
             raise Reject("fragment does not match its manifest")
-        p = self.parts.get(digest)
         if p is None:
-            same = [d for d, q in self.parts.items() if (q["m"]["kind"], q["m"]["index"]) == (m["kind"], m["index"])]
-            require(len(same) < MAX_MANIFESTS_PER_OBJECT, "too many competing manifests")
+            self.discard_obsolete(need)
+            require(self._room_for(m), "too many competing manifests")
             p = self.parts[digest] = {"m": m, "have": set(), "buf": bytearray(m["size"])}
         if i in p["have"]:
             self.stats["duplicates"] += 1
@@ -165,7 +193,12 @@ class Assembler:
         p["have"].add(i)
         self.stats["fragments"] += 1
         if len(p["have"]) < len(m["hashes"]):
-            self._save(digest)
+            try:
+                self._save(digest, i, data)
+            except OSError as exc:
+                p["have"].discard(i)
+                self.stats["fragments"] -= 1
+                raise Reject("could not save partial fragment") from exc
             return None
         raw = bytes(p["buf"])
         if sha3_256(raw).hexdigest() != digest:

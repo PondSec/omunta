@@ -1,12 +1,12 @@
 # Größenlimits vor jeder Skalierung (SCALE-001)
 
-Stand: 2026-12-17, Branch `dev-todo`. Laufender Arbeitsstand: [TODO.md](../../TODO.md), IDs SCALE-001a–g.
+Stand: 2026-12-18, Branch `dev`. Laufender Arbeitsstand: [TODO.md](../../TODO.md), IDs SCALE-001a–i.
 Alle Zahlen sind mit echtem ML-DSA-65 gemessen oder aus dem Code hergeleitet; Reproduktion am Ende.
 
 ## 1. Ergebnis in Kürze
 
-1. **Geometrie:** `core/quorum.py` lässt höchstens 64 Sitze (`MAX_SEATS`) und 16 Regionen zu; Q7 nur exakt 7 × 4.
-   Jede der Zielgeometrien ab 84 Sitzen scheitert schon beim Anlegen. Test: `tests/v32/test_scale_limits.py`.
+1. **Geometrie.** Klassisches Q7 verlangt 7 × 4 Sitze. Adaptive Q7 akzeptiert beim Anlegen auch größere
+   Geometrien. Die Freigabe erfordert einen erfolgreichen Ende-zu-Ende-Lauf je Geometrie (SCALE-001g).
 2. **Lieferbestätigungen:** Die bisherige Rechnung (5, 2, 1, 1, 0, 0 Aufgaben bei 28, 56, 84, 140, 196, 308 Sitzen)
    ist bestätigt, und zwar auch mit echten, kanonisch kodierten und signierten Nachrichten. Der Standard
    `full_task_limit = 4` ist nur bis 28 Sitze zulässig; die Genesis lehnt ihn ab 56 Sitzen ab.
@@ -43,17 +43,19 @@ deshalb höchstens etwa 0,2 % und lösen das Problem nicht.
 
 | Konstante | Fundstelle | Wert | Konflikt mit großen Geometrien |
 |---|---|---:|---|
-| `MAX_SEATS`, `MAX_REGIONS` | `core/quorum.py` | 64, 16 | blockiert alles über 64 Sitze |
-| `Q7_SHAPE` | `core/quorum.py` | 7 × 4 | adaptive Q7 ist Aufgabe Q7-003 (paralleler Thread) |
+| `MAX_SEATS`, `MAX_REGIONS` | `core/quorum.py` | 64, 16 | 64 Sitze für die übrigen Regeln; Adaptive Q7 prüft seine eigene Form |
+| `Q7_SHAPE`, `REGIONS`, `MAX_N` | `core/quorum.py`, `core/aq7.py` | Q7: 7 × 4; AQ7: 7 × n für n = 4, 8, …, 804 | Die geometrische Validierung lässt bis zu 5.628 Sitze zu. Betrieb und Rekonfiguration werden separat geprüft (SCALE-001g, Q7-003a). |
 | `MAX_WIRE`, `MAX_FRAME`, `MAX_BODY` | `core/codec.py`, `node/transport.py`, `http.py` | 2 MiB | vollständiges Zertifikat ab ≈ 316 Sitzen zu groß |
-| Genesis im Nachrichtencodec | `core/genesis.py` | 2 MiB | Der kanonische Fingerprint-Eingang mit echten Deklarationen misst 1.782.539 Byte bei 56, 2.673.093 bei 84, 3.563.711 bei 112 und 4.454.335 bei 140 Sitzen. AQ7 hasht inzwischen dieselben Bytes je Deklaration. Schreiben und Lesen großer Genesis-Dateien bleiben zu integrieren. |
+| Genesis im Nachrichtencodec | `core/genesis.py` | 2 MiB | Der kanonische Fingerprint-Eingang mit echten Deklarationen misst 1.782.539 Byte bei 56, 2.673.093 bei 84, 3.563.711 bei 112 und 4.454.335 bei 140 Sitzen. AQ7 hasht dieselben Bytes je Deklaration, speichert große Genesis-Dateien zeilenweise und liefert bis zu 16 Deklarationen je API-Seite. |
+| `DECLARATIONS_PER_PAGE` | `core/genesis.py` | 16 | Der Wallet-Abruf prüft den vollständigen gepinnten Fingerprint vor der Cache-Übernahme. |
 | `MAX_ITEMS` | `core/codec.py` | 16.384 | unkritisch für Signaturlisten, aber Grenze für Registry-Listen |
 | `MAX_TASKS`, `MAX_ROSTER` | `core/rewards.py` | 8, 64 | Rosterliste der Genesis höchstens 64 |
 | `delivery_task_bound` | `core/rewards.py`, Prüfung in `core/genesis.py` | s. Tabelle | Standard 4 ab 56 Sitzen unzulässig |
 | `MAX_SNAPSHOT` / `LIMIT` | `heal/manifest.py`, `heal/service.py` | 64 MiB | Jeder ausgegebene Coin steht mit eigenem Commit-Zertifikat im Snapshot (`ledger.coin_record`). Allein die Signaturliste mit T Einträgen misst 126.028 Byte bei 28 Sitzen und 1.366.399 Byte bei 308 Sitzen; damit passen höchstens 532 bzw. 49 Coin-Entscheidungen in 64 MiB, bevor Checkpoints verweigert werden (HEAL-001b, HEAL-001d) |
+| `MAX_INDEXED_SNAPSHOT` | `heal/manifest.py` | 256 MiB | Versioniertes Merkle-Layout im dateibasierten Versuch. Der Live-Abruf verwendet das Layout mit 64 MiB (HEAL-001b). |
 | `GEOMETRY`, `require_geometry` | `heal/manifest.py` | fest 7 × 4 (19/5/3) | Heal-Manifeste nur für 28 Sitze (HEAL-001e) |
 | Schlüsseltabelle Snapshot | `snapshot.py` | 16.384 Schlüssel, 256 Zeilen je Konfiguration | bei vielen Konfigurationen prüfen |
-| `MAX_BUFFER_PER_INSTANCE`, `MAX_BUFFER` | `consensus/engine.py` | 64, 8.192 | Puffer für Nachrichten künftiger Instanzen: ab 65 Sitzen können früh eintreffende Stimmen verworfen werden (Wirkung auf Fortschritt noch zu messen) |
+| `MAX_BUFFER_PER_INSTANCE`, `MAX_BUFFER` | `consensus/engine.py` | 64, 8.192 | Allgemeiner Zukunftspuffer mit 64 Nachrichten je Instanz. Frühe signaturgeprüfte AQ7-Registry-COMMITs erhalten zusätzlich je Sitz einen Platz. Beide Pfade teilen die Gesamtgrenze von 8.192 (SCALE-001i). |
 | `service_pool_max` | `core/params.py` | 1.024 (max. 65.536) | PAY-001c: Qualifikation nur bis 2.073 Mitglieder erreichbar |
 | `VERIFY_CACHE_MAX` | `core/pq.py` | 65.536 | ausreichend |
 | `MAX_PENDING_COIN_BYTES` | `node/logic.py` | 4 MiB | prüfen, sobald Zertifikate größer werden |
@@ -61,6 +63,13 @@ deshalb höchstens etwa 0,2 % und lösen das Problem nicht.
 
 Wallet, Explorer und Operator-UI haben keine harte Sitzgrenze, zeigen aber Listen ohne Paginierung an
 (UX-001).
+
+Das Wallet setzt große Genesis-Dokumente aus der API-Antwort und den
+Deklarationsseiten zusammen und prüft Signaturen sowie den gepinnten
+Fingerprint vor der atomaren Dateiübernahme. Ein echter lokaler Daemon
+ohne laufendes Guardian-Quorum lieferte eine 84-Sitze-Genesis. Download und
+Prüfung dauerten im Einzelversuch 1,244 s. Die lokale Datei umfasste
+2.681.011 Bytes.
 
 ## 4. Effizienter Heal-Planer (SCALE-001c)
 
@@ -166,8 +175,28 @@ fertigen Beleg bei einem Full Node ein. Beide Lieferungen wurden in Schritt 1
 zertifiziert und vergütet. Alle Prozesse stimmten im geprüften Verlauf überein,
 die Geldmenge blieb erhalten. Der Stapel misst 199.270 Byte gegenüber
 384.945 Byte für zwei Einzelbelege mit je denselben 28 Signaturgebern.
-Automatische Erzeugung bleibt offen, ebenso die Teilnachrichten für größere
-Zertifikate. Reproduktion mit `python tools/v32/process_delivery_batch.py`.
+Reproduktion des Tests mit fertigem Beleg über
+`python tools/v32/process_delivery_batch.py`.
+
+Der Collector verarbeitet höchstens eine Signatur je Sitz und erzeugt beim
+ersten Quorum einen kanonisch sortierten Stapel. Für jede Signatur aktualisiert
+er einen von sieben Regionalzählern und wendet das AQ7-Prädikat an.
+
+Für die automatische Erzeugung bietet der View-0-Leader seine beobachteten
+Lieferungen in sortierter Form an. Andere Guardians bestätigen nur Belege
+für Fragmente, die sie selbst gesehen und geprüft haben. Ein 30-Prozess-Lauf
+zertifizierte auf diesem Weg beide Lieferungen bereits in Schritt 1.
+Der [reproduzierbare automatische Lauf](../../research/v32/scaling/process-delivery-batch-automatic.json)
+mit `python tools/v32/process_delivery_batch.py --automatic` bestätigte
+19 Signaturen auf 139.591 Bytes und atomgenaue Geldmengenerhaltung.
+Einzelbelege bleiben der Ersatzpfad. Bei einer rechtzeitigen ersten
+Lieferung bleiben Einzelbestätigungen aus. Beim Neuversuch nach drei
+Sekunden oder unmittelbar vor der Zertifizierungsrunde fordert der Full
+Node Einzelbestätigungen an, falls er noch keinen Stapel hat. Bis zur
+Stichprobe nach Schritt 1 zählten die Guardians im [Vergleich](../../research/v32/scaling/process-delivery-batch-fallback.json)
+bei intaktem Koordinator null gesendete Einzelbestätigungen und bei
+ausgefallenem Koordinator 54. Beide Läufe vergüteten zwei Lieferungen und
+erhielten die Geldmenge. Teilnachrichten für größere Zertifikate stehen aus.
 
 ## 8. HEAL-001b · Dateibasierte Kodierung
 
@@ -211,18 +240,40 @@ Guardians je Phase zusammen. Ein voller Puffer legt für verworfene Nachrichten
 keine Instanzen an. Die Obergrenzen von 64 und 8.192 Nachrichten gelten weiter.
 Die Prozessprobe plant getrennte P2P- und API-Portbereiche auch für Netze
 mit mehr als 95 Guardians. Der Planungstest deckt 112 Guardians und zwei
-Full Nodes ab. Der Prozessstart in dieser Größe scheitert derzeit an der
-Dateikodierung der Genesis (§3).
+Full Nodes ab. Ein [Lauf mit 84 Guardians und einem Full Node](../../research/v32/scaling/process-aq7-84-startup.json)
+startete alle 85 Daemons im gemeinsam genutzten Labor mit vier CPU-Kernen.
+Nach Ablauf der Startfrist fehlten API-Stichproben. Beim letzten Blick in die
+85 lokalen Ledger war kein Schritt zertifiziert. Die Probe wertet eine
+verfehlte Startfrist jetzt unmittelbar als Fehler und beendet die Daemons
+mit einer gemeinsamen Wartefrist. Eine Freigabe für diese Geometrie steht aus.
+
+Eine [56-Sitze-Probe](../../research/v32/scaling/process-aq7-56-startup.json)
+auf `586f797` hatte bei der Stichprobe auf allen 57 Ledgern einen
+zertifizierten Schritt. Die für den Vergleich geforderten drei Schritte
+wurden im Startfenster von 600 Sekunden nicht erreicht. Beide Messungen
+liefen auf einem gemeinsam genutzten Laborrechner.
 
 Der AQ7-Collector erhält im Test alle gültig signierten Commit-Stimmen,
 bevor sein lokaler Kontext für die Instanz verfügbar wird. Bei 56 Sitzen
 gehen alle Stimmen in den Puffer und das Zertifikat entsteht beim Leeren
 des Puffers. Bei 84 Sitzen bleiben nur 64 Stimmen im Puffer, reichen im
 gemessenen Eingangsablauf jedoch aus. Bei 112 Sitzen bleiben ebenfalls
-64 Stimmen, unter der flachen Schwelle von 75. Ein Zertifikat entsteht
-erst nach erneuter Zustellung weiterer Stimmen.
+64 Stimmen, unter der flachen Schwelle von 75. Ein Zertifikat entstand
+erst nach erneuter Zustellung weiterer Stimmen. Dies war der Ausgangszustand
+vor dem sitzgebundenen Puffer für frühe AQ7-Registry-COMMIT-Stimmen.
+
+Der Collector speichert nun je berechtigtem Sitz höchstens eine früh
+eingegangene, gültig signierte COMMIT-Stimme in der aktuellen Konfiguration.
+Identische Wiederholungen benötigen keinen Platz. Der simulierte Host
+finalisiert nach Freigabe des Kontexts bei 56, 84 und 112 Sitzen. Die
+8.192-Gesamtgrenze und das reguläre Quorum gelten weiter.
+Überholte Instanzen geben ihre Einträge beim nächsten Konsenstakt frei.
 
 `python -m pytest -q tests/v32/test_future_votes.py` führt diese Fälle
-mit der echten Konsensmaschine und einem simulierten Host aus. Die Messung
-erfasst die nötige erneute Zustellung. Latenz und Fortschritt im Netz sind
-abhängig von Zustellung und Wiederholung durch die Peers.
+mit der echten Konsensmaschine und einem simulierten Host aus. Die
+Ende-zu-Ende-Latenz hängt zusätzlich von der Zustellung zwischen Peers ab.
+
+Der Wiederholungslauf auf `173bbfd` verwendete die indizierte
+Zuweisung und verarbeitete 20 echte Bestätigungen in einem Stapel mit
+146.222 Byte. Die Registry vergütete zwei Lieferungen.
+[Rohdaten](../../research/v32/scaling/process-delivery-batch-indexed-assignment.json)

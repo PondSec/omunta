@@ -14,7 +14,7 @@ class CertificateSource:
         pin, self.frames = cert_parts.split(cfg, message, signatures)
         count = len(signatures)
         offer = cert_parts.announcement(cfg, message, round_number, seat, count, pin)
-        require(pq.public_key(seed) == cfg.key_of(seat), "certificate source key")
+        require(pq.public_key(seed) == cert_parts.config_view(cfg).key_of[seat], "certificate source key")
         self.offer = {"t": "aq7_cert_offer", "pin": pin, "count": count, "signature": pq.sign(seed, offer)}
 
     def respond(self, request):
@@ -25,15 +25,14 @@ class CertificateSource:
         return {"t": "aq7_cert_part", "pin": self.offer["pin"], "i": index, "data": self.frames[index].hex()}
 
 
-async def receive_certificate(conn, downloads, source, timeout):
-    """Fetch one offer from the expected seat and release partial data on failure."""
+async def receive_certificate(conn, downloads, source, timeout, *, resume=False):
+    """Fetch one signed offer, optionally retaining parts across connection loss."""
     offer = await conn.recv(timeout)
     require(fields(offer, "t pin count signature") and offer["t"] == "aq7_cert_offer", "certificate offer")
     pin, count = offer["pin"], offer["count"]
-    downloads.open(source, count, pin, offer["signature"])
+    downloads.open(source, count, pin, offer["signature"], resume=resume)
     try:
-        parts = (count + cert_parts.WIDTH - 1) // cert_parts.WIDTH
-        for i in range(parts):
+        for i in downloads.missing(source):
             await asyncio.wait_for(conn.send({"t": "aq7_cert_get", "pin": pin, "i": i}), timeout)
             part = await conn.recv(timeout)
             require(fields(part, "t pin i data") and part["t"] == "aq7_cert_part"
@@ -41,6 +40,10 @@ async def receive_certificate(conn, downloads, source, timeout):
             data = part["data"]
             require(type(data) is str and 0 < len(data) <= 2 * cert_parts.LIMIT and hexstr(data), "certificate data")
             downloads.add(source, bytes.fromhex(data))
+    except (OSError, EOFError):
+        if not resume:
+            downloads.abort(source)
+        raise
     except BaseException:
         with suppress(Reject):
             downloads.abort(source)

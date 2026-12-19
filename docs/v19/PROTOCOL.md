@@ -188,6 +188,13 @@ quarantine. Voting and finalization continue to use the configured quorum.
 The future-message buffer creates an instance bucket only when a message
 fits both the global and per-instance limits. The node status reports its
 peak message count and cumulative number of messages dropped at either limit.
+For AQ7, a future registry instance can also hold one early, authenticated
+COMMIT vote per eligible seat of the current configuration. Identical
+retransmissions share that entry. These votes use the same global message
+budget and still go through normal consensus verification when the registry
+instance becomes available.
+If the ledger advances beyond a buffered instance without consuming its
+messages, the engine frees that instance's entries on the next tick.
 
 **Fresh-value checks** (only for values without a prepare certificate):
 local slot window and clock skew for rounds, and no censorship of pending
@@ -214,6 +221,15 @@ The node keeps at most one candidate for each of the two intake slots. It
 rechecks persisted candidates at startup and removes them when the registry
 head changes. The proposer uses a batch when it covers all individual
 receipts it would otherwise include for that slot.
+
+In this profile the view-zero registry leader offers the sorted set of
+delivery receipts it observed. A guardian rechecks the proposal against the
+locally certified assignment and signs only if it observed each fragment.
+The leader emits a batch after AQ7 and can offer a larger set as more
+deliveries arrive. A timely initial fragment delivery requests the batch
+path. A retry or a delivery close to the round deadline can request
+individual acknowledgments, so the existing receipt path can still pay
+when the batch coordinator is unavailable.
 
 ### 9.1 Emission round and time model
 

@@ -31,7 +31,8 @@ RELAY_TYPES = frozenset(("proposal", "vote", "qc", "newview", "tx", "claim", "ac
                          "probation", "ready", "change", "freeze_report", "endorsement"))
 APP_TYPES = ("tx", "claim", "evidence", "accept", "probation", "ready", "change", "get_registry",
              "registry_records", "get_coins", "coin_records", "get_evidence", "evidence_records",
-             "full_delivery", "fragment", "fragment_ack", "status", "get_chunk", "chunk",
+             "full_delivery", "fragment", "fragment_ack", "delivery_batch_offer", "delivery_batch_ack",
+             "status", "get_chunk", "chunk",
              "freeze_report", "endorsement", "get_ocgp")
 OCGP_PULL_BATCH = 16  # messages per reply; repeated pulls fetch the rest
 SYNC_BUDGET = None    # tests may lower the page budget to force fragment transfer
@@ -72,7 +73,7 @@ class NodeLogic:
         self.last_ocgp_pull = float("-inf")
         self.ocgp_pull_interval = min(max(1.0, self.ledger.params.round_seconds / 2), 10.0)
         spool = None if not db_path or db_path == ":memory:" else os.path.join(os.path.dirname(os.path.abspath(db_path)), "partial")
-        self.chunks = CH.Assembler(spool)
+        self.chunks = CH.Assembler(spool, needed=self._needs_registry_chunk)
         self.pending_coins = {}
         self.pending_coin_bytes = 0
         self.coin_cursors = {}
@@ -123,7 +124,10 @@ class NodeLogic:
         try:
             out += self._duties(now)
             out += self.worker.send(now)
+            if self.worker.batch_receipts:
+                out += self.worker.offer_batch(now, self.seat(), self.signer)
             out += self.engine.tick(now)
+            self.chunks.discard_obsolete(self._needs_registry_chunk)
             while self.ledger.outbox:
                 out.append(("all", self.ledger.outbox.pop(0)))
             out += self._ocgp_pull(now)
@@ -300,6 +304,12 @@ class NodeLogic:
         require(fields(msg, "t delivery"), "delivery message")
         return [("all", msg)] if self.ledger.submit_delivery(msg["delivery"], now) else []
 
+    def _app_delivery_batch_offer(self, msg, now):
+        return self.worker.acknowledge_batch(msg, now, self.seat(), self.signer)
+
+    def _app_delivery_batch_ack(self, msg, now):
+        return self.worker.collect_batch(msg, now, self.seat(), self.signer)
+
     def _app_evidence(self, msg, now):
         require(fields(msg, "t proof"), "evidence message")
         proof = msg["proof"]
@@ -413,6 +423,9 @@ class NodeLogic:
             return [(dest, {"t": "get_chunk", "kind": "registry", "index": step, "i": 0})]
         return [(dest, {"t": "get_chunk", "kind": "registry", "index": step, "i": i}) for _, i in missing[:limit]]
 
+    def _needs_registry_chunk(self, kind, index):
+        return kind == "registry" and index == self.ledger.reg.step
+
     def _app_get_chunk(self, msg, now):
         require(fields(msg, "t kind index i") and msg["kind"] in CH.KINDS and integer(msg["index"])
                 and integer(msg["i"], 0, 64), "chunk request")
@@ -427,7 +440,7 @@ class NodeLogic:
 
     def _app_chunk(self, msg, now):
         led = self.ledger
-        raw = self.chunks.add(msg, lambda kind, index: kind == "registry" and index == led.reg.step)
+        raw = self.chunks.add(msg, self._needs_registry_chunk)
         if raw is None:
             return self._chunk_requests("reply", 2)
         digest = msg["manifest"]["digest"]
@@ -435,12 +448,24 @@ class NodeLogic:
             rec = decode(raw)
             require(type(rec) is dict and type(rec.get("body")) is dict and rec["body"].get("step") == led.reg.step,
                     "fragmented record step")
-            led._apply_registry(rec)
+            self._apply_synced_registry(rec)
         except Reject:
             self.chunks.fail(digest)
             raise
         self.chunks.done("registry", msg["manifest"]["index"])
+        self._drain_pending_coins()
         return [("reply", {"t": "get_registry", "from": led.reg.step})]
+
+    def _apply_synced_registry(self, rec):
+        effects = self.ledger._apply_registry(rec)   # also compares historical conflicts
+        # The registry can reach a replica before its separate Coin stream.
+        for index, absorbed in enumerate(effects.get("absorbed", ())):
+            if absorbed["txid"] in self.ledger.completed:
+                continue
+            proof = rec["body"]["fees"][index]
+            tx = proof["tx"]
+            for coin, cert in zip(tx["inputs"], proof["certs"]):
+                self._accept_synced_coin({"coin": coin["id"], "tx": tx, "qc": cert})
 
     def _app_registry_records(self, msg, now):
         k = msg["from"]
@@ -451,7 +476,8 @@ class NodeLogic:
             return self._chunk_requests("reply") if k == self.ledger.reg.step else []
         for i, rec in enumerate(msg["records"]):
             require(rec["body"]["step"] == k + i, "registry page order")
-            self.ledger._apply_registry(rec)   # also compares historical conflicts
+            self._apply_synced_registry(rec)
+        self.chunks.discard_obsolete(self._needs_registry_chunk)
         self._drain_pending_coins()
         for key, proof in list(self.deferred_evidence.items()):
             if not self._needs_evidence_context(proof):

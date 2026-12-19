@@ -552,6 +552,45 @@ influence per unit of resource, not per person. Anyone who rents enough
 capacity can qualify for proportionally many tickets. PoCC raises the
 cost of a Sybil attack; it does not prove that seat holders are
 independent.</p>
+<p>The optional genesis profile v32-pocc-strict credits the sum of the
+smallest strict majority of extrapolated rates divided by the assigned
+prober count, rounded down, with missing rates set to zero and no
+tolerance. At least a majority must report. With an honest majority
+measuring disjoint simultaneous streams, the credited rate cannot exceed
+their combined throughput. Three balanced probers need 7.5 Mbit/s for a
+5 Mbit/s unit. Withholding can reduce credit. Strict lottery weight is
+bounded by both the cutoff and election qualification, each capped at
+the last closed epoch. A missed probe can therefore eliminate a
+candidate for an epoch. Active mandates continue. Splitting across
+admission cohorts can still increase concurrent seat holdings even when
+only one seat changes per election.</p>
+<p>A separate laboratory model fixes a permutation of capacity units
+before mapping them to keys. Four consecutive rows of seven units rotate
+by one row per election. Regrouping fixed units under different keys
+changes no seat. The experiment permits several seats under common
+control. With independently established control groups, the full cycle
+can be checked against a seven-seat fault budget. Neither ownership
+evidence nor a stable roster follows from PoCC. Predictable rotations
+allow targeted disruption. This model is outside consensus.</p>
+<p>A separate beacon experiment fixes 1,001 contributions from groups of
+four seat pairs in a 28-seat roster when every receipt is present. A
+contribution requires eight matching signed storage receipts. A
+certified list must contain a group outside each possible coalition of
+seven seats. After this cutoff, seven silent seats leave at least one
+holder per group. Only the complete ordered opening list determines the
+output. A missing opening yields no output. Four early omissions in
+distinct pairs can prevent certification. This conditional result
+assumes private delivery, durable storage, honest randomness and a
+unique cutoff. The experiment has no effect on the deployed commit and
+reveal rule.</p>
+<p>Version 3 combines 13 pairings in one certificate. Each pair within
+either half of the roster occurs once. After excluding seven faulty
+seats and any seven observers, any 14 remaining seats induce at least 42
+pairs within the halves. Three per pairing would give only 39. Thus at
+least one group of four pairs avoids both sets. This assumes independent
+secrets and timely inclusion of all honest groups. Full receipts total
+about 10 MB. The model checks coverage and recovery. Agreement under
+network faults and secure storage remain open.</p>
 </section>
 <section id="limits-that-no-formula-removes" class="level2">
 <h2>6.3 Limits that no formula removes</h2>
@@ -577,6 +616,26 @@ independent of who owns the new keys.</p>
 </section>
 <section id="admission-and-rotation-today" class="level2">
 <h2>6.4 Admission and rotation today</h2>
+<p>The genesis-only research profile <code>v32-pocc-units</code> accepts
+unknown ownership. One qualified ticket with one plot and its own
+guardian key supplies one entry in a global draw without replacement.
+Admission regions and cohorts do not divide the draw. Each region
+changes at most one seat. The lottery checks the same ticket and
+qualifying capacity at cutoff and election. Freeze, seal and successor
+approval install the new keys. An operator with several qualified units
+may win several seats. This relinquishes the cohort cap and gives no
+independent-operator guarantee. Concentration of capacity and
+manipulation of the beacon remain risks.</p>
+<p>An offline planner studies a different trust assumption for 28 seats.
+An independent process verifies common control and freezes an ordered
+list of at least 42 distinct operator groups, each with one nominated
+unit and signing key. Each election advances a circular window of 28
+groups by seven positions. One seat changes per region. Every group gets
+equal time over a full cycle, irrespective of how many credentials it
+holds. A missing scheduled nominee stops the plan. This gives up
+unconditional filling of vacancies and capacity-proportional selection.
+False group labels invalidate the limit. The planner has no consensus
+role.</p>
 <p>In the reference profile, new guardians enter only through certified
 membership changes, that is, with the consent of the current quorum,
 after a probation in which they prove liveness. Founders are replaced

@@ -288,6 +288,14 @@ class Signer:
         require(msg[0] == M.PROTOCOL and msg[1] == "new-view" and msg[2] == self.chain, "new-view message")
         return pq.sign(self._seed, msg)
 
+    def sign_delivery_batch(self, msg: list) -> str:
+        from ..v32.delivery_batch import REGISTRY_DOMAIN
+
+        self._check_paused()
+        require(type(msg) is list and len(msg) == 6 and msg[:2] == [REGISTRY_DOMAIN, self.chain],
+                "delivery batch message")
+        return pq.sign(self._seed, msg)
+
     def sign_ready(self, msg: list) -> str:
         self._check_paused()
         require(msg[0] == M.PROTOCOL and msg[1] == "ready" and msg[2] == self.chain, "ready message")

@@ -28,6 +28,7 @@ import sqlite3
 import tempfile
 import time
 from contextlib import closing
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..core.codec import H, Reject, decode, encode, hexstr, integer, require
@@ -65,9 +66,25 @@ def atomic_write(path: Path, data: bytes) -> None:
             os.unlink(tmp)
 
 
+def _install_verified_fragment(staged: Path, destination: Path) -> None:
+    os.replace(staged, destination)
+    _sync_directory(destination.parent)
+    _sync_directory(destination.parent.parent)
+
+
 # ===================================================================== store
 LEFTOVER_GRACE = 900               # seconds before an unreferenced fragment directory is removed
+MAX_PARTIAL_FRAGMENTS = 16
+PARTIAL_IDLE_SECONDS = 900
 HOLD_FILE = "hold-checkpoints"   # operator maintenance hold (also used by the process probe)
+
+
+@dataclass
+class PartialFragment:
+    have: set[int] = field(default_factory=set)
+    touched: float = field(default_factory=time.monotonic)
+    lock: asyncio.Lock = field(default_factory=asyncio.Lock)
+    discarding: bool = False
 
 
 def _read_fragment_chunk(path, index):
@@ -87,6 +104,9 @@ class Store:
         self.root = Path(root)
         for d in ("fragments", "bundles", "staging", "quarantine", "partial"):
             (self.root / d).mkdir(parents=True, exist_ok=True, mode=0o700)
+        _sync_directory(self.root)
+        _sync_directory(self.root.parent)
+        self._discard_interrupted_uploads()
         self.index = self.root / "index.db"
         self.verified: set[str] = set()
         try:
@@ -95,6 +115,20 @@ class Store:
             self.index.rename(self.root / "quarantine" / f"index-{int(time.time())}.db")
             self._open_index()
         self.rebuild_index()
+
+    def _discard_interrupted_uploads(self) -> None:
+        # The holder's chunk bitmap was in memory. A new process cannot
+        # acknowledge any of those chunks without receiving them again.
+        for path in (self.root / "partial").glob("*.tmp"):
+            pin, separator, name = path.stem.partition(".")
+            layout, region_separator, region = name.partition(".")
+            if not (separator and region_separator and hexstr(pin, 32) and hexstr(layout, 32)
+                    and region in {"0", "1", "2", "3", "4", "5", "6"}):
+                continue
+            try:
+                path.unlink(missing_ok=True)
+            except OSError:
+                log.warning("could not discard interrupted Heal upload")
 
     def _open_index(self):
         with closing(sqlite3.connect(self.index)) as db, db:
@@ -165,8 +199,12 @@ class Store:
                 out.append([d.name, lid, int(r)])
         return sorted(out)
 
+    def partial_path(self, p, lid, r) -> Path:
+        self.frag_path(p, lid, r)  # validate all components before using the path
+        return self.root / "partial" / f"{p}.{lid}.{r}.tmp"
+
     def write_chunk(self, p, lid, r, i, size, data) -> None:
-        tmp = self.root / "partial" / f"{p}.{lid}.{r}.tmp"
+        tmp = self.partial_path(p, lid, r)
         mode = "r+b" if tmp.exists() else "w+b"
         with open(tmp, mode) as f:
             if mode == "w+b":
@@ -177,13 +215,13 @@ class Store:
     def finish_fragment(self, layout: dict, r: int) -> str:
         """Verify and sync the staged fragment before atomically installing it."""
         p, lid = layout["pin"], HM.layout_id(layout)
-        tmp = self.root / "partial" / f"{p}.{lid}.{r}.tmp"
+        tmp = self.partial_path(p, lid, r)
         with open(tmp, "r+b") as f:
             digest = stream.verify_fragment(layout["code"], r, f)
             os.fsync(f.fileno())
         dest = self.frag_path(p, lid, r)
         dest.parent.mkdir(parents=True, exist_ok=True)
-        os.replace(tmp, dest)
+        _install_verified_fragment(tmp, dest)
         return digest
 
     def store_fragment(self, layout: dict, r: int, data: bytes) -> None:
@@ -200,8 +238,7 @@ class Store:
                 output.flush()
                 digest = stream.verify_fragment(layout["code"], r, output)
                 os.fsync(output.fileno())
-            os.replace(staged, dest)
-            _sync_directory(dest.parent)
+            _install_verified_fragment(staged, dest)
         return digest
 
     def read_fragment(self, layout: dict, r: int) -> bytes:
@@ -210,6 +247,11 @@ class Store:
             data = f.read(size + 1)
         ec.verify(layout["code"], r, data)
         return data
+
+    def verify_fragment_file(self, layout: dict, r: int) -> str:
+        path = self.frag_path(layout["pin"], HM.layout_id(layout), r)
+        with path.open("rb") as source:
+            return stream.verify_fragment(layout["code"], r, source)
 
     def read_chunk(self, p, lid, r, i) -> bytes:
         return _read_fragment_chunk(self.frag_path(p, lid, r), i)
@@ -375,6 +417,9 @@ def stage_restore(genesis: dict, cfg, body: dict, data: bytes | Path, path: Path
         a = ledger_view(first)
     finally:
         first.close()
+    # The snapshot and first ledger both retain parsed certificates. Release
+    # them before the independent replay opens and builds a second ledger.
+    del first, snap
     again = Ledger(genesis, str(path))
     try:
         b = ledger_view(again)
@@ -382,6 +427,13 @@ def stage_restore(genesis: dict, cfg, body: dict, data: bytes | Path, path: Path
         again.close()
     require(a == b, "reopened staging ledger differs")
     return {"step": a["step"], "head": a["head"], "coins": len(a["spent"]), "conserved": a["supply"]["conserved"]}
+
+
+def stage_recovery_candidate(genesis, cfg, body, data, path, attestations):
+    """Reuse one private candidate slot after failed or interrupted restores."""
+    for suffix in ("", "-wal", "-shm", "-journal"):
+        path.with_name(path.name + suffix).unlink(missing_ok=True)
+    return stage_restore(genesis, cfg, body, data, path, attestations)
 
 
 def _update_recovery_file(path: Path, offset: int, data: bytes, size: int) -> None:
@@ -396,7 +448,7 @@ def _update_recovery_file(path: Path, offset: int, data: bytes, size: int) -> No
 async def _complete_file_operation(operation, *args, **kwargs):
     task = asyncio.create_task(asyncio.to_thread(operation, *args, **kwargs))
     try:
-        await asyncio.shield(task)
+        return await asyncio.shield(task)
     except asyncio.CancelledError:
         await asyncio.gather(task, return_exceptions=True)
         raise
@@ -409,6 +461,11 @@ def _check_recovery_file(path, layout, region, index=None):
         else:
             fragment.seek(index * HM.CHUNK)
             HM.check_chunk(layout, region, index, fragment.read(HM.CHUNK))
+
+
+def _check_helper_file(path, layout, target, region):
+    with path.open("rb") as source:
+        stream.verify_helper(layout["code"], target, region, source)
 
 
 # ================================================================== service
@@ -427,7 +484,7 @@ class HealService:
         self.facts: dict[int, dict] = {}
         self.seen_step = -1
         self.pending: dict[str, dict] = {}      # pin -> proposer state
-        self.partial: dict[tuple, dict] = {}    # (pin, lid, r) -> holder assembly
+        self.partial: dict[tuple, PartialFragment] = {}
         self.waiters: dict[tuple, asyncio.Future] = {}
         self.latest_replies: dict[str, dict] = {}
         self.early: dict[str, tuple] = {}
@@ -769,20 +826,42 @@ class HealService:
         HM.check_chunk(layout, r, i, data)
         lid = HM.layout_id(layout)
         key = (p, lid, r)
-        part = self.partial.setdefault(key, {"have": set(), "at": time.time()})
-        if len(self.partial) > 16:
-            raise Reject("too many partial fragments")
-        size = 128 * layout["code"]["w"]
-        await asyncio.to_thread(self.store.write_chunk, p, lid, r, i, size, data)
-        part["have"].add(i)
-        self.send(conn, {"t": "heal_ack", "pin": p, "lid": lid, "r": r, "i": i, "seat": me})
-        if len(part["have"]) == len(layout["chunks"][r]):
-            self.partial.pop(key, None)
-            digest = await asyncio.to_thread(self.store.finish_fragment, layout, r)
-            sig = self.node.signer.sign_storage_receipt(p, me, r, lid, digest, msg["nonce"], msg["expires"])
-            self.stats["stored"] += 1
-            self.send(conn, {"t": "heal_stored", "pin": p, "lid": lid, "seat": me,
-                             "receipt": [me, r, msg["nonce"], msg["expires"], sig]})
+        if key not in self.partial:
+            require(len(self.partial) < MAX_PARTIAL_FRAGMENTS, "too many partial fragments")
+            self.partial[key] = PartialFragment()
+        part = self.partial[key]
+        async with part.lock:
+            require(self.partial.get(key) is part and not part.discarding, "partial fragment closed")
+            try:
+                size = 128 * layout["code"]["w"]
+                await _complete_file_operation(self.store.write_chunk, p, lid, r, i, size, data)
+                part.have.add(i)
+                self.send(conn, {"t": "heal_ack", "pin": p, "lid": lid, "r": r, "i": i, "seat": me})
+                if len(part.have) == len(layout["chunks"][r]):
+                    digest = await _complete_file_operation(self.store.finish_fragment, layout, r)
+                    del self.partial[key]
+                    sig = self.node.signer.sign_storage_receipt(p, me, r, lid, digest, msg["nonce"], msg["expires"])
+                    self.stats["stored"] += 1
+                    self.send(conn, {"t": "heal_stored", "pin": p, "lid": lid, "seat": me,
+                                     "receipt": [me, r, msg["nonce"], msg["expires"], sig]})
+            finally:
+                part.touched = time.monotonic()
+
+    async def _expire_partial(self, now):
+        for key, part in list(self.partial.items()):
+            if (self.partial.get(key) is not part or part.discarding or part.lock.locked()
+                    or now - part.touched < PARTIAL_IDLE_SECONDS):
+                continue
+            part.discarding = True
+            try:
+                path = self.store.partial_path(*key)
+                await _complete_file_operation(path.unlink, missing_ok=True)
+            except OSError:
+                log.warning("could not discard idle partial Heal fragment")
+            else:
+                del self.partial[key]
+            finally:
+                part.discarding = False
 
     async def _m_ack(self, msg, conn):
         fut = self.waiters.get(("ack", msg["pin"], msg["lid"], msg["r"], msg["i"], msg["seat"]))
@@ -910,13 +989,10 @@ class HealService:
         await asyncio.to_thread(_check_recovery_file, destination, layout, r)
         return destination
 
-    async def fetch_half(self, conn, layout, r, target) -> bytes:
-        """Helper half of fragment r for repairing fragment ``target`` (MSR):
-        64w bytes, checked against the manifest's half digest."""
+    async def _fetch_helper_chunks(self, conn, layout, r, target):
         p, lid = layout["pin"], HM.layout_id(layout)
         size = 64 * layout["code"]["w"]
-        out = []
-        for i in range((size + HM.CHUNK - 1) // HM.CHUNK):
+        for i, offset in enumerate(range(0, size, HM.CHUNK)):
             key = ("part", conn.peer_key, p, lid, r, i, target)
             fut = asyncio.get_running_loop().create_future()
             self.waiters[key] = fut
@@ -926,24 +1002,50 @@ class HealService:
                 hexdata = await asyncio.wait_for(fut, self.timeout)
             finally:
                 self.waiters.pop(key, None)
-            require(type(hexdata) is str and len(hexdata) <= 2 * HM.CHUNK, "holder has no data")
-            out.append(bytes.fromhex(hexdata))
-        data = b"".join(out)
-        require(len(data) == size and ec.digest(data) == layout["code"]["halves"][str(target)][str(r)], "helper half")
+            expected = min(HM.CHUNK, size - offset)
+            require(type(hexdata) is str and len(hexdata) == 2 * expected, "helper piece length")
+            data = bytes.fromhex(hexdata)
+            require(len(data) == expected, "helper piece length")
+            yield offset, data
+
+    async def fetch_half(self, conn, layout, r, target) -> bytes:
+        """Receive a verified helper half in memory."""
+        data = b"".join([part async for _, part in self._fetch_helper_chunks(conn, layout, r, target)])
+        require(ec.digest(data) == layout["code"]["halves"][str(target)][str(r)], "helper half")
         self.stats["fetched_bytes"] += len(data)
         return data
 
-    async def repair_msr(self, layout, holders, target) -> bytes:
-        """Single-fragment repair from six helper halves of the other regions in parallel."""
+    async def fetch_half_file(self, conn, layout, r, target, path: Path) -> Path:
+        size = 64 * layout["code"]["w"]
+        async for offset, part in self._fetch_helper_chunks(conn, layout, r, target):
+            await _complete_file_operation(_update_recovery_file, path, offset, part, size)
+        await _complete_file_operation(_check_helper_file, path, layout, target, r)
+        self.stats["fetched_bytes"] += size
+        return path
+
+    async def _collect_helpers(self, holders, target, fetch):
         async def one(r):
             for c in sorted(holders.get(r, []), key=lambda c: self.rtt.get(c.peer_key, 1.0)):
                 try:
-                    return r, await self.fetch_half(c, layout, r, target)
+                    return r, await fetch(c, r)
                 except (Reject, ValueError, asyncio.TimeoutError, OSError):
                     continue
             return r, None
-        got = dict(await asyncio.gather(*(one(r) for r in range(7) if r != target)))
+        tasks = [asyncio.create_task(one(r)) for r in range(7) if r != target]
+        try:
+            got = dict(await asyncio.gather(*tasks))
+        finally:
+            for task in tasks:
+                task.cancel()
+            await asyncio.gather(*tasks, return_exceptions=True)
         require(all(v is not None for v in got.values()), "six helper halves required")
+        return got
+
+    async def repair_msr(self, layout, holders, target) -> bytes:
+        """Single-fragment repair from six helper halves of the other regions in parallel."""
+        got = await self._collect_helpers(
+            holders, target, lambda conn, region: self.fetch_half(conn, layout, region, target),
+        )
         return await asyncio.to_thread(ec.fast, layout["code"], target, got)
 
     async def fetch_five(self, layout, holders: dict, exclude: set = frozenset(), *, directory=None) -> dict:
@@ -1026,7 +1128,7 @@ class HealService:
         raise Reject("no valid checkpoint at or above the fresh quorum floor")
 
     async def restore(self):
-        """Retry with backoff; a failed attempt leaves its staging path isolated."""
+        """Retry with backoff in the same private recovery directory."""
         for attempt in range(1, 1000):
             if await self.restore_once(attempt):
                 return
@@ -1082,9 +1184,11 @@ class HealService:
             good = await self.fetch_five(layout, self.holders_for(layout, replies), directory=recovery)
             data = recovery / "snapshot.json"
             await asyncio.to_thread(stream.restore_file, layout["code"], good, data)
-            path = self.store.root / "staging" / HM.pin(body) / f"ledger-{secrets.token_hex(4)}.sqlite3"
-            facts = await asyncio.to_thread(stage_restore, self.ledger.genesis, self.ledger.config(), body, data, path,
-                                            bundle["attestations"])
+            path = recovery / "candidate.sqlite3"
+            facts = await _complete_file_operation(
+                stage_recovery_candidate, self.ledger.genesis, self.ledger.config(), body, data, path,
+                bundle["attestations"],
+            )
             job.update(state="staged", path=str(path), regions=sorted(good), fetch_s=round(time.time() - t_fetch, 3),
                        fetched_bytes=len(good) * 128 * layout["code"]["w"], staged=facts,
                        staged_s=round(time.time() - t0, 3))
@@ -1102,10 +1206,45 @@ class HealService:
             return False
 
     # --------------------------------------------------------------- audit
+    async def _copy_region_fragment(self, layout, region, sources) -> bool:
+        if not sources:
+            return False
+        with tempfile.TemporaryDirectory(dir=self.store.root / "staging") as tmp:
+            path = Path(tmp) / "repair.part"
+            for conn in sorted(sources, key=lambda source: self.rtt.get(source.peer_key, 1.0)):
+                try:
+                    await self.fetch_fragment_file(conn, layout, region, path)
+                except (Reject, ValueError, asyncio.TimeoutError, OSError):
+                    continue
+                await _complete_file_operation(self.store.store_fragment_file, layout, region, path)
+                return True
+        return False
+
+    async def _rebuild_region_fragment(self, layout, region, holders):
+        with tempfile.TemporaryDirectory(dir=self.store.root / "staging") as tmp:
+            directory = Path(tmp)
+            good = await self.fetch_five(layout, holders, exclude={region}, directory=directory)
+            target = directory / "repair.part"
+            await _complete_file_operation(stream.rebuild_fragment_file, layout["code"], good, region, target)
+            await _complete_file_operation(self.store.store_fragment_file, layout, region, target)
+
+    async def _repair_msr_file(self, layout, region, holders):
+        with tempfile.TemporaryDirectory(dir=self.store.root / "staging") as tmp:
+            directory = Path(tmp)
+
+            async def fetch(conn, helper):
+                return await self.fetch_half_file(conn, layout, helper, region, directory / f"{helper}.half")
+
+            helpers = await self._collect_helpers(holders, region, fetch)
+            target = directory / "repair.part"
+            await _complete_file_operation(stream.rebuild_msr_file, layout["code"], helpers, region, target)
+            await _complete_file_operation(self.store.store_fragment_file, layout, region, target)
+
     async def audit(self):
         """Real integrity check of own fragment of the latest release; repair
         from the region (full copy), else from six helpers (40 % less data),
         else from five full fragments of other regions."""
+        await self._expire_partial(time.monotonic())
         b = self.store.latest(self.check)
         me = self.own_seat()
         if b is None or me is None or not self.can_sign():
@@ -1115,7 +1254,7 @@ class HealService:
         self.stats["audits"] += 1
         await self.remote_probe(layout, r, me)
         try:
-            await asyncio.to_thread(self.store.read_fragment, layout, r)
+            await asyncio.to_thread(self.store.verify_fragment_file, layout, r)
             self.stats["own_fragment_step"] = b["body"]["step"]
             if self.stats["redundant_at"] is None and self.stats.get("restore"):
                 self.stats["redundant_at"] = time.time()
@@ -1123,25 +1262,18 @@ class HealService:
         except (OSError, ValueError):
             self.stats["audit_failures"] += 1
         holders = self.holders_for(layout)
-        data, method = None, None
         before = self.stats["fetched_bytes"]
         same = [c for c in holders.get(r, []) if self.d._seat_of_conn(c) != me]
-        for c in sorted(same, key=lambda c: self.rtt.get(c.peer_key, 1.0)):
+        if await self._copy_region_fragment(layout, r, same):
+            method = "region-copy"
+        else:
             try:
-                data, method = await self.fetch_fragment(c, layout, r), "region-copy"
-                break
-            except (Reject, ValueError, asyncio.TimeoutError, OSError):
-                continue
-        if data is None:
-            try:
-                data, method = await self.repair_msr(layout, holders, r), "msr-halves"
-            except (Reject, ValueError, asyncio.TimeoutError, OSError):
-                data = None
-        if data is None:
-            good = await self.fetch_five(layout, holders, exclude={r})
-            data = (await asyncio.to_thread(ec.rebuild, layout["code"], good)).get(r) or good.get(r)
-            method = "rs-five"
-        await asyncio.to_thread(self.store.store_fragment, layout, r, data)
+                await self._repair_msr_file(layout, r, holders)
+            except (Reject, ValueError, asyncio.TimeoutError):
+                await self._rebuild_region_fragment(layout, r, holders)
+                method = "rs-five"
+            else:
+                method = "msr-halves"
         self.stats["last_repair"] = {"method": method, "bytes": self.stats["fetched_bytes"] - before,
                                      "step": b["body"]["step"], "region": r, "at": time.time()}
         self.stats["repairs"] += 1

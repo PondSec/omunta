@@ -55,11 +55,53 @@ open work, with status and evidence for every item, is [TODO.md](TODO.md).
 
 | Achieved in the lab | Still open |
 |---|---|
-| Certified payments, wallet, explorer, node | Sybil-resistant, open seat admission |
-| 28-guardian multi-process networks with failures and partitions | Networks above 64 seats |
+| Certified payments, wallet, explorer, node | Seat admission without endorsement by existing guardians |
+| 28-guardian Q7 and AQ7 networks recovered from repeated failures and partitions | Networks above 64 seats |
 | Ledger recovery from fragments | Operation by independent participants |
 | Supply conservation verified to the atom | External security audit and legal review |
 | Proofs of the quorum rule (Z3, TLA+) | Long runs of 7 and 30 days |
+| PoCC in the protocol path (`v32-pocc`): plots verified by every replica, bandwidth attested by a majority of three assigned probers, unit-weighted guardian lottery seeded by a commit-reveal beacon | Trustless bandwidth proof, prober capacity above ~5,600 units, WAN measurement |
+
+Large Adaptive Q7 genesis files store declarations individually and retain the same
+fingerprint. The node serves them in bounded API pages and the wallet verifies and caches
+the complete genesis. The 84-seat tests and outstanding network checks are described in the
+[scaling report](docs/v32/SKALIERUNG.en.md).
+
+Sybil resistance in the research profile `v32-pocc`: every seat candidate must keep ticket-bound
+chiapos plots and measured upload for 180 epochs, with a single global probe window. At 28 × 1 Gbit/s the model supports
+at most 5,600 full-rate units with balanced assignments. This is a planning limit, not a
+registry cap or a WAN measurement. Unequal streams can inflate bandwidth credits.
+[Local PoCC tools](docs/v32/PROTOCOL.en.md#local-pocc-operations-pocc-002) prepare ticket keys, plots, registration, proof envelopes, signed probe reports and beacon commitments with `omunta pocc`.
+On a trusted local PoCC node, GET `/v1/pocc?cred=ID` returns the public ticket, challenge, deadline, pending plots and assigned probers for one admitted credential.
+For PoCC genesis use `omunta devnet init --dir lab --sizes 4,4,4,4,4,4,4 --profile v32-pocc-strict --pocc-probers 15 --full-nodes 0` with the v31-lab extra. The default remains three probers.
+[Strict window planning](docs/v32/aq7/SYBIL_RESISTANCE.en.md#15-strict-window-planning-pocc-002b) accounts for the actual assigned receivers and their individual payload budgets.
+The opt-in genesis profile `v32-pocc-strict` bounds credit under an honest prober majority
+and disjoint simultaneous streams. Three balanced probers require 7.5 Mbit/s for one 5 Mbit/s unit.
+Strict candidates must retain capacity through the latest closed epoch at cutoff and election.
+Splitting across admission cohorts can help even with one seat rotated per election.
+In the 28-seat simulation, 15 % of all capacity blocks liveness in about 3 % of seat configurations. A
+committed guardian seat that withholds its beacon secret can still choose once between two lottery
+seeds; it is visible and barred.
+A [separate recovery experiment](docs/v32/aq7/SYBIL_RESISTANCE.en.md#16-pocc-002e--recovery-after-a-certified-cutoff) produced identical outputs with seven silent seats after certification. Four early omissions can prevent release in version 2. Version 3 covers seven static omissions if all honest groups are included on time. Its 13 receipt lists total about 10 MB at full capacity. No PoCC consensus profile uses this recovery experiment.
+The [Sybil assessment](docs/v32/aq7/SYBIL_RESISTANCE.en.md#18-sybil-001--economic-limit) establishes a conditional minimum of 2.2125 GB per qualified unit over 180 epochs in the strict default model.
+It guarantees no positive cash cost per identity. Keys, tickets, addresses and regions cannot establish independent operators. Public deployment remains unapproved.
+The [strict registry audit](src/omunta/audit/sybil.py) checks static seat and probe bounds against externally verified control groups.
+For unknown ownership use the [global unit election](docs/v32/PROTOCOL.en.md) in a **new isolated network**.
+Each qualified single-plot ticket has one entry and requires its own guardian key.
+Selection is global and permits several seats under common control. No operator labels are needed.
+The profile fixes 15 probers and replaces the cohort cap with a limit of one change per region.
+It does not establish an honest majority.
+
+```sh
+omunta devnet init --dir units-lab --sizes 4,4,4,4,4,4,4 --profile v32-pocc-units --full-nodes 0
+omunta genesis verify units-lab/r0-g0/genesis.json
+```
+
+The [offline seat planner](tools/v32/plan_control_rotation.py) rotates 28 seats among at least 42 independently verified control groups. Each group can hold one seat. Missing nominees stop the plan. This experiment cannot change a live committee.
+A [lab audit for fixed unit rotations](docs/v32/aq7/SYBIL_RESISTANCE.en.md#12-sybil-001a--fixed-unit-rotation-lab-only) checks coalition limits given externally established control groups.
+Details, measurements and open problems: [Sybil resistance](docs/v32/aq7/SYBIL_RESISTANCE.en.md).
+
+See [Docker TCP measurements](docs/v32/aq7/SYBIL_RESISTANCE.en.md#14-docker-tcp-measurements-and-registry-replay) for a separate three-receiver PoCC experiment and signed registry replay.
 
 ## Quick start: local devnet in Docker
 
@@ -77,6 +119,12 @@ This starts 4 guardians, 1 full node, the wallet and the explorer with the
 development keys** inside a Docker volume. Stop with `docker compose down` (add `-v` to
 delete the state). A 16-guardian / 4-region network is `docker/compose.16-guardians.yml`;
 multi-host setups are described in [TESTNET_GUIDE.md](TESTNET_GUIDE.md).
+
+For a disposable partition test run `make v19-image` then
+`OMUNTA_API_PORT=0 python tools/v19/docker_partition.py`. The test creates a separate
+Compose project, disconnects one and then two guardians, checks progress and
+halt, reconnects both and requires matching heads on all five nodes. It removes
+its temporary containers, networks and volume on exit. This uses accelerated-test.
 
 ## Quick start: without Docker
 

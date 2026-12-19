@@ -1,4 +1,4 @@
-from contextlib import closing
+from contextlib import ExitStack, closing
 
 import pytest
 
@@ -6,6 +6,7 @@ from epoch_lab import CHAIN, Lab, seed_of
 from omunta import devnet
 from omunta.audit.reserve import ReserveAccounts
 from omunta.cli import service_registration
+from omunta.consensus.engine import leader
 from omunta.core import custody, pq, rewards
 from omunta.core.codec import H, Reject
 from omunta.core.params import AQ7_BATCH_PROFILE
@@ -64,6 +65,22 @@ def test_detached_custody():
         verify_registry(H(["other genesis"]), cfg.view, assignment, roster, rows, native_cert)
     with pytest.raises(Reject):
         verify_registry(CHAIN, cfg.view, assignment, roster, rows, native_cert[:1])
+
+    collector = batch.Collector(CHAIN, cfg.view, assignment, roster, rows)
+    result = None
+    with pytest.raises(Reject, match="delivery batch signature"):
+        collector.add(native_cert[0][0], cert[0][1])
+    assert collector.add(*native_cert[0]) is None
+    assert collector.add(*native_cert[0]) is None
+    assert len(collector.acknowledgments) == 1
+    for seat, signature in reversed(native_cert[1:]):
+        result = collector.add(seat, signature)
+        assert bool(result) == cfg.view.geometry.satisfied(collector.acknowledgments)
+        if result is not None:
+            break
+    assert result is not None
+    assert verify_registry(CHAIN, cfg.view, assignment, roster, **result) == tuple(sorted(tasks))
+    assert collector.add(*native_cert[0]) is None
 
 
 def test_batch_requires_opt_in_genesis():
@@ -140,6 +157,45 @@ def test_detached_and_individual_receipts_have_identical_settlement(withhold, tm
         detached.preview(world.base(rnd=incomplete))
     path = str(tmp_path / "ledger.sqlite3")
     now = world.genesis["start_unix"] + rnd["slot"] * world.params.round_seconds
+    lead = leader(view, REGISTRY, assignment["step"], 0)
+    witness = next(seat for seat in sorted(guardians) if seat != lead)
+    gateway = next(seat for seat in sorted(guardians) if seat not in {lead, witness})
+    with ExitStack() as stack:
+        leader_node, witness_node, gateway_node = [NodeLogic(world.genesis, guardian_seed=guardians[seat])
+                                                 for seat in (lead, witness, gateway)]
+        sender = NodeLogic(world.genesis, service_seed=seeds[operators[0]])
+        stack.enter_context(closing(sender.ledger))
+        for record in records:
+            sender.ledger._apply_registry(record)
+        for participant in (leader_node, witness_node, gateway_node):
+            stack.enter_context(closing(participant.signer))
+            stack.enter_context(closing(participant.ledger))
+            for record in records:
+                participant.ledger._apply_registry(record)
+        [(destination, first)] = sender.worker.send(now - 5)
+        assert destination == "all" and first["request_ack"] is False
+        assert gateway_node.handle(first, now - 5) == []
+        [(destination, retry)] = sender.worker.send(now - 2)
+        assert destination == "all" and retry["request_ack"] is True
+        [(destination, legacy_ack)] = gateway_node.handle(retry, now - 2)
+        assert destination == "reply" and legacy_ack["t"] == "fragment_ack"
+        pieces = custody.split(records[-1]["body"], len(assignment["tasks"]))
+        fragments = [{"t": "fragment", "op": r["op"], "slot": rnd["slot"], "sig": r["signature"],
+                      "data": pieces[assignment["tasks"][r["op"]]["index"]].hex()} for r in rows]
+        for fragment in fragments:
+            leader_node.handle(fragment, now)
+        [(destination, offer)] = leader_node.worker.offer_batch(now, lead, leader_node.signer)
+        assert destination == "guardians"
+        assert witness_node.handle(offer, now) == []
+        for fragment in fragments:
+            witness_node.handle(fragment, now)
+        witness_node.signer.pause("test pause")
+        assert witness_node.handle(offer, now) == []
+        witness_node.signer.resume()
+        [(destination, ack)] = witness_node.handle(offer, now)
+        assert destination == "reply" and ack["seat"] == witness
+        assert pq.verify(view.key_of[witness], receipt_message, ack["sig"])
+
     node = NodeLogic(world.genesis, db_path=path, clock=lambda: now)
     with closing(node.ledger) as ledger:
         for record in records:

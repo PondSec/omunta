@@ -184,3 +184,10 @@ non-amplification, exclusive plot binding, shared uplink, vault not counted, k b
 probation, availability and expiry, controller measurement from the PoCC registry, real plots
 bound to tickets, plot binding to the registered ticket key, model of the qualification
 probability.
+
+## In the protocol path (POCC-002)
+
+Since 2026-12-18 the lab profile is carried into the registry state as the genesis-bound profile `v32-pocc`:
+every replica verifies the plots, the beacon-assigned seat attests bandwidth, units with a household cap,
+weighted guardian lottery. Rules in [PROTOCOL.en.md](../PROTOCOL.en.md#pocc-002--v32-pocc), attack
+simulations and limits in [SYBIL_RESISTANCE.en.md](SYBIL_RESISTANCE.en.md).

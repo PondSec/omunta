@@ -11,9 +11,9 @@ TODO.md is authoritative. This list summarises the state of this work package.
    [FORMAL_VERIFICATION](FORMAL_VERIFICATION.en.md)); exhaustive checks up to n = 20.
 4. **Reconfiguration only in the lab engine** (Q7-003a). omuntad cannot change its size live.
    The user interface says so explicitly.
-5. **Resumption after a halt** in the 28-seat network with AQ7 confirmed after a fix in the
-   pilot run. The distribution of restart times and the process comparison with Q7 are still
-   pending ([test report](TEST_REPORT.en.md)).
+5. **Resumption after a halt** was measured repeatedly for Q7 and AQ7 with 28 guardians on
+   loopback. The measurements do not establish a WAN or large-network recovery bound
+   ([test report](TEST_REPORT.en.md)).
 6. **Delivery receipts from 196 seats**: the genesis is rejected (SCALE-001b/f). Ladder levels
    from 196 seats can therefore not currently be started in the node.
 7. **2 MiB frame** from ≈ 316 signatures (SCALE-001h): certificates and configurations from 560

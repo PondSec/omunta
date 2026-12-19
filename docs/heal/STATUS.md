@@ -60,6 +60,8 @@ Fälle:
 
 Ablauf: erst ein Regionspaar mit allen Fällen, dann alle 21 Paare. Fälle 3, 4 und 6 hängen nicht vom Paar ab und laufen nur beim ersten Paar.
 
+Die Wiederholungsprobe wertet Fall 4 nur als Unterbrechung einer Wiederherstellung, wenn der betroffene Prozess schon einen Checkpoint ausgewählt hat. In Fall 6 schlägt der Paarlauf fehl, wenn während des Quorumverlusts ein weiterer Schritt finalisiert.
+
 ### 3.1 Lauf A: alle 21 Paare (`research/heal/process/all-pairs/`)
 
 Commit `eaef3a40545a576b9b945f1172a3e076ac4ad467` · Version 0.24.0 · Profil accelerated-test (devnet init)  
@@ -183,6 +185,85 @@ Fehler sind fast ausschließlich `insufficient verified funds in at most 8 coins
 
 Einordnung: Alle Zeiten stammen aus 29 Prozessen auf 4 CPUs über Loopback, mit beschleunigtem Profil. Sie sind keine Vorhersage für sieben echte Standorte.
 
+
+### 3.4 Prozessprobe mit verschärften Kriterien
+
+Auf `1ebadf8` liefen 28 Guardians und ein Full Node mit TLS über Loopback
+im Profil `accelerated-test`. In Fall 4 wurden acht Ledger samt lokaler
+Fragmente entfernt. Ein Halter baute den Index neu auf, ein weiterer wurde
+gedrosselt, und ein restaurierender Guardian wurde während des Abrufs
+seines ausgewählten Checkpoints neu gestartet. Alle acht Jobs wurden in
+31,27 s als fertig gemeldet. Die unmittelbare Stichprobe zur Geldmenge meldete zusammengefasst
+`conserved: false`. Betroffene Knoten und Ursache sind in diesem Lauf
+offen geblieben.
+
+In Fall 6 fiel das Quorum aus. Während des 40-s-Messfensters blieb die
+Registry auf Schritt 15. Nach der Wiederaufnahme erreichte sie Schritt 17
+in 16,30 s. Zum Abschluss stimmten alle 29 Ledger bei Schritt 31 und der
+Geldmenge überein. Gemessen wurden zwei Fälle des Paars 0–1.
+
+Neuere Läufe erfassen für jede Abweichung den Knoten, die Differenz in Atomen und die einzelnen Summanden. Die Kennzahlen einer Stichprobe werden aus denselben Antworten berechnet.
+
+[Rohdaten](../../research/v32/heal_recovery_quorum_1ebadf8.jsonl)
+
+Auf `b48e95a` dauerte Fall 4 35,27 s bis zu acht abgeschlossenen Jobs.
+Direkt danach lag die lokale Bilanz aller acht restaurierten Knoten
+um 30.000 Atome über der ausgegebenen Menge. Auf den übrigen 21 Knoten
+trat die Abweichung bei dieser Stichprobe nicht auf. Bei Schritt 20 waren
+wieder alle 29 Bilanzen ausgeglichen und der zertifizierte Wert identisch.
+
+[Diagnoselauf](../../research/v32/heal_recovery_supply_b48e95a.jsonl)
+
+Der Registry-Pfad kann Gebühren einer bereits zertifizierten Zahlung
+übernehmen, während der zugehörige Coin-Datensatz beim Empfänger noch
+fehlt. Der gezielte Test reproduzierte eine lokale Abweichung genau in Höhe
+der Gebühr. Registry-Seiten führen die darin eingebetteten Coin-Zertifikate
+jetzt dem vorhandenen verifizierenden Coin-Import zu. Sind Eingangsdaten
+noch unbekannt, übernimmt sie der begrenzte persistente Abrufpuffer. Der
+Test prüft den vollständigen Empfangsweg und einen Neustart vor Eintreffen
+des fehlenden Eltern-Datensatzes.
+
+Auf `630917e` meldete ein restaurierter Guardian nach Fall 4 noch eine
+vorübergehende Bilanzabweichung von 60.000 Atomen. Bei Schritt 20 waren
+alle 29 Bilanzen wieder ausgeglichen. Der Abruf über fragmentierte
+Registry-Datensätze verwendet nun ebenfalls den verifizierenden
+Coin-Import. Ein gezielter Test erzwingt beide Übertragungswege und
+prüft die Wallet-Gutschrift und Geldmenge nach Neustart.
+
+[Diagnoselauf nach der ersten Korrektur](../../research/v32/heal_recovery_supply_630917e.jsonl)
+
+Auf `6b0a41d` stellte dieselbe Störprobe acht Ledger in 31,65 s wieder
+her. Direkt nach der Rückkehr und bei der Abschlussmessung meldeten alle
+29 Knoten ausgeglichene Bilanzen und denselben zertifizierten Verlauf.
+Die Messung umfasst ein Regionspaar.
+
+[Diagnoselauf mit beiden Importpfaden](../../research/v32/heal_recovery_supply_6b0a41d.jsonl)
+
+Auf `1190b32` reparierten in Fall 7 alle fünf betroffenen Knoten ihre
+Fragmente. Zwei verwendeten die dateibasierte Kopie aus derselben Region
+und drei die MSR-Halbstücke. Die erfassten Datentransfers lagen je Reparatur
+bei 390.272 bzw. 1.170.816 Byte. Am Ende stimmten alle 29 Knoten in
+zertifiziertem Verlauf und Geldmengenbilanz überein.
+
+[Rohdaten zu Fall 7](../../research/v32/heal_fragment_repair_1190b32.jsonl)
+
+Fall 7 bewertet den Paarlauf nur nach bestätigter Reparatur aller fünf
+beschädigten Halter. Die Variante `--case7-helper-outage` hält eine
+weitere Region während des Abrufs offline und verlangt mindestens eine
+beobachtete Fünf-Fragmente-Reparatur. Danach kehren alle Halter vor
+dem abschließenden Zustandsvergleich zurück.
+
+Auf `036c7e6` wurden fünf beschädigte Halter in 8,29 s repariert.
+Drei nutzten die dateibasierte Regionskopie und zwei die dateibasierte
+MSR-Reparatur. In der Variante mit zusätzlichem Helferausfall auf
+`977c45f` dauerte die Reparatur aller fünf Halter 16,66 s. Drei
+benutzten den Fünf-Fragmente-Pfad und zwei die Regionskopie. Der
+erfasste Datenverkehr je Reparatur umfasst auch vorherige Abrufversuche.
+Nach beiden Läufen stimmten alle 29 Knoten in zertifiziertem Verlauf
+und Geldmengenbilanz überein.
+
+[MSR-Probe](../../research/v32/heal_fragment_msr_036c7e6.jsonl) ·
+[Fünf-Fragmente-Probe](../../research/v32/heal_fragment_five_977c45f.jsonl)
 
 ## 4 · Vergleich der Verfahren
 

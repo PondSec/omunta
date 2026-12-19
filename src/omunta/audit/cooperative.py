@@ -6,7 +6,7 @@ fields and expected balance changes are recomputed by the reference accountant.
 from collections import Counter
 
 from ..core.codec import require
-from ..core.params import AQ7_BATCH_PROFILE
+from ..core.params import AQ7_BATCH_PROFILE, POCC_PROFILES
 from .accounting import Accounts
 from .dynamic import DynamicAccounts
 from ..ocgp.messages import application_hash
@@ -15,12 +15,12 @@ from ..ocgp.messages import application_hash
 class CooperativeAccounts(DynamicAccounts):
     def __init__(self, genesis):
         super().__init__(genesis)
-        require(self.p["profile"] in ("v23-cooperative", "v24-open", "v24-objective", "v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE),
+        require(self.p["profile"] in ("v23-cooperative", "v24-open", "v24-objective", "v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE, *POCC_PROFILES),
                 "requires cooperative history")
         self.previous_occupants = self.occupant.copy()
         self.application_keys = {}
         # v0.24 open service pool, replayed independently of ocgp/service.py
-        self.open_service = self.p["profile"] in ("v24-open", "v24-objective", "v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE)
+        self.open_service = self.p["profile"] in ("v24-open", "v24-objective", "v25-secure", "v26-decentralized", "v28-q7", "v32-adaptive-q7", "v32-service-rotation", AQ7_BATCH_PROFILE, *POCC_PROFILES)
         # Which guardians are in a transitional mandate is a membership fact
         # (certified by the caller, like seat changes); the reduced amount is
         # recomputed here from the genesis-pinned percentage.

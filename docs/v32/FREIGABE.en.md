@@ -34,7 +34,7 @@ stays valid as a procedure list for a build; comparison in section 5.
 | Ö1 | Private test network P1–P6 met, 30-day run evaluated | evaluation | PERF-001d |
 | Ö2 | All P0 entries ERLEDIGT | TODO.md overview | all P0 |
 | Ö3 | Fair, reachable compensation and bounded wait for new participants | tests | PAY-001, PAY-001g |
-| Ö4 | Sybil assumptions explicitly documented and visible in the UI | report, UI | SYBIL-001, UX-001 |
+| Ö4 | Sybil assumptions explicitly documented and visible in the UI | report, UI | SYBIL-001, SYBIL-002, UX-001 |
 | Ö5 | External security review without open critical findings | review report | RELEASE-001d |
 | Ö6 | Legal assessment, data protection, legal notice, licence | in writing | RELEASE-001e, RELEASE-001f |
 | Ö7 | Reproducible builds, signed test artifacts, checksums | two identical builds | RELEASE-001b |
@@ -94,3 +94,46 @@ stores encrypted fragments of other users whose content operators do not know.
 5. Effect of the missing licence on third-party contributions and on the distribution of binaries (since resolved: Apache-2.0).
 
 None of these questions is decided by development.
+
+## Python package build (RELEASE-001b)
+
+Two clean source trees and separate Python environments produced
+identical wheels from commit `251da70`. The two original setuptools
+source archives had identical members and payloads, with different
+timestamps.
+
+The package tool uses the commit timestamp and canonicalizes source
+archive ordering and metadata. Two builds with different Python hash
+seeds then produced byte-identical wheels and source archives.
+Rebuilding from the canonical source archive extracted with umask 022
+produced the same wheel again.
+
+```bash
+python -m pip install --require-hashes -r requirements-build.txt
+python tools/release/build_package.py --revision 251da70 --out ./release-artifacts
+```
+
+The comparison ran on one x86-64 host. The lock file pins the build
+dependencies. Platform-dependent runtime dependencies and container
+artifacts need their own hashes and builds on independent hosts.
+
+[Build measurements](../../research/v32/release_package_reproducibility.json)
+
+### Hash-pinned CPython 3.12 runtime packages
+
+The runtime lock pins `cryptography`, `cffi` and `pycparser`. Downloads
+with hash verification passed for Linux x86-64 and AArch64 with glibc
+2.34 or later and for macOS arm64 11 or later. These target packages
+cover Dell/Proxmox on Linux, 64-bit Raspberry Pi systems, and Apple Silicon.
+
+```bash
+python3.12 -m pip install --only-binary=:all: --require-hashes -r requirements-runtime-python312.txt
+python3.12 -m pip install --no-deps ./release-artifacts/omunta-*.whl
+```
+
+A local x86-64 installation passed `pip check`, `omuntad --version`
+and an ML-DSA-65 signing check. AArch64 and macOS package tags and
+hashes were verified. Execution on those devices and container build
+verification remain open.
+
+[Runtime lock file](../../requirements-runtime-python312.txt)

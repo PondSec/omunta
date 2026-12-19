@@ -1,0 +1,11 @@
+{
+  "trials": 500,
+  "model": "public synthetic 7x4, fixed receipt set",
+  "groups": 1001,
+  "reference_one": 0.608,
+  "reference_best_of_two": 0.956,
+  "recovered_all": 0.576,
+  "recovered_seven_silent": 0.576,
+  "unequal_outputs": 0,
+  "max_receipt_bytes": 769287
+}

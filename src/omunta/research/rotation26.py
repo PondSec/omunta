@@ -86,7 +86,7 @@ def stride(L: int) -> int:
 class Simulator:
     def __init__(self, sizes, *, model="A", k=1, cohort_rounds=2016, cap=1, interval=20, admissions=1,
                  qualification_rounds=0, seed=0, bias_bits=0, founders_operator=-1, leave_hazard=0.0, fast=True,
-                 compact_every=64):
+                 compact_every=64, genesis_cohort=False):
         self.sizes = tuple(sizes)
         self.n = sum(self.sizes)
         self.model = model
@@ -101,6 +101,10 @@ class Simulator:
         self.leave_hazard = leave_hazard
         self.fast = fast
         self.compact_every = compact_every
+        # ROT-001e / v32-pocc: founders form their own cohort (-1) instead of sharing
+        # cohort 0 with members admitted in the first cohort window
+        self.genesis_cohort = genesis_cohort
+        self.founders = set()
         self.members: list[Member] = []
         self.queues = [deque() for _ in self.sizes]
         self.cq = [dict() for _ in self.sizes]          # region -> cohort -> deque[(seq, cid, qs)]
@@ -117,6 +121,7 @@ class Simulator:
             for _ in range(size):
                 op = founders_operator if founders_operator >= 0 else -(len(self.members) + 1)
                 m = self._new(r, 0, op, False, qualified=True)
+                self.founders.add(m.cid)
                 m.mandate_since, m.mandates, m.first_mandate_election = 0, 1, 0
                 self.seats.append([r, m.cid])
                 self._cc(m.cid, +1)
@@ -132,6 +137,8 @@ class Simulator:
         return m
 
     def cohort(self, cid) -> int:
+        if self.genesis_cohort and cid in self.founders:
+            return -1
         return SEL.cohort(self.members[cid].admitted, self.W)
 
     def _cc(self, cid, d):
@@ -431,8 +438,9 @@ class Simulator:
 
     def max_cohort_seats(self, exclude_founders=True):
         best = 0
+        founder_cohort = -1 if self.genesis_cohort else 0
         for c, v in self.cohort_count.items():
-            if exclude_founders and c == 0:
+            if exclude_founders and c == founder_cohort:
                 continue
             best = max(best, v)
         return best

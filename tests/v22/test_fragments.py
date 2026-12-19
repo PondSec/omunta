@@ -1,4 +1,5 @@
 """v0.22: records too large for one page travel in authenticated fragments."""
+import json
 import os
 import sys
 
@@ -106,6 +107,100 @@ def test_restart_resumes_partial_spool(small_budget, tmp_path):
     assert again.ledger.reg.step == 1
     assert not os.listdir(tmp_path / "partial")
     again.ledger.close()
+
+
+def test_spool_writes_only_the_new_fragment_and_rechecks_prior_data(small_budget, tmp_path):
+    raw = encode(small_budget.ledger.records[0])
+    m = CH.manifest("registry", 0, raw)
+    assert len(m["hashes"]) > 2
+    spool = CH.Assembler(str(tmp_path))
+
+    def needed(kind, index):
+        return (kind, index) == ("registry", 0)
+
+    assert spool.add(CH.fragment(raw, m, 0), needed) is None
+    partial = tmp_path / (m["digest"] + ".part")
+    damaged = bytes([raw[0] ^ 1])
+    with partial.open("r+b") as f:
+        f.write(damaged)
+    assert spool.add(CH.fragment(raw, m, 1), needed) is None
+    with partial.open("rb") as f:
+        assert f.read(1) == damaged
+        f.seek(CH.FRAGMENT)
+        assert f.read(CH.FRAGMENT) == raw[CH.FRAGMENT:2 * CH.FRAGMENT]
+
+    resumed = CH.Assembler(str(tmp_path))
+    missing = [i for _, i in resumed.wanted("registry", 0)]
+    assert missing == [0, *range(2, len(m["hashes"]))]
+    for i in missing:
+        result = resumed.add(CH.fragment(raw, m, i), needed)
+    assert result == raw
+
+
+def test_fragment_layout_stays_fixed_across_peer_changes(small_budget):
+    raw = encode(small_budget.ledger.records[0])
+    m = CH.manifest("registry", 0, raw)
+    spool = CH.Assembler(None)
+
+    def needed(kind, index):
+        return (kind, index) == ("registry", 0)
+
+    spool.add(CH.fragment(raw, m, 0), needed)
+    hashes = list(m["hashes"])
+    hashes[-1] = ("0" if hashes[-1][0] != "0" else "1") + hashes[-1][1:]
+    inconsistent = dict(m, hashes=hashes)
+    with pytest.raises(Reject, match="manifest changed"):
+        spool.add(CH.fragment(raw, inconsistent, 1), needed)
+    missing = [i for _, i in spool.wanted("registry", 0)]
+    assert missing == list(range(1, len(m["hashes"])))
+    for i in missing:
+        result = spool.add(CH.fragment(raw, m, i), needed)
+    assert result == raw
+
+
+@pytest.mark.parametrize("receive_page", [True, False])
+def test_stale_spool_is_removed_after_registry_advances(small_budget, tmp_path, receive_page):
+    chain = small_budget
+    database = str(tmp_path / "ledger.sqlite3")
+    late = NodeLogic(chain.genesis, db_path=database)
+    record = chain.ledger.records[0]
+    raw = encode(record)
+    m = CH.manifest("registry", 0, raw)
+    late.handle(CH.fragment(raw, m, 0))
+    assert late.chunks.wanted("registry", 0) and os.listdir(tmp_path / "partial")
+    if receive_page:
+        late.handle({"t": "registry_records", "from": 0, "records": [record]})
+        assert not late.chunks.parts and not os.listdir(tmp_path / "partial")
+    else:
+        # A previous process may have advanced without pruning its spool.
+        late.ledger._apply_registry(record)
+    assert late.ledger.reg.step == 1
+    late.ledger.close()
+    reopened = NodeLogic(chain.genesis, db_path=database)
+    assert reopened.ledger.reg.step == 1 and not reopened.chunks.parts
+    assert not os.listdir(tmp_path / "partial")
+    reopened.ledger.close()
+
+
+@pytest.mark.parametrize("damage", ["bitmap", "metadata-size", "fragment-size"])
+def test_restart_rejects_invalid_spool_files(small_budget, tmp_path, damage):
+    raw = encode(small_budget.ledger.records[0])
+    m = CH.manifest("registry", 0, raw)
+    spool = CH.Assembler(str(tmp_path))
+    spool.add(CH.fragment(raw, m, 0), lambda kind, index: (kind, index) == ("registry", 0))
+    meta = tmp_path / (m["digest"] + ".json")
+    data = tmp_path / (m["digest"] + ".part")
+    if damage == "bitmap":
+        meta.write_text(json.dumps({"m": m, "have": [len(m["hashes"])]}))
+    elif damage == "metadata-size":
+        with meta.open("ab") as f:
+            f.truncate(MAX_WIRE)
+    else:
+        with data.open("ab") as f:
+            f.truncate(m["size"] + 1)
+
+    reopened = CH.Assembler(str(tmp_path))
+    assert not reopened.parts and not meta.exists() and not data.exists()
 
 
 @pytest.mark.parametrize("delta,verdict", [(-1, "ok"), (0, "ok"), (1, "protocol-invalid")])

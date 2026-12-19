@@ -1,0 +1,22 @@
+{
+  "api_samples_missing_after_deadline": 84,
+  "certified_steps_in_all_85_local_ledgers_at_last_sample": 0,
+  "concurrent_checks": [
+    "v28 regression",
+    "v19 end-to-end checks"
+  ],
+  "cpu_quota_cores": 4,
+  "environment_memory_bytes_at_last_sample": 15053512704,
+  "full_nodes": 1,
+  "guardians": 84,
+  "outcome": "startup observation failed; no scale acceptance",
+  "profile": "v32-adaptive-q7",
+  "round_seconds": 30,
+  "shared_environment": true,
+  "signer_views_at_last_sample": {
+    "7": 70,
+    "8": 14
+  },
+  "source_commit": "3e18c6f79ff6da792c38c3e5e223a9fde4df1a28",
+  "startup_deadline_seconds": 600
+}

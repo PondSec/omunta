@@ -135,18 +135,31 @@
    <div class="card">
     <h3>Achieved in the lab</h3>
     <ul class="list ok">
+     <li>Beacon lab with 500 matching output pairs despite seven late outages. That comparison covers version 2. Version 3 tolerates seven early omissions in the model if all honest groups are included on time. Outside consensus.</li>
+     <li>Strict window planning at 28 × 1 Gbit/s with balanced load gives at most 3,733 units with three probers and 2,986 with 15 per group.</li>
+     <li>Local PoCC tools prepare tickets, plots, storage proofs, signed probe reports and beacon commitments.</li>
+     <li>The local PoCC API lists pending proofs and assigned probers per credential.</li>
+     <li>The CLI can pin an odd number of probers from 1 to 15 per group at PoCC genesis.</li>
+     <li>Docker lab with three TCP receivers and measurement replay in both PoCC profiles.</li>
+     <li>The opt-in v32-pocc-units profile elects one entry per qualified plot ticket globally. A single operator may hold several seats. The protocol needs no owner labels.</li>
+     <li>An offline planner rotates 28 seats among at least 42 externally verified operator groups. Each can hold one seat. No live committee is changed.</li>
+     <li>A fixed-unit lab model checks coalitions over a rotation cycle. Common control requires external evidence. A separate audit checks seat and prober bounds in strict registry snapshots.</li>
+     <li>The Sybil assessment found no guaranteed minimum cash cost per identity. Credentials cannot establish independent operators. Public deployment remains unapproved.</li>
+     <li>In v32-pocc-strict an honest prober majority bounds credit for simultaneous disjoint streams. Splitting across cohorts can help even with one replacement per election. The last closed epoch limits election weight.</li>
      <li>Certified payments, wallet, explorer and node</li>
-     <li>28-guardian multi-process networks, including failures and partitions</li>
+     <li>28-guardian Q7 and Adaptive Q7 networks recovered from failures and partitions</li>
      <li>Recovery of lost ledgers from fragments</li>
      <li>Money supply verified to the atom across halvings and recovery</li>
      <li>Proofs for the quorum rule, machine-checked with Z3</li>
+     <li>Proof of Continuous Capacity checks plots on every replica. The model allows up to 5,600 full-rate units at 28 × 1 Gbit/s with balanced load. Unequal streams can inflate bandwidth credits. Splitting keys can help in multi-seat draws. WAN tests are pending.</li>
      <li>About 1,900 automated tests in CI</li>
     </ul>
    </div>
    <div class="card">
     <h3>Still open</h3>
     <ul class="list open">
-     <li>Proof that seats really belong to different people (Sybil resistance)</li>
+     <li>Proof that seats really belong to different people (in principle only proportional to capacity)</li>
+     <li>Trustless bandwidth proof and measurement over the internet</li>
      <li>Open admission of new seats without consent of the current ones</li>
      <li>Networks with more than 64 seats</li>
      <li>Operation by independent participants on separate machines</li>

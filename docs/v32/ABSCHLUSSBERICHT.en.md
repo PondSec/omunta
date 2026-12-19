@@ -97,8 +97,8 @@ python tools/v19/e2e_acceptance.py --report e2e-acceptance.md
 ## 9. Addendum 2026-12-18: results on `dev`
 
 Only results that are backed in [TODO.md](../../TODO.md) by a test, report or data. The status per entry is shown in
-the generated [acceptance matrix](ABNAHMEMATRIX.md) (German, generated). The Q7 restart (Q7-003b) is described in a
-report of its own.
+the generated [acceptance matrix](ABNAHMEMATRIX.md) (German, generated). The recovery report contains process data for Q7 and Adaptive Q7.
+[Q7-003b](aq7/TEST_REPORT.en.md#q7-003b--restart-and-partition-with-28-guardians)
 
 1. **Money (ECON-001, IN_PRUEFUNG):** conservation now also holds across guardian changes, confiscation, recycling and
    checkpoint recovery (ECON-001b). All 31 halving boundaries and the end of emission are checked exactly. After 30
@@ -120,3 +120,29 @@ report of its own.
 
 Limits unchanged: all new measurements run on one machine (loopback). They do not replace WAN, hardware or long-running
 tests (PERF-001b–d).
+
+## 10. Checkpoint after recovery and scaling work
+
+The work started at commit `553b540`. This checkpoint records evidence
+through `6b0a41d`. Q7-003b is complete for 28 guardians. The six restart
+trials and two partition trials on a 29-process network resumed
+finalization with consistent certified histories. Finalization resumed
+within 19.3 to 293.9 s in the six restart trials.
+[Process data](../../research/v32/scaling/q7-recovery-repeats.json)
+
+The pinned interim regression on `1e00f7c` passed 2,027 tests with one
+tmpfs skip and passed all 30 v19 end-to-end checks. On `6b0a41d`,
+all 14 focused payment and fragment tests and all 30 v19 end-to-end
+checks passed. [Interim regression](../../research/v32/DEV_REGRESSION.en.md)
+
+Importing the same 32.4 MB snapshot with 1,024 payments reduced median
+peak RSS from 108,356 to 90,824 KiB. Median import time rose from
+9.132 to 10.062 s. Every resulting ledger file was 17,051,648 bytes.
+[Individual measurements](../../research/v32/heal_snapshot_import_memory.json)
+
+The 56-seat probe on the cloud host missed its three-step startup
+criterion. Network retrieval of larger snapshots, the full Heal matrix
+and the final regression remain open. The evidence supports further
+private 28-seat lab runs. A public testnet release still needs independent
+review, field measurements and soak runs.
+[Scaling](SKALIERUNG.en.md) · [Release criteria](FREIGABE.en.md)

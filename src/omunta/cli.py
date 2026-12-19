@@ -72,6 +72,14 @@ def cmd_declare(a):
 
 
 def _params(profile, round_seconds, args=None, seats=None):
+    probers = getattr(args, "pocc_probers", None)
+    if profile == P.UNIT_POCC_PROFILE:
+        if any(getattr(args, name, None) is not None for name in P.V26_FIELDS):
+            raise SystemExit("unit elections have no admission cohorts")
+        if probers not in (None, 15):
+            raise SystemExit("unit elections require 15 probers")
+    if probers is not None and profile not in P.POCC_PROFILES:
+        raise SystemExit("--pocc-probers requires a PoCC profile")
     if profile not in P.COOP_PROFILES and (getattr(args, "qualification_min_rounds", None) is not None
                                            or getattr(args, "qualification_min_tasks", None) is not None):
         raise SystemExit("qualification parameters require a cooperative profile")
@@ -86,6 +94,8 @@ def _params(profile, round_seconds, args=None, seats=None):
                         full_task_limit=args.full_task_limit)
     if profile in P.COOP_PROFILES:
         extra = {}
+        if probers is not None:
+            extra["pocc_probers"] = probers
         if getattr(args, "qualification_min_rounds", None) is not None:
             extra["qualification_min_rounds"] = args.qualification_min_rounds
         if getattr(args, "qualification_min_tasks", None) is not None:
@@ -130,6 +140,8 @@ def _reward_roster(args):
 
 
 def _reward_options(parser):
+    parser.add_argument("--pocc-probers", type=int, choices=range(1, 16, 2),
+                        help="PoCC genesis: assigned seats per uplink group (15 for unit elections, otherwise default 3)")
     parser.add_argument("--reward-model", choices=P.MODELS, default="weighted")
     parser.add_argument("--guardian-weight", choices=P.WEIGHTS, type=int, default=20)
     parser.add_argument("--guardian-floor", type=int, default=40, help="percentage in weighted experimental genesis")
@@ -156,13 +168,14 @@ def cmd_assemble(a):
     g = G.assemble(a.network, _params(a.profile, a.round_seconds, a, seats=len(decls)), a.start or int(time.time()) + 60, decls,
                    a.nonce or os.urandom(32).hex(), full_rewards=_reward_roster(a))
     with open(a.output, "wb") as f:
-        f.write(encode(g))
+        G.write_file(g, f)
     _out({"genesis": a.output, "fingerprint": G.fingerprint(g),
           "next": "Every operator runs `omunta genesis verify` and compares this fingerprint out-of-band."})
 
 
 def cmd_verify(a):
-    g = decode(open(a.genesis, "rb").read().strip())
+    with open(a.genesis, "rb") as f:
+        g = G.read_file(f)
     parsed = G.validate(g)
     geo = parsed["geometry"]
     _out({"fingerprint": parsed["chain"], "network": g["network"], "profile": g["params"]["profile"],
@@ -212,7 +225,7 @@ def cmd_devnet(a):
         nodes.append((f"full{j}", d, None, len(ops) + j))
     for name, d, ep, i in nodes:
         with open(os.path.join(d, "genesis.json"), "wb") as f:
-            f.write(encode(g))
+            G.write_file(g, f)
         container = bool(a.host_pattern)
         listen_port = ep["port"] if ep else (a.p2p_base + i if not container else a.p2p_base)
         boot = [] if ep else [f"{x[2]['host']}:{x[2]['port']}" for x in nodes if x[2]][:4]
@@ -507,6 +520,8 @@ def build_parser():
         x.set_defaults(fn=fn)
 
     from .ocgp import messages as OM
+    from .pocc_cli import add_commands
+    add_commands(sub)
     governance = sub.add_parser("ocgp", help="experimental cooperative admission").add_subparsers(required=True)
     app = governance.add_parser("sign-application", help="sign an application offline with existing keys")
     for option in ("keys", "chain", "confirm-chain", "head", "region", "label"):

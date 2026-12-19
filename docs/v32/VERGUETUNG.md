@@ -23,6 +23,16 @@ jedes zugewiesene Konto erhält höchstens einen Anteil, nicht verdiente Anteile
 nicht geliefert hat (`on_round`: Schleife über `assigned`). Ein nie zugewiesenes Konto hat
 `assigned = delivered = 0`; die 95-%-Quote ist erfüllt, das Minimum von 100 Lieferungen nicht.
 
+
+Ein Test führt einen Guardian und ein separates Dienstkonto, deren
+Auszahlungen dieselbe Wallet-Adresse nutzen. Der Guardian erhält seinen
+Sitzanteil und das Dienstkonto erhält genau einen Anteil für das
+bestätigte Fragment. Eine doppelte Quittung und ein wiederholter Claim
+werden abgewiesen. Das zweite zugewiesene Dienstkonto erhält ohne
+Lieferung null Atome.
+
+[Regression der Doppelrolle](../../tests/v32/test_pool_rotation.py)
+
 ## 2. Ist die Qualifikation erreichbar? (PAY-001c)
 
 Werkzeug [tools/v32/pay_qualification.py](../../tools/v32/pay_qualification.py), Ergebnis
@@ -128,3 +138,78 @@ echten Aufgaben je 300-s-Runde erhält jedes von N Mitgliedern im Mittel `4/N` A
 geplant wird. Ab etwa 10.000 dauerhaft aktiven Einheiten kommt eine Einheit unter diesen Annahmen nicht mehr
 regelmäßig (innerhalb von Wochen) an die Reihe. Abhilfe nur durch mehr echte Arbeit (z. B. Tresor-,
 Abruf- und Reparaturaufgaben) oder durch größere, gebündelte Aufgaben; nicht durch zusätzliche Emission.
+
+## Neustart und verspätete Lieferung im Rotationsprofil
+
+Ein Ledger-Test für `v32-service-rotation` speichert eine vollständig
+signierte Lieferquittung vor der Zertifizierung und öffnet SQLite erneut.
+Die nächste zertifizierte Runde vergütet die Lieferung genau einmal.
+Eine verspätete Wiederholung wird abgewiesen, und eine Runde ohne weitere
+Lieferung zahlt keinen Full-Node-Anteil aus. Die Warteschlange nimmt den
+nächsten Dienstleister auf. Nach einem zweiten Neustart stimmen der aktive
+Pool und die Geldmengenbilanz überein. Der Test prüft die Teilung 54/46
+atomscharf beim Dienstkonto.
+
+## Durchgehende Wallet-Prüfung mit Reservefreigabe (PAY-001b)
+
+Der signierte Labortest verwendet das Genesis-Profil
+`v32-service-rotation` mit drei Sperrrunden. Die Wallet lädt die
+zertifizierte Registry über eine lokale Testantwort und verifiziert
+beide Claims unabhängig mit der festgelegten Genesis.
+
+| Station | Zertifizierter Zeitpunkt | Betrag |
+|---|---|---:|
+| Bestätigte Fragmentlieferung | Slot 2, dritte zertifizierte Runde | 800.000.000 Atome |
+| Auszahlung des freien Anteils | Registry-Eintrag 6 | 432.000.000 Atome |
+| Reservefreigabe | sechste zertifizierte Runde | 368.000.000 Atome |
+| Auszahlung der freigegebenen Reserve | Registry-Eintrag 9 | 368.000.000 Atome |
+
+Ein Claim über die gesperrte Reserve wird vor der Freigabe abgewiesen.
+Die Wallet verifiziert 800.000.000 Atome insgesamt. Die Beträge stimmen
+zwischen Wallet-Replay und Node überein. Das Verfahren ist ein Laborlauf
+mit beschleunigten Runden und ohne unabhängige Rechner.
+
+[Registry- und Wallet-Test](../../tests/v32/test_pool_rotation.py)
+
+## Wiederverwendung einer zertifizierten Zuweisung (PAY-001f)
+
+Die Registry baut pro Runde eine Aufgabenzuweisung und verwendet sie
+für alle separat signierten Lieferbelege. Der Custody-Pfad berechnet
+keinen zweiten ungenutzten Plan nach Slot. Bis zu zwei signierte
+Lieferungen pro Runde wurden am vollen Dienstpool geprüft. Der Test
+zählt die tatsächlichen Aufrufe in der Registry und vergleicht weiterhin
+Vergütung und Zähler mit dem unabhängigen Replay.
+
+Die dynamische Registry nutzt die bereits zertifiziert sortierten
+Dienstkonten direkt. Die Zuweisung liest bei vier Aufgaben nur vier
+Einträge, auch wenn deutlich mehr Konten aktiv sind. Die Arbeit für
+diese Auswahl hängt von der Anzahl der Aufgaben ab.
+
+## Laufzeit der nativen Aufgabenauswahl
+
+Je Poolgröße wurden 128 native Registry-Zuweisungen mit vier Aufgaben
+ausgeführt. Angegeben ist der Median der drei gemessenen Mediane
+in Mikrosekunden. Beide Versionen verwendeten dieselbe Genesis
+und dieselben synthetisch aufgebauten Dienstkonten. Die Digests aller
+Zuweisungen waren für dieselbe Poolgröße bytegleich.
+
+| Aktive Dienstkonten | Vorher (µs) | Nachher (µs) |
+|---:|---:|---:|
+| 100 | 44,00 | 36,78 |
+| 1.000 | 117,28 | 36,64 |
+| 10.000 | 1.558,86 | 36,62 |
+| 65.536 | 12.926,99 | 36,66 |
+
+Die Messung betrifft die Auswahlroutine der echten Registry mit einem
+synthetischen Pool. Die Konten wurden für diesen Vergleich im Speicher
+erzeugt. Ein paralleler Regressionslauf belastete den Testrechner. Der
+Mehrprozessbetrieb und die Registrierung großer Pools benötigen eigene
+Messungen.
+
+[Einzelmessungen](../../research/v32/pay_registry_assignment.json) ·
+[Messprogramm](../../tools/v32/pay_assignment_scale.py)
+
+Ein separater Lauf mit 28 Guardians und zwei Full Nodes zertifizierte
+beide real übertragenen Fragmente in Registry-Schritt 1. Alle 30
+Prozesse bestätigten dieselbe Historie und die Geldmengenbilanz.
+[Rohdaten des Prozesslaufs](../../research/v32/scaling/process-delivery-batch-indexed-assignment.json)

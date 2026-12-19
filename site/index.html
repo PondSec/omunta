@@ -135,18 +135,31 @@
    <div class="card">
     <h3>Im Labor erreicht</h3>
     <ul class="list ok">
+     <li>Beacon-Labor mit 500 identischen Wertepaaren trotz sieben später Ausfälle. Dieser Vergleich gilt für Version 2. Version 3 toleriert im Modell sieben frühe Ausfälle bei rechtzeitiger Aufnahme aller rein ehrlichen Gruppen. Im Konsens inaktiv.</li>
+     <li>Strikte Fensterplanung bei 28 × 1 Gbit/s und gleichmäßiger Last ergibt maximal 3.733 Einheiten mit drei und 2.986 mit 15 Prüfern je Gruppe.</li>
+     <li>Lokale PoCC-Werkzeuge erzeugen Tickets, Plots, Speicherbelege, signierte Prüferberichte und Beacon-Commitments.</li>
+     <li>Die lokale PoCC-API zeigt offene Belege und zugewiesene Prüfer je Zulassung.</li>
+     <li>Die PoCC-Genesis kann über die CLI 1 bis 15 Prüfer je Gruppe festlegen (ungerade Anzahl).</li>
+     <li>Docker-Labortest mit drei TCP-Empfängern und Wiedergabe der Messwerte in beiden PoCC-Profilen.</li>
+     <li>Das optionale Profil v32-pocc-units vergibt global ein Los je qualifiziertem Plot-Ticket. Ein Betreiber kann mehrere Sitze halten. Das Protokoll braucht keine Betreiberzuordnung.</li>
+     <li>Ein Offline-Werkzeug verteilt 28 Sitze auf mindestens 42 extern geprüfte Betreibergruppen. Jede Gruppe erhält höchstens einen Sitz. Laufende Netze bleiben unverändert.</li>
+     <li>Labormodell für feste Kapazitätseinheiten prüft Koalitionen über einen Rotationszyklus. Gemeinsame Kontrolle muss extern belegt sein. Die strikte Registry lässt sich separat auf Sitz- und Prüfergrenzen prüfen.</li>
+     <li>Das Protokoll garantiert keine positiven Mindestausgaben je Identität. Zulassungen belegen keine unabhängigen Betreiber. Der öffentliche Betrieb bleibt gesperrt.</li>
+     <li>Im Forschungsprofil v32-pocc-strict begrenzt eine ehrliche Prüfermehrheit bei gleichzeitigen getrennten Datenströmen die Gutschrift. Aufteilen über Kohorten hinweg kann auch bei einem Wechsel pro Wahl helfen. Die letzte abgeschlossene Epoche begrenzt das Wahlgewicht.</li>
      <li>Zahlungen mit Zertifikaten, Wallet, Explorer und Node</li>
-     <li>Netze mit 28 Guardians in mehreren Prozessen, inklusive Ausfällen und Netztrennung</li>
+     <li>Wiederanlauf nach Ausfällen und Netztrennung mit 28 Guardians in Q7 und Adaptive Q7</li>
      <li>Wiederherstellung verlorener Ledger aus Fragmenten</li>
      <li>Geldmenge über Halbierungen und Wiederherstellung atomgenau geprüft</li>
      <li>Beweise für die Quorenregel, maschinell geprüft mit Z3</li>
+     <li>Bei Proof of Continuous Capacity prüft jede Replik die Plots. Das Modell erlaubt bei gleichmäßiger Last und 28 × 1 Gbit/s bis zu 5.600 Einheiten bei Sollrate. Ungleiche Ströme können zu überhöhten Gutschriften führen. Bei mehreren Plätzen kann Aufteilen helfen. WAN-Tests stehen aus.</li>
      <li>Rund 1.900 automatische Tests in der CI</li>
     </ul>
    </div>
    <div class="card">
     <h3>Noch offen</h3>
     <ul class="list open">
-     <li>Nachweis, dass Sitze wirklich verschiedenen Personen gehören (Sybil-Resistenz)</li>
+     <li>Nachweis, dass Sitze wirklich verschiedenen Personen gehören (grundsätzlich nur proportional zur Kapazität möglich)</li>
+     <li>Vertrauensloser Bandbreitenbeweis und Messung im Internet</li>
      <li>Offene Zulassung neuer Sitze ohne Zustimmung der bisherigen</li>
      <li>Netze mit mehr als 64 Sitzen</li>
      <li>Betrieb mit unabhängigen Teilnehmern auf getrennten Rechnern</li>

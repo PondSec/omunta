@@ -1,0 +1,13 @@
+{
+  "certified_steps_in_all_57_local_ledgers_at_sample": 1,
+  "cpu_quota_cores": 4,
+  "full_nodes": 1,
+  "guardians": 56,
+  "observed_after_seconds": 366,
+  "outcome": "startup criterion of three steps not met",
+  "profile": "v32-adaptive-q7",
+  "round_seconds": 30,
+  "shared_environment": true,
+  "source_commit": "586f7973c215d8026f639406f080ee0aeacc5c98",
+  "startup_deadline_seconds": 600
+}

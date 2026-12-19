@@ -46,12 +46,29 @@ weiterhin ausschließlich aus authentifizierten Peer-Meldungen. Die Prüfung
 des Signaturjournals, die Regeln nach Ledgerverlust und die Quoren für Stimmen
 und Zertifikate bleiben wirksam.
 
-Die Pilotläufe liefern Einzelbeobachtungen. Die Verteilung der Wiederanlaufzeiten
-und die Partitionsmessung für `v28-q7` stehen noch aus. Ein erster Wiederholungslauf
-unter paralleler CPU-Last wurde wegen fehlender API-Stichproben abgebrochen.
-Die [Rohdaten der abgeschlossenen Läufe](../../../research/v32/scaling/q7-recovery-pilots.json)
-und die [Protokollregeln zur Startfreigabe](../../v19/PROTOCOL.md#8-consensus)
-dokumentieren den aktuellen Stand.
+Ein erster Wiederholungslauf unter paralleler CPU-Last wurde wegen fehlender
+API-Stichproben abgebrochen. Auf `9c70f94` liefen die beiden Profile anschließend
+nacheinander. Je Profil kam derselbe Sitz dreimal zurück. Jede Wiederholung
+begann mit einem dokumentierten Halt und prüfte den vollständigen gemeinsamen
+Verlauf aller laufenden Prozesse nach dem Neustart.
+
+| Profil | Wiederanlauf in Versuchsreihenfolge (s) | Median (s) | Startfreigabe (s) | Wiedervereinigung 14/14 (s) |
+|---|---:|---:|---:|---:|
+| `v28-q7` | 167,9 / 293,9 / 19,3 | 167,9 | 8,478–8,515 | 13,14 |
+| `v32-adaptive-q7` | 169,3 / 42,3 / 24,3 | 42,3 | 8,309–8,384 | 9,19 |
+
+Alle sechs Wiederanläufe lagen innerhalb der Messfrist von 360 s. Die
+Signaturfreigabe war jeweils deutlich früher offen als das Netz wieder
+zertifizierte. Die Werte hängen auch davon ab, wann ein erreichbarer Leader
+ein gültiges View-Quorum sammeln kann. Drei Stichproben je Profil belegen
+keinen generellen Laufzeitvorteil und keine WAN-Zeitgrenze. In beiden
+Partitionsläufen blieb der gemeinsame Schritt während der Trennung stabil.
+Die Prüfroutine fand weder dort noch nach Neustart oder Wiedervereinigung
+abweichende zertifizierte Schritte.
+
+[Pilotdaten](../../../research/v32/scaling/q7-recovery-pilots.json) ·
+[Wiederholungsdaten](../../../research/v32/scaling/q7-recovery-repeats.json) ·
+[Startregeln](../../v19/PROTOCOL.md#8-consensus)
 
 Die Partitionssimulation hat bei AQ7 einen separaten Diagnosefehler ausgelöst.
 Der bisherige Übergangsbericht fragte lokale Regionalschwellen für die

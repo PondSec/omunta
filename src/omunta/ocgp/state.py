@@ -23,9 +23,12 @@ three certified steps: ``freeze`` and ``seal`` (old configuration) and
 from __future__ import annotations
 
 from ..core import coins, pq
+from ..research.space_tickets import plot_id
+from ..core.params import STRICT_POCC_PROFILE, UNIT_POCC_PROFILE
 from ..core.certs import check_qc
 from ..core.codec import H, fields, hexstr, integer, require
 from . import messages as OM
+from . import pocc as PO
 from . import selection as SEL
 
 MEMBER, PAUSED, WITHDRAWN, REVOKED = "member", "paused", "withdrawn", "revoked"
@@ -36,7 +39,8 @@ MAX_DECISIONS = 64
 MAX_REPORT_CLAIMS = 4096
 MAX_CARRY = 4096
 PHASE_RANK = {"prepare": 0, "precommit": 1, "commit": 2}
-KINDS = ("apply", "admit", "decline", "member", "revoke", "freeze", "seal", "handover")
+KINDS = ("apply", "admit", "decline", "member", "revoke", "freeze", "seal", "handover", "pocc_ticket", "pocc_epoch",
+         "pocc_commit", "pocc_reveal")
 
 
 def initial(reg) -> dict:
@@ -47,7 +51,11 @@ def initial(reg) -> dict:
         op = pq.key_id(d["guardian_key"])
         members[op] = _member(d["region"], 0, mandate=0)
         pool.append(op)
-    return {"apps": {}, "members": members, "pool": pool, "admitted": {}, "election": 0,
+    extra = {}
+    if reg.params.pocc:
+        from .pocc import initial as pocc_initial
+        extra["pocc"] = pocc_initial()
+    return {**extra, "apps": {}, "members": members, "pool": pool, "admitted": {}, "election": 0,
             "snapshot": None, "plan": None, "freeze": None, "carry": {}, "decisions": [],
             "counters": {"admitted": 0, "declined": 0, "expired": 0, "revoked": 0, "handovers": 0,
                          "halted_elections": 0},
@@ -73,6 +81,10 @@ class Cooperative:
         self.p = reg.params
         self.chain = reg.chain
         self.geometry = reg.geometry
+        self.pocc = None
+        if self.p.pocc:
+            from .pocc import PoCC
+            self.pocc = PoCC(self)
 
     # ------------------------------------------------------------ timing
     def election_of_round(self, rounds: int):
@@ -96,6 +108,8 @@ class Cooperative:
                 and s["rounds"] - m["admitted"] >= self.p.qualification_min_rounds)
         if not self.p.open_service:
             return base and o["service"] >= self.p.qualification_min_tasks
+        if self.pocc is not None and base and self.pocc.units_now(s, cid) < 1:
+            return False                     # v32-pocc: sustained PoCC capacity is required
         return base and self.service_record_ok(s, m.get("service_op"))
 
     def service_record(self, s: dict, svc) -> dict:
@@ -125,6 +139,8 @@ class Cooperative:
         o = s["ocgp"]
         r = s["rounds"]
         events = []
+        if self.pocc is not None:
+            events.extend(self.pocc.on_round(s, parent))
         for h, a in sorted(o["apps"].items()):
             if a["expires"] < r:
                 del o["apps"][h]
@@ -137,6 +153,13 @@ class Cooperative:
             pool = [[cid, o["members"][cid]["region"], o["members"][cid]["queue_since"],
                      o["members"][cid]["mandate_since"]]
                     for cid in o["pool"] if cid in o["members"] and self.qualified_or_active(s, cid)]
+            if self.pocc is not None:
+                # v32-pocc: the lottery weight (qualified units) is fixed at the cutoff
+                for row in pool:
+                    row.append(self.pocc.units_now(s, row[0]))
+                    if self.p.profile == UNIT_POCC_PROFILE:
+                        ticket = o["pocc"]["tickets"].get(row[0])
+                        row.append(H(ticket) if ticket else None)
             o["snapshot"] = {"election": e, "cutoff": r, "parent": parent, "step": s["step"],
                              "version": s["version"], "pool": pool,
                              "root": OM.snapshot_root(self.chain, e, r, parent, pool)}
@@ -159,6 +182,22 @@ class Cooperative:
         return st == ACTIVE or (st == MEMBER and self.qualified(s, cid))
 
     # -------------------------------------------------------------- plan
+    def _unit_draw(self, s, snapshot, election):
+        """One global draw. Only the same qualified ticket can survive cutoff."""
+        o = s["ocgp"]
+        by_unit = {}
+        for cid, _, _, _, units, binding in snapshot["pool"]:
+            ticket = o["pocc"]["tickets"].get(cid)
+            if (units != 1 or not ticket or H(ticket) != binding or not self.qualified(s, cid)
+                    or self.cooling(o["members"][cid], election)):
+                continue
+            unit = plot_id(ticket["pub"], ticket["plots"][0][0]).hex()
+            require(unit not in by_unit, "duplicate election unit")
+            by_unit[unit] = cid
+        ranking = PO.order(self.chain, self.pocc.lottery_seed(s), election, "global-units",
+                           dict.fromkeys(by_unit, 1))
+        return [by_unit[unit] for unit in ranking]
+
     def plan(self, s: dict, e: int):
         """Deterministic plan for election e from the snapshot taken at S_e.
 
@@ -176,6 +215,8 @@ class Cooperative:
         in_snapshot = {row[0] for row in snap["pool"]}
         changes, overdue = [], []
         term = {}
+        global_units = self.p.profile == UNIT_POCC_PROFILE
+        unit_slots = []
         capped = self.p.cohort_cap
         if capped:
             # v0.26: one global cohort count over every active seat of the
@@ -195,11 +236,30 @@ class Cooperative:
             forced = [(seat, op) for seat, op in active if o["members"][op]["revoke_pending"]]
             due = sorted((x for x in active if x not in forced),
                          key=lambda x: (o["members"][x[1]]["mandate_since"], pos.get(x[1], 1 << 30)))
+            if global_units:
+                # A single transition per region, including vacancies and revocations.
+                # Prioritize vacancies, then pending removals, then longest service.
+                if vacant:
+                    unit_slots.append((0, 0, vacant[0], None))
+                elif forced or due:
+                    seat, op = (forced or due)[0]
+                    unit_slots.append((1 if forced else 2, o["members"][op]["mandate_since"], seat, op))
+                continue
             candidates = sorted((cid for cid in in_snapshot
                                  if o["members"].get(cid, {}).get("region") == region
                                  and s["ops"][cid]["status"] == MEMBER and self.qualified(s, cid)
                                  and not self.cooling(o["members"][cid], e)),
                                 key=lambda c: (o["members"][c]["queue_since"], pos[c]))
+            if self.pocc is not None:
+                # v32-pocc guardian lottery: weighted by the snapshot units, seeded
+                # by the commit-reveal value of the open epoch (POCC-002d: no
+                # proposer can steer it); the cohort cap below picks in this order
+                weight = {row[0]: row[4] for row in snap["pool"]}
+                if self.p.profile == STRICT_POCC_PROFILE:
+                    # No gain after cutoff, no reuse of capacity lost before the election.
+                    weight = {c: min(weight[c], self.pocc.units_now(s, c)) for c in candidates}
+                candidates = PO.order(self.chain, self.pocc.lottery_seed(s), e, region,
+                                      {c: weight.get(c, 0) for c in candidates})
             slots = [(seat, None) for seat in vacant] + forced + due[:k]
             if capped:
                 picked, unfilled = SEL.select(slots, candidates, cohort_of, counts, self.p.cohort_seat_cap)
@@ -213,6 +273,13 @@ class Cooperative:
                 changes.append([seat, out, incoming])
             for seat, op in slots[len(candidates):]:
                 if op is not None:
+                    overdue.append([seat, op])
+        if global_units:
+            winners = self._unit_draw(s, snap, e)
+            for i, (_, _, seat, op) in enumerate(sorted(unit_slots)):
+                if i < len(winners):
+                    changes.append([seat, op, winners[i]])
+                elif op is not None:
                     overdue.append([seat, op])
         vacate = self.expired_mandates(s, changes, overdue) if self.p.open_service else []
         if vacate:
@@ -241,6 +308,9 @@ class Cooperative:
         """Admission cohort of a credential: certified first admission round
         // ``cohort_rounds``. Bound to the credential id, not to any key."""
         members, w = s["ocgp"]["members"], self.p.cohort_rounds
+        if self.pocc is not None:
+            # v32-pocc, ROT-001e: genesis credentials form their own cohort
+            return lambda cid: self.pocc.cohort_of(cid, members[cid]["admitted"], w)
         return lambda cid: SEL.cohort(members[cid]["admitted"], w)
 
     # --------------------------------------------------- binding terms (v0.24)
@@ -286,6 +356,9 @@ class Cooperative:
     def change(self, s: dict, ch: dict, step: int) -> dict:
         kind = ch["kind"]
         require(kind in KINDS, "OCGP change kind")
+        if kind in PO.KINDS:
+            require(self.pocc is not None, "PoCC changes require the v32-pocc profile")
+            return getattr(self.pocc, kind[len("pocc_"):])(s, ch)
         return getattr(self, "_" + kind)(s, ch, step)
 
     def _apply(self, s, ch, step):
@@ -657,6 +730,8 @@ class Cooperative:
         for cid in o["pool"]:
             require(s["ops"][cid]["status"] in (MEMBER, ACTIVE, PAUSED), "pool holds only admitted credentials")
         require(len(o["apps"]) <= MAX_APPS and len(o["carry"]) <= MAX_CARRY, "bounded OCGP state")
+        if self.pocc is not None:
+            self.pocc.check(s)
 
     def summary(self, s: dict) -> dict:
         o = s["ocgp"]
@@ -670,4 +745,5 @@ class Cooperative:
                 "frozen": o["freeze"] is not None, "sealed": bool(o["freeze"] and o["freeze"]["sealed"]),
                 "carried": len(o["carry"]), "halt": o["halt"], "counters": o["counters"],
                 "next_cutoff": self.cutoff(o["election"] + 1),
-                "next_election_round": (o["election"] + 1) * self.p.election_interval}
+                "next_election_round": (o["election"] + 1) * self.p.election_interval,
+                **({"pocc": self.pocc.summary(s)} if self.pocc is not None else {})}

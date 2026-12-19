@@ -1,0 +1,107 @@
+{
+  "fixture": "1024 chained zero-fee payments, one 100-atom output per payment; 4 local test guardians",
+  "host": {
+    "arch": "x86_64",
+    "cpu_quota": 4,
+    "python": "3.12.14",
+    "sqlite": "3.53.1"
+  },
+  "reopen_runs": {
+    "before": {
+      "commit": "95cdfc8b48eae51b87c6862b70244056e3c70a12",
+      "runs": [
+        {
+          "coins": 1024,
+          "conserved": true,
+          "head": "1d1645b7111680be4dca28314ab75ffea3b532a313816594084d7d37ebb9566a",
+          "ledger_bytes": 17022976,
+          "prefix": "985f8e94b53d6fe71d8dcf944f8539b0560ad52558db101a4da9b2b7819f5913",
+          "replay_seconds": 1.887626,
+          "rss_kib": 68416
+        },
+        {
+          "coins": 1024,
+          "conserved": true,
+          "head": "1d1645b7111680be4dca28314ab75ffea3b532a313816594084d7d37ebb9566a",
+          "ledger_bytes": 17022976,
+          "prefix": "985f8e94b53d6fe71d8dcf944f8539b0560ad52558db101a4da9b2b7819f5913",
+          "replay_seconds": 1.931735,
+          "rss_kib": 68220
+        },
+        {
+          "coins": 1024,
+          "conserved": true,
+          "head": "1d1645b7111680be4dca28314ab75ffea3b532a313816594084d7d37ebb9566a",
+          "ledger_bytes": 17022976,
+          "prefix": "985f8e94b53d6fe71d8dcf944f8539b0560ad52558db101a4da9b2b7819f5913",
+          "replay_seconds": 2.106398,
+          "rss_kib": 68244
+        }
+      ]
+    },
+    "incremental_decode": {
+      "commit": "05a6bc8abd38b5e814a46ddbd17b79efcfd5d0b2",
+      "runs": [
+        {
+          "coins": 1024,
+          "conserved": true,
+          "head": "1d1645b7111680be4dca28314ab75ffea3b532a313816594084d7d37ebb9566a",
+          "ledger_bytes": 17022976,
+          "prefix": "985f8e94b53d6fe71d8dcf944f8539b0560ad52558db101a4da9b2b7819f5913",
+          "replay_seconds": 1.943181,
+          "rss_kib": 69572
+        },
+        {
+          "coins": 1024,
+          "conserved": true,
+          "head": "1d1645b7111680be4dca28314ab75ffea3b532a313816594084d7d37ebb9566a",
+          "ledger_bytes": 17022976,
+          "prefix": "985f8e94b53d6fe71d8dcf944f8539b0560ad52558db101a4da9b2b7819f5913",
+          "replay_seconds": 2.166954,
+          "rss_kib": 70024
+        },
+        {
+          "coins": 1024,
+          "conserved": true,
+          "head": "1d1645b7111680be4dca28314ab75ffea3b532a313816594084d7d37ebb9566a",
+          "ledger_bytes": 17022976,
+          "prefix": "985f8e94b53d6fe71d8dcf944f8539b0560ad52558db101a4da9b2b7819f5913",
+          "replay_seconds": 1.882238,
+          "rss_kib": 69656
+        }
+      ]
+    },
+    "ordered_row_ids": {
+      "commit": "1ebadf8221c4e69e7e2b3e0423098ed0f4a3cd58",
+      "runs": [
+        {
+          "coins": 1024,
+          "conserved": true,
+          "head": "1d1645b7111680be4dca28314ab75ffea3b532a313816594084d7d37ebb9566a",
+          "ledger_bytes": 17022976,
+          "prefix": "985f8e94b53d6fe71d8dcf944f8539b0560ad52558db101a4da9b2b7819f5913",
+          "replay_seconds": 2.146468,
+          "rss_kib": 67556
+        },
+        {
+          "coins": 1024,
+          "conserved": true,
+          "head": "1d1645b7111680be4dca28314ab75ffea3b532a313816594084d7d37ebb9566a",
+          "ledger_bytes": 17022976,
+          "prefix": "985f8e94b53d6fe71d8dcf944f8539b0560ad52558db101a4da9b2b7819f5913",
+          "replay_seconds": 2.112082,
+          "rss_kib": 67712
+        },
+        {
+          "coins": 1024,
+          "conserved": true,
+          "head": "1d1645b7111680be4dca28314ab75ffea3b532a313816594084d7d37ebb9566a",
+          "ledger_bytes": 17022976,
+          "prefix": "985f8e94b53d6fe71d8dcf944f8539b0560ad52558db101a4da9b2b7819f5913",
+          "replay_seconds": 2.27563,
+          "rss_kib": 67836
+        }
+      ]
+    }
+  }
+}

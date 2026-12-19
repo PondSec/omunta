@@ -52,12 +52,17 @@ def remainder_offset(rounds, roster_size, width, budget):
 
 
 def assignment_ids(roster, slot, limit):
-    keys = sorted(roster)
+    return assignment_ids_ordered(sorted(roster), slot, limit)
+
+
+def assignment_ids_ordered(keys, slot, limit):
+    """Choose from an already sorted roster without copying the entire pool."""
     if not keys:
         return []
-    width = min(limit, len(keys))
-    offset = slot * width % len(keys)
-    return sorted((keys + keys)[offset:offset + width])
+    size = len(keys)
+    width = min(limit, size)
+    offset = slot * width % size
+    return sorted(keys[(offset + i) % size] for i in range(width))
 
 
 def delivery_message(chain, parent, step, slot, op, content, config):

@@ -1,0 +1,19 @@
+{
+  "acknowledgments": 20,
+  "agreed_history": true,
+  "batch_bytes": 146222,
+  "commit": "173bbfd25246a7d750ea0eecced699d2e634b1c1",
+  "conserved": true,
+  "deliveries_paid": 2,
+  "host": {
+    "arch": "x86_64",
+    "background": "full pytest suite on the same host",
+    "cpu_quota": 4,
+    "python": "3.12.14"
+  },
+  "invocation": "python tools/v32/process_delivery_batch.py --automatic --base 39200",
+  "mode": "automatic",
+  "processes": 30,
+  "profile": "v32-aq7-delivery-batch",
+  "verified_step": 1
+}

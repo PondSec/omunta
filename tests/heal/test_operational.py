@@ -231,6 +231,7 @@ def test_file_layout_matches_released_format_and_stores_fragment(world, tmp_path
     assert {r: path.read_bytes() for r, path in parts.items()} == old_parts
     store = HN.Store(str(tmp_path / "heal"))
     assert store.store_fragment_file(layout, 3, parts[3]) == layout["code"]["full"][3]
+    assert store.verify_fragment_file(layout, 3) == layout["code"]["full"][3]
     with parts[3].open("r+b") as output:
         first = output.read(1)
         output.seek(0)
@@ -238,6 +239,11 @@ def test_file_layout_matches_released_format_and_stores_fragment(world, tmp_path
     with pytest.raises(ValueError, match="bad fragment"):
         store.store_fragment_file(layout, 3, parts[3])
     assert store.read_fragment(layout, 3) == old_parts[3]
+    installed = store.frag_path(layout["pin"], HM.layout_id(layout), 3)
+    with installed.open("r+b") as output:
+        output.write(bytes([old_parts[3][0] ^ 1]))
+    with pytest.raises(ValueError, match="bad fragment"):
+        store.verify_fragment_file(layout, 3)
 
 
 # --------------------------------------------------------------------- store
@@ -256,7 +262,16 @@ def test_staged_fragment_preserves_installed_copy_on_verification_failure(tmp_pa
 
     for i, start in enumerate(range(0, len(expected), HM.CHUNK)):
         store.write_chunk(pin, lid, region, i, len(expected), expected[start:start + HM.CHUNK])
+    synced = []
+
+    def sync(path):
+        assert store.read_fragment(layout, region) == expected
+        synced.append(path)
+
+    monkeypatch.setattr(HN, "_sync_directory", sync)
     assert store.finish_fragment(layout, region) == layout["code"]["full"][region]
+    fragment_dir = store.frag_path(pin, lid, region).parent
+    assert synced == [fragment_dir, fragment_dir.parent]
     assert store.read_fragment(layout, region) == expected
     for target in (0, 3, 6):
         half = ec.half(expected, target, layout["code"]["w"])
@@ -308,13 +323,29 @@ def test_apply_staged_is_idempotent(tmp_path):
     assert store.apply_staged(str(live))["state"] == "swapped" and live.read_bytes() == b"verified-staging"
 
 
-def test_stage_restore_isolated_reopen_compare(tmp_path, world):
+def test_stage_restore_isolated_reopen_compare(tmp_path, world, monkeypatch):
+    import gc
+    import weakref
+
     c = world
     facts = HM.local_facts(c.ledger, None, 0)
     data = HM.snapshot_bytes(snapshot.export(c.ledger))
     b, _ = bundle_for(c, facts, data)
     path = tmp_path / "staging" / "ledger.sqlite3"
-    out = HN.stage_restore(c.genesis, c.cfg, facts, data, path, b["attestations"])
+    instances = []
+    init = Ledger.__init__
+
+    def track_ledger(ledger, *args, **kwargs):
+        if instances:
+            gc.collect()
+            assert instances[-1]() is None
+        init(ledger, *args, **kwargs)
+        instances.append(weakref.ref(ledger))
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Ledger, "__init__", track_ledger)
+        out = HN.stage_restore(c.genesis, c.cfg, facts, data, path, b["attestations"])
+    assert len(instances) == 2
     assert out["step"] == c.ledger.reg.step and out["conserved"] and out["coins"] == len(c.ledger.spent)
     restored = Ledger(c.genesis, str(path))
     assert HN.ledger_view(restored) == HN.ledger_view(c.ledger) | {"open": HN.ledger_view(restored)["open"]}
@@ -330,6 +361,75 @@ def test_stage_restore_isolated_reopen_compare(tmp_path, world):
 class FakeNode:
     def __init__(self, ledger, signer):
         self.ledger, self.signer = ledger, signer
+
+
+def test_full_partial_store_rejects_new_layout_and_allows_existing_transfer(tmp_path, world, monkeypatch):
+    monkeypatch.setattr(HM, "CHUNK", 16 * 1024)
+    body = HM.local_facts(world.ledger, None, 0)
+    bundle, parts = bundle_for(world, body, HM.snapshot_bytes(snapshot.export(world.ledger)))
+    layout = bundle["layout"]
+    key = (HM.pin(body), HM.layout_id(layout), 0)
+    svc = HN.HealService.__new__(HN.HealService)
+    svc.d = type("Daemon", (), {"node": FakeNode(world.ledger, None)})()
+    svc.store = HN.Store(str(tmp_path / "heal"))
+    svc.own_seat = lambda: "r0-g0"
+    svc.can_sign = lambda: True
+    sent = []
+    svc.send = lambda conn, message: sent.append(message)
+    svc.partial = {(str(i), "", 0): HN.PartialFragment() for i in range(HN.MAX_PARTIAL_FRAGMENTS)}
+    svc.verified_manifests = set()
+    msg = {"body": body, "sigs": bundle["sigs"], "layout": layout, "r": 0, "i": 0,
+           "nonce": "ab" * 32, "expires": int(time.time()) + 600, "data": parts[0][:HM.CHUNK].hex()}
+    assert len(layout["chunks"][0]) > 1
+    with pytest.raises(Reject, match="too many partial fragments"):
+        asyncio.run(svc._m_store(msg, None))
+    assert len(svc.partial) == HN.MAX_PARTIAL_FRAGMENTS and key not in svc.partial
+    assert not list((svc.store.root / "partial").iterdir())
+    del svc.partial[("0", "", 0)]
+    svc.partial[key] = HN.PartialFragment()
+    asyncio.run(svc._m_store(msg, None))
+    assert svc.partial[key].have == {0}
+    assert sent[-1]["t"] == "heal_ack"
+
+
+def test_fragment_cleanup_removes_only_idle_staging(tmp_path):
+    svc = HN.HealService.__new__(HN.HealService)
+    svc.store = HN.Store(str(tmp_path / "heal"))
+    now = time.monotonic()
+    old = now - HN.PARTIAL_IDLE_SECONDS
+    stale, writing, recent = [("12" * 32, f"{i:064x}", 0) for i in range(3)]
+    svc.partial = {stale: HN.PartialFragment(touched=old), writing: HN.PartialFragment(touched=old),
+                   recent: HN.PartialFragment(touched=now)}
+    for key in svc.partial:
+        svc.store.partial_path(*key).write_bytes(b"partial")
+
+    async def expire():
+        async with svc.partial[writing].lock:
+            await svc._expire_partial(now)
+
+    asyncio.run(expire())
+    assert set(svc.partial) == {writing, recent}
+    assert not svc.store.partial_path(*stale).exists()
+    for key in (writing, recent):
+        assert svc.store.partial_path(*key).read_bytes() == b"partial"
+
+
+def test_store_startup_cleans_interrupted_upload_and_keeps_recovery_chunks(tmp_path):
+    root = tmp_path / "heal"
+    store = HN.Store(str(root))
+    partial_upload = store.partial_path("12" * 32, "34" * 32, 0)
+    partial_upload.write_bytes(b"unfinished upload")
+    unrelated = root / "partial" / "notes.tmp"
+    unrelated.write_bytes(b"notes")
+    recovery = root / "staging" / "recovery"
+    recovery.mkdir()
+    cached_chunk = recovery / "0.part"
+    cached_chunk.write_bytes(b"downloaded chunk")
+
+    HN.Store(str(root))
+    assert not partial_upload.exists()
+    assert unrelated.read_bytes() == b"notes"
+    assert cached_chunk.read_bytes() == b"downloaded chunk"
 
 
 def test_journal_vs_certified_history(tmp_path, world):
@@ -527,10 +627,38 @@ def test_file_fetch_resumes_and_stages_verified_ledger(world, tmp_path, monkeypa
 
     snapshot_file = directory / "snapshot.json"
     HN.stream.restore_file(layout["code"], files, snapshot_file)
-    path = tmp_path / "recovered.sqlite"
-    HN.stage_restore(world.genesis, world.cfg, facts, snapshot_file, path, bundle["attestations"])
+    path = directory / "candidate.sqlite3"
+    for suffix in ("", "-wal", "-shm", "-journal"):
+        path.with_name(path.name + suffix).write_bytes(b"interrupted import")
+    HN.stage_recovery_candidate(world.genesis, world.cfg, facts, snapshot_file, path, bundle["attestations"])
+    assert sorted(directory.glob("candidate.sqlite3*")) == [path]
     with closing(Ledger(world.genesis, str(path))) as recovered:
         assert HN.ledger_view(recovered) == HN.ledger_view(world.ledger)
+
+
+def test_same_region_repair_reuses_staged_file_after_source_loss(world, tmp_path):
+    facts = HM.local_facts(world.ledger, None, 0)
+    layout, parts = HM.make_layout(facts, HM.snapshot_bytes(snapshot.export(world.ledger)))
+    svc = HN.HealService.__new__(HN.HealService)
+    svc.store = HN.Store(str(tmp_path / "heal"))
+    svc.rtt = {"first": 0.1, "second": 0.5}
+    sources = [FakeConn("first"), FakeConn("second")]
+    calls = []
+
+    async def fetch(conn, requested_layout, region, path):
+        assert requested_layout == layout and region == 0
+        calls.append((conn.peer_key, path))
+        if conn.peer_key == "first":
+            path.write_bytes(parts[0][:10])
+            raise OSError("source disconnected")
+        assert path.read_bytes() == parts[0][:10]
+        path.write_bytes(parts[0])
+
+    svc.fetch_fragment_file = fetch
+    assert asyncio.run(svc._copy_region_fragment(layout, 0, list(reversed(sources))))
+    assert [name for name, _ in calls] == ["first", "second"]
+    assert calls[0][1] == calls[1][1] and not calls[0][1].exists()
+    assert svc.store.verify_fragment_file(layout, 0) == layout["code"]["full"][0]
 
 
 def test_freshness_rule_rejects_isolated_old_pin(world):

@@ -52,7 +52,6 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 
 from omunta import devnet, keys as K  # noqa: E402
 from omunta.core import params as P, pq  # noqa: E402
-from omunta.core.codec import encode  # noqa: E402
 from omunta.core import genesis as G  # noqa: E402
 
 
@@ -101,11 +100,13 @@ class Net:
             K.write_key(os.path.join(d, "keys", "payout.key"), "payout", o.payout_seed)
             K.write_key(os.path.join(d, "keys", "p2p.key"), "p2p", o.p2p_seed)
         boot = json.dumps([f"{self.ips[s]}:{self.ports[s][0]}" for s in self.nodes[:7 * n:n]])
+        genesis_path = os.path.join(root, "genesis.json")
+        with open(genesis_path, "wb") as f:
+            G.write_file(g, f)
         for n in self.nodes:
             d = os.path.join(root, n)
             os.makedirs(d, exist_ok=True)
-            with open(os.path.join(d, "genesis.json"), "wb") as f:
-                f.write(encode(g))
+            os.link(genesis_path, os.path.join(d, "genesis.json"))
             ip, (p2p, api) = self.ips[n], self.ports[n]
             with open(os.path.join(d, "node.toml"), "w") as f:
                 f.write(f'''[node]
@@ -138,14 +139,19 @@ listen_port = {api}
                                          env=dict(os.environ, PYTHONPATH=os.path.join(ROOT, "src")))
 
     def stop(self, *ns):
+        running = []
         for n in ns:
             p = self.procs.pop(n, None)
             if p and p.poll() is None:
                 p.terminate()
-                try:
-                    p.wait(15)
-                except subprocess.TimeoutExpired:
-                    p.kill()
+                running.append(p)
+        deadline = time.monotonic() + 15
+        for p in running:
+            try:
+                p.wait(max(0, deadline - time.monotonic()))
+            except subprocess.TimeoutExpired:
+                p.kill()
+                p.wait()
 
     def status(self, n):
         with urlopen(f"http://127.0.0.1:{self.ports[n][1]}/v1/status", timeout=5) as f:
@@ -309,13 +315,9 @@ def main():
             for x in net.nodes:
                 net.start(x)
             deadline = time.monotonic() + 600
-            boot_ok = False
-            while time.monotonic() < deadline:
-                st = net.steps()
-                if all(v is not None and v[0] >= 3 for v in st.values()):
-                    boot_ok = True
-                    break
-                time.sleep(5)
+            boot_ok = wait_for_resume(net, 2, deadline) is not None
+            if not boot_ok:
+                raise RuntimeError("network did not certify three steps on every node within the startup deadline")
             start_s = round(time.time() - t0, 1)
             r0 = observe(net, a.observe, "all up", log)
             down = [f"r{r}-g{i}" for r in range(7) for i in range(m[r])]

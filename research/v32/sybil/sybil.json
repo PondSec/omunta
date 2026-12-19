@@ -1,0 +1,1167 @@
+{
+ "beacon": {
+  "attacker_unit_share": 0.1515,
+  "best_of_n_seeds": [
+   {
+    "attacker_seats_of_4": 0.608,
+    "seeds_to_choose_from": 1,
+    "withheld_reveals_equivalent": 0.0
+   },
+   {
+    "attacker_seats_of_4": 0.956,
+    "seeds_to_choose_from": 2,
+    "withheld_reveals_equivalent": 1.0
+   },
+   {
+    "attacker_seats_of_4": 1.29,
+    "seeds_to_choose_from": 4,
+    "withheld_reveals_equivalent": 2.0
+   },
+   {
+    "attacker_seats_of_4": 1.94,
+    "seeds_to_choose_from": 16,
+    "withheld_reveals_equivalent": 4.0
+   },
+   {
+    "attacker_seats_of_4": 2.472,
+    "seeds_to_choose_from": 64,
+    "withheld_reveals_equivalent": 6.0
+   }
+  ],
+  "fair_seats_of_4": 0.606,
+  "finding": "Before POCC-002d the seed was the snapshot root, which contains the parent head: the proposer of that step can try many variants (best-of-N row with large N). Now the seed is the commit-reveal value; only withholding reveals is left (N = 2^t for t colluding committed seats, visible). With per-candidate keys, choosing which own credentials stand no longer helps.",
+  "label": "CONSENSUS draws over MODELLED population",
+  "subset_grinding": [
+   {
+    "all_stand": 0.656,
+    "best_subset": 1.6,
+    "rule": "old sequential draw"
+   },
+   {
+    "all_stand": 0.576,
+    "best_subset": 0.576,
+    "rule": "new per-candidate keys"
+   }
+  ],
+  "trials": 500
+ },
+ "identities": {
+  "finding": "Splitting never raises the expected seats above the unit share; a single credential above the household cap loses the units above the cap.",
+  "honest_units": 211,
+  "label": "CONSENSUS (order) over MODELLED population",
+  "rows": [
+   {
+    "counted_units": 10,
+    "expected_first_seat": 0.0452,
+    "identities": 1,
+    "measured_first_seat": 0.052,
+    "measured_seat_share_of_4": 0.0447,
+    "split": "1 x 40 (capped to 10)"
+   },
+   {
+    "counted_units": 40,
+    "expected_first_seat": 0.1594,
+    "identities": 4,
+    "measured_first_seat": 0.163,
+    "measured_seat_share_of_4": 0.1568,
+    "split": "4 x 10"
+   },
+   {
+    "counted_units": 40,
+    "expected_first_seat": 0.1594,
+    "identities": 8,
+    "measured_first_seat": 0.1717,
+    "measured_seat_share_of_4": 0.1603,
+    "split": "8 x 5"
+   },
+   {
+    "counted_units": 40,
+    "expected_first_seat": 0.1594,
+    "identities": 40,
+    "measured_first_seat": 0.1777,
+    "measured_seat_share_of_4": 0.1626,
+    "split": "40 x 1"
+   }
+  ],
+  "trials": 3000
+ },
+ "lottery": {
+  "label": "MODELLED (independent weighted draw of all 28 seats; cohort cap ignored = patient attacker)",
+  "min_blocking_seats": 8,
+  "min_conflict_seats": 10,
+  "note": "p_ge10_seats counts configurations with at least min_conflict_seats attacker seats",
+  "rows": [
+   {
+    "attacker_credentials": 11,
+    "attacker_share": 0.05,
+    "attacker_units": 103,
+    "best_placement": {
+     "p_ge10_seats": 0.0,
+     "p_liveness_block": 0.0005,
+     "regions": 4,
+     "seat_share": 0.048214285714285716
+    },
+    "honest_units": 1954,
+    "households": 1000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.0,
+     "p_liveness_block": 0.0,
+     "regions": 7,
+     "seat_share": 0.04891071428571429
+    }
+   },
+   {
+    "attacker_credentials": 22,
+    "attacker_share": 0.1,
+    "attacker_units": 217,
+    "best_placement": {
+     "p_ge10_seats": 0.0,
+     "p_liveness_block": 0.0035,
+     "regions": 5,
+     "seat_share": 0.09823214285714285
+    },
+    "honest_units": 1954,
+    "households": 1000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.0,
+     "p_liveness_block": 0.0,
+     "regions": 7,
+     "seat_share": 0.099375
+    }
+   },
+   {
+    "attacker_credentials": 35,
+    "attacker_share": 0.15,
+    "attacker_units": 345,
+    "best_placement": {
+     "p_ge10_seats": 0.0015,
+     "p_liveness_block": 0.0265,
+     "regions": 5,
+     "seat_share": 0.14458928571428573
+    },
+    "honest_units": 1954,
+    "households": 1000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.003,
+     "p_liveness_block": 0.02,
+     "regions": 7,
+     "seat_share": 0.14676785714285714
+    }
+   },
+   {
+    "attacker_credentials": 49,
+    "attacker_share": 0.2,
+    "attacker_units": 488,
+    "best_placement": {
+     "p_ge10_seats": 0.0335,
+     "p_liveness_block": 0.1215,
+     "regions": 7,
+     "seat_share": 0.20107142857142857
+    },
+    "honest_units": 1954,
+    "households": 1000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.0335,
+     "p_liveness_block": 0.1215,
+     "regions": 7,
+     "seat_share": 0.20107142857142857
+    }
+   },
+   {
+    "attacker_credentials": 66,
+    "attacker_share": 0.25,
+    "attacker_units": 651,
+    "best_placement": {
+     "p_ge10_seats": 0.0915,
+     "p_liveness_block": 0.2935,
+     "regions": 6,
+     "seat_share": 0.23594642857142858
+    },
+    "honest_units": 1954,
+    "households": 1000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.123,
+     "p_liveness_block": 0.2885,
+     "regions": 7,
+     "seat_share": 0.246
+    }
+   },
+   {
+    "attacker_credentials": 84,
+    "attacker_share": 0.3,
+    "attacker_units": 837,
+    "best_placement": {
+     "p_ge10_seats": 0.305,
+     "p_liveness_block": 0.5125,
+     "regions": 7,
+     "seat_share": 0.29580357142857144
+    },
+    "honest_units": 1954,
+    "households": 1000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.305,
+     "p_liveness_block": 0.5125,
+     "regions": 7,
+     "seat_share": 0.29580357142857144
+    }
+   },
+   {
+    "attacker_credentials": 97,
+    "attacker_share": 0.33,
+    "attacker_units": 962,
+    "best_placement": {
+     "p_ge10_seats": 0.4455,
+     "p_liveness_block": 0.642,
+     "regions": 7,
+     "seat_share": 0.3263392857142857
+    },
+    "honest_units": 1954,
+    "households": 1000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.4455,
+     "p_liveness_block": 0.642,
+     "regions": 7,
+     "seat_share": 0.3263392857142857
+    }
+   },
+   {
+    "attacker_credentials": 131,
+    "attacker_share": 0.4,
+    "attacker_units": 1303,
+    "best_placement": {
+     "p_ge10_seats": 0.6645,
+     "p_liveness_block": 0.872,
+     "regions": 6,
+     "seat_share": 0.37341071428571426
+    },
+    "honest_units": 1954,
+    "households": 1000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.729,
+     "p_liveness_block": 0.87,
+     "regions": 7,
+     "seat_share": 0.3954642857142857
+    }
+   },
+   {
+    "attacker_credentials": 196,
+    "attacker_share": 0.5,
+    "attacker_units": 1954,
+    "best_placement": {
+     "p_ge10_seats": 0.9575,
+     "p_liveness_block": 0.986,
+     "regions": 7,
+     "seat_share": 0.49694642857142857
+    },
+    "honest_units": 1954,
+    "households": 1000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.9575,
+     "p_liveness_block": 0.986,
+     "regions": 7,
+     "seat_share": 0.49694642857142857
+    }
+   },
+   {
+    "attacker_credentials": 109,
+    "attacker_share": 0.05,
+    "attacker_units": 1082,
+    "best_placement": {
+     "p_ge10_seats": 0.0,
+     "p_liveness_block": 0.0,
+     "regions": 1,
+     "seat_share": 0.03835714285714286
+    },
+    "honest_units": 20551,
+    "households": 10000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.0,
+     "p_liveness_block": 0.0,
+     "regions": 7,
+     "seat_share": 0.04914285714285714
+    }
+   },
+   {
+    "attacker_credentials": 229,
+    "attacker_share": 0.1,
+    "attacker_units": 2283,
+    "best_placement": {
+     "p_ge10_seats": 0.001,
+     "p_liveness_block": 0.005,
+     "regions": 6,
+     "seat_share": 0.09573214285714286
+    },
+    "honest_units": 20551,
+    "households": 10000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.001,
+     "p_liveness_block": 0.0045,
+     "regions": 7,
+     "seat_share": 0.10067857142857142
+    }
+   },
+   {
+    "attacker_credentials": 363,
+    "attacker_share": 0.15,
+    "attacker_units": 3627,
+    "best_placement": {
+     "p_ge10_seats": 0.006,
+     "p_liveness_block": 0.0315,
+     "regions": 7,
+     "seat_share": 0.152375
+    },
+    "honest_units": 20551,
+    "households": 10000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.006,
+     "p_liveness_block": 0.0315,
+     "regions": 7,
+     "seat_share": 0.152375
+    }
+   },
+   {
+    "attacker_credentials": 514,
+    "attacker_share": 0.2,
+    "attacker_units": 5138,
+    "best_placement": {
+     "p_ge10_seats": 0.0395,
+     "p_liveness_block": 0.131,
+     "regions": 7,
+     "seat_share": 0.20157142857142857
+    },
+    "honest_units": 20551,
+    "households": 10000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.0395,
+     "p_liveness_block": 0.131,
+     "regions": 7,
+     "seat_share": 0.20157142857142857
+    }
+   },
+   {
+    "attacker_credentials": 685,
+    "attacker_share": 0.25,
+    "attacker_units": 6850,
+    "best_placement": {
+     "p_ge10_seats": 0.13,
+     "p_liveness_block": 0.313,
+     "regions": 7,
+     "seat_share": 0.24830357142857143
+    },
+    "honest_units": 20551,
+    "households": 10000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.13,
+     "p_liveness_block": 0.313,
+     "regions": 7,
+     "seat_share": 0.24830357142857143
+    }
+   },
+   {
+    "attacker_credentials": 881,
+    "attacker_share": 0.3,
+    "attacker_units": 8808,
+    "best_placement": {
+     "p_ge10_seats": 0.2545,
+     "p_liveness_block": 0.5345,
+     "regions": 6,
+     "seat_share": 0.2872857142857143
+    },
+    "honest_units": 20551,
+    "households": 10000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.3065,
+     "p_liveness_block": 0.5165,
+     "regions": 7,
+     "seat_share": 0.2961964285714286
+    }
+   },
+   {
+    "attacker_credentials": 1013,
+    "attacker_share": 0.33,
+    "attacker_units": 10122,
+    "best_placement": {
+     "p_ge10_seats": 0.3795,
+     "p_liveness_block": 0.6655,
+     "regions": 6,
+     "seat_share": 0.31607142857142856
+    },
+    "honest_units": 20551,
+    "households": 10000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.45,
+     "p_liveness_block": 0.6535,
+     "regions": 7,
+     "seat_share": 0.32975
+    }
+   },
+   {
+    "attacker_credentials": 1371,
+    "attacker_share": 0.4,
+    "attacker_units": 13701,
+    "best_placement": {
+     "p_ge10_seats": 0.685,
+     "p_liveness_block": 0.8835,
+     "regions": 6,
+     "seat_share": 0.3793035714285714
+    },
+    "honest_units": 20551,
+    "households": 10000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.74,
+     "p_liveness_block": 0.868,
+     "regions": 7,
+     "seat_share": 0.39898214285714284
+    }
+   },
+   {
+    "attacker_credentials": 2056,
+    "attacker_share": 0.5,
+    "attacker_units": 20551,
+    "best_placement": {
+     "p_ge10_seats": 0.954,
+     "p_liveness_block": 0.989,
+     "regions": 7,
+     "seat_share": 0.4974642857142857
+    },
+    "honest_units": 20551,
+    "households": 10000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.954,
+     "p_liveness_block": 0.989,
+     "regions": 7,
+     "seat_share": 0.4974642857142857
+    }
+   },
+   {
+    "attacker_credentials": 1085,
+    "attacker_share": 0.05,
+    "attacker_units": 10841,
+    "best_placement": {
+     "p_ge10_seats": 0.0,
+     "p_liveness_block": 0.0,
+     "regions": 1,
+     "seat_share": 0.038
+    },
+    "honest_units": 205986,
+    "households": 100000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.0,
+     "p_liveness_block": 0.0,
+     "regions": 7,
+     "seat_share": 0.05048214285714286
+    }
+   },
+   {
+    "attacker_credentials": 2289,
+    "attacker_share": 0.1,
+    "attacker_units": 22887,
+    "best_placement": {
+     "p_ge10_seats": 0.0005,
+     "p_liveness_block": 0.004,
+     "regions": 7,
+     "seat_share": 0.09889285714285714
+    },
+    "honest_units": 205986,
+    "households": 100000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.0005,
+     "p_liveness_block": 0.004,
+     "regions": 7,
+     "seat_share": 0.09889285714285714
+    }
+   },
+   {
+    "attacker_credentials": 3635,
+    "attacker_share": 0.15,
+    "attacker_units": 36350,
+    "best_placement": {
+     "p_ge10_seats": 0.0045,
+     "p_liveness_block": 0.0335,
+     "regions": 6,
+     "seat_share": 0.14921428571428572
+    },
+    "honest_units": 205986,
+    "households": 100000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.006,
+     "p_liveness_block": 0.0305,
+     "regions": 7,
+     "seat_share": 0.15001785714285715
+    }
+   },
+   {
+    "attacker_credentials": 5150,
+    "attacker_share": 0.2,
+    "attacker_units": 51496,
+    "best_placement": {
+     "p_ge10_seats": 0.0395,
+     "p_liveness_block": 0.1275,
+     "regions": 7,
+     "seat_share": 0.19658928571428572
+    },
+    "honest_units": 205986,
+    "households": 100000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.0395,
+     "p_liveness_block": 0.1275,
+     "regions": 7,
+     "seat_share": 0.19658928571428572
+    }
+   },
+   {
+    "attacker_credentials": 6867,
+    "attacker_share": 0.25,
+    "attacker_units": 68662,
+    "best_placement": {
+     "p_ge10_seats": 0.11,
+     "p_liveness_block": 0.3205,
+     "regions": 6,
+     "seat_share": 0.24146428571428571
+    },
+    "honest_units": 205986,
+    "households": 100000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.1405,
+     "p_liveness_block": 0.3185,
+     "regions": 7,
+     "seat_share": 0.25014285714285717
+    }
+   },
+   {
+    "attacker_credentials": 8828,
+    "attacker_share": 0.3,
+    "attacker_units": 88280,
+    "best_placement": {
+     "p_ge10_seats": 0.3265,
+     "p_liveness_block": 0.5525,
+     "regions": 7,
+     "seat_share": 0.30248214285714287
+    },
+    "honest_units": 205986,
+    "households": 100000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.3265,
+     "p_liveness_block": 0.5525,
+     "regions": 7,
+     "seat_share": 0.30248214285714287
+    }
+   },
+   {
+    "attacker_credentials": 10146,
+    "attacker_share": 0.33,
+    "attacker_units": 101456,
+    "best_placement": {
+     "p_ge10_seats": 0.3755,
+     "p_liveness_block": 0.6765,
+     "regions": 6,
+     "seat_share": 0.313875
+    },
+    "honest_units": 205986,
+    "households": 100000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.458,
+     "p_liveness_block": 0.658,
+     "regions": 7,
+     "seat_share": 0.330875
+    }
+   },
+   {
+    "attacker_credentials": 13733,
+    "attacker_share": 0.4,
+    "attacker_units": 137324,
+    "best_placement": {
+     "p_ge10_seats": 0.737,
+     "p_liveness_block": 0.879,
+     "regions": 7,
+     "seat_share": 0.4005892857142857
+    },
+    "honest_units": 205986,
+    "households": 100000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.737,
+     "p_liveness_block": 0.879,
+     "regions": 7,
+     "seat_share": 0.4005892857142857
+    }
+   },
+   {
+    "attacker_credentials": 20599,
+    "attacker_share": 0.5,
+    "attacker_units": 205986,
+    "best_placement": {
+     "p_ge10_seats": 0.956,
+     "p_liveness_block": 0.9845,
+     "regions": 7,
+     "seat_share": 0.5011785714285715
+    },
+    "honest_units": 205986,
+    "households": 100000,
+    "spread_over_7": {
+     "p_ge10_seats": 0.956,
+     "p_liveness_block": 0.9845,
+     "regions": 7,
+     "seat_share": 0.5011785714285715
+    }
+   }
+  ],
+  "seats": 28,
+  "trials": 2000
+ },
+ "lottery_larger": [
+  {
+   "label": "MODELLED (independent weighted draw of all 56 seats; cohort cap ignored = patient attacker)",
+   "min_blocking_seats": 18,
+   "min_conflict_seats": 20,
+   "note": "p_ge10_seats counts configurations with at least min_conflict_seats attacker seats",
+   "rows": [
+    {
+     "attacker_credentials": 232,
+     "attacker_share": 0.1,
+     "attacker_units": 2316,
+     "best_placement": {
+      "p_ge10_seats": 0.0,
+      "p_liveness_block": 0.0,
+      "regions": 1,
+      "seat_share": 0.06373214285714286
+     },
+     "honest_units": 20841,
+     "households": 10000,
+     "spread_over_7": {
+      "p_ge10_seats": 0.0,
+      "p_liveness_block": 0.0,
+      "regions": 7,
+      "seat_share": 0.09948214285714285
+     }
+    },
+    {
+     "attacker_credentials": 368,
+     "attacker_share": 0.15,
+     "attacker_units": 3678,
+     "best_placement": {
+      "p_ge10_seats": 0.0,
+      "p_liveness_block": 0.001,
+      "regions": 4,
+      "seat_share": 0.13417857142857142
+     },
+     "honest_units": 20841,
+     "households": 10000,
+     "spread_over_7": {
+      "p_ge10_seats": 0.0,
+      "p_liveness_block": 0.0,
+      "regions": 7,
+      "seat_share": 0.15026785714285715
+     }
+    },
+    {
+     "attacker_credentials": 521,
+     "attacker_share": 0.2,
+     "attacker_units": 5210,
+     "best_placement": {
+      "p_ge10_seats": 0.006,
+      "p_liveness_block": 0.009,
+      "regions": 6,
+      "seat_share": 0.19403571428571428
+     },
+     "honest_units": 20841,
+     "households": 10000,
+     "spread_over_7": {
+      "p_ge10_seats": 0.002,
+      "p_liveness_block": 0.004,
+      "regions": 7,
+      "seat_share": 0.1984642857142857
+     }
+    },
+    {
+     "attacker_credentials": 695,
+     "attacker_share": 0.25,
+     "attacker_units": 6947,
+     "best_placement": {
+      "p_ge10_seats": 0.045,
+      "p_liveness_block": 0.08,
+      "regions": 7,
+      "seat_share": 0.249875
+     },
+     "honest_units": 20841,
+     "households": 10000,
+     "spread_over_7": {
+      "p_ge10_seats": 0.045,
+      "p_liveness_block": 0.08,
+      "regions": 7,
+      "seat_share": 0.249875
+     }
+    },
+    {
+     "attacker_credentials": 894,
+     "attacker_share": 0.3,
+     "attacker_units": 8932,
+     "best_placement": {
+      "p_ge10_seats": 0.201,
+      "p_liveness_block": 0.3,
+      "regions": 7,
+      "seat_share": 0.2989107142857143
+     },
+     "honest_units": 20841,
+     "households": 10000,
+     "spread_over_7": {
+      "p_ge10_seats": 0.201,
+      "p_liveness_block": 0.3,
+      "regions": 7,
+      "seat_share": 0.2989107142857143
+     }
+    }
+   ],
+   "seats": 56,
+   "trials": 1000
+  },
+  {
+   "label": "MODELLED (independent weighted draw of all 112 seats; cohort cap ignored = patient attacker)",
+   "min_blocking_seats": 35,
+   "min_conflict_seats": 38,
+   "note": "p_ge10_seats counts configurations with at least min_conflict_seats attacker seats",
+   "rows": [
+    {
+     "attacker_credentials": 227,
+     "attacker_share": 0.1,
+     "attacker_units": 2266,
+     "best_placement": {
+      "p_ge10_seats": 0.0,
+      "p_liveness_block": 0.0,
+      "regions": 1,
+      "seat_share": 0.06036607142857143
+     },
+     "honest_units": 20396,
+     "households": 10000,
+     "spread_over_7": {
+      "p_ge10_seats": 0.0,
+      "p_liveness_block": 0.0,
+      "regions": 7,
+      "seat_share": 0.09859821428571429
+     }
+    },
+    {
+     "attacker_credentials": 360,
+     "attacker_share": 0.15,
+     "attacker_units": 3599,
+     "best_placement": {
+      "p_ge10_seats": 0.0,
+      "p_liveness_block": 0.0,
+      "regions": 1,
+      "seat_share": 0.07714285714285714
+     },
+     "honest_units": 20396,
+     "households": 10000,
+     "spread_over_7": {
+      "p_ge10_seats": 0.0,
+      "p_liveness_block": 0.0,
+      "regions": 7,
+      "seat_share": 0.14835714285714285
+     }
+    },
+    {
+     "attacker_credentials": 510,
+     "attacker_share": 0.2,
+     "attacker_units": 5099,
+     "best_placement": {
+      "p_ge10_seats": 0.0,
+      "p_liveness_block": 0.0,
+      "regions": 1,
+      "seat_share": 0.08949107142857143
+     },
+     "honest_units": 20396,
+     "households": 10000,
+     "spread_over_7": {
+      "p_ge10_seats": 0.0,
+      "p_liveness_block": 0.0,
+      "regions": 7,
+      "seat_share": 0.1970357142857143
+     }
+    },
+    {
+     "attacker_credentials": 680,
+     "attacker_share": 0.25,
+     "attacker_units": 6799,
+     "best_placement": {
+      "p_ge10_seats": 0.006,
+      "p_liveness_block": 0.021,
+      "regions": 5,
+      "seat_share": 0.22720535714285714
+     },
+     "honest_units": 20396,
+     "households": 10000,
+     "spread_over_7": {
+      "p_ge10_seats": 0.019,
+      "p_liveness_block": 0.019,
+      "regions": 7,
+      "seat_share": 0.249875
+     }
+    },
+    {
+     "attacker_credentials": 875,
+     "attacker_share": 0.3,
+     "attacker_units": 8741,
+     "best_placement": {
+      "p_ge10_seats": 0.194,
+      "p_liveness_block": 0.194,
+      "regions": 7,
+      "seat_share": 0.29741964285714284
+     },
+     "honest_units": 20396,
+     "households": 10000,
+     "spread_over_7": {
+      "p_ge10_seats": 0.194,
+      "p_liveness_block": 0.194,
+      "regions": 7,
+      "seat_share": 0.29741964285714284
+     }
+    }
+   ],
+   "seats": 112,
+   "trials": 1000
+  }
+ ],
+ "operator": {
+  "douceur": "No rule here can tell one operator with many credentials from many operators. The best possible property is proportionality: seats per unit share ~ 1. A professional operator pays less per unit, so its seat share per euro is about 1/0.35 times a household's.",
+  "eur_per_unit_month_household": 6.29,
+  "label": "MODELLED (mid prices and professional factor from tools/v32/economics.py, ASSUMED)",
+  "pro_cost_factor": 0.35,
+  "rows": [
+   {
+    "eur_month_pro_for_1pct_block": 760,
+    "honest_eur_month_total": 12299,
+    "honest_units": 1954,
+    "households": 1000,
+    "seat_share_per_unit_share_spread": [
+     0.978,
+     0.994,
+     0.978,
+     1.005,
+     0.984,
+     0.986,
+     0.989,
+     0.989,
+     0.994
+    ],
+    "share_for_1pct_block": 0.15,
+    "share_for_50pct_block": 0.3,
+    "units_for_1pct_block": 345
+   },
+   {
+    "eur_month_pro_for_1pct_block": 7990,
+    "honest_eur_month_total": 129352,
+    "honest_units": 20551,
+    "households": 10000,
+    "seat_share_per_unit_share_spread": [
+     0.983,
+     1.007,
+     1.016,
+     1.008,
+     0.993,
+     0.987,
+     0.999,
+     0.997,
+     0.995
+    ],
+    "share_for_1pct_block": 0.15,
+    "share_for_50pct_block": 0.3,
+    "units_for_1pct_block": 3627
+   },
+   {
+    "eur_month_pro_for_1pct_block": 80078,
+    "honest_eur_month_total": 1296517,
+    "honest_units": 205986,
+    "households": 100000,
+    "seat_share_per_unit_share_spread": [
+     1.01,
+     0.989,
+     1.0,
+     0.983,
+     1.001,
+     1.008,
+     1.003,
+     1.001,
+     1.002
+    ],
+    "share_for_1pct_block": 0.15,
+    "share_for_50pct_block": 0.3,
+    "units_for_1pct_block": 36350
+   }
+  ]
+ },
+ "params": {
+  "pocc_availability_permille": 980,
+  "pocc_b0_bps": 5000000,
+  "pocc_beacon_min_reveals": 1,
+  "pocc_challenges": 16,
+  "pocc_epoch_rounds": 288,
+  "pocc_genesis_cohort": 1,
+  "pocc_min_k": 32,
+  "pocc_min_proofs": 4,
+  "pocc_probation_epochs": 180,
+  "pocc_probe_lead_seconds": 4,
+  "pocc_probe_seconds": 20,
+  "pocc_probe_tolerance_permille": 30,
+  "pocc_probers": 3,
+  "pocc_response_rounds": 1,
+  "pocc_s0_bytes": 104728482545,
+  "pocc_unit_cap": 10,
+  "pocc_validity_epochs": 2
+ },
+ "prober_cap": {
+  "households_at_mean_units": {
+   "28x10G": 27317,
+   "28x1G": 2731
+  },
+  "label": "MODELLED (each group is measured by one seat; download is the limit)",
+  "rows": [
+   {
+    "prober_download_gbit": 1,
+    "prober_seats": 28,
+    "units_per_global_window": 5600
+   },
+   {
+    "prober_download_gbit": 10,
+    "prober_seats": 28,
+    "units_per_global_window": 56000
+   },
+   {
+    "prober_download_gbit": 1,
+    "prober_seats": 56,
+    "units_per_global_window": 11200
+   },
+   {
+    "prober_download_gbit": 10,
+    "prober_seats": 56,
+    "units_per_global_window": 112000
+   },
+   {
+    "prober_download_gbit": 1,
+    "prober_seats": 112,
+    "units_per_global_window": 22400
+   },
+   {
+    "prober_download_gbit": 10,
+    "prober_seats": 112,
+    "units_per_global_window": 224000
+   }
+  ]
+ },
+ "profile": "v32-pocc",
+ "replot": {
+  "deadline_seconds_normative": 600,
+  "fake_bytes_per_gpu": 733099377815,
+  "fake_plots_per_gpu_per_epoch": 7,
+  "finding": "A CPU cannot recompute a k32 plot inside the deadline. One fast GPU can recompute about 7 plots (683 GiB) per epoch, i.e. replace that much disk; with 300 s rounds the deadline is at least one round. Compressed plots were not measured.",
+  "gpu_k32_seconds_external": [
+   80,
+   90
+  ],
+  "gpu_source": "https://www.chia.net/2023/01/21/gpu-plotting-is-real-and-very-fast/",
+  "k32_cpu_single_thread_seconds_extrapolated": 22282,
+  "label": "MEASURED (k 18-20, chiapos 2.0.12, 1 thread) + MODELLED extrapolation + EXTERNAL GPU time",
+  "rows": [
+   {
+    "k": 18,
+    "plot_bytes": 3898626,
+    "plot_seconds": 0.87,
+    "proofs": 15,
+    "prove_16_challenges_seconds": 0.1102
+   },
+   {
+    "k": 19,
+    "plot_bytes": 8399193,
+    "plot_seconds": 1.79,
+    "proofs": 18,
+    "prove_16_challenges_seconds": 0.0792
+   },
+   {
+    "k": 20,
+    "plot_bytes": 17163341,
+    "plot_seconds": 3.4,
+    "proofs": 21,
+    "prove_16_challenges_seconds": 0.0781
+   }
+  ]
+ },
+ "rotation": {
+  "label": "MODELLED (rotation26 capped-weighted, genesis cohort, k = 1, W = 1 week)",
+  "note": "The attacker share counts admitted units only. Rotation k = 1 per region and election and the cohort cap slow a burst; a patient attacker reaches its unit share.",
+  "rows": [
+   {
+    "attacker_unit_share": 0.1,
+    "credentials": 17,
+    "max_seats": 1,
+    "mean_seat_share": 0.0287,
+    "mode": "burst",
+    "p_ge8_seats": 0.0
+   },
+   {
+    "attacker_unit_share": 0.1,
+    "credentials": 17,
+    "max_seats": 9,
+    "mean_seat_share": 0.0985,
+    "mode": "patient",
+    "p_ge8_seats": 0.0023
+   },
+   {
+    "attacker_unit_share": 0.25,
+    "credentials": 50,
+    "max_seats": 1,
+    "mean_seat_share": 0.0331,
+    "mode": "burst",
+    "p_ge8_seats": 0.0
+   },
+   {
+    "attacker_unit_share": 0.25,
+    "credentials": 50,
+    "max_seats": 17,
+    "mean_seat_share": 0.2634,
+    "mode": "patient",
+    "p_ge8_seats": 0.4613
+   },
+   {
+    "attacker_unit_share": 0.33,
+    "credentials": 73,
+    "max_seats": 1,
+    "mean_seat_share": 0.034,
+    "mode": "burst",
+    "p_ge8_seats": 0.0
+   },
+   {
+    "attacker_unit_share": 0.33,
+    "credentials": 73,
+    "max_seats": 19,
+    "mean_seat_share": 0.3425,
+    "mode": "patient",
+    "p_ge8_seats": 0.7924
+   }
+  ],
+  "weeks": 104
+ },
+ "seconds": 248.6,
+ "self_dealing": {
+  "consensus_book_fields": [
+   "beacon",
+   "counters",
+   "cur",
+   "epoch",
+   "history",
+   "opened",
+   "plot_owner",
+   "rand",
+   "tickets"
+  ],
+  "finding": "Self-dealt storage proofs and receipts give 0 units.",
+  "label": "CONSENSUS",
+  "qualified_units": 0,
+  "service_receipts_recorded": 5000000,
+  "vault_bytes_recorded": 5000000000000000
+ },
+ "switching": {
+  "availability_slack_amplification": 1.0169,
+  "label": "CONSENSUS (qualified_from_history) + MODELLED windows",
+  "rotation": [
+   {
+    "identity_sets_sharing_one_unit": 1,
+    "qualified_units_total": 1
+   },
+   {
+    "identity_sets_sharing_one_unit": 2,
+    "qualified_units_total": 0
+   },
+   {
+    "identity_sets_sharing_one_unit": 3,
+    "qualified_units_total": 0
+   },
+   {
+    "identity_sets_sharing_one_unit": 5,
+    "qualified_units_total": 0
+   }
+  ],
+  "windows": [
+   {
+    "note": "each window sees the full uplink; protocol uses W = 1",
+    "probe_windows_per_epoch": 1,
+    "units_from_one_unit_uplink": 1
+   },
+   {
+    "note": "each window sees the full uplink; protocol uses W = 1",
+    "probe_windows_per_epoch": 2,
+    "units_from_one_unit_uplink": 2
+   },
+   {
+    "note": "each window sees the full uplink; protocol uses W = 1",
+    "probe_windows_per_epoch": 4,
+    "units_from_one_unit_uplink": 4
+   },
+   {
+    "note": "each window sees the full uplink; protocol uses W = 1",
+    "probe_windows_per_epoch": 8,
+    "units_from_one_unit_uplink": 8
+   }
+  ]
+ },
+ "uplink": {
+  "honest_units_for_uplink": 4,
+  "label": "CONSENSUS allocation; flow split U/K is the physical premise checked by the multi-process run",
+  "max_overclaim": 0.0309,
+  "rows": [
+   {
+    "credited_mbit_declared": 5.0,
+    "identities": 1,
+    "units_declared_group": 1,
+    "units_separate_groups": 1,
+    "uplink_mbit": 20
+   },
+   {
+    "credited_mbit_declared": 10.0,
+    "identities": 2,
+    "units_declared_group": 2,
+    "units_separate_groups": 2,
+    "uplink_mbit": 20
+   },
+   {
+    "credited_mbit_declared": 15.0,
+    "identities": 3,
+    "units_declared_group": 3,
+    "units_separate_groups": 3,
+    "uplink_mbit": 20
+   },
+   {
+    "credited_mbit_declared": 20.0,
+    "identities": 4,
+    "units_declared_group": 4,
+    "units_separate_groups": 4,
+    "uplink_mbit": 20
+   },
+   {
+    "credited_mbit_declared": 20.619,
+    "identities": 5,
+    "units_declared_group": 0,
+    "units_separate_groups": 0,
+    "uplink_mbit": 20
+   },
+   {
+    "credited_mbit_declared": 20.619,
+    "identities": 6,
+    "units_declared_group": 0,
+    "units_separate_groups": 0,
+    "uplink_mbit": 20
+   },
+   {
+    "credited_mbit_declared": 20.619,
+    "identities": 7,
+    "units_declared_group": 0,
+    "units_separate_groups": 0,
+    "uplink_mbit": 20
+   },
+   {
+    "credited_mbit_declared": 20.619,
+    "identities": 8,
+    "units_declared_group": 0,
+    "units_separate_groups": 0,
+    "uplink_mbit": 20
+   }
+  ]
+ }
+}

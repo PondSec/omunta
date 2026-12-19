@@ -7,7 +7,7 @@ import pytest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "v20"))
 from test_stabilization import Chain, wire_roundtrip  # noqa: E402
 
-from omunta import snapshot as SN  # noqa: E402
+from omunta import snapshot as SN, storage  # noqa: E402
 from omunta.core import coins as C, pq  # noqa: E402
 from omunta.core.codec import Reject  # noqa: E402
 from omunta.ledger import Ledger  # noqa: E402
@@ -53,7 +53,7 @@ def chain():
     return c
 
 
-def test_snapshot_plus_later_data_equals_full_replay(chain, tmp_path):
+def test_snapshot_plus_later_data_equals_full_replay(chain, tmp_path, monkeypatch):
     snap = attested(chain)
     # the network continues: the second input of the open payment is decided later
     chain.ledger._apply_coin(chain.pending)
@@ -74,7 +74,27 @@ def test_snapshot_plus_later_data_equals_full_replay(chain, tmp_path):
         full.ledger._apply_coin(rec)
     assert state(restored) == state(full.ledger) == state(chain.ledger)
     restored.close()
+
+    decoded, applied = [], []
+    load = storage.load
+    apply = Ledger._apply_coin
+
+    def watch_load(raw):
+        record = load(raw)
+        if type(record) is dict and set(record) == {"coin", "tx", "qc"}:
+            assert decoded == applied
+            decoded.append(record["coin"])
+        return record
+
+    def watch_apply(ledger, record, **kwargs):
+        result = apply(ledger, record, **kwargs)
+        applied.append(record["coin"])
+        return result
+
+    monkeypatch.setattr(storage, "load", watch_load)
+    monkeypatch.setattr(Ledger, "_apply_coin", watch_apply)
     again = Ledger(chain.genesis, path)                              # restart from the stored snapshot
+    assert decoded == applied == restored.coin_history
     assert state(again) == state(chain.ledger)
     with pytest.raises(Reject):
         again.records[0]                                              # honest: no pre-anchor history

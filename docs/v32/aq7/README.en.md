@@ -20,6 +20,7 @@ Q7-003, Q7-003a, Q7-003b and POCC-001.
 | Deterministic controller | `src/omunta/v32/controller.py` | tested |
 | Epoch and reconfiguration engine | `src/omunta/v32/epochs.py` | lab, not in omuntad |
 | PoCC lab profile | `src/omunta/v32/pocc.py` | computational model with chiapos |
+| Profile `v32-pocc` (PoCC in the protocol path) | `src/omunta/ocgp/pocc.py`, `core/params.py` | lab, genesis-bound, registry and multi-process tests |
 | Heal/Vault | `heal/geometry.py` (`plan_monotone`), `heal/rejoin.py`, `src/omunta/v32/heal32.py` | tested |
 | UI "Consensus & Decentralization" | explorer `#/consensus`, operator UI, `GET /v1/consensus` | DE/EN, light/dark |
 | Tools and raw data | `tools/v32/`, `research/v32/` | reproducible |
@@ -37,6 +38,7 @@ Q7-003, Q7-003a, Q7-003b and POCC-001.
 | [RECONFIGURATION](RECONFIGURATION.en.md) | transitions, certificates, controller |
 | [ROTATION](ROTATION.en.md) | selection procedures A–F |
 | [POCC](POCC.en.md) | Proof of Continuous Capacity |
+| [SYBIL_RESISTANCE](SYBIL_RESISTANCE.en.md) | PoCC in the protocol, attack simulations, Douceur bound |
 | [RESOURCE_MODEL](RESOURCE_MODEL.en.md) | capacity function, non-amplification |
 | [ECONOMIC_SECURITY](ECONOMIC_SECURITY.en.md) | economics, labels PROVEN … UNKNOWN |
 | [SCALING](SCALING.en.md) | measurements 28 … 5628 seats |
