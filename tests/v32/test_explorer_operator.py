@@ -1,6 +1,7 @@
-"""PAY-001e: real Explorer proxy and Chromium, synthetic node responses."""
+"""PAY-001e / SYBIL-002: real Explorer proxy and Chromium, synthetic node responses."""
 import asyncio
 import shutil
+from contextlib import asynccontextmanager
 
 import pytest
 
@@ -27,6 +28,41 @@ async def check_explorer():
         "/v1/guardian/" + op: {"status": "active", "service": 17, "available": 123456789, "locked": 1},
         "/v1/rewards/diagnosis": diagnose(events, {}, op),
     }
+    async with explorer(data) as (page, url):
+        await page.goto(url + "/#/rewards")
+        await page.get_by_text("Keine eigene Lieferung", exact=False).wait_for()
+        values = await page.locator("dd").all_text_contents()
+        assert values[:7] == [op, "active", "42", "43", "17", "1,23456789 OMT", "0,00000001 OMT"]
+        data["/v1/rewards/diagnosis"] = diagnose([], {}, op)
+        data["/v1/rewards"]["assignment"]["operators"] = []
+        await page.reload()
+        await page.get_by_text("Abrufbar", exact=True).wait_for()
+        values = await page.locator("dd").all_text_contents()
+        assert values[2:4] == ["unbekannt"] * 2 and values[7] == "unbekannt"
+
+
+@pytest.mark.skipif(not shutil.which("chromium"), reason="requires system Chromium")
+def test_sybil_limits():
+    pytest.importorskip("chiapos")
+    from pocc_world import PoccWorld
+    from omunta.v32.consensus_view import view
+
+    reg = PoccWorld(profile="v32-pocc-units").reg
+    data = {"/v1/status": {"halted": {}, "name": "local", "step": 0},
+            "/v1/consensus": view(reg, reg.config())}
+
+    async def check():
+        async with explorer(data) as (page, url):
+            await page.goto(url + "/#/consensus")
+            await page.get_by_text("Der Anteil gemeinsam kontrollierter", exact=False).wait_for()
+            await page.locator("#lang").select_option("en")
+            await page.get_by_text("The share of capacity", exact=False).wait_for()
+
+    asyncio.run(check())
+
+
+@asynccontextmanager
+async def explorer(data):
     node = Router()
 
     async def reply(req):
@@ -43,14 +79,7 @@ async def check_explorer():
                 browser = await pw.chromium.launch(executable_path=shutil.which("chromium"))
                 page = await browser.new_page(locale="de-DE")
                 page.set_default_timeout(5000)
-                await page.goto(url + "/#/rewards")
-                await page.get_by_text("Keine eigene Lieferung", exact=False).wait_for()
-                values = await page.locator("dd").all_text_contents()
-                assert values[:7] == [op, "active", "42", "43", "17", "1,23456789 OMT", "0,00000001 OMT"]
-                data["/v1/rewards/diagnosis"] = diagnose([], {}, op)
-                data["/v1/rewards"]["assignment"]["operators"] = []
-                await page.reload()
-                await page.get_by_text("Abrufbar", exact=True).wait_for()
-                values = await page.locator("dd").all_text_contents()
-                assert values[2:4] == ["unbekannt"] * 2 and values[7] == "unbekannt"
-                await browser.close()
+                try:
+                    yield page, url
+                finally:
+                    await browser.close()
