@@ -20,9 +20,9 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 3 | 12 | 8 | 0 | 0 | 21 | 0 | 0 | 44 |
 | P1 | 9 | 5 | 12 | 0 | 6 | 8 | 0 | 0 | 40 |
-| P2 | 3 | 1 | 5 | 0 | 1 | 2 | 0 | 0 | 12 |
+| P2 | 3 | 2 | 5 | 0 | 1 | 2 | 0 | 0 | 13 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **16** | **18** | **26** | **0** | **7** | **31** | **1** | **0** | **99** |
+| **Summe** | **16** | **19** | **26** | **0** | **7** | **31** | **1** | **0** | **100** |
 
 Offene P0-Einträge (23): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
 
@@ -682,6 +682,18 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-18
 - Abnahmenachweis: 15/15 Beacon-Tests einschließlich bestehender Profile. 500/500 identische Wertepaare, 0,576 Sitze mit und ohne sieben schweigende Verwahrer, Referenz 0,608 bzw. 0,956. Befehle in §16.
 
+### POCC-002g – Frühzeitige Ausfälle im Beacon-Labor
+- Status: IN_ARBEIT
+- Priorität: P2
+- Bereich: Zulassung, Sybil
+- Abhängigkeiten: POCC-002f
+- Abnahme: Sieben frühe Ausfälle bei vollständiger Zustellung zwischen ehrlichen Sitzen tolerieren, Abdeckung für jede Siebenerkoalition prüfen, signierten Stichtag und Wiederherstellung mit Nachrichtengrößen messen.
+- Stand: 13 gleichzeitige Paarungen in zwei Hälften. Jede Auswahl von 14 Sitzen enthält vier vollständige Paare einer Paarung. Zählargument und Bitmengentest über 40.116.600 Auswahlen.
+- Beleg: [Modell](src/omunta/v32/beacon_pairs.py), [Tests](tests/v32/test_beacon_pairs.py)
+- Restarbeit: Signierte Fixierung und Ausfallversuch.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-18
+
 ### Q7-004 – Forschungspapier Adaptive Regional Byzantine Quorums
 - Status: OFFEN
 - Priorität: P2
@@ -1324,6 +1336,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-18 | POCC-002g | IN_ARBEIT | 13 Paarungen und Abdeckung aller 14er-Mengen geprüft. | Fixierung und Messung. |
 | 2026-12-18 | POCC-002f | ERLEDIGT | Modell mit 1.001 Gruppen, Z3 und 500 Paarvergleichen geprüft. | Integration unter POCC-002e. |
 | 2026-12-18 | POCC-002e | IN_PRUEFUNG | Version 2 mit 1.001 Vierergruppen von Paaren, drei frühe Paarverluste toleriert, vier können blockieren. 500 identische Wertepaare trotz sieben später Ausfälle, jeweils 0,576 Sitze. | Unabhängige Prüfung und Integration offen. |
 | 2026-12-18 | POCC-002e | IN_ARBEIT | AQ7-Fixierung mit signierter Bindung und Z3-Quorenschnitt geprüft. Bei 136 Gruppen kann bereits eine vorab fehlende Quittung von Sitz 0 die öffentliche Abdeckungsprüfung verhindern. | Abdeckung bei Frühausfällen verbessern. |

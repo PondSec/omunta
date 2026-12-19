@@ -1,0 +1,46 @@
+"""POCC-002g: verify the combinatorial proof against the constructed groups."""
+from itertools import combinations
+from math import comb
+
+from omunta.v32.beacon_pairs import FAMILIES, PAIRINGS
+
+
+def test_all_half_edges_once_and_all_four_pair_groups():
+    expected = {p for start in (0, 14) for p in combinations(range(start, start + 14), 2)}
+    edges = [tuple(sorted(p)) for pairs in PAIRINGS for p in pairs]
+    assert len(edges) == len(set(edges)) == 182 and set(edges) == expected
+    for pairs, groups in zip(PAIRINGS, FAMILIES, strict=True):
+        assert pairs[7:] == tuple((i + 14, j + 14) for i, j in pairs[:7])
+        assert sorted(s for pair in pairs for s in pair) == list(range(28))
+        assert {frozenset(g) for g in groups} == {
+            frozenset(s for pair in four for s in pair) for four in combinations(pairs, 4)
+        }
+    # Removing seven unavailable seats and an arbitrary seven-seat
+    # coalition leaves at least fourteen. Any fourteen induce >=42 edges.
+    assert min(comb(a, 2) + comb(14 - a, 2) for a in range(15)) == 42 > 13 * 3
+
+
+def test_all_fourteen_seat_survivor_sets():
+    # Independently enumerate all C(28,14) possibilities. In each half
+    # encode each pattern by its counts of intact pairs across 13 rounds.
+    # Swapping the two halves preserves all counts.
+    for n in range(8):
+        def vectors(size):
+            for seats in combinations(range(14), size):
+                alive = set(seats)
+                yield tuple(sum(i in alive and j in alive for i, j in p[:7]) for p in PAIRINGS)
+
+        # Bitsets collect all right halves with at most k intact pairs per round.
+        limits = [[0] * 4 for _ in PAIRINGS]
+        for j, counts in enumerate(vectors(14 - n)):
+            for r, count in enumerate(counts):
+                for k in range(count, 4):
+                    limits[r][k] |= 1 << j
+        for counts in vectors(n):
+            missed = (1 << comb(14, n)) - 1
+            for r, count in enumerate(counts):
+                if count >= 4:
+                    missed = 0
+                    break
+                missed &= limits[r][3 - count]
+            assert not missed
