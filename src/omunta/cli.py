@@ -124,6 +124,8 @@ def _params(profile, round_seconds, args=None, seats=None):
                 # v24 genesis tools clamp the default instead of failing at 64 seats
                 from .core.rewards import delivery_task_bound
                 tasks = max(1, min(tasks, delivery_task_bound(seats)))
+                if profile == P.AQ7_LIVE_PROFILE:
+                    tasks = min(tasks, delivery_task_bound(140))
         return P.cooperative(round_seconds, weight=args.guardian_weight, floor=args.guardian_floor,
                              tasks=tasks, profile=profile, share=share, **extra)
     if profile == "v20-weighted-experiment":

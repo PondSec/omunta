@@ -27,6 +27,7 @@ def initial():
 def resize(coop, state, election):
     """Derive a complete plan from a certified cutoff. Never resize on partial placement."""
     from ..ocgp import messages, selection
+    from ..core.rewards import delivery_task_bound
     from .controller import decide, measurement
 
     o = state["ocgp"]
@@ -61,6 +62,9 @@ def resize(coop, state, election):
         return None
     new = layout(decision["target_n"])
     check_step(old, new)
+    if coop.p.full_task_limit > delivery_task_bound(new.n):
+        decision["blocked"] = "delivery receipts exceed target frame budget"
+        return None
     # A vesting tranche divides its remainder over the original layout.
     if state["tranches"]:
         decision["blocked"] = "recycling tranche still vesting"
