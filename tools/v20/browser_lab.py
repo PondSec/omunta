@@ -45,7 +45,7 @@ def wallet(page, endpoint, password, token):
         page.click('#recovery-done')
     page.locator('#app').wait_for()
     page.locator('a[data-view="receive"]').click()
-    expect(page.locator('#addr-full')).to_have_text(re.compile(r'^omunta[0-9a-f]{72}$'), timeout=30_000)
+    expect(page.locator('#addr-full')).to_have_text(re.compile(r'^omt[0-9a-f]{72}$'), timeout=30_000)
     assert page.locator('#qr').evaluate("el => el.getContext('2d').getImageData(0,0,232,232).data.some(x => x > 0)")
     return page.locator('#addr-full').text_content()
 

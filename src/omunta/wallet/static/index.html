@@ -3,8 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Omunta Wallet – private testnet</title>
+<meta name="color-scheme" content="light dark">
+<title>Omunta Wallet</title>
+<link rel="icon" href="omunta-dark.png">
+<link rel="stylesheet" href="/ui.css">
 <link rel="stylesheet" href="/app.css">
+<script src="/ui.js"></script>
 <script src="/vendor/qrcode.js" defer></script>
 <script src="/vendor/jsQR.js" defer></script>
 <script src="/language.js" defer></script>
@@ -12,218 +16,329 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="testnet-banner" role="note">Private research testnet · test units have no intended monetary value</div>
 
-<!-- ============ onboarding / lock screen ============ -->
+<!-- ============ onboarding / unlock ============ -->
 <section id="gate" class="gate" hidden aria-labelledby="gate-title">
   <div class="gate-card">
-    <div class="brand"><img class="logo-mark on-dark" src="omunta-light.png" alt="" aria-hidden="true"><img class="logo-mark on-light" src="omunta-dark.png" alt="" aria-hidden="true"><span class="brand-name">Omunta</span><span>Wallet</span></div>
-    <select class="language" aria-label="Sprache / Language"><option value="de">Deutsch</option><option value="en">English</option></select>
+    <div class="gate-top">
+      <div class="brand"><img class="logo-mark on-dark" src="omunta-light.png" alt="" aria-hidden="true"><img class="logo-mark on-light" src="omunta-dark.png" alt="" aria-hidden="true"><span class="brand-name">Omunta</span><span class="brand-sub">Wallet</span></div>
+      <div class="top-actions">
+        <select class="language compact" aria-label="Language"><option value="de">Deutsch</option><option value="en">English</option></select>
+        <button class="btn ghost icon" type="button" data-theme-toggle aria-label="Switch between light and dark"></button>
+      </div>
+    </div>
     <h1 id="gate-title">Unlock wallet</h1>
-    <p id="gate-net" class="muted small"></p>
+    <p class="lead" id="gate-lead">Enter your password to open your wallet.</p>
 
     <form id="form-unlock" class="stack" hidden>
-      <label for="unlock-pass">Passphrase</label>
-      <input id="unlock-pass" type="password" autocomplete="current-password" required minlength="8">
-      <button class="btn primary" type="submit">Unlock</button>
+      <div class="field">
+        <label for="unlock-pass">Password</label>
+        <input id="unlock-pass" type="password" autocomplete="current-password" required minlength="8">
+      </div>
+      <button class="btn primary lg block" type="submit"><span data-icon="unlock"></span>Unlock</button>
     </form>
 
-    <div id="onboard" hidden>
-      <div class="tabs" role="tablist">
-        <button role="tab" id="tab-create" aria-selected="true" aria-controls="form-create">Create new</button>
-        <button role="tab" id="tab-restore" aria-selected="false" aria-controls="form-restore">Restore</button>
+    <div id="onboard" class="stack" hidden>
+      <div class="seg" role="tablist">
+        <button role="tab" type="button" id="tab-create" aria-selected="true" aria-controls="form-create">New wallet</button>
+        <button role="tab" type="button" id="tab-restore" aria-selected="false" aria-controls="form-restore">Restore wallet</button>
       </div>
       <form id="form-create" class="stack" role="tabpanel" aria-labelledby="tab-create">
-        <label for="create-pass">New passphrase (at least 8 characters)</label>
-        <input id="create-pass" type="password" autocomplete="new-password" required minlength="8">
-        <label for="create-pass2">Repeat passphrase</label>
-        <input id="create-pass2" type="password" autocomplete="new-password" required minlength="8">
-        <p class="hint">The passphrase encrypts the wallet file on this computer (scrypt + AES-256-GCM). It is never sent to a node.</p>
-        <button class="btn primary" type="submit">Create wallet</button>
+        <div class="field">
+          <label for="create-pass">Choose a password</label>
+          <input id="create-pass" type="password" autocomplete="new-password" required minlength="8">
+          <p class="hint">At least 8 characters. You need it every time you open the wallet.</p>
+        </div>
+        <div class="field">
+          <label for="create-pass2">Repeat password</label>
+          <input id="create-pass2" type="password" autocomplete="new-password" required minlength="8">
+        </div>
+        <p class="callout neutral"><span data-icon="lock"></span><span>Your password stays on this computer. It only locks the wallet file here and is never sent anywhere.</span></p>
+        <button class="btn primary lg block" type="submit">Create wallet</button>
       </form>
       <form id="form-restore" class="stack" role="tabpanel" aria-labelledby="tab-restore" hidden>
-        <label for="restore-code">Recovery code</label>
-        <textarea id="restore-code" rows="3" autocomplete="off" spellcheck="false" required></textarea>
-        <label for="restore-pass">New passphrase</label>
-        <input id="restore-pass" type="password" autocomplete="new-password" required minlength="8">
-        <button class="btn primary" type="submit">Restore wallet</button>
+        <div class="field">
+          <label for="restore-code">Recovery code</label>
+          <textarea id="restore-code" rows="3" autocomplete="off" spellcheck="false" required></textarea>
+          <p class="hint">The code you wrote down when you created the wallet.</p>
+        </div>
+        <div class="field">
+          <label for="restore-pass">New password for this computer</label>
+          <input id="restore-pass" type="password" autocomplete="new-password" required minlength="8">
+        </div>
+        <button class="btn primary lg block" type="submit">Restore wallet</button>
       </form>
     </div>
 
-    <div id="recovery" hidden>
-      <h2>Write down your recovery code</h2>
-      <p>Whoever has this code controls the funds. Store it offline. It is shown only now.</p>
+    <div id="recovery" class="stack" hidden>
+      <p class="callout warn"><span data-icon="alert"></span><span><strong>Write this code down on paper now.</strong> With it you can get your money back if this computer breaks. Anyone who knows it can spend your money. It is shown only once.</span></p>
       <code id="recovery-code" class="recovery"></code>
-      <label class="check"><input type="checkbox" id="recovery-ok"> I have written the code down.</label>
-      <button class="btn primary" id="recovery-done" disabled>Continue</button>
+      <label class="check"><input type="checkbox" id="recovery-ok"> I have written the code down and keep it in a safe place.</label>
+      <button class="btn primary lg block" id="recovery-done" disabled>Continue</button>
     </div>
     <p id="gate-error" class="error" role="alert"></p>
+    <p id="gate-net" class="hint gate-foot"></p>
   </div>
 </section>
 
 <!-- ============ main application ============ -->
-<div id="app" class="app" hidden>
+<div id="app" class="shell" hidden>
   <header class="topbar">
-    <div class="brand"><img class="logo-mark on-dark" src="omunta-light.png" alt="" aria-hidden="true"><img class="logo-mark on-light" src="omunta-dark.png" alt="" aria-hidden="true"><span class="brand-name">Omunta</span><span>Wallet</span></div>
+    <button class="btn ghost icon nav-toggle" type="button" data-nav-toggle aria-label="Menu" aria-expanded="false"><span data-icon="menu"></span></button>
+    <div class="brand"><img class="logo-mark on-dark" src="omunta-light.png" alt="" aria-hidden="true"><img class="logo-mark on-light" src="omunta-dark.png" alt="" aria-hidden="true"><span class="brand-name">Omunta</span><span class="brand-sub hide-sm">Wallet</span></div>
+    <nav class="crumbs hide-sm" aria-label="Location"><span class="sep">/</span><span class="here" id="crumb">Overview</span></nav>
+    <span class="top-spacer"></span>
     <div id="sync" class="sync" role="status" aria-live="polite"><span class="dot"></span><span class="label">…</span></div>
     <div class="top-actions">
-      <select class="language" aria-label="Sprache / Language"><option value="de">Deutsch</option><option value="en">English</option></select>
-      <button class="btn ghost" id="theme" aria-label="Toggle dark or light theme">Theme</button>
-      <button class="btn ghost" id="lock">Lock</button>
+      <select class="language compact hide-sm" aria-label="Language"><option value="de">Deutsch</option><option value="en">English</option></select>
+      <button class="btn ghost icon" type="button" id="theme" data-theme-toggle aria-label="Switch between light and dark"></button>
+      <button class="btn ghost" type="button" id="lock"><span data-icon="lock"></span><span class="hide-sm">Lock</span></button>
     </div>
   </header>
-  <nav class="side" aria-label="Wallet sections">
-    <a href="#overview" data-view="overview">Overview</a>
-    <a href="#send" data-view="send">Send</a>
-    <a href="#receive" data-view="receive">Receive</a>
-    <a href="#activity" data-view="activity">Activity</a>
-    <a href="#guardian" data-view="guardian">Operator · Betreiber</a>
-    <a href="#vault" data-view="vault">Vault</a>
-    <a href="#network" data-view="network">Network</a>
-    <a href="#settings" data-view="settings">Settings</a>
-  </nav>
-  <main id="main" tabindex="-1">
-    <div id="conflict" class="alert danger" role="alert" hidden>
-      <strong>Safety halt.</strong> Two valid finality certificates disagree. Do not accept or send payments on this network until the operators have resolved it.
+
+  <aside class="sidebar">
+    <nav class="side" aria-label="Wallet sections">
+      <div class="side-switch"><span class="avatar">O</span><span class="t"><strong>My wallet</strong><span id="side-balance">–</span></span></div>
+      <div class="nav-group">
+        <a href="#overview" data-view="overview"><span data-icon="home"></span>Overview</a>
+        <a href="#send" data-view="send"><span data-icon="send"></span>Send</a>
+        <a href="#receive" data-view="receive"><span data-icon="receive"></span>Receive</a>
+        <a href="#activity" data-view="activity"><span data-icon="clock"></span>Activity</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">Security</div>
+        <a href="#vault" data-view="vault"><span data-icon="vault"></span>Vault</a>
+        <a href="#settings" data-view="settings"><span data-icon="settings"></span>Backup &amp; settings</a>
+      </div>
+      <div class="nav-group">
+        <div class="nav-label">For operators</div>
+        <a href="#guardian" data-view="guardian"><span data-icon="shield"></span>Operator earnings</a>
+        <a href="#network" data-view="network"><span data-icon="globe"></span>Network</a>
+      </div>
+    </nav>
+    <div class="side-foot">
+      <div class="testnet-banner" role="note"><span data-icon="info"></span><span>Test network. Amounts here are not real money.</span></div>
+      <select class="language show-sm" aria-label="Language"><option value="de">Deutsch</option><option value="en">English</option></select>
+    </div>
+  </aside>
+
+  <main id="main" class="content" tabindex="-1">
+    <div class="page">
+    <div id="conflict" class="callout danger" role="alert" hidden>
+      <span data-icon="alert"></span><span><strong>Safety stop.</strong> The network reports two contradicting confirmations. Do not send or accept payments until the operators have fixed this.</span>
     </div>
 
+    <!-- overview -->
     <section data-page="overview" aria-labelledby="h-overview">
-      <h1 id="h-overview">Overview</h1>
-      <div class="grid kpis">
-        <div class="card kpi"><div class="kpi-label">Spendable (verified)</div><div class="kpi-value" id="bal-spendable">–</div><div class="kpi-sub" id="bal-coins"></div></div>
-        <div class="card kpi"><div class="kpi-label">Incoming, not yet verified</div><div class="kpi-value" id="bal-unverified">–</div><div class="kpi-sub">not spendable until certificates are verified</div></div>
-        <div class="card kpi"><div class="kpi-label">Pending outgoing</div><div class="kpi-value" id="bal-pending">–</div><div class="kpi-sub">submitted, awaiting finality</div></div>
+      <div class="page-head"><div><h1 id="h-overview">Overview</h1><p class="lead">Your balance and latest payments.</p></div></div>
+      <div class="card hero">
+        <div class="stat">
+          <div class="stat-label">Available balance</div>
+          <div class="stat-value" id="bal-spendable">–</div>
+          <div class="hero-meta">
+            <div class="stat"><div class="stat-label">On the way to you</div><div class="stat-value" id="bal-unverified">–</div><div class="stat-sub">usable once confirmed</div></div>
+            <div class="stat"><div class="stat-label">Being sent</div><div class="stat-value" id="bal-pending">–</div><div class="stat-sub">waiting for confirmation</div></div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <a class="btn primary lg" href="#send"><span data-icon="send"></span>Send</a>
+          <a class="btn lg" href="#receive"><span data-icon="receive"></span>Receive</a>
+        </div>
       </div>
       <div class="card">
-        <h2>Coins</h2>
-        <p class="muted small">"Unspent" is reported by the node; absence of a spend certificate cannot be proven by a single server. Origins are verified by this wallet.</p>
-        <div class="table-wrap"><table id="coins"><thead><tr><th scope="col">Coin</th><th scope="col">Amount</th><th scope="col">Origin</th><th scope="col">State</th></tr></thead><tbody></tbody></table></div>
-        <p class="empty" id="coins-empty" hidden>No coins yet. Share an address from <a href="#receive">Receive</a>.</p>
+        <div class="card-head"><h2>Recent activity</h2><a href="#activity" class="small">Show all</a></div>
+        <ul class="list" id="recent"></ul>
+        <div class="empty" id="recent-empty" hidden><span data-icon="clock"></span><span>No payments yet.</span><a href="#receive">Show my address to receive money</a></div>
       </div>
+      <details class="box">
+        <summary>Details: coins in this wallet</summary>
+        <p class="hint">Your balance is made of single coins. <span id="bal-coins"></span></p>
+        <p class="hint">Which coins are unspent is reported by the node. The wallet checks where each coin came from itself.</p>
+        <div class="table-wrap"><table id="coins"><thead><tr><th scope="col">Coin</th><th scope="col" class="num">Amount</th><th scope="col">Origin</th><th scope="col">State</th></tr></thead><tbody></tbody></table></div>
+        <p class="empty" id="coins-empty" hidden>No coins yet.</p>
+      </details>
     </section>
 
+    <!-- send -->
     <section data-page="send" aria-labelledby="h-send" hidden>
-      <h1 id="h-send">Send</h1>
-      <form id="form-send" class="card stack narrow">
-        <label for="send-to">Recipient address</label>
-        <input id="send-to" required spellcheck="false" autocomplete="off" placeholder="omt…">
-        <label for="send-qr">QR image · QR-Bild</label>
-        <input id="send-qr" type="file" accept="image/png,image/jpeg,image/webp">
-        <label for="send-amount">Amount (OMT)</label>
-        <input id="send-amount" required inputmode="decimal" autocomplete="off" pattern="[0-9]+(\.[0-9]{1,8})?">
+      <div class="page-head"><div><h1 id="h-send">Send money</h1><p class="lead">Enter the recipient's address and the amount. You can check everything before it is sent.</p></div></div>
+      <ol class="steps" id="send-steps" aria-label="Progress"><li class="on">Details</li><li>Check</li><li>Done</li></ol>
+      <form id="form-send" class="card stack narrow" novalidate>
+        <div class="field">
+          <label for="send-to">Recipient address</label>
+          <div class="row">
+            <input id="send-to" required spellcheck="false" autocomplete="off" placeholder="omt…">
+            <label class="file-pick"><input id="send-qr" type="file" accept="image/png,image/jpeg,image/webp"><span class="btn"><span data-icon="qr"></span>From QR image</span></label>
+          </div>
+          <p class="hint">Paste the address the recipient gave you, or choose a picture of their QR code.</p>
+        </div>
+        <div class="field">
+          <label for="send-amount">Amount</label>
+          <div class="input-wrap"><input id="send-amount" class="has-suffix input-amount" required inputmode="decimal" autocomplete="off" placeholder="0.00" pattern="[0-9]+([.,][0-9]{1,8})?"><span class="suffix">OMT</span></div>
+          <p class="hint"><span>Available:</span> <span id="send-available">–</span></p>
+        </div>
         <details>
-          <summary>Fee and memo</summary>
-          <label for="send-fee">Fee (OMT)</label>
-          <input id="send-fee" inputmode="decimal" pattern="[0-9]+(\.[0-9]{1,8})?">
-          <label for="send-memo">Encrypted memo (optional)</label>
-          <input id="send-memo" maxlength="200" autocomplete="off">
-          <label for="send-memokey">Recipient's ML-KEM-768 memo key</label>
-          <input id="send-memokey" spellcheck="false" autocomplete="off">
+          <summary>More options: fee and message</summary>
+          <div class="stack">
+            <div class="field">
+              <label for="send-fee">Network fee</label>
+              <div class="input-wrap"><input id="send-fee" class="has-suffix" inputmode="decimal" pattern="[0-9]+([.,][0-9]{1,8})?"><span class="suffix">OMT</span></div>
+              <p class="hint">A small fee for the network. The suggested value is fine for almost every payment.</p>
+            </div>
+            <div class="field">
+              <label for="send-memo">Private message (optional)</label>
+              <input id="send-memo" maxlength="200" autocomplete="off">
+              <p class="hint">Only the recipient can read it. It needs their message key.</p>
+            </div>
+            <div class="field">
+              <label for="send-memokey">Recipient's message key</label>
+              <input id="send-memokey" spellcheck="false" autocomplete="off">
+              <p class="hint">The recipient finds it under Receive → Details (ML-KEM-768).</p>
+            </div>
+          </div>
         </details>
-        <button class="btn primary" type="submit">Review payment</button>
         <p id="send-error" class="error" role="alert"></p>
+        <div class="btn-row end"><button class="btn primary lg" type="submit">Continue<span data-icon="arrow-right"></span></button></div>
       </form>
       <div id="send-review" class="card narrow" hidden>
-        <h2>Confirm payment</h2>
+        <div class="card-head"><div><h2>Check your payment</h2><p class="sub">Once sent, a payment cannot be taken back.</p></div></div>
         <dl class="kv" id="send-summary"></dl>
-        <p class="hint">All inputs are committed atomically: either every input is spent to this payment, or all of them are refunded.</p>
-        <div class="row"><button class="btn" id="send-back">Back</button><button class="btn primary" id="send-confirm">Sign and send</button></div>
+        <p class="hint review-note">The payment is only completed when all coins used for it are confirmed. If that fails, the amount comes back to you automatically.</p>
+        <div class="btn-row end"><button class="btn" id="send-back" type="button"><span data-icon="arrow-left"></span>Back</button><button class="btn primary lg" id="send-confirm" type="button"><span data-icon="send"></span>Send now</button></div>
       </div>
-      <div id="send-result" class="card narrow" hidden role="status"></div>
+      <div id="send-result" class="card narrow center" hidden role="status"></div>
     </section>
 
+    <!-- receive -->
     <section data-page="receive" aria-labelledby="h-receive" hidden>
-      <h1 id="h-receive">Receive</h1>
+      <div class="page-head"><div><h1 id="h-receive">Receive money</h1><p class="lead">Give this address to the person who wants to pay you, or let them scan the QR code. You can use it as often as you like.</p></div></div>
       <div class="card receive">
-        <canvas id="qr" width="232" height="232" role="img" aria-label="QR code of the selected address"></canvas>
+        <div class="qr-box"><canvas id="qr" width="232" height="232" role="img" aria-label="QR code of the selected address"></canvas></div>
         <div class="stack">
-          <label for="addr-select">Address</label>
-          <select id="addr-select"></select>
-          <code id="addr-full" class="mono wrap"></code>
-          <div class="row"><button class="btn" id="addr-copy">Copy address</button><button class="btn" id="addr-new">New address</button></div>
-          <details><summary>Memo key (ML-KEM-768)</summary><code id="addr-kem" class="mono wrap small"></code></details>
+          <div class="field">
+            <label for="addr-select">Address</label>
+            <select id="addr-select"></select>
+          </div>
+          <div class="copy-field"><code id="addr-full" class="mono wrap"></code></div>
+          <div class="btn-row"><button class="btn primary" id="addr-copy" type="button"><span data-icon="copy"></span>Copy address</button><button class="btn" id="addr-new" type="button"><span data-icon="plus"></span>New address</button></div>
+          <p class="hint">A new address helps keep your payments apart. All addresses belong to this wallet.</p>
+          <details class="disclosure"><summary>Details: message key</summary><p class="hint">Senders need this key to attach a private message (ML-KEM-768).</p><div class="copy-field"><code id="addr-kem" class="mono wrap small"></code></div></details>
         </div>
       </div>
     </section>
 
+    <!-- activity -->
     <section data-page="activity" aria-labelledby="h-activity" hidden>
-      <h1 id="h-activity">Activity</h1>
-      <div class="card"><div class="table-wrap"><table id="history"><thead><tr><th scope="col">Direction</th><th scope="col">Amount</th><th scope="col">Status</th><th scope="col">Transaction</th></tr></thead><tbody></tbody></table></div>
-      <p class="empty" id="history-empty" hidden>No activity yet.</p></div>
+      <div class="page-head"><div><h1 id="h-activity">Activity</h1><p class="lead">All payments you sent and received.</p></div></div>
       <div class="card" id="tx-detail" hidden></div>
+      <div class="card">
+        <ul class="list" id="history-list"></ul>
+        <div class="empty" id="history-empty" hidden><span data-icon="clock"></span><span>No activity yet.</span></div>
+      </div>
     </section>
 
+    <!-- operator earnings -->
     <section data-page="guardian" aria-labelledby="h-guardian" hidden>
-      <h1 id="h-guardian">Operator reserve · Betreiberreserve</h1>
-      <div id="guardian-none" class="card narrow">
-        <p>Link your operator ID to view certified credits and reserve releases. · Betreiber-ID verknüpfen, um zertifizierte Gutschriften und Freigaben zu sehen.</p>
-        <form id="form-guardian" class="row"><label class="sr" for="guardian-op">Operator id</label><input id="guardian-op" placeholder="operator id (64 hex)" spellcheck="false"><button class="btn" type="submit">Link</button></form>
+      <div class="page-head"><div><h1 id="h-guardian">Operator earnings</h1><p class="lead">For people who run a node. See what your node has earned and when locked amounts are released.</p></div></div>
+      <div id="guardian-none" class="card narrow stack">
+        <p>Link your operator ID to see earnings and releases. You find the ID in the operator console of your node.</p>
+        <form id="form-guardian" class="row"><label class="sr" for="guardian-op">Operator ID</label><input id="guardian-op" placeholder="Operator ID (64 characters)" spellcheck="false"><button class="btn primary" type="submit">Link</button></form>
       </div>
       <div id="guardian-info" hidden>
-        <div class="grid kpis">
-          <div class="card kpi"><div class="kpi-label">Available to claim</div><div class="kpi-value" id="g-available"></div></div>
-          <div class="card kpi"><div class="kpi-label">Locked reserve</div><div class="kpi-value" id="g-locked"></div></div>
-          <div class="card kpi"><div class="kpi-label">Status</div><div class="kpi-value" id="g-status"></div><div class="kpi-sub" id="g-seat"></div></div>
+        <div class="grid">
+          <div class="card stat"><div class="stat-label">Ready to pay out</div><div class="stat-value" id="g-available"></div></div>
+          <div class="card stat"><div class="stat-label">Locked reserve</div><div class="stat-value" id="g-locked"></div><div class="stat-sub">released step by step</div></div>
+          <div class="card stat"><div class="stat-label">Status</div><div class="stat-value" id="g-status"></div><div class="stat-sub" id="g-seat"></div></div>
         </div>
         <div class="card"><h2>Earnings</h2><dl class="kv" id="g-earn"></dl></div>
-        <div class="card"><h2>Upcoming releases</h2><div class="table-wrap"><table id="g-releases"><thead><tr><th scope="col">Round</th><th scope="col">Amount</th></tr></thead><tbody></tbody></table></div></div>
+        <div class="card"><h2>Upcoming releases</h2><div class="table-wrap"><table id="g-releases"><thead><tr><th scope="col">Round</th><th scope="col" class="num">Amount</th></tr></thead><tbody></tbody></table></div></div>
       </div>
     </section>
 
+    <!-- vault -->
     <section data-page="vault" aria-labelledby="h-vault" hidden>
-      <h1 id="h-vault">Vault</h1>
-      <p class="muted">Research feature. One vault key opens all documents in the quantum-safe vault. Whoever loses it loses the documents. Nothing on this page is stored.</p>
-      <div class="card stack narrow">
-        <h2>New vault key</h2>
-        <button class="btn" id="vault-new" type="button">Create vault key</button>
-        <div id="vault-new-out" hidden>
-          <p class="alert danger" role="alert">Write this code down now. It is shown only once and opens every document.</p>
+      <div class="page-head"><div><h1 id="h-vault">Vault</h1><p class="lead">A vault key is like a master key for your documents in the Omunta vault. It is safe against future quantum computers.</p></div></div>
+      <div class="callout warn"><span data-icon="alert"></span><span><strong>Research feature.</strong> Whoever loses the vault key loses access to the documents. Nobody can restore it for you. This page stores nothing.</span></div>
+      <div class="tabs" role="tablist" aria-label="Vault">
+        <button role="tab" type="button" id="vtab-new" aria-selected="true" aria-controls="vpanel-new"><span data-icon="key"></span>1. Create key</button>
+        <button role="tab" type="button" id="vtab-split" aria-selected="false" aria-controls="form-vault-split"><span data-icon="split"></span>2. Share with trusted people</button>
+        <button role="tab" type="button" id="vtab-join" aria-selected="false" aria-controls="form-vault-join"><span data-icon="refresh"></span>3. Restore key</button>
+      </div>
+      <div id="vpanel-new" class="card stack narrow" role="tabpanel" aria-labelledby="vtab-new">
+        <h2>Create a new vault key</h2>
+        <p class="muted">You get a paper code. Write it down and keep it like a house key. It opens every document in your vault.</p>
+        <div><button class="btn primary" id="vault-new" type="button"><span data-icon="key"></span>Create vault key</button></div>
+        <div id="vault-new-out" class="stack" hidden>
+          <p class="callout danger" role="alert"><span data-icon="alert"></span><span>Write this code down now. It is shown only once and opens every document.</span></p>
           <p class="mono vault-code" id="vault-code"></p>
-          <dl class="kv"><dt>Owner id</dt><dd class="mono" id="vault-owner"></dd></dl>
-          <button class="btn ghost" type="button" id="vault-print">Print</button>
+          <dl class="kv"><dt>Owner ID</dt><dd class="mono" id="vault-owner"></dd></dl>
+          <div><button class="btn" type="button" id="vault-print"><span data-icon="printer"></span>Print</button></div>
         </div>
       </div>
-      <form id="form-vault-split" class="card stack narrow">
-        <h2>Split into slips</h2>
-        <p class="muted">Any t slips restore the key, fewer reveal nothing. Give them to people you trust.</p>
-        <label for="vault-split-code">Vault paper code</label>
-        <input id="vault-split-code" autocomplete="off" spellcheck="false" required>
-        <div class="row">
-          <label for="vault-t">Needed</label><select id="vault-t"><option>2</option><option selected>3</option><option>4</option></select>
-          <label for="vault-n">Slips</label><select id="vault-n"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option></select>
+      <form id="form-vault-split" class="card stack narrow" role="tabpanel" aria-labelledby="vtab-split" hidden>
+        <h2>Share the key with trusted people</h2>
+        <p class="muted">The key is cut into several slips. You give one slip to each trusted person. A few slips together open the vault again. A single slip is worthless and reveals nothing.</p>
+        <div class="field">
+          <label for="vault-split-code">Paper code of the vault key</label>
+          <input id="vault-split-code" autocomplete="off" spellcheck="false" required>
         </div>
-        <button class="btn" type="submit">Create slips</button>
-        <ol id="vault-shares" class="mono small"></ol>
+        <div class="grid two">
+          <div class="field"><label for="vault-n">Number of slips</label><select id="vault-n"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option></select></div>
+          <div class="field"><label for="vault-t">Slips needed to open</label><select id="vault-t"><option>2</option><option selected>3</option><option>4</option></select></div>
+        </div>
+        <p class="hint" id="vault-explain"></p>
+        <div><button class="btn primary" type="submit"><span data-icon="split"></span>Create slips</button></div>
+        <ol id="vault-shares" class="slips mono small"></ol>
         <p id="vault-split-msg" class="small" role="status"></p>
       </form>
-      <form id="form-vault-join" class="card stack narrow">
-        <h2>Restore from slips</h2>
-        <label for="vault-join-in">One slip per line</label>
-        <textarea id="vault-join-in" rows="5" autocomplete="off" spellcheck="false" required></textarea>
-        <button class="btn" type="submit">Restore vault key</button>
+      <form id="form-vault-join" class="card stack narrow" role="tabpanel" aria-labelledby="vtab-join" hidden>
+        <h2>Restore the key from slips</h2>
+        <p class="muted">Collect enough slips from your trusted people and enter them here.</p>
+        <div class="field">
+          <label for="vault-join-in">Slips, one per line</label>
+          <textarea id="vault-join-in" rows="5" autocomplete="off" spellcheck="false" required></textarea>
+        </div>
+        <div><button class="btn primary" type="submit"><span data-icon="refresh"></span>Restore vault key</button></div>
         <p class="mono vault-code" id="vault-join-code"></p>
         <p id="vault-join-msg" class="small" role="status"></p>
       </form>
     </section>
 
+    <!-- network -->
     <section data-page="network" aria-labelledby="h-network" hidden>
-      <h1 id="h-network">Network</h1>
+      <div class="page-head"><div><h1 id="h-network">Network</h1><p class="lead">Technical information about the test network this wallet is connected to.</p></div></div>
       <div class="card"><dl class="kv" id="net"></dl></div>
     </section>
 
+    <!-- settings -->
     <section data-page="settings" aria-labelledby="h-settings" hidden>
-      <h1 id="h-settings">Settings</h1>
+      <div class="page-head"><div><h1 id="h-settings">Backup &amp; settings</h1><p class="lead">Keep a copy of your wallet and adjust how it looks.</p></div></div>
       <form id="form-backup" class="card stack narrow">
-        <h2>Encrypted backup</h2>
-        <p class="muted">Downloads an encrypted copy of this wallet. Choose a backup passphrase.</p>
-        <label for="backup-pass">Backup passphrase</label>
-        <input id="backup-pass" type="password" autocomplete="new-password" minlength="8" required>
-        <button class="btn" type="submit">Download backup</button>
+        <div class="card-head"><div><h2>Backup</h2><p class="sub">Downloads a locked copy of this wallet. Keep it on a USB stick or another computer.</p></div></div>
+        <div class="field">
+          <label for="backup-pass">Password for the backup</label>
+          <input id="backup-pass" type="password" autocomplete="new-password" minlength="8" required>
+          <p class="hint">You need this password to open the backup later.</p>
+        </div>
+        <div><button class="btn primary" type="submit"><span data-icon="download"></span>Download backup</button></div>
         <p id="backup-msg" class="small" role="status"></p>
       </form>
-      <div class="card narrow"><h2>About</h2><dl class="kv" id="about"></dl></div>
+      <div class="card stack narrow">
+        <h2>Appearance</h2>
+        <div class="field"><label>Theme</label>
+          <div class="seg" id="theme-seg" role="group" aria-label="Theme"><button type="button" data-set-theme="light"><span data-icon="sun"></span> Light</button><button type="button" data-set-theme="dark"><span data-icon="moon"></span> Dark</button><button type="button" data-set-theme="system">System</button></div>
+        </div>
+        <div class="field"><label for="settings-lang">Language</label><select id="settings-lang" class="language"><option value="de">Deutsch</option><option value="en">English</option></select></div>
+      </div>
+      <div class="card narrow"><h2>About this wallet</h2><dl class="kv" id="about"></dl></div>
     </section>
+    </div>
   </main>
+  <footer class="statusbar">
+    <span id="status-net"><span data-icon="globe"></span><span>–</span></span>
+    <span class="grow"></span>
+    <span class="hide-sm" id="status-lock"></span>
+  </footer>
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </body>
