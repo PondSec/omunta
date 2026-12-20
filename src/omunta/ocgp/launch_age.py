@@ -1,6 +1,6 @@
-"""WAN-003: dormant launch-testnet transition. No wall clock or local override."""
+"""WAN-003: scheduled launch-testnet transition. No wall clock or local override."""
 LAUNCH = "626d4b8364b810add815398e659ab94516892a5ffa6103d5593d10a52538635b"
-ACTIVATION_CUTOFF = None  # Schedule only in a coordinated release before a future cutoff.
+ACTIVATION_CUTOFF = 176  # Certified snapshot for election 9 in round 180.
 
 
 def active(chain, params, rounds):

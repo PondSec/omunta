@@ -81,17 +81,17 @@ def test_enrolment(tmp_path):
     assert c.phase == "member" and d.node.worker.op != c.cid
 
 
-def test_launch_age_dormant_and_bound_to_cutoff(monkeypatch):
+def test_launch_age_bound_to_cutoff(monkeypatch):
     from omunta.ocgp import launch_age as a
     p = NS(profile="v32-adaptive-q7", qualification_min_rounds=51840, snapshot_lead=4, election_interval=20)
-    assert a.ACTIVATION_CUTOFF is None
-    assert a.member_rounds(a.LAUNCH, p, 90000) == 51840
-    monkeypatch.setattr(a, "ACTIVATION_CUTOFF", 315)
-    assert a.member_rounds(a.LAUNCH, p, 316) == 51840
-    monkeypatch.setattr(a, "ACTIVATION_CUTOFF", 316)
-    assert a.member_rounds(a.LAUNCH, p, 315) == 51840
-    assert a.member_rounds(a.LAUNCH, p, 316) == 288
-    assert a.member_rounds("0"*64, p, 316) == 51840
+    assert a.ACTIVATION_CUTOFF == 176
+    assert a.member_rounds(a.LAUNCH, p, 175) == 51840
+    assert a.member_rounds(a.LAUNCH, p, 176) == 288
+    assert a.member_rounds(a.LAUNCH, p, 180) == 288
+    assert a.member_rounds("0"*64, p, 176) == 51840
+    monkeypatch.setattr(a, "ACTIVATION_CUTOFF", 175)
+    assert a.member_rounds(a.LAUNCH, p, 176) == 51840
+    monkeypatch.undo()
     p.profile = "v24-open"
     assert a.member_rounds(a.LAUNCH, p, 316) == 51840
 
@@ -100,13 +100,12 @@ def test_launch_cohort(monkeypatch):
     from omunta.ocgp import launch_age as a
     w = World((4,) * 7, profile="v32-adaptive-q7", qualification_min_rounds=51840)
     monkeypatch.setattr(a, "LAUNCH", w.chain)
-    monkeypatch.setattr(a, "ACTIVATION_CUTOFF", 316)
     s = w.reg.s
     for i in [0, 155, 159, 160]:
         s["ocgp"]["members"][str(i)] = dict(admitted=i)
-    s["rounds"] = 315
+    s["rounds"] = 175
     assert w.reg.ocgp.cohort_of_fn(s)("160") == 0
-    s["rounds"] = 316
+    s["rounds"] = 176
     cohort = w.reg.ocgp.cohort_of_fn(s)
     assert cohort("0") != cohort("155") == cohort("159") != cohort("160")
 
@@ -120,7 +119,6 @@ def test_launch_election_after_288_rounds(tmp_path, monkeypatch):
     w = World((4,) * 7, full=0, profile="v32-adaptive-q7", service_admit_interval=1,
               qualification_min_rounds=51840, qualification_min_tasks=100)
     monkeypatch.setattr(launch_age, "LAUNCH", w.chain)
-    monkeypatch.setattr(launch_age, "ACTIVATION_CUTOFF", 36)
     seeds = {k: K.ensure_key(tmp_path / "keys" / (k + ".key"), k) for k in ("service", "payout")}
     transport = K.ensure_key(tmp_path / "keys" / "p2p.key", "p2p")
     op = pq.key_id(pq.public_key(seeds["service"]))
