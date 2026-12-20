@@ -62,7 +62,7 @@ def contacts(g, key_id):
     return SEEDS + [f"{host if p < 19715 else addr}:{p}/{k}" for p, k in sorted(endpoints.items())]
 
 
-def install():
+def install(wallet=False):
     if ROOT.exists() or ROOT.is_symlink():
         raise SystemExit("Existing directory preserved. Use --status or --run.")
     with socket.socket() as probe:
@@ -91,6 +91,9 @@ def install():
         from omunta.node.daemon import load_genesis
         from omunta.core.pq import key_id
         g = load_genesis(str(stage/"genesis.json"), CHAIN)
+        if wallet:
+            stage.rename(ROOT)
+            return
         invites = contacts(g, key_id)
         (stage/"node.toml").write_text(f"""[node]
 name = "testnet-full"

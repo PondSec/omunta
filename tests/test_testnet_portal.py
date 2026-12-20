@@ -74,3 +74,52 @@ def test_private_dns_and_duplicate_guardian_fail_closed(monkeypatch):
     assert len(set(invites)) == 31 and invites[3].endswith(":19700/0") and invites[-1].endswith(":19727/27")
     with pytest.raises(SystemExit):
         join["contacts"](legacy, lambda _: "same")
+
+
+def test_public_routes(monkeypatch):
+    monkeypatch.syspath_prepend(str(root/"tools/portal"))
+    import gateway as g
+    for route in ("status", "peers", "admin", "events", "submit", "genesis", "txs?x=y",
+                  "registry/records?from=0&limit=33", "tx/"+"x"*64, "coin/../status"):
+        assert not g.READ.fullmatch("/v1/"+route)
+    for route in ("txs", "supply", "tx/"+"a"*64, "address/"+"f"*64+"?after="+"0"*64,
+                  "registry/records?from=388&limit=32", "registry/steps?from=1&limit=1"):
+        assert g.READ.fullmatch("/v1/"+route)
+    assert g.public(b'{"endpoint": null}') == b'{"endpoint":null}'
+    for data in (b'{"endpoint":{}}', b'{"peers":[]}', b'{"label":"::1"}',
+                 b'{"label":"192.0.2.1"}', b'{"secret":"no"}'):
+        with pytest.raises(ValueError):
+            g.public(data)
+
+
+def test_relay_requires_signed_test_payment(monkeypatch):
+    import json
+    from omunta.core import coins, pq
+    monkeypatch.syspath_prepend(str(root/"tools/portal"))
+    import gateway as g
+    seed = pq.new_seed()
+    owner = pq.key_id(pq.public_key(seed))
+    coin = dict(id=coins.claim_coin_id(owner, 1, 0), owner=owner, amount=42,
+                origin=dict(claim=dict(step=1, op=owner, nonce=1, index=0)))
+    tx = coins.make_tx(g.CHAIN, [coin], [dict(owner=owner, amount=40, memo=None)], 2, "ab"*16)
+    valid = coins.sign_tx(tx, {owner: seed})
+    assert g.signed(json.dumps(dict(t="tx", tx=valid)))[0] == coins.tx_id(valid)
+    for obj in (dict(t="tx", tx=tx), dict(t="claim", tx=valid), dict(t="tx", tx=valid, admin=True),
+                dict(t="tx", tx=dict(valid, chain="a"*64)), dict(t="tx", tx=dict(valid, nonce="cd"*16))):
+        with pytest.raises(ValueError):
+            g.signed(json.dumps(obj))
+
+
+def test_compose_download(tmp_path):
+    import zipfile
+    package = runpy.run_path(str(root/"tools/portal/package.py"))
+    path = tmp_path/"desktop.zip"
+    package["build"](path)
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    for lang in ("", "en"):
+        assert digest in (site/lang/"index.html").read_text()
+    with zipfile.ZipFile(path) as z:
+        assert z.read("join.py") == (site/"join.py").read_bytes()
+        assert z.getinfo("Wallet.command").external_attr >> 16 & 0o100
+        assert b"127.0.0.1:8650:8650" in z.read("compose.yaml")
+        assert b"start.py link" in z.read("Wallet.cmd")

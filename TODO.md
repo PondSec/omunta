@@ -1380,9 +1380,9 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Kommunikation
 - Abhängigkeiten: WAN-003, WEB-001
 - Abnahme: Zweisprachiger Einstieg auf omunta.org/testnet, Start eines frischen Full Nodes, geprüfte Genesis und Kontakte, aggregierter Monitor ohne Adressen, Hardware- und Guardian-Anleitung, Diskussionskanal.
-- Stand: DE/EN mit bestehender Gestaltung veröffentlicht. Zwei frische Debian-Installationen erreichten Schritt 405 bzw. 406 mit je 31 Kontakten. Registrierung lokal signiert, Versand im Test unterdrückt. Messwerte, Zeitstempel, Fehleranzeige und GitHub Discussions geprüft.
+- Stand: DE/EN mit bestehender Gestaltung veröffentlicht. Zwei frische Debian-Installationen erreichten Schritt 405 bzw. 406 mit je 31 Kontakten. Registrierung lokal signiert, Versand im Test unterdrückt. Messwerte, Zeitstempel, Fehleranzeige und GitHub Discussions geprüft. Explorer mit Netzschalter, öffentlicher Belegzugang, signierte Testzahlungen und Docker-Startdateien ergänzt.
 - Beleg: [Messungen](tools/portal/README.md), [Tests](tests/test_testnet_portal.py), [Website](site/README.md)
-- Restarbeit: Ersten externen Eintritt mit diesem Installer und gleichzeitigen Beitritt von 20–50 Betreibern messen.
+- Restarbeit: Windows, macOS und ARM64 testen. Ersten externen Eintritt mit diesem Installer und gleichzeitigen Beitritt von 20–50 Betreibern messen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-20
 
@@ -1427,6 +1427,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-20 | WEB-002 | IN_PRUEFUNG | Explorer, Wallet-Zugang, Farbwahl und Compose-Paket veröffentlicht. | Desktop-Tests und parallele Beitritte. |
 | 2026-12-20 | WEB-002 | IN_PRUEFUNG | Live-Monitor, Startseiten, Installer, Testläufe und Anleitung veröffentlicht. | Externe Aufnahme und parallele Starts. |
 | 2026-12-20 | WAN-003 | IN_ARBEIT | Übergabegrenze reproduziert, Wiederholungen begrenzt und Anzeige sowie Diagnose korrigiert. | Bestehender Freeze, Replay und Dauerlast. |
 | 2026-12-19 | PERF-001c | EXTERN | Genesis-Eckdaten und erste Transaktionen archiviert. Register- und Coin-Belege gemeinsam geprüft. | Unabhängige externe Abnahme bleibt offen. |

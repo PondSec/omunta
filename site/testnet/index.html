@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="/assets/home-spaced.css">
 <link rel="stylesheet" href="/testnet/portal.css">
 <script defer src="/testnet/live.js"></script>
-<script src="/assets/mode.js"></script>
+<script src="/assets/mode.js?v=3"></script>
 </head>
 <body class="home">
 <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -51,24 +51,46 @@
    <div class="stat"><b data-metric="rounds">—</b><span>Bestätigte Runde</span></div>
   </div>
   <p class="project-status" role="status" id="sample">Live-Daten benötigen JavaScript</p>
-  <div class="cta"><a class="btn primary" href="#install">Full Node installieren</a><a class="btn" href="#monitor">Messwerte</a></div>
+  <div class="cta"><a class="btn primary" href="#install">Wallet oder Node installieren</a><a class="btn" href="https://explorer.pondsec.com/#testnet">Explorer</a><a class="btn" href="#monitor">Messwerte</a></div>
  </div>
  <a class="hero-arrow" href="#monitor" aria-label="Mehr über Omunta">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg>
  </a>
 </section>
 
-<nav class="section-links"><a href="#monitor">Monitor</a><a href="#install">Installation</a><a href="#guardian">Guardian</a><a href="#faq">Fragen</a><a href="https://github.com/PondSec/omunta/discussions">GitHub Discussions</a></nav><section id="monitor"><div class="wrap"><p class="eyebrow">Monitor</p><h2>Netzwerkstatus</h2>
+<nav class="section-links"><a href="https://explorer.pondsec.com/#testnet">Explorer</a><a class="btn" href="#monitor">Monitor</a><a href="#install">Installation</a><a href="#guardian">Guardian</a><a href="#faq">Fragen</a><a href="https://github.com/PondSec/omunta/discussions">GitHub Discussions</a></nav><section id="monitor"><div class="wrap"><p class="eyebrow">Monitor</p><h2>Netzwerkstatus</h2>
 <p class="note" id="reading"></p>
 <div class="stats"><div class="stat"><b data-metric="step">—</b><span>Registerschritt</span></div><div class="stat"><b data-metric="nextElection">—</b><span>Nächste Wahl in Runde</span></div><div class="stat"><b data-metric="finalized">—</b><span>Bestätigte Zahlungen unter den letzten 50</span></div><div class="stat"><b data-metric="pending">—</b><span>Lokal ausstehende Zahlungen</span></div><div class="stat"><b data-metric="queue">—</b><span>Service-Konten in der Warteschlange</span></div><div class="stat"><b data-metric="skipped">—</b><span>Übersprungene Zeitfenster seit Beginn</span></div></div><p class="note">Die Messung stammt von einem Full Node und wird jede Minute erneuert. Auch wenn keine neuen Zahlungen eingehen, bleiben die letzten 50 Einträge in der Statistik. Ein Service-Konto gehört zu einem teilnehmenden Full Node. Beobachter fehlen in dieser Zahl. Eine Person kann mehrere Konten oder Sitze betreiben. <a href="/testnet/stats.json">JSON</a></p>
 </div></section>
-<section id="install"><div class="wrap"><p class="eyebrow">Installation</p><h2>Einen Full Node starten.</h2>
+<section id="install"><div class="wrap"><p class="eyebrow">Windows · macOS · Linux</p><h2>Wallet oder Full Node starten.</h2>
+<p class="lead">Für Zahlungen reicht die Wallet. Ein Full Node prüft zusätzlich das Netz und meldet ein eigenes Service-Konto an.</p>
+<p>Installiere <a href="https://www.docker.com/products/docker-desktop/">Docker Desktop</a> und starte es. Unter Linux genügt auch Docker Engine mit Compose v2. Du brauchst Linux-Container auf einem x86-64- oder ARM64-Rechner.</p>
+<p><a href="/testnet/omunta.zip" download>Omunta für das Testnetz herunterladen (.zip)</a></p>
+<p>Entpacke das ZIP vollständig. Öffne den Ordner mit <code>compose.yaml</code> und wähle dein System.</p>
+<details><summary>Windows</summary><p>Starte <code>Wallet.cmd</code> per Doppelklick. Für einen eigenen Full Node wähle <code>Node.cmd</code>.</p></details>
+<details><summary>macOS</summary><p>Öffne <code>Wallet.command</code> oder <code>Node.command</code>. Falls macOS das Skript blockiert, öffne ein Terminal im Ordner und verwende die Docker-Befehle unten.</p></details>
+<details><summary>Linux</summary><p>Öffne im Ordner ein Terminal. Starte die Wallet mit <code>sh Wallet.command</code> oder den Full Node mit <code>sh Node.command</code>.</p></details>
+<details><summary>Docker-Befehle für alle drei Systeme</summary>
+<p>Wallet starten und lokalen Link anzeigen</p>
+<pre>docker compose up -d wallet
+docker compose exec -T wallet python -Bs start.py link</pre>
+<p>Full Node starten und Fortschritt anzeigen</p>
+<pre>docker compose up -d node
+docker compose logs -f node</pre>
+<p>Strg+C beendet die Anzeige. Mit <code>docker compose stop</code> stoppst du die Dienste. Bewahre die Docker-Volumes auf. Wenn du sie löschst, verlierst du lokale Schlüssel und Daten.</p></details>
+<details><summary>Prüfsumme und Teststand</summary><p>SHA-256<br><code>2adb74d4ad40bee602a7cee7de8f96c3c345faaf157ee65e26c1d31613f77d6c</code></p><p>Die Startdateien nutzen dasselbe Linux-Image. Der Containerstart wurde auf Linux x86-64 mit vorab geladener Genesis geprüft. Tests auf Windows, macOS und ARM64 stehen aus. Beim ersten Start werden das Image, der Quellcode und Abhängigkeiten geladen.</p></details>
+<h3 id="wallet">Die Wallet einrichten</h3>
+<p>Warte auf den Link mit <code>localhost</code>. Öffne ihn auf diesem Rechner und behalte ihn für dich. Wähle eine neue Wallet, vergib ein Passwort und bewahre den Wiederherstellungscode offline auf. Zum erneuten Öffnen starte die Wallet-Datei noch einmal.</p>
+<p>Der erste Abgleich kann mehrere Minuten dauern. Prüfe den Status, bevor du sendest. Unter „Empfangen“ findest du deine Adresse. Test-OMT haben keinen Geldwert.</p>
+<p>Die Wallet fragt über omunta.org einen Testnetz-Seed ab. Er sieht abgefragte Adressen und signierte Zahlungen. Passwort und Schlüssel bleiben auf deinem Gerät. Die Wallet prüft Belege lokal. Die Node-Installation ist getrennt und richtet keine Auszahlung an deine Wallet ein.</p>
+</div></section>
+<section id="debian"><div class="wrap"><p class="eyebrow">Alternative ohne Docker</p><h2>Full Node unter Debian 13.</h2>
 <p class="lead">Du brauchst Debian 13 auf x86-64, Python 3.13, curl und eine normale Benutzersitzung mit systemd. Als Startwert empfehlen wir zwei virtuelle CPU-Kerne, 2 GB RAM und 20 GB freien SSD-Speicher. Plane Platz für das wachsende Register ein.</p>
 <p>Nutze eine eigene Test-VM. Der Node verbindet sich ausgehend mit drei Seeds und den Guardian-Prozessen. Du brauchst weder VPN noch Portfreigaben. Andere Peers sehen deine Verbindungsadresse. Der Monitor zeigt nur Summen.</p>
 <h3>1. Installer prüfen</h3>
 <p>Öffne ein Terminal als normaler Benutzer. Lies das <a href="/testnet/join.py">Installationsskript</a> und prüfe die Dateisumme.</p>
 <pre><code id="fetch">curl -fsSLo omunta-join.py https://omunta.org/testnet/join.py &amp;&amp;
-  echo 'b57c03ecb8c5752cb5b95726df777f8ccb23fa6aca4d9e4a6f2a2d218d6f4e33  omunta-join.py' | sha256sum -c -</code></pre><button type="button" class="copy" hidden data-copy="fetch">Kopieren</button>
+  echo '50a47fd05e14216f448e5fe446f9a9a3b2748ba599017e00d1d2cab09cfa4d70  omunta-join.py' | sha256sum -c -</code></pre><button type="button" class="copy" hidden data-copy="fetch">Kopieren</button>
 <h3>2. Am Test teilnehmen</h3>
 <p>Führe den zweiten Befehl erst aus, wenn die Prüfung „OK“ meldet. Der Installer erzeugt lokale Schlüssel, prüft die Genesis und startet einen systemd-Benutzerdienst. Nach der Synchronisation meldet er dein Service-Konto im gemeinsamen Register an. Test-OMT haben keinen Geldwert.</p>
 <pre><code id="installcmd">python3 -I omunta-join.py --join</code></pre><button type="button" class="copy" hidden data-copy="installcmd">Kopieren</button>
@@ -78,7 +100,7 @@
 <p>Die erste Prüfung kann mehrere Minuten dauern. „Ready True“ zeigt an, dass der Node mit dem Register Schritt hält. „Active service True“ bestätigt die Aufnahme in den Service-Pool. Bis dahin kann das Konto in der Warteschlange stehen.</p>
 <p class="note">Soll der Node nach der Abmeldung weiterlaufen? Prüfe <code>loginctl show-user "$USER" -p Linger</code>. Bei Bedarf kann der Administrator <code>sudo loginctl enable-linger "$USER"</code> aktivieren.</p>
 </div></section>
-<section id="guardian"><div class="wrap"><p class="eyebrow">Freiwillige Kandidatur</p><h2>Wie wird mein Node Guardian?</h2>
+<section id="guardian"><div class="wrap"><p class="eyebrow">Debian · Freiwillige Kandidatur</p><h2>Wie wird mein Node Guardian?</h2>
 <p class="lead">Sobald dein Service-Konto aktiv ist, kannst du eine Kandidatur vorbereiten. Wähle die passende Testregion von r0 bis r6. Im Beispiel ist es r2.</p>
 <pre><code id="candidate">python3 -I ~/.omunta-testnet/join.py --guardian r2</code></pre><button type="button" class="copy" hidden data-copy="candidate">Kopieren</button>
 <p>Nach erfolgreicher Vorbereitung den Dienst stoppen, das ganze Verzeichnis <code>~/.omunta-testnet</code> verschlüsselt sichern und nur diesen Dienst wieder starten. Bewahre das Signaturjournal auf. Starte niemals zwei Kopien mit denselben Schlüsseln.</p>
@@ -89,7 +111,7 @@ systemctl --user start omunta-testnet</pre>
 <a href="https://github.com/PondSec/omunta/blob/dev/research/v32/field/wan-03/CANDIDACY.md">Regeln und Schlüsselverwaltung</a>
 </div></section>
 <section id="faq"><div class="wrap"><p class="eyebrow">Betrieb und Sicherheit</p><h2>Fragen zum Testnetz.</h2>
-<details><summary>Was läuft auf meinem Rechner?</summary><p>Omunta Core <a href="https://github.com/PondSec/omunta/commit/913ba422f09099ca61c26757a1c4cd1cdeacadab">913ba42</a> · v32-adaptive-q7 · omunta-internal-launch. Der Installer prüft die Downloads. Der Node prüft die Identität seiner Peers. Die lokale API bleibt auf den Rechner beschränkt. Keine Wallet, keine automatischen Auszahlungen, keine automatischen Versionswechsel.</p><p>Genesis-Fingerabdruck<br><code>626d4b8364b810add815398e659ab94516892a5ffa6103d5593d10a52538635b</code></p></details>
+<details><summary>Was läuft auf meinem Rechner?</summary><p>Omunta Core <a href="https://github.com/PondSec/omunta/commit/913ba422f09099ca61c26757a1c4cd1cdeacadab">913ba42</a> · v32-adaptive-q7 · omunta-internal-launch. Der Installer prüft die Downloads. Der Node prüft die Identität seiner Peers. Die lokale API bleibt auf den Rechner beschränkt. Wallet separat verfügbar, keine automatischen Auszahlungen, keine automatischen Versionswechsel.</p><p>Genesis-Fingerabdruck<br><code>626d4b8364b810add815398e659ab94516892a5ffa6103d5593d10a52538635b</code></p></details>
 <details><summary>Was passiert bei einem Ausfall?</summary><p>Der Dienst startet nach Fehlern neu. Prüfe lokal die letzten Meldungen mit <code>journalctl --user -u omunta-testnet -n 30</code>. Lösche keine Schlüssel. Verpasste Aufgaben können die Vergütung und den Kontostatus ändern.</p></details>
 <details><summary>Welche Probleme sind bekannt?</summary><p>Unter Last endeten Prozesse wegen Speichermangel. In einem Test blieben neun Aufgaben unbezahlt. Nach Neustarts verzögerten sich Abstimmungen. Wir untersuchen die Ursachen und die Verteilung der Vergütung.</p><p><a href="https://github.com/PondSec/omunta/blob/dev/research/v32/field/wan-03/README.md">Messprotokoll</a> · <a href="https://github.com/PondSec/omunta/blob/dev/TODO.md">Offene Aufgaben</a> · <a href="https://github.com/PondSec/omunta/blob/dev/KNOWN_LIMITATIONS.md">Grenzen</a></p></details>
 <details><summary>Wie melde ich einen Fehler?</summary><p>Teile Version, Runde, Betriebssystem und eine kurze Beschreibung. Entferne Adressen, Schlüssel, Tokens und private Protokolldaten.</p><p><a href="https://github.com/PondSec/omunta/issues">Fehler melden</a> · <a href="https://github.com/PondSec/omunta/security/advisories/new">Sicherheitslücke vertraulich melden</a></p></details>
