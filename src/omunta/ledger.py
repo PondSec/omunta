@@ -856,6 +856,15 @@ class Ledger:
     def _after_ocgp(self, eff: dict, *, persist: bool) -> None:
         ch = eff.get("change") or {}
         o = self.reg.s["ocgp"]
+        # Different endorsement subsets can certify the same application.
+        # Removing only the winning bytes leaves other variants triggering
+        # empty registry views until each node happens to lead. A decided
+        # or expired application cannot be voted on again.
+        if self.mem_change:
+            self.mem_change = {
+                k: v for k, v in self.mem_change.items()
+                if v["kind"] not in ("admit", "decline") or v["app"] in o["apps"]
+            }
         if ch.get("kind") == "seal":
             if persist:
                 self._apply_sealed_decisions(ch.get("decided", []))

@@ -183,3 +183,57 @@ At step 356 the original VPS reported the same earnings and claimed
 amounts as the new node. The new node showed a confirmed automatic
 claim. This tests the initial payout only. A second hourly cycle and
 long-term delivery reliability remain unmeasured.
+
+## Registry step 426 on 20 December
+
+Slot 235 was certified in record 425. All 28 local services reported the
+same head and 31 peers each when sampled during the stall. Twenty seats
+were eligible. At least 19 signatures and the AQ7 regional condition were
+required. Thirteen seats signed PREPARE for the same values in views 0, 1,
+3, 5, 6, 7, 10, 13, 15, 17 and 18. The other seven eligible seats recorded
+no PREPARE for step 426 and were one or two views ahead in later samples.
+No kernel OOM kill was recorded on the seven guests during this interval.
+
+The admission at step 422 can leave multiple equivalent changes with
+different endorsement lists. Exact byte equality removed only the winning
+variant. An obsolete variant started a timer even with no valid proposal.
+Only the local leader discarded it when building a proposal. The union of
+leaders for steps 423–425 in views 0 through 5 matches the thirteen seats
+that voted at 426. This explains the grouping. The discarded contents of
+the original memory pools were not captured, so the precise triggering
+message remains an inference.
+
+With a base timeout of eight seconds, the deadline interval stops growing
+at 128 seconds. Once groups run at this same speed, an offset can persist.
+Seven reports alone cannot move the others forward (ten distinct reports
+are required here). A leader in the slower group can collect earlier
+reports, yet its proposal reaches the faster seats after they have left
+the view.
+
+Two local changes address these paths.
+
+* On every cooperative registry update, discard queued admission and
+  decline variants for applications that are no longer open.
+* An AQ7 registry voter in a nonzero view with fewer than N − T + 1
+  distinct signed view reports at timeout waits one more interval and
+  sends its report again. Each running instance extends a given view
+  at most once. Higher views still need the same signed evidence. Coin
+  consensus, vote locks, signature formats, quorum checks and genesis
+  are unchanged.
+
+The [admission test](../../../../tests/v23/test_admission_pool.py) uses
+two valid endorsement sets. The [timing tests](../../../../tests/v32/test_registry_pacing.py)
+use real signatures, twenty eligible seats and a virtual clock. Against
+the previous code, a one-, two- or four-view gap and a 300-second head
+start each produced zero decisions within the test window. The patched
+runs reached one common certified decision on all twenty engines. The
+isolated-seat test checks that waiting is bounded.
+
+The first seven updated processes rejoined using their existing journals.
+Record 426 certified slot 243 in view 22. Record 427 included the 21 queued
+guardian claims. Both records had 19 signatures. Record 428 certified
+slot 244 in view 0. Seven wall-clock slots were skipped. Process restarts
+also affected timer alignment, so the field recovery alone cannot establish
+that the extra timeout caused it. The tests above run without a restart
+during message exchange. Extended WAN partitions and repeated elections
+under load still need field coverage.
