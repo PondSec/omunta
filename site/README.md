@@ -1,10 +1,11 @@
 # omunta.org – static website
 
-Plain HTML and CSS, no build step, no external requests, no cookies, no tracking.
+Plain HTML, CSS and JavaScript. No build step, third-party resources, cookies or tracking. The testnet monitor reads an aggregate JSON file from the same origin.
 
 | Path | Content |
 |---|---|
 | `index.html` | German start page |
+| `testnet/` | German and English monitor, installer and operator guide |
 | `en/index.html` | English start page |
 | `whitepaper/index.html` | Whitepaper (generated, do not edit by hand) |
 | `whitepaper/omunta-whitepaper.pdf` | Whitepaper as PDF (generated) |
@@ -21,7 +22,11 @@ run `make whitepaper` (pandoc ≥ 3, Node, latexmk with a TeX Live that has tikz
 python3 -m http.server -d site 8000   # then open http://127.0.0.1:8000
 ```
 
-## Deploy
+## Live deployment
+
+The [collector and deployment notes](../tools/portal/README.md) describe the separate runtime files and privacy checks. A static preview shows the unavailable state until the JSON feed is provisioned. The installer also needs the pinned launch genesis at its existing path.
+
+## Static hosting options
 
 The pages use absolute paths (`/assets/…`), so serve the folder at the root of a domain.
 

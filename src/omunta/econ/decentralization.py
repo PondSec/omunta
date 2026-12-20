@@ -158,8 +158,13 @@ def view(reg, research=None) -> dict:
         "note": f"needs at least {MIN_HANDOVERS_FOR_FAIRNESS} handovers" if not enough else None,
     }
     # ---------------------------------------------------- cohorts (v0.26)
+    from ..ocgp import launch_age
     W = p.cohort_rounds if p.cohort_cap else None
-    if W:
+    short = W and launch_age.active(reg.chain, p, reg.s["rounds"])
+    if short:
+        W = 20
+        coh = reg.ocgp.cohort_of_fn(reg.s)
+    elif W:
         coh = lambda cid: SEL.cohort(members[cid]["admitted"], W)   # noqa: E731
     else:
         coh = lambda cid: members[cid]["admitted"] // 2016           # noqa: E731  (display only)
@@ -169,7 +174,7 @@ def view(reg, research=None) -> dict:
     out["cohorts"] = {
         "enforced": _f("VERIFIED", bool(p.cohort_cap), "profile rule (v26-decentralized)"),
         "cohort_rounds": _f("VERIFIED" if W else "UNKNOWN", W or 2016,
-                            "genesis-pinned" if W else "not part of this profile; 2016 used for display only"),
+                            "launch transition" if short else "genesis-pinned" if W else "not part of this profile; 2016 used for display only"),
         "seat_cap": _f("VERIFIED" if cap else "UNKNOWN", cap, "genesis-pinned" if cap else "no cap in this profile"),
         "recommended_cap": _f("CONDITIONAL", SEL.recommended_cap(mb) if mb >= 2 else 1,
                               "research recommendation: ceil(min_blocking / cap) >= 4"),

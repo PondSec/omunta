@@ -19,10 +19,10 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | P0 | 3 | 14 | 8 | 0 | 0 | 21 | 0 | 0 | 46 |
-| P1 | 10 | 7 | 12 | 0 | 6 | 9 | 0 | 0 | 44 |
+| P1 | 9 | 7 | 14 | 0 | 6 | 9 | 0 | 0 | 45 |
 | P2 | 3 | 1 | 5 | 0 | 1 | 3 | 0 | 0 | 13 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **17** | **22** | **26** | **0** | **7** | **33** | **1** | **0** | **106** |
+| **Summe** | **16** | **22** | **28** | **0** | **7** | **33** | **1** | **0** | **107** |
 
 Offene P0-Einträge (25): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [PAY-001h](#pay-001h--fehlende-aufnahme-vollständiger-service-quittungen-untersuchen), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit), [WAN-003](#wan-003--blockierte-sitzübergabe-und-ausfälle-im-privaten-testnetz)
 
@@ -601,11 +601,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Zulassung, Ressourcen
 - Abhängigkeiten: keine
 - Abnahme: Wie im Gesamtauftrag §5 POCC-001 (Forschungsprofil, Mindestgrößen, k=32-Widerspruch, Superadditivität von C, Prototypen für Speicher- und Bandbreitenbelege, 1,75-MiB-Probe, Auswahl ohne Identitätsannahme).
-- Stand: Isoliertes Laborprofil `v32-pocc-lab` (kein Genesis-Profil) in [src/omunta/v32/pocc.py](src/omunta/v32/pocc.py): C(S,B) = min(⌊S/S0⌋, ⌊B/B0⌋), Superadditivität (Aufteilen bringt nie mehr Einheiten) per Hypothesis geprüft; chiapos-Plots an v0.31-Ticketschlüssel gebunden, exklusive Plotbindung, gleichzeitige Bandbreitenproben je Gruppe, Probezeit 180 Epochen, 98 % Verfügbarkeit, Ablauf, kein OMT-Pfand; Tresorspeicher zählt nicht. Befund: k=32-Plot ≈ 97,5 GiB > S0 = 64 GiB, also ist 64 GiB mit echtem Proof-of-Space k ≥ 32 nicht vereinbar. Auswahlvergleich A–F simuliert. Register bindet Plot-IDs an den registrierten Ticket-Schlüssel: fremde Plot-IDs zählen nicht und können nicht mehr durch frühere Meldung blockiert werden. Ohne chiapos überspringt die Testdatei nur noch den Plot-Test statt aller Tests. 1,75-MiB-Probe über TCP mit emuliertem gemeinsamem Uplink gemessen: gleichzeitig nie mehr Bestehende als `⌊U·T/(8·Bytes)⌋`, nacheinander alle. Genau an der Grenze scheitern ehrliche Prover (6 von 10), daher ist eine Toleranz nötig. 1,75 MiB in 5 s belegen nur 2,94 Mbit/s statt B0 = 5 Mbit/s. Für B0 braucht die Probe 12,5 MB je Einheit und Tag. Auf Wunsch des Eigentümers wurde die beste Probe gesucht und gewählt: 4 s Vorlauf, 20 s Messfenster, nur dort ankommende Bytes zählen, 30 ‰ Toleranz auf die Gruppensumme, 15 MB je Einheit. Überanspruch höchstens 3,1 % statt 17 % mit Frist ab Nonce. Ehrliche Gruppen erreichten mindestens 97,9 %, Sybil- und Wechselgruppen bekamen keine Einheit.
+- Stand: Der TCP-Probetest importiert das Messmodul für Spawn-Prozesse auf macOS regulär. Der dynamische Import scheiterte beim Start der Prover. Isoliertes Laborprofil `v32-pocc-lab` (kein Genesis-Profil) in [src/omunta/v32/pocc.py](src/omunta/v32/pocc.py): C(S,B) = min(⌊S/S0⌋, ⌊B/B0⌋), Superadditivität (Aufteilen bringt nie mehr Einheiten) per Hypothesis geprüft; chiapos-Plots an v0.31-Ticketschlüssel gebunden, exklusive Plotbindung, gleichzeitige Bandbreitenproben je Gruppe, Probezeit 180 Epochen, 98 % Verfügbarkeit, Ablauf, kein OMT-Pfand; Tresorspeicher zählt nicht. Befund: k=32-Plot ≈ 97,5 GiB > S0 = 64 GiB, also ist 64 GiB mit echtem Proof-of-Space k ≥ 32 nicht vereinbar. Auswahlvergleich A–F simuliert. Register bindet Plot-IDs an den registrierten Ticket-Schlüssel: fremde Plot-IDs zählen nicht und können nicht mehr durch frühere Meldung blockiert werden. Ohne chiapos überspringt die Testdatei nur noch den Plot-Test statt aller Tests. 1,75-MiB-Probe über TCP mit emuliertem gemeinsamem Uplink gemessen: gleichzeitig nie mehr Bestehende als `⌊U·T/(8·Bytes)⌋`, nacheinander alle. Genau an der Grenze scheitern ehrliche Prover (6 von 10), daher ist eine Toleranz nötig. 1,75 MiB in 5 s belegen nur 2,94 Mbit/s statt B0 = 5 Mbit/s. Für B0 braucht die Probe 12,5 MB je Einheit und Tag. Auf Wunsch des Eigentümers wurde die beste Probe gesucht und gewählt: 4 s Vorlauf, 20 s Messfenster, nur dort ankommende Bytes zählen, 30 ‰ Toleranz auf die Gruppensumme, 15 MB je Einheit. Überanspruch höchstens 3,1 % statt 17 % mit Frist ab Nonce. Ehrliche Gruppen erreichten mindestens 97,9 %, Sybil- und Wechselgruppen bekamen keine Einheit.
 - Beleg: [docs/v32/aq7/POCC.md](docs/v32/aq7/POCC.md), [docs/v32/aq7/ECONOMIC_SECURITY.md](docs/v32/aq7/ECONOMIC_SECURITY.md), [tests/v32/test_pocc.py](tests/v32/test_pocc.py), [Probenmessung](tools/v32/pocc_probe.py), [Probendaten](research/v32/pocc_probe.json), [Probentests](tests/v32/test_pocc_probe.py), [Fristmessung](research/v32/pocc_probe_tolerance.json), [Fenstermessung](research/v32/pocc_probe_window.json), [Fensterwerkzeug](tools/v32/pocc_probe_window.py), [tools/v32/selection.py](tools/v32/selection.py), [research/v32/selection/selection.json](research/v32/selection/selection.json), [research/v32/economics/economics.json](research/v32/economics/economics.json)
 - Restarbeit: WAN-Messung der gewählten Probe mit echter Staukontrolle; Bandbreitenbeweis ohne vertrauenswürdige Prüfer bleibt offenes Forschungsproblem. S0-Entscheidung getroffen (2026-12-18): ein k32-Plot je Einheit, umgesetzt im Profil v32-pocc (POCC-002).
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-18
+- Aktualisiert: 2026-12-20
 
 ### POCC-002 – PoCC im Protokollpfad (Profil `v32-pocc`)
 - Status: IN_PRUEFUNG
@@ -1078,16 +1078,16 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-17
 
 ### UX-001 – Wallet, Explorer und Operator
-- Status: OFFEN
+- Status: IN_PRUEFUNG
 - Priorität: P1
 - Bereich: UI
 - Abhängigkeiten: keine
 - Abnahme: Grafische Abläufe für Ersteinrichtung, Testnet-Beitritt, Wallet-Verknüpfung, Service-Pool, Bewerbung, Auszahlung, Backup, Wiederherstellung und Tresor; DE/EN, Dark/Light, mobil, Tastatur; Netztrennung; Anzeige von Geometrie, Mindeststimmen, Wartegründen, Beträgen; unbekannte Zahlen als unbekannt; automatisierte Browsertests.
-- Stand: Teile vorhanden (Explorer, Operator-UI, Wallet-Tresorseite).
-- Beleg: ausstehend
-- Restarbeit: Lückenanalyse und Umsetzung.
+- Stand: Explorer, Operator-UI und Tresorseite vorhanden. Die Wallet zeigt beim Entsperren den verschlüsselten letzten Stand mit Erfassungszeit und Registerschritt. Die Zahlungsplanung verwendet ausschließlich frisch geprüfte Coins.
+- Beleg: [Vorschaudaten](tests/ux/test_balance_preview.py), [Anzeige](tests/ux/wan_balance.cjs)
+- Restarbeit: Ersten Abruf bei leerem Cache und Netzverzögerungen im Feld messen. Übrige Bedienabläufe prüfen.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-20
 
 ### UX-001a – Web-Apps neu gestaltet: Designsystem, einfache Sprache, DE/EN
 - Status: IN_PRUEFUNG
@@ -1160,9 +1160,9 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Guardian-Betrieb und Wallet
 - Abhängigkeiten: PAY-001h, PERF-001b
 - Abnahme: Vollständige Übergabe mit 104 Coin-Entscheidungen einschließlich Replay und Clientvergleich prüfen. Lasttest über Nacht ohne Speicherausfall und mit bestätigter Wallet-Zahlung wiederholen.
-- Stand: 24 weitere Speicherabbrüche nach Swap. Neustart mit bestehender Genesis brachte Register und Claims wieder voran. Belegliste mit 15.301.378 Byte überschreitet das Limit. Lokale Vorprüfung, begrenzte Wiederholungen, Quittungsdiagnose je Aufgabe und Anzeige bei veraltetem Stand geändert. Im optionalen Archivprofil passen 104 bestätigte Belege als Verweise in das Übergabeformat. Register bis einschließlich Schritt 212 offline nachgespielt. Übergabe mit anschließender Zahlung im Labor geprüft. Live-Sperre noch aktiv.
-- Beleg: [Messungen](research/v32/field/wan-03/README.md), [Übergabe](tests/v23/test_ocgp_handover_sim.py), [Regression](tests/v32/test_wan_recovery.py), [Wallet](tests/ux/wan_balance.cjs)
-- Restarbeit: Alle 28 Signer-Journale, Speicher und Nachrichtengrößen isoliert prüfen. Nach Freigabe alle Clients koordiniert aktualisieren und laufenden Freeze abschließen. Speicherverlauf und Vergütung unter Dauerlast messen.
+- Stand: Explizite lokale Einrichtung, signierte Bewerbung, getrennte Auszahlungen und Fortschrittsanzeige implementiert. Registeraufnahme eines WAN-Kandidaten nach Quorum bestätigt. Startgruppe blockiert frühe Nachrücker. Testumstellung auf 288 Mitgliedsrunden und getrennte 20-Runden-Gruppen für den zertifizierten Stichtag 176 vor Wahl 180 im privaten Startnetz festgelegt. 24 weitere Speicherabbrüche nach Swap. Neustart mit bestehender Genesis brachte Register und Claims wieder voran. Belegliste mit 15.301.378 Byte überschreitet das Limit. Lokale Vorprüfung, begrenzte Wiederholungen, Quittungsdiagnose je Aufgabe und Anzeige bei veraltetem Stand geändert. Im optionalen Archivprofil passen 104 bestätigte Belege als Verweise in das Übergabeformat. Register bis einschließlich Schritt 212 offline nachgespielt. Übergabe mit anschließender Zahlung im Labor geprüft. Vor Live-Umstieg alle 28 Signer auf offene Sperren geprüft. Einmalige 48-Stunden-Schonfrist ab erster Runde nach markierter Übergabe und Wiedereintritt mit beiden Schlüsseln implementiert und getestet. Live-Übergabe in Schritt 341 mit 21 besetzten Sitzen erfolgreich. Wallet prüft bereits zertifizierte Ausgaben lokal erneut. Zweiter WAN-Einstiegspunkt ab Genesis synchronisiert. Die Zuordnung von Coin und Transaktion stimmt bei 104 Entscheidungen auf beiden VPS überein. Stillstand bei Schritt 426 mit 13 von 20 aktiven Stimmen nachgestellt. Erledigte Antragsvarianten werden entfernt. Vorauseilende AQ7-Sitze warten pro Versuch einmal länger. Schritte 426–428 mit je 19 Stimmen bestätigt.
+- Beleg: [Zeitversatz](tests/v32/test_registry_pacing.py), [Antragsvarianten](tests/v23/test_admission_pool.py), [Kandidatur](research/v32/field/wan-03/CANDIDACY.md), [Tests](tests/v23/test_candidacy.py), [Messungen](research/v32/field/wan-03/README.md), [Übergabe](tests/v23/test_ocgp_handover_sim.py), [Schonfrist](tests/v24/test_service_pool.py), [Lokale Belegprüfung](tests/v20/test_stabilization.py), [Regression](tests/v32/test_wan_recovery.py), [Wallet](tests/ux/wan_balance.cjs)
+- Restarbeit: Weitere Wahlen mit gestaffeltem Start und längeren Netztrennungen unter Last messen. Späteren Wiedereintritt und Ablauf der Schonfrist beobachten. Neue Wallet-Zahlung nach Übergabe verifizieren. Speicherverlauf und Vergütung unter Dauerlast messen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-20
 
@@ -1374,6 +1374,18 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 
+### WEB-002 – Testnetzeinstieg und öffentliche Messwerte
+- Status: IN_PRUEFUNG
+- Priorität: P1
+- Bereich: Kommunikation
+- Abhängigkeiten: WAN-003, WEB-001
+- Abnahme: Zweisprachiger Einstieg auf omunta.org/testnet, Start eines frischen Full Nodes, geprüfte Genesis und Kontakte, aggregierter Monitor ohne Adressen, Hardware- und Guardian-Anleitung, Diskussionskanal.
+- Stand: DE/EN mit bestehender Gestaltung veröffentlicht. Zwei frische Debian-Installationen erreichten Schritt 405 bzw. 406 mit je 31 Kontakten. Registrierung lokal signiert, Versand im Test unterdrückt. Messwerte, Zeitstempel, Fehleranzeige und GitHub Discussions geprüft. Explorer mit Netzschalter, öffentlicher Belegzugang, signierte Testzahlungen und Docker-Startdateien ergänzt. Genesis als Vorgänger von Schritt 0 verlinkt. Inhaltsabhängige Dateinamen und Neuladen in WebKit, Chromium und Firefox geprüft. Der Explorer läuft auf explorer.omunta.org. Die bisherige Adresse leitet weiter.
+- Beleg: [Messungen](tools/portal/README.md), [Tests](tests/test_testnet_portal.py), [Website](site/README.md)
+- Restarbeit: Windows, macOS und ARM64 testen. Ersten externen Eintritt mit diesem Installer und gleichzeitigen Beitritt von 20–50 Betreibern messen.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-20
+
 ### WEB-001 – Informationsseite omunta.org
 - Status: IN_PRUEFUNG
 - Priorität: P2
@@ -1415,6 +1427,12 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-20 | WAN-003 | IN_ARBEIT | Blockade bei Schritt 426 reproduziert, Antragswarteschlange und Zeitsteuerung korrigiert. | Dauerlauf und weitere Wahlen. |
+| 2026-12-20 | UX-001 | IN_PRUEFUNG | Verschlüsselte Kontostandvorschau beim Öffnen, auch bei verzögertem Register. | Feldmessung und übrige Bedienabläufe. |
+| 2026-12-20 | WEB-002 | IN_PRUEFUNG | Explorer auf explorer.omunta.org umgestellt. | Desktop-Tests und parallele Beitritte. |
+| 2026-12-20 | WEB-002 | IN_PRUEFUNG | Genesis mit dem ersten Registerschritt verknüpft und Explorer-Dateien versioniert. | Desktop-Tests und parallele Beitritte. |
+| 2026-12-20 | WEB-002 | IN_PRUEFUNG | Explorer, Wallet-Zugang, Farbwahl und Compose-Paket veröffentlicht. | Desktop-Tests und parallele Beitritte. |
+| 2026-12-20 | WEB-002 | IN_PRUEFUNG | Live-Monitor, Startseiten, Installer, Testläufe und Anleitung veröffentlicht. | Externe Aufnahme und parallele Starts. |
 | 2026-12-20 | WAN-003 | IN_ARBEIT | Übergabegrenze reproduziert, Wiederholungen begrenzt und Anzeige sowie Diagnose korrigiert. | Bestehender Freeze, Replay und Dauerlast. |
 | 2026-12-19 | PERF-001c | EXTERN | Genesis-Eckdaten und erste Transaktionen archiviert. Register- und Coin-Belege gemeinsam geprüft. | Unabhängige externe Abnahme bleibt offen. |
 | 2026-12-19 | UX-001b | OFFEN | Automatischen Full-Node-Beitritt ausdrücklich Omunta Core zugeordnet. Wallet-Betrieb bleibt separat unter UX-001c. | Core-Erststart ohne installierte Wallet prüfen. |
@@ -1684,3 +1702,9 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | RELEASE-001b | IN_PRUEFUNG | CPython-3.12-Laufzeitpakete für Linux x86-64/AArch64 und macOS arm64 auf Version und SHA256 fixiert. Download für alle Ziele verifiziert, Installation und ML-DSA-65 auf Linux x86-64 bestanden. | Hardwareläufe und reproduzierbare Container |
 | 2026-12-18 | SCALE-001d | IN_PRUEFUNG → ERLEDIGT | Aktuelles Grenzinventar für Genesis, Transport, Heal, Konsenspuffer und Oberfläche in beiden Sprachfassungen abgeglichen. Der lokale 84-Sitze-Genesis-Abruf ist dokumentiert. | Mehrprozess-Freigabe, Puffer und UI in SCALE-001g, SCALE-001i und UX-001 |
 | 2026-12-20 | WAN-003 | IN_ARBEIT | Archivverweise und vollständige Belegprüfung mit 104 Zahlungen sowie Altclient-Ablehnung getestet. | Generalprobe mit 28 Guardians und koordinierte Aktivierung. |
+| 2026-12-20 | WAN-003 | IN_ARBEIT | 48 Stunden Schutz vor Inaktivitätsausschluss und signierter Wiedereintritt für bestehende Servicekonten im Archivprofil geprüft. | Live-Übergabe und späteres Aufholen. |
+| 2026-12-20 | WAN-003 | IN_ARBEIT | Live-Übergabe und Schonfrist dokumentiert, 104 lokal vorhandene Transaktionen ohne Einzelabrufe erneut geprüft. | Wallet-Zahlung und Langzeitbeobachtung. |
+| 2026-12-20 | WAN-003 | IN_ARBEIT | Zweiten Bootstrap mit authentifizierten Registerabrufen und Abgleich der 104 Coin-Entscheidungen geprüft. | Dauerlast und neue Wallet-Zahlung. |
+| 2026-12-20 | WAN-003 | IN_ARBEIT | Automatische Kandidatur mit separatem Journal und Auszahlungsregel geprüft. Inaktive Testnetzänderung für Alter und Aufnahmegruppen im Registertest bis zur Sitzübergabe verifiziert. | Koordinierte Freigabe und WAN-Wahl ausstehend. |
+| 2026-12-20 | POCC-001 | IN_ARBEIT | Import des Probenmoduls für macOS-Spawn korrigiert und fehlenden Testimport wiederhergestellt. | WAN-Messungen bleiben offen. |
+| 2026-12-20 | WAN-003 | IN_ARBEIT | Stichtag 176 für 288 Mitgliedsrunden und Trennung der Startgruppe vor Wahl 180 festgelegt. | Registervergleich nach Aktivierung und spätere Sitzübergabe offen. |

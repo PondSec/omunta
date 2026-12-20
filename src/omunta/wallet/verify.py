@@ -163,7 +163,16 @@ class Verifier:
     def _verified_tx(self, tid: str):
         if tid in self.tx_cache:
             return self.tx_cache[tid]
-        info = self.client.get(f"/v1/tx/{tid}")
+        # A certified handover can already have supplied every input.
+        # Reuse only complete decisions and pass them through the same
+        # validation and conflict tracking as remotely fetched proofs.
+        led = self.ledger
+        if led is not None and tid in led.completed:
+            tx = led.txs[tid]
+            info = {"tx": tx, "certificates": {
+                c["id"]: led.spent[c["id"]]["qc"] for c in tx["inputs"]}}
+        else:
+            info = self.client.get(f"/v1/tx/{tid}")
         tx = info["tx"]
         require(C.tx_id(tx) == tid, "server returned a different transaction")
         C.check_tx(tx, self.ledger.chain)

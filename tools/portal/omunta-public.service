@@ -1,0 +1,19 @@
+[Unit]
+Description=Testnet receipt gateway
+[Service]
+DynamicUser=yes
+LoadCredential=ca:/etc/omunta-wallet/node-ca.crt
+LoadCredential=cert:/etc/omunta-wallet/node-client.crt
+LoadCredential=key:/etc/omunta-wallet/node-client.key
+EnvironmentFile=/etc/omunta-sample.env
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+Environment=PYTHONPATH=/opt/omunta-wallet:/opt/omunta-launch/site
+ExecStart=/usr/bin/python3 -Bs /usr/local/lib/omunta-public/gateway.py
+Restart=on-failure
+MemoryMax=512M
+TasksMax=32
+[Install]
+WantedBy=multi-user.target

@@ -69,6 +69,8 @@ function openView(o){
   if(v){
     const st={"service-pending":tr("Wartet auf Aufnahme","Waiting for admission"),"full-reward":tr("Aktiv im Pool","Active in pool"),
       "service-exited":tr("Ausgetreten","Exited")}[v.status]||v.status;
+    if(v.grace_active)metric(tr("Update-Schonfrist","Upgrade grace period"),
+      v.grace_until_exclusive===-1?tr("Ab nächster Runde","From next round"):tr("Bis vor Slot ","Until slot (exclusive) ")+v.grace_until_exclusive,m);
     metric(tr("Service-Status","Service status"),st,m);
     metric(tr("Warteposition","Queue position"),v.queue_position,m);
     metric(tr("Geliefert / zugewiesen","Delivered / assigned"),v.delivered+" / "+v.assigned,m);
@@ -99,6 +101,8 @@ function openView(o){
   if(h.blocker)metric(tr("Übergabe blockiert","Handover blocked"),h.blocker,m);
   if(h.halt)metric(tr("Wahl angehalten","Election halted"),h.halt.reason,m);
   const a=$("openActions");
+  if(o.can_rejoin_service)a.append(button(tr("Mit gleicher ID wieder teilnehmen","Rejoin with same ID"),
+    ()=>submit("service/rejoin","rejoin",tr("Mit beiden bisherigen Schlüsseln wieder anmelden?","Rejoin with both original keys?"))));
   if(o.can_register_service){
     const f=document.createElement("form");f.append(field("label",tr("Pseudonym","Pseudonym"),"full-node"),
       button(tr("Für Service-Pool anmelden","Register for service pool"),()=>submit("service/register",f.elements.label.value,
@@ -106,6 +110,15 @@ function openView(o){
   }
   if(o.can_exit_service)a.append(button(tr("Service-Pool verlassen","Leave service pool"),()=>submit("service/exit","exit",
     tr("Pool verlassen? Gesperrte Reserve bleibt bis zur Fälligkeit gesperrt.","Leave the pool? Locked reserve stays locked until maturity."))));
+  if(o.can_prepare){
+    const f=document.createElement("form");
+    f.append(field("region",tr("Region","Region"),"r0"),
+      button(tr("Guardian-Kandidatur vorbereiten","Prepare Guardian application"),()=>{
+        submit("candidacy",{chain:current.node.fingerprint,service:v.op,region:f.elements.region.value},
+          tr("Neue Guardian- und Auszahlungsschlüssel anlegen und nach Neustart automatisch bewerben? Die Bewerbung verknüpft die Service-ID mit dem P2P-Schlüssel. Das bisherige Auszahlungsziel bleibt bestehen.",
+             "Create Guardian and payout keys and automatically apply on restart? This links the service ID to the P2P key and keeps the current payout destination."));
+      }));a.append(f);
+  }
   if(o.can_apply){
     const f=document.createElement("form");
     f.append(field("region",tr("Region","Region"),"r0"),field("label",tr("Pseudonym","Pseudonym"),"guardian"),
@@ -131,7 +144,7 @@ function openView(o){
 }
 function form(s){
   const f=$("settings");f.replaceChildren();
-  const names={participate:tr("Fragmente liefern","Deliver fragments"),opt_in:tr("Guardian-Interesse vormerken (lokal)","Record Guardian interest (local)"),
+  const names={participate:tr("Fragmente liefern","Deliver fragments"),opt_in:tr("Guardian-Interesse · bei vorbereiteter Identität automatisch bewerben","Guardian interest · automatically apply with prepared identity"),
     auto_claim:tr("Automatische Auszahlung","Automatic claims"),claim_on_maturity:tr("Bei Fälligkeit","On maturity"),
     minimum_payout:tr("Mindestbetrag","Minimum payout"),payout_interval_hours:tr("Intervall in Stunden","Interval in hours"),
     payout_address:tr("Zieladresse","Destination")};
@@ -173,6 +186,13 @@ async function refresh(reset=false){
   if(r.ocgp && s.governance){
     group(tr("Wahl und Übergabe","Election and handover"));
     const g=r.ocgp, local=s.governance;
+    if(local.candidate){
+      const c=local.candidate;
+      metric(tr("Guardian-Bewerbung","Guardian application"),c.region+" · "+c.phase);
+      metric(tr("Mitgliedschaft in Runden","Membership rounds"),(c.age??"–")+" / "+c.required);
+      metric(tr("Geliefert / zugeteilt","Delivered / assigned"),c.delivered+" / "+c.assigned);
+      metric(tr("Mindestlieferungen und Quote","Required deliveries and rate"),c.tasks+" · "+c.percent+" %");
+    }
     const phase=g.sealed?tr("Versiegelt","Sealed"):
       g.frozen?tr("Eingefroren","Frozen"):g.plan?tr("Geplant","Planned"):tr("Ausstehend","Pending");
     metric(tr("Wahlperiode","Election epoch"),g.election);
@@ -244,7 +264,7 @@ async function refresh(reset=false){
 }
 async function submit(path,body,review){
   if(!confirm(review))return;
-  try{await api(path,body);$("notice").textContent=tr("Angenommen. Abschluss im Verlauf prüfen.","Accepted. Check history for finality.");await refresh(true)}catch(e){error(e)}
+  try{await api(path,body);$("notice").textContent=path==="candidacy"?tr("Schlüssel sichern und Node neu starten.","Back up keys and restart the node."):tr("Angenommen. Abschluss im Verlauf prüfen.","Accepted. Check history for finality.");await refresh(true)}catch(e){error(e)}
 }
 $("settings").onsubmit=e=>{
   e.preventDefault();const obj={};

@@ -25,6 +25,7 @@ class CooperativeAccounts(DynamicAccounts):
         # (certified by the caller, like seat changes); the reduced amount is
         # recomputed here from the genesis-pinned percentage.
         if self.open_service:
+            self.upgrade_until = None
             self.svc_active = sorted(self.full)
             self.svc_since = dict.fromkeys(self.full, 0)
             self.svc_queue = []           # [op, expires]
@@ -41,7 +42,11 @@ class CooperativeAccounts(DynamicAccounts):
         super().issue(rnd)
         delivered = self.delivered_operators(rnd)
         rounds = self.round                       # already incremented, as in the registry
+        if self.upgrade_until == -1:
+            self.upgrade_until = rnd["issued_at"] + (48 * 3600 - 1) // self.p["round_seconds"] + 1
         for op in selected:
+            if op not in delivered and self.upgrade_until is not None and rnd["issued_at"] < self.upgrade_until:
+                continue
             if op not in self.svc_misses:
                 continue
             self.svc_misses[op] = 0 if op in delivered else self.svc_misses[op] + 1
@@ -106,6 +111,14 @@ class CooperativeAccounts(DynamicAccounts):
             require(op == effect["op"] and op not in self.balances, "service account replay")
             self.balances[op], self.locks[op] = Counter(), Counter()
             self.exit_until[op] = 0
+            self.svc_queue.append([op, change["registration"]["expires"]])
+            return
+        if kind == "seal" and change.get("service_upgrade") == "grace-rejoin-v1":
+            self.upgrade_until = -1
+        if kind == "service_rejoin":
+            op = effect["op"]
+            require(op in self.balances and op not in self.svc_active
+                    and all(q[0] != op for q in self.svc_queue), "rejoin account mismatch")
             self.svc_queue.append([op, change["registration"]["expires"]])
             return
         if kind == "service_exit":

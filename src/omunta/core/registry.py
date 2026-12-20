@@ -36,7 +36,7 @@ from .quorum import DUAL, Geometry
 from ..v32.delivery_batch import registry_operators
 
 OCGP_KINDS = ("apply", "admit", "decline", "member", "revoke", "freeze", "seal", "handover", "pocc_ticket", "pocc_epoch", "pocc_commit", "pocc_reveal")
-SERVICE_KINDS = ("service_register", "service_exit")
+SERVICE_KINDS = ("service_register", "service_exit", "service_rejoin")
 
 REGISTRY = H([M.PROTOCOL, "object", "registry"])  # object id of the serialized registry
 MAX_EVIDENCE = 8

@@ -17,6 +17,9 @@ import hashlib
 import json
 import os
 import time
+import tempfile
+
+from cryptography.exceptions import InvalidTag
 
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -113,6 +116,33 @@ class Wallet:
             os.fsync(f.fileno())
         os.replace(tmp, path)
         return path
+
+    def _preview_cipher(self):
+        return AESGCM(HKDF(algorithm=hashes.SHA256(), length=32, salt=self._salt,
+                           info=b"omunta-wallet-balance-preview-v1").derive(self._key))
+
+    def read_preview(self):
+        """Untrusted display hint only. A missing or unreadable cache is a cold start."""
+        try:
+            with open(self.path + ".preview", "rb") as f:
+                blob = f.read(1024)
+            return json.loads(self._preview_cipher().decrypt(
+                blob[:12], blob[12:], self.data["network"].encode()))
+        except (OSError, InvalidTag, ValueError):
+            return None
+
+    def write_preview(self, snapshot):
+        nonce = os.urandom(12)
+        blob = nonce + self._preview_cipher().encrypt(
+            nonce, json.dumps(snapshot).encode(), self.data["network"].encode())
+        fd, tmp = tempfile.mkstemp(dir=os.path.dirname(os.path.abspath(self.path)))
+        try:
+            with os.fdopen(fd, "wb") as f:
+                f.write(blob)
+            os.replace(tmp, self.path + ".preview")
+        finally:
+            if os.path.exists(tmp):
+                os.unlink(tmp)
 
     def export_backup(self, path: str, passphrase: str) -> str:
         """Encrypted backup under a (possibly different) backup passphrase."""

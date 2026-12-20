@@ -105,6 +105,7 @@ class Inst:
     sent_view: int = -1
     resend_at: float = float("inf")
     resends: int = 0
+    waited_view: int = -1
 
 
 RESEND_MAX = 16
@@ -323,6 +324,19 @@ class Engine:
 
     def _tick_instance(self, i: Inst, now) -> list:
         if i.started and now >= i.deadline:
+            # A small group can start on local work before the rest. Once all
+            # timeouts hit the cap, advancing at equal speed preserves that
+            # offset forever. Give slower seats one extra timeout to arrive.
+            # Only verified, distinct NEW-VIEW senders count. No vote or
+            # threshold changes, and even an isolated seat eventually moves.
+            geo = i.ctx.cfg.geometry
+            if (i.ctx.obj == REGISTRY and geo.rule == AQ7 and i.view > 0
+                    and i.waited_view != i.view and self.me(i.ctx.cfg) is not None
+                    and len(i.newviews.get(i.view, {})) < geo.n - geo.flat + 1):
+                i.waited_view = i.view
+                i.deadline = now + self.timeout(i.view)
+                self.stats["registry_waits"] = self.stats.get("registry_waits", 0) + 1
+                return self._send_newview(i, now)
             i.view += 1
             self.stats["views"] += 1
             if self.signer is not None:

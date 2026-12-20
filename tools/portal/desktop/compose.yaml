@@ -1,0 +1,33 @@
+name: omunta-testnet
+x-base: &base
+  image: python:3.13-slim-trixie@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
+  init: true
+  restart: unless-stopped
+  read_only: true
+  security_opt: ["no-new-privileges:true"]
+  working_dir: /client
+  environment:
+    HOME: /data
+  entrypoint: ["python", "-Bs", "start.py"]
+services:
+  wallet:
+    <<: *base
+    command: ["wallet"]
+    networks: [local]
+    ports: ["127.0.0.1:8650:8650"]
+    volumes:
+      - ./start.py:/client/start.py:ro
+      - ./join.py:/client/join.py:ro
+      - wallet:/data
+  node:
+    <<: *base
+    command: ["node"]
+    volumes:
+      - ./start.py:/client/start.py:ro
+      - ./join.py:/client/join.py:ro
+      - node:/data
+networks:
+  local: {}
+volumes:
+  wallet: {}
+  node: {}

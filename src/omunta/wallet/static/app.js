@@ -151,13 +151,28 @@ $("#form-restore").addEventListener("submit", async (ev) => {
 
 // ---------------------------------------------------------------- app shell
 let OV = null, timer = null, VIEW = "overview", failures = 0;
-function enterApp() {
+let preview = null, session = 0, checking = false;
+async function enterApp() {
+  const id = ++session;
+  checking = false;
+  OV = preview = null;
+  renderBalances(false);
+  setSync("not-synchronized");
+  $("#balance-label").textContent = L("Checking balance…");
   $("#gate").hidden = true;
   $("#app").hidden = false;
-  route();
-  refresh();
   clearInterval(timer);
-  timer = setInterval(refresh, 5000);
+  try {
+    const data = await api("balance-preview");
+    if (id !== session) return;
+    preview = data.preview;
+    renderBalances(false);
+  } catch (e) {
+    if (id !== session) return;
+  }
+  refresh();
+  route();
+  timer = setInterval(() => { if (!document.hidden && !checking) refresh(); }, 5000);
   if (STATE) {
     $("#status-net").lastChild.textContent = L("Test network ") + short(STATE.network_fingerprint) + " · " + L("node ") + STATE.node;
     $("#status-lock").textContent = L("Locks itself after ") + Math.round(STATE.idle_lock_seconds / 60) + L(" min without use");
@@ -174,7 +189,7 @@ function route() {
   }
   $("#crumb").textContent = L(VIEW_TITLE[v]);
   document.title = L(VIEW_TITLE[v]) + " – Omunta Wallet";
-  if (v === "overview" || v === "activity") loadHistory();
+  if (v === "activity") loadHistory();
   if (v === "network") loadNetwork();
   if (v === "settings") loadAbout();
   const tx = location.hash.match(/^#activity\/([0-9a-f]{64})$/);
@@ -183,12 +198,26 @@ function route() {
   OUI.closeNav();
 }
 window.addEventListener("hashchange", route);
-$("#lock").addEventListener("click", async () => { await api("lock", {}); clearInterval(timer); OV = null; boot(); });
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && timer && !$("#app").hidden && !checking) refresh();
+});
+$("#lock").addEventListener("click", async () => { await api("lock", {}); clearInterval(timer); session++; checking = false; OV = preview = null; renderBalances(false); boot(); });
 
 async function refresh() {
+  if (checking) return;
+  const id = session;
+  checking = true;
+  try { await readOverview(id); } finally { if (id === session) checking = false; }
+}
+async function readOverview(id) {
   try {
-    OV = await api("overview");
+    const result = await api("overview");
+    if (id !== session) return;
+    OV = result;
+    if (OV.sync.sync === "conflict") preview = null;
+    else if (OV.preview || OV.sync.sync === "synchronized") preview = OV.preview;
   } catch (e) {
+    if (id !== session) return;
     if (/locked/.test(e.message)) { clearInterval(timer); return boot(); }
     // one slow answer is normal while the wallet verifies new certificates; report a lost connection only after two
     renderBalances(false);
@@ -214,10 +243,18 @@ function setSync(state, err) {
 
 function renderBalances(current) {
   const b = current ? OV.balance : null;
+  const saved = !current && preview;
+  $("#balance-label").textContent = saved ? L("Last observed balance") + " · " +
+    L("Observed at step ") + saved.step + " · " + new Date(saved.observed * 1000).toLocaleString()
+    : current ? L("Available balance") : L("Balance unavailable until synchronization completes.");
   $("#bal-spendable").replaceChildren(...(current
     ? [fmt(b.spendable, { unit: false }), el("span", { class: "unit" }, "OMT")]
     : ["–"]));
   $("#side-balance").textContent = current ? fmt(b.spendable) : "–";
+  if (saved) {
+    $("#bal-spendable").replaceChildren(fmt(saved.amount, { unit: false }), el("span", { class: "unit" }, "OMT"));
+    $("#side-balance").textContent = "≈ " + fmt(saved.amount);
+  }
   $("#send-available").textContent = current ? fmt(b.spendable) : "–";
   $("#bal-coins").textContent = !current
     ? L("Balance unavailable until synchronization completes.")

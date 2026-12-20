@@ -92,6 +92,7 @@ class Operator:
             credential = node.op()
             member = state["members"].get(credential)
             governance = {
+                "candidate": self.daemon.candidate.view(reg) if getattr(self.daemon, "candidate", None) else None,
                 "credential": credential,
                 "mandate_since": member["mandate_since"] if member else None,
                 "overdue": member["overdue"] if member else None,
@@ -146,6 +147,8 @@ class Operator:
             'pool': reg.service.summary(s) if reg.service is not None else None,
             'service': svc,
             'can_register_service': bool(p.open_service and node.worker.seed and self.pay.seed and svc is None),
+            'can_rejoin_service': bool(svc and svc.get('rejoin_enabled') and svc['status'] == 'service-exited'
+                                        and node.worker.seed and self.pay.seed),
             'can_exit_service': bool(svc and svc['status'] != 'service-exited'),
             'term': None if member is None else {
                 'status': s['ops'][cred]['status'], 'seat': seat, 'mandate_since': member['mandate_since'],
@@ -162,7 +165,11 @@ class Operator:
                 # v0.28: concrete wait reason (read-only, decides nothing)
                 'wait': self._transition_wait(led)},
             'applications': apps, 'can_endorse': seat in cfg.eligible and not p.objective_admission,
-            'can_apply': node.guardian_seed is not None and member is None and self.pay.seed is not None,
+            'can_apply': node.guardian_seed is not None and member is None and self.pay.seed is not None
+                         and not getattr(self.daemon, "candidate", None),
+            'can_prepare': bool(p.profile == "v32-adaptive-q7" and svc and svc["status"] == "full-reward"
+                                and not node.guardian_seed and not svc["qualification"]["linked_credentials"]
+                                and not (Path(self.daemon.dir) / "candidacy").exists()),
         }
 
     @staticmethod
@@ -179,7 +186,7 @@ class Operator:
         except Exception as e:  # noqa: BLE001 - never break the status page
             return {'phase': 'unknown', 'reason': str(e)}
 
-    def register_service(self, label):
+    def register_service(self, label, *, rejoin=False):
         from ..cli import service_registration
         node = self.daemon.node
         led = node.ledger
@@ -187,10 +194,10 @@ class Operator:
         require(node.worker.seed and self.pay.seed, 'service and payout keys must be on this node')
         require(type(label) is str and label.isascii() and 0 < len(label) <= 64, 'label')
         msg = service_registration({'service': node.worker.seed, 'payout': self.pay.seed}, led.chain,
-                                   led.reg.step, led.reg.head, led.reg.s['rounds'] + 10, label)
+                                   led.reg.step, led.reg.head, led.reg.s['rounds'] + 10, label, rejoin=rejoin)
         led.submit_change(msg['change'])
         self.daemon.route([('all', msg)])
-        return {'submitted': 'service_register', 'op': node.worker.op}
+        return {'submitted': msg['change']['kind'], 'op': node.worker.op}
 
     def exit_service(self):
         from ..core import pq
@@ -211,6 +218,22 @@ class Operator:
         msg = self.daemon.node.endorse(data['target'], data['credential'], data['decision'], data['reason'])
         self.daemon.route([('all', msg)])
         return {'status': 'locally-endorsed', 'seat': msg['endorsement']['seat']}
+
+    def prepare_candidate(self, data):
+        from .candidacy import prepare
+        node = self.daemon.node
+        require(fields(data, "chain service region") and data["chain"] == node.chain
+                and data["service"] == node.worker.op, "confirm local service and chain")
+        require(node.ledger.params.profile == "v32-adaptive-q7" and not node.guardian_seed
+                and not self.daemon.cfg["node"]["guardian_key"] and not node.ledger.halted
+                and self.settings["participate"] and self.open_view()["can_prepare"],
+                "active dedicated service node required")
+        require(data["region"] in dict(node.ledger.reg.geometry.regions), "unknown region")
+        require(not any(a.get("service") == node.worker.op for a in node.ledger.reg.s["ocgp"]["apps"].values()),
+                "application pending")
+        intent = prepare(self.daemon.dir, node.chain, node.worker.op, data["region"])
+        self.configure(dict(self.settings, opt_in=True))
+        return {"credential": intent["guardian"], "restart_required": True}
 
     def apply(self, data):
         """Guardian application signed with this node's guardian, payout and
@@ -299,10 +322,19 @@ class Operator:
         async def service_register(req):
             return jsonr(self.register_service(decode(req.body)))
 
+        @router.post('/api/service/rejoin')
+        async def service_rejoin(req):
+            require(decode(req.body) == 'rejoin', 'confirm rejoin')
+            return jsonr(self.register_service('rejoin', rejoin=True))
+
         @router.post('/api/service/exit')
         async def service_exit(req):
             require(decode(req.body) == 'exit', 'confirm exit')
             return jsonr(self.exit_service())
+
+        @router.post('/api/candidacy')
+        async def candidacy(req):
+            return jsonr(self.prepare_candidate(decode(req.body)))
 
         @router.post('/api/endorse')
         async def endorse(req):

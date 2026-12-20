@@ -63,6 +63,32 @@ class WalletService:
         return self.wallet
 
     # ------------------------------------------------------------- reading
+    def balance_preview(self):
+        """Display only. Never use a previous observation for coin selection."""
+        with self.mu:
+            return self.need().read_preview()
+
+    def _remember_balance(self, w, st, rows):
+        if st["sync"] not in ("synchronized", "verified-but-possibly-stale"):
+            return None
+        if any(r["state"] not in ("unspent-per-node", "stale-node-data", "spent-final",
+                                  "refunded", "spending-in-flight") or r["origin"] != "verified"
+               for r in rows):
+            return w.read_preview()
+        amount = sum(r["coin"]["amount"] for r in rows
+                     if r["state"] in ("unspent-per-node", "stale-node-data"))
+        old = w.read_preview()
+        if old and old["step"] > st["verified_step"]:
+            return None
+        if old and old["step"] == st["verified_step"] and old["amount"] == amount:
+            return old
+        preview = {"amount": amount, "step": st["verified_step"], "observed": int(time.time())}
+        try:
+            w.write_preview(preview)
+        except OSError:
+            pass  # An optional cache must never prevent access to the wallet.
+        return preview
+
     def overview(self) -> dict:
         with self.mu:
             w = self.need()
@@ -70,6 +96,8 @@ class WalletService:
             led = self.verifier.ledger
             addrs = w.addresses()
             rows = self.verifier.coins_of([a["key_id"] for a in addrs]) if led else []
+            st = self.verifier.state()
+            preview = self._remember_balance(w, st, rows)
             spendable = [r for r in rows if r["origin"] == "verified" and r["state"] == "unspent-per-node"]
             unverified = [r for r in rows if r["origin"] != "verified" and r["state"] == "unspent-per-node"]
             pending = []
@@ -84,7 +112,7 @@ class WalletService:
                                                                if o["owner"] not in w.seeds_by_owner()),
                                     "time": item["time"]})
             return {
-                "sync": st, "addresses": addrs,
+                "sync": st, "addresses": addrs, "preview": preview,
                 "balance": {"spendable": sum(r["coin"]["amount"] for r in spendable),
                             "unverified_incoming": sum(r["coin"]["amount"] for r in unverified),
                             "pending_outgoing": sum(p["amount"] for p in pending),

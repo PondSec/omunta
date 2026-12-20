@@ -3,15 +3,15 @@
 Margins are wide (half and double the predicted limit) so that scheduling
 jitter cannot flip the result; the boundary itself is measured by
 tools/v32/pocc_probe.py and documented in docs/v32/aq7/POCC.md."""
-import importlib.util
 import os
+import sys
+from pathlib import Path
 
 import pytest
 
-_spec = importlib.util.spec_from_file_location(
-    "pocc_probe", os.path.join(os.path.dirname(__file__), "..", "..", "tools", "v32", "pocc_probe.py"))
-PP = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(PP)
+# Spawned processes must be able to import the exact module owning prover_group.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "v32"))
+import pocc_probe as PP  # noqa: E402
 
 UP = 8_000_000            # 8 Mbit/s emulated uplink
 PROBE = 100_000           # bytes per probe

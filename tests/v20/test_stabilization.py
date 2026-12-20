@@ -216,3 +216,19 @@ def test_wallet_keeps_a_verified_spend_when_node_later_reports_unspent(tmp_path)
     [row] = restarted.coins_of([chain.owner])
     assert row['origin'] == 'verified' and row['state'] == 'conflicting-data'
     restarted.ledger.close()
+
+
+def test_wallet_rechecks_local_sealed_decision_without_fetching_transaction(tmp_path):
+    chain = Chain()
+    coin, *_ = chain.fund(1)
+    record = chain.decision(coin, 4)
+    tid = C.tx_id(record["tx"])
+    verifier = Verifier(str(tmp_path), "http://127.0.0.1:1", chain.ledger.chain)
+    verifier.ledger = chain.ledger
+    verifier.client.get = lambda _: pytest.fail("unexpected network fetch")
+    chain.ledger._apply_sealed_decisions([record])
+    assert verifier._verified_tx(tid)["final"]
+    assert verifier._known_spend(coin)["value"] == tid
+    verifier.tx_cache.clear()
+    chain.ledger.spent[coin["id"]]["qc"] = dict(record["qc"], value="00"*32)
+    assert not verifier._verified_tx(tid)["final"]

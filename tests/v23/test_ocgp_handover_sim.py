@@ -16,7 +16,7 @@ from ocgp_world import World
 
 @pytest.mark.parametrize("compact", [False, True])
 def test_open_payment_survives_certified_handover(tmp_path, monkeypatch, capsys, compact):
-    world = World(full=0)
+    world = World(full=0, **({"profile": "v24-open"} if compact else {}))
     if compact:
         monkeypatch.setenv("OMUNTA_RESEARCH_SEAL_REFS", world.chain)
     net = sim.SimNet(start=1000)
@@ -123,6 +123,8 @@ def test_open_payment_survives_certified_handover(tmp_path, monkeypatch, capsys,
             assert cs[0][0] not in archive.reg.fee_proofs.by_coin
             seal = next(r["body"]["change"] for r in observer.records
                         if (r["body"]["change"] or {}).get("kind") == "seal")
+            assert seal["service_upgrade"] == "grace-rejoin-v1"
+            assert archive.reg.s["service_pool"]["upgrade_until"] == auditor.upgrade_until > 0
             assert all(p in seal["proofs"] for p in ps)
             restarted = net.nodes["successor"]
             restarted.ledger.close()
@@ -132,7 +134,7 @@ def test_open_payment_survives_certified_handover(tmp_path, monkeypatch, capsys,
             with monkeypatch.context() as patch:
                 patch.setenv("OMUNTA_RESEARCH_SEAL_REFS", "00"*32)
                 legacy = Ledger(world.genesis)
-                with pytest.raises(Reject, match="fee references disabled"):
+                with pytest.raises(Reject, match="invalid service upgrade"):
                     for record in observer.records:
                         legacy._apply_registry(record)
             output = coins.output_coins(payment)[0]

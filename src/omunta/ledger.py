@@ -353,6 +353,10 @@ class Ledger:
                   "reports": [[seat, reports[seat]["claims"], reports[seat]["sig"]] for seat in sorted(reports)],
                   "proofs": [best[k][1] for k in sorted(best)]}
         try:
+            if (self.reg.service is not None and self.reg.fee_proofs is not None
+                    and "upgrade_until" not in self.reg.s["service_pool"]
+                    and any("fee_proof" in p for p in change["proofs"])):
+                change["service_upgrade"] = "grace-rejoin-v1"
             encode(change)
         except Reject:
             self.ocgp_transport_blocker = "seal exceeds canonical message limits"
@@ -852,6 +856,15 @@ class Ledger:
     def _after_ocgp(self, eff: dict, *, persist: bool) -> None:
         ch = eff.get("change") or {}
         o = self.reg.s["ocgp"]
+        # Different endorsement subsets can certify the same application.
+        # Removing only the winning bytes leaves other variants triggering
+        # empty registry views until each node happens to lead. A decided
+        # or expired application cannot be voted on again.
+        if self.mem_change:
+            self.mem_change = {
+                k: v for k, v in self.mem_change.items()
+                if v["kind"] not in ("admit", "decline") or v["app"] in o["apps"]
+            }
         if ch.get("kind") == "seal":
             if persist:
                 self._apply_sealed_decisions(ch.get("decided", []))
