@@ -29,18 +29,44 @@ async function get(path) {
 function coinRow(c) {
   return row(link('coin/'+c.id,short(c.id)),link('address/'+c.owner,short(c.owner)),money(c.amount))
 }
+// Public fields of the pinned launch document. No operator endpoints.
+const genesis = {
+  "chain": "626d4b8364b810add815398e659ab94516892a5ffa6103d5593d10a52538635b",
+  "sha256": "a047db9ae42d53d0ad63a0c7631f266bfc94c386ce5f96aeffebf020545e1eee",
+  "start": 1797707382,
+  "protocol": "OMUNTA/v0.19",
+  "profile": "v32-adaptive-q7",
+  "regions": 7,
+  "seats": 28,
+  "seconds": 300,
+  "reward": 2000000000,
+  "limit": 1681679994534540,
+  "premine": 0,
+  "founder": 0
+}
 async function details(kind,id,cursor) {
   const d = el('div',link('','← Übersicht'))
   const title = text => d.append(el('h2',text),el('code',id))
-  if (kind==='step' && num.test(id)) {
-    const s = (await get('registry/steps?from='+id+'&limit=1')).records[0]
+  if (kind==='genesis') {
+    const start = new Date(genesis.start*1000).toISOString().replace('T',' ').replace('.000Z',' UTC')
+    d.append(el('h2','Genesis'),el('p','Die Startdaten des Testnetzes wurden vor dem ersten Registerschritt festgelegt.'),
+      row('Start',start),row('Fingerabdruck',el('code',genesis.chain)),
+      row('Protokoll',genesis.protocol),row('Profil',genesis.profile),
+      row('Regionen',genesis.regions),row('Sitze zum Start',genesis.seats),
+      row('Rundendauer',genesis.seconds+' Sekunden'),row('Anfangsvergütung',money(genesis.reward)),
+      row('Maximale Menge',money(genesis.limit)),row('Vorab erzeugt',money(genesis.premine)),
+      row('Gründeranteil',money(genesis.founder)),row('SHA-256 der Datei',el('code',genesis.sha256)),
+      box('pages',link('page/0','Erste Einträge'),link('step/0','Registerschritt #0 →')))
+  } else if (kind==='step' && num.test(id)) {
+    const {records:[s],total:sTotal} = await get('registry/steps?from='+id+'&limit=1')
     if (!s || s.step!==Number(id)) throw new Error('Schritt noch nicht vorhanden.')
     title('Registerschritt '+id)
     d.append(row('Prüfwert',s.value),row('Ansicht',s.view),row('Auszahlungen',s.claims),
       row('Gebühreneinträge',s.fees),row('Nachweise',s.evidence),row('Änderung',s.change || '—'),
       row('Unterzeichner',s.signers.join(', ')))
     if (s.round) d.append(row('Zeitfenster',s.round.slot),row('Vergütung',money(s.round.reward)),row('Service-Beiträge',s.round.service))
-    if (+id) d.append(link('step/'+(+id-1),'← Vorheriger Schritt'))
+    d.append(box('pages',+id ? link('step/'+(+id-1),'← Schritt #'+(+id-1)) : link('genesis','← Genesis'),
+      +id+1 < sTotal ? link('step/'+(+id+1),'Schritt #'+(+id+1)+' →') : ''))
   } else if (kind==='tx' && hex.test(id)) {
     const t = await get('tx/'+id)
     title('Zahlung')
@@ -92,13 +118,16 @@ async function render(refresh=false) {
       const fresh = Date.now()/1000-m.sampled < 180 && m.current
       view.append(box('metrics',metric('Registerstand',steps.total),metric('Runden',s.rounds),
         metric('Aktive Guardians',fresh?m.guardians:'—'),metric('Ausgegeben',money(s.issued))))
-      const left = box('panel',el('h2','Registerschritte'),row('Schritt','Ereignis','Signaturen'))
+      const left = box('panel',box('registerTitle',el('h2','Registerschritte'),link('genesis','Genesis ↗')),row('Schritt','Ereignis','Signaturen'))
       const right = box('panel',el('h2','Zahlungen'),row('Transaktion','Status','Ausgänge¹'))
       const items=steps.records.slice(-12).reverse()
       for (const r of items) left.append(row(link('step/'+r.step,'#'+r.step),
         r.round?'Zeitfenster '+r.round.slot:r.change|| (r.claims?'Auszahlung':'Register'),r.signers.length))
       const first=items.at(-1)?.step
-      left.append(box('pages',first?link('page/'+Math.max(0,first-12),'← Ältere'):'',page?link('','Neueste →'):''))
+      if (first===0) left.append(row(link('genesis','Genesis'),'Netzstart','—'))
+      left.append(box('pages',first ? link('page/'+Math.max(0,first-12),'← Ältere') : '',
+        first ? link('page/0','Zum Anfang') : '',
+        page ? link(first+24<steps.total?'page/'+(first+12):'',first+24<steps.total?'Neuere →':'Neueste →') : ''))
       const payments=[...t.pending,...t.recent]
       const offset=kind==='payments' && num.test(id)?Number(id):0
       for (const r of payments.slice(offset,offset+12)) right.append(row(link('tx/'+r.txid,short(r.txid)),
@@ -109,7 +138,7 @@ async function render(refresh=false) {
     }
     if (key!==serial) return
     $(detail?'#detail':'#data').replaceChildren(view)
-    $('#status').textContent='Ein Full Node · Abfrage '+new Date().toLocaleTimeString('de-DE')+' · Test-OMT ohne Geldwert'
+    $('#status').textContent=kind==='genesis'?'Genesis · Test-OMT ohne Geldwert':'Ein Full Node · Abfrage '+new Date().toLocaleTimeString('de-DE')+' · Test-OMT ohne Geldwert'
   } catch(e) {
     if (key===serial) $('#status').textContent=refresh?'Aktualisierung fehlgeschlagen · Anzeige eventuell veraltet':e.message
     if (!refresh && key===serial) $('#detail').replaceChildren(link('','← Übersicht'))
@@ -118,6 +147,10 @@ async function render(refresh=false) {
 $('form').onsubmit=async e=>{
   e.preventDefault()
   const id=$('input').value.trim().toLowerCase()
+  if (['genesis',genesis.chain,genesis.sha256].includes(id)) {
+    location.hash='testnet/genesis'
+    return
+  }
   let kind=num.test(id)?'step':/^omt[a-f0-9]{72}$/.test(id)?'address':null
   if (hex.test(id)) {
     const key=serial

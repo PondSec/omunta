@@ -78,3 +78,19 @@ entrypoint ran as an unprivileged observer outside Docker with an alternate
 local port. It downloaded genesis, core and dependencies, established 31
 contacts and reached Ready True at step 416. The temporary service ran for
 91 seconds and peaked at 245.3 MiB. No service account was registered.
+
+## Explorer releases
+
+Run `python3 tools/portal/explorer.py dist`. Upload the generated assets first.
+Verify each public response against the staged bytes before atomically switching
+the explorer root to dist/explorer/index.html. Revalidate the HTML on each visit
+and retain previous assets for open tabs. The CDN previously allowed four hours
+of caching for mutable CSS and JavaScript URLs. Each changed file now gets a
+new URL. Reload and network switching were checked in WebKit, Chromium and Firefox.
+
+[Genesis](https://explorer.pondsec.com/#testnet/genesis) precedes certified
+step 0, a service registration. The explorer includes selected fields from the
+pinned launch document, checked with omunta.core.genesis.validate. Both the
+network fingerprint and the file digest resolve to the genesis view. Keep the
+original seat count separate from the live active count. No operator endpoint
+or key is included in this view.

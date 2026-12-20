@@ -123,3 +123,35 @@ def test_compose_download(tmp_path):
         assert z.getinfo("Wallet.command").external_attr >> 16 & 0o100
         assert b"127.0.0.1:8650:8650" in z.read("compose.yaml")
         assert b"start.py link" in z.read("Wallet.cmd")
+
+
+def test_explorer_cache_and_genesis(tmp_path):
+    import json
+    from shutil import copyfile
+    build = runpy.run_path(str(root/"tools/portal/explorer.py"))["build"]
+    source, output = tmp_path/"src", tmp_path/"dist"
+    for filename in ("assets/style.css", "assets/mode.js", "explorer/app.js",
+                     "explorer/index.html", "explorer/style.css"):
+        (source/filename).parent.mkdir(exist_ok=True, parents=True)
+        copyfile(root/"site"/filename, source/filename)
+    app = (source/"explorer/app.js").read_text()
+    launch = json.loads(app.split("const genesis = ", 1)[1].split("async function details", 1)[0])
+    assert launch["chain"] == join["CHAIN"] and launch["sha256"] == join["GENESIS"]
+    assert set(launch) == {"chain", "sha256", "start", "protocol", "profile", "regions",
+                           "seats", "seconds", "reward", "limit", "premine", "founder"}
+
+    def publish():
+        build(output, source)
+        html = (output/"explorer/index.html").read_text()
+        refs = set(re.findall(r'"/(assets/explorer-[^"]+)"', html))
+        assert len(refs) == 4
+        for path in refs:
+            assert hashlib.sha256((output/path).read_bytes()).hexdigest()[:20] in path
+        return refs
+
+    before = publish()
+    css = source/"explorer/style.css"
+    css.write_text(css.read_text()+"\n/* next version */\n")
+    after = publish()
+    assert len(before & after) == 3
+    assert all((output/path).exists() for path in before | after)

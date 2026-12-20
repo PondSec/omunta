@@ -49,3 +49,6 @@ form button{padding:.68rem 1.35rem;border:0;border-radius:9px;background:var(--a
 footer .shell{flex-wrap:wrap}
 @media(max-width:1000px){.columns{grid-template-columns:1fr;gap:.5rem}.metrics{grid-template-columns:1fr 1fr}.query{align-items:flex-start;flex-direction:column}form{width:100%}}
 @media(max-width:620px){.mast{flex-wrap:wrap;gap:.65rem}.brand{font-size:1.1rem}#network{order:3;flex:1 0 100%;justify-content:center}.row,form{gap:.4rem}.row,.panel .row a,.badge{font-size:.79rem}.metrics{gap:1rem}.counter span{font-size:.88rem}form button{padding:.55rem .7rem}.badge:before{display:none}.panel:last-child .row>:first-child{flex:1}.panel .row:nth-child(2){font-size:.75rem}}
+.registerTitle{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+.registerTitle a{font-size:.92rem}
+#detail .row code{margin:0;font: .9rem/1.5 var(--mono);overflow-wrap:anywhere}
