@@ -29,7 +29,7 @@ server.listen(0, '127.0.0.1', async () => {
       path: out, format: 'A4', printBackground: true, preferCSSPageSize: true,
       displayHeaderFooter: true,
       headerTemplate: '<span></span>',
-      footerTemplate: '<div style="width:100%;font-size:8px;color:#777;padding:0 19mm;display:flex;justify-content:space-between;font-family:Helvetica,Arial,sans-serif"><span>Omunta · Research draft 1.0 · Joshua Pond</span><span class="pageNumber"></span></div>',
+      footerTemplate: '<div style="width:100%;font-size:8px;color:#777;padding:0 19mm;display:flex;justify-content:space-between;font-family:Helvetica,Arial,sans-serif"><span>Omunta · Research draft 2.0 · Joshua Pond</span><span class="pageNumber"></span></div>',
     });
     console.log('wrote', out);
   } finally {

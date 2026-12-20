@@ -1,0 +1,111 @@
+{
+  "simulation": [
+    {
+      "seed": 21,
+      "loss": 0.0,
+      "banned": 31,
+      "heads": 1,
+      "ban_ms": 732.16,
+      "detect_ms": 35.07,
+      "spread_ms": 287.31
+    },
+    {
+      "seed": 22,
+      "loss": 0.0,
+      "banned": 0,
+      "heads": 1,
+      "ban_ms": null,
+      "detect_ms": null,
+      "spread_ms": null
+    },
+    {
+      "seed": 23,
+      "loss": 0.0,
+      "banned": 31,
+      "heads": 1,
+      "ban_ms": 724.61,
+      "detect_ms": 47.48,
+      "spread_ms": 274.91
+    },
+    {
+      "seed": 24,
+      "loss": 0.02,
+      "banned": 31,
+      "heads": 1,
+      "ban_ms": 727.19,
+      "detect_ms": 35.7,
+      "spread_ms": 469.91
+    },
+    {
+      "seed": 25,
+      "loss": 0.05,
+      "banned": 31,
+      "heads": 2,
+      "ban_ms": 10049.71,
+      "detect_ms": 37.59,
+      "spread_ms": 255.36
+    },
+    {
+      "seed": 26,
+      "loss": 0.05,
+      "banned": 31,
+      "heads": 1,
+      "ban_ms": 5053.09,
+      "detect_ms": 44.35,
+      "spread_ms": 495.59
+    },
+    {
+      "seed": 27,
+      "loss": 0.1,
+      "banned": 31,
+      "heads": 2,
+      "ban_ms": 6043.21,
+      "detect_ms": 38.92,
+      "spread_ms": 473.54
+    },
+    {
+      "seed": 35,
+      "loss": 0.0,
+      "banned": 31,
+      "heads": 1,
+      "ban_ms": 721.77,
+      "detect_ms": 22.54,
+      "spread_ms": 264.0
+    }
+  ],
+  "relay": [
+    {
+      "mode": "control",
+      "dropped": 0,
+      "initial": 31,
+      "confirmed": 31,
+      "once": 31,
+      "last_ms": 278.6,
+      "conserved": 31,
+      "agree": true,
+      "bans": 0
+    },
+    {
+      "mode": "single",
+      "dropped": 30,
+      "initial": 0,
+      "confirmed": 0,
+      "once": 0,
+      "last_ms": null,
+      "conserved": 31,
+      "agree": true,
+      "bans": 0
+    },
+    {
+      "mode": "alternate",
+      "dropped": 30,
+      "initial": 0,
+      "confirmed": 31,
+      "once": 31,
+      "last_ms": 3275.7,
+      "conserved": 31,
+      "agree": true,
+      "bans": 0
+    }
+  ]
+}

@@ -50,7 +50,7 @@ assumptions, that a payment is final.
 * **Self-healing.** Nodes that lose their ledger rebuild it from certified fragments.
 
 The central open problem is stated plainly: a signature proves which key voted, not who
-controls it. See the whitepaper, Section 6, and [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
+controls it. See the whitepaper, Section 3, and [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
 
 ## Status
 
@@ -180,7 +180,7 @@ omunta net status --api http://127.0.0.1:18649
 
 | Document | Content |
 |---|---|
-| [Whitepaper](docs/whitepaper/omunta-whitepaper.md) | design, proofs, monetary policy, limits |
+| [Whitepaper](docs/whitepaper/omunta-whitepaper.md) | draft 2.0 · AQ7 proof, PoCC, payment and election measurements |
 | [docs/README.md](docs/README.md) | index of all protocol documents and research reports |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | components, state machines, data flow |
 | [docs/v19/PROTOCOL.md](docs/v19/PROTOCOL.md) | normative base protocol |

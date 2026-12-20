@@ -6,7 +6,7 @@
 <meta name="color-scheme" content="light dark">
 <meta name="author" content="Joshua Pond">
 <meta name="description" content="Omunta whitepaper: Regional quorums
-for digital cash without mining and without staking">
+for digital cash without mining or staking">
 <title>Omunta – Whitepaper</title>
 <link rel="icon" href="/assets/favicon.png" type="image/png">
 <link rel="stylesheet" href="/assets/style.css">
@@ -22,7 +22,7 @@ for digital cash without mining and without staking">
    Omunta
   </a>
   <div class="tools">
-   <a class="lang" href="/whitepaper/omunta-whitepaper.pdf" download>PDF</a>
+   <a class="lang" href="/whitepaper/omunta-whitepaper.pdf?v=2" download>PDF</a>
    <button class="mode" type="button" role="switch" aria-label="Dark mode" aria-checked="false">
     <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
     <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg>
@@ -35,809 +35,323 @@ for digital cash without mining and without staking">
  <img class="logo black" src="/assets/black.webp" alt="" aria-hidden="true">
  <img class="logo white" src="/assets/white.webp" alt="" aria-hidden="true">
  <h1>Omunta</h1>
- <p class="subtitle">Regional quorums for digital cash without mining
-and without staking</p>
+ <p class="subtitle">Regional quorums for digital cash without mining or
+staking</p>
  <p class="byline">Joshua Pond</p>
- <p class="date">Research draft 1.0 · December 2026</p>
+ <p class="date">Research draft 2.0 · 20 December 2026</p>
 </header>
 <section class="abstract" aria-label="Abstract">
 <h2>Abstract</h2>
-<p>Omunta is a research project for a digital cash system in which
-payments are finalised by certificates from a known set of equal voting
-seats instead of by proof of work or by coin-weighted stake. Each coin
-is its own small consensus object, so unrelated payments never have to
-be ordered against each other. The seats are grouped into seven regions,
-and a quorum rule called Adaptive Q7 limits how strongly missing votes
-may concentrate in any five regions. For a fixed configuration we prove
-that two valid quorums share seats in at least three regions, and we
-count exactly which failure patterns still allow progress. All
-signatures are post-quantum (ML-DSA-65). The monetary policy is fixed at
-genesis: no premine, no founder share, no sale, a hard cap of
-16,816,799.94534540 units, and no coins are ever burned. Rewards go to
-seats and to full nodes that deliver verifiable service, never in
-proportion to coin holdings. The central open problem is stated plainly:
-a signature proves which key voted, not who controls the key. We
-describe Proof of Continuous Capacity, a resource-based admission
-experiment, and the limits of what it can and cannot show. Omunta runs
-only in private laboratory networks. There is no public network, no
-token and no trading.</p>
+<p>Can a recipient verify a payment without relying on a race for hash
+power or a vote weighted by wealth? Omunta assigns one vote to each
+Guardian seat. Adaptive Q7 constrains which seats must agree. Proof of
+Continuous Capacity (PoCC) is a separate experiment in limiting how many
+seats one operator can pursue. With 28 configured seats, two valid
+quorums share at least ten seats, including at least two in each of
+three regions. The crucial uncertainty is who controls those seats. We
+report the proof, a capacity experiment and measurements from a research
+testnet.</p>
 </section>
 <nav class="toc" aria-label="Contents">
 <h2>Contents</h2>
 <ul>
-<li><a href="#why-another-design" id="toc-why-another-design">1 Why
-another design?</a></li>
-<li><a href="#system-overview" id="toc-system-overview">2 System
-overview</a></li>
-<li><a href="#coins-and-payments" id="toc-coins-and-payments">3 Coins
-and payments</a></li>
-<li><a href="#regional-quorums-adaptive-q7"
-id="toc-regional-quorums-adaptive-q7">4 Regional quorums: Adaptive
-Q7</a></li>
-<li><a href="#cryptography" id="toc-cryptography">5
-Cryptography</a></li>
-<li><a href="#who-holds-the-seats" id="toc-who-holds-the-seats">6 Who
-holds the seats?</a></li>
-<li><a href="#monetary-policy" id="toc-monetary-policy">7 Monetary
-policy</a></li>
-<li><a href="#rewards-for-verification"
-id="toc-rewards-for-verification">8 Rewards for verification</a></li>
-<li><a href="#recovery-and-storage" id="toc-recovery-and-storage">9
-Recovery and storage</a></li>
-<li><a href="#implementation-and-evidence"
-id="toc-implementation-and-evidence">10 Implementation and
-evidence</a></li>
-<li><a href="#limitations" id="toc-limitations">11 Limitations</a></li>
-<li><a href="#status-and-next-steps" id="toc-status-and-next-steps">12
-Status and next steps</a></li>
-<li><a href="#references" id="toc-references">References</a></li>
+<li><a href="#what-a-recipient-verifies"
+id="toc-what-a-recipient-verifies">1 What a recipient verifies</a></li>
+<li><a href="#adaptive-q7-and-the-cost-of-overlap"
+id="toc-adaptive-q7-and-the-cost-of-overlap">2 Adaptive Q7 and the cost
+of overlap</a></li>
+<li><a href="#who-gets-a-vote" id="toc-who-gets-a-vote">3 Who gets a
+vote?</a></li>
+<li><a href="#what-happened-on-the-testnet"
+id="toc-what-happened-on-the-testnet">4 What happened on the
+testnet</a></li>
+<li><a href="#the-next-test" id="toc-the-next-test">5 The next
+test</a></li>
 </ul>
 </nav>
-<section id="why-another-design" class="level1">
-<h1>1 Why another design?</h1>
-<p>A digital signature proves that a key authorised a payment. It does
-not stop the same key from signing a second, conflicting payment of the
-same money. Every electronic cash system therefore needs a rule by which
-the recipients agree on at most one use of each unit.</p>
-<p>Bitcoin solves this with a single history secured by proof of work
-[1]. Its security rests on the share of global hash power that honest
-miners control. That design has held up for more than fifteen years, but
-it ties security to energy expenditure and to specialised hardware, and
-the reward goes to whoever can afford the most of both. Proof-of-stake
-systems replace energy with locked capital. There, influence over
-consensus grows with the amount of coins a participant holds.</p>
-<p>Omunta explores a third starting point that is older than both:
-Byzantine quorum systems [2]. A known set of voting seats signs
-decisions, and any two sufficiently large signer sets are guaranteed to
-overlap in honest members. A recipient can then check a single
-certificate and know, under stated assumptions, that a payment is final.
-No mining, no stake and no ordering of unrelated payments are
-needed.</p>
-<p>The price of this approach is well known and is the main subject of
-this paper. It moves trust onto the question of <strong>who holds the
-seats</strong>. Quorum arithmetic counts keys. It cannot see whether ten
-keys belong to ten people or to one. Omunta therefore treats seat
-admission, rotation and resource qualification as first-class research
-problems, and it reports where they remain unsolved.</p>
-<section id="design-goals" class="level2">
-<h2>1.1 Design goals</h2>
-<p>Omunta is guided by the following goals. The status column shows
-where the project actually stands today.</p>
+<section id="what-a-recipient-verifies" class="level1">
+<h1>1 What a recipient verifies</h1>
+<p>Suppose Alice signs two payments spending the same coin. Both
+signatures can be valid. Bob needs evidence that the network can commit
+to at most one of them.</p>
+<p>Each coin is a one-use consensus object. Its Guardians run a
+view-based protocol with rotating leaders, prepare, pre-commit and
+commit phases. A vote binds the network, configuration, object, step,
+view, phase and value. Honest Guardians persist their signing decisions
+across restarts. A timeout changes the view without reducing the
+threshold.</p>
+<p>Bob checks ownership, conservation of value and a commit certificate
+for <strong>every</strong> input against the appropriate seat
+configuration. All inputs must commit to the same transaction before any
+output exists. If a competing payment wins an input, already committed
+inputs of the failed payment return to their owners as new coins. An
+unresolved input can delay settlement. Unrelated coins need no common
+transaction order.</p>
+<section id="what-still-needs-agreement" class="level2">
+<h2>What still needs agreement</h2>
+<p>One ordered register covers issuance, fees, rewards and changes of
+membership. This shared dependency matters. In a field run the register
+advanced while a handover blocked coin voting. A moving register alone
+cannot tell Bob whether he can spend a coin.</p>
+<p>The reference implementation uses ML-DSA-65 for signatures and
+ML-KEM-768 for memo key encapsulation. These choices do not establish
+the security of the protocol as a whole. Test units have no monetary
+value.</p>
+</section>
+</section>
+<section id="adaptive-q7-and-the-cost-of-overlap" class="level1">
+<h1>2 Adaptive Q7 and the cost of overlap</h1>
+<p>The test configuration has seven logical regions of four seats each.
+Region labels constrain voting. They carry no evidence of location or
+ownership. For a signer set <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span></span></span></span>, let
+<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> count its seats in region <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span>. Cap each deficit at three and sort in
+descending order. A certificate requires both conditions</p>
+<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">min</span><span class="mopen">(</span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">4</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">∣</span><span class="mord mathnormal">Q</span><span class="mord">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3.2149em;vertical-align:-1.4138em;"></span><span class="mord">19</span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.8011em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">5</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.4138em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.5198em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mopen mtight">(</span><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span><span class="mclose mtight">)</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3552em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7.</span></span></span></span></span></p>
+<p><strong>Claim.</strong> In one fixed configuration any two quorums
+share at least ten seats. At least three regions each contain two or
+more shared seats.</p>
+<p><strong>Proof.</strong> Two sets of at least 19 among 28 share at
+least <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">38</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">28</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">10</span></span></span></span> seats. If a region has
+fewer than two shared seats, the two sets together miss at least three
+votes there. Capping each deficit at three preserves that lower bound.
+Five such regions would therefore contribute at least 15 missing votes
+across the two sets. The rule permits at most 14. Hence at most four
+regions can have fewer than two shared seats.</p>
+<p>If signatures cannot be forged and at most nine seats can commit
+conflicting values, the intersection contains an honest seat. This
+excludes conflicting commits for the same object and step under the
+signing rule. The argument does not cover changes of configuration or
+establish progress.</p>
+<section id="when-twenty-votes-can-still-fail" class="level2">
+<h2>When twenty votes can still fail</h2>
+<p>Losing two whole regions leaves 20 seats and a capped deficit of six.
+Losing two seats in each of four regions also leaves 20, but the deficit
+rises to eight. Only the first set can certify.</p>
 <table>
-<colgroup>
-<col style="width: 50%" />
-<col style="width: 50%" />
-</colgroup>
 <thead>
-<tr class="header">
-<th>Goal</th>
-<th>Status in December 2026</th>
+<tr>
+<th style="text-align: right;">Missing seats</th>
+<th style="text-align: right;">Possible sets</th>
+<th style="text-align: right;">Sets allowing a quorum</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
-<td>Finality by certificate, checkable by the recipient</td>
-<td>implemented in the lab</td>
-</tr>
-<tr class="even">
-<td>No proof of work, no proof of stake, no special hardware</td>
-<td>holds by construction</td>
-</tr>
-<tr class="odd">
-<td>Voting power never proportional to coin holdings</td>
-<td>holds by construction</td>
-</tr>
-<tr class="even">
-<td>Post-quantum signatures for all votes and coins</td>
-<td>implemented (ML-DSA-65)</td>
-</tr>
-<tr class="odd">
-<td>Monetary policy fixed at genesis, no discretionary minting</td>
-<td>implemented, tested to the atom</td>
-</tr>
-<tr class="even">
-<td>Rewards for verifiable service, including for full nodes</td>
-<td>implemented in lab profiles, not final</td>
-</tr>
-<tr class="odd">
-<td>Recovery of lost node state from the network</td>
-<td>implemented in the lab</td>
-</tr>
-<tr class="even">
-<td>Open, Sybil-resistant admission of seat holders</td>
-<td><strong>open research problem</strong></td>
-</tr>
-<tr class="odd">
-<td>Operation by independent operators on separate machines</td>
-<td><strong>not yet tested</strong></td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="minimal-governance" class="level2">
-<h2>1.2 Minimal governance</h2>
-<p>Omunta is meant to run with as little governance as possible. There
-is no foundation that can change the rules, no on-chain voting by coin
-holders and no emergency key. The monetary parameters, the quorum
-geometry and the protocol identifier are bound into the genesis
-fingerprint. A different rule set is a different network with a
-different genesis, not an upgrade decided by a committee. Seats are
-equal; nobody can buy a heavier vote. What remains as governance is the
-admission and replacement of seat holders, and Section 6 shows why that
-part cannot simply be wished away.</p>
-</section>
-</section>
-<section id="system-overview" class="level1">
-<h1>2 System overview</h1>
-<p>Omunta has four kinds of participants.</p>
-<ul>
-<li><strong>Wallets</strong> hold keys and build payments. Keys never
-leave the wallet process.</li>
-<li><strong>Guardians</strong> are nodes that hold a registered seat and
-sign votes. A seat is one equal vote. Guardians are grouped into
-regions.</li>
-<li><strong>Full nodes</strong> verify and relay everything, store data
-and can deliver stored fragments to others. Holding a copy of the ledger
-does not grant a vote.</li>
-<li><strong>Explorers</strong> show the verified state of one node in
-read-only form.</li>
-</ul>
-<p>A recipient needs a trusted genesis file and the chain of certified
-configurations that follow from it. With these, it can check every
-certificate offline.</p>
-<pre><code>          TLS 1.3 + ML-DSA handshake (P2P)
-  ┌──────────┐   ┌──────────┐   ┌──────────┐   ┌───────────┐
-  │ guardian │───│ guardian │───│ guardian │───│ full node │
-  └──────────┘   └──────────┘   └──────────┘   └─────┬─────┘
-                                     local read API  │
-                               ┌──────────────┬──────┴───────┐
-                               │    wallet    │   explorer   │
-                               │ (keys local) │  (read-only) │
-                               └──────────────┴──────────────┘</code></pre>
-<p>The reference implementation is written in Python. The node is
-<code>omuntad</code>; the command line tool <code>omunta</code> handles
-keys, genesis ceremonies and administration; <code>omunta-wallet</code>
-and <code>omunta-explorer</code> are local web interfaces bound to
-<code>127.0.0.1</code>.</p>
-</section>
-<section id="coins-and-payments" class="level1">
-<h1>3 Coins and payments</h1>
-<section id="coins-as-one-shot-consensus-objects" class="level2">
-<h2>3.1 Coins as one-shot consensus objects</h2>
-<p>A coin consists of an identifier, an owner key identifier, an integer
-amount and an origin (<code>claim</code>, <code>tx</code> or
-<code>refund</code>). A transaction names a set of distinct input coins
-<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">I</span></span></span></span>, an ordered list of outputs <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">O</span></span></span></span> and a fee <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span></span></span></span>. All amounts are integers of atoms, with
-<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord">1</span><span class="mspace"> </span><span class="mord text"><span class="mord">OMT</span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8141em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">8</span></span></span></span></span></span></span></span></span></span></span> atoms. A
-transaction is valid only if value is conserved:</p>
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.3717em;vertical-align:-1.3217em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.8557em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">c</span><span class="mrel mtight">∈</span><span class="mord mathnormal mtight" style="margin-right:0.0785em;">I</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.3217em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mopen">(</span><span class="mord mathnormal">c</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8889em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.1076em;">f</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:3.3748em;vertical-align:-1.4138em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.961em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.386em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">∣</span><span class="mord mathnormal mtight" style="margin-right:0.0278em;">O</span><span class="mord mtight">∣</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.4138em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">v</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0278em;">O</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:-0.0278em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2861em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mord">.</span></span><span class="tag"><span class="strut" style="height:3.3748em;vertical-align:-1.4138em;"></span><span class="mord text"><span class="mord">(</span><span class="mord"><span class="mord">1</span></span><span class="mord">)</span></span></span></span></span></span></p>
-<p>Each input carries an ML-DSA-65 signature of its owner over the
-network identifier and the transaction identifier.</p>
-<p>The key idea is that <strong>every coin is decided on its
-own</strong>. Guardians vote, per input coin, on which transaction
-spends it. A coin is a one-shot consensus object: once a quorum has
-committed a value for it, no other value can be committed for the same
-coin. Payments that touch different coins never have to be placed in a
-global order, so they do not compete for space in a common block.</p>
-</section>
-<section id="deciding-an-input" class="level2">
-<h2>3.2 Deciding an input</h2>
-<p>For each input, guardians run a view-based protocol in the style of
-HotStuff with rotating leaders: a proposal supported by a quorum of
-view-change messages, followed by prepare, pre-commit and commit. Every
-vote binds the object, step, configuration, view, phase and value. A
-persistent sign-once and commit-once journal on every guardian forbids
-an honest seat from committing two different values for the same object
-and step, even across restarts. Thresholds never drop on timeouts.</p>
-</section>
-<section id="multi-input-payments-and-refunds" class="level2">
-<h2>3.3 Multi-input payments and refunds</h2>
-<p>A payment with several inputs needs a commit certificate for every
-input. Only when all inputs are committed to the same transaction do its
-outputs come into existence. If one input is committed to a different
-transaction, the payment fails, and every input that was already bound
-to it is returned to its previous owner as a new coin of equal value
-(origin <code>refund</code>). Until every decision is known, a recipient
-must assume neither success nor refund. In the base profile a
-transaction has at most 8 inputs and 16 outputs.</p>
-</section>
-<section id="the-registry-chain" class="level2">
-<h2>3.4 The registry chain</h2>
-<p>Everything that cannot be expressed as an independent coin decision
-runs on one serial <strong>registry chain</strong>: emission rounds,
-reward accounting, fees, the recycling pool, membership changes and
-discipline. Its steps are certified by the same guardians. Every
-membership change creates a new registry version and a new configuration
-digest. Certificates are always checked against the version they name,
-so later changes never invalidate history.</p>
-</section>
-</section>
-<section id="regional-quorums-adaptive-q7" class="level1">
-<h1>4 Regional quorums: Adaptive Q7</h1>
-<section id="why-regions" class="level2">
-<h2>4.1 Why regions?</h2>
-<p>A plain two-thirds threshold guarantees that two quorums overlap in
-enough seats. It says nothing about <em>where</em> the overlap lies. If
-the overlap may sit entirely inside one group of machines that fail or
-are captured together, the guarantee is weaker in practice than the
-arithmetic suggests. Omunta therefore assigns seats to seven regions
-recorded in the registry and adds a second condition on how missing
-votes may be distributed.</p>
-<p>A region label is a registry entry, not a proof of geographic
-separation or of independent operators. The rule makes a statement about
-labelled groups of keys. Whether those groups are truly independent is a
-separate question (Section 6).</p>
-</section>
-<section id="the-rule" class="level2">
-<h2>4.2 The rule</h2>
-<p>The base profile of the reference node uses a simpler dual-floor
-rule: a flat supermajority plus a minimum number of regions. Adaptive Q7
-is the regional rule studied in the current research profiles
-(<code>v28-q7</code>, <code>v32-adaptive-q7</code>); at 28 seats
-Adaptive Q7 is identical to the earlier Q7 rule.</p>
-<p>A configuration has seven regions with <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> seats each, where <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span> is a positive multiple of four. All
-parameters are computed from the configuration alone:</p>
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">7</span><span class="mord mathnormal">n</span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.2223em;vertical-align:-0.35em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size1">⌊</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8723em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">3</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span><span class="mord mathnormal mtight" style="margin-right:0.109em;">N</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size1">⌋</span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.2223em;vertical-align:-0.35em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size1">⌊</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8723em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">10</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">3</span><span class="mord mathnormal mtight" style="margin-right:0.109em;">N</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size1">⌋</span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span></span><span class="tag"><span class="strut" style="height:1.2223em;vertical-align:-0.35em;"></span><span class="mord text"><span class="mord">(</span><span class="mord"><span class="mord">2</span></span><span class="mord">)</span></span></span></span></span></span></p>
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3em;vertical-align:-1.25em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size4">{</span></span><span class="mord"><span class="mtable"><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.69em;"><span style="top:-3.69em;"><span class="pstrut" style="height:3.008em;"></span><span class="mord"><span class="mord">3</span></span></span><span style="top:-2.25em;"><span class="pstrut" style="height:3.008em;"></span><span class="mord"><span class="mopen">⌊</span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span><span class="mord">/5</span><span class="mclose">⌋</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.19em;"><span></span></span></span></span></span><span class="arraycolsep" style="width:1em;"></span><span class="col-align-l"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.69em;"><span style="top:-3.69em;"><span class="pstrut" style="height:3.008em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">4</span></span></span><span style="top:-2.25em;"><span class="pstrut" style="height:3.008em;"></span><span class="mord"><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mord">4</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.19em;"><span></span></span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.2301em;vertical-align:-0.35em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size1">⌊</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8801em;"><span style="top:-2.655em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">2</span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.394em;"><span class="pstrut" style="height:3em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">5</span><span class="mord mathnormal mtight">d</span><span class="mbin mtight">−</span><span class="mord mtight">1</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.345em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size1">⌋</span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1.</span></span><span class="tag"><span class="strut" style="height:3em;vertical-align:-1.25em;"></span><span class="mord text"><span class="mord">(</span><span class="mord"><span class="mord">3</span></span><span class="mord">)</span></span></span></span></span></span></p>
-<p>Let <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> be the number of distinct
-eligible signers from region <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6595em;"></span><span class="mord mathnormal">i</span></span></span></span>, let
-<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> be the number of missing
-votes there, and let <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">min</span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span><span class="mclose">)</span></span></span></span>
-be the capped deficit. Sort the seven capped deficits in descending
-order to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.9912em;vertical-align:-0.3552em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.5198em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mopen mtight">(</span><span class="mord mtight">1</span><span class="mclose mtight">)</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3552em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="minner">⋯</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7858em;vertical-align:-0.3552em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.5198em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mopen mtight">(</span><span class="mord mtight">7</span><span class="mclose mtight">)</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3552em;"><span></span></span></span></span></span></span></span></span></span>.
-A signer set <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8778em;vertical-align:-0.1944em;"></span><span class="mord mathnormal">Q</span></span></span></span> is a quorum if and only
-if</p>
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∣</span><span class="mord mathnormal">Q</span><span class="mord">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3.0788em;vertical-align:-1.2777em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.8011em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">7</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.2777em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">s</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace"> </span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:3.2149em;vertical-align:-1.4138em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mspace" style="margin-right:2em;"></span><span class="mord text"><span class="mord">and</span></span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.8011em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">5</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.4138em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3448em;"><span style="top:-2.5198em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mopen mtight">(</span><span class="mord mathnormal mtight" style="margin-right:0.0572em;">j</span><span class="mclose mtight">)</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3552em;"><span></span></span></span></span></span></span><span class="mspace"> </span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span><span class="mord">.</span></span><span class="tag"><span class="strut" style="height:3.2149em;vertical-align:-1.4138em;"></span><span class="mord text"><span class="mord">(</span><span class="mord"><span class="mord">4</span></span><span class="mord">)</span></span></span></span></span></span></p>
-<p>The five largest capped deficits maximise the load over all 21 groups
-of five regions, so one sort replaces 21 checks. Adding a signer can
-never violate either condition. <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">F</span></span></span></span> is
-used for sizing only and is not a promise about tolerated faults.</p>
-</section>
-<section id="safety-overlap-in-at-least-three-regions" class="level2">
-<h2>4.3 Safety: overlap in at least three regions</h2>
-<p><strong>Theorem 1 (overlap).</strong> Two quorums <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal">A</span></span></span></span> and <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span> of
-the same configuration share at least <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span> seats. In at least three regions they share at least <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> seats each.</p>
-<p><em>Proof.</em> The global bound follows from <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord">∣</span><span class="mord mathnormal">A</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">∪</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mord">∣</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span>. Suppose five regions each
-had fewer than <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span> common seats. In each
-such region at least <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6667em;vertical-align:-0.0833em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span>
-votes would be missing across both sets together, so even after capping
-<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1em;vertical-align:-0.2587em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-2.4413em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">A</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2587em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.1em;vertical-align:-0.2587em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-2.4413em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2587em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span>. Summing over these
-five regions gives <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8304em;vertical-align:-0.136em;"></span><span class="mord">5</span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1.1684em;vertical-align:-0.3271em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1786em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mrel mtight">∈</span><span class="mord mathnormal mtight">G</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3271em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-2.4413em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">A</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2587em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1.1em;vertical-align:-0.2587em;"></span><span class="mord"><span class="mord mathnormal">c</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8413em;"><span style="top:-2.4413em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0502em;">B</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2587em;"><span></span></span></span></span></span></span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8304em;vertical-align:-0.136em;"></span><span class="mord">2</span><span class="mord mathnormal">h</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7778em;vertical-align:-0.0833em;"></span><span class="mord">5</span><span class="mord mathnormal">d</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">1</span></span></span></span>, a contradiction. Hence at most
-four regions can miss the bound. <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.675em;"></span><span class="mord amsrm">□</span></span></span></span></p>
-<p>For the reference size of 28 seats (<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span>) the parameters are <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">d</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">h</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord">19</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">3</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">7</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">2</span><span class="mclose">)</span></span></span></span>. Any two certificates share at least ten seats. If
-at most nine of them can sign conflicting votes, unforged signatures and
-the journal rule exclude two different commit values for the same object
-and step. This holds within one fixed configuration; a safety proof
-across configuration changes requires additional transition rules
-(Section 6.4).</p>
-<p>The rule and its theorems have been checked in three independent
-ways: an exhaustive enumeration for <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">20</span></span></span></span>, a separately written reference implementation in exact
-fractions, and SMT proofs with Z3 for <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span> and for all <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7719em;vertical-align:-0.136em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">8</span></span></span></span> [5].</p>
-<table style="width:100%;">
-<caption>Table 1. Adaptive Q7 parameters for selected geometries
-[5].</caption>
-<colgroup>
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-</colgroup>
-<thead>
-<tr class="header">
-<th style="text-align: right;"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span></span></span></span></th>
-<th style="text-align: right;">Seats <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span></th>
-<th style="text-align: right;">Threshold <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span></span></span></span></th>
-<th style="text-align: right;">Cap <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">d</span></span></span></span></th>
-<th style="text-align: right;">Budget <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal">h</span></span></span></span></th>
-<th style="text-align: right;">Regional overlap <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">r</span></span></span></span></th>
-<th style="text-align: right;">Global overlap <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7667em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mord mathnormal" style="margin-right:0.1389em;">T</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.109em;">N</span></span></span></span></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">28</td>
-<td style="text-align: right;">19</td>
-<td style="text-align: right;">3</td>
+<tr>
 <td style="text-align: right;">7</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">10</td>
+<td style="text-align: right;">1,184,040</td>
+<td style="text-align: right;">1,184,040</td>
 </tr>
-<tr class="even">
-<td style="text-align: right;">8</td>
-<td style="text-align: right;">56</td>
-<td style="text-align: right;">38</td>
-<td style="text-align: right;">7</td>
-<td style="text-align: right;">17</td>
-<td style="text-align: right;">2</td>
-<td style="text-align: right;">20</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">20</td>
-<td style="text-align: right;">140</td>
-<td style="text-align: right;">94</td>
-<td style="text-align: right;">17</td>
-<td style="text-align: right;">42</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">48</td>
-</tr>
-<tr class="even">
-<td style="text-align: right;">44</td>
-<td style="text-align: right;">308</td>
-<td style="text-align: right;">206</td>
-<td style="text-align: right;">37</td>
-<td style="text-align: right;">92</td>
-<td style="text-align: right;">8</td>
-<td style="text-align: right;">104</td>
-</tr>
-<tr class="odd">
-<td style="text-align: right;">120</td>
-<td style="text-align: right;">840</td>
-<td style="text-align: right;">561</td>
-<td style="text-align: right;">101</td>
-<td style="text-align: right;">252</td>
-<td style="text-align: right;">20</td>
-<td style="text-align: right;">282</td>
-</tr>
-</tbody>
-</table>
-</section>
-<section id="liveness-when-can-the-network-still-decide" class="level2">
-<h2>4.4 Liveness: when can the network still decide?</h2>
-<p>Overlap excludes contradictory decisions. Progress is a different
-question: do the reachable seats suffice to form a certificate at all?
-Consider <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">n</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">4</span></span></span></span>. If two whole regions
-fail, eight votes are missing, the capped deficits sum to <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">3</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.7804em;vertical-align:-0.136em;"></span><span class="mord">6</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≤</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7</span></span></span></span>, and the remaining 20 seats
-form a quorum. If instead four regions each miss two votes, the sum is
-<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.7278em;vertical-align:-0.0833em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">2</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6835em;vertical-align:-0.0391em;"></span><span class="mord">8</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">&gt;</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">7</span></span></span></span>. The same number of
-reachable seats fails the regional condition. This is a deliberate
-consequence of the rule: it can refuse a decision that a plain
-two-thirds threshold would allow, because the missing votes are spread
-in a way that weakens the regional overlap.</p>
-<p>For <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> missing seats we count all
-sets of distinguishable seats. A deficit vector <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">m</span></span></span></span> with <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.0497em;vertical-align:-0.2997em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.162em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span> stands for <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.3402em;vertical-align:-0.4451em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∏</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.162em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size1">(</span></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8951em;"><span style="top:-2.355em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span><span style="top:-3.144em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">4</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4451em;"><span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size1">)</span></span></span></span></span></span> such sets. With <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">A</span><span class="mopen">(</span><span class="mord mathnormal">m</span><span class="mclose">)</span></span></span></span> the indicator of condition (4), the
-share of sets that still allow a quorum is</p>
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:4.166em;vertical-align:-2.3649em;"></span><span class="mord"><span class="mord"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">28</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:1.654em;"><span style="top:-3.9029em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">−</span><span class="mord mtight">1</span></span></span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.3845em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mtable"><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3564em;"><span style="top:-3.3564em;"><span class="pstrut" style="height:2.8913em;"></span><span class="mord mtight"><span class="mord mathnormal mtight">m</span><span class="mrel mtight">∈</span><span class="mopen mtight">{</span><span class="mord mtight">0</span><span class="mpunct mtight">,</span><span class="minner mtight">…</span><span class="mpunct mtight">,</span><span class="mord mtight">4</span><span class="mclose mtight"><span class="mclose mtight">}</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8913em;"><span style="top:-2.931em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mtight">7</span></span></span></span></span></span></span></span></span></span><span style="top:-2.3564em;"><span class="pstrut" style="height:2.8913em;"></span><span class="mord mtight"><span class="mop mtight"><span class="mop op-symbol small-op mtight" style="position:relative;top:0em;">∑</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1496em;"><span style="top:-2.1786em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.3214em;"><span></span></span></span></span></span></span><span class="mspace mtight" style="margin-right:0.1952em;"></span><span class="mord mtight"><span class="mord mathnormal mtight">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span><span class="mrel mtight">=</span><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.8564em;"><span></span></span></span></span></span></span></span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:2.3649em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal">A</span><span class="mopen">(</span><span class="mord mathnormal">m</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.8011em;"><span style="top:-1.8723em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">i</span><span class="mrel mtight">=</span><span class="mord mtight">1</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∏</span></span></span><span style="top:-4.3em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">7</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.2777em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">(</span></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3214em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">4</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.836em;"><span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">)</span></span></span><span class="mord">.</span></span><span class="tag"><span class="strut" style="height:4.166em;vertical-align:-2.3649em;"></span><span class="mord text"><span class="mord">(</span><span class="mord"><span class="mord">5</span></span><span class="mord">)</span></span></span></span></span></span></p>
-<table>
-<caption>Table 2. Exact count for the fixed configuration 7 ×
-4.</caption>
-<thead>
-<tr class="header">
-<th style="text-align: right;">Missing seats <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span></span></span></span></th>
-<th style="text-align: right;">Seat sets</th>
-<th style="text-align: right;">Quorum still possible</th>
-<th style="text-align: right;"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight" style="margin-right:0.0315em;">k</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span></th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td style="text-align: right;">≤ 7</td>
-<td style="text-align: right;">–</td>
-<td style="text-align: right;">all</td>
-<td style="text-align: right;">100 %</td>
-</tr>
-<tr class="even">
+<tr>
 <td style="text-align: right;">8</td>
 <td style="text-align: right;">3,108,105</td>
 <td style="text-align: right;">1,386,105</td>
-<td style="text-align: right;">44.60 %</td>
 </tr>
-<tr class="odd">
+<tr>
 <td style="text-align: right;">9</td>
 <td style="text-align: right;">6,906,900</td>
 <td style="text-align: right;">932,260</td>
-<td style="text-align: right;">13.50 %</td>
 </tr>
-<tr class="even">
+<tr>
 <td style="text-align: right;">10</td>
 <td style="text-align: right;">13,123,110</td>
 <td style="text-align: right;">0</td>
-<td style="text-align: right;">0 %</td>
 </tr>
 </tbody>
 </table>
-<p>Up to seven failures the network can always decide. From ten failures
-on, too few votes remain globally. In between, the outcome depends on
-where the failures are. The percentages assume equally weighted seat
-sets; if one provider runs several seats, its outage can favour
-particular patterns, and an operational availability cannot be read off
-this table.</p>
+<p>For each vector of missing seats <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3117em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>
+we count <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.3402em;vertical-align:-0.4451em;"></span><span class="mop"><span class="mop op-symbol small-op" style="position:relative;top:0em;">∏</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.162em;"><span style="top:-2.4003em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.2997em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size1">(</span></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.8951em;"><span style="top:-2.355em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight"><span class="mord mathnormal mtight">m</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3281em;"><span style="top:-2.357em;margin-left:0em;margin-right:0.0714em;"><span class="pstrut" style="height:2.5em;"></span><span class="sizing reset-size3 size1 mtight"><span class="mord mathnormal mtight">i</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.143em;"><span></span></span></span></span></span></span></span></span></span><span style="top:-3.144em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mtight">4</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.4451em;"><span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size1">)</span></span></span></span></span></span></span>
+distinct sets. All losses of seven or fewer leave a quorum. These counts
+give no probability of a real outage. A single host failure can remove
+several regions at once.</p>
 </section>
 </section>
-<section id="cryptography" class="level1">
-<h1>5 Cryptography</h1>
-<p>Omunta does not implement its own cryptographic primitives. It uses
-the standardised post-quantum schemes from NIST through native OpenSSL
-(version 3.5 or later, or a <code>cryptography</code> build that exposes
-them):</p>
-<ul>
-<li><strong>ML-DSA-65</strong> (FIPS 204) for every signature: coin
-ownership, guardian votes, registry steps and node identities [7].</li>
-<li><strong>ML-KEM-768</strong> (FIPS 203) combined with key derivation
-and AES-256-GCM for encrypted payment memos [8].</li>
-<li><strong>TLS 1.3</strong> between peers, with node identity bound to
-an ML-DSA handshake. Transport confidentiality is post-quantum only
-where OpenSSL offers hybrid key-exchange groups.</li>
-</ul>
-<p>The node runs a self-test at start-up and refuses to fall back
-silently to classical schemes. Each ML-DSA-65 signature is about 3.3 KB.
-Certificates carry one signature per signer; there is no cryptographic
-aggregation. To keep certificates manageable, a laboratory profile signs
-a sorted batch of coin decisions once per seat: for eight decisions with
-all signatures, this reduces the encoded size by about 87 % at both 28
-and 308 seats [6].</p>
-<p>Encrypted memos hide their content, not the transaction graph.
-Inputs, outputs and timing remain visible. Omunta makes no anonymity
-claim.</p>
+<section id="who-gets-a-vote" class="level1">
+<h1>3 Who gets a vote?</h1>
+<p>One operator can run every signer in a valid certificate. AQ7 limits
+how votes can be distributed across labels. The open Sybil problem is
+how to keep one operator from acquiring enough labels to defeat that
+protection.</p>
+<section id="admission-on-the-running-testnet" class="level2">
+<h2>Admission on the running testnet</h2>
+<p>A full node can apply with a separate Guardian key. An existing
+quorum must approve admission. From cutoff round 176 the test profile
+requires 288 certified membership rounds, at least 100 certified
+deliveries and a 95% delivery rate. Elections occur every 20 certified
+rounds. New members admitted in the same 20-round window share a
+one-seat cap. An election and certified handover are still required. One
+operator can apply across windows.</p>
+<p>The design limits discretion by fixing issuance and quorum parameters
+at genesis. Holders have no coin-weighted vote. Operators still
+coordinate upgrades and approve membership. The shorter test probation
+itself required a coordinated software change.</p>
 </section>
-<section id="who-holds-the-seats" class="level1">
-<h1>6 Who holds the seats?</h1>
-<section id="the-sybil-problem-stated-plainly" class="level2">
-<h2>6.1 The Sybil problem, stated plainly</h2>
-<p>Signature checks answer which key voted. They do not answer who
-controls several keys. Douceur showed that, without a trusted authority,
-logical identities cannot in general be mapped to independent
-participants [3]. Every safety number in this paper (for example “at
-most nine conflicting seats”) counts keys, not people or machines.
-Omunta therefore separates three quantities in its analysis: the number
-of seats, the number of operators and the amount of service that has
-been proven.</p>
-</section>
-<section id="proof-of-continuous-capacity" class="level2">
-<h2>6.2 Proof of Continuous Capacity</h2>
-<p>Proof of Continuous Capacity (PoCC) is Omunta’s experiment for tying
-candidacy to a scarce physical resource without tying influence to
-wealth. A candidate must prove, continuously over a probation period,
-that it commits <strong>both</strong> storage and upload bandwidth at
-the same time. There is no coin deposit and no vote weight: every
-qualified unit is one lottery ticket, and a seat drawn from it is an
-ordinary equal seat.</p>
-<p>With unit sizes <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> for storage and
-<span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0502em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> for upload bandwidth, a participant
-with storage <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span></span></span></span> and bandwidth <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span></span></span></span> is credited with</p>
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0715em;">C</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mop">min</span><span class="mspace" style="margin-right:-0.1667em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;">(</span><span class="minner"><span class="mopen delimcenter" style="top:0em;">⌊</span><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="mord">/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;">⌋</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace"> </span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;">⌊</span><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="mord">/</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0502em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;">⌋</span></span><span class="mclose delimcenter" style="top:0em;">)</span></span></span><span class="tag"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">(</span><span class="mord"><span class="mord">6</span></span><span class="mord">)</span></span></span></span></span></span></p>
-<p>units per epoch. Splitting fixed, disjoint resources over several
-keys never yields more units. The laboratory parameters are <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0576em;">S</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0576em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">64</span></span></span></span> GiB, <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8333em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0502em;">B</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0502em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">5</span></span></span></span> Mbit/s, a probation of 180 epochs and an availability of 98 %,
-i.e. at least 177 of 180 days, with a proof in at least one of the last
-two.</p>
-<ul>
-<li><strong>Storage</strong> counts only as Chia-style proof-of-space
-plots whose plot identifier is bound to the participant’s registered
-ticket key. Each plot identifier counts once per epoch network-wide.
-Storage used for other people’s data does not count, because proofs
-about self-supplied data are cheap to fake.</li>
-<li><strong>Bandwidth</strong> counts only as upload measured in a
-<em>simultaneous</em> probe: everyone who declares the same uplink group
-is probed in the same window, so one connection cannot be shown several
-times in sequence. The chosen probe uses a 4-second ramp-up, a 20-second
-measurement window, 15 MB per unit and a 30 ‰ tolerance on the group
-sum. In emulation, over-claiming was limited to 3.1 %, honest groups
-reached at least 97.9 % of their units, and Sybil and relay groups
-received none [4].</li>
-</ul>
-<p>A time-based bound shows how many lottery tickets a capacity can
-carry: with a constant 59 units per day, at most 60 tickets can qualify
-under the 177-of-180 rule, and at most 59 when the most recent joint
-measurement is also binding.</p>
-<p>PoCC has honest limits that are recorded rather than hidden. A single
-uncompressed proof-of-space plot at the minimum size <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0315em;">k</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.6444em;"></span><span class="mord">32</span></span></span></span> is about 97.5 GiB, larger than the 64
-GiB unit; the unit size or the proof scheme must still be decided. The
-probe measures the path to the verifier, not the participant’s own line,
-so helpers elsewhere can answer for a prover, and honest verifiers
-remain an assumption. Most importantly, a resource formula bounds
-influence per unit of resource, not per person. Anyone who rents enough
-capacity can qualify for proportionally many tickets. PoCC raises the
-cost of a Sybil attack; it does not prove that seat holders are
-independent.</p>
-<p>The optional genesis profile v32-pocc-strict credits the sum of the
-smallest strict majority of extrapolated rates divided by the assigned
-prober count, rounded down, with missing rates set to zero and no
-tolerance. At least a majority must report. With an honest majority
-measuring disjoint simultaneous streams, the credited rate cannot exceed
-their combined throughput. Three balanced probers need 7.5 Mbit/s for a
-5 Mbit/s unit. Withholding can reduce credit. Strict lottery weight is
-bounded by both the cutoff and election qualification, each capped at
-the last closed epoch. A missed probe can therefore eliminate a
-candidate for an epoch. Active mandates continue. Splitting across
-admission cohorts can still increase concurrent seat holdings even when
-only one seat changes per election.</p>
-<p>A separate laboratory model fixes a permutation of capacity units
-before mapping them to keys. Four consecutive rows of seven units rotate
-by one row per election. Regrouping fixed units under different keys
-changes no seat. The experiment permits several seats under common
-control. With independently established control groups, the full cycle
-can be checked against a seven-seat fault budget. Neither ownership
-evidence nor a stable roster follows from PoCC. Predictable rotations
-allow targeted disruption. This model is outside consensus.</p>
-<p>A separate beacon experiment fixes 1,001 contributions from groups of
-four seat pairs in a 28-seat roster when every receipt is present. A
-contribution requires eight matching signed storage receipts. A
-certified list must contain a group outside each possible coalition of
-seven seats. After this cutoff, seven silent seats leave at least one
-holder per group. Only the complete ordered opening list determines the
-output. A missing opening yields no output. Four early omissions in
-distinct pairs can prevent certification. This conditional result
-assumes private delivery, durable storage, honest randomness and a
-unique cutoff. The experiment has no effect on the deployed commit and
-reveal rule.</p>
-<p>Version 3 combines 13 pairings in one certificate. Each pair within
-either half of the roster occurs once. After excluding seven faulty
-seats and any seven observers, any 14 remaining seats induce at least 42
-pairs within the halves. Three per pairing would give only 39. Thus at
-least one group of four pairs avoids both sets. This assumes independent
-secrets and timely inclusion of all honest groups. Full receipts total
-about 10 MB. The model checks coverage and recovery. Agreement under
-network faults and secure storage remain open.</p>
-</section>
-<section id="limits-that-no-formula-removes" class="level2">
-<h2>6.3 Limits that no formula removes</h2>
-<p>Two results from the research notes frame what is achievable.</p>
-<p>First, any anonymous scheme with additive weights <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span></span></span></span> must satisfy <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">)</span></span></span></span>, or splitting would
-pay. Then <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mopen">(</span><span class="mord mathnormal">m</span><span class="mord mathnormal">x</span><span class="mclose">)</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">≥</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">m</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0269em;">w</span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mclose">)</span></span></span></span>, so no
-finite cap on the influence of one actor is possible. Neither a per-key
-maximum nor square-root weighting escapes this. Bounding a single
-operator to, for example, five of 28 seats therefore needs information
-that the protocol cannot observe by itself. One proposal is a set of
-explicit, externally confirmed statements that certain pairs of seats
-are not controlled by the same party; in the pairwise model, 65 such
-statements are the minimum to cap every operator at five of 28 seats.
-This is partially trusted admission, and it is described as such.</p>
-<p>Second, if the old seat holders could be replaced completely by
-freely chosen successors, those successors could all belong to one
-actor. Omunta’s notes therefore study <strong>rotation budgets</strong>:
-between two checkpoints only a bounded set of seat positions may change.
-At 28 seats the unique optimal distribution is one change per region,
-and two certificates under the same restriction share at least three
-unchanged positions. Such rules limit how quickly control can move,
-independent of who owns the new keys.</p>
-</section>
-<section id="admission-and-rotation-today" class="level2">
-<h2>6.4 Admission and rotation today</h2>
-<p>The genesis-only research profile <code>v32-pocc-units</code> accepts
-unknown ownership. One qualified ticket with one plot and its own
-guardian key supplies one entry in a global draw without replacement.
-Admission regions and cohorts do not divide the draw. Each region
-changes at most one seat. The lottery checks the same ticket and
-qualifying capacity at cutoff and election. Freeze, seal and successor
-approval install the new keys. An operator with several qualified units
-may win several seats. This relinquishes the cohort cap and gives no
-independent-operator guarantee. Concentration of capacity and
-manipulation of the beacon remain risks.</p>
-<p>An offline planner studies a different trust assumption for 28 seats.
-An independent process verifies common control and freezes an ordered
-list of at least 42 distinct operator groups, each with one nominated
-unit and signing key. Each election advances a circular window of 28
-groups by seven positions. One seat changes per region. Every group gets
-equal time over a full cycle, irrespective of how many credentials it
-holds. A missing scheduled nominee stops the plan. This gives up
-unconditional filling of vacancies and capacity-proportional selection.
-False group labels invalidate the limit. The planner has no consensus
-role.</p>
-<p>In the reference profile, new guardians enter only through certified
-membership changes, that is, with the consent of the current quorum,
-after a probation in which they prove liveness. Founders are replaced
-gradually. A model that allows at most one seat per weekly entry cohort
-needs at least 307 further weeks to replace 308 seats from a single
-starting cohort. That shows diversity of entry times, not diversity of
-owners: one operator can apply over many weeks.</p>
-<p>A separate study examines a referendum carried by full nodes as an
-emergency hand-over mechanism. With 1,000 fixed votes, 667 are needed
-for a decision and 334 can block it. None of these numbers proves
-control over the next guardian committee.</p>
+<section id="proof-of-continuous-capacity-in-the-lab" class="level2">
+<h2>Proof of Continuous Capacity in the lab</h2>
+<p>PoCC tests whether repeatedly demonstrating storage and simultaneous
+upload can put a cost on extra identities. The model credits whole units
+limited by both resources, with nominal thresholds of 64 GiB and 5
+Mbit/s. The model requires 177 of 180 daily epochs and a proof in at
+least one of the last two. The running testnet does not use this
+experiment for admission.</p>
+<p>With three receivers the strict rule sums the two lowest measured
+stream rates, counting a missing stream as zero. It assumes an honest
+majority and disjoint simultaneous streams. Three equal streams need a
+combined 7.5 Mbit/s to earn one unit.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">One sender, three receivers</th>
+<th style="text-align: right;">Original credit</th>
+<th style="text-align: right;">Strict credit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Balanced, 8.4 Mbit/s total</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td style="text-align: left;">Two streams, 3.3 Mbit/s total</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">Six-second pause</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">One stream stops early</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: left;">Four identities sharing under 10
+Mbit/s</td>
+<td style="text-align: right;">0 each</td>
+<td style="text-align: right;">0 each</td>
+</tr>
+</tbody>
+</table>
+<p>One Docker bridge carried 20-second TCP probes. We replayed the rates
+with lab signatures for one epoch. The strict rule also rejects degraded
+honest paths. A helper can supply bandwidth, and rented capacity can
+support many keys. The minimum uncompressed k32 plot is about 97.5 GiB,
+so the nominal storage unit remains under review. No experiment here
+establishes a cost per independent person.</p>
 </section>
 </section>
-<section id="monetary-policy" class="level1">
-<h1>7 Monetary policy</h1>
-<p>All monetary rules are integer arithmetic fixed at genesis.</p>
-<ul>
-<li><p><strong>Emission.</strong> The schedule starts at 20 OMT per
-round of 300 seconds and halves every <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0813em;">H</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">420</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">420</span></span></span></span> rounds, about four years. With the zero-based round
-index <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6151em;"></span><span class="mord mathnormal">t</span></span></span></span> the issuance in atoms is</p>
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.8444em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.8534em;vertical-align:-1.3623em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">⌊</span></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.4911em;"><span style="top:-2.296em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord"><span class="mord">2</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.814em;"><span style="top:-2.989em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mopen mtight">⌊</span><span class="mord mathnormal mtight">t</span><span class="mord mtight">/</span><span class="mord mathnormal mtight" style="margin-right:0.0813em;">H</span><span class="mclose mtight">⌋</span></span></span></span></span></span></span></span></span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">2</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">⋅</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span><span class="mord"><span class="mord">0</span><span class="msupsub"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.8141em;"><span style="top:-3.063em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">9</span></span></span></span></span></span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.704em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">⌋</span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:2em;"></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop op-limits"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.05em;"><span style="top:-1.8829em;margin-left:0em;"><span class="pstrut" style="height:3.05em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">t</span><span class="mrel mtight">≥</span><span class="mord mtight">0</span></span></span></span><span style="top:-3.05em;"><span class="pstrut" style="height:3.05em;"></span><span><span class="mop op-symbol large-op">∑</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:1.3623em;"><span></span></span></span></span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal">b</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.8389em;vertical-align:-0.1944em;"></span><span class="mord">1</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">681</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">679</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">994</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">534</span><span class="mord"><span class="mpunct">,</span></span><span class="mord">540</span><span class="mord text"><span class="mord"> atoms</span></span><span class="mord">.</span></span><span class="tag"><span class="strut" style="height:2.8534em;vertical-align:-1.3623em;"></span><span class="mord text"><span class="mord">(</span><span class="mord"><span class="mord">7</span></span><span class="mord">)</span></span></span></span></span></span></p>
-<p>The hard cap is therefore 16,816,799.94534540 OMT. There are 31
-positive reward eras; the last reward is one atom.</p></li>
-<li><p><strong>No premine, no founder share, no sale.</strong> Genesis
-supply is zero. There is no exceptional minting key, no price oracle and
-no peg.</p></li>
-<li><p><strong>No burning.</strong> Coins are never destroyed. Fees,
-confiscated reserves and unpaid shares stay in the system’s
-accounting.</p></li>
-<li><p><strong>Reserve.</strong> Every credit is split 54 % available
-and 46 % locked for 51,840 rounds (180 days). With prior earnings <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span></span></span></span> and a new amount <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">a</span></span></span></span> the reserve grows by <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌊</span><span class="mord">46</span><span class="mopen">(</span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal">a</span><span class="mclose">)</span><span class="mord">/100</span><span class="mclose">⌋</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">−</span><span class="mspace" style="margin-right:0.2222em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">⌊</span><span class="mord">46</span><span class="mord mathnormal" style="margin-right:0.0576em;">E</span><span class="mord">/100</span><span class="mclose">⌋</span></span></span></span>, so the split is exact regardless of how payments are
-divided. The reserve gives no vote, no seat and no selection
-weight.</p></li>
-<li><p><strong>No Mercy.</strong> A verifiable double-signing proof
-consists of two valid signatures by the same key for different values at
-the same object and step. Once included in a certified registry step, it
-bans the operator and all its keys, moves its locked reserve into the
-keyless <strong>recycling pool</strong> and frees the seat. The pool
-pays the confiscated amount back out to serving seats over 103,680
-rounds, at most 20 OMT per round. Thresholds do not change.</p></li>
-<li><p><strong>Fees</strong> are absorbed once per completed transaction
-and paid to active seats that prove service in later rounds, with the
-same 54/46 split.</p></li>
-</ul>
-<p>Conservation of the total supply has been tested to the atom across
-halvings, the end of emission, payouts, guardian replacement, recycling,
-replay and recovery from checkpoints [9].</p>
-<p>The nominal reserve is a deterrent of unknown strength. No attack
-cost has been derived from real market prices, and the project makes
-<strong>no economic security claim</strong>.</p>
+<section id="what-happened-on-the-testnet" class="level1">
+<h1>4 What happened on the testnet</h1>
+<p><strong>Payments, 19 December 2026.</strong> A wallet sent 100 serial
+payments of 0.01 test OMT. All 100 finalised. A second node checked the
+results. Times start at submission and include local polling at 40 ms
+intervals. The 95th percentile is observation 95 after sorting.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Elapsed time</th>
+<th style="text-align: right;">Median</th>
+<th style="text-align: right;">95th percentile</th>
+<th style="text-align: right;">Maximum</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Wallet acknowledgement</td>
+<td style="text-align: right;">48 ms</td>
+<td style="text-align: right;">69 ms</td>
+<td style="text-align: right;">79 ms</td>
+</tr>
+<tr>
+<td style="text-align: left;">First local finality report</td>
+<td style="text-align: right;">6.882 s</td>
+<td style="text-align: right;">9.301 s</td>
+<td style="text-align: right;">12.413 s</td>
+</tr>
+</tbody>
+</table>
+<p>For payments 45–100, the first remote finality report followed the
+local report by a median 48.99 s (13.24–57.88 s). This includes
+sequential polling and return traffic. We did not measure recipient
+spendability or parallel throughput.</p>
+<p>Nine service assignments went unpaid in slots 37–39. Two rounds
+closed before the first recorded memory kill. Adding swap did not end
+the failures.</p>
+<p><strong>Recovery and rotation, 20 December.</strong> A coordinated
+archive replay recovered the handover at record 341. A later stall ended
+at record 426 after changes to admission handling and timing, alongside
+restarts. Seven slots were skipped. The field observation cannot isolate
+the effect of the timeout change.</p>
+<p>Across rounds 197–203 we sampled 28 lab processes and a seed 147
+times. In 144 polls all 29 reported one head. Two polls caught adjacent
+heads and one returned only 24 responses. At round 200, 20 active
+Guardians retained their seats. This election did not demonstrate
+transfer to an independent operator.</p>
+<p><strong>Ledger cross-check.</strong> At record 466, round 211, two
+VPS nodes agreed on the register head and the digest of 106 distinct
+stored transactions. All inputs matched for all 106. Each node reported
+zero pending payments and local conservation. The two counts must not be
+added. We cannot infer global completeness from two copies.</p>
+<p><strong>Fault injection, isolated simulation.</strong> All 31
+processes excluded the double signer in seven fault runs. Two ended with
+different final states and a common prefix. A withheld payment remained
+unconfirmed for 13 simulated seconds. Relaying the same signed payment
+through a second entry after three seconds produced one settlement 276
+ms later. Silence alone gives no proof of intent.</p>
 </section>
-<section id="rewards-for-verification" class="level1">
-<h1>8 Rewards for verification</h1>
-<p>A design goal of Omunta is that people who independently verify the
-network with an ordinary computer can earn coins, not only those who
-hold voting seats. Merely running a copy of the ledger is not enough,
-because a copy can be faked by copying someone else’s result. A reward
-therefore requires verifiable work.</p>
-<p>In the current laboratory profiles, a fixed, genesis-pinned share of
-each emission round goes to guardian seats and the rest to
-<strong>full-node service tasks</strong>. A registered full node is
-assigned a custody task, delivers the requested data, and the delivery
-is confirmed by a guardian quorum before the reward is credited. Each
-assigned account receives at most one share per round; unearned shares
-remain unissued rather than being redistributed or burned. Research
-profiles compare different splits (for example 60/40 and 70/30); the
-final split is not decided.</p>
-<p>Fair access is enforced by rotation. In a FIFO rotation profile, one
-place from a waiting queue is filled every <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6833em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">I</span></span></span></span> certified rounds. A valid registration
-after round <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.4306em;"></span><span class="mord mathnormal">u</span></span></span></span> with <span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span></span></span></span> predecessors is admitted at the latest in
-round</p>
-<p><span class="katex-display"><span class="katex"><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">u</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mop mtight"><span class="mtight">m</span><span class="mtight">a</span><span class="mtight">x</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;">(</span><span class="minner"><span class="mopen delimcenter" style="top:0em;">⌊</span><span class="mord mathnormal">u</span><span class="mord">/</span><span class="mord mathnormal" style="margin-right:0.0785em;">I</span><span class="mclose delimcenter" style="top:0em;">⌋</span></span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">q</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mbin">+</span><span class="mspace" style="margin-right:0.2222em;"></span><span class="mord">1</span><span class="mclose delimcenter" style="top:0em;">)</span></span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">.</span></span><span class="tag"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord text"><span class="mord">(</span><span class="mord"><span class="mord">8</span></span><span class="mord">)</span></span></span></span></span></span></p>
-<p>In a 48-round experiment with two places and two tasks per round, the
-first reward of two newcomers followed after three and five rounds.
-Without real demand for service, the wait for a payment can still be
-unbounded: the reward budget is fixed, so more participants share the
-same amount of real work.</p>
+<section id="the-next-test" class="level1">
+<h1>5 The next test</h1>
+<p>A week with independent operators should answer a narrower question
+than whether the system scales. Can a new operator replay the register,
+qualify, receive a seat and continue signing after a restart without
+help from the original host?</p>
+<p>Before each handover we will record the elected configuration,
+admission window and register head. After it we will compare heads,
+certificate availability and the time until a new payment settles. A
+missed poll, a stalled register and an unresolved payment must be
+counted separately. Operators sharing a host, administrator or signing
+keys cannot establish independent control.</p>
+<section id="issuance-and-recovery" class="level2">
+<h2>Issuance and recovery</h2>
+<p>The initial schedule issues up to 20 OMT per 300-second round and
+halves every 420,420 rounds. Integer rounding gives a cap of
+16,816,799.94534540 OMT. There is no premine or founder allocation.
+Guardians and full nodes earn credits for service. The reference
+schedule releases 54% immediately and reserves the remainder for 180
+days. Test credits have no claim on future issuance.</p>
+<p>A recovering node checks the history behind a checkpoint. Restoring
+an old signing journal can violate the sign-once assumption. A separate
+document vault prototype reconstructs encrypted files from distributed
+fragments. Its laboratory tests do not justify entrusting it with
+important documents.</p>
 </section>
-<section id="recovery-and-storage" class="level1">
-<h1>9 Recovery and storage</h1>
-<p>A node that returns after a failure must answer two questions: are
-the received data unchanged, and do they belong to a validly certified
-state? A hash alone answers only the first, and only relative to a value
-already trusted.</p>
-<p>Omunta’s recovery mechanism (“heal”) splits certified snapshots into
-erasure coded fragments stored by different guardians. A returning node
-checks five fragments against an authenticated directory, reconstructs
-the file, compares the digest of the whole file with the certified value
-and only then replaces its local state. Fragments that were already
-verified can be reused after an interruption.</p>
-<p>In a documented run with 29 processes, eight local ledgers were
-deleted. Each affected guardian rebuilt its state from five fragments;
-participation resumed 49.74 seconds after restart, and a common ledger
-state was reached after 80.72 seconds [6]. This single measurement gives
-neither a latency quantile nor an upper time bound.</p>
-<p>A related laboratory component, the vault, stores encrypted user
-files as fragments across holders. Vault storage is recorded but
-deliberately does not count as Sybil-resistant capacity for PoCC.</p>
+<section id="evidence-and-open-questions" class="level2">
+<h2>Evidence and open questions</h2>
+<p>The <a
+href="https://github.com/PondSec/omunta/blob/d600285/docs/whitepaper/omunta-whitepaper.md">protocol
+and derivations</a> include the general AQ7 rule. The <a
+href="https://github.com/PondSec/omunta/blob/d600285/docs/v32/aq7/SYBIL_RESISTANCE.en.md">PoCC
+experiments</a> document probe assumptions and replay. Field records
+cover <a
+href="https://github.com/PondSec/omunta/tree/d600285/research/v32/field/wan-02">serial
+payments</a>, <a
+href="https://github.com/PondSec/omunta/tree/d600285/research/v32/field/wan-03">recovery</a>
+and <a
+href="https://github.com/PondSec/omunta/blob/d600285/research/v32/field/wan-03/CANDIDACY.md">Guardian
+admission</a>.</p>
+<p>The design draws on Nakamoto (2008), Malkhi and Reiter (1998) on
+Byzantine quorum systems, Douceur (2002) on Sybil attacks and Yin et
+al. (2019) on HotStuff. Signature and encapsulation standards are NIST
+FIPS 204 and 203.</p>
+<p>Data and method for the <a
+href="https://github.com/PondSec/omunta/tree/main/research/v32/field/wan-04">December
+cross-check</a> accompany this edition.</p>
+<p>The two main gaps are independent admission and safety across
+successive configurations. The project has no mainnet and has received
+no independent security audit.</p>
 </section>
-<section id="implementation-and-evidence" class="level1">
-<h1>10 Implementation and evidence</h1>
-<p>The reference implementation is open source under the Apache License
-2.0 [10]. It contains the node, wallet, explorer, command line tools,
-the research profiles and the tools that regenerate every number in this
-paper.</p>
-<ul>
-<li>About 1,900 tests run in continuous integration, including
-end-to-end runs of a 4-guardian devnet in Docker. The final regression
-of the current development state passed 1,873 tests with no failures and
-one skip.</li>
-<li>TLA+ models check the journal and view-change rules; Z3 proofs cover
-the Adaptive Q7 theorems.</li>
-<li>Multi-process laboratory networks with 28 guardians, partitions,
-restarts and ledger loss have been run on single machines.</li>
-<li>Every task, its status and its evidence are tracked in one public
-list (<code>TODO.md</code>). Reports state whether a number is proven,
-measured, modelled or unknown.</li>
-</ul>
-<p>The project is developed with substantial help from AI coding
-assistants. Their instructions are part of the repository
-(<code>AGENTS.md</code>, <code>CLAUDE.md</code>). Results are checked by
-tests, by independent reference implementations and by scripts that
-recompute published numbers; checksums pin the evidence files.</p>
-</section>
-<section id="limitations" class="level1">
-<h1>11 Limitations</h1>
-<p>The following problems are open. They are listed here so that nobody
-has to discover them.</p>
-<ol type="1">
-<li><strong>Operator independence is not established.</strong> A seat is
-a key. One person can hold many seats; region labels are
-self-declared.</li>
-<li><strong>Admission is not trustless.</strong> New guardians need the
-consent of a current quorum. PoCC is a laboratory profile and does not
-prove independence.</li>
-<li><strong>A corrupt quorum can censor.</strong> It can leave out
-transactions, claims or fraud proofs. It cannot forge payments or
-inflate the supply, but it can stall the network.</li>
-<li><strong>Historical key compromise.</strong> Keys stolen after
-retirement can still sign old-version votes. The journal and lineage
-bans limit, but do not remove, the damage.</li>
-<li><strong>Beyond the conflict bound, safety is lost.</strong> Nodes
-then halt rather than choose, and recovery needs people.</li>
-<li><strong>Scale.</strong> The base profile is limited to 64 seats.
-From about 316 seats a complete certificate does not fit into a 2 MiB
-message frame; a bounded evidence format is in progress.</li>
-<li><strong>Performance.</strong> Every vote is an ML-DSA verification
-in Python. The normative 300-second rounds leave headroom, but large
-networks have not been measured.</li>
-<li><strong>No independent review.</strong> Neither the protocol nor the
-code has had an external security audit or a legal assessment.</li>
-<li><strong>No real-world operation.</strong> All results come from
-laboratory networks with disposable keys on machines controlled by the
-author.</li>
-</ol>
-</section>
-<section id="status-and-next-steps" class="level1">
-<h1>12 Status and next steps</h1>
-<p>Omunta is a private research testnet. There is no public network, no
-token sale, no premine, no listing and no promise of value. Test units
-have no intended monetary value.</p>
-<p>The next milestones are, in order: a bounded evidence format for
-networks above 64 seats; live reconfiguration and recovery after a halt
-in the 28-guardian network; a wide-area measurement of the PoCC
-bandwidth probe; a decision on the storage unit; a private run with two
-and then four independent participants on separate machines; and long
-runs of 7 and 30 days. An external security review and a legal
-assessment are preconditions for any public test network.</p>
-<p>Criticism is the most useful contribution at this stage, in
-particular of the Sybil and independence assumptions in Section 6.</p>
-</section>
-<section id="references" class="level1">
-<h1>References</h1>
-<p>[1] S. Nakamoto. <em>Bitcoin: A Peer-to-Peer Electronic Cash
-System.</em> 2008.</p>
-<p>[2] D. Malkhi and M. K. Reiter. Byzantine quorum systems.
-<em>Distributed Computing</em> 11, 203–213, 1998. DOI
-10.1007/s004460050050.</p>
-<p>[3] J. R. Douceur. The Sybil Attack. <em>Peer-to-Peer Systems (IPTPS
-2002)</em>, LNCS 2429, 251–260, 2002.</p>
-<p>[4] Omunta repository. <code>docs/v32/aq7/POCC.md</code>,
-<code>docs/v32/aq7/RESOURCE_MODEL.md</code>,
-<code>tools/v32/pocc_probe_window.py</code>.</p>
-<p>[5] Omunta repository. <code>docs/v32/aq7/ADAPTIVE_Q7.md</code>,
-<code>docs/v32/aq7/MATHEMATICAL_PROOFS.md</code>,
-<code>docs/v32/aq7/FORMAL_VERIFICATION.md</code>,
-<code>src/omunta/core/aq7.py</code>.</p>
-<p>[6] Omunta repository. <code>docs/v32/HEAL_BATCH.md</code>,
-<code>docs/v32/SKALIERUNG.md</code>.</p>
-<p>[7] NIST. <em>Module-Lattice-Based Digital Signature Standard.</em>
-FIPS 204, 2024.</p>
-<p>[8] NIST. <em>Module-Lattice-Based Key-Encapsulation Mechanism
-Standard.</em> FIPS 203, 2024.</p>
-<p>[9] Omunta repository. <code>src/omunta/core/params.py</code>,
-<code>docs/v19/PROTOCOL.md</code> § 9, <code>TODO.md</code>
-(ECON-001b).</p>
-<p>[10] Omunta repository. <a href="https://github.com/PondSec/omunta"
-class="uri">https://github.com/PondSec/omunta</a>, <code>LICENSE</code>,
-<code>KNOWN_LIMITATIONS.md</code>, <code>TODO.md</code>.</p>
-<p><em>This is a research draft without external peer review. Project
-measurements are taken from the linked reports and were not re-run for
-this paper.</em></p>
 </section>
 <p class="colophon">© 2026 Joshua Pond. This paper may be shared unchanged. The Omunta source code is licensed under the Apache License 2.0. Research draft; not an offer, not investment advice.</p>
 </main>
