@@ -23,7 +23,8 @@
 
 **Private testnet limitation.** An oversized handover can stop coin voting even
 while register rounds continue. The wallet hides unavailable balances during
-sync. See [measurements and recovery limits](research/v32/field/wan-03/README.md).
+sync. An opt-in archive recovery profile references already certified proofs.
+It requires coordinated upgrades and full replay. See [measurements and recovery limits](research/v32/field/wan-03/README.md).
 
 ## What is Omunta?
 

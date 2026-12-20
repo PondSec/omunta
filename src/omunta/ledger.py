@@ -110,6 +110,7 @@ class Ledger:
 
     # ---------------------------------------------------------------- store
     def _install_snapshot(self, snap: dict, trusted: set, persist: bool) -> None:
+        require(self.reg.fee_proofs is None, "seal references require full replay from genesis")
         from . import snapshot as SN
         parsed = SN.verify(snap, self.chain, self.reg.configs[0], trusted)
         SN.restore(self, snap, parsed)
@@ -287,11 +288,14 @@ class Ledger:
         report needs every current-version QC, before bodies and signatures.
         Cache the result across ticks; never cache the proofs themselves.
         """
-        key = (version, len(self.spent))
+        refs = getattr(self.reg, "fee_proofs", None)
+        key = (version, len(self.spent), len(refs.by_coin) if refs else 0)
         if self._freeze_budget is None or self._freeze_budget[0] != key:
             total = 0
-            for record in self.spent.values():
+            for cid, record in self.spent.items():
                 qc = record["qc"]
+                if refs and refs.reference(cid, qc):
+                    continue
                 if qc["version"] == version:
                     total += len(encode(qc))
                     if total > MAX_WIRE:
@@ -369,7 +373,9 @@ class Ledger:
             q = d["qc"]
             if q["version"] == version:
                 claims.append([cid, q["step"], q["parent"], q["version"], q["view"], "commit", q["value"]])
-                proofs.append({"qc": q, "body": self.txs[d["txid"]]})
+                refs = self.reg.fee_proofs
+                ref = refs.reference(cid, q) if refs else None
+                proofs.append(ref or {"qc": q, "body": self.txs[d["txid"]]})
         order = sorted(range(len(claims)), key=lambda i: claims[i])
         return [claims[i] for i in order], [proofs[i] for i in order]
 
@@ -438,7 +444,13 @@ class Ledger:
             if seat in self.freeze_reports and self.freeze_reports[seat]["step"] == fz["step"]:
                 return False
             for claim, proof in zip(claims, proofs):
-                self.reg.ocgp.verify_coin_proof(claim, proof)
+                # The exact claim was already checked by verify_completion.
+                # Avoid redoing every signature for every reporter. The seal
+                # itself always expands and rechecks the full proof.
+                if self.reg.fee_proofs is not None and fields(proof, "fee_proof"):
+                    self.reg.fee_proofs.resolve(claim, proof)
+                else:
+                    self.reg.ocgp.verify_coin_proof(claim, proof)
             self.freeze_reports[seat] = {"claims": claims, "sig": sig, "proofs": proofs, "step": fz["step"],
                                          "plan": fz["plan"]}
             if persist:

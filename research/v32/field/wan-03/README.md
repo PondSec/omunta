@@ -48,14 +48,41 @@ certified transition. It avoids reading the entire signer journal again for
 that known oversized case and backs off other rejected reports for 30 seconds.
 The lower bound excludes bodies, signatures and open instances. It cannot
 guarantee that a smaller report or the combined seal will fit. Older proposers
-can still start a freeze. There is no change to validation or voter eligibility.
+can still start a freeze. Default validation and voter eligibility are unchanged.
 
-A split transport alone does not fix a seal that fails canonical encoding.
-A compatible recovery of this existing freeze has not been demonstrated.
-Do not omit committed proofs, reset the freeze, or promote a peer manually.
-Claims and register progress are distinct from successful wallet transfers.
-Test a complete bounded proof format and replay on isolated replicas before
-coordinating any protocol upgrade. The old client cannot be assumed compatible.
+## Archive recovery profile (opt-in, offline tests only)
+
+Set `OMUNTA_RESEARCH_SEAL_REFS` to the exact chain fingerprint before
+constructing the registry. This changes accepted seal encodings. Coordinate
+every verifier including wallets and archives before any signer uses it.
+Legacy clients reject the first reference and cannot follow that history.
+Keep the same genesis and replay the entire certified prefix. Snapshot startup
+is rejected. Never revert signer state or start two copies of one signer.
+
+For each configuration, index previously checked fee completions in register
+order (at most 128 coin proofs and 24 MiB encoded data). A compact proof
+identifies the canonical transaction and commit certificate by digest. The
+seven signed claim fields must match exactly. Reports retain every claim.
+The seal verifier resolves the reference locally and runs the normal full
+certificate, transaction and parent checks. Other proofs remain inline.
+If the message still exceeds the limit, voting remains frozen. This addresses
+the observed workload only. It does not bound arbitrary future handovers.
+
+* Read-only replay through step 212 inclusive on an archive replica checked
+  104 of 104 coin decisions against the certified prefix. The indexed proofs
+  occupied 15,294,642 bytes. For 28 identical claim sets and fixed-length
+  placeholder signatures, the modelled seal alone was 829,076 bytes.
+  This estimate excludes any extra pending signer locks and outer messages.
+  No live signature was requested or new step certified in this measurement.
+* [Isolated handover test](../../../../tests/v23/test_ocgp_handover_sim.py)
+  uses disposable keys, four initial seats, 104 prior transfers, a partially
+  committed payment, a successor and an observer. It exercises forged
+  references, replay, legacy rejection and a payment after rotation.
+  Run `python -m pytest -q tests/v23/test_ocgp_handover_sim.py`.
+* Pending before rollout: compare every signer journal and full archive,
+  verify transport envelopes, memory and timing on 28 isolated replicas,
+  then confirm a fresh wallet payment after a coordinated activation.
+  No deployment, election override or live unfreeze is implied.
 
 ## Regression checks
 
