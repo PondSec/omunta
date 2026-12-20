@@ -593,7 +593,14 @@ class Cooperative:
         """Certified collection of freeze reports from a dual-floor quorum of
         the frozen configuration plus, per open coin instance, the single
         highest certificate any reporter claimed."""
-        require(fields(ch, "kind plan reports proofs"), "seal fields")
+        upgrade = "service_upgrade" in ch
+        if upgrade:
+            require(fields(ch, "kind plan reports proofs service_upgrade")
+                    and ch["service_upgrade"] == "grace-rejoin-v1" and self.reg.service is not None
+                    and self.reg.fee_proofs is not None and "upgrade_until" not in s["service_pool"],
+                    "invalid service upgrade")
+        else:
+            require(fields(ch, "kind plan reports proofs"), "seal fields")
         o = s["ocgp"]
         fz = o["freeze"]
         require(fz is not None and not fz["sealed"] and fz["plan"] == ch["plan"], "seal needs the freeze")
@@ -643,6 +650,9 @@ class Cooperative:
                               "rank": [version, view, PHASE_RANK[phase]]}
         require(len(carry) <= MAX_CARRY, "carried coin constraints exceed the bound (handover halts visibly)")
         o["carry"] = carry
+        if upgrade:
+            require(any(fields(p, "fee_proof") for p in ch["proofs"]), "upgrade needs compact proof")
+            s["service_pool"]["upgrade_until"] = -1
         fz["sealed"] = True
         fz["reporters"] = seats
         return {"kind": "seal", "new_keys": False, "config": False, "carried": len(carry), "decided": decided}

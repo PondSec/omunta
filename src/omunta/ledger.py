@@ -353,6 +353,10 @@ class Ledger:
                   "reports": [[seat, reports[seat]["claims"], reports[seat]["sig"]] for seat in sorted(reports)],
                   "proofs": [best[k][1] for k in sorted(best)]}
         try:
+            if (self.reg.service is not None and self.reg.fee_proofs is not None
+                    and "upgrade_until" not in self.reg.s["service_pool"]
+                    and any("fee_proof" in p for p in change["proofs"])):
+                change["service_upgrade"] = "grace-rejoin-v1"
             encode(change)
         except Reject:
             self.ocgp_transport_blocker = "seal exceeds canonical message limits"

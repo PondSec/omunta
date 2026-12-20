@@ -398,12 +398,14 @@ def cmd_service_keygen(a):
           "note": "No capital needed. Private keys stay here (0600). Use a separate directory for guardian keys."})
 
 
-def service_registration(seeds, chain, step, head, expires, label):
+def service_registration(seeds, chain, step, head, expires, label, *, rejoin=False):
     from .ocgp import service as SV
     body = {"service_key": pq.public_key(seeds["service"]), "payout_key": pq.public_key(seeds["payout"]),
             "label": label, "step": step, "head": head, "expires": expires}
-    msg = SV.registration_message(chain, body)
-    return {"t": "change", "change": {"kind": "service_register", "registration": body,
+    if rejoin:
+        del body["label"]
+    msg = SV.rejoin_message(chain, body) if rejoin else SV.registration_message(chain, body)
+    return {"t": "change", "change": {"kind": "service_rejoin" if rejoin else "service_register", "registration": body,
                                       "sigs": {k: pq.sign(v, msg) for k, v in seeds.items()}}}
 
 
@@ -416,7 +418,7 @@ def cmd_service_register(a):
         raise SystemExit("node follows another chain")
     rounds = st["registry"]["rounds"]
     msg = service_registration(_service_seeds(a.keys), a.chain, st["step"], st["head"],
-                               rounds + a.valid_rounds, a.label)
+                               rounds + a.valid_rounds, a.label, rejoin=getattr(a, "rejoin", False))
     if a.offline:
         _out(msg)
         return
@@ -542,6 +544,7 @@ def build_parser():
     x.add_argument("--label", default="Full Node")
     x.add_argument("--valid-rounds", type=int, default=100)
     x.add_argument("--offline", action="store_true", help="print the signed registration instead of submitting")
+    x.add_argument("--rejoin", action="store_true", help="requeue an exited account using both original keys")
     x.set_defaults(fn=cmd_service_register)
     x = svc.add_parser("exit", help="leave the service pool (balances stay claimable)")
     for option in ("keys", "chain"):

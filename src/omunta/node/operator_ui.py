@@ -146,6 +146,8 @@ class Operator:
             'pool': reg.service.summary(s) if reg.service is not None else None,
             'service': svc,
             'can_register_service': bool(p.open_service and node.worker.seed and self.pay.seed and svc is None),
+            'can_rejoin_service': bool(svc and svc.get('rejoin_enabled') and svc['status'] == 'service-exited'
+                                        and node.worker.seed and self.pay.seed),
             'can_exit_service': bool(svc and svc['status'] != 'service-exited'),
             'term': None if member is None else {
                 'status': s['ops'][cred]['status'], 'seat': seat, 'mandate_since': member['mandate_since'],
@@ -179,7 +181,7 @@ class Operator:
         except Exception as e:  # noqa: BLE001 - never break the status page
             return {'phase': 'unknown', 'reason': str(e)}
 
-    def register_service(self, label):
+    def register_service(self, label, *, rejoin=False):
         from ..cli import service_registration
         node = self.daemon.node
         led = node.ledger
@@ -187,10 +189,10 @@ class Operator:
         require(node.worker.seed and self.pay.seed, 'service and payout keys must be on this node')
         require(type(label) is str and label.isascii() and 0 < len(label) <= 64, 'label')
         msg = service_registration({'service': node.worker.seed, 'payout': self.pay.seed}, led.chain,
-                                   led.reg.step, led.reg.head, led.reg.s['rounds'] + 10, label)
+                                   led.reg.step, led.reg.head, led.reg.s['rounds'] + 10, label, rejoin=rejoin)
         led.submit_change(msg['change'])
         self.daemon.route([('all', msg)])
-        return {'submitted': 'service_register', 'op': node.worker.op}
+        return {'submitted': msg['change']['kind'], 'op': node.worker.op}
 
     def exit_service(self):
         from ..core import pq
@@ -298,6 +300,11 @@ class Operator:
         @router.post('/api/service/register')
         async def service_register(req):
             return jsonr(self.register_service(decode(req.body)))
+
+        @router.post('/api/service/rejoin')
+        async def service_rejoin(req):
+            require(decode(req.body) == 'rejoin', 'confirm rejoin')
+            return jsonr(self.register_service('rejoin', rejoin=True))
 
         @router.post('/api/service/exit')
         async def service_exit(req):

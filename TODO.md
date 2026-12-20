@@ -1160,9 +1160,9 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Guardian-Betrieb und Wallet
 - Abhängigkeiten: PAY-001h, PERF-001b
 - Abnahme: Vollständige Übergabe mit 104 Coin-Entscheidungen einschließlich Replay und Clientvergleich prüfen. Lasttest über Nacht ohne Speicherausfall und mit bestätigter Wallet-Zahlung wiederholen.
-- Stand: 24 weitere Speicherabbrüche nach Swap. Neustart mit bestehender Genesis brachte Register und Claims wieder voran. Belegliste mit 15.301.378 Byte überschreitet das Limit. Lokale Vorprüfung, begrenzte Wiederholungen, Quittungsdiagnose je Aufgabe und Anzeige bei veraltetem Stand geändert. Im optionalen Archivprofil passen 104 bestätigte Belege als Verweise in das Übergabeformat. Register bis einschließlich Schritt 212 offline nachgespielt. Übergabe mit anschließender Zahlung im Labor geprüft. Live-Sperre noch aktiv.
-- Beleg: [Messungen](research/v32/field/wan-03/README.md), [Übergabe](tests/v23/test_ocgp_handover_sim.py), [Regression](tests/v32/test_wan_recovery.py), [Wallet](tests/ux/wan_balance.cjs)
-- Restarbeit: Alle 28 Signer-Journale, Speicher und Nachrichtengrößen isoliert prüfen. Nach Freigabe alle Clients koordiniert aktualisieren und laufenden Freeze abschließen. Speicherverlauf und Vergütung unter Dauerlast messen.
+- Stand: 24 weitere Speicherabbrüche nach Swap. Neustart mit bestehender Genesis brachte Register und Claims wieder voran. Belegliste mit 15.301.378 Byte überschreitet das Limit. Lokale Vorprüfung, begrenzte Wiederholungen, Quittungsdiagnose je Aufgabe und Anzeige bei veraltetem Stand geändert. Im optionalen Archivprofil passen 104 bestätigte Belege als Verweise in das Übergabeformat. Register bis einschließlich Schritt 212 offline nachgespielt. Übergabe mit anschließender Zahlung im Labor geprüft. Vor Live-Umstieg alle 28 Signer auf offene Sperren geprüft. Einmalige 48-Stunden-Schonfrist ab erster Runde nach markierter Übergabe und Wiedereintritt mit beiden Schlüsseln implementiert und getestet.
+- Beleg: [Messungen](research/v32/field/wan-03/README.md), [Übergabe](tests/v23/test_ocgp_handover_sim.py), [Schonfrist](tests/v24/test_service_pool.py), [Regression](tests/v32/test_wan_recovery.py), [Wallet](tests/ux/wan_balance.cjs)
+- Restarbeit: Live-Übergabe, späteren Wiedereintritt und Ablauf der Schonfrist beobachten. Speicherverlauf und Vergütung unter Dauerlast messen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-20
 
@@ -1684,3 +1684,4 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-18 | RELEASE-001b | IN_PRUEFUNG | CPython-3.12-Laufzeitpakete für Linux x86-64/AArch64 und macOS arm64 auf Version und SHA256 fixiert. Download für alle Ziele verifiziert, Installation und ML-DSA-65 auf Linux x86-64 bestanden. | Hardwareläufe und reproduzierbare Container |
 | 2026-12-18 | SCALE-001d | IN_PRUEFUNG → ERLEDIGT | Aktuelles Grenzinventar für Genesis, Transport, Heal, Konsenspuffer und Oberfläche in beiden Sprachfassungen abgeglichen. Der lokale 84-Sitze-Genesis-Abruf ist dokumentiert. | Mehrprozess-Freigabe, Puffer und UI in SCALE-001g, SCALE-001i und UX-001 |
 | 2026-12-20 | WAN-003 | IN_ARBEIT | Archivverweise und vollständige Belegprüfung mit 104 Zahlungen sowie Altclient-Ablehnung getestet. | Generalprobe mit 28 Guardians und koordinierte Aktivierung. |
+| 2026-12-20 | WAN-003 | IN_ARBEIT | 48 Stunden Schutz vor Inaktivitätsausschluss und signierter Wiedereintritt für bestehende Servicekonten im Archivprofil geprüft. | Live-Übergabe und späteres Aufholen. |

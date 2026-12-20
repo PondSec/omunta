@@ -38,12 +38,16 @@ from ..core.codec import H, fields, hexstr, integer, require
 
 DOMAIN = "OMUNTA/v0.24/service"
 PENDING, SERVING, EXITED = "service-pending", "full-reward", "service-exited"
-KINDS = ("service_register", "service_exit")
+KINDS = ("service_register", "service_exit", "service_rejoin")
 MAX_LABEL = 64
 
 
 def registration_message(chain: str, body: dict) -> list:
     return [DOMAIN, "register", chain, body]
+
+
+def rejoin_message(chain, body):
+    return [DOMAIN, "rejoin-v1", chain, body]
 
 
 def exit_message(chain: str, op: str, step: int) -> list:
@@ -122,6 +126,30 @@ class ServicePool:
         sp["counters"]["registered"] += 1
         return {"kind": "service_register", "new_keys": False, "config": False, "op": op}
 
+    def _rejoin(self, s, ch, step):
+        sp = s["service_pool"]
+        require(self.reg.fee_proofs is not None and "upgrade_until" in sp, "rejoin disabled")
+        require(fields(ch, "kind registration sigs"), "rejoin fields")
+        b = ch["registration"]
+        require(fields(b, "service_key payout_key step head expires"), "rejoin body")
+        require(integer(b["step"]) and b["step"] == step and b["head"] == s["head"],
+                "rejoin requires current certified head")
+        require(integer(b["expires"], s["rounds"] + 1, s["rounds"] + 10 * self.p.election_interval),
+                "rejoin expiry")
+        sk, pk = b["service_key"], b["payout_key"]
+        require(pq.valid_public(sk) and pq.valid_public(pk), "rejoin keys")
+        op = pq.key_id(sk)
+        o = s["ops"].get(op)
+        require(o is not None and o["status"] == EXITED and o["keys"][-1][0] == sk
+                and o["payout"] == pk, "requires exited service account and original keys")
+        require(len(sp["queue"]) < self.p.service_queue_max, "service queue full")
+        msg = rejoin_message(self.chain, b)
+        require(fields(ch["sigs"], "service payout") and pq.verify(sk, msg, ch["sigs"]["service"])
+                and pq.verify(pk, msg, ch["sigs"]["payout"]), "rejoin signatures")
+        o["status"] = PENDING
+        sp["queue"].append([op, s["rounds"], b["expires"]])
+        return {"kind": "service_rejoin", "new_keys": False, "config": False, "op": op}
+
     def _exit(self, s, ch, step):
         require(fields(ch, "kind op step sig"), "service exit fields")
         op = ch["op"]
@@ -152,8 +180,12 @@ class ServicePool:
         sp = s["service_pool"]
         r = s["rounds"]
         events = {"inactive": [], "admitted": [], "expired": []}
+        if sp.get("upgrade_until") == -1:
+            # First certified round following the one-time upgrade seal.
+            sp["upgrade_until"] = s["last_issued_at"] + (172800 + self.p.round_seconds - 1) // self.p.round_seconds
+        protected = s["last_issued_at"] < sp.get("upgrade_until", 0)
         for op in assigned:
-            if op not in sp["misses"]:
+            if op not in sp["misses"] or (protected and op not in delivered):
                 continue
             sp["misses"][op] = 0 if op in delivered else sp["misses"][op] + 1
             if sp["misses"][op] >= self.p.service_inactivity:
@@ -223,6 +255,10 @@ def account_view(led, op: str) -> dict | None:
     linked = [cid for cid, m in s["ocgp"]["members"].items() if m.get("service_op") == op]
     return {
         "op": op, "status": o["status"], "label": o["label"],
+        "rejoin_enabled": led.reg.fee_proofs is not None and "upgrade_until" in sp,
+        "grace_until_exclusive": sp.get("upgrade_until"),
+        "grace_active": "upgrade_until" in sp and (sp["upgrade_until"] == -1
+                         or s["last_issued_at"] < sp["upgrade_until"]),
         "queue_position": queue.index(op) + 1 if op in queue else None,
         "misses": sp["misses"].get(op), "inactivity_limit": p.service_inactivity,
         "assigned": o["assigned"], "delivered": o["service"],

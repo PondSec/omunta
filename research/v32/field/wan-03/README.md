@@ -93,3 +93,29 @@ the observed workload only. It does not bound arbitrary future handovers.
   a synchronized zero from unavailable data. Run with Node from the repo root.
 * Run `make v19-e2e` with the project Python environment. The isolated five-process
   run passed 30 of 30 steps. It does not reproduce the 28-guardian handover.
+
+## WAN-003 service upgrade on dev
+
+For an opted-in open service network the first compact seal proposed by the
+updated client includes `service_upgrade=grace-rejoin-v1`. Its certified
+application arms a single network-wide window. The first subsequent certified
+round sets the start. The exclusive end is 48 hours later in issuance slots
+(576 slots for five-minute rounds). Skipped slots consume time. Further seals
+cannot extend the window. An older archive-reference build also needs updating
+because it rejects the new seal field.
+
+Missed assignments during grace do not increase the inactivity counter.
+A certified delivery still clears it. Unserved tasks still affect service
+history and earn nothing. Qualification and seat eligibility remain separate.
+The window does not reinstate anyone already removed. After synchronizing,
+an exited operator can use the operator panel or append `--rejoin` to
+`omunta service register` with both original keys. Both signatures bind a
+distinct rejoin message to the exact current step and head. Retry with a
+fresh head if overtaken. Admission uses the ordinary bounded FIFO. Account
+history, payouts and locks stay intact. There is no automatic new identity.
+
+[Service tests](../../../../tests/v24/test_service_pool.py) exercise the
+exclusive boundary, stale request, key substitution, invalid signatures,
+queueing and duplicate rejection. The signed handover test checks activation,
+independent replay and legacy rejection. 240 selected tests and 30/30
+five-process acceptance steps passed before deployment.

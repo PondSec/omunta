@@ -69,6 +69,8 @@ function openView(o){
   if(v){
     const st={"service-pending":tr("Wartet auf Aufnahme","Waiting for admission"),"full-reward":tr("Aktiv im Pool","Active in pool"),
       "service-exited":tr("Ausgetreten","Exited")}[v.status]||v.status;
+    if(v.grace_active)metric(tr("Update-Schonfrist","Upgrade grace period"),
+      v.grace_until_exclusive===-1?tr("Ab nächster Runde","From next round"):tr("Bis vor Slot ","Until slot (exclusive) ")+v.grace_until_exclusive,m);
     metric(tr("Service-Status","Service status"),st,m);
     metric(tr("Warteposition","Queue position"),v.queue_position,m);
     metric(tr("Geliefert / zugewiesen","Delivered / assigned"),v.delivered+" / "+v.assigned,m);
@@ -99,6 +101,8 @@ function openView(o){
   if(h.blocker)metric(tr("Übergabe blockiert","Handover blocked"),h.blocker,m);
   if(h.halt)metric(tr("Wahl angehalten","Election halted"),h.halt.reason,m);
   const a=$("openActions");
+  if(o.can_rejoin_service)a.append(button(tr("Mit gleicher ID wieder teilnehmen","Rejoin with same ID"),
+    ()=>submit("service/rejoin","rejoin",tr("Mit beiden bisherigen Schlüsseln wieder anmelden?","Rejoin with both original keys?"))));
   if(o.can_register_service){
     const f=document.createElement("form");f.append(field("label",tr("Pseudonym","Pseudonym"),"full-node"),
       button(tr("Für Service-Pool anmelden","Register for service pool"),()=>submit("service/register",f.elements.label.value,

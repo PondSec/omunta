@@ -123,3 +123,57 @@ def test_many_identities_create_no_extra_emission_and_no_vote():
     occupants = {st["occupant"] for st in s["seats"].values()}
     assert not occupants & set(s["service_pool"]["active"])
     assert w.reg.config().geometry.n == 4
+
+
+def test_upgrade_grace_and_authenticated_rejoin(monkeypatch):
+    from copy import deepcopy
+    from omunta.core.registry import Registry
+
+    w = world(service_inactivity=2)
+    monkeypatch.setenv("OMUNTA_RESEARCH_SEAL_REFS", w.chain)
+    w.reg = Registry(w.genesis)
+    ch, op, keys = reg(w)
+    w.step(ch, with_round=False)
+    w.rounds(2)
+    sp = w.reg.s["service_pool"]
+    assert sp["misses"][op] == 1
+    # Marker installation itself is covered by the signed handover simulation.
+    sp["upgrade_until"] = -1
+    w.rounds(4)
+    sp = w.reg.s["service_pool"]
+    end = sp["upgrade_until"]
+    assert (end - 2) * w.params.round_seconds == 48 * 3600
+    assert sp["misses"][op] == 1 and w.reg.s["ops"][op]["earned"] == 0
+    w.slot = end - 2
+    w.step()
+    assert w.reg.s["service_pool"]["misses"][op] == 1
+    w.step()
+    prev = deepcopy(w.reg.s["ops"][op])
+    assert prev["status"] == SV.EXITED
+
+    def request(pair):
+        s = w.reg.s
+        return service_registration(pair, w.chain, s["step"], s["head"],
+                                    s["rounds"] + 20, "", rejoin=True)["change"]
+
+    good = request(keys)
+    with pytest.raises(Reject, match="original keys"):
+        w.step(request(dict(keys, payout=pq.new_seed())), with_round=False)
+    for k in keys:
+        bad = deepcopy(good)
+        bad["sigs"][k] = bad["sigs"]["service" if k == "payout" else "payout"]
+        with pytest.raises(Reject, match="rejoin signatures"):
+            w.step(bad, with_round=False)
+    w.step()
+    with pytest.raises(Reject, match="current certified head"):
+        w.step(good, with_round=False)
+    prev = deepcopy(w.reg.s["ops"][op])
+    w.step(request(keys), with_round=False)
+    assert w.reg.s["ops"][op] == dict(prev, status=SV.PENDING)
+    with pytest.raises(Reject, match="exited"):
+        w.step(request(keys), with_round=False)
+    w.step()
+    assert w.reg.s["ops"][op]["status"] == SV.SERVING
+    assert w.reg.s["service_pool"]["misses"][op] == 0
+    assert w.reg.s["service_pool"]["upgrade_until"] == end
+    w.reg.check_invariants()
