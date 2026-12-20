@@ -92,7 +92,11 @@ class Worker:
         if not retry:
             self.answers.clear()
         self.current, self.last_send = key, now
-        j = self.journal.setdefault(a['slot'], {'task': task['id'], 'sent': 0, 'acks': 0, 'receipt': False})
+        j = self.journal.get(a['slot'])
+        if j is None or j['task'] != task['id']:
+            # A different certified parent can replace the task within this slot.
+            j = {'task': task['id'], 'sent': 0, 'acks': 0, 'receipt': False}
+            self.journal[a['slot']] = j
         j['sent'] += 1
         if len(self.journal) > JOURNAL:
             for k in sorted(self.journal)[:-JOURNAL]:

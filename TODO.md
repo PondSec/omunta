@@ -18,13 +18,13 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| P0 | 3 | 13 | 8 | 0 | 0 | 21 | 0 | 0 | 45 |
+| P0 | 3 | 14 | 8 | 0 | 0 | 21 | 0 | 0 | 46 |
 | P1 | 10 | 7 | 12 | 0 | 6 | 9 | 0 | 0 | 44 |
 | P2 | 3 | 1 | 5 | 0 | 1 | 3 | 0 | 0 | 13 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **17** | **21** | **26** | **0** | **7** | **33** | **1** | **0** | **105** |
+| **Summe** | **17** | **22** | **26** | **0** | **7** | **33** | **1** | **0** | **106** |
 
-Offene P0-Einträge (24): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [PAY-001h](#pay-001h--fehlende-aufnahme-vollständiger-service-quittungen-untersuchen), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
+Offene P0-Einträge (25): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [PAY-001h](#pay-001h--fehlende-aufnahme-vollständiger-service-quittungen-untersuchen), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit), [WAN-003](#wan-003--blockierte-sitzübergabe-und-ausfälle-im-privaten-testnetz)
 
 Offene externe Abnahmen (7): [TODO-001e](#todo-001e--branchschutz-mit-verpflichtendem-statuscheck-aktivieren), [BASE-001e](#base-001e--gitlab-ci-und-arm64-images), [PERF-001b](#perf-001b--hardwaremessungen-pi-zero-2-w-pi-5-dell-i5-9500-proxmox), [PERF-001c](#perf-001c--privater-lauf-mit-zwei-dann-vier-unabhängigen-teilnehmern), [PERF-001d](#perf-001d--dauerläufe-7-und-30-tage), [RELEASE-001d](#release-001d--unabhängige-externe-sicherheitsprüfung), [RELEASE-001e](#release-001e--rechtliche-beurteilung-deutschlandeu-und-datenschutz)
 
@@ -1154,6 +1154,18 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-19
 
+### WAN-003 – Blockierte Sitzübergabe und Ausfälle im privaten Testnetz
+- Status: IN_ARBEIT
+- Priorität: P0
+- Bereich: Guardian-Betrieb und Wallet
+- Abhängigkeiten: PAY-001h, PERF-001b
+- Abnahme: Vollständige Übergabe mit 104 Coin-Entscheidungen einschließlich Replay und Clientvergleich prüfen. Lasttest über Nacht ohne Speicherausfall und mit bestätigter Wallet-Zahlung wiederholen.
+- Stand: 24 weitere Speicherabbrüche nach Swap. Neustart mit bestehender Genesis brachte Register und Claims wieder voran. Belegliste mit 15.301.378 Byte überschreitet das Limit. Lokale Vorprüfung, begrenzte Wiederholungen, Quittungsdiagnose je Aufgabe und Anzeige bei veraltetem Stand geändert. Bestehende Sperre bleibt offen.
+- Beleg: [Messungen](research/v32/field/wan-03/README.md), [Regression](tests/v32/test_wan_recovery.py), [Wallet](tests/ux/wan_balance.cjs)
+- Restarbeit: Vollständige Nachweise begrenzt übertragen und speichern, Altclient-Verhalten prüfen und laufenden Freeze sicher abschließen. Speicherverlauf und Vergütung unter Dauerlast messen.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-20
+
 ### PERF-001b – Hardwaremessungen (Pi Zero 2 W, Pi 5, Dell i5-9500, Proxmox)
 - Status: EXTERN
 - Priorität: P1
@@ -1403,6 +1415,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-20 | WAN-003 | IN_ARBEIT | Übergabegrenze reproduziert, Wiederholungen begrenzt und Anzeige sowie Diagnose korrigiert. | Bestehender Freeze, Replay und Dauerlast. |
 | 2026-12-19 | PERF-001c | EXTERN | Genesis-Eckdaten und erste Transaktionen archiviert. Register- und Coin-Belege gemeinsam geprüft. | Unabhängige externe Abnahme bleibt offen. |
 | 2026-12-19 | UX-001b | OFFEN | Automatischen Full-Node-Beitritt ausdrücklich Omunta Core zugeordnet. Wallet-Betrieb bleibt separat unter UX-001c. | Core-Erststart ohne installierte Wallet prüfen. |
 | 2026-12-19 | UX-001b | OFFEN | Erststart mit automatischer P2P-Verbindung und optionaler Full-Node-Teilnahme ohne manuelle Konfiguration präzisiert. | Unbegleiteten Erststart und Wiederanlauf nachweisen. |

@@ -24,7 +24,7 @@ from .history import History
 from . import storage as S
 from .core import coins as C, evidence as ev, messages as M, pq
 from .core.certs import ConfigView, check_qc, check_ready
-from .core.codec import H, Reject, decode, encode, fields, hexstr, integer, require
+from .core.codec import H, MAX_WIRE, Reject, decode, encode, fields, hexstr, integer, require
 from .core.params import AQ7_BATCH_PROFILE
 from .core.registry import REGISTRY, Registry, step_value
 
@@ -88,6 +88,7 @@ class Ledger:
         self.probation: dict[int, dict] = {}   # step -> {op: sig}
         self.ready_sigs: dict[str, dict] = {}  # body value -> {seat: sig}
         self.ocgp_transport_blocker = None
+        self._freeze_budget = None
         self.sealed_pending = {}  # certified seal decisions awaiting Coin dependencies
         self.freeze_reports: dict[str, dict] = {}  # v0.23 OCGP: seat -> {"claims", "sig", "proofs"}
         self.endorsements: dict[tuple, dict] = {}  # (version, target, decision) -> {seat: entry}
@@ -279,6 +280,25 @@ class Ledger:
                     or self.ocgp_change() is not None)
 
     # ------------------------------------------------------ OCGP (v0.23)
+    def freeze_over_budget(self, version):
+        """Lower bound only. Never truncate commitments to make a seal fit.
+
+        Committed coins are append-only for a live ledger. Even a single
+        report needs every current-version QC, before bodies and signatures.
+        Cache the result across ticks; never cache the proofs themselves.
+        """
+        key = (version, len(self.spent))
+        if self._freeze_budget is None or self._freeze_budget[0] != key:
+            total = 0
+            for record in self.spent.values():
+                qc = record["qc"]
+                if qc["version"] == version:
+                    total += len(encode(qc))
+                    if total > MAX_WIRE:
+                        break
+            self._freeze_budget = (key, total > MAX_WIRE)
+        return self._freeze_budget[1]
+
     def ocgp_change(self):
         """The next certified OCGP step this node would propose, if any."""
         if self.reg.ocgp is None:
@@ -288,6 +308,10 @@ class Ledger:
         if plan is None:
             return self._objective_admission()
         if fz is None:
+            # Local proposal policy only. Validation of certified records is unchanged.
+            if self.freeze_over_budget(self.reg.s["version"]):
+                self.ocgp_transport_blocker = "freeze deferred: committed proofs exceed message limit"
+                return None
             return {"kind": "freeze", "plan": plan["hash"]}
         if not fz["sealed"]:
             return self._seal_change(fz)

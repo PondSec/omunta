@@ -21,6 +21,10 @@
 > it as a currency, and do not treat any number in this repository as proof of real-world
 > security. Any coin offered under the name Omunta or OMT does not come from this project.
 
+**Private testnet limitation.** An oversized handover can stop coin voting even
+while register rounds continue. The wallet hides unavailable balances during
+sync. See [measurements and recovery limits](research/v32/field/wan-03/README.md).
+
 ## What is Omunta?
 
 Omunta is an experimental digital cash system. Payments are finalised by certificates

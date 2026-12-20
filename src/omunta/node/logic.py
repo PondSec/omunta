@@ -66,6 +66,7 @@ class NodeLogic:
         self.sent_probation: set = set()
         self.sent_ready: set = set()
         self.sent_freeze: set = set()  # v0.23: freeze steps this guardian reported
+        self.freeze_retry = (None, 0.0)
         self.last_sync_request = 0.0
         self.sync_hint = 0
         self.sync_paused = False   # heal restore: no full replay while a checkpoint is fetched
@@ -184,6 +185,15 @@ class NodeLogic:
         seat = cfg.seat_of_key.get(self.signer.public)
         if seat not in cfg.eligible:
             return []
+        # Keep the durable signer freeze even if no report can be sent.
+        if led.freeze_over_budget(fz["version"]):
+            if self.signer.coin_frozen() < fz["version"]:
+                self.signer.freeze_coins(fz["version"])
+            led.ocgp_transport_blocker = "freeze blocked: committed proofs exceed message limit"
+            return []
+        step, deadline = self.freeze_retry
+        if step == fz["step"] and time.monotonic() < deadline:
+            return []
         states = self.signer.freeze_coins(fz["version"])
         claims, proofs = led.freeze_claims(states, fz["version"])
         try:
@@ -195,6 +205,7 @@ class NodeLogic:
         except Reject:
             # Never truncate a report. A missing lock or commit could change
             # which payment the new group is allowed to finalize.
+            self.freeze_retry = (fz["step"], time.monotonic() + 30)
             led.ocgp_transport_blocker = "local freeze report cannot be verified or sent"
             return []
         led.ocgp_transport_blocker = None
