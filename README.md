@@ -24,7 +24,7 @@
 **Private testnet limitation.** An oversized handover can stop coin voting even
 while register rounds continue. The wallet hides unavailable balances during
 sync. An opt-in archive recovery profile references already certified proofs.
-The marked service upgrade adds 48 hours of inactivity protection and a signed queue re-entry with the original keys. It requires coordinated upgrades and full replay. See [measurements and recovery limits](research/v32/field/wan-03/README.md).
+The marked service upgrade adds 48 hours of inactivity protection and a signed queue re-entry with the original keys. The private network completed the handover at record 341. Wallets recheck locally available transaction certificates without a network request per payment. It requires coordinated upgrades and full replay. See [measurements and recovery limits](research/v32/field/wan-03/README.md).
 
 ## What is Omunta?
 

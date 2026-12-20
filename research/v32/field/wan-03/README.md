@@ -1,7 +1,7 @@
 # WAN-003 · Restart and blocked handover, 19–20 December 2026
 
 Private test network, 28 guardians on seven guests plus a seed. UTC throughout.
-Observations precede deployment of these patches. No private records or network
+The initial timeline precedes deployment. The final section covers activation. No private records or network
 addresses are included. The guests share a host and are not independent operators.
 
 ## Timeline
@@ -32,7 +32,7 @@ addresses are included. The guests share a host and are not independent operator
   17 to 75 MiB. No new kernel OOM kill was recorded since restart by then.
   This is a short observation, not an overnight endurance result.
 
-## Why the handover is still blocked
+## Why the handover was blocked
 
 All 28 guardians reported a local freeze-report failure. A read-only
 reproduction with one stopped ledger copy found 104 committed version-zero
@@ -50,7 +50,7 @@ The lower bound excludes bodies, signatures and open instances. It cannot
 guarantee that a smaller report or the combined seal will fit. Older proposers
 can still start a freeze. Default validation and voter eligibility are unchanged.
 
-## Archive recovery profile (opt-in, offline tests only)
+## Archive recovery profile (opt-in, private testnet only)
 
 Set `OMUNTA_RESEARCH_SEAL_REFS` to the exact chain fingerprint before
 constructing the registry. This changes accepted seal encodings. Coordinate
@@ -79,10 +79,8 @@ the observed workload only. It does not bound arbitrary future handovers.
   committed payment, a successor and an observer. It exercises forged
   references, replay, legacy rejection and a payment after rotation.
   Run `python -m pytest -q tests/v23/test_ocgp_handover_sim.py`.
-* Pending before rollout: compare every signer journal and full archive,
-  verify transport envelopes, memory and timing on 28 isolated replicas,
-  then confirm a fresh wallet payment after a coordinated activation.
-  No deployment, election override or live unfreeze is implied.
+* A fresh wallet payment remains a separate acceptance criterion. A claim
+  certifies an operator payout and does not exercise a wallet spend.
 
 ## Regression checks
 
@@ -119,3 +117,35 @@ exclusive boundary, stale request, key substitution, invalid signatures,
 queueing and duplicate rejection. The signed handover test checks activation,
 independent replay and legacy rejection. 240 selected tests and 30/30
 five-process acceptance steps passed before deployment.
+
+## First live recovery, 20 December 2026
+
+The deployed protocol code is from dev commit `6a0f620`. Deployment retained
+the existing test genesis, signer journals, local gateway and site-specific UI
+edits. Test claims were paused during the stop and backup. Each of the 28
+signer journals showed configuration zero frozen, 104 committed coin decisions
+and no additional open coin witnesses. Read-only preflight on all seven guests
+and one remote Full Node agreed at register step 340. A size model including
+the service marker put the seal alone at 829,112 bytes.
+
+* Certified record 340 contained 28 signed reports and 104 proof references.
+  The entire record including the round and certificate was 1,380,637 bytes.
+* Record 341 completed the scheduled handover with 19 READY signatures.
+  All 29 local processes including the seed and the remote Full Node reached
+  step 342, configuration 1, with the same head, local supply conservation,
+  no safety halt and the coin freeze cleared. Seven founder seats were
+  vacated, leaving 21 active guardians. There were no manual appointments.
+* Record 342 contained a claim. The claim timer resumed. Neither this claim
+  nor the earlier simulated spend proves a new live wallet spend.
+* Issuance slot 187 started the grace period ending before slot 763.
+  The two service accounts retained active status. One missed a task
+  without an increased inactivity counter. The other received a certified
+  reward. A single round cannot establish long-term fairness.
+* A wallet verifier on a copy of the previous public cache synchronized
+  through step 345. Checking one address with 131 rows took 2.0 seconds
+  after sync using locally verified decisions for 104 transactions.
+  This measurement excludes unlock and initial registry replay. A prior
+  cold sync from genesis exceeded the 140-second diagnostic timeout.
+  [Wallet regression](../../../../tests/v20/test_stabilization.py)
+  checks local reuse, rejection of an altered certificate and retention
+  of previously known spends. No user password or live spend was needed.
