@@ -26,6 +26,8 @@ from __future__ import annotations
 
 import copy
 
+from . import seal_refs
+
 from . import custody, coins, evidence as ev, genesis as G, messages as M, pq, rewards
 from .certs import ConfigView, check_ready, check_sigs
 from .codec import H, encode, fields, hexstr, integer, require
@@ -94,6 +96,7 @@ class Registry:
             "last_change_round": -self.params.rotation_cooldown, "last": None, "convictions": {},
         }
         self.absorbed: set[str] = set()
+        self.fee_proofs = seal_refs.FeeProofs() if seal_refs.enabled(self.chain) else None
         if self.params.weighted_rewards:
             self.s["last_reward_budget"] = None
         if self.params.custody:
@@ -704,6 +707,10 @@ class Registry:
             self.absorbed.add(a["txid"])
         if new_cfg is not None:
             self.configs.append(new_cfg)
+        if self.fee_proofs is not None:
+            if old_cfg.version != s["version"]:
+                self.fee_proofs = seal_refs.FeeProofs()
+            self.fee_proofs.observe(body["fees"], s["version"])
         return effects
 
     # ---------------------------------------------------------- invariants

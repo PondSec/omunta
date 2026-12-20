@@ -576,6 +576,9 @@ class Cooperative:
         require(step == coins.COIN_STEP and integer(version, 0, self.reg.s["version"])
                 and integer(view) and phase in PHASE_RANK and hexstr(obj, 32)
                 and hexstr(parent, 32) and hexstr(value, 32), "coin claim")
+        if fields(proof, "fee_proof"):
+            require(self.reg.fee_proofs is not None, "fee references disabled")
+            proof = self.reg.fee_proofs.expand(claim, proof)
         require(fields(proof, "qc body"), "proof fields")
         qc, body = proof["qc"], proof["body"]
         check_qc(qc, self.reg.config(version), chain=self.chain, obj=obj, step=step,
@@ -584,6 +587,7 @@ class Cooperative:
         self.reg.check_coin_body(obj, body, value)
         coin = next(c for c in body["inputs"] if c["id"] == obj)
         require(coins.coin_digest(coin) == parent, "proof input does not match certified parent")
+        return proof
 
     def _seal(self, s, ch, step):
         """Certified collection of freeze reports from a dual-floor quorum of
@@ -620,7 +624,7 @@ class Cooperative:
         carry = dict(o["carry"])
         decided = []
         for proof, (key, (rank, value, claim)) in zip(ch["proofs"], sorted(best.items())):
-            self.verify_coin_proof(claim, proof)
+            proof = self.verify_coin_proof(claim, proof)
             q = proof["qc"]
             obj, cstep, parent, version, view, phase, _ = claim
             prev = carry.get(obj)

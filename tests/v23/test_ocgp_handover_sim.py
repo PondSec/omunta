@@ -14,8 +14,11 @@ from omunta.node.logic import NodeLogic
 from ocgp_world import World
 
 
-def test_open_payment_survives_certified_handover(tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize("compact", [False, True])
+def test_open_payment_survives_certified_handover(tmp_path, monkeypatch, capsys, compact):
     world = World(full=0)
+    if compact:
+        monkeypatch.setenv("OMUNTA_RESEARCH_SEAL_REFS", world.chain)
     net = sim.SimNet(start=1000)
     applicant = world.new_applicant()
     seeds = {op.seat: op.guardian_seed for op in world.ops}
@@ -53,14 +56,35 @@ def test_open_payment_survives_certified_handover(tmp_path, monkeypatch, capsys)
         owner = pq.key_id(pq.public_key(wallet))
         founder = world.ops[0]
         outputs = [{"amount": 100, "owner": owner}] * 2
+        if compact:
+            outputs = [dict(amount=203, owner=owner)] * 2
         claim = dict(op=founder.op_id, nonce=0, outputs=outputs,
                      sig=pq.sign(founder.payout_seed, messages.claim(world.chain, founder.op_id, 0, outputs)))
         net.submit("observer", dict(t="claim", claim=claim))
         until(lambda: len(observer.coins) == 2)
         inputs = sorted(observer.coins.values(), key=lambda c: c["id"])
+        if compact:
+            for index in range(104):
+                first = coins.sign_tx(coins.make_tx(world.chain, [inputs[0]],
+                    [dict(owner=owner, amount=202-index, memo=None)], 1, "%032x" % index), {owner: wallet})
+                net.submit("observer", dict(t="tx", tx=first))
+                until(lambda: coins.tx_id(first) in observer.reg.absorbed)
+                inputs[0] = coins.output_coins(first)[0]
+            cs, ps = observer.freeze_claims([], 0)
+            assert len(ps) == 104 and all(set(p) == {"fee_proof"} for p in ps)
+            verify = observer.reg.ocgp.verify_coin_proof
+            assert coins.tx_id(verify(cs[0], ps[0])["body"]) == cs[0][-1]
+            with pytest.raises(Reject, match="unknown certified"):
+                verify(cs[0], {"fee_proof": "00"*32})
+            with pytest.raises(Reject):
+                verify(cs[0][:-1] + ["00"*32], ps[0])
+            with pytest.raises(Reject, match="message too large"):
+                encode([verify(c, p) for c, p in zip(cs, ps)])
+            with pytest.raises(Reject, match="full replay"):
+                observer._install_snapshot({}, set(), False)
         carried = inputs[1]["id"]
         payment = coins.sign_tx(coins.make_tx(world.chain, inputs,
-            [dict(owner=owner, amount=199, memo=None)], 1, "02"*16), {owner: wallet})
+            [dict(owner=owner, amount=301 if compact else 199, memo=None)], 1, "02"*16), {owner: wallet})
         txid = coins.tx_id(payment)
 
         def keep_open(_src, dst, message):
@@ -94,6 +118,30 @@ def test_open_payment_survives_certified_handover(tmp_path, monkeypatch, capsys)
             auditor.apply(record["body"], effects)
             auditor.compare(archive.reg.s)
         assert net.nodes["successor"].seat() is not None
+        if compact:
+            assert archive.reg.head == observer.reg.head
+            assert cs[0][0] not in archive.reg.fee_proofs.by_coin
+            seal = next(r["body"]["change"] for r in observer.records
+                        if (r["body"]["change"] or {}).get("kind") == "seal")
+            assert all(p in seal["proofs"] for p in ps)
+            restarted = net.nodes["successor"]
+            restarted.ledger.close()
+            restarted.signer.close()
+            net.restart("successor", open_node("successor"))
+            assert txid in net.nodes["successor"].ledger.completed
+            with monkeypatch.context() as patch:
+                patch.setenv("OMUNTA_RESEARCH_SEAL_REFS", "00"*32)
+                legacy = Ledger(world.genesis)
+                with pytest.raises(Reject, match="fee references disabled"):
+                    for record in observer.records:
+                        legacy._apply_registry(record)
+            output = coins.output_coins(payment)[0]
+            child = coins.sign_tx(coins.make_tx(world.chain, [output],
+                [dict(owner=owner, amount=300, memo=None)], 1, "03"*16), {owner: wallet})
+            net.submit("observer", dict(t="tx", tx=child))
+            until(lambda: coins.tx_id(child) in observer.completed)
+            assert observer.supply()["conserved"]
+            return
         snap = snapshot.export(observer)
         for node in net.nodes.values():
             if node.seat() in observer.config().eligible:
