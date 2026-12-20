@@ -114,6 +114,10 @@ class WalletApp:
             svc.lock()
             return jsonr({"ok": True})
 
+        @r.get("/api/balance-preview")
+        async def balance_preview(req):
+            return jsonr({"preview": await self.call(svc.balance_preview)})
+
         @r.get("/api/overview")
         async def overview(req):
             return jsonr(await self.call(svc.overview))

@@ -50,6 +50,9 @@ const german = {
 
   // overview
   "Your balance and latest payments.": "Dein Guthaben und die letzten Zahlungen.",
+  "Last observed balance": "Zuletzt erfasster Kontostand",
+  "Observed at step ": "Erfasst bei Schritt ",
+  "Checking balance…": "Guthaben wird geprüft…",
   "Available balance": "Verfügbares Guthaben",
   "On the way to you": "Unterwegs zu dir", "usable once confirmed": "nutzbar nach Bestätigung",
   "Being sent": "Wird gesendet", "waiting for confirmation": "wartet auf Bestätigung",
