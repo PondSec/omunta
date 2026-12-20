@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Omunta – Digitales Bargeld mit regionalen Quoren</title>
-<meta name="description" content="Omunta ist ein offenes Forschungsprojekt für digitales Bargeld ohne Mining und ohne Staking. Kein Token-Verkauf, kein Handel, kein öffentliches Netz.">
+<meta name="description" content="Omunta ist ein offenes Forschungsprojekt für digitales Bargeld ohne Mining und ohne Staking. Das Testnetz steht für Full Nodes offen. Kein Token-Verkauf.">
 <link rel="alternate" hreflang="de" href="/">
 <link rel="alternate" hreflang="en" href="/en/">
 <link rel="icon" href="/assets/favicon.png" type="image/png">
@@ -14,24 +14,14 @@
 <meta property="og:description" content="Forschungsprojekt: Zahlungen werden durch Zertifikate gleichberechtigter Sitze bestätigt. Ohne Mining, ohne Staking, ohne Token-Verkauf.">
 <meta property="og:image" content="/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/home-spaced.css">
 <script src="/assets/mode.js"></script>
 </head>
-<body>
+<body class="home">
 <a class="skip" href="#inhalt">Zum Inhalt</a>
 
 <header class="top">
  <div class="top-in">
-  <a class="brand" href="/" aria-label="Omunta Startseite">
-   <span class="mark" aria-hidden="true"><img class="black" src="/assets/black.webp" alt=""><img class="white" src="/assets/white.webp" alt=""></span>
-   Omunta
-  </a>
-  <nav class="links" aria-label="Abschnitte">
-   <a href="#warum">Idee</a>
-   <a href="#funktion">Funktionsweise</a>
-   <a href="#geldpolitik">Geldpolitik</a>
-   <a href="#stand">Stand</a>
-   <a href="/whitepaper/">Whitepaper</a>
-  </nav>
   <div class="tools">
    <a class="lang" href="/en/" hreflang="en" lang="en">EN</a>
    <button class="mode" type="button" role="switch" aria-label="Dunkelmodus" aria-checked="false">
@@ -53,19 +43,27 @@
   </figure>
   <h1>Omunta</h1>
   <p class="tag">Digitales Bargeld, bei dem Zahlungen durch gleichberechtigte Sitze bestätigt werden. Ohne Mining, ohne Staking.</p>
-  <div class="pill"><i></i> Forschungsprojekt · kein öffentliches Netz · kein Token-Verkauf</div>
+  <p class="project-status">Forschungsprojekt · Testnetz für Full Nodes · kein Token-Verkauf</p>
   <div class="cta">
    <a class="btn primary" href="/whitepaper/">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>
     Whitepaper lesen
    </a>
-   <a class="btn" href="https://github.com/PondSec/omunta">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>
-    Quellcode
-   </a>
+   <a class="btn" href="/testnet/">Am Testnetz teilnehmen</a>
   </div>
  </div>
+ <a class="hero-arrow" href="#warum" aria-label="Mehr über Omunta">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg>
+ </a>
 </section>
+
+<nav class="section-links" aria-label="Abschnitte">
+   <a href="#warum">Idee</a>
+   <a href="#funktion">Funktionsweise</a>
+   <a href="#geldpolitik">Geldpolitik</a>
+   <a href="#stand">Stand</a>
+   <a href="/testnet/">Testnetz</a>
+   <a href="/whitepaper/">Whitepaper</a>
+  </nav>
 
 <section id="warum">
  <div class="wrap split">
@@ -88,22 +86,18 @@
   <p class="lead">Omunta ersetzt Mining und Kapitaleinsatz durch Zertifikate: Eine bekannte Menge gleichberechtigter Sitze unterschreibt, und jeder Empfänger kann selbst prüfen, ob eine Zahlung endgültig ist.</p>
   <div class="grid">
    <article class="card">
-    <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5h4a1.5 1.5 0 0 1 0 3h-3"/></svg></div>
     <h3>Jeder Coin für sich</h3>
     <p>Jeder Coin ist ein eigenes kleines Abstimmungsobjekt. Zahlungen, die nichts miteinander zu tun haben, müssen nicht in eine gemeinsame Reihenfolge gebracht werden.</p>
    </article>
    <article class="card">
-    <div class="ico g"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="7" r="2.2"/><circle cx="18" cy="7" r="2.2"/><circle cx="6" cy="17" r="2.2"/><circle cx="18" cy="17" r="2.2"/><circle cx="12" cy="12" r="2.2"/><path d="M8 8.3 10.3 10.7M15.9 8.3l-2.2 2.4M8 15.7l2.3-2.4M15.9 15.7l-2.2-2.4"/></svg></div>
     <h3>Sieben Regionen</h3>
     <p>Die Sitze sind auf sieben Regionen verteilt. Die Regel <em>Adaptive Q7</em> sorgt dafür, dass sich zwei gültige Bestätigungen in mindestens drei Regionen überschneiden. Das ist mathematisch bewiesen.</p>
    </article>
    <article class="card">
-    <div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
     <h3>Post-Quanten-Signaturen</h3>
     <p>Alle Unterschriften nutzen ML-DSA-65, verschlüsselte Notizen ML-KEM-768. Beide sind von NIST standardisiert (FIPS 204 und 203). Eigene Kryptografie gibt es nicht.</p>
    </article>
    <article class="card">
-    <div class="ico g"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.3M20 12a8 8 0 0 1-14 5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></div>
     <h3>Selbstheilung</h3>
     <p>Verliert ein Knoten seine Daten, holt er sich zertifizierte Fragmente von anderen zurück und prüft sie, bevor er den alten Stand ersetzt.</p>
    </article>
@@ -128,47 +122,26 @@
 
 <section id="stand">
  <div class="wrap">
-  <p class="eyebrow">Stand der Forschung</p>
+  <p class="eyebrow">Stand der Forschung · 20.12.2026</p>
   <h2>Was funktioniert und was offen ist.</h2>
-  <p class="lead">Beim ersten dokumentierten privaten Testnetzlauf über das Internet lieferte ein externer Full Node drei Aufgaben in Folge und rief Testguthaben ab. Im zweiten Lauf wurden 100 einzelne Wallet-Zahlungen mit einem externen Full Node abgeglichen. Alle 28 Guardians liefen auf einem gemeinsamen Host. Alle offenen Aufgaben stehen öffentlich in einer einzigen Liste im Repository.</p>
+  <p class="lead">Ein externer Betreiber hat über das Internet Aufgaben geliefert und Test-OMT abgerufen. Ein weiterer Full Node in Auckland hat das Register ab der ersten Runde geprüft. Die ursprünglichen Guardians teilen sich einen physischen Host. Wir suchen Betreiber, die ihre eigenen Rechner und Schlüssel verwalten.</p>
   <div class="cols">
-   <div class="card">
-    <h3>Im Labor erreicht</h3>
-    <ul class="list ok">
-     <li>Beacon-Labor mit 500 identischen Wertepaaren trotz sieben später Ausfälle. Dieser Vergleich gilt für Version 2. Version 3 toleriert im Modell sieben frühe Ausfälle bei rechtzeitiger Aufnahme aller rein ehrlichen Gruppen. Im Konsens inaktiv.</li>
-     <li>Strikte Fensterplanung bei 28 × 1 Gbit/s und gleichmäßiger Last ergibt maximal 3.733 Einheiten mit drei und 2.986 mit 15 Prüfern je Gruppe.</li>
-     <li>Lokale PoCC-Werkzeuge erzeugen Tickets, Plots, Speicherbelege, signierte Prüferberichte und Beacon-Commitments.</li>
-     <li>Die lokale PoCC-API zeigt offene Belege und zugewiesene Prüfer je Zulassung.</li>
-     <li>Die PoCC-Genesis kann über die CLI 1 bis 15 Prüfer je Gruppe festlegen (ungerade Anzahl).</li>
-     <li>Docker-Labortest mit drei TCP-Empfängern und Wiedergabe der Messwerte in beiden PoCC-Profilen.</li>
-     <li>Das optionale Profil v32-pocc-units vergibt global ein Los je qualifiziertem Plot-Ticket. Ein Betreiber kann mehrere Sitze halten. Das Protokoll braucht keine Betreiberzuordnung.</li>
-     <li>Ein Offline-Werkzeug verteilt 28 Sitze auf mindestens 42 extern geprüfte Betreibergruppen. Jede Gruppe erhält höchstens einen Sitz. Laufende Netze bleiben unverändert.</li>
-     <li>Labormodell für feste Kapazitätseinheiten prüft Koalitionen über einen Rotationszyklus. Gemeinsame Kontrolle muss extern belegt sein. Die strikte Registry lässt sich separat auf Sitz- und Prüfergrenzen prüfen.</li>
-     <li>Das Protokoll garantiert keine positiven Mindestausgaben je Identität. Zulassungen belegen keine unabhängigen Betreiber. Der öffentliche Betrieb bleibt gesperrt.</li>
-     <li>Im Forschungsprofil v32-pocc-strict begrenzt eine ehrliche Prüfermehrheit bei gleichzeitigen getrennten Datenströmen die Gutschrift. Aufteilen über Kohorten hinweg kann auch bei einem Wechsel pro Wahl helfen. Die letzte abgeschlossene Epoche begrenzt das Wahlgewicht.</li>
-     <li>Zahlungen mit Zertifikaten, Wallet, Explorer und Node</li>
-     <li>Kompakte Belege für die Sitzübergabe mit 104 vorherigen Zahlungen im Labor geprüft. Übergabe im privaten Netz bestätigt. Ein zweiter WAN-Einstiegspunkt hat das Register ab Genesis geprüft. Die Wallet prüft vorhandene Zahlungsbelege lokal.</li>
-     <li>Wiederanlauf nach Ausfällen und Netztrennung mit 28 Guardians in Q7 und Adaptive Q7</li>
-     <li>Wiederherstellung verlorener Ledger aus Fragmenten</li>
-     <li>Geldmenge über Halbierungen und Wiederherstellung atomgenau geprüft</li>
-     <li>Beweise für die Quorenregel, maschinell geprüft mit Z3</li>
-     <li>Bei Proof of Continuous Capacity prüft jede Replik die Plots. Das Modell erlaubt bei gleichmäßiger Last und 28 × 1 Gbit/s bis zu 5.600 Einheiten bei Sollrate. Ungleiche Ströme können zu überhöhten Gutschriften führen. Bei mehreren Plätzen kann Aufteilen helfen. WAN-Tests stehen aus.</li>
-     <li>Rund 1.900 automatische Tests in der CI</li>
-    </ul>
-   </div>
-   <div class="card">
-    <h3>Noch offen</h3>
-    <ul class="list open">
-     <li>Nachweis, dass Sitze wirklich verschiedenen Personen gehören (grundsätzlich nur proportional zur Kapazität möglich)</li>
-     <li>Vertrauensloser Bandbreitenbeweis und Messung im Internet</li>
-     <li>Offene Zulassung neuer Sitze ohne Zustimmung der bisherigen</li>
-     <li>Netze mit mehr als 64 Sitzen</li>
-     <li>Betrieb mit vier unabhängigen Teilnehmern und nach dem Ausscheiden der Gründer</li>
-     <li>Externe Sicherheitsprüfung</li>
-     <li>Dauerläufe über 7 und 30 Tage</li>
-    </ul>
-   </div>
+   <div class="card"><h3>Gemessen und geprüft</h3><ul class="list ok">
+     <li>100 einzelne Zahlungen über jeweils 0,01 Test-OMT. Der sendende Node meldete den Abschluss im Median nach 6,88 Sekunden.</li>
+     <li>Ein externer Node bestätigte die Zahlungsdaten.</li>
+     <li>Sitzübergabe mit Belegen für 104 frühere Coin-Entscheidungen</li>
+     <li>Aufnahme zweier Guardian-Bewerber über signierte Zustimmungen</li>
+     <li>Labortests zur Wiederherstellung aus Fragmenten, zur Netztrennung und zum Erhalt der Geldmenge</li>
+</ul></div>
+   <div class="card"><h3>Noch offen</h3><ul class="list open">
+     <li>Neun unbezahlte Zuteilungen im Zahlungstest aufklären</li>
+     <li>Speicherbedarf und Neustarts unter Dauerlast messen</li>
+     <li>Sitzwechsel zwischen unabhängigen Betreibern und Betrieb ohne Gründer testen</li>
+     <li>Zulassung ohne Zustimmung der bisherigen Guardians und Schutz vor Mehrfachidentitäten</li>
+     <li>Externe Sicherheitsprüfung, mehr als 64 Sitze und Dauerläufe über 7 und 30 Tage</li>
+</ul></div>
   </div>
+  <p class="note"><a href="/testnet/">Netzwerkstatus und Installation</a> · <a href="https://github.com/PondSec/omunta/blob/dev/research/v32/field/wan-02/README.md">Zahlungstest</a> · <a href="https://github.com/PondSec/omunta/blob/dev/research/v32/field/wan-03/README.md">Ausfälle und Übergabe</a> · <a href="https://github.com/PondSec/omunta/blob/dev/TODO.md">Aufgaben</a></p>
  </div>
 </section>
 
@@ -180,7 +153,7 @@
    <p style="margin:0"><strong>Omunta ist Forschung, kein Finanzprodukt.</strong></p>
    <ul>
     <li>Es gibt keinen Token-Verkauf, keinen Vorverkauf, kein Airdrop und keine Börsennotierung.</li>
-    <li>Es gibt kein öffentliches Netz. Testeinheiten haben keinen Wert.</li>
+    <li>Test-OMT haben keinen Geldwert. Ein Mainnet gibt es bisher nicht.</li>
     <li>Es gibt keine Rendite- oder Verdienstzusagen und keinen Starttermin.</li>
     <li>Coins, die irgendwo unter dem Namen Omunta oder OMT angeboten werden, stammen nicht von diesem Projekt.</li>
    </ul>
@@ -199,11 +172,6 @@
     <a class="btn" href="/whitepaper/omunta-whitepaper.pdf" download>PDF herunterladen</a>
    </div>
   </div>
-  <div class="sheet" aria-hidden="true">
-   <strong>Omunta</strong>
-   <em>Regional quorums for digital cash without mining and without staking</em>
-   Omunta is a research project for a digital cash system in which payments are finalised by certificates from a known set of equal voting seats instead of by proof of work or by coin-weighted stake …
-  </div>
  </div>
 </section>
 
@@ -211,11 +179,11 @@
  <div class="wrap split">
   <div>
    <p class="eyebrow">Mitmachen</p>
-   <h2>Kritik ist der wertvollste Beitrag.</h2>
+   <h2>Einen eigenen Node betreiben.</h2>
   </div>
   <div class="prose">
-   <p>Der Quellcode steht unter der Apache-Lizenz 2.0. Besonders willkommen ist Kritik an den Annahmen zur Unabhängigkeit der Sitze und zur Sybil-Resistenz. Fragen und Hinweise gehen am besten als Issue auf GitHub.</p>
-   <p>Sicherheitslücken bitte nicht öffentlich melden, sondern über die private Meldefunktion des Repositorys (<a href="https://github.com/PondSec/omunta/security">Security</a>).</p>
+   <p><a href="/testnet/">Installationsanleitung</a> · <a href="https://github.com/PondSec/omunta/discussions">Fragen und Testberichte</a></p>
+   <p>Sicherheitslücken bitte nicht öffentlich melden, sondern über die private Meldefunktion des Repositorys (<a href="https://github.com/PondSec/omunta/security/advisories/new">Security</a>).</p>
   </div>
  </div>
 </section>
@@ -231,7 +199,7 @@
    </div>
    <div>
     <h3>Links</h3>
-    <p><a href="/whitepaper/">Whitepaper</a><br><a href="https://github.com/PondSec/omunta">Quellcode auf GitHub</a><br><a href="https://github.com/PondSec/omunta/blob/main/KNOWN_LIMITATIONS.md">Bekannte Grenzen</a><br><a href="/en/" hreflang="en">English version</a></p>
+    <p><a href="/whitepaper/">Whitepaper</a><br><a href="https://github.com/PondSec/omunta">Quellcode auf GitHub</a><br><a href="https://github.com/PondSec/omunta/blob/dev/KNOWN_LIMITATIONS.md">Bekannte Grenzen</a><br><a href="/en/" hreflang="en">English version</a></p>
    </div>
    <div>
     <h3>Datenschutz</h3>

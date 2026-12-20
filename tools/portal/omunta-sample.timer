@@ -1,0 +1,8 @@
+[Unit]
+Description=Sample testnet once per minute
+[Timer]
+OnActiveSec=3s
+OnUnitInactiveSec=60s
+AccuracySec=3s
+[Install]
+WantedBy=timers.target

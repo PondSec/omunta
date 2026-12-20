@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Omunta Testnet</title>
+<meta name="description" content="Omunta Testnet · Live data and full node setup">
+<link rel="alternate" hreflang="de" href="/testnet/">
+<link rel="alternate" hreflang="en" href="/testnet/en/">
+<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<meta property="og:title" content="Omunta Testnet · Live data and full node setup">
+<meta property="og:description" content="Omunta Testnet · Live data and full node setup">
+<meta property="og:image" content="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/home-spaced.css">
+<link rel="stylesheet" href="/testnet/portal.css">
+<script defer src="/testnet/live.js"></script>
+<script src="/assets/mode.js"></script>
+</head>
+<body class="home">
+<a class="skip" href="#content">Skip to content</a>
+
+<header class="top">
+ <div class="top-in">
+  <div class="tools"><a class="lang" href="/en/">Omunta</a>
+   <a class="lang" href="/testnet/" hreflang="de" lang="de">DE</a>
+   <button class="mode" type="button" role="switch" aria-label="Dark mode" aria-checked="false">
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg>
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/></svg>
+   </button>
+  </div>
+ </div>
+</header>
+
+<main id="content">
+
+<section class="hero">
+ <div class="wrap">
+  <figure aria-hidden="true">
+   <img class="black" src="/assets/black.webp" width="2048" height="1310" alt="">
+   <img class="white" src="/assets/white.webp" width="2048" height="1310" alt="">
+   <img class="color" src="/assets/planet.webp" width="2048" height="1310" alt="">
+  </figure>
+  <h1>Omunta Testnet</h1>
+  <p class="tag">Run a full node and verify payments on your own machine.</p>
+  <div class="stats">
+   <div class="stat"><b data-metric="guardians">—</b><span>Active guardians</span></div>
+   <div class="stat"><b data-metric="services">—</b><span>Active service accounts</span></div>
+   <div class="stat"><b data-metric="rounds">—</b><span>Certified round</span></div>
+  </div>
+  <p class="project-status" role="status" id="sample">Live data requires JavaScript</p>
+  <div class="cta"><a class="btn primary" href="#install">Install a full node</a><a class="btn" href="#monitor">Network data</a></div>
+ </div>
+ <a class="hero-arrow" href="#monitor" aria-label="Learn about Omunta">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6"/></svg>
+ </a>
+</section>
+
+<nav class="section-links"><a href="#monitor">Monitor</a><a href="#install">Installation</a><a href="#guardian">Guardian</a><a href="#faq">Questions</a><a href="https://github.com/PondSec/omunta/discussions">GitHub Discussions</a></nav><section id="monitor"><div class="wrap"><p class="eyebrow">Monitor</p><h2>Network status</h2>
+<p class="note" id="reading"></p>
+<div class="stats"><div class="stat"><b data-metric="step">—</b><span>Registry step</span></div><div class="stat"><b data-metric="nextElection">—</b><span>Next election round</span></div><div class="stat"><b data-metric="finalized">—</b><span>Finalized payments among the last 50</span></div><div class="stat"><b data-metric="pending">—</b><span>Locally pending payments</span></div><div class="stat"><b data-metric="queue">—</b><span>Service accounts in queue</span></div><div class="stat"><b data-metric="skipped">—</b><span>Skipped slots since genesis</span></div></div><p class="note">We sample one full node every minute. The last 50 records stay in the count until newer payments arrive. Service accounts represent participating full nodes and exclude observers. One person can run several accounts or seats. <a href="/testnet/stats.json">JSON</a></p>
+</div></section>
+<section id="install"><div class="wrap"><p class="eyebrow">Installation</p><h2>Start a full node.</h2>
+<p class="lead">Use Debian 13 on x86-64 with Python 3.13, curl and a regular systemd user session. We suggest starting with two virtual CPU cores, 2 GB RAM and 20 GB free SSD space. Allow for registry growth.</p>
+<p>Use a separate test VM. The node connects outbound to three seeds and the guardian processes. No VPN or port forwarding is required. Peers see your connection address. The monitor only publishes aggregates.</p>
+<h3>1. Verify the installer</h3>
+<p>Open a terminal as a regular user. Review the <a href="/testnet/join.py">installer</a> and verify its checksum.</p>
+<pre><code id="fetch">curl -fsSLo omunta-join.py https://omunta.org/testnet/join.py &amp;&amp;
+  echo 'b57c03ecb8c5752cb5b95726df777f8ccb23fa6aca4d9e4a6f2a2d218d6f4e33  omunta-join.py' | sha256sum -c -</code></pre><button type="button" class="copy" hidden data-copy="fetch">Copy</button>
+<h3>2. Join the test</h3>
+<p>Run only after “OK”. The installer creates local keys, verifies genesis and starts a user service. After sync it registers your service account in the shared register. Test OMT have no monetary value.</p>
+<pre><code id="installcmd">python3 -I omunta-join.py --join</code></pre><button type="button" class="copy" hidden data-copy="installcmd">Copy</button>
+<p class="note">Only observing? On a fresh system use <code>python3 -I omunta-join.py --observe</code>. It runs until Ctrl+C and skips registration. You can later run the same script with --join to participate.</p>
+<h3>3. Check progress</h3>
+<pre><code id="statuscmd">python3 -I ~/.omunta-testnet/join.py --status</code></pre><button type="button" class="copy" hidden data-copy="statuscmd">Copy</button>
+<p>The first sync can take several minutes. “Ready True” means the node has caught up. “Active service True” confirms admission to the service pool. The account may queue first.</p>
+<p class="note">For operation after logout the user service must keep running. Check <code>loginctl show-user "$USER" -p Linger</code>. If needed an administrator can enable it with <code>sudo loginctl enable-linger "$USER"</code>.</p>
+</div></section>
+<section id="guardian"><div class="wrap"><p class="eyebrow">Optional candidacy</p><h2>How can my node become a guardian?</h2>
+<p class="lead">Once your service account is active, you can prepare a candidacy. Choose the appropriate test region from r0 to r6. This example uses r2.</p>
+<pre><code id="candidate">python3 -I ~/.omunta-testnet/join.py --guardian r2</code></pre><button type="button" class="copy" hidden data-copy="candidate">Copy</button>
+<p>After successful preparation, stop the service, back up the entire <code>~/.omunta-testnet</code> directory in encrypted storage, then start only this service. Keep the signer journal. Never run two copies with the same keys.</p>
+<pre>systemctl --user stop omunta-testnet
+# Back up now
+systemctl --user start omunta-testnet</pre>
+<p>The node applies automatically. Active guardians must approve admission before membership time counts. From round 176 the test requires 288 certified membership rounds, about one day at five minutes per round. Election also requires at least 100 certified deliveries and a 95% delivery rate. Elections occur every 20 rounds. A seat is not guaranteed.</p>
+<a href="https://github.com/PondSec/omunta/blob/dev/research/v32/field/wan-03/CANDIDACY.md">Rules and key management</a>
+</div></section>
+<section id="faq"><div class="wrap"><p class="eyebrow">Operation and security</p><h2>Testnet questions.</h2>
+<details><summary>What runs on my machine?</summary><p>Omunta Core <a href="https://github.com/PondSec/omunta/commit/913ba422f09099ca61c26757a1c4cd1cdeacadab">913ba42</a> · v32-adaptive-q7 · omunta-internal-launch. The installer verifies downloads and the node authenticates peers. The API stays local. No wallet, automatic payouts or automatic version upgrades.</p><p>Genesis fingerprint<br><code>626d4b8364b810add815398e659ab94516892a5ffa6103d5593d10a52538635b</code></p></details>
+<details><summary>What happens during an outage?</summary><p>The service restarts on failure. Inspect recent local messages with <code>journalctl --user -u omunta-testnet -n 30</code>. Keep your keys. Missed tasks can affect rewards and service status.</p></details>
+<details><summary>What problems are known?</summary><p>Memory pressure killed processes under load. In one run nine assignments went unpaid. Restarts delayed voting. We are investigating these events and reward distribution.</p><p><a href="https://github.com/PondSec/omunta/blob/dev/research/v32/field/wan-03/README.md">Field report</a> · <a href="https://github.com/PondSec/omunta/blob/dev/TODO.md">Open tasks</a> · <a href="https://github.com/PondSec/omunta/blob/dev/KNOWN_LIMITATIONS.md">Limitations</a></p></details>
+<details><summary>How do I report a bug?</summary><p>Include the version, round, operating system and a short description. Remove addresses, keys, tokens and private logs.</p><p><a href="https://github.com/PondSec/omunta/issues">Report a bug</a> · <a href="https://github.com/PondSec/omunta/security/advisories/new">Report a vulnerability privately</a></p></details>
+<p class="lead"><a href="https://github.com/PondSec/omunta/discussions">Share your experience on GitHub</a></p>
+</div></section>
+</main>
+<footer>
+ <div class="wrap">
+  <div class="cols3">
+   <div>
+    <h3>About this project</h3>
+    <p>Omunta is a private, non-commercial research project by Joshua Pond. This page only informs about the state of the research. It sells nothing, advertises nothing and accepts no money.</p>
+   </div>
+   <div>
+    <h3>Links</h3>
+    <p><a href="/whitepaper/">Whitepaper</a><br><a href="https://github.com/PondSec/omunta">Source code on GitHub</a><br><a href="https://github.com/PondSec/omunta/blob/dev/KNOWN_LIMITATIONS.md">Known limitations</a><br><a href="/testnet/" hreflang="de">Deutsche Version</a></p>
+   </div>
+   <div>
+    <h3>Privacy</h3>
+    <p>This page sets no cookies, uses no tracking and loads no fonts or scripts from third parties. Your light or dark choice is stored only in your browser. When you visit, the hosting provider processes technically necessary connection data such as your IP address.</p>
+   </div>
+  </div>
+  <p class="fine">Omunta · research draft · Not investment advice, not an offer. Code under Apache-2.0.</p>
+ </div>
+</footer>
+</body>
+</html>

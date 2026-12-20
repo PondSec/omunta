@@ -54,7 +54,9 @@ controls it. See the whitepaper, Section 6, and [KNOWN_LIMITATIONS.md](KNOWN_LIM
 
 ## Status
 
-Omunta is a **private research testnet**. The [launch archive](research/v32/field/launch/README.md) covers genesis and the first certified payments. In the [first documented private WAN run](research/v32/field/wan-01/README.md),
+Omunta runs a **research testnet**. [Join on Debian 13](https://omunta.org/testnet/en/) or inspect the [installer](site/testnet/join.py). [Live counters](https://omunta.org/testnet/stats.json) come from one node. The counts describe seats and service accounts, not unique people. [Field log](tools/portal/README.md) · [Discussions](https://github.com/PondSec/omunta/discussions).
+
+The [launch archive](research/v32/field/launch/README.md) covers genesis and the first certified payments. In the [first documented private WAN run](research/v32/field/wan-01/README.md),
 an invited full node delivered service over the Internet and claimed test units.
 A [second run](research/v32/field/wan-02/README.md) measured 100 sequential wallet payments and checked them against a remote replica.
 All 28 guardians still shared one physical host. The single authoritative list of
