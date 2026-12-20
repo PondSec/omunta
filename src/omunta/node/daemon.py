@@ -99,6 +99,14 @@ class Daemon:
         self.guardian_seed = K.read_key(gk, "guardian") if os.path.exists(gk) else None
         sk = os.path.join(keydir, "service.key")
         service = K.read_key(sk, "service") if os.path.exists(sk) else None
+        self.candidate = None
+        if os.path.lexists(os.path.join(self.dir, "candidacy")):
+            from .candidacy import load
+            if n["guardian_key"] or self.guardian_seed or self.genesis["params"]["profile"] != "v32-adaptive-q7":
+                raise SystemExit("candidacy requires a dedicated v32-adaptive-q7 service node")
+            self.candidate = load(self.dir, n["fingerprint"], service, self.p2p_seed)
+            gk = os.path.join(self.dir, "candidacy", "guardian.key")
+            self.guardian_seed = self.candidate.seeds["guardian"]
         from ..heal import node as HN, resume as RS
         heal_dir = os.path.join(self.dir, "heal")
         self.heal_store = HN.Store(heal_dir) if cfg["heal"]["enabled"] or os.path.isdir(heal_dir) else None
@@ -353,6 +361,13 @@ class Daemon:
                 self._gate_tick(now)
                 self.heal.tick(now)
                 self.route(self.node.tick(now))
+                if self.candidate:
+                    try:
+                        self.candidate.tick(self, now)
+                    except Exception as error:
+                        self.candidate.phase = "blocked"
+                        self.candidate.next_try = now + 60
+                        log.warning("candidate action blocked (%s)", type(error).__name__)
             except Exception:  # never let the service die on a single bad tick
                 log.exception("tick failed")
             self.loop_lag["tick_max"] = max(self.loop_lag["tick_max"], time.monotonic() - t_tick)
@@ -393,6 +408,8 @@ class Daemon:
             elif cmd == "book":
                 res = [{"addr": f"{h}:{p}", **{k: v for k, v in e.items() if k != "next"}}
                        for (h, p), e in sorted(self.p2p.book.items())]
+            elif cmd == "prepare_candidate":
+                res = self.operator.prepare_candidate(req["intent"])
             elif cmd == "ocgp_endorse":
                 require(req["chain"] == self.node.chain, "wrong chain")
                 msg = self.node.endorse(req["target"], req["credential"], req["decision"], req["reason"])
@@ -422,6 +439,8 @@ class Daemon:
                   signer_locked=None if self.node.signer is None else self.node.signer.locked,
                   signer_gate=None if self.gate is None else self.gate.status(),
                   signer_init=self.signer_init, heal=self.heal.status())
+        if self.candidate:
+            st["candidacy"] = self.candidate.view(self.node.ledger.reg)
         return st
 
     async def run(self):

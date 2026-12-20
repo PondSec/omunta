@@ -28,6 +28,7 @@ from ..core.params import STRICT_POCC_PROFILE, UNIT_POCC_PROFILE
 from ..core.certs import check_qc
 from ..core.codec import H, fields, hexstr, integer, require
 from . import messages as OM
+from . import launch_age
 from . import pocc as PO
 from . import selection as SEL
 
@@ -105,7 +106,7 @@ class Cooperative:
         m = s["ocgp"]["members"][cid]
         o = s["ops"][cid]
         base = (o["status"] == MEMBER and not m["revoke_pending"]
-                and s["rounds"] - m["admitted"] >= self.p.qualification_min_rounds)
+                and s["rounds"] - m["admitted"] >= launch_age.member_rounds(self.chain, self.p, s["rounds"]))
         if not self.p.open_service:
             return base and o["service"] >= self.p.qualification_min_tasks
         if self.pocc is not None and base and self.pocc.units_now(s, cid) < 1:
@@ -308,6 +309,8 @@ class Cooperative:
         """Admission cohort of a credential: certified first admission round
         // ``cohort_rounds``. Bound to the credential id, not to any key."""
         members, w = s["ocgp"]["members"], self.p.cohort_rounds
+        if launch_age.active(self.chain, self.p, s["rounds"]):
+            return lambda cid: launch_age.cohort(members[cid]["admitted"])
         if self.pocc is not None:
             # v32-pocc, ROT-001e: genesis credentials form their own cohort
             return lambda cid: self.pocc.cohort_of(cid, members[cid]["admitted"], w)

@@ -1,0 +1,24 @@
+# WAN-003 · Guardian candidacy on a dedicated service node
+
+This procedure targets the private v32-adaptive-q7 test network. Keep the existing service identity and signed payout policy. A bootstrap service can keep its existing transport key. Claiming a seat links that public transport identity to the service record and the new credential. A common wallet destination or operator also means these nodes do not demonstrate independent ownership.
+
+## Enrol once
+
+1. Confirm the pinned genesis, continuous verified registry, current head, working service account, active participation and signed payout destination. Take a consistent backup. Never run two instances of one signing identity.
+2. Select a region with the testnet coordinator. From the local operator UI choose **Prepare Guardian application** and confirm. For headless nodes the equivalent local admin command is `prepare_candidate` with `intent` containing the verified `chain`, `service` (local operator ID) and `region`. Use the existing owner-only Unix socket. The command creates a new Guardian key and a dedicated Guardian payout key under `candidacy/` and sets local opt-in. The full node keeps its service, transport and original payout keys. Existing opt-in without this step never creates a signer.
+3. Restart the node once with the same persistent data directory. The normal one-use initialisation marker, signer journal and restart gate apply. Keep the current journal with the keys. Never restore a consumed marker or roll back the journal. Keep the Guardian directory private. A missing journal after initialisation must be treated as a recovery incident.
+4. Check local admin status under `candidacy`. The client checks a recent registry, signer readiness, peers and active service. The signed request binds all four keys, the current registry head and election. Pending applications prevent duplicate submissions. Expired applications may be retried. Disabling opt-in stops new submissions. It does not withdraw a certified application or membership.
+5. The existing Guardians review the exact application ID, service binding, public keys, region and operator concentration. The existing endorsement quorum decides admission. Check the linked credential in the service API on two nodes. Membership age starts at certified admission. A registered application alone has no age or voting rights.
+6. Only a qualified member can enter a regular election snapshot. Eligibility requires 100 certified deliveries, 95 percent of assignments, sufficient membership age and a free cohort slot for selection. A seat depends on the election and certified handover. The existing signer participates in READY and follows the effective seat configuration. Guardian claims use their own nonce and key. Automatic destination initialisation requires a matching signed service policy. An existing Guardian payout policy is never replaced automatically.
+
+## Coordinated transition pending
+
+The live rules still use 51,840 member rounds and 2,016 rounds per cohort with a one-seat cap. Early membership shares the founding cohort under those rules. The 288-round proposal is disabled in this release. The election interval remains 20 certified rounds. The snapshot precedes the election by four rounds. Wall time estimates assume one certified round per five-minute slot.
+
+A later coordinated release can set a **future** activation cutoff in `omunta.ocgp.launch_age` after operator approval. The cutoff must satisfy (round + 4) mod 20 = 0. No local flag or automatic activation exists. Only the pinned launch chain can use this transition. The proposal counts existing membership age and separates founders from new members, grouping other credentials by their original admission round in 20-round windows. Stagger admissions across windows. The cap remains one seat per cohort. Shorter windows weaken the time-based concentration bound. Never extrapolate this experiment to mainnet.
+
+Before scheduling, compare independent replays, verify readiness of every Guardian, seed, full node, wallet verifier and other validating client, then distribute the same scheduled build to all before the cutoff. Check the last common head and the first changed snapshot. Older binaries may diverge at the affected election. After activation do not downgrade a single validator. No existing balance, identity, genesis document or historical decision is rewritten.
+
+## Verification
+
+Run `python -m pytest -q tests/v23/test_candidacy.py` with the project PQ backend. The accelerated registry fixture uses generated test keys, signed receipts, real endorsement checks and the handover path. It checks ages 287 and 288, then election and seat activation. Other tests cover wrong identity, restart fencing, interrupted preparation, disabled participation in applications, duplicate suppression, payout destination and launch scoping. The lab test does not certify a WAN election.

@@ -251,6 +251,7 @@ def account_view(led, op: str) -> dict | None:
     sp = s["service_pool"]
     queue = [q[0] for q in sp["queue"]]
     p = led.params
+    from .launch_age import member_rounds
     record = led.reg.ocgp.service_record(s, op)
     linked = [cid for cid, m in s["ocgp"]["members"].items() if m.get("service_op") == op]
     return {
@@ -265,7 +266,7 @@ def account_view(led, op: str) -> dict | None:
         "balances": {k: o[k] for k in ("available", "locked", "minted", "claimed", "earned")},
         "maturities": o["maturities"],
         "qualification": {"min_tasks": p.qualification_min_tasks, "min_percent": p.qualification_percent,
-                          "min_member_rounds": p.qualification_min_rounds,
+                          "min_member_rounds": member_rounds(led.reg.chain, p, s["rounds"]),
                           "delivered": record["delivered"], "assigned": record["assigned"],
                           "meets_service_record": led.reg.ocgp.service_record_ok(s, op),
                           "linked_credentials": linked},
