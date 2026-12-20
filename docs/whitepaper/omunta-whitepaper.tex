@@ -32,9 +32,9 @@
 \definecolor{omred}{HTML}{B5523B}
 
 \hypersetup{
-  pdftitle={Omunta: Regional Quorums for Digital Cash without Mining and without Staking},
+  pdftitle={Omunta: Regional Quorums for Digital Cash without Mining or Staking},
   pdfauthor={Joshua Pond},
-  pdfsubject={Research draft 1.0, December 2026},
+  pdfsubject={Research draft 2.0, December 2026},
   pdfkeywords={digital cash, Byzantine quorum systems, post-quantum signatures, Sybil resistance},
   colorlinks=true,linkcolor=omblue,citecolor=omblue,urlcolor=omblue
 }
@@ -48,7 +48,7 @@
 \fancyhf{}
 \renewcommand{\headrulewidth}{0.4pt}
 \fancyhead[L]{\small\textsc{Omunta}: Regional Quorums for Digital Cash}
-\fancyhead[R]{\small Research draft 1.0}
+\fancyhead[R]{\small Research draft 2.0}
 \fancyfoot[C]{\small\thepage}
 \fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}\fancyfoot[C]{\small\thepage}}
 
@@ -75,7 +75,7 @@
 \begin{center}
   {\LARGE\bfseries Omunta\par}
   \vspace{4pt}
-  {\Large Regional Quorums for Digital Cash\\without Mining and without Staking\par}
+  {\Large Regional Quorums for Digital Cash\\without Mining or Staking\par}
   \vspace{14pt}
   {\large Joshua Pond\,\orcidlink{0009-0006-3743-8622}\par}
   \vspace{2pt}
@@ -83,674 +83,143 @@
   \vspace{2pt}
   {\small\url{https://omunta.org} \quad\textperiodcentered\quad \url{https://github.com/PondSec/omunta}\par}
   \vspace{6pt}
-  {\small Research draft 1.0 \textperiodcentered\ 18 December 2026\par}
+  {\small Research draft 2.0 \textperiodcentered\ 20 December 2026\par}
 \end{center}
 
 \vspace{6pt}
-\begin{abstract}
-\noindent
-Omunta is a research design for digital cash in which payments are finalised by
-certificates from a known set of equal voting seats rather than by proof of work or by
-coin-weighted stake. Every coin is decided as an independent one-shot consensus object,
-so unrelated payments are never ordered against each other. Seats are grouped into seven
-regions, and a quorum rule called \emph{Adaptive~Q7} bounds how strongly missing votes may
-concentrate in any five regions. For a fixed configuration we prove that two valid quorums
-share seats in at least three regions, and we count exactly which failure patterns still
-permit progress; for 28 seats every loss of up to seven seats is tolerated. All signatures
-use ML-DSA-65. The monetary policy is fixed at genesis: no premine, no founder share, a hard
-cap of $16{,}816{,}799.94534540$ units, and no coin is ever burned. Rewards accrue to seats
-and to full nodes that deliver verifiable service, never in proportion to holdings. We state
-the central open problem plainly: a signature proves which key voted, not who controls it.
-We describe Proof of Continuous Capacity, a resource-based admission experiment, together
-with the limits of what any additive resource rule can establish. Omunta runs only in private
-laboratory networks; there is no public network, no token and no sale.
-\end{abstract}
+\begin{abstract}Can a recipient verify a payment without relying on a race for hash power or a vote weighted by wealth? Omunta assigns one vote to each Guardian seat. Adaptive Q7 constrains which seats must agree. Proof of Continuous Capacity (PoCC) is a separate experiment in limiting how many seats one operator can pursue. With 28 configured seats, two valid quorums share at least ten seats, including at least two in each of three regions. The crucial uncertainty is who controls those seats. We report the proof, a capacity experiment and measurements from a research testnet.\end{abstract}
 
-\vspace{4pt}
-\noindent{\small\textbf{Keywords:} digital cash; Byzantine quorum systems; regional quorums;
-post-quantum signatures; Sybil resistance; monetary policy.}
+\section{What a recipient verifies}\label{what-a-recipient-verifies}
 
-\section{Introduction}\label{sec:intro}
+Suppose Alice signs two payments spending the same coin. Both signatures can be valid. Bob needs evidence that the network can commit to at most one of them.
 
-A digital signature proves that a key authorised a payment. It does not prevent the same
-key from signing a second, conflicting payment of the same money. Every electronic cash
-system therefore needs a rule by which recipients agree on at most one use of each unit.
+Each coin is a one-use consensus object. Its Guardians run a view-based protocol with rotating leaders, prepare, pre-commit and commit phases. A vote binds the network, configuration, object, step, view, phase and value. Honest Guardians persist their signing decisions across restarts. A timeout changes the view without reducing the threshold.
 
-Bitcoin resolves this with a single history secured by proof of work~\cite{nakamoto2008}.
-Its security rests on the share of hash power controlled by honest miners. The design has
-held for more than fifteen years, but it couples security to energy expenditure and
-specialised hardware, and rewards go to whoever can afford most of both. Proof-of-stake
-systems replace energy with locked capital, so influence over consensus grows with coin
-holdings.
+Bob checks ownership, conservation of value and a commit certificate for \textbf{every} input against the appropriate seat configuration. All inputs must commit to the same transaction before any output exists. If a competing payment wins an input, already committed inputs of the failed payment return to their owners as new coins. An unresolved input can delay settlement. Unrelated coins need no common transaction order.
 
-Omunta explores a third starting point that predates both: Byzantine quorum
-systems~\cite{malkhi1998}. A known set of voting seats signs decisions, and any two
-sufficiently large signer sets are guaranteed to intersect in honest members. A recipient
-can then verify a single certificate and conclude, under stated assumptions, that a payment
-is final. Neither mining, nor stake, nor a global order of unrelated payments is required.
+\subsection{What still needs agreement}\label{what-still-needs-agreement}
 
-The price of this approach is well understood and is the principal subject of this paper:
-trust moves to the question of \emph{who holds the seats}. Quorum arithmetic counts keys; it
-cannot observe whether ten keys belong to ten people or to one. Omunta therefore treats seat
-admission, rotation and resource qualification as first-class research problems and reports
-where they remain unsolved.
+One ordered register covers issuance, fees, rewards and changes of membership. This shared dependency matters. In a field run the register advanced while a handover blocked coin voting. A moving register alone cannot tell Bob whether he can spend a coin.
 
-\paragraph{Contributions.}
-\begin{enumerate}[label=(\roman*)]
-  \item A payment model in which each coin is an independent one-shot consensus object,
-        with an explicit refund rule for multi-input payments (\cref{sec:payments}).
-  \item The Adaptive~Q7 quorum rule with a proof of three-region intersection and an exact
-        liveness count for the reference geometry (\cref{sec:aq7}).
-  \item A precise account of the Sybil problem for seat-based consensus, the Proof of
-        Continuous Capacity experiment, and two structural limits that no resource formula
-        removes (\cref{sec:sybil}).
-  \item A fixed, integer-exact monetary policy without premine or burning, and a reward
-        path for verifiable full-node service (\cref{sec:money,sec:rewards}).
-\end{enumerate}
+The reference implementation uses ML-DSA-65 for signatures and ML-KEM-768 for memo key encapsulation. These choices do not establish the security of the protocol as a whole. Test units have no monetary value.
 
-\paragraph{Minimal governance.}
-Omunta is designed to operate with as little governance as possible. There is no
-foundation able to change the rules, no on-chain voting by coin holders and no emergency
-key. Monetary parameters, quorum geometry and the protocol identifier are bound into the
-genesis fingerprint; a different rule set is a different network, not an upgrade decided by
-a committee. What remains as governance is the admission and replacement of seat holders,
-and \cref{sec:sybil} explains why that part cannot simply be designed away.
+\clearpage
+\section{Adaptive Q7 and the cost of overlap}\label{adaptive-q7-and-the-cost-of-overlap}
 
-\paragraph{Status.}
-\Cref{tab:goals} separates goals from achieved results. All results are from private
-laboratory networks with disposable keys.
+The test configuration has seven logical regions of four seats each. Region labels constrain voting. They carry no evidence of location or ownership. For a signer set \(Q\), let \(s_i\) count its seats in region \(i\). Cap each deficit at three and sort in descending order. A certificate requires both conditions
 
-\begin{table}[t]
-\centering\small
-\caption{Design goals and their status in December 2026.}\label{tab:goals}
-\begin{tabular}{@{}p{0.56\linewidth}p{0.34\linewidth}@{}}
-\toprule
-Goal & Status \\
+\[c_i=\min(3,4-s_i),\qquad |Q|\ge19,\qquad \sum_{j=1}^{5} c_{(j)}\le7.\]
+
+\textbf{Claim.} In one fixed configuration any two quorums share at least ten seats. At least three regions each contain two or more shared seats.
+
+\textbf{Proof.} Two sets of at least 19 among 28 share at least \(38-28=10\) seats. If a region has fewer than two shared seats, the two sets together miss at least three votes there. Capping each deficit at three preserves that lower bound. Five such regions would therefore contribute at least 15 missing votes across the two sets. The rule permits at most 14. Hence at most four regions can have fewer than two shared seats.
+
+If signatures cannot be forged and at most nine seats can commit conflicting values, the intersection contains an honest seat. This excludes conflicting commits for the same object and step under the signing rule. The argument does not cover changes of configuration or establish progress.
+
+\subsection{When twenty votes can still fail}\label{when-twenty-votes-can-still-fail}
+
+Losing two whole regions leaves 20 seats and a capped deficit of six. Losing two seats in each of four regions also leaves 20, but the deficit rises to eight. Only the first set can certify.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{center}\small\begin{tabular}{@{}lrr@{}}\toprule
+Missing seats & Possible sets & Sets allowing a quorum \\
 \midrule
-Finality by certificate, verifiable by the recipient & implemented (lab) \\
-No proof of work, no proof of stake, no special hardware & holds by construction \\
-Voting power independent of coin holdings & holds by construction \\
-Post-quantum signatures for all votes and coins & implemented (ML-DSA-65) \\
-Monetary policy fixed at genesis, no discretionary minting & implemented, atom-exact tests \\
-Rewards for verifiable service, including full nodes & lab profiles, not final \\
-Recovery of lost node state from the network & implemented (lab) \\
-Open, Sybil-resistant admission of seat holders & \textbf{open problem} \\
-Operation by independent operators on separate machines & \textbf{not yet tested} \\
-\bottomrule
-\end{tabular}
-\end{table}
 
-\section{System model}\label{sec:model}
 
-Omunta distinguishes four roles.
-\emph{Wallets} hold keys and construct payments; keys never leave the wallet process.
-\emph{Guardians} are nodes holding a registered seat; a seat is one equal vote, and seats
-are grouped into regions.
-\emph{Full nodes} verify and relay all data, store it, and can deliver stored fragments to
-others; holding a ledger copy confers no vote.
-\emph{Explorers} display the verified state of one node read-only.
-A recipient requires a trusted genesis file and the chain of certified configurations that
-follows from it; with these, every certificate can be checked offline.
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}[
-  node distance=6mm and 9mm,
-  box/.style={draw=omblue,rounded corners=2pt,minimum width=20mm,minimum height=8mm,font=\small,fill=omblue!6},
-  fbox/.style={box,draw=omgreen,fill=omgreen!7},
-  lbox/.style={box,draw=omgrey,fill=white},
-  link/.style={-,thick,omgrey}]
-  \node[box] (g1) {guardian};
-  \node[box,right=of g1] (g2) {guardian};
-  \node[box,right=of g2] (g3) {guardian};
-  \node[fbox,right=of g3] (f) {full node};
-  \draw[link] (g1)--(g2); \draw[link] (g2)--(g3); \draw[link] (g3)--(f);
-  \node[lbox,below=11mm of f,xshift=-14mm] (w) {wallet};
-  \node[lbox,below=11mm of f,xshift=14mm] (e) {explorer};
-  \draw[-{Stealth},thick,omgrey] (w.north) -- ($(f.south)+(-3mm,0)$);
-  \draw[-{Stealth},thick,omgrey] (e.north) -- ($(f.south)+(3mm,0)$);
-  \node[font=\scriptsize,omgrey,above=2mm of g2] {peer-to-peer: TLS 1.3 with ML-DSA node identity};
-  \node[font=\scriptsize,omgrey,left=1mm of w] {local read API};
-\end{tikzpicture}
-\caption{Roles in an Omunta network. Guardians sign; full nodes verify, store and relay;
-wallets and explorers attach to a node through a local interface.}\label{fig:arch}
-\end{figure}
+7 & 1,184,040 & 1,184,040 \\
+8 & 3,108,105 & 1,386,105 \\
+9 & 6,906,900 & 932,260 \\
+10 & 13,123,110 & 0 \\
+\bottomrule\end{tabular}\end{center}
+}
 
-The reference implementation is written in Python: the node \code{omuntad}, the
-administration tool \code{omunta}, and the local web interfaces \code{omunta-wallet} and
-\code{omunta-explorer}, both bound to the loopback interface.
+For each vector of missing seats \(m_i\) we count \(\prod_i {4 \choose m_i}\) distinct sets. All losses of seven or fewer leave a quorum. These counts give no probability of a real outage. A single host failure can remove several regions at once.
 
-\section{Coins and payments}\label{sec:payments}
+\clearpage
+\section{Who gets a vote?}\label{who-gets-a-vote}
 
-\subsection{Coins as one-shot consensus objects}
+One operator can run every signer in a valid certificate. AQ7 limits how votes can be distributed across labels. The open Sybil problem is how to keep one operator from acquiring enough labels to defeat that protection.
 
-A coin consists of an identifier, an owner key identifier, an integer amount and an origin
-(\code{claim}, \code{tx} or \code{refund}). Amounts are integers of atoms with
-$1\,\OMT = 10^8$ atoms. A transaction names a set $I$ of distinct input coins, an ordered
-list $O$ of outputs and a fee $f$, and is valid only if value is conserved:
-\begin{equation}\label{eq:conservation}
-  \sum_{c\in I} v(c) \;=\; f + \sum_{j=1}^{\abs{O}} v(O_j).
-\end{equation}
-Each input carries an ML-DSA-65 signature of its owner over the network identifier and the
-transaction identifier.
+\subsection{Admission on the running testnet}\label{admission-on-the-running-testnet}
 
-The central idea is that \emph{every coin is decided on its own}. Guardians vote, per input
-coin, on which transaction spends it. Once a quorum has committed a value for a coin, no
-other value can be committed for the same coin. Payments that touch disjoint sets of coins
-are therefore never placed in a global order and do not compete for space in a common block.
+A full node can apply with a separate Guardian key. An existing quorum must approve admission. From cutoff round 176 the test profile requires 288 certified membership rounds, at least 100 certified deliveries and a 95\% delivery rate. Elections occur every 20 certified rounds. New members admitted in the same 20-round window share a one-seat cap. An election and certified handover are still required. One operator can apply across windows.
 
-\subsection{Deciding an input}
+The design limits discretion by fixing issuance and quorum parameters at genesis. Holders have no coin-weighted vote. Operators still coordinate upgrades and approve membership. The shorter test probation itself required a coordinated software change.
 
-For each input, guardians run a view-based protocol in the style of
-HotStuff~\cite{yin2019} with rotating leaders: a proposal backed by a quorum of view-change
-messages, followed by prepare, pre-commit and commit phases. Each vote binds object, step,
-configuration, view, phase and value. A persistent sign-once and commit-once journal on
-every guardian forbids an honest seat from committing two different values for the same
-object and step, also across restarts. Thresholds never decrease on timeouts.
+\subsection{Proof of Continuous Capacity in the lab}\label{proof-of-continuous-capacity-in-the-lab}
 
-\subsection{Multi-input payments and refunds}
+PoCC tests whether repeatedly demonstrating storage and simultaneous upload can put a cost on extra identities. The model credits whole units limited by both resources, with nominal thresholds of 64 GiB and 5 Mbit/s. The model requires 177 of 180 daily epochs and a proof in at least one of the last two. The running testnet does not use this experiment for admission.
 
-A payment with several inputs requires a commit certificate for every input. Its outputs
-come into existence only when all inputs are committed to the same transaction. If any input
-is committed to a different transaction, the payment fails, and every input already bound to
-it is returned to its previous owner as a new coin of equal value with origin \code{refund}.
-Until all decisions are known, a recipient may assume neither success nor refund. In the
-base profile a transaction has at most 8 inputs and 16 outputs.
+With three receivers the strict rule sums the two lowest measured stream rates, counting a missing stream as zero. It assumes an honest majority and disjoint simultaneous streams. Three equal streams need a combined 7.5 Mbit/s to earn one unit.
 
-\subsection{The registry chain}
-
-Everything that cannot be expressed as an independent coin decision runs on a single serial
-\emph{registry chain}: emission rounds, reward accounting, fees, the recycling pool,
-membership changes and discipline. Each membership change produces a new registry version
-and configuration digest. Certificates are always verified against the version they name,
-so later changes never invalidate history.
-
-\section{Regional quorums: Adaptive Q7}\label{sec:aq7}
-
-\subsection{Motivation}
-
-A plain two-thirds threshold guarantees that two quorums intersect in sufficiently many
-seats, but says nothing about \emph{where} the intersection lies. If it may lie entirely
-within one group of machines that fail or are captured together, the guarantee is weaker in
-practice than the arithmetic suggests. Omunta assigns seats to seven regions recorded in the
-registry and adds a condition on how missing votes may be distributed among them.
-
-A region label is a registry entry, not evidence of geographic separation or of independent
-operators. The rule makes a statement about labelled groups of keys; whether those groups
-are independent is the subject of \cref{sec:sybil}.
-
-The base profile of the reference node uses a simpler dual-floor rule (a flat supermajority
-plus a minimum number of regions). Adaptive~Q7 is the regional rule of the current research
-profiles; for 28 seats it coincides with the earlier Q7 rule.
-
-\subsection{The rule}
-
-\begin{definition}[Adaptive Q7]\label{def:aq7}
-Let a configuration consist of seven regions with $n$ seats each, $n$ a positive multiple
-of four. Define
-\begin{gather}
-  N = 7n,\qquad T = \floor*{\tfrac{2N}{3}} + 1,\qquad F = \floor*{\tfrac{3N}{10}},\label{eq:params1}\\
-  d = \begin{cases} 3, & n = 4,\\ \floor{2F/5} + 1, & n > 4,\end{cases}\qquad
-  h = \floor*{\tfrac{5d-1}{2}},\qquad r = n - d + 1.\label{eq:params2}
-\end{gather}
-For a signer set $Q$ let $s_i$ be the number of distinct eligible signers in region $i$,
-$m_i = n - s_i$ the number of missing votes and $c_i = \min(m_i, d)$ the \emph{capped
-deficit}. Order the capped deficits as $c_{(1)}\ge\dots\ge c_{(7)}$. Then $Q$ is a
-\emph{quorum} if and only if
-\begin{equation}\label{eq:accept}
-  \abs{Q} = \sum_{i=1}^{7} s_i \;\ge\; T
-  \qquad\text{and}\qquad
-  \sum_{j=1}^{5} c_{(j)} \;\le\; h.
-\end{equation}
-\end{definition}
-
-The five largest capped deficits maximise the load over all $\binom{7}{5}=21$ groups of five
-regions, so a single sort replaces 21 checks. The rule is monotone: adding a signer never
-violates either condition. The parameter $F$ is used for sizing only and is not a promise
-about tolerated faults.
-
-\subsection{Safety}
-
-\begin{theorem}[Three-region intersection]\label{thm:overlap}
-Any two quorums $A$ and $B$ of the same configuration share at least $2T-N$ seats, and in
-at least three regions they share at least $r$ seats each.
-\end{theorem}
-
-\begin{proof}
-The global bound follows from $\abs{A\cup B}\le N$. Suppose that in some set $G$ of five
-regions $A$ and $B$ share fewer than $r$ seats each. In every such region at least
-$n-r+1=d$ votes are missing from $A$ or from $B$, so even after capping
-$c^A_i + c^B_i \ge d$. Summing over $G$ and using \eqref{eq:accept} for both sets,
-\[
-  5d \;\le\; \sum_{i\in G}\bigl(c^A_i + c^B_i\bigr) \;\le\; 2h \;\le\; 5d-1,
-\]
-a contradiction. Hence at most four regions miss the bound.
-\end{proof}
-
-\begin{corollary}\label{cor:28}
-For $n=4$ ($N=28$) the parameters are $(T,d,h,r)=(19,3,7,2)$. Any two certificates share at
-least ten seats. If at most nine seats sign conflicting votes, unforgeable signatures and the
-journal rule exclude two different commit values for the same object and step.
-\end{corollary}
-
-The statement holds within one fixed configuration; safety across configuration changes
-requires additional transition rules (\cref{sec:rotation}). The rule and its theorems were
-checked in three independent ways: exhaustive enumeration for $n\le 20$, a separately
-written reference implementation in exact rational arithmetic, and SMT proofs with
-Z3~\cite{demoura2008} for $n=4$ and all $n\ge 8$~\cite{repo-aq7}. \Cref{tab:params} lists
-the parameters for selected geometries.
-
-\begin{table}[t]
-\centering\small
-\caption{Adaptive Q7 parameters for selected geometries.}\label{tab:params}
-\begin{tabular}{@{}rrrrrrr@{}}
-\toprule
-$n$ & seats $N$ & threshold $T$ & cap $d$ & budget $h$ & overlap $r$ & overlap $2T-N$\\
- & & & & & (per region) & (global)\\
+{\def\LTcaptype{none} % do not increment counter
+\begin{center}\small\begin{tabular}{@{}lrr@{}}\toprule
+One sender, three receivers & Original credit & Strict credit \\
 \midrule
-4 & 28 & 19 & 3 & 7 & 2 & 10\\
-8 & 56 & 38 & 7 & 17 & 2 & 20\\
-20 & 140 & 94 & 17 & 42 & 4 & 48\\
-44 & 308 & 206 & 37 & 92 & 8 & 104\\
-120 & 840 & 561 & 101 & 252 & 20 & 282\\
-\bottomrule
-\end{tabular}
-\end{table}
 
-\subsection{Liveness}
 
-Intersection excludes contradictory decisions; progress is a different question, namely
-whether the reachable seats suffice to form a certificate. Consider $n=4$. If two entire
-regions fail, eight votes are missing, the capped deficits sum to $3+3=6\le 7$, and the
-remaining 20 seats form a quorum. If instead four regions each lose two seats, the sum is
-$2+2+2+2=8>7$ and the same number of reachable seats fails the regional condition
-(\cref{fig:liveness}). This is a deliberate consequence of the rule: it refuses decisions
-that a plain two-thirds threshold would allow when the missing votes are spread so as to
-weaken the regional intersection.
 
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}[x=6.2mm,y=6.2mm]
-  \foreach \panel/\xo/\title/\miss/\verdict/\vcol in {
-      a/0/{(a) two regions lost}/{1/1,1/2,1/3,1/4,2/1,2/2,2/3,2/4}/{$3+3=6\le 7$: quorum}/omgreen,
-      b/9.2/{(b) four regions lose two seats}/{1/1,1/2,2/1,2/2,3/1,3/2,4/1,4/2}/{$2+2+2+2=8>7$: no quorum}/omred} {
-    \begin{scope}[xshift=\xo cm]
-      \node[font=\small,anchor=west] at (0.2,5.2) {\title};
-      \foreach \r in {1,...,7} {
-        \node[font=\scriptsize,omgrey] at (\r,0.25) {R\r};
-        \foreach \s in {1,...,4} \fill[omblue] (\r,\s) circle (0.27);
-      }
-      \foreach \r/\s in \miss \fill[white] (\r,\s) circle (0.27) \pgfextra{};
-      \foreach \r/\s in \miss \draw[omgrey,thick] (\r,\s) circle (0.27);
-      \node[font=\small,anchor=west,text=\vcol] at (0.2,-0.7) {\verdict};
-    \end{scope}
-  }
-\end{tikzpicture}
-\caption{Two patterns with eight missing seats (open circles) in the 28-seat geometry.
-Both leave 20 signers, above $T=19$, but only (a) satisfies the regional budget $h=7$.}
-\label{fig:liveness}
-\end{figure}
+Balanced, 8.4 Mbit/s total & 1 & 1 \\
+Two streams, 3.3 Mbit/s total & 1 & 0 \\
+Six-second pause & 1 & 0 \\
+One stream stops early & 1 & 0 \\
+Four identities sharing under 10 Mbit/s & 0 each & 0 each \\
+\bottomrule\end{tabular}\end{center}
+}
 
-For $k$ missing seats we count all sets of distinguishable seats. A deficit vector $m$ with
-$\sum_i m_i = k$ represents $\prod_i\binom{4}{m_i}$ such sets. With $A(m)$ the indicator of
-\eqref{eq:accept}, the fraction of seat sets that still admit a quorum is
-\begin{equation}\label{eq:pk}
-  p_k \;=\; \binom{28}{k}^{-1}\!\!\sum_{\substack{m\in\{0,\dots,4\}^7\\ \sum_i m_i = k}}
-  A(m)\prod_{i=1}^{7}\binom{4}{m_i}.
-\end{equation}
+One Docker bridge carried 20-second TCP probes. We replayed the rates with lab signatures for one epoch. The strict rule also rejects degraded honest paths. A helper can supply bandwidth, and rented capacity can support many keys. The minimum uncompressed k32 plot is about 97.5 GiB, so the nominal storage unit remains under review. No experiment here establishes a cost per independent person.
 
-\begin{table}[t]
-\centering\small
-\caption{Exact liveness count for the 28-seat geometry $7\times 4$.}\label{tab:liveness}
-\begin{tabular}{@{}rrrr@{}}
-\toprule
-missing seats $k$ & seat sets $\binom{28}{k}$ & quorum still possible & $p_k$\\
+\clearpage
+\section{What happened on the testnet}\label{what-happened-on-the-testnet}
+
+\textbf{Payments, 19 December 2026.} A wallet sent 100 serial payments of 0.01 test OMT. All 100 finalised. A second node checked the results. Times start at submission and include local polling at 40 ms intervals. The 95th percentile is observation 95 after sorting.
+
+{\def\LTcaptype{none} % do not increment counter
+\begin{center}\small\begin{tabular}{@{}lrrr@{}}\toprule
+Elapsed time & Median & 95th percentile & Maximum \\
 \midrule
-$\le 7$ & -- & all & 100\,\%\\
-8 & 3\,108\,105 & 1\,386\,105 & 44.60\,\%\\
-9 & 6\,906\,900 & 932\,260 & 13.50\,\%\\
-10 & 13\,123\,110 & 0 & 0\,\%\\
-\bottomrule
-\end{tabular}
-\end{table}
 
-Up to seven failures the network can always decide; from ten failures on, too few votes
-remain globally (\cref{tab:liveness}). In between, the outcome depends on the location of the
-failures. The fractions assume equally weighted seat sets. If one provider operates several
-seats, its outage favours particular patterns, so an operational availability cannot be read
-from \cref{tab:liveness}.
 
-\section{Cryptography}\label{sec:crypto}
 
-Omunta implements no cryptographic primitives of its own. It uses the NIST post-quantum
-standards through native OpenSSL (version 3.5 or later):
-ML-DSA-65~\cite{fips204} for every signature (coin ownership, guardian votes, registry steps
-and node identities), and ML-KEM-768~\cite{fips203} combined with key derivation and
-AES-256-GCM for encrypted payment memos. Peers communicate over TLS~1.3 with node identity
-bound to an ML-DSA handshake; transport confidentiality is post-quantum only where OpenSSL
-offers hybrid key-exchange groups. The node performs a self-test at start-up and never
-falls back silently to classical schemes.
+Wallet acknowledgement & 48 ms & 69 ms & 79 ms \\
+First local finality report & 6.882 s & 9.301 s & 12.413 s \\
+\bottomrule\end{tabular}\end{center}
+}
 
-An ML-DSA-65 signature is about 3.3\,KB, and certificates carry one signature per signer
-without cryptographic aggregation. A laboratory profile therefore signs a sorted batch of
-coin decisions once per seat; for eight decisions with all signatures this reduces the
-encoded size by about 87\,\% at both 28 and 308 seats~\cite{repo-heal}. Encrypted memos hide
-their content, not the transaction graph; inputs, outputs and timing remain visible, and no
-anonymity claim is made.
+For payments 45--100, the first remote finality report followed the local report by a median 48.99 s (13.24--57.88 s). This includes sequential polling and return traffic. We did not measure recipient spendability or parallel throughput.
 
-\section{Who holds the seats?}\label{sec:sybil}
+Nine service assignments went unpaid in slots 37--39. Two rounds closed before the first recorded memory kill. Adding swap did not end the failures.
 
-\subsection{The Sybil problem}
+\textbf{Recovery and rotation, 20 December.} A coordinated archive replay recovered the handover at record 341. A later stall ended at record 426 after changes to admission handling and timing, alongside restarts. Seven slots were skipped. The field observation cannot isolate the effect of the timeout change.
 
-Signature verification establishes which key voted; it does not establish who controls
-several keys. Douceur showed that without a trusted authority, logical identities cannot in
-general be mapped to independent participants~\cite{douceur2002}. Every safety figure in this
-paper, such as ``at most nine conflicting seats'', counts keys, not persons or machines.
-Omunta's analysis therefore keeps three quantities apart: the number of seats, the number of
-operators and the amount of proven service.
+Across rounds 197--203 we sampled 28 lab processes and a seed 147 times. In 144 polls all 29 reported one head. Two polls caught adjacent heads and one returned only 24 responses. At round 200, 20 active Guardians retained their seats. This election did not demonstrate transfer to an independent operator.
 
-\subsection{Proof of Continuous Capacity}
+\textbf{Ledger cross-check.} At record 466, round 211, two VPS nodes agreed on the register head and the digest of 106 distinct stored transactions. All inputs matched for all 106. Each node reported zero pending payments and local conservation. The two counts must not be added. We cannot infer global completeness from two copies.
 
-Proof of Continuous Capacity (PoCC) is Omunta's experiment for tying candidacy to a scarce
-physical resource without tying influence to wealth. A candidate must demonstrate,
-continuously over a probation period, that it commits storage \emph{and} upload bandwidth at
-the same time. There is no coin deposit and no vote weight: each qualified unit is one
-lottery ticket, and a seat drawn from it is an ordinary equal seat. With unit sizes $S_0$
-and $B_0$, a participant with storage $S$ and upload bandwidth $B$ is credited per epoch with
-\begin{equation}\label{eq:pocc}
-  C(S,B) \;=\; \min\!\bigl(\floor{S/S_0},\ \floor{B/B_0}\bigr)
-\end{equation}
-units. Because $C$ is superadditive on disjoint resources, splitting resources across keys
-never yields more units. The laboratory parameters are $S_0 = 64$\,GiB, $B_0 = 5$\,Mbit/s,
-a probation of 180 epochs and 98\,\% availability, i.e.\ at least 177 of 180 days with a
-proof in at least one of the last two.
+\textbf{Fault injection, isolated simulation.} All 31 processes excluded the double signer in seven fault runs. Two ended with different final states and a common prefix. A withheld payment remained unconfirmed for 13 simulated seconds. Relaying the same signed payment through a second entry after three seconds produced one settlement 276 ms later. Silence alone gives no proof of intent.
 
-\emph{Storage} counts only as proof-of-space plots whose identifier is bound to the
-participant's registered ticket key; each plot identifier counts once per epoch network-wide.
-Storage of other people's data does not count, because proofs about self-supplied data are
-cheap to fabricate. \emph{Bandwidth} counts only as upload measured in a \emph{simultaneous}
-probe: all participants declaring the same uplink group are probed in the same window, so one
-connection cannot be presented repeatedly. The selected probe uses a 4\,s ramp-up, a 20\,s
-measurement window, 15\,MB per unit and a 30\,\textperthousand\ tolerance on the group sum. In
-emulation, over-claiming was limited to 3.1\,\%, honest groups obtained at least 97.9\,\% of
-their units, and Sybil and relay groups obtained none~\cite{repo-pocc}.
+\clearpage
+\section{The next test}\label{the-next-test}
 
-A time bound shows how many tickets a capacity can carry: at a constant 59 units per day, at
-most 60 tickets qualify under the 177-of-180 rule, and at most 59 if the most recent joint
-measurement is also binding.
+A week with independent operators should answer a narrower question than whether the system scales. Can a new operator replay the register, qualify, receive a seat and continue signing after a restart without help from the original host?
 
-\paragraph{Limits of PoCC.} A single uncompressed proof-of-space plot at the minimum size
-$k=32$ occupies about 97.5\,GiB, more than the 64\,GiB unit, so the unit size or the proof
-scheme is still to be decided. The probe measures the path to the verifier rather than the
-participant's own line; helpers elsewhere can answer for a prover, and honest verifiers
-remain an assumption. Above all, a resource formula bounds influence per unit of resource,
-not per person: whoever rents enough capacity qualifies for proportionally many tickets.
-PoCC raises the cost of a Sybil attack; it does not prove that seat holders are independent.
+Before each handover we will record the elected configuration, admission window and register head. After it we will compare heads, certificate availability and the time until a new payment settles. A missed poll, a stalled register and an unresolved payment must be counted separately. Operators sharing a host, administrator or signing keys cannot establish independent control.
 
-The optional genesis profile v32-pocc-strict credits the sum of the smallest
-strict majority of extrapolated rates divided by the assigned prober count,
-rounded down, with missing rates set to zero and no tolerance. At least a
-majority must report. With an honest majority measuring disjoint simultaneous
-streams, the credited rate cannot exceed their combined throughput.
-Three balanced probers need 7.5 Mbit/s for a 5 Mbit/s unit. Withholding can
-reduce credit. Strict lottery weight is bounded by both the cutoff and
-election qualification, each capped at the last closed epoch. A missed probe
-can therefore eliminate a candidate for an epoch. Active mandates continue.
-Splitting across admission cohorts can still increase concurrent
-seat holdings even when only one seat changes per election.
+\subsection{Issuance and recovery}\label{issuance-and-recovery}
 
-A separate laboratory model fixes a permutation of capacity units before
-mapping them to keys. Four consecutive rows of seven units rotate by one
-row per election. Regrouping fixed units under different keys changes no
-seat. The experiment permits several seats under common control. With
-independently established control groups, the full cycle can be checked
-against a seven-seat fault budget. Neither ownership evidence nor a stable
-roster follows from PoCC. Predictable rotations allow targeted disruption.
-This model is outside consensus.
+The initial schedule issues up to 20 OMT per 300-second round and halves every 420,420 rounds. Integer rounding gives a cap of 16,816,799.94534540 OMT. There is no premine or founder allocation. Guardians and full nodes earn credits for service. The reference schedule releases 54\% immediately and reserves the remainder for 180 days. Test credits have no claim on future issuance.
 
-A separate beacon experiment fixes 1,001 contributions from groups of
-four seat pairs in a 28-seat roster when every receipt is present.
-A contribution requires eight matching signed storage receipts. A certified
-list must contain a group outside each possible coalition of seven seats.
-After this cutoff, seven silent seats leave at least one holder per group.
-Only the complete ordered opening list determines the output. A missing
-opening yields no output. Four early omissions in distinct pairs can
-prevent certification. This conditional result assumes private delivery,
-durable storage, honest randomness and a unique cutoff. The experiment
-has no effect on the deployed commit and reveal rule.
+A recovering node checks the history behind a checkpoint. Restoring an old signing journal can violate the sign-once assumption. A separate document vault prototype reconstructs encrypted files from distributed fragments. Its laboratory tests do not justify entrusting it with important documents.
 
-Version 3 combines 13 pairings in one certificate. Each pair within
-either half of the roster occurs once. After excluding seven faulty seats
-and any seven observers, any 14 remaining seats induce at least 42 pairs
-within the halves. Three per pairing would give only 39. Thus at least
-one group of four pairs avoids both sets. This assumes independent
-secrets and timely inclusion of all honest groups. Full receipts total
-about 10 MB. The model checks coverage and recovery. Agreement under
-network faults and secure storage remain open.
+\subsection{Evidence and open questions}\label{evidence-and-open-questions}
 
-\subsection{Limits that no resource formula removes}
+The \href{https://github.com/PondSec/omunta/blob/d600285/docs/whitepaper/omunta-whitepaper.md}{protocol and derivations} include the general AQ7 rule. The \href{https://github.com/PondSec/omunta/blob/d600285/docs/v32/aq7/SYBIL_RESISTANCE.en.md}{PoCC experiments} document probe assumptions and replay. Field records cover \href{https://github.com/PondSec/omunta/tree/d600285/research/v32/field/wan-02}{serial payments}, \href{https://github.com/PondSec/omunta/tree/d600285/research/v32/field/wan-03}{recovery} and \href{https://github.com/PondSec/omunta/blob/d600285/research/v32/field/wan-03/CANDIDACY.md}{Guardian admission}.
 
-\begin{proposition}[No absolute cap under additive weights]\label{prop:additive}
-Let an anonymous admission scheme assign each key with resource $x$ a weight $w(x)\ge 0$,
-with influence additive over keys. If splitting must never pay, i.e.\
-$w(x+y)\ge w(x)+w(y)$, and $w(x)>0$ for some $x$, then $w(mx)\ge m\,w(x)$ for all $m\in\mathbb N$.
-Consequently no finite bound on the influence of a single actor exists, and against a fixed
-honest weight $H$ the actor's share $w(mx)/(H+w(mx))$ tends to one.
-\end{proposition}
+The design draws on Nakamoto (2008), Malkhi and Reiter (1998) on Byzantine quorum systems, Douceur (2002) on Sybil attacks and Yin et al.~(2019) on HotStuff. Signature and encapsulation standards are NIST FIPS 204 and 203.
 
-\begin{proof}
-Induction on $m$ using superadditivity.
-\end{proof}
+Data and method for the \href{https://github.com/PondSec/omunta/tree/main/research/v32/field/wan-04}{December cross-check} accompany this edition.
 
-Neither a per-key maximum nor square-root weighting escapes \cref{prop:additive}. Bounding a
-single operator to, say, five of 28 seats therefore requires information the protocol cannot
-observe by itself. One proposal is a set of explicit, externally confirmed statements that
-certain pairs of seats are not controlled by the same party; in the pairwise model, 65 such
-statements are the minimum that caps every operator at five of 28 seats. This is partially
-trusted admission and is described as such.
-
-\subsection{Rotation and admission}\label{sec:rotation}
-
-If all seat holders could be replaced at once by freely chosen successors, those successors
-could all belong to one actor. Omunta therefore studies \emph{rotation budgets}: between two
-checkpoints only a bounded set of seat positions may change. At 28 seats the unique optimal
-distribution is one change per region, and two certificates under the same restriction share
-at least three unchanged positions. Such rules limit how quickly control can move,
-independently of who owns the new keys.
-
-The genesis-only research profile \texttt{v32-pocc-units} accepts unknown ownership.
-One qualified ticket with one plot and its own guardian key supplies one
-entry in a global draw without replacement. Admission regions and cohorts
-do not divide the draw. Each region changes at most one seat. The lottery
-checks the same ticket and qualifying capacity at cutoff and election.
-Freeze, seal and successor approval install the new keys. An operator with
-several qualified units may win several seats. This relinquishes the cohort
-cap and gives no independent-operator guarantee. Concentration of capacity
-and manipulation of the beacon remain risks.
-
-An offline planner studies a different trust assumption for 28 seats.
-An independent process verifies common control and freezes an ordered
-list of at least 42 distinct operator groups, each with one nominated
-unit and signing key. Each election advances a circular window of 28
-groups by seven positions. One seat changes per region. Every group
-gets equal time over a full cycle, irrespective of how many credentials
-it holds. A missing scheduled nominee stops the plan. This gives up
-unconditional filling of vacancies and capacity-proportional selection.
-False group labels invalidate the limit. The planner has no consensus role.
-
-In the reference profile, new guardians enter only through certified membership changes,
-i.e.\ with the consent of the current quorum, after a probation in which they prove liveness.
-Founders are replaced gradually. A model admitting at most one seat per weekly entry cohort
-needs at least 307 further weeks to replace 308 seats from a single starting cohort; this
-establishes diversity of entry times, not of owners. A separate study examines a referendum
-carried by full nodes as an emergency hand-over: with 1\,000 fixed votes, 667 are needed for
-a decision and 334 suffice to block one. None of these figures proves control over the next
-guardian committee.
-
-\section{Monetary policy}\label{sec:money}
-
-All monetary rules are integer arithmetic fixed at genesis~\cite{repo-params}.
-
-\paragraph{Emission.} Issuance starts at 20\,\OMT\ per round of 300\,s and halves every
-$H=420\,420$ rounds (about four years). With zero-based round index $t$, issuance in atoms is
-\begin{equation}\label{eq:emission}
-  b_t = \floor*{\frac{2\cdot 10^9}{2^{\floor{t/H}}}},\qquad
-  \sum_{t\ge 0} b_t = 1\,681\,679\,994\,534\,540,
-\end{equation}
-so the hard cap is $16\,816\,799.94534540$\,\OMT, reached after 31 positive reward eras; the
-last reward is one atom. Genesis supply is zero: there is no premine, no founder share, no
-sale, no exceptional minting key, no price oracle and no peg.
-
-\paragraph{Reserve.} Every credit is split into 54\,\% available and 46\,\% locked for
-51\,840 rounds (180 days). With prior earnings $E$ and a new amount $a$, the reserve grows by
-$\floor{46(E+a)/100}-\floor{46E/100}$, so the split is exact however payments are divided.
-The reserve confers no vote, seat or selection weight.
-
-\paragraph{Discipline without burning.} A double-signing proof consists of two valid
-signatures by one key for different values at the same object and step. Once included in a
-certified registry step it bans the operator and all its keys, moves its locked reserve into
-the keyless \emph{recycling pool} and frees the seat. The pool pays confiscated amounts back
-to serving seats over 103\,680 rounds, capped at 20\,\OMT\ per round. Coins are never
-destroyed, and thresholds do not change.
-
-\paragraph{Fees} are absorbed once per completed transaction and paid to active seats that
-prove service in later rounds, with the same 54/46 split.
-
-Conservation of total supply has been tested to the atom across halvings, the end of
-emission, payouts, guardian replacement, recycling, replay and checkpoint recovery. The
-nominal reserve is a deterrent of unknown strength: no attack cost has been derived from
-market prices, and the project makes \emph{no economic security claim}.
-
-\section{Rewards for verification}\label{sec:rewards}
-
-A design goal is that people who verify the network independently with an ordinary computer
-can earn coins, not only seat holders. Running a ledger copy is insufficient, since a copy can
-be obtained by copying someone else's result; a reward requires verifiable work. In the
-laboratory profiles a genesis-pinned share of each emission round goes to guardian seats and
-the remainder to full-node service tasks. A registered full node is assigned a custody task,
-delivers the requested data, and the delivery is confirmed by a guardian quorum before credit
-is granted. Each assigned account receives at most one share per round; unearned shares remain
-unissued. Research profiles compare different splits (e.g.\ 60/40 and 70/30); the final split
-is open.
-
-Fair access is enforced by rotation. In a FIFO profile one place in the active pool is filled
-from a queue every $I$ certified rounds. A valid registration after round $u$ with $q$
-predecessors is admitted at the latest in round
-\begin{equation}\label{eq:fifo}
-  u_{\max} = I\bigl(\floor{u/I} + q + 1\bigr).
-\end{equation}
-In a 48-round experiment with two places and two tasks per round, two newcomers received their
-first reward after three and five rounds. Because the reward budget is fixed, more
-participants share the same amount of real work, and without real demand for service the
-wait for a payment can still be unbounded.
-
-\section{Recovery of node state}\label{sec:heal}
-
-A node returning after a failure must establish both that received data are unaltered and
-that they belong to a validly certified state; a hash answers only the first, and only
-relative to a value already trusted. Omunta's recovery mechanism splits certified snapshots
-into erasure-coded fragments held by different guardians. A returning node checks five
-fragments against an authenticated directory, reconstructs the file, compares the digest of
-the whole file with the certified value, and only then replaces its local state; verified
-fragments can be reused after an interruption.
-
-In a documented run with 29 processes, eight local ledgers were deleted. Each affected
-guardian rebuilt its state from five fragments; participation resumed 49.74\,s after restart
-and a common ledger state was reached after 80.72\,s~\cite{repo-heal}. This single measurement
-provides neither a latency quantile nor an upper bound.
-
-\section{Implementation and evaluation}\label{sec:impl}
-
-The reference implementation is open source under the Apache License~2.0~\cite{repo}. It
-contains node, wallet, explorer, command-line tools, the research profiles and the tools that
-regenerate every number in this paper. About 1\,900 tests run in continuous integration,
-including end-to-end runs of a four-guardian devnet; the final regression of the current
-development state passed 1\,873 tests with no failures. TLA\textsuperscript{+} models
-checked with TLC and Apalache cover finalisation and reconfiguration; Z3 proofs cover the
-Adaptive~Q7 theorems. Multi-process networks with 28 guardians, partitions, restarts and
-ledger loss have been run on single machines. Every task, its status and its evidence are
-tracked in one public list, and reports state whether a number is proven, measured, modelled
-or unknown.
-
-The project is developed with substantial assistance from AI coding tools whose standing
-instructions are part of the repository. Results are checked by tests, independent reference
-implementations and scripts that recompute published numbers; checksum manifests pin the
-evidence files.
-
-\section{Limitations}\label{sec:limits}
-
-\begin{enumerate}[label=\arabic*.]
-  \item \textbf{Operator independence is not established.} A seat is a key; one person can
-        hold many seats, and region labels are self-declared.
-  \item \textbf{Admission is not trustless.} New guardians need the consent of a current
-        quorum; PoCC is a laboratory profile and does not prove independence.
-  \item \textbf{A corrupt quorum can censor.} It can omit transactions, claims or fraud
-        proofs. It cannot forge payments or inflate supply, but it can stall the network.
-  \item \textbf{Historical key compromise.} Keys stolen after retirement can still sign
-        old-version votes; journals and lineage bans limit but do not remove the damage.
-  \item \textbf{Beyond the conflict bound, safety is lost.} Nodes then halt rather than
-        choose, and recovery requires human intervention.
-  \item \textbf{Scale.} The base profile is limited to 64 seats; from about 316 seats a
-        complete certificate exceeds a 2\,MiB message frame.
-  \item \textbf{Performance.} Every vote is an ML-DSA verification in Python; large networks
-        have not been measured.
-  \item \textbf{No independent review.} Neither protocol nor code has undergone an external
-        security audit or legal assessment.
-  \item \textbf{No real-world operation.} All results come from laboratory networks with
-        disposable keys on machines controlled by the author.
-\end{enumerate}
-
-\section{Conclusion and future work}\label{sec:conclusion}
-
-The defensible claim of this paper is narrow. Within a fixed configuration, the intersection
-of quorums can be distributed across regions, and its price in liveness can be counted
-exactly. Payments can be finalised per coin by certificates that recipients verify themselves,
-under a monetary policy that nobody can change after genesis. For an open payment network,
-a robust procedure for independent seat allocation and an end-to-end verification of state
-transitions under changing quorums are still missing.
-
-The next steps are a bounded evidence format for networks above 64 seats; live
-reconfiguration and recovery after a halt in the 28-guardian network; a wide-area measurement
-of the PoCC bandwidth probe and a decision on the storage unit; private runs with two and then
-four independent participants on separate machines; and continuous runs of 7 and 30 days. An
-external security review and a legal assessment are preconditions for any public test
-network. Criticism of the Sybil and independence assumptions in \cref{sec:sybil} is the most
-valuable contribution at this stage.
-
-\paragraph{Disclaimer.} Omunta is a private research project. There is no public network, no
-token sale, no premine and no listing; test units have no intended monetary value. This
-document is not an offer and not investment advice.
-
-\begin{thebibliography}{99}\small
-\bibitem{nakamoto2008} S.~Nakamoto. \emph{Bitcoin: A peer-to-peer electronic cash system}, 2008.
-\bibitem{malkhi1998} D.~Malkhi and M.~K.~Reiter. Byzantine quorum systems.
-  \emph{Distributed Computing}, 11(4):203--213, 1998. doi:10.1007/s004460050050.
-\bibitem{yin2019} M.~Yin, D.~Malkhi, M.~K.~Reiter, G.~Golan Gueta, and I.~Abraham.
-  HotStuff: BFT consensus with linearity and responsiveness. In \emph{Proc.\ ACM PODC},
-  pages 347--356, 2019. doi:10.1145/3293611.3331591.
-\bibitem{douceur2002} J.~R.~Douceur. The Sybil attack. In \emph{Peer-to-Peer Systems
-  (IPTPS 2002)}, LNCS 2429, pages 251--260. Springer, 2002.
-\bibitem{demoura2008} L.~de~Moura and N.~Bj{\o}rner. Z3: An efficient SMT solver. In
-  \emph{TACAS 2008}, LNCS 4963, pages 337--340. Springer, 2008.
-\bibitem{fips204} National Institute of Standards and Technology.
-  \emph{Module-Lattice-Based Digital Signature Standard}. FIPS 204, 2024.
-\bibitem{fips203} National Institute of Standards and Technology.
-  \emph{Module-Lattice-Based Key-Encapsulation Mechanism Standard}. FIPS 203, 2024.
-\bibitem{repo} Omunta repository. \url{https://github.com/PondSec/omunta}:
-  \code{README.md}, \code{KNOWN\_LIMITATIONS.md}, \code{TODO.md}.
-\bibitem{repo-aq7} Omunta repository. \code{docs/v32/aq7/ADAPTIVE\_Q7.md},
-  \code{MATHEMATICAL\_PROOFS.md}, \code{FORMAL\_VERIFICATION.md}; \code{src/omunta/core/aq7.py}.
-\bibitem{repo-pocc} Omunta repository. \code{docs/v32/aq7/POCC.md},
-  \code{RESOURCE\_MODEL.md}; \code{tools/v32/pocc\_probe\_window.py}.
-\bibitem{repo-heal} Omunta repository. \code{docs/v32/HEAL\_BATCH.md},
-  \code{docs/v32/SKALIERUNG.md}.
-\bibitem{repo-params} Omunta repository. \code{src/omunta/core/params.py};
-  \code{docs/v19/PROTOCOL.md}, \S\,9.
-\end{thebibliography}
-
-\vspace{8pt}
-\noindent{\footnotesize\color{omgrey} \copyright\ 2026 Joshua Pond. This paper may be shared
-unchanged. Research draft without external peer review; project measurements are taken from
-the cited reports and were not re-run for this paper.}
+The two main gaps are independent admission and safety across successive configurations. The project has no mainnet and has received no independent security audit.
 
 \end{document}

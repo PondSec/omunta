@@ -1356,11 +1356,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Dokumentation
 - Abhängigkeiten: RELEASE-001g
 - Abnahme: Englisches Whitepaper von Joshua Pond über das Gesamtsystem (Zahlungen, AQ7, Kryptografie, Zulassung/Sybil, Geldpolitik, Vergütung, Heal, Grenzen, Status); jede Zahl aus Code oder verlinktem Bericht; ungelöste Probleme ausdrücklich benannt; reproduzierbarer Build als Web- und PDF-Fassung.
-- Stand: Quelle [docs/whitepaper/omunta-whitepaper.md](docs/whitepaper/omunta-whitepaper.md), Forschungsentwurf 1.0. Build `make whitepaper` ([tools/whitepaper/build.py](tools/whitepaper/build.py)): Webfassung pandoc → HTML mit vorgerendertem KaTeX (kein Client-JavaScript). Auf Wunsch des Eigentümers ist die PDF-Fassung seit 2026-12-18 ein wissenschaftlich gesetztes LaTeX-Paper ([Quelle](docs/whitepaper/omunta-whitepaper.tex), 11 Seiten A4, Latin Modern, Definition/Satz/Beweis, booktabs-Tabellen, zwei TikZ-Abbildungen, Literaturverzeichnis mit HotStuff und Z3); die frühere Chromium-Fassung bleibt als `--html-pdf` verfügbar. Zahlen aus docs/v32/aq7 (Parameter, Tabelle 7 × 4, PoCC-Probe), core/params.py (Emission, Reserve), docs/v19/PROTOCOL.md § 9 und den bisherigen Entwürfen Omunta-DE/EN übernommen, nicht neu gemessen. Ergänzt, nicht ersetzt, den LaTeX-Fachentwurf DOC-001b.
+- Stand: Forschungsentwurf 2.0, fünf Seiten. AQ7 für 28 Sitze, PoCC-Labor und Testnetz getrennt. 106 gespeicherte Transaktionen auf zwei VPS bei Schritt 466 verglichen. [Messprotokoll](research/v32/field/wan-04/README.md). HTML mit Pandoc und KaTeX, PDF mit Tectonic.
 - Beleg: [Whitepaper-Quelle](docs/whitepaper/omunta-whitepaper.md), [LaTeX-Quelle](docs/whitepaper/omunta-whitepaper.tex), [PDF](site/whitepaper/omunta-whitepaper.pdf), [Build](tools/whitepaper/build.py)
 - Restarbeit: Fachliche Durchsicht durch den Eigentümer; externe Begutachtung; Markdown- und LaTeX-Fassung bei Änderungen gemeinsam nachziehen.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-18
+- Aktualisiert: 2026-12-20
 
 ### DOC-003 – Englische Fassungen der aktuellen Dokumentation
 - Status: IN_PRUEFUNG
@@ -1427,6 +1427,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-20 | DOC-002 | IN_PRUEFUNG | Whitepaper 2.0 mit Labor-, Zahlungs- und Wahlmessungen. | Unabhängige Begutachtung und Langzeittest. |
 | 2026-12-20 | WAN-003 | IN_ARBEIT | Blockade bei Schritt 426 reproduziert, Antragswarteschlange und Zeitsteuerung korrigiert. | Dauerlauf und weitere Wahlen. |
 | 2026-12-20 | UX-001 | IN_PRUEFUNG | Verschlüsselte Kontostandvorschau beim Öffnen, auch bei verzögertem Register. | Feldmessung und übrige Bedienabläufe. |
 | 2026-12-20 | WEB-002 | IN_PRUEFUNG | Explorer auf explorer.omunta.org umgestellt. | Desktop-Tests und parallele Beitritte. |
