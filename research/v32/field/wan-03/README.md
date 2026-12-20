@@ -1,0 +1,68 @@
+# WAN-003 · Restart and blocked handover, 19–20 December 2026
+
+Private test network, 28 guardians on seven guests plus a seed. UTC throughout.
+Observations precede deployment of these patches. No private records or network
+addresses are included. The guests share a host and are not independent operators.
+
+## Timeline
+
+* [The 100-payment run](../wan-02/fairness.md) had nine unpaid assignments
+  across slots 37–39. Two rounds closed before the first recorded OOM kill.
+  A receipt for an earlier register head is not valid for a replacement task.
+  We cannot attribute every missed assignment to either event.
+* Before adding swap, kernel logs showed 12 process kills for lack of memory.
+  Each guest had 1,280 MiB configured RAM. Each received 1 GiB swap.
+  From 23:10 until the restart, six guests each recorded three further kills
+  and one recorded six. At the morning sample two guests used at least
+  1,018 MiB swap each. Swap did not resolve the sustained pressure.
+* At 09:30 the VPS reported slot 123 at step 317 while wall time indicated
+  slot 172. The wallet displayed zero available while the VPS and two
+  guardians reported 255.28815267 unspent test units on the queried address.
+  An unspent balance alone does not establish spendability.
+* At 09:43 the test traffic timer was paused and the services stopped.
+  Each guest's stopped data directory was backed up locally. Services started
+  at 09:44 with unchanged identities and genesis. Never run duplicate signers
+  or roll a signer journal back after it has resumed voting.
+* At 09:48 all 29 processes and the VPS agreed at step 321, slot 175.
+  The cumulative skipped-slot counter was 52, previously 2. A claim was
+  confirmed at step 320. The same address had 266.08815267 unspent test units.
+  The timer was re-enabled. Slot 175 had a missing receipt at the VPS.
+  Slots 176–179 were paid. At 10:07 one guardian per guest reported step 328,
+  slot 179. Available memory ranged from 117 to 258 MiB, swap use from
+  17 to 75 MiB. No new kernel OOM kill was recorded since restart by then.
+  This is a short observation, not an overnight endurance result.
+
+## Why the handover is still blocked
+
+All 28 guardians reported a local freeze-report failure. A read-only
+reproduction with one stopped ledger copy found 104 committed version-zero
+coin decisions. Their encoded quorum certificates alone totalled 14,135,803
+bytes. The proof list alone required 15,301,378 bytes. The existing encoder
+rejected it with `message too large` (limit 2,097,152 bytes). This is sufficient
+to explain a blocked report on that replica. It does not isolate a memory
+leak or prove the sole cause of the register stall.
+
+The node now defers its own proposal when even the committed certificate
+lower bound exceeds the limit. It retains the signer's durable freeze on a
+certified transition. It avoids reading the entire signer journal again for
+that known oversized case and backs off other rejected reports for 30 seconds.
+The lower bound excludes bodies, signatures and open instances. It cannot
+guarantee that a smaller report or the combined seal will fit. Older proposers
+can still start a freeze. There is no change to validation or voter eligibility.
+
+A split transport alone does not fix a seal that fails canonical encoding.
+A compatible recovery of this existing freeze has not been demonstrated.
+Do not omit committed proofs, reset the freeze, or promote a peer manually.
+Claims and register progress are distinct from successful wallet transfers.
+Test a complete bounded proof format and replay on isolated replicas before
+coordinating any protocol upgrade. The old client cannot be assumed compatible.
+
+## Regression checks
+
+* [Proposal, signer and receipt tests](../../../../tests/v32/test_wan_recovery.py)
+  cover version changes, persistent freezes and replacing local task diagnostics.
+  No stale receipt is reused and no missed reward is retroactively credited.
+* [Wallet rendering check](../../../../tests/ux/wan_balance.cjs) distinguishes
+  a synchronized zero from unavailable data. Run with Node from the repo root.
+* Run `make v19-e2e` with the project Python environment. The isolated five-process
+  run passed 30 of 30 steps. It does not reproduce the 28-guardian handover.

@@ -18,13 +18,13 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| P0 | 3 | 12 | 8 | 0 | 0 | 21 | 0 | 0 | 44 |
-| P1 | 9 | 6 | 12 | 0 | 6 | 9 | 0 | 0 | 42 |
+| P0 | 3 | 14 | 8 | 0 | 0 | 21 | 0 | 0 | 46 |
+| P1 | 10 | 7 | 12 | 0 | 6 | 9 | 0 | 0 | 44 |
 | P2 | 3 | 1 | 5 | 0 | 1 | 3 | 0 | 0 | 13 |
 | P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **16** | **19** | **26** | **0** | **7** | **33** | **1** | **0** | **102** |
+| **Summe** | **17** | **22** | **26** | **0** | **7** | **33** | **1** | **0** | **106** |
 
-Offene P0-Einträge (23): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit)
+Offene P0-Einträge (25): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [PAY-001h](#pay-001h--fehlende-aufnahme-vollständiger-service-quittungen-untersuchen), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit), [WAN-003](#wan-003--blockierte-sitzübergabe-und-ausfälle-im-privaten-testnetz)
 
 Offene externe Abnahmen (7): [TODO-001e](#todo-001e--branchschutz-mit-verpflichtendem-statuscheck-aktivieren), [BASE-001e](#base-001e--gitlab-ci-und-arm64-images), [PERF-001b](#perf-001b--hardwaremessungen-pi-zero-2-w-pi-5-dell-i5-9500-proxmox), [PERF-001c](#perf-001c--privater-lauf-mit-zwei-dann-vier-unabhängigen-teilnehmern), [PERF-001d](#perf-001d--dauerläufe-7-und-30-tage), [RELEASE-001d](#release-001d--unabhängige-externe-sicherheitsprüfung), [RELEASE-001e](#release-001e--rechtliche-beurteilung-deutschlandeu-und-datenschutz)
 
@@ -212,11 +212,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Tests
 - Abhängigkeiten: BASE-001a
 - Abnahme: Vollständige Regression, `make v19-e2e`, Manifestprüfung, TODO-Prüfung und `git diff --check` auf dem letzten Commit; Testzahlen beziehen sich genau auf diesen Stand.
-- Stand: Auf 1e00f7c alle 2.028 Fälle gesammelt: 2.027 bestanden, ein tmpfs-Skip, keine Fehler. E2E 30/30, beide Manifeste, TODO-Prüfung und Git-Whitespace-Prüfung bestanden. Auf c3c2c11 bestanden 2.061 von 2.063 Fällen. Ein tmpfs-Skip und eine PoCC-Abweichung (BASE-001i). E2E 30/30 und alle Prüfsummen bestanden. Auf 50ed506 folgten 2.079 bestandene Tests, erneut ein tmpfs-Skip und eine PoCC-Abweichung in der Variante inflate-sybil. E2E 30/30. Die Endabnahme bleibt ausstehend.
-- Beleg: [Ausgangslauf, Nachlauf, Endlauf und Reproduktion](research/v32/DEV_REGRESSION.md)
+- Stand: Auf 1e00f7c alle 2.028 Fälle gesammelt: 2.027 bestanden, ein tmpfs-Skip, keine Fehler. E2E 30/30, beide Manifeste, TODO-Prüfung und Git-Whitespace-Prüfung bestanden. Auf c3c2c11 bestanden 2.061 von 2.063 Fällen. Ein tmpfs-Skip und eine PoCC-Abweichung (BASE-001i). E2E 30/30 und alle Prüfsummen bestanden. Auf 50ed506 folgten 2.079 bestandene Tests, erneut ein tmpfs-Skip und eine PoCC-Abweichung in der Variante inflate-sybil. E2E 30/30. Die Endabnahme bleibt ausstehend. Auf ceaee13 liefen 1.052 ausgewählte Tests erfolgreich, ein tmpfs-Test entfiel. Separater E2E-Lauf 30/30.
+- Beleg: [Ausgangslauf, Nachlauf, Endlauf und Reproduktion](research/v32/DEV_REGRESSION.md) [WAN-Lauf 02](research/v32/field/wan-02/README.md)
 - Restarbeit: ENOSPC auf isoliertem Linux mit tmpfs-Mount-Rechten nachholen, bei Codeänderungen wiederholen.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-19
 
 ### BASE-001e – GitLab-CI und arm64-Images
 - Status: EXTERN
@@ -489,11 +489,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Full-Node-Vergütung
 - Abhängigkeiten: PAY-001d
 - Abnahme: Echte Laufzeitgrenzen getrennt von synthetischen Modellen; Nachweis bzw. dokumentierte Grenze, ob jede aktive Einheit regelmäßig an die Reihe kommt.
-- Stand: Prototyp gemessen bei 100 … 1.000.000 Teilnehmern (≤ 0,006 ms je Runde, Registrierung 1 Mio. in 0,7 s); Modell: ab etwa 10.000 aktiven Einheiten kein regelmäßiger Einsatz, weil das Arbeitsvolumen (4 Aufgaben je Runde) nicht reicht. Messung und Modell getrennt ausgewiesen.
-- Beleg: [tools/v32/pay_rotation_scale.py](tools/v32/pay_rotation_scale.py), [research/v32/pay_rotation_scale.json](research/v32/pay_rotation_scale.json), [Native Zuweisungsmessung](research/v32/pay_registry_assignment.json)
+- Stand: Prototyp gemessen bei 100 … 1.000.000 Teilnehmern (≤ 0,006 ms je Runde, Registrierung 1 Mio. in 0,7 s); Modell: ab etwa 10.000 aktiven Einheiten kein regelmäßiger Einsatz, weil das Arbeitsvolumen (4 Aufgaben je Runde) nicht reicht. Messung und Modell getrennt ausgewiesen. Native Zuweisung bis 65.536 Einträge zweimal mit gleicher Genesis gemessen. Rotationsprototyp separat bis eine Million simulierte Teilnehmer geprüft.
+- Beleg: [tools/v32/pay_rotation_scale.py](tools/v32/pay_rotation_scale.py), [research/v32/pay_rotation_scale.json](research/v32/pay_rotation_scale.json), [Native Zuweisungsmessung](research/v32/pay_registry_assignment.json) [WAN-Lauf 02](research/v32/field/wan-02/README.md)
 - Restarbeit: Die Registry berechnet die Zuweisung einmal je zertifizierter Runde und nutzt sie für alle Lieferbelege. Die dynamische Registry liest nur die ausgewählten Dienstkonten aus der sortierten Liste. Die native Auswahl wurde mit synthetischen Dienstpools bis 65.536 gemessen. Ein 30-Prozess-Lauf bestätigt Vergütung und Geldmenge nach der Änderung. Registrierung und Netzbetrieb großer Pools sowie zusätzliche Arbeitsarten nach VAULT-001 weiter prüfen.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-18
+- Aktualisiert: 2026-12-19
 
 ### PAY-001g – Wartezeit Neuer bei vollem Service-Pool begrenzen
 - Status: ERLEDIGT
@@ -507,6 +507,18 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 - Abnahmenachweis: `python -m pytest -q tests/v32/test_pool_rotation.py` prüft die Aufnahmefrist im gesättigten Pool bei mehreren Takten, übersprungenen Slots, Lieferausfällen und unveränderten historischen Parameterbytes.
+
+### PAY-001h – Fehlende Aufnahme vollständiger Service-Quittungen untersuchen
+- Status: IN_ARBEIT
+- Priorität: P0
+- Bereich: Full-Node-Vergütung
+- Abhängigkeiten: PAY-001b
+- Abnahme: Ankunftszeit vollständiger Quittungen gegenüber dem Vorschlag messen, Auslassungen mit und ohne parallele Zahlungen vergleichen und einen reproduzierbaren Test dokumentieren.
+- Stand: In Slot 36 drei von drei Lieferungen bezahlt. In Slots 37–39 bei 17, 43 und 42 Registerschritten zwischen den Runden null von neun bezahlt, drei Fehlversuche je Operator. Ein zertifizierter Claim zwischen Quittung und Runde entwertete im Labor alle alten Quittungen. Bei null, einer oder drei erneuten Lieferungen wurden genau null, eine oder drei bezahlt. Die Diagnose pro Slot kann eine Quittung für einen früheren Registerstand anzeigen. In Slot 40 nach Lastende erhielten beide verbliebenen Online-Teilnehmer wieder Vergütung. Der dritte Node war abgeschaltet. Die konkrete WAN-Ursache bleibt offen.
+- Beleg: [Registeranalyse mit Messdaten](research/v32/field/wan-02/fairness.md), [vier bestandene Regressionstests](tests/v32/test_service_head_change.py)
+- Restarbeit: Empfang und Vorschlagszeit pro Registerstand korrelieren. Gebührenlast und Claims getrennt variieren, Latenzgruppen, Vergütung und Inaktivitätszähler vergleichen. Keine Wiederverwendung veralteter Quittungen.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-19
 
 ### Q7-001 – Adaptive Q7 mathematisch unabhängig prüfen
 - Status: IN_PRUEFUNG
@@ -1090,6 +1102,34 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-19
 
+### UX-001b – Omunta Core als Full Node starten, Guardians automatisch finden und verbinden
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Netzwerk und UI
+- Abhängigkeiten: UX-001
+- Abnahme: Wer einen Full Node betreiben will, installiert Omunta Core und startet die Software. Hinter einem gewöhnlichen Heimrouter verbindet sich Omunta Core beim ersten Start automatisch mit dem vorgesehenen P2P-Netz. Nur für ein privates Testnetz ist gegebenenfalls eine einmalige verifizierte Einladung nötig. Der Full Node findet die aktiven Guardians, prüft ihre Identitäten und baut selbstständig ausgehende P2P-Verbindungen auf. Kein Terminal, keine Bearbeitung von Konfigurationsdateien, keine manuelle Eingabe von Endpunkten oder Schlüsseln, keine Portfreigabe und kein VPN erforderlich.
+- Stand: Einladungen und automatische Verbindungen zu hinterlegten Guardian-Adressen sind vorhanden. Im WAN-Lauf war der Seed erreichbar, während zunächst keine direkte Guardian-Verbindung bestand. Die öffentlichen Endpunkte mussten separat zugeordnet werden.
+- Beleg: [Erster WAN-Lauf](research/v32/field/wan-01/README.md), [Verbindungsaufbau](src/omunta/node/daemon.py), [Bootstrap](src/omunta/node/bootstrap.py)
+- Restarbeit: Über mehrere unabhängige Einstiegspunkte aktuelle, authentifizierte Adressen ermitteln und gegen den zertifizierten Guardian-Satz prüfen. Bei Adresswechsel, Rotation, Neustart und Netzwechsel automatisch neu verbinden. Veraltete Angaben und falsche Identitäten verwerfen. Schutzgrenzen für Adressgruppen beibehalten. In Omunta Core getrennt anzeigen, ob die Synchronisation läuft und wie viele Guardians tatsächlich verbunden sind. Bei fehlender Verbindung einen verständlichen Grund und eine Aktion zum erneuten Versuch anbieten.
+- Nutzerablauf: Die Wahl von Omunta Core ist die Entscheidung für den Node-Betrieb. Es ist kein zusätzlicher Schalter in der Wallet-App erforderlich. Core richtet beim ersten Start den Full Node ein, erzeugt und sichert die Betreiberidentität lokal, verbindet sich mit den Guardians und synchronisiert. Die automatische Teilnahme am Service-Pool beginnt nach erfolgreicher Verbindungsprüfung. Ein Auszahlungsziel kann der Betreiber separat verknüpfen. Core zeigt Verbindungsaufbau, Synchronisation und aktive Teilnahme anhand tatsächlicher Netzwerkereignisse an. Beim Neustart verwendet Core dieselbe Identität und setzt die Teilnahme automatisch fort.
+- Ende-zu-Ende-Abnahme: Eine Person ohne Vorwissen installiert Omunta Core ohne Wallet-App auf einem frischen Gerät und startet Core ohne Anleitung. Die Gegenstelle bestätigt einen authentifizierten P2P-Handshake. Eine reine API-Antwort zählt dafür nicht. Zeit bis zur ersten Verbindung, bis zur Synchronisation und bis zur aktiven Teilnahme sowie alle nötigen Eingaben protokollieren. Nach Neustart keine zweite Registrierung.
+- Prüffälle: Im privaten Referenznetz mit 28 erreichbaren Guardians alle 28 authentifizierten Verbindungen nachweisen. Nur Seed erreichbar, Ausfall eines Einstiegspunkts, geänderte Adresse und falscher Schlüssel separat testen. Nach Wiederverbindung eine zugeteilte Aufgabe bis zur zertifizierten Lieferung verfolgen. Keine Vergütung allein aus der Verbindungszahl ableiten.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-19
+
+### UX-001c – Wallet ohne eigenen Full Node direkt online nutzen
+- Status: OFFEN
+- Priorität: P1
+- Bereich: Wallet und UI
+- Abhängigkeiten: UX-001
+- Abnahme: Nach Installation und Erstellen oder Wiederherstellen der Wallet über WLAN und Mobilfunk automatisch synchronisieren, Guthaben und Verlauf prüfen, empfangen und senden. Kein eigener Full Node, keine Operator-ID, keine Service-Anmeldung, keine manuelle API-Adresse, kein SSH-Tunnel, VPN oder Router-Eingriff erforderlich. Der Betrieb eines eigenen Nodes bleibt freiwillig.
+- Stand: Die Wallet nutzt eine konfigurierte Node-API und prüft Belege lokal. Im privaten Testnetz funktionierte der Wechsel vom lokalen Full Node zu einem externen Full Node über einen gesicherten Tunnel. Die automatische Auswahl für Endnutzer fehlt.
+- Beleg: [Wallet-Verbindung](src/omunta/wallet/server.py), [lokale Verifikation](src/omunta/wallet/verify.py), [Zahlungsversand](src/omunta/wallet/service.py)
+- Restarbeit: Mehrere unabhängig betriebene, per TLS abgesicherte Wallet-Endpunkte automatisch auswählen und bei Ausfall wechseln. Nur benötigte Datendienste zulassen, keine Verwaltungsfunktionen veröffentlichen. Netzbindung, lokale Signatur und Belegprüfung erhalten. Private Schlüssel und Wiederherstellungsdaten bleiben auf dem Gerät. Adressabfragen minimieren und Datenschutzfolgen erklären. Eigenen Endpunkt optional anbieten.
+- Prüffälle: Frische Installation ohne lokale Dienste, Wechsel von WLAN zu Mobilfunk, Ausfall während des Sendens, veralteter Stand, falsches Netz und ungültiger Beleg. Kein doppelter Versand beim Wechsel. Offline den letzten geprüften Stand kennzeichnen und nach Rückkehr automatisch aufholen. Zahlungsbestätigung mit einer zweiten Wallet abgleichen.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-19
+
 ### PERF-001 – Skalierung, Hardware und Dauerbetrieb
 - Status: OFFEN
 - Priorität: P1
@@ -1103,16 +1143,28 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-17
 
 ### PERF-001a – Lokale Messreihe mit echter Kryptografie
-- Status: OFFEN
+- Status: IN_ARBEIT
 - Priorität: P1
 - Bereich: Leistung
 - Abhängigkeiten: SCALE-001a
 - Abnahme: Reproduzierbarer Workload, Messung vor und nach Änderungen, begrenzte Ressourcen.
-- Stand: nicht begonnen
-- Beleg: ausstehend
-- Restarbeit: Messskript.
+- Stand: 100 serielle Wallet-Zahlungen mit Einzelzeiten für Annahme und lokale Finalität gemessen.
+- Beleg: [WAN-Lauf 02](research/v32/field/wan-02/README.md)
+- Restarbeit: Kontrollierte Vorher-Nachher-Messung mit Ressourcenlimits und reproduzierbarem Lastgenerator.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-19
+
+### WAN-003 – Blockierte Sitzübergabe und Ausfälle im privaten Testnetz
+- Status: IN_ARBEIT
+- Priorität: P0
+- Bereich: Guardian-Betrieb und Wallet
+- Abhängigkeiten: PAY-001h, PERF-001b
+- Abnahme: Vollständige Übergabe mit 104 Coin-Entscheidungen einschließlich Replay und Clientvergleich prüfen. Lasttest über Nacht ohne Speicherausfall und mit bestätigter Wallet-Zahlung wiederholen.
+- Stand: 24 weitere Speicherabbrüche nach Swap. Neustart mit bestehender Genesis brachte Register und Claims wieder voran. Belegliste mit 15.301.378 Byte überschreitet das Limit. Lokale Vorprüfung, begrenzte Wiederholungen, Quittungsdiagnose je Aufgabe und Anzeige bei veraltetem Stand geändert. Bestehende Sperre bleibt offen.
+- Beleg: [Messungen](research/v32/field/wan-03/README.md), [Regression](tests/v32/test_wan_recovery.py), [Wallet](tests/ux/wan_balance.cjs)
+- Restarbeit: Vollständige Nachweise begrenzt übertragen und speichern, Altclient-Verhalten prüfen und laufenden Freeze sicher abschließen. Speicherverlauf und Vergütung unter Dauerlast messen.
+- Verantwortlich: Entwicklung
+- Aktualisiert: 2026-12-20
 
 ### PERF-001b – Hardwaremessungen (Pi Zero 2 W, Pi 5, Dell i5-9500, Proxmox)
 - Status: EXTERN
@@ -1120,11 +1172,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Leistung
 - Abhängigkeiten: PERF-001a
 - Abnahme: Messprotokolle mit Strombedarf, RAM, Last und k=32-Plot-Erstellung je Gerät.
-- Stand: keine Hardware in dieser Umgebung
-- Beleg: ausstehend
-- Restarbeit: Messung auf Geräten des Eigentümers.
+- Stand: CPU und RAM der sieben Guardian-VMs auf Proxmox erfasst. Zwei Guardian-Dienste durch Speichermangel beendet und jeweils nach drei Sekunden neu gestartet.
+- Beleg: [WAN-Lauf 02](research/v32/field/wan-02/README.md), [Speicherdruck](research/v32/field/wan-02/fairness.md)
+- Restarbeit: Speicherreserve prüfen, Lasttest mit Gastmetriken wiederholen und Gerätereihen mit Stromverbrauch und k=32-Plot-Erstellung ergänzen.
 - Verantwortlich: Eigentümer
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-19
 - Rolle: Eigentümer mit Zugriff auf die Geräte
 - Verfahren: Befehle aus PERF-001a auf jedem Gerät ausführen, Ergebnis-JSON unter `research/v32/hardware/` ablegen.
 - Erwarteter Beleg: je Gerät eine JSON-Datei mit Umgebungsdaten und Messwerten.
@@ -1135,11 +1187,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Betrieb
 - Abhängigkeiten: PERF-001a, RELEASE-001a
 - Abnahme: Getrennte Netze, Zahlungen, Rotation, Neustart und Betrieb nach Ausscheiden der Gründer protokolliert.
-- Stand: nicht begonnen
-- Beleg: ausstehend
-- Restarbeit: Teilnehmer und Rechner durch den Eigentümer; keine Kontaktaufnahme durch Entwicklung.
+- Stand: Erster dokumentierter privater WAN-Lauf mit lokalem und externem Full Node. Drei zertifizierte Lieferungen nach sieben Ausfällen, ein bestätigter Claim. Alle 28 Guardians auf einem Host. Keine Betriebsfreigabe. 100 Zahlungen an einen zweiten Teilnehmer lokal geprüft und mit einem externen Full Node abgeglichen. Startarchiv mit 62 Registereinträgen, 18 Claims und vier Transaktionen nachgespielt. Beim reinen Registerlauf fehlten Coin-Entscheidungen. Mit deren Belegen war die Geldmenge nach jedem Schritt ausgeglichen.
+- Beleg: [Startarchiv](research/v32/field/launch/README.md), [WAN-Lauf 01 mit Messdaten](research/v32/field/wan-01/README.md) [WAN-Lauf 02](research/v32/field/wan-02/README.md)
+- Restarbeit: Empfängeransicht, vier unabhängige Teilnehmer, Rotation, Neustart, Gründer-Austritt und getrennte Fehlerdomänen prüfen.
 - Verantwortlich: Eigentümer
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-19
 - Rolle: Eigentümer und von ihm eingeladene Teilnehmer
 - Verfahren: TESTNET_GUIDE.md, danach Auswertungsskript.
 - Erwarteter Beleg: Laufprotokoll und Auswertung unter `research/v32/field/`.
@@ -1363,6 +1415,20 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-20 | WAN-003 | IN_ARBEIT | Übergabegrenze reproduziert, Wiederholungen begrenzt und Anzeige sowie Diagnose korrigiert. | Bestehender Freeze, Replay und Dauerlast. |
+| 2026-12-19 | PERF-001c | EXTERN | Genesis-Eckdaten und erste Transaktionen archiviert. Register- und Coin-Belege gemeinsam geprüft. | Unabhängige externe Abnahme bleibt offen. |
+| 2026-12-19 | UX-001b | OFFEN | Automatischen Full-Node-Beitritt ausdrücklich Omunta Core zugeordnet. Wallet-Betrieb bleibt separat unter UX-001c. | Core-Erststart ohne installierte Wallet prüfen. |
+| 2026-12-19 | UX-001b | OFFEN | Erststart mit automatischer P2P-Verbindung und optionaler Full-Node-Teilnahme ohne manuelle Konfiguration präzisiert. | Unbegleiteten Erststart und Wiederanlauf nachweisen. |
+| 2026-12-19 | UX-001b | OFFEN | Automatische Guardian-Suche, authentifizierter Verbindungsaufbau und Wiederverbindung als gemeinsames Ziel festgelegt. | WAN-Erstinstallation und Ausfälle testen. |
+| 2026-12-19 | UX-001c | OFFEN | Wallet ohne eigenen Node mit automatischer Endpunktauswahl beschrieben. | Sicheren Wechsel und Zahlungsablauf über WLAN und Mobilfunk umsetzen und prüfen. |
+| 2026-12-19 | PAY-001h | IN_ARBEIT | Slot 40 nach dem Zahlungslauf mit zwei bezahlten Lieferungen und zurückgesetzten Fehlzählern. | Kontrollvergleich mit gleicher Teilnehmerzahl. |
+| 2026-12-19 | BASE-001d | IN_PRUEFUNG | Auf ceaee13 liefen 1.052 ausgewählte Tests erfolgreich, ein tmpfs-Test entfiel. Separater E2E-Lauf 30/30. | Vollständiger Endlauf und isolierter Linux-Test. |
+| 2026-12-19 | PAY-001f | IN_PRUEFUNG | Native Zuweisung bis 65.536 Einträge zweimal mit gleicher Genesis gemessen. Rotationsprototyp separat bis eine Million simulierte Teilnehmer geprüft. | Betriebsgrenzen und Wartezeiten realer Teilnehmer. |
+| 2026-12-19 | PERF-001a | IN_ARBEIT | 100 serielle Wallet-Zahlungen mit Einzelzeiten für Annahme und lokale Finalität gemessen. | Kontrollierte Vorher-Nachher-Messung mit Ressourcenlimits und reproduzierbarem Lastgenerator. |
+| 2026-12-19 | PERF-001b | EXTERN | CPU und RAM der sieben Guardian-VMs auf Proxmox erfasst. Zwei Guardian-Dienste durch Speichermangel beendet und jeweils nach drei Sekunden neu gestartet. | Speicherreserve prüfen, Lasttest mit Gastmetriken wiederholen und Gerätereihen mit Stromverbrauch und k=32-Plot-Erstellung ergänzen. |
+| 2026-12-19 | PERF-001c | EXTERN | 100 Zahlungen an einen zweiten Teilnehmer lokal geprüft und mit einem externen Full Node abgeglichen. | Empfängeransicht, vier unabhängige Teilnehmer, Rotation, Neustart, Gründer-Austritt und getrennte Fehlerdomänen prüfen. |
+| 2026-12-19 | PAY-001h | IN_ARBEIT | 0/9 unter Last. Entwertung nach Registerwechsel in vier Labortests untersucht. | Annahmezeit und Auswahl beim Leader prüfen. |
+| 2026-12-19 | PERF-001c | EXTERN | Erster privater WAN-Lauf mit externem Full Node. Messdaten zu Erreichbarkeit, Replikaten, Lieferungen und Claim. | Vier Teilnehmer, Zahlungen, Rotation, Neustart und Gründer-Austritt offen. |
 | 2026-12-19 | UX-001a | IN_PRUEFUNG | Explorer in der Wallet (Blöcke, Suche nach Block, Adresse, Transaktion, Coin) über nur lesenden Proxy `/api/chain/`; Expertenansicht als Schalter; Menüknopf funktioniert jetzt auch am Desktop. Im Devnet per Browser geprüft. | Docker-Browserlabore. |
 | 2026-12-19 | UX-001a | IN_PRUEFUNG | Betreiberkonsole im neuen Design mit gruppierten Kennzahlen und lesbarer Bestätigung; README beschreibt die neuen Oberflächen. | Docker-Browserlabore erneut laufen lassen. |
 | 2026-12-19 | UX-001a | IN_ARBEIT | Explorer im neuen Design: Blöcke mit Detailseite, zentrale Suche (Block, Transaktion, `omt…`-Adresse, Coin, Betreiber), alle Ansichten DE/EN, keine Inline-Stile mehr. | Betreiberkonsole, README. |

@@ -17,6 +17,9 @@ data.
 
 | Document | Content |
 |---|---|
+| [Private launch archive](../research/v32/field/launch/README.md) | Genesis parameters, first claims and transactions, replay checks |
+| [Private WAN run 02](../research/v32/field/wan-02/README.md) | Wallet payments, remote visibility, VM load and missed service receipts |
+| [Private WAN run 01](../research/v32/field/wan-01/README.md) | External full node, service delivery, claim and replica measurements |
 | [Whitepaper](whitepaper/omunta-whitepaper.md) | the whole design in one paper, with proofs and limits ([PDF](../site/whitepaper/omunta-whitepaper.pdf)) |
 | [../ARCHITECTURE.md](../ARCHITECTURE.md) | components, state machines, data flow |
 | [v19/PROTOCOL.md](v19/PROTOCOL.md) | normative base protocol (objects, messages, rules, parameters) |

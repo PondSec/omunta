@@ -2,6 +2,7 @@
 // Only local UI labels go through this dictionary. Never translate transaction data.
 // English is the source text in index.html and app.js; tests/ux/test_ui_i18n.py checks that every label has a German entry.
 const german = {
+  "Balance unavailable until synchronization completes.": "Guthaben erst nach erfolgreicher Synchronisierung verfügbar.",
   // page frame
   "Omunta Wallet": "Omunta Wallet",
   "Skip to content": "Zum Inhalt springen",

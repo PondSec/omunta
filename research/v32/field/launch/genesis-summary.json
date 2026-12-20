@@ -1,0 +1,119 @@
+{
+  "founder_allocation": 0,
+  "geometry": [
+    {
+      "name": "r0",
+      "seats": [
+        "r0-g0",
+        "r0-g1",
+        "r0-g2",
+        "r0-g3"
+      ]
+    },
+    {
+      "name": "r1",
+      "seats": [
+        "r1-g0",
+        "r1-g1",
+        "r1-g2",
+        "r1-g3"
+      ]
+    },
+    {
+      "name": "r2",
+      "seats": [
+        "r2-g0",
+        "r2-g1",
+        "r2-g2",
+        "r2-g3"
+      ]
+    },
+    {
+      "name": "r3",
+      "seats": [
+        "r3-g0",
+        "r3-g1",
+        "r3-g2",
+        "r3-g3"
+      ]
+    },
+    {
+      "name": "r4",
+      "seats": [
+        "r4-g0",
+        "r4-g1",
+        "r4-g2",
+        "r4-g3"
+      ]
+    },
+    {
+      "name": "r5",
+      "seats": [
+        "r5-g0",
+        "r5-g1",
+        "r5-g2",
+        "r5-g3"
+      ]
+    },
+    {
+      "name": "r6",
+      "seats": [
+        "r6-g0",
+        "r6-g1",
+        "r6-g2",
+        "r6-g3"
+      ]
+    }
+  ],
+  "network": "omunta-internal-launch",
+  "network_fingerprint": "626d4b8364b810add815398e659ab94516892a5ffa6103d5593d10a52538635b",
+  "operators": 28,
+  "params": {
+    "admissions_per_election": 1,
+    "application_ttl": 40,
+    "catchup_window": 288,
+    "checkpoint_max_age": 8640,
+    "cohort_rounds": 2016,
+    "cohort_seat_cap": 1,
+    "election_interval": 20,
+    "endorsement_ttl": 40,
+    "evidence_window": 288,
+    "full_task_limit": 4,
+    "guardian_floor_percent": 60,
+    "guardian_weight": 20,
+    "halving_interval": 420420,
+    "inactivity_rounds": 8640,
+    "initial_reward": 2000000000,
+    "lock_rounds": 51840,
+    "max_clock_skew": 20,
+    "max_overdue_elections": 2,
+    "max_rounds_per_slot": 2,
+    "max_supply": 1681679994534540,
+    "min_reserve": 100000000,
+    "obligation_rounds": 288,
+    "probation_rounds": 51840,
+    "profile": "v32-adaptive-q7",
+    "qualification_min_rounds": 51840,
+    "qualification_min_tasks": 100,
+    "qualification_percent": 95,
+    "recycle_cap": 2000000000,
+    "recycle_rounds": 105120,
+    "reserve_percent": 46,
+    "reward_model": "split-cursor",
+    "rotation_cooldown": 288,
+    "rotation_k": 1,
+    "round_seconds": 300,
+    "service_admit_interval": 1,
+    "service_inactivity": 8,
+    "service_pool_max": 1024,
+    "service_queue_max": 256,
+    "service_registration_window": 64,
+    "snapshot_lead": 4,
+    "transitional_reward_percent": 100
+  },
+  "premine": 0,
+  "protocol": "OMUNTA/v0.19",
+  "sha256": "a047db9ae42d53d0ad63a0c7631f266bfc94c386ce5f96aeffebf020545e1eee",
+  "start_unix": 1797707382,
+  "start_utc": "2026-12-19T19:09:42+00:00"
+}

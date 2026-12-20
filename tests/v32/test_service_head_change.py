@@ -1,0 +1,77 @@
+"""PAY-001h: distinguish a completed delivery from one valid on the final parent."""
+from contextlib import closing
+
+import pytest
+
+from ocgp_world import World
+from test_pool_rotation import register, signed_receipt
+from omunta import devnet
+from omunta.core import custody, messages, pq
+from omunta.core.codec import Reject
+from omunta.core.registry import REGISTRY, step_value
+from omunta.ledger import Ledger
+
+
+@pytest.mark.parametrize("intervene,refresh,expected", [
+    (False, 0, 3), (True, 0, 0), (True, 1, 1), (True, 3, 3),
+])
+def test_receipts_across_claim_only_step(tmp_path, intervene, refresh, expected):
+    w = World((4,) * 7, full=0, profile="v32-adaptive-q7", cohort_rounds=40,
+              service_admit_interval=1)
+    now = w.genesis["start_unix"]
+    with closing(Ledger(w.genesis, str(tmp_path / "lab.db"), clock=lambda: now)) as ledger:
+        w.reg = ledger.reg
+
+        def certified(body, ready=None):
+            cfg = w.reg.config()
+            qc = devnet.sign_qc(cfg, w.seat_seeds(cfg), chain=w.chain, obj=REGISTRY,
+                               step=body["step"], parent=body["parent"], view=0,
+                               phase="commit", value=step_value(body))
+            return ledger._apply_registry({"body": body, "ready": ready, "qc": qc})
+
+        w.apply = certified
+        seeds = {}
+        for _ in range(3):
+            keys = {kind: pq.new_seed() for kind in ("service", "payout")}
+            seeds[register(w, 20, keys)] = keys["service"]
+        w.rounds(3)
+        slot = w.reg.s["last_slot"] + 1
+        now += slot * w.params.round_seconds
+
+        def deliver(count):
+            assignment = w.reg.full_assignment(w.reg.s, slot)
+            assert set(assignment["operators"]) == set(seeds)
+            parts = custody.split(ledger.records[-1]["body"], len(seeds))
+            for op, seed in list(seeds.items())[:count]:
+                part = parts[assignment["tasks"][op]["index"]]
+                receipt = signed_receipt(w, assignment, op, part, seed)
+                assert ledger.submit_delivery({"slot": slot, "receipt": receipt}, now)
+            return list(ledger.full_receipts.values())
+
+        original = deliver(3)
+        assert len(original) == 3
+        if intervene:
+            guardian = w.ops[0]
+            op = guardian.op_id
+            outputs = [{"owner": pq.key_id(pq.public_key(pq.new_seed())),
+                        "amount": w.reg.s["ops"][op]["available"]}]
+            claim = dict(op=op, nonce=0, outputs=outputs,
+                         sig=pq.sign(guardian.payout_seed, messages.claim(w.chain, op, 0, outputs)))
+            w.apply(dict(w.base(), claims=[claim]))
+            assert not ledger.full_receipts
+            for receipt in original:
+                with pytest.raises(Reject):
+                    ledger.submit_delivery({"slot": slot, "receipt": receipt}, now)
+            if refresh:
+                deliver(refresh)
+        rnd = w.round_body()
+        assert rnd["slot"] == slot
+        rnd["full_service"] = [v for _, v in sorted(ledger.full_receipts.items())]
+        effect = w.apply(w.base(rnd=rnd))["round"]
+        assert len(effect["full_assigned"]) == 3
+        assert len(effect["full_delivered"]) == expected
+        paid = w.reg.s["last_reward_budget"]["full_paid"]
+        assert paid in (800_000_000 * expected // 3, (800_000_000 * expected + 2) // 3)
+        if intervene:
+            assert set(effect["full_delivered"]) == set(list(seeds)[:refresh])
+        assert ledger.supply()["conserved"]

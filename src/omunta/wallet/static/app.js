@@ -191,6 +191,7 @@ async function refresh() {
   } catch (e) {
     if (/locked/.test(e.message)) { clearInterval(timer); return boot(); }
     // one slow answer is normal while the wallet verifies new certificates; report a lost connection only after two
+    renderBalances(false);
     setSync(++failures > 1 ? "unreachable" : "not-synchronized", e.message);
     return;
   }
@@ -211,14 +212,22 @@ function setSync(state, err) {
   s.title = [step, err].filter(Boolean).join(" · ");
 }
 
+function renderBalances(current) {
+  const b = current ? OV.balance : null;
+  $("#bal-spendable").replaceChildren(...(current
+    ? [fmt(b.spendable, { unit: false }), el("span", { class: "unit" }, "OMT")]
+    : ["–"]));
+  $("#side-balance").textContent = current ? fmt(b.spendable) : "–";
+  $("#send-available").textContent = current ? fmt(b.spendable) : "–";
+  $("#bal-coins").textContent = !current
+    ? L("Balance unavailable until synchronization completes.")
+    : L("Right now there are ") + b.coins + L(" coin(s); the largest is ") + fmt(b.largest_coin) + ".";
+  $("#bal-unverified").textContent = current ? fmt(b.unverified_incoming) : "–";
+  $("#bal-pending").textContent = current ? fmt(b.pending_outgoing) : "–";
+}
+
 function renderOverview() {
-  const b = OV.balance;
-  $("#bal-spendable").replaceChildren(fmt(b.spendable, { unit: false }), el("span", { class: "unit" }, "OMT"));
-  $("#side-balance").textContent = fmt(b.spendable);
-  $("#send-available").textContent = fmt(b.spendable);
-  $("#bal-coins").textContent = L("Right now there are ") + b.coins + L(" coin(s); the largest is ") + fmt(b.largest_coin) + ".";
-  $("#bal-unverified").textContent = fmt(b.unverified_incoming);
-  $("#bal-pending").textContent = fmt(b.pending_outgoing);
+  renderBalances(OV.sync.sync === "synchronized");
   const tb = $("#coins tbody");
   tb.replaceChildren();
   const rows = OV.coins.filter((r) => r.state !== "spent-final");
