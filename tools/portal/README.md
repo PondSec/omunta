@@ -88,7 +88,7 @@ and retain previous assets for open tabs. The CDN previously allowed four hours
 of caching for mutable CSS and JavaScript URLs. Each changed file now gets a
 new URL. Reload and network switching were checked in WebKit, Chromium and Firefox.
 
-[Genesis](https://explorer.pondsec.com/#testnet/genesis) precedes certified
+[Genesis](https://explorer.omunta.org/#testnet/genesis) precedes certified
 step 0, a service registration. The explorer includes selected fields from the
 pinned launch document, checked with omunta.core.genesis.validate. Both the
 network fingerprint and the file digest resolve to the genesis view. Keep the

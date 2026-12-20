@@ -3,7 +3,7 @@
   var system = matchMedia('(prefers-color-scheme: dark)');
   var chosen = null;
   try { chosen = localStorage.getItem('omunta-mode'); } catch (e) {}
-  var sites = ['https://omunta.org', 'https://explorer.pondsec.com'];
+  var sites = ['https://omunta.org', 'https://explorer.omunta.org'];
   var incoming = location.hash.match(/[?]mode=(light|dark)$/);
   if (incoming && sites.includes(location.origin)) {
     chosen = incoming[1];
