@@ -149,3 +149,37 @@ the service marker put the seal alone at 829,112 bytes.
   [Wallet regression](../../../../tests/v20/test_stabilization.py)
   checks local reuse, rejection of an altered certificate and retention
   of previously known spends. No user password or live spend was needed.
+
+### Second WAN bootstrap, 20 December 2026
+
+A fresh Debian 13 full node in Auckland ran revision c087e9a with its own
+operator and the same genesis and archive profile. Starting at step zero,
+it connected to 29 pinned identities (one seed and 28 guardian processes).
+The process count includes nodes without an active seat. The new node
+reached step 351 via P2P before submitting its registration. At step 352
+the first VPS independently reported one queued account and two active
+accounts. All seven original hosts reported the same register head prefix
+across the 28 processes and the original seed. Both VPS nodes agreed on
+the full register head and reported local conservation and no safety halt.
+
+From the first VPS, a fresh client authenticated the new endpoint against
+the key ID obtained separately over SSH. Registry requests from offsets
+0 and 340 returned eight and three records respectively on separate
+connections. These probes test inbound bootstrap across the handover.
+They do not measure throughput under concurrent joins.
+
+The raw decision sets differed including quorum certificates. Compare
+the decisions separately after normal ledger verification. For each of
+104 records on each VPS, encode the coin and transaction with the core
+codec, hash with SHA-256, sort the binary digests, concatenate and hash
+again. Both produced
+`21fcbdb3606cce2f6d7f480df23d6230856d6b79437890d2d92f32659836d175`.
+Both nodes reported zero pending dependencies. Global completeness
+remained unknown. This comparison does not replace certificate validation.
+
+The original VPS observed admission at round 139, step 353. In slot
+191 the new operator delivered its first assignment with zero misses.
+At step 356 the original VPS reported the same earnings and claimed
+amounts as the new node. The new node showed a confirmed automatic
+claim. This tests the initial payout only. A second hourly cycle and
+long-term delivery reliability remain unmeasured.
