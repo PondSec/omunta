@@ -362,7 +362,34 @@ class Engine:
                 self.stats["rejected"] += 1
         return out
 
+    def _coin_catchup(self, i: Inst, now: float):
+        """Local timer synchronisation for fragmented NEW-VIEW arrivals.
+
+        Count each verified sender once, at its highest observed view.
+        Never combine messages across views to justify a proposal or vote.
+        A minority ahead cannot pull the group up to its own maximum.
+        """
+        geo = i.ctx.cfg.geometry
+        threshold = geo.n - geo.flat + 1
+        senders = set()
+        for view in sorted(i.newviews, reverse=True):
+            if view <= i.view:
+                break
+            senders.update(i.newviews[view])
+            if len(senders) >= threshold:
+                self.signer.enter_view(i.ctx.obj, i.ctx.step, view)
+                i.view = view
+                i.deadline = now + self.timeout(view)
+                self.stats["coin_catchups"] = self.stats.get("coin_catchups", 0) + 1
+                return self._send_newview(i, now)
+        return None
+
     def _tick_instance(self, i: Inst, now) -> list:
+        if (self.coin_window and i.started and i.ctx.kind == "coin"
+                and i.ctx.cfg.geometry.rule == AQ7 and self.me(i.ctx.cfg) is not None):
+            out = self._coin_catchup(i, now)
+            if out is not None:
+                return out
         if i.started and now >= i.deadline:
             # A small group can start on local work before the rest. Once all
             # timeouts hit the cap, advancing at equal speed preserves that

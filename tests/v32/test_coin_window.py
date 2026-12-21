@@ -163,3 +163,46 @@ def test_registry_at_deadline_during_coin_burst(tmp_path):
     finally:
         for engine in engines.values():
             engine.signer.close()
+
+
+def test_split_coin_views_only_adjust_local_timer(tmp_path):
+    from dataclasses import replace
+    from epoch_lab import CHAIN, Lab, seed_of
+    from omunta.consensus.signer import Signer
+    from omunta.core import messages as M, pq
+
+    genesis = Lab(max_candidates_per_region=4, workdir=str(tmp_path)).genesis
+    seats = dict(zip(genesis.view.geometry.seats, genesis.holders, strict=True))
+    cfg = replace(genesis.view, eligible=frozenset(seats))
+    key = H(["split"]), 0
+    ctx = Ctx(*key, H(["parent"]), cfg, "coin")
+    host = SimpleNamespace(chain=CHAIN, context=lambda *a: ctx, is_future=lambda *a: False,
+                           wanted=lambda now: [key], proposal=lambda *a: None)
+    threshold = cfg.geometry.n - cfg.geometry.flat + 1
+    me, *others = list(seats)
+    signer = Signer(str(tmp_path / "split.db"), seed_of(seats[me]), CHAIN)
+    try:
+        signer.enter_view(*key, 173)
+        engine = Engine(host, signer, base_timeout=8)
+        engine.coin_window = 3
+        engine.tick(0)
+
+        def report(seat, view):
+            msg = M.new_view(CHAIN, *key, ctx.parent, cfg.version, cfg.digest, view, None)
+            return dict(t="newview", obj=key[0], step=0, view=view, seat=seat, version=cfg.version,
+                        high=None, body=None, ref=None, sig=pq.sign(seed_of(seats[seat]), msg))
+
+        for n, seat in enumerate(others[:threshold-1]):
+            engine.handle(report(seat, 176+n%3), 1)
+        engine.handle(report(others[0], 190), 1)  # same seat, not another vote
+        final = report(others[threshold-1], 175)
+        engine.handle(dict(final, sig="00"), 1)
+        engine.tick(2)
+        assert engine.inst[key].view == 173
+        engine.handle(final, 3)
+        out = engine.tick(4)
+        assert engine.inst[key].view == signer.load_state(*key)["view"] == 175
+        assert out and all(msg["t"] == "newview" for _, msg in out)
+        assert not engine.inst[key].proposed
+    finally:
+        signer.close()

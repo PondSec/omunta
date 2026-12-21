@@ -76,7 +76,7 @@ class Ledger:
         self.completed: dict[str, int] = {}     # txid -> fee
         self.failed: set[str] = set()
         self.claim_origin: dict[str, int] = {}
-        self.unabsorbed: dict[str, dict] = {}   # txid -> completion proof (fee > 0)
+        self.unabsorbed: dict[str, dict] = {}   # txid -> completion proof for fees or archive
         self.halted: dict[str, str] = {}        # area -> reason
         self.events: list[dict] = []
         # mempools
@@ -93,6 +93,7 @@ class Ledger:
         self.ready_sigs: dict[str, dict] = {}  # body value -> {seat: sig}
         self.ocgp_transport_blocker = None
         self._freeze_budget = None
+        self._seal_budget = None
         self.sealed_pending = {}  # certified seal decisions awaiting Coin dependencies
         self.freeze_reports: dict[str, dict] = {}  # v0.23 OCGP: seat -> {"claims", "sig", "proofs"}
         self.endorsements: dict[tuple, dict] = {}  # (version, target, decision) -> {seat: entry}
@@ -308,6 +309,26 @@ class Ledger:
             self._freeze_budget = (key, total > MAX_WIRE)
         return self._freeze_budget[1]
 
+    def _seal_over_budget(self, version):
+        """Local preflight only. Reserve space for reports, justification and QC.
+
+        Even when one report fits, a seal repeats claims for every reporter.
+        Allow an ongoing freeze to send any individually valid report.
+        """
+        refs = getattr(self.reg, "fee_proofs", None)
+        if refs is None:
+            return False
+        cfg = self.reg.config()
+        key = (version, len(self.spent), len(refs.by_coin), len(cfg.eligible))
+        if self._seal_budget is None or self._seal_budget[0] != key:
+            claims, proofs = self.freeze_claims([], version)
+            try:
+                size = len(encode(proofs)) + len(cfg.eligible) * (len(encode(claims)) + 8192)
+            except Reject:
+                size = MAX_WIRE
+            self._seal_budget = key, size > MAX_WIRE * 2 // 3
+        return self._seal_budget[1]
+
     def ocgp_change(self):
         """The next certified OCGP step this node would propose, if any."""
         if self.reg.ocgp is None:
@@ -321,6 +342,10 @@ class Ledger:
             if self.freeze_over_budget(self.reg.s["version"]):
                 self.ocgp_transport_blocker = "freeze deferred: committed proofs exceed message limit"
                 return None
+            if self._seal_over_budget(self.reg.s["version"]):
+                self.ocgp_transport_blocker = "freeze deferred: projected seal exceeds proposal budget"
+                return None
+            self.ocgp_transport_blocker = None
             return {"kind": "freeze", "plan": plan["hash"]}
         if not fz["sealed"]:
             return self._seal_change(fz)
@@ -468,7 +493,24 @@ class Ledger:
             return True
 
     def _fee_proofs(self) -> list:
-        return [p for t, p in sorted(self.unabsorbed.items()) if t not in self.reg.absorbed][: 64]
+        # Keep whole transactions. Leave room for the registry envelope,
+        # NEW-VIEW justification, service data and commit certificate.
+        batch = []
+        remaining = MAX_WIRE * 2 // 3
+        for tid, proof in sorted(self.unabsorbed.items()):
+            if tid in self.reg.absorbed:
+                continue
+            try:
+                size = len(encode(proof)) + 1
+            except Reject:
+                continue
+            if size > remaining:
+                continue
+            batch.append(proof)
+            remaining -= size
+            if len(batch) == 64:
+                break
+        return batch
 
     def validate(self, obj: str, step: int, body, ready, now: float, fresh: bool = True) -> str:
         with self.mu:
@@ -878,6 +920,7 @@ class Ledger:
                 h = {"kind": "handover", "plan": fz["plan"]}
                 self.mem_change[H(h)] = h
         if ch.get("kind") == "handover":
+            self.ocgp_transport_blocker = None
             self.freeze_reports.clear()
             if persist:
                 self._clear_pending()
@@ -980,8 +1023,13 @@ class Ledger:
             self.completed[tid] = tx["fee"]
             for coin in C.output_coins(tx):
                 self.coins.setdefault(coin["id"], coin)
-            if tx["fee"] > 0 and tid not in self.reg.absorbed:
-                self.unabsorbed[tid] = {"tx": tx, "certs": [self.spent[c["id"]]["qc"] for c in tx["inputs"]]}
+            # Zero-fee completions already pass verify_completion. In the
+            # genesis-pinned archive profile, propose them through the same
+            # registry lane so unchanged verifiers can rebuild references.
+            if tid not in self.reg.absorbed and (tx["fee"] > 0 or self.reg.fee_proofs is not None):
+                certs = [self.spent[c["id"]]["qc"] for c in tx["inputs"]]
+                if tx["fee"] > 0 or any(q["version"] == self.reg.s["version"] for q in certs):
+                    self.unabsorbed[tid] = {"tx": tx, "certs": certs}
             self._forget_pending(tid)
         elif any(s is not None and s != tid for s in states):
             self.failed.add(tid)

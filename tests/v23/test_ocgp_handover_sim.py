@@ -14,8 +14,8 @@ from omunta.node.logic import NodeLogic
 from ocgp_world import World
 
 
-@pytest.mark.parametrize("compact", [False, True])
-def test_open_payment_survives_certified_handover(tmp_path, monkeypatch, capsys, compact):
+@pytest.mark.parametrize("compact,zero", [(False, False), (True, False), (True, True)])
+def test_open_payment_survives_certified_handover(tmp_path, monkeypatch, capsys, compact, zero):
     world = World(full=0, **({"profile": "v24-open"} if compact else {}))
     if compact:
         monkeypatch.setenv("OMUNTA_RESEARCH_SEAL_REFS", world.chain)
@@ -32,6 +32,12 @@ def test_open_payment_survives_certified_handover(tmp_path, monkeypatch, capsys,
 
     for name in seeds:
         net.add(name, open_node(name))
+    if zero:
+        # Model a previous proposer: validate all records, but do not
+        # volunteer zero-fee proofs. A different leader can publish them.
+        legacy = net.nodes[world.ops[0].seat].ledger
+        collect = legacy._fee_proofs
+        monkeypatch.setattr(legacy, "_fee_proofs", lambda: [p for p in collect() if p["tx"]["fee"]])
     observer = net.nodes["observer"].ledger
 
     def until(check, seconds=100):
@@ -64,11 +70,16 @@ def test_open_payment_survives_certified_handover(tmp_path, monkeypatch, capsys,
         until(lambda: len(observer.coins) == 2)
         inputs = sorted(observer.coins.values(), key=lambda c: c["id"])
         if compact:
+            # Exercise mixed proposers without waiting an epoch for each
+            # payment when the legacy leader has no proposal of its own.
             for index in range(104):
+                fee = 0 if zero and index >= 100 else 1
                 first = coins.sign_tx(coins.make_tx(world.chain, [inputs[0]],
-                    [dict(owner=owner, amount=202-index, memo=None)], 1, "%032x" % index), {owner: wallet})
+                    [dict(owner=owner, amount=inputs[0]["amount"]-fee, memo=None)], fee, "%032x" % index), {owner: wallet})
                 net.submit("observer", dict(t="tx", tx=first))
                 until(lambda: coins.tx_id(first) in observer.reg.absorbed)
+                if zero and index == 103:
+                    assert observer.reg.s["absorbed_fees"] == 100
                 inputs[0] = coins.output_coins(first)[0]
             cs, ps = observer.freeze_claims([], 0)
             assert len(ps) == 104 and all(set(p) == {"fee_proof"} for p in ps)
@@ -84,7 +95,7 @@ def test_open_payment_survives_certified_handover(tmp_path, monkeypatch, capsys,
                 observer._install_snapshot({}, set(), False)
         carried = inputs[1]["id"]
         payment = coins.sign_tx(coins.make_tx(world.chain, inputs,
-            [dict(owner=owner, amount=301 if compact else 199, memo=None)], 1, "02"*16), {owner: wallet})
+            [dict(owner=owner, amount=sum(c["amount"] for c in inputs)-1, memo=None)], 1, "02"*16), {owner: wallet})
         txid = coins.tx_id(payment)
 
         def keep_open(_src, dst, message):
@@ -139,7 +150,7 @@ def test_open_payment_survives_certified_handover(tmp_path, monkeypatch, capsys,
                         legacy._apply_registry(record)
             output = coins.output_coins(payment)[0]
             child = coins.sign_tx(coins.make_tx(world.chain, [output],
-                [dict(owner=owner, amount=300, memo=None)], 1, "03"*16), {owner: wallet})
+                [dict(owner=owner, amount=output["amount"]-1, memo=None)], 1, "03"*16), {owner: wallet})
             net.submit("observer", dict(t="tx", tx=child))
             until(lambda: coins.tx_id(child) in observer.completed)
             assert observer.supply()["conserved"]
