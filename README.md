@@ -26,6 +26,12 @@ while register rounds continue. The wallet hides unavailable balances during
 sync. An opt-in archive recovery profile references already certified proofs.
 The marked service upgrade adds 48 hours of inactivity protection and a signed queue re-entry with the original keys. The private network completed the handover at record 341. A second WAN bootstrap replayed the register from genesis. Wallets recheck locally available transaction certificates without a network request per payment. It requires coordinated upgrades and full replay. See [measurements and recovery limits](research/v32/field/wan-03/README.md).
 
+[Election 24 field report](research/v32/field/wan-07/README.md).
+The archive profile now proposes complete zero-fee proofs in bounded batches.
+Seal proposers can reuse matching proofs archived after a freeze report.
+Local coin timers can catch up using distinct authenticated view reports.
+Archive capacity and sustained WAN operation remain open issues.
+
 ## What is Omunta?
 
 Omunta is an experimental digital cash system. Payments are finalised by certificates
@@ -53,6 +59,10 @@ The central open problem is stated plainly: a signature proves which key voted, 
 controls it. See the whitepaper, Section 3, and [KNOWN_LIMITATIONS.md](KNOWN_LIMITATIONS.md).
 
 ## Status
+
+[Register stall at step 804 and recovery tests](research/v32/field/wan-06/README.md).
+Nodes now schedule three coin timers by default and revalidate stored pending payments
+after restart. Sustained WAN operation under load remains under investigation.
 
 Omunta runs a **research testnet**. [Start a wallet or node with Docker or join on Debian 13](https://omunta.org/testnet/en/#install). [Genesis](https://explorer.omunta.org/#testnet/genesis) · [Explore testnet transactions](https://explorer.omunta.org/#testnet) or inspect the [installer](site/testnet/join.py). [Live counters](https://omunta.org/testnet/stats.json) come from one node. The counts describe seats and service accounts, not unique people. [Field log](tools/portal/README.md) · [Discussions](https://github.com/PondSec/omunta/discussions).
 

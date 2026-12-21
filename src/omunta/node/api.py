@@ -212,10 +212,11 @@ def build(node, p2p_peers=lambda: [], submit=None) -> Router:
     @r.get("/v1/tx/{tid}")
     async def tx(req):
         tid = req.params["tid"]
-        tx = led.txs.get(tid) or led.mem_tx.get(tid)
+        tx = led.txs.get(tid) or led.mem_tx.get(tid) or led.recent_conflicts.get(tid)
         if tx is None:
             raise HTTPError(404, "unknown transaction")
         status = ("finalized" if tid in led.completed else "failed-refunded" if tid in led.failed
+                  else "failed" if tid in led.recent_conflicts
                   else "pending" if tid in led.mem_tx else "partially-committed")
         start = int(req.arg("from", 0))
         end = len(tx["inputs"])

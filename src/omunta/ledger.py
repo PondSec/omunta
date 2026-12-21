@@ -29,6 +29,7 @@ from .core.params import AQ7_BATCH_PROFILE
 from .core.registry import REGISTRY, Registry, step_value
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS pending_tx(id TEXT PRIMARY KEY, body BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS registry(step INTEGER PRIMARY KEY, record BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS coin_decisions(coin TEXT PRIMARY KEY, record BLOB NOT NULL, seq INTEGER NOT NULL);
@@ -44,6 +45,7 @@ CREATE TABLE IF NOT EXISTS ocgp_pending(kind TEXT NOT NULL, k TEXT NOT NULL, sea
     record BLOB NOT NULL, PRIMARY KEY(kind, k, seat));
 """
 MAX_MEMPOOL_TX = 4096
+MAX_MEMPOOL_BYTES = 32 * 1024 * 1024
 MAX_PENDING_CLAIMS = 256
 MAX_PENDING_EVIDENCE = 128
 WAL_LIMIT = 4 * 1024 * 1024
@@ -74,11 +76,13 @@ class Ledger:
         self.completed: dict[str, int] = {}     # txid -> fee
         self.failed: set[str] = set()
         self.claim_origin: dict[str, int] = {}
-        self.unabsorbed: dict[str, dict] = {}   # txid -> completion proof (fee > 0)
+        self.unabsorbed: dict[str, dict] = {}   # txid -> completion proof for fees or archive
         self.halted: dict[str, str] = {}        # area -> reason
         self.events: list[dict] = []
         # mempools
         self.mem_tx: dict[str, dict] = {}
+        self.recent_conflicts: dict[str, dict] = {}
+        self.pending_sizes: dict[str, int] = {}
         self.mem_claims: dict[tuple, dict] = {}
         self.mem_evidence: dict[str, dict] = {}
         self.mem_change: dict[str, dict] = {}
@@ -88,7 +92,9 @@ class Ledger:
         self.probation: dict[int, dict] = {}   # step -> {op: sig}
         self.ready_sigs: dict[str, dict] = {}  # body value -> {seat: sig}
         self.ocgp_transport_blocker = None
+        self._completion_sizes: dict[str, int] = {}
         self._freeze_budget = None
+        self._seal_budget = None
         self.sealed_pending = {}  # certified seal decisions awaiting Coin dependencies
         self.freeze_reports: dict[str, dict] = {}  # v0.23 OCGP: seat -> {"claims", "sig", "proofs"}
         self.endorsements: dict[tuple, dict] = {}  # (version, target, decision) -> {seat: entry}
@@ -215,6 +221,7 @@ class Ledger:
             for seat, sig in self.db.execute("SELECT seat,sig FROM genesis_service"):
                 self.add_genesis_accept(seat, sig, persist=False)
         self._load_ocgp_pending()
+        self._restore_pending()
 
     def checkpoint(self) -> dict:
         """Passive WAL checkpoint. Never blocks writers, never removes history."""
@@ -303,6 +310,26 @@ class Ledger:
             self._freeze_budget = (key, total > MAX_WIRE)
         return self._freeze_budget[1]
 
+    def _seal_over_budget(self, version):
+        """Local preflight only. Reserve space for reports, justification and QC.
+
+        Even when one report fits, a seal repeats claims for every reporter.
+        Allow an ongoing freeze to send any individually valid report.
+        """
+        refs = getattr(self.reg, "fee_proofs", None)
+        if refs is None:
+            return False
+        cfg = self.reg.config()
+        key = (version, len(self.spent), len(refs.by_coin), len(cfg.eligible))
+        if self._seal_budget is None or self._seal_budget[0] != key:
+            claims, proofs = self.freeze_claims([], version)
+            try:
+                size = len(encode(proofs)) + len(cfg.eligible) * (len(encode(claims)) + 8192)
+            except Reject:
+                size = MAX_WIRE
+            self._seal_budget = key, size > MAX_WIRE * 2 // 3
+        return self._seal_budget[1]
+
     def ocgp_change(self):
         """The next certified OCGP step this node would propose, if any."""
         if self.reg.ocgp is None:
@@ -316,6 +343,10 @@ class Ledger:
             if self.freeze_over_budget(self.reg.s["version"]):
                 self.ocgp_transport_blocker = "freeze deferred: committed proofs exceed message limit"
                 return None
+            if self._seal_over_budget(self.reg.s["version"]):
+                self.ocgp_transport_blocker = "freeze deferred: projected seal exceeds proposal budget"
+                return None
+            self.ocgp_transport_blocker = None
             return {"kind": "freeze", "plan": plan["hash"]}
         if not fz["sealed"]:
             return self._seal_change(fz)
@@ -348,6 +379,12 @@ class Ledger:
                 rank = (version, view, {"prepare": 0, "precommit": 1, "commit": 2}[phase])
                 key = (obj, cstep, parent)
                 if key not in best or rank > best[key][0]:
+                    # A freeze report may predate a certified archive batch.
+                    # Signatures bind the claim. Repack only the very same QC
+                    # claim, leaving signed reports and unarchived locks intact.
+                    refs = self.reg.fee_proofs
+                    if refs is not None and phase == "commit" and fields(proof, "qc body"):
+                        proof = refs.reference(obj, proof["qc"]) or proof
                     best[key] = (rank, proof)
         change = {"kind": "seal", "plan": fz["plan"],
                   "reports": [[seat, reports[seat]["claims"], reports[seat]["sig"]] for seat in sorted(reports)],
@@ -463,7 +500,28 @@ class Ledger:
             return True
 
     def _fee_proofs(self) -> list:
-        return [p for t, p in sorted(self.unabsorbed.items()) if t not in self.reg.absorbed][: 64]
+        # Keep whole transactions. Leave room for the registry envelope,
+        # NEW-VIEW justification, service data and commit certificate.
+        batch = []
+        remaining = MAX_WIRE * 2 // 3
+        for tid, proof in sorted(self.unabsorbed.items()):
+            if tid in self.reg.absorbed:
+                continue
+            # A completion is immutable until absorbed. Do not serialize
+            # every pending certificate again on every consensus timer tick.
+            if tid not in self._completion_sizes:
+                try:
+                    self._completion_sizes[tid] = len(encode(proof)) + 1
+                except Reject:
+                    self._completion_sizes[tid] = MAX_WIRE + 1
+            size = self._completion_sizes[tid]
+            if size > remaining:
+                continue
+            batch.append(proof)
+            remaining -= size
+            if len(batch) == 64:
+                break
+        return batch
 
     def validate(self, obj: str, step: int, body, ready, now: float, fresh: bool = True) -> str:
         with self.mu:
@@ -571,7 +629,11 @@ class Ledger:
                 else:
                     base["round"]["full_service"] = receipts
         base["evidence"] = self._evidence_for_step()
-        base["fees"] = self._fee_proofs()
+        # Do not combine two individually large payloads in one envelope.
+        # If a seal is ready it can stand alone. Propose fees on a later
+        # step, where their normal checks and accounting still apply.
+        if (base["change"] or {}).get("kind") != "seal":
+            base["fees"] = self._fee_proofs()
         base["claims"] = self._claims_for_step()
         try:
             self.reg.preview(base, None)
@@ -724,6 +786,7 @@ class Ledger:
                 self.claim_origin[coin["id"]] = b["step"]
             for a in eff["absorbed"]:
                 self.unabsorbed.pop(a["txid"], None)
+                self._completion_sizes.pop(a["txid"], None)
             for c in b["claims"]:
                 self.mem_claims.pop((c["op"], c["nonce"]), None)
             for p in b["evidence"]:
@@ -873,6 +936,7 @@ class Ledger:
                 h = {"kind": "handover", "plan": fz["plan"]}
                 self.mem_change[H(h)] = h
         if ch.get("kind") == "handover":
+            self.ocgp_transport_blocker = None
             self.freeze_reports.clear()
             if persist:
                 self._clear_pending()
@@ -945,6 +1009,16 @@ class Ledger:
             for other in list(self.tx_of_coin.get(cid, ())):
                 if other != tid:
                     self._settle(other)
+            # Conflicting submissions with no certified inputs have no
+            # entry in tx_of_coin yet. Do not retain them indefinitely.
+            for other, pending in list(self.mem_tx.items()):
+                if other != tid and any(c["id"] == cid for c in pending["inputs"]):
+                    # Keep a bounded, volatile lookup for the losing tx. It
+                    # must not remain pending or re-enter the work queue.
+                    self.recent_conflicts[other] = pending
+                    while len(self.recent_conflicts) > 16:
+                        del self.recent_conflicts[next(iter(self.recent_conflicts))]
+                    self._forget_pending(other)
             self.events.append({"type": "coin", "coin": cid, "txid": tid})
             del self.events[:-512]
             if drain_seals and persist:
@@ -965,31 +1039,64 @@ class Ledger:
             self.completed[tid] = tx["fee"]
             for coin in C.output_coins(tx):
                 self.coins.setdefault(coin["id"], coin)
-            if tx["fee"] > 0 and tid not in self.reg.absorbed:
-                self.unabsorbed[tid] = {"tx": tx, "certs": [self.spent[c["id"]]["qc"] for c in tx["inputs"]]}
-            self.mem_tx.pop(tid, None)
+            # Zero-fee completions already pass verify_completion. In the
+            # genesis-pinned archive profile, propose them through the same
+            # registry lane so unchanged verifiers can rebuild references.
+            if tid not in self.reg.absorbed and (tx["fee"] > 0 or self.reg.fee_proofs is not None):
+                certs = [self.spent[c["id"]]["qc"] for c in tx["inputs"]]
+                if tx["fee"] > 0 or any(q["version"] == self.reg.s["version"] for q in certs):
+                    self.unabsorbed[tid] = {"tx": tx, "certs": certs}
+            self._forget_pending(tid)
         elif any(s is not None and s != tid for s in states):
             self.failed.add(tid)
-            self.mem_tx.pop(tid, None)
+            self._forget_pending(tid)
             for c, s in zip(tx["inputs"], states):
                 if s == tid:
                     r = C.refund_coin(tid, c)
                     self.coins.setdefault(r["id"], r)
 
     # ----------------------------------------------------------- mempools
+    def _forget_pending(self, tid):
+        if self.mem_tx.pop(tid, None) is not None:
+            self.pending_sizes.pop(tid, None)
+            if self.db is not None:
+                self.db.execute("DELETE FROM pending_tx WHERE id=?", (tid,))
+
+    def _restore_pending(self):
+        # Replay certificates first. A crash may leave an already settled
+        # row here. This cache is never a source of balances or finality.
+        rows = self.db.execute("SELECT id,body FROM pending_tx ORDER BY rowid")
+        stale = []
+        for tid, raw in rows:
+            try:
+                tx = decode(raw)
+                require(C.check_tx(tx, self.chain) == tid, "pending id")
+                self._enqueue(tid, tx, persist=False)
+            except Reject:
+                stale.append((tid,))
+        self.db.executemany("DELETE FROM pending_tx WHERE id=?", stale)
+
+    def _enqueue(self, tid, tx, *, persist):
+        require(tid not in self.completed, "transaction is already final (replay)")
+        require(tid not in self.failed, "transaction failed and its inputs were refunded (replay)")
+        if tid in self.mem_tx:
+            return tid
+        for c in tx["inputs"]:
+            require(self.coins.get(c["id"]) == c, "unknown input coin")
+            spent = self.spent.get(c["id"])
+            require(spent is None or spent["txid"] == tid, "input already spent (double spend)")
+        require(len(self.mem_tx) < MAX_MEMPOOL_TX, "mempool full")
+        raw = encode(tx)
+        require(len(raw) + sum(self.pending_sizes.values()) <= MAX_MEMPOOL_BYTES, "mempool byte limit")
+        if persist and self.db is not None:
+            self.db.execute("INSERT INTO pending_tx VALUES(?,?)", (tid, raw))
+        self.mem_tx[tid] = tx
+        self.pending_sizes[tid] = len(raw)
+        return tid
+
     def submit_tx(self, tx: dict) -> str:
         with self.mu:
-            tid = C.check_tx(tx, self.chain)
-            require(tid not in self.completed, "transaction is already final (replay)")
-            require(tid not in self.failed, "transaction failed and its inputs were refunded (replay)")
-            if tid in self.txs or tid in self.mem_tx:
-                return tid          # idempotent while in flight
-            for c in tx["inputs"]:
-                require(c["id"] in self.coins and self.coins[c["id"]] == c, "unknown input coin")
-                require(c["id"] not in self.spent, "input already spent (double spend)")
-            require(len(self.mem_tx) < MAX_MEMPOOL_TX, "mempool full")
-            self.mem_tx[tid] = tx
-            return tid
+            return self._enqueue(C.check_tx(tx, self.chain), tx, persist=True)
 
     def submit_claim(self, c: dict) -> None:
         with self.mu:
