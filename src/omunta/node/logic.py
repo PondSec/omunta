@@ -61,6 +61,10 @@ class NodeLogic:
         # View timeouts are a network-delay scale, not a round-length scale: a
         # lost proposal must not cost half a 300 s round. Short timeouts never
         # create extra rounds (a round is only proposed when its slot is due).
+        window = int(os.environ.get("OMUNTA_COIN_WINDOW", "3"))
+        if not 1 <= window <= 32:
+            raise ValueError("OMUNTA_COIN_WINDOW must be between 1 and 32")
+        self.engine.coin_window = window
         self.ledger.engine = self.engine
         self.sent_accept = False
         self.sent_probation: set = set()
@@ -297,8 +301,7 @@ class NodeLogic:
     def _app_tx(self, msg, now):
         tid = self.ledger.submit_tx(msg["tx"])
         out = [("all", {"t": "tx", "tx": msg["tx"]})]
-        for c in msg["tx"]["inputs"]:
-            out += self.engine.start(c["id"], 0, now)
+        # Start work on the next bounded tick, even for a burst of submissions.
         return out if tid else []
 
     def _app_claim(self, msg, now):

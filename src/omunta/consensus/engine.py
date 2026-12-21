@@ -106,6 +106,7 @@ class Inst:
     resend_at: float = float("inf")
     resends: int = 0
     waited_view: int = -1
+    grace_view: int = -1
 
 
 RESEND_MAX = 16
@@ -136,6 +137,9 @@ class Engine:
         # light NEW-VIEW copies for view synchronisation.
         self.routing = DEFAULT_ROUTING
         self.redundancy = 2
+        # Optional local pacing. Never used to reject a proposal, vote or QC.
+        self.coin_window = 0
+        self.scheduled_coins = set()
 
     # ----------------------------------------------------------- utilities
     def me(self, cfg: ConfigView):
@@ -276,6 +280,8 @@ class Engine:
             # RESEND_ROUNDS times before the view timeout. Identical signed bytes, so a peer
             # that already has them drops the copy; one that lost them (queue
             # drop, broken session, lossy link) can still complete the view.
+            if self.coin_window and i.ctx.kind == "coin" and i.ctx.obj not in self.scheduled_coins:
+                continue
             if not i.decided and i.sent and now >= i.resend_at:
                 out.extend(i.sent)
                 i.resends += 1
@@ -299,9 +305,29 @@ class Engine:
             if len(i.sent) < RESEND_MAX:
                 i.sent.append((dest, msg))
 
+    def _schedule(self, wanted, now):
+        """Bound local coin timers, independently of register progress.
+
+        Select the same inputs on peers with the same pending set, regardless
+        of arrival order. Change the starting point periodically so an input
+        that cannot finish does not permanently occupy the window. A change
+        affects only timer work, never locks or certificate acceptance.
+        """
+        if not self.coin_window:
+            return wanted
+        coins = {obj for obj, step in wanted if obj != REGISTRY}
+        coins.update(i.ctx.obj for i in self.inst.values()
+                     if i.ctx.kind == "coin" and i.started and not i.decided)
+        if len(coins) > self.coin_window:
+            epoch = int(now // (2 * self.timeout(4)))
+            coins = set(sorted(coins, key=lambda obj: H([epoch, obj]))[:self.coin_window])
+        self.scheduled_coins = coins
+        return [(obj, step) for obj, step in wanted if obj == REGISTRY or obj in coins]
+
     def _tick(self, now) -> list:
         out = []
-        for obj, step in list(self.host.wanted(now)):
+        wanted = list(self.host.wanted(now))
+        for obj, step in self._schedule(wanted, now):
             out += self.start(obj, step, now)
         for key in self.buffer.keys() | self.early_registry_commits.keys():
             if self._get(*key) is not None:
@@ -315,6 +341,20 @@ class Engine:
                     self.stats["backup_certificates"] = self.stats.get("backup_certificates", 0) + 1
                 i.backup_msg = None
             if i.decided:
+                # A backup collector may still owe a delayed certificate.
+                if i.backup_msg is None:
+                    del self.inst[key]
+                continue
+            # A synchronized decision can retire an instance outside _decide.
+            if self.host.context(*key) is None:
+                del self.inst[key]
+                continue
+            # _on_newview ignores v < current unconditionally. These signed
+            # reports can be large and cannot be used in a newer proposal.
+            for view in list(i.newviews):
+                if view < i.view:
+                    del i.newviews[view]
+            if self.coin_window and i.ctx.kind == "coin" and i.ctx.obj not in self.scheduled_coins:
                 continue
             try:
                 out += self._tick_instance(i, now)
@@ -330,12 +370,13 @@ class Engine:
             # Only verified, distinct NEW-VIEW senders count. No vote or
             # threshold changes, and even an isolated seat eventually moves.
             geo = i.ctx.cfg.geometry
-            if (i.ctx.obj == REGISTRY and geo.rule == AQ7 and i.view > 0
+            if ((i.ctx.obj == REGISTRY or self.coin_window) and geo.rule == AQ7 and i.view > 0
                     and i.waited_view != i.view and self.me(i.ctx.cfg) is not None
                     and len(i.newviews.get(i.view, {})) < geo.n - geo.flat + 1):
                 i.waited_view = i.view
                 i.deadline = now + self.timeout(i.view)
-                self.stats["registry_waits"] = self.stats.get("registry_waits", 0) + 1
+                counter = "registry_waits" if i.ctx.obj == REGISTRY else "coin_waits"
+                self.stats[counter] = self.stats.get(counter, 0) + 1
                 return self._send_newview(i, now)
             i.view += 1
             self.stats["views"] += 1
@@ -490,6 +531,12 @@ class Engine:
         if me is None:
             return []
         sig = self.signer.vote(self._vote_fields(i.ctx, view, "prepare", value))
+        # WAN-003: a valid proposal can arrive at the timeout boundary.
+        # Allow one base interval for the remaining phases. Only a local
+        # prepare vote qualifies and retransmissions cannot extend it again.
+        if cfg.geometry.rule == AQ7 and view > i.grace_view:
+            i.grace_view = view
+            i.deadline = max(i.deadline, now + self.base_timeout)
         vote = dict(self._vote_fields(i.ctx, view, "prepare", value), seat=me, sig=sig)
         if ld == me:
             return self._on_vote({"t": "vote", "vote": vote}, now)

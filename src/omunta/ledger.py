@@ -29,6 +29,7 @@ from .core.params import AQ7_BATCH_PROFILE
 from .core.registry import REGISTRY, Registry, step_value
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS pending_tx(id TEXT PRIMARY KEY, body BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS registry(step INTEGER PRIMARY KEY, record BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS coin_decisions(coin TEXT PRIMARY KEY, record BLOB NOT NULL, seq INTEGER NOT NULL);
@@ -44,6 +45,7 @@ CREATE TABLE IF NOT EXISTS ocgp_pending(kind TEXT NOT NULL, k TEXT NOT NULL, sea
     record BLOB NOT NULL, PRIMARY KEY(kind, k, seat));
 """
 MAX_MEMPOOL_TX = 4096
+MAX_MEMPOOL_BYTES = 32 * 1024 * 1024
 MAX_PENDING_CLAIMS = 256
 MAX_PENDING_EVIDENCE = 128
 WAL_LIMIT = 4 * 1024 * 1024
@@ -79,6 +81,8 @@ class Ledger:
         self.events: list[dict] = []
         # mempools
         self.mem_tx: dict[str, dict] = {}
+        self.recent_conflicts: dict[str, dict] = {}
+        self.pending_sizes: dict[str, int] = {}
         self.mem_claims: dict[tuple, dict] = {}
         self.mem_evidence: dict[str, dict] = {}
         self.mem_change: dict[str, dict] = {}
@@ -215,6 +219,7 @@ class Ledger:
             for seat, sig in self.db.execute("SELECT seat,sig FROM genesis_service"):
                 self.add_genesis_accept(seat, sig, persist=False)
         self._load_ocgp_pending()
+        self._restore_pending()
 
     def checkpoint(self) -> dict:
         """Passive WAL checkpoint. Never blocks writers, never removes history."""
@@ -945,6 +950,16 @@ class Ledger:
             for other in list(self.tx_of_coin.get(cid, ())):
                 if other != tid:
                     self._settle(other)
+            # Conflicting submissions with no certified inputs have no
+            # entry in tx_of_coin yet. Do not retain them indefinitely.
+            for other, pending in list(self.mem_tx.items()):
+                if other != tid and any(c["id"] == cid for c in pending["inputs"]):
+                    # Keep a bounded, volatile lookup for the losing tx. It
+                    # must not remain pending or re-enter the work queue.
+                    self.recent_conflicts[other] = pending
+                    while len(self.recent_conflicts) > 16:
+                        del self.recent_conflicts[next(iter(self.recent_conflicts))]
+                    self._forget_pending(other)
             self.events.append({"type": "coin", "coin": cid, "txid": tid})
             del self.events[:-512]
             if drain_seals and persist:
@@ -967,29 +982,57 @@ class Ledger:
                 self.coins.setdefault(coin["id"], coin)
             if tx["fee"] > 0 and tid not in self.reg.absorbed:
                 self.unabsorbed[tid] = {"tx": tx, "certs": [self.spent[c["id"]]["qc"] for c in tx["inputs"]]}
-            self.mem_tx.pop(tid, None)
+            self._forget_pending(tid)
         elif any(s is not None and s != tid for s in states):
             self.failed.add(tid)
-            self.mem_tx.pop(tid, None)
+            self._forget_pending(tid)
             for c, s in zip(tx["inputs"], states):
                 if s == tid:
                     r = C.refund_coin(tid, c)
                     self.coins.setdefault(r["id"], r)
 
     # ----------------------------------------------------------- mempools
+    def _forget_pending(self, tid):
+        if self.mem_tx.pop(tid, None) is not None:
+            self.pending_sizes.pop(tid, None)
+            if self.db is not None:
+                self.db.execute("DELETE FROM pending_tx WHERE id=?", (tid,))
+
+    def _restore_pending(self):
+        # Replay certificates first. A crash may leave an already settled
+        # row here. This cache is never a source of balances or finality.
+        rows = self.db.execute("SELECT id,body FROM pending_tx ORDER BY rowid")
+        stale = []
+        for tid, raw in rows:
+            try:
+                tx = decode(raw)
+                require(C.check_tx(tx, self.chain) == tid, "pending id")
+                self._enqueue(tid, tx, persist=False)
+            except Reject:
+                stale.append((tid,))
+        self.db.executemany("DELETE FROM pending_tx WHERE id=?", stale)
+
+    def _enqueue(self, tid, tx, *, persist):
+        require(tid not in self.completed, "transaction is already final (replay)")
+        require(tid not in self.failed, "transaction failed and its inputs were refunded (replay)")
+        if tid in self.mem_tx:
+            return tid
+        for c in tx["inputs"]:
+            require(self.coins.get(c["id"]) == c, "unknown input coin")
+            spent = self.spent.get(c["id"])
+            require(spent is None or spent["txid"] == tid, "input already spent (double spend)")
+        require(len(self.mem_tx) < MAX_MEMPOOL_TX, "mempool full")
+        raw = encode(tx)
+        require(len(raw) + sum(self.pending_sizes.values()) <= MAX_MEMPOOL_BYTES, "mempool byte limit")
+        if persist and self.db is not None:
+            self.db.execute("INSERT INTO pending_tx VALUES(?,?)", (tid, raw))
+        self.mem_tx[tid] = tx
+        self.pending_sizes[tid] = len(raw)
+        return tid
+
     def submit_tx(self, tx: dict) -> str:
         with self.mu:
-            tid = C.check_tx(tx, self.chain)
-            require(tid not in self.completed, "transaction is already final (replay)")
-            require(tid not in self.failed, "transaction failed and its inputs were refunded (replay)")
-            if tid in self.txs or tid in self.mem_tx:
-                return tid          # idempotent while in flight
-            for c in tx["inputs"]:
-                require(c["id"] in self.coins and self.coins[c["id"]] == c, "unknown input coin")
-                require(c["id"] not in self.spent, "input already spent (double spend)")
-            require(len(self.mem_tx) < MAX_MEMPOOL_TX, "mempool full")
-            self.mem_tx[tid] = tx
-            return tid
+            return self._enqueue(C.check_tx(tx, self.chain), tx, persist=True)
 
     def submit_claim(self, c: dict) -> None:
         with self.mu:

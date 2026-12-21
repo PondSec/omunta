@@ -54,6 +54,10 @@ controls it. See the whitepaper, Section 3, and [KNOWN_LIMITATIONS.md](KNOWN_LIM
 
 ## Status
 
+[Register stall at step 804 and recovery tests](research/v32/field/wan-06/README.md).
+Nodes now schedule three coin timers by default and revalidate stored pending payments
+after restart. Sustained WAN operation under load remains under investigation.
+
 Omunta runs a **research testnet**. [Start a wallet or node with Docker or join on Debian 13](https://omunta.org/testnet/en/#install). [Genesis](https://explorer.omunta.org/#testnet/genesis) · [Explore testnet transactions](https://explorer.omunta.org/#testnet) or inspect the [installer](site/testnet/join.py). [Live counters](https://omunta.org/testnet/stats.json) come from one node. The counts describe seats and service accounts, not unique people. [Field log](tools/portal/README.md) · [Discussions](https://github.com/PondSec/omunta/discussions).
 
 The [launch archive](research/v32/field/launch/README.md) covers genesis and the first certified payments. In the [first documented private WAN run](research/v32/field/wan-01/README.md),
