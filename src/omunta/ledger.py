@@ -92,6 +92,7 @@ class Ledger:
         self.probation: dict[int, dict] = {}   # step -> {op: sig}
         self.ready_sigs: dict[str, dict] = {}  # body value -> {seat: sig}
         self.ocgp_transport_blocker = None
+        self._completion_sizes: dict[str, int] = {}
         self._freeze_budget = None
         self._seal_budget = None
         self.sealed_pending = {}  # certified seal decisions awaiting Coin dependencies
@@ -378,6 +379,12 @@ class Ledger:
                 rank = (version, view, {"prepare": 0, "precommit": 1, "commit": 2}[phase])
                 key = (obj, cstep, parent)
                 if key not in best or rank > best[key][0]:
+                    # A freeze report may predate a certified archive batch.
+                    # Signatures bind the claim. Repack only the very same QC
+                    # claim, leaving signed reports and unarchived locks intact.
+                    refs = self.reg.fee_proofs
+                    if refs is not None and phase == "commit" and fields(proof, "qc body"):
+                        proof = refs.reference(obj, proof["qc"]) or proof
                     best[key] = (rank, proof)
         change = {"kind": "seal", "plan": fz["plan"],
                   "reports": [[seat, reports[seat]["claims"], reports[seat]["sig"]] for seat in sorted(reports)],
@@ -500,10 +507,14 @@ class Ledger:
         for tid, proof in sorted(self.unabsorbed.items()):
             if tid in self.reg.absorbed:
                 continue
-            try:
-                size = len(encode(proof)) + 1
-            except Reject:
-                continue
+            # A completion is immutable until absorbed. Do not serialize
+            # every pending certificate again on every consensus timer tick.
+            if tid not in self._completion_sizes:
+                try:
+                    self._completion_sizes[tid] = len(encode(proof)) + 1
+                except Reject:
+                    self._completion_sizes[tid] = MAX_WIRE + 1
+            size = self._completion_sizes[tid]
             if size > remaining:
                 continue
             batch.append(proof)
@@ -618,7 +629,11 @@ class Ledger:
                 else:
                     base["round"]["full_service"] = receipts
         base["evidence"] = self._evidence_for_step()
-        base["fees"] = self._fee_proofs()
+        # Do not combine two individually large payloads in one envelope.
+        # If a seal is ready it can stand alone. Propose fees on a later
+        # step, where their normal checks and accounting still apply.
+        if (base["change"] or {}).get("kind") != "seal":
+            base["fees"] = self._fee_proofs()
         base["claims"] = self._claims_for_step()
         try:
             self.reg.preview(base, None)
@@ -771,6 +786,7 @@ class Ledger:
                 self.claim_origin[coin["id"]] = b["step"]
             for a in eff["absorbed"]:
                 self.unabsorbed.pop(a["txid"], None)
+                self._completion_sizes.pop(a["txid"], None)
             for c in b["claims"]:
                 self.mem_claims.pop((c["op"], c["nonce"]), None)
             for p in b["evidence"]:

@@ -51,3 +51,25 @@ def test_recover_zero_fee_burst_in_whole_batches(monkeypatch):
     assert len(proofs) == len(peer.reg.fee_proofs.by_coin) == 111
     for claim, ref in zip(claims, proofs, strict=True):
         assert peer.reg.fee_proofs.expand(claim, ref)["qc"]["obj"] == claim[0]
+
+    # Early reports were signed before these inputs were archived. Use
+    # individual reports small enough to transmit, but a union that cannot
+    # fit uncompressed. The verifier still checks every signed claim.
+    from omunta.ocgp import messages as OM
+    plan = "aa"*32
+    fz = dict(plan=plan, step=led.reg.step, sealed=False, version=0)
+    led.reg.s["ocgp"]["freeze"] = fz
+    for i, seat in enumerate(seats):
+        subset = claims[i::len(seats)]
+        full = [peer.reg.fee_proofs.expand(c, p) for c, p in zip(subset, proofs[i::len(seats)], strict=True)]
+        sig = pq.sign(seeds[seat], OM.freeze_report(w.chain, 0, cfg.digest, fz["step"], plan, subset))
+        assert led.add_freeze_report(seat, subset, sig, full, persist=False)
+    assert not led._completion_sizes
+    assert led._seal_change(fz)["proofs"] == proofs
+    assert all("qc" in p for r in led.freeze_reports.values() for p in r["proofs"])
+    # The archive may lack individual entries. Do not elide them.
+    missing = claims[0][0]
+    del led.reg.fee_proofs.by_coin[missing]
+    seal = led._seal_change(fz)
+    assert seal["proofs"][0]["qc"]["obj"] == missing
+    assert seal["proofs"][1:] == proofs[1:]

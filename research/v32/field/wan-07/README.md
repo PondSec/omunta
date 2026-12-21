@@ -71,3 +71,27 @@ and 24 MiB remain. Individual proofs above the local proposal budget, slow
 peers, competing traffic and an oversized seal can still delay progress.
 The register can advance while payments or seat transitions wait. A full
 WAN handover, backlog clearance and a sustained test remain unverified.
+
+## Late references and mixed deployments
+
+A signed freeze report may arrive before the corresponding completion
+is in the certified archive. At proposal time the ledger now looks up the
+selected commit claim again. Only an exact archived claim can replace a
+full proof. The signed reports, rank selection, verifier, message limit and
+quorum rule are unchanged. Seal proposals leave fee batches for a separate
+step. Local completion sizes are cached only while pending.
+
+The regression in `tests/v32/test_zero_archive.py` combines 19 signed
+reports with disjoint subsets of 111 full proofs, then checks the result
+with and without an individual archive entry. An additional synthetic
+113-input sizing run used 29 transactions and 28 signed reports. It used
+19,459,134 archive bytes and encoded the combined reports and references
+in 891,069 bytes, excluding the surrounding proposal. These sizes depend
+on the fixture. They do not measure throughput or bound future traffic.
+
+For the private network, upgrade proposers gradually. A peer with the
+existing archive verifier can validate the result without a simultaneous
+upgrade. Do not mix in peers lacking that verifier. Wait for the same
+certified registry head, a live signer where assigned, and conserved
+supply before rotating the next voter. A visible seat chart alone does
+not certify a handover.

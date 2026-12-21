@@ -28,6 +28,7 @@ The marked service upgrade adds 48 hours of inactivity protection and a signed q
 
 [Election 24 field report](research/v32/field/wan-07/README.md).
 The archive profile now proposes complete zero-fee proofs in bounded batches.
+Seal proposers can reuse matching proofs archived after a freeze report.
 Local coin timers can catch up using distinct authenticated view reports.
 Archive capacity and sustained WAN operation remain open issues.
 
