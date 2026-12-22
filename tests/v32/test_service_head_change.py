@@ -6,16 +6,17 @@ import pytest
 from ocgp_world import World
 from test_pool_rotation import register, signed_receipt
 from omunta import devnet
-from omunta.core import custody, messages, pq
+from omunta.core import coins, custody, messages, pq
 from omunta.core.codec import Reject
 from omunta.core.registry import REGISTRY, step_value
 from omunta.ledger import Ledger
 
 
-@pytest.mark.parametrize("intervene,refresh,expected", [
-    (False, 0, 3), (True, 0, 0), (True, 1, 1), (True, 2, 2), (True, 3, 3),
+@pytest.mark.parametrize("scenario,refresh,expected", [
+    ("baseline", 0, 3), ("payment", 0, 3),
+    *[("claim", count, count) for count in range(4)],
 ])
-def test_receipts_across_registry_steps(tmp_path, intervene, refresh, expected):
+def test_receipts_across_registry_steps(tmp_path, scenario, refresh, expected):
     w = World((4,) * 7, full=0, profile="v32-adaptive-q7", cohort_rounds=40,
               service_admit_interval=1)
     now = w.genesis["start_unix"]
@@ -60,11 +61,32 @@ def test_receipts_across_registry_steps(tmp_path, intervene, refresh, expected):
                          sig=pq.sign(guardian.payout_seed, messages.claim(w.chain, op, 0, outputs)))
             return w.apply(dict(w.base(), claims=[claim]))["coins"][0]
 
+        def pay(coin, wallet, fee):
+            owner = coin["owner"]
+            outputs = [dict(owner=owner, amount=coin["amount"] - fee, memo=None)]
+            tx = coins.sign_tx(coins.make_tx(w.chain, [coin], outputs, fee, "02" * 16), {owner: wallet})
+            cfg = w.reg.config()
+            qc = devnet.sign_qc(cfg, w.seat_seeds(cfg), chain=w.chain, obj=coin["id"], step=0,
+                                parent=coins.coin_digest(coin), view=0, phase="commit", value=coins.tx_id(tx))
+            ledger._apply_coin(dict(coin=coin["id"], tx=tx, qc=qc))
+            assert coins.tx_id(tx) in ledger.unabsorbed
+
+        if scenario == "payment":
+            wallet = pq.new_seed()
+            coin = withdraw(wallet)
         original = deliver(3)
         assert len(original) == 3
         assert stored() == {(slot, op) for op in seeds}
-        if intervene:
+        parent = w.reg.head
+        if scenario == "payment":
+            pay(coin, wallet, fee=1)
+            assert w.reg.head == parent
+            assert len(ledger.full_receipts) == 3
+        if scenario == "claim":
             withdraw(pq.new_seed())
+        intervene = w.reg.head != parent
+        assert intervene == (scenario == "claim")
+        if intervene:
             assert not ledger.full_receipts
             assert not stored()
             for receipt in original:
@@ -77,6 +99,8 @@ def test_receipts_across_registry_steps(tmp_path, intervene, refresh, expected):
         before = {op: w.reg.s["ops"][op].copy() for op in seeds}
         cutoff = now + 0.250
         body, ready = ledger.proposal(REGISTRY, w.reg.step, cutoff)
+        if scenario == "payment":
+            assert len(body["fees"]) == 1
         assert body["round"]["slot"] == slot
         assert body["round"]["full_service"] == [v for _, v in sorted(ledger.full_receipts.items())]
         if intervene and refresh < 3:
