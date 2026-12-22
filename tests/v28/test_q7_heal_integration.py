@@ -16,7 +16,7 @@ from omunta.core.codec import Reject
 from omunta.core.quorum import DUAL, Q7, geometry, q7_accept
 from omunta.heal.geometry import plan, plan_counts
 from omunta.heal.rejoin import ReturnQueue
-from omunta.heal.service import Vault, prepare, statement
+from omunta.heal.service import CheckpointStore, prepare, statement
 
 REGIONS = {f"r{i}": [f"r{i}-g{j}" for j in range(4)] for i in range(7)}
 
@@ -133,7 +133,7 @@ def test_r3_vault_checks_q7_manifest_quorum(q7_lab, tmp_path):
     def sigs(missing):
         return [[s, pq.sign(seeds[s], statement(body))] for s in sorted(cfg.eligible - down_seats(missing))]
 
-    v = Vault(tmp_path / "v", w.genesis, cfg, {})
+    v = CheckpointStore(tmp_path / "v", w.genesis, cfg, {})
     v.check(body, sigs("2220000"))                         # 22 signers, score 9: accepted
     v.check(body, sigs("2221000"))                         # 21 signers, score 8: accepted
     with pytest.raises(Reject, match="manifest quorum"):
@@ -142,4 +142,4 @@ def test_r3_vault_checks_q7_manifest_quorum(q7_lab, tmp_path):
         v.check(body, sigs("3320000"))                     # 3+3+2: score 7
     twin = ConfigView(cfg.version, geometry(dict(cfg.geometry.regions), DUAL), cfg.keys, cfg.eligible)
     with pytest.raises(Reject, match="context"):
-        Vault(tmp_path / "w", w.genesis, twin, {}).check(body, sigs("2220000"))   # dual twin has another digest
+        CheckpointStore(tmp_path / "w", w.genesis, twin, {}).check(body, sigs("2220000"))   # dual twin has another digest

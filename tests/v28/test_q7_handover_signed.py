@@ -226,14 +226,15 @@ def test_second_regular_change_after_q7_change(tmp_path):
         lab.led.close()
 
 
-def test_conflicting_old_commit_beyond_fault_bound_halts_visibly(tmp_path):
+@pytest.mark.parametrize("profile", ["v28-q7", "v32-aq7-live"])
+def test_conflicting_old_commit_beyond_fault_bound_halts_visibly(tmp_path, profile):
     """Outside the fault assumption: 22 old seats sign a commit for a value
     that contradicts their own sealed precommit. The base ledger (v0.26
     behaviour, unchanged) accepts a well-formed historical commit; the later
     commit of the carried value then triggers a visible SafetyHalt. Never two
     final spends of one input. Documented in docs/v028/ABSCHLUSSBERICHT.md."""
     from omunta.ledger import SafetyHalt
-    lab = SignedLab("v28-q7", str(tmp_path / "db"))
+    lab = SignedLab(profile, str(tmp_path / "db"))
     w = lab.w
     try:
         inputs = lab.prepare()
@@ -254,6 +255,17 @@ def test_conflicting_old_commit_beyond_fault_bound_halts_visibly(tmp_path):
         lab.enact(hb, live, w.ready(hb, rs))
         other = lab.payment([inputs[1]], amount=99, nonce="03")
         forged = lab.coin_qc(inputs[1], "commit", old, live, coins.tx_id(other))
+        if profile == "v32-aq7-live":
+            cid = inputs[1]["id"]
+            with pytest.raises(SafetyHalt):
+                lab.led._apply_coin(dict(coin=cid, tx=other, qc=forged))
+            assert cid not in lab.led.spent and coins.tx_id(other) not in lab.led.completed
+            lab.led.close()
+            lab.led = Ledger(w.genesis, lab.path)
+            assert cid in lab.led.halted and cid not in lab.led.spent
+            with pytest.raises(SafetyHalt):
+                lab.led._apply_coin(dict(coin=cid, tx=payment, qc=lab.coin_qc(inputs[1], "commit", new, rs, tid)))
+            return
         lab.led._apply_coin(dict(coin=inputs[1]["id"], tx=other, qc=forged))
         q3 = lab.coin_qc(inputs[1], "commit", new, rs, tid)
         with pytest.raises(SafetyHalt):

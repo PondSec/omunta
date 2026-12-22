@@ -7,7 +7,7 @@ from omunta.core import pq
 from omunta.core.codec import Reject
 from omunta import snapshot
 from omunta.ledger import Ledger
-from omunta.heal.service import Vault, Holder, prepare, statement
+from omunta.heal.service import CheckpointStore, Holder, prepare, statement
 
 if not __debug__:
     raise RuntimeError("Assertions required")
@@ -28,7 +28,7 @@ def demo(root):
         )
         for o in ops
     }
-    vault = Vault(root / "vault", net.g, cfg, holders)
+    vault = CheckpointStore(root / "vault", net.g, cfg, holders)
     allseats = set(holders)
 
     def candidate(parent, active):
@@ -91,7 +91,7 @@ def demo(root):
         activation_refused=True,
     )
     # Return of storage only. No vote or private key is regenerated.
-    vault = Vault(root / "vault", net.g, cfg, holders)
+    vault = CheckpointStore(root / "vault", net.g, cfg, holders)
     fixed = vault.tick(first, allseats)
     assert fixed["pass_check"] and fixed["method"] == "MDS"
     log(phase="storage returned", **fixed)

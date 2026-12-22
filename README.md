@@ -64,7 +64,7 @@ controls it. See the whitepaper, Section 3, and [KNOWN_LIMITATIONS.md](KNOWN_LIM
 Nodes now schedule three coin timers by default and revalidate stored pending payments
 after restart. Sustained WAN operation under load remains under investigation.
 
-Omunta runs a **research testnet**. The Docker node runs in the background. [Check restart settings](https://omunta.org/testnet/en/#restart) or [set a payout address on a separate wallet device](https://omunta.org/testnet/en/#payouts). [Start a wallet or node with Docker or join on Debian 13](https://omunta.org/testnet/en/#install). [Genesis](https://explorer.omunta.org/#testnet/genesis) · [Explore testnet transactions](https://explorer.omunta.org/#testnet) or inspect the [installer](site/testnet/join.py). [Live counters](https://omunta.org/testnet/stats.json) come from one node. The counts describe seats and service accounts, not unique people. [Field log](tools/portal/README.md) · [Discussions](https://github.com/PondSec/omunta/discussions).
+Omunta runs a **research testnet**. The Docker node runs in the background. [Check restart settings](https://omunta.org/testnet/en/#restart) or [set a payout address on a separate wallet device](https://omunta.org/testnet/en/#payouts). [Start a wallet or node with Docker or join on Debian 13](https://omunta.org/testnet/en/#install). [Genesis](https://explorer.omunta.org/#testnet/genesis) · [Explore testnet transactions](https://explorer.omunta.org/#testnet) or inspect the [installer](site/testnet/join.py). [Live counters](https://omunta.org/testnet/stats.json) come from one node. The counts describe seats and service accounts, not unique people. [Field log](tools/portal/README.md) · [Community forum](https://forum.omunta.org/) · [GitLab](https://gitlab.pondsec.com/PondSec/omunta) · [Citing source revisions](docs/whitepaper/README.md).
 
 The [launch archive](research/v32/field/launch/README.md) covers genesis and the first certified payments. In the [first documented private WAN run](research/v32/field/wan-01/README.md),
 an invited full node delivered service over the Internet and claimed test units.
@@ -80,6 +80,13 @@ open work, with status and evidence for every item, is [TODO.md](TODO.md).
 | Supply conservation verified to the atom | External security audit and legal review |
 | Proofs of the quorum rule (Z3, TLA+) | Long runs of 7 and 30 days |
 | PoCC in the protocol path (`v32-pocc`): plots verified by every replica, bandwidth attested by a majority of three assigned probers, unit-weighted guardian lottery seeded by a commit-reveal beacon | Trustless bandwidth proof, prober capacity above ~5,600 units, WAN measurement |
+
+The opt-in [live AQ7 profile](docs/v32/aq7/RECONFIGURATION.en.md#live-registry-handover-q7-003a)
+uses `v32-aq7-live` in a fresh genesis. In a loopback test, 56 daemons
+replayed the same 28 → 56 handover and the following round after a guardian
+crash. The 56 → 28 direction was tested at registry level. Existing AQ7 and
+PoCC profiles keep their original layouts. The controller models up to 840
+seats. Receipt limits currently prevent live growth to 196 or more.
 
 Large Adaptive Q7 genesis files store declarations individually and retain the same
 fingerprint. The node serves them in bounded API pages and the wallet verifies and caches
@@ -130,7 +137,12 @@ docker compose logs wallet | grep "Open http"   # wallet URL with a one-time ses
 ```
 
 * Wallet UI: <http://127.0.0.1:8650> (use the URL from the log): balance, send in three
-  steps with a review page, receive by QR code, activity, vault and backup, in plain language
+  steps with a review page, receive by QR code, activity, vault and backup, in plain language.
+  The running wallet follows the public registry even while locked. After unlock, addresses
+  and up to 30 cached movements are available before network checks finish. Only fresh
+  verified funds can be spent. Incoming times are local first observations, not settlement
+  times. Sent messages are saved inside the encrypted wallet from this version onwards.
+  A recovery code cannot reconstruct local copies or observation times.
 * Explorer: <http://127.0.0.1:8660>: blocks with detail pages and one search for block
   numbers, transactions, `omt…` addresses, coins and operators
 * Node API: <http://127.0.0.1:8645/v1/status>
@@ -171,6 +183,8 @@ omunta net status --api http://127.0.0.1:18649
 | `omunta-wallet` | local wallet web UI (127.0.0.1 only, session token, keys never leave the process) |
 | `omunta-explorer` | read-only explorer for one node's verified state |
 | `omunta-research-*` | historical v0.9–v0.18 research tools, **not** the current node |
+
+In the Explorer, **Rewards** shows the connected Full Node’s service balance, locked reserve and local delivery history since startup. **Consensus** explains why PoCC seats cannot establish independent ownership.
 
 ## Repository layout
 

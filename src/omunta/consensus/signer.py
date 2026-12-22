@@ -50,6 +50,7 @@ CREATE TABLE IF NOT EXISTS commit_witnesses(obj TEXT, step INTEGER, qc BLOB, bod
 CREATE TABLE IF NOT EXISTS commits(obj TEXT, step INTEGER, value TEXT, PRIMARY KEY(obj, step));
 CREATE TABLE IF NOT EXISTS state(obj TEXT, step INTEGER, locked BLOB, high BLOB, high_body BLOB,
     view INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(obj, step));
+CREATE TABLE IF NOT EXISTS resize_ready(step INTEGER PRIMARY KEY, statement BLOB NOT NULL, signature TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS heal_manifests(config TEXT, step INTEGER, pin TEXT NOT NULL, PRIMARY KEY(config, step));
 """
 
@@ -300,6 +301,30 @@ class Signer:
         self._check_paused()
         require(msg[0] == M.PROTOCOL and msg[1] == "ready" and msg[2] == self.chain, "ready message")
         return pq.sign(self._seed, msg)
+
+    def sign_resize_ready(self, msg: list) -> str:
+        """A certified resize seal fixes one successor at the next registry step."""
+        require(type(msg) is list and len(msg) == 8 and msg[:3] == [M.PROTOCOL, "ready", self.chain]
+                and type(msg[3]) is int and msg[3] >= 0, "resize readiness statement")
+        statement = encode(msg)
+        with self.mu:
+            self.db.execute("BEGIN IMMEDIATE")
+            try:
+                self._check_paused()
+                row = self.db.execute("SELECT statement, signature FROM resize_ready WHERE step=?", (msg[3],)).fetchone()
+                if row is not None:
+                    if row[0] != statement:
+                        raise SignOnceViolation("conflicting AQ7 readiness at the same registry step")
+                    sig = row[1]
+                else:
+                    sig = pq.sign(self._seed, msg)
+                    self.db.execute("INSERT INTO resize_ready VALUES(?,?,?)", (msg[3], statement, sig))
+                self.db.execute("COMMIT")
+                return sig
+            except BaseException:
+                if self.db.in_transaction:
+                    self.db.execute("ROLLBACK")
+                raise
 
     def sign_genesis_accept(self) -> str:
         self._check_paused()

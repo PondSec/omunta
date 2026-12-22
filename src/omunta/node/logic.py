@@ -169,7 +169,11 @@ class NodeLogic:
             seat = cfg.seat_of_key.get(self.signer.public)
             v = step_value(body)
             if seat in cfg.eligible and (v, seat) not in self.sent_ready:
-                sig = self.signer.sign_ready(ready_message(self.chain, body["step"], body["parent"], v, cfg))
+                message = ready_message(self.chain, body["step"], body["parent"], v, cfg)
+                if led.reg.resize_phase() == "handover":
+                    sig = self.signer.sign_resize_ready(message)
+                else:
+                    sig = self.signer.sign_ready(message)
                 self.sent_ready.add((v, seat))
                 led.add_ready(v, seat, sig)
                 out.append(("all", {"t": "ready", "value": v, "seat": seat, "sig": sig, "version": cfg.version}))

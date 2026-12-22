@@ -80,6 +80,15 @@ class WalletApp:
             raise HTTPError(502, f"node unreachable: {e}") from e
 
     # --------------------------------------------------------------- routes
+    async def keep_current(self):
+        # The registry is public. Do not query addresses or open the wallet here.
+        while True:
+            try:
+                await asyncio.to_thread(self.svc.warm_registry)
+            except Exception:
+                logging.getLogger(__name__).warning("Registry warmup failed, retrying in one minute")
+            await asyncio.sleep(60)
+
     def _routes(self) -> Router:
         r, svc = Router(), self.svc
 
@@ -116,7 +125,11 @@ class WalletApp:
 
         @r.get("/api/balance-preview")
         async def balance_preview(req):
-            return jsonr({"preview": await self.call(svc.balance_preview)})
+            return jsonr(await self.call(svc.opening))
+
+        @r.get("/api/dashboard")
+        async def dashboard(req):
+            return jsonr(await self.call(svc.dashboard))
 
         @r.get("/api/overview")
         async def overview(req):
@@ -281,7 +294,7 @@ def main(argv=None):
         srv = await serve(app.router, a.bind, a.port, fallback=static_handler(STATIC), guard=app.guard)
         log.info("wallet UI: http://127.0.0.1:%d/#token=<see %s>", pub, tpath)
         async with srv:
-            await srv.serve_forever()
+            await asyncio.gather(srv.serve_forever(), app.keep_current())
     asyncio.run(run())
 
 

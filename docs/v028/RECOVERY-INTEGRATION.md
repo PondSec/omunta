@@ -39,8 +39,8 @@ Ergebnis: 1 ok, 3 Lücken.
 | `snapshot.expand_configs` (kompaktes Format `omunta-snapshot-keytable-v1`) | **Lücke**: verlangt exakt `version geometry keys eligible` je Zeile, eine Q7-Zeile hat zusätzlich `quorum` → `Reject("config row")` | Zeilenfelder wie `config_from_wire` prüfen: optional `quorum` ≠ `dual`. `compact_configs` übernimmt das Feld bereits über `dict(row, …)`; Kanonizitätsprüfung bleibt. |
 | `heal/geometry.py::plan` | **Lücke**: liest `geo.local`, `geo.regional` → `nicht unterstützt` | Zustandsraum über Regionszählungen statt (Summe, Regionen): für 7 × 4 alle `online`-Vektoren (5^7) aufzählen und `geo.accepts_counts(online)` verwenden; Lesbarkeit je Region wie bisher. Dual-Ergebnis muss unverändert bleiben (Vergleichstest). |
 | `heal/rejoin.py::ReturnQueue.poll` (Priorität) | **Lücke**: Bewertung über `geometry.local[i]` | Regelneutral bewerten, z. B. Gewinn an `q7_score` bzw. an erreichten lokalen Schwellen je Rückkehrer; die Entscheidung `geometry.satisfied(active)` ist bereits regelbewusst. |
-| `heal/service.py::Vault.check` | ok: `self.geo.satisfied(check_sigs(self.cfg, sigs, statement(body)))`; der Manifest-Body bindet `config` = Digest | keine Änderung für die Regel. Siehe aber Abschnitt 3 (historische Konfiguration). |
-| `heal/service.py::Vault.__init__` | ok: verlangt `sizes == (4,)*7` | passt zu Q7 |
+| `heal/service.py::CheckpointStore.check` | ok: `self.geo.satisfied(check_sigs(self.cfg, sigs, statement(body)))`; der Manifest-Body bindet `config` = Digest | keine Änderung für die Regel. Siehe aber Abschnitt 3 (historische Konfiguration). |
+| `heal/service.py::CheckpointStore.__init__` | ok: verlangt `sizes == (4,)*7` | passt zu Q7 |
 | `tools/heal/placement.py`, `tests/heal/test_heal.py` (`>= 19 … >= 3 … >= 5`) | Forschungs- und Testcode mit fest kodierter Altregel | für Q7 parametrisieren oder ausdrücklich als Dual-Studie kennzeichnen; nicht löschen |
 | `snapshot.verify` (Patch-Hunk) | ok: dev-q7 platziert seine Zusatzprüfung hinter `trust = …`, der Patch-Hunk passt unverändert | bei manueller Zusammenführung beide Prüfungen behalten |
 | `node/daemon.py` (`admin_socket`) | keine Überschneidung | – |

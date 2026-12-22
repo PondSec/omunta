@@ -145,9 +145,10 @@ class Registry:
                 "minted": 0, "fees": 0, "recycled": 0, "penalty": 0, "claimed": 0, "claim_nonce": 0,
                 "conviction": None}
 
-    def _config(self, s: dict, version: int) -> ConfigView:
+    def _config(self, s: dict, version: int, geometry=None) -> ConfigView:
+        geometry = geometry or self.geometry
         keys, eligible = [], set()
-        for seat in self.geometry.seats:
+        for seat in geometry.seats:
             op = s["seats"][seat]["occupant"]
             if op is None:
                 keys.append((seat, None))
@@ -156,7 +157,7 @@ class Registry:
             keys.append((seat, o["keys"][-1][0]))
             if o["status"] == ACTIVE:
                 eligible.add(seat)
-        return ConfigView(version, self.geometry, tuple(keys), frozenset(eligible))
+        return ConfigView(version, geometry, tuple(keys), frozenset(eligible))
 
     def config(self, version: int | None = None) -> ConfigView:
         v = self.s["version"] if version is None else version
@@ -268,24 +269,27 @@ class Registry:
         last = s["last"]
         participants = set()
         svc = rnd["service"]
-        require(type(svc) is list and len(svc) <= self.geometry.n, "service list")
+        # Delivery proves the preceding commit, which may have used a larger roster.
+        cfg = self.configs[s["version"] if last is None else last["version"]]
+        require(type(svc) is list and len(svc) <= cfg.geometry.n, "service list")
         seats = []
         for item in svc:
             require(type(item) is list and len(item) == 3 and integer(item[1]), "service entry")
             seat, view, sig = item
             seats.append(seat)
             if last is None:
-                cfg = self.configs[s["version"]]
                 msg = M.genesis_accept(self.chain)
             else:
-                cfg = self.configs[last["version"]]
                 msg = M.vote(self.chain, REGISTRY, last["step"], last["parent"], last["version"],
                              last["config"], view, "commit", last["value"])
             require(seat in cfg.eligible, "service seat not eligible")
             require(pq.verify(cfg.key_of[seat], msg, sig), "invalid service proof")
             owner = s["lineage"].get(cfg.key_of[seat])
             op = owner[0] if owner else None
-            if op and self.earner(s, seat) == op:
+            if op and cfg.geometry != self.geometry:
+                # A continuing mandate can move to a lower-numbered seat.
+                seat = s["ops"][op]["seat"]
+            if op and seat in s["seats"] and self.earner(s, seat) == op:
                 participants.add(op)
         require(seats == sorted(set(seats)), "service entries unique and sorted")
         prob = rnd["probation"]
@@ -622,6 +626,15 @@ class Registry:
         require(body["chain"] == self.chain and body["step"] == self.s["step"], "step chain/index")
         require(body["parent"] == self.s["head"] and body["version"] == self.s["version"], "step parent/version")
 
+    def resize_phase(self):
+        """Only the live profile can schedule a certified geometry change."""
+        o = self.s.get("ocgp")
+        if not o or "live" not in o or "target_n" not in (o["plan"] or {}):
+            return None
+        if not o["freeze"]:
+            return "freeze"
+        return "handover" if o["freeze"]["sealed"] else "seal"
+
     def successor(self, body: dict):
         """Configuration that a valid ``body`` would create (or None), without
         checking readiness. Used by guardians to produce READY signatures."""
@@ -641,6 +654,11 @@ class Registry:
         require(type(claim_list) is list and len(claim_list) <= MAX_CLAIMS, "claim bound")
         require(ev_list or body["round"] is not None or fee_list or claim_list or body["change"] is not None,
                 "empty step")
+        phase = self.resize_phase()
+        if phase:
+            change = body["change"]
+            require(type(change) is dict and change.get("kind") == phase and body["round"] is None
+                    and not (ev_list or fee_list or claim_list), "expected standalone AQ7 " + phase)
         eligibility_changed = False
         for proof in ev_list:
             op, eid = self.check_evidence(s, proof)
@@ -670,7 +688,11 @@ class Registry:
             # changes who may sign; only a handover creates a new configuration.
             eligibility_changed |= effects["change"].get("config", True)
         if eligibility_changed:
-            new_cfg = self._config(s, s["version"] + 1)
+            geometry = self.geometry
+            if "target_n" in (effects["change"] or {}):
+                from ..v32.live import layout
+                geometry = layout(effects["change"]["target_n"])
+            new_cfg = self._config(s, s["version"] + 1, geometry)
             require(new_cfg.capacity() or (effects["change"] or {}).get("kind") == "evict"
                     or effects["convictions"], "change would leave no quorum capacity (thresholds never shrink)")
             s["version"] += 1
@@ -707,6 +729,9 @@ class Registry:
             self.absorbed.add(a["txid"])
         if new_cfg is not None:
             self.configs.append(new_cfg)
+            self.geometry = new_cfg.geometry
+            if self.ocgp is not None:
+                self.ocgp.geometry = new_cfg.geometry
         if self.fee_proofs is not None:
             if old_cfg.version != s["version"]:
                 self.fee_proofs = seal_refs.FeeProofs()

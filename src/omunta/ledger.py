@@ -25,7 +25,7 @@ from . import storage as S
 from .core import coins as C, evidence as ev, messages as M, pq
 from .core.certs import ConfigView, check_qc, check_ready
 from .core.codec import H, MAX_WIRE, Reject, decode, encode, fields, hexstr, integer, require
-from .core.params import AQ7_BATCH_PROFILE
+from .core.params import AQ7_BATCH_PROFILE, AQ7_LIVE_PROFILE
 from .core.registry import REGISTRY, Registry, step_value
 
 SCHEMA = """
@@ -90,6 +90,7 @@ class Ledger:
         self.delivery_batches: dict[int, dict] = {}
         self.genesis_accepts: dict[str, str] = {}
         self.probation: dict[int, dict] = {}   # step -> {op: sig}
+        self._resize_successor = None
         self.ready_sigs: dict[str, dict] = {}  # body value -> {seat: sig}
         self.ocgp_transport_blocker = None
         self._completion_sizes: dict[str, int] = {}
@@ -118,7 +119,8 @@ class Ledger:
     def _install_snapshot(self, snap: dict, trusted: set, persist: bool) -> None:
         require(self.reg.fee_proofs is None, "seal references require full replay from genesis")
         from . import snapshot as SN
-        parsed = SN.verify(snap, self.chain, self.reg.configs[0], trusted)
+        parsed = SN.verify(snap, self.chain, self.reg.configs[0], trusted,
+                           live_aq7=self.params.profile == AQ7_LIVE_PROFILE)
         SN.restore(self, snap, parsed)
         if persist:
             SN.apply_coins(self, snap)
@@ -152,6 +154,9 @@ class Ledger:
         self.db.execute("CREATE TABLE IF NOT EXISTS snapshot(id INTEGER PRIMARY KEY CHECK(id=1), data BLOB NOT NULL, "
                         "trusted BLOB NOT NULL)")
         stored = self.db.execute("SELECT data, trusted FROM snapshot").fetchone()
+        live = self.params.profile == AQ7_LIVE_PROFILE
+        if live:
+            from . import snapshot as SN
         if snapshot is not None:
             require(stored is None and self.db.execute("SELECT COUNT(*) FROM registry").fetchone()[0] == 0,
                     "a snapshot can only start a new data directory")
@@ -160,10 +165,12 @@ class Ledger:
             # apply_coins; the stored copy only re-installs the registry part on
             # reopen. Keeping them out keeps large snapshots within MAX_WIRE.
             stored_snap = dict(snapshot, coin_records=[], evidence=[])
-            self.db.execute("INSERT INTO snapshot VALUES(1,?,?)", (S.store(stored_snap), S.store(sorted(trusted))))
+            data = SN.live_bytes(stored_snap) if live else S.store(stored_snap)
+            self.db.execute("INSERT INTO snapshot VALUES(1,?,?)", (data, S.store(sorted(trusted))))
             self.db.execute("INSERT INTO registry VALUES(?,?)", (snapshot["step"] - 1, S.store(snapshot["anchor"])))
         elif stored is not None:
-            self._install_snapshot(S.load(stored[0]), set(S.load(stored[1])), persist=False)
+            snap = SN.load_live(stored[0]) if live else S.load(stored[0])
+            self._install_snapshot(snap, set(S.load(stored[1])), persist=False)
         sealed_decisions = []
         for (rec,) in self.db.execute("SELECT record FROM registry WHERE step >= ? ORDER BY step",
                                       (self.reg.step,)):
@@ -531,7 +538,9 @@ class Ledger:
                 self.reg.preview(body, ready, value=value)
                 if body["round"] is not None and fresh:
                     self._check_time(body["round"], now)
-                if fresh:
+                # A resize fixes three consecutive change-only steps. Evidence
+                # remains queued and the normal deadline resumes immediately.
+                if fresh and not self.reg.resize_phase():
                     self._check_no_censorship(body, now)
                 return value
             require(ready is None and obj in self.coins and obj not in self.spent, "coin instance")
@@ -589,6 +598,19 @@ class Ledger:
         s = self.reg.s
         base = {"chain": self.chain, "step": s["step"], "parent": s["head"], "version": s["version"],
                 "round": None, "evidence": [], "fees": [], "claims": [], "change": None}
+        phase = self.reg.resize_phase()
+        if phase:
+            if phase != "handover":
+                change = self.ocgp_change()
+                return (dict(base, change=change), None) if change else None
+            if not self._handover_dependencies_known():
+                return None
+            body, cfg = self._resize_body()
+            sigs = self.ready_sigs.get(step_value(body), {})
+            seats = cfg.eligible.intersection(sigs)
+            if not cfg.geometry.satisfied(seats):
+                return None
+            return body, [[seat, sigs[seat]] for seat in sorted(seats)]
         # A membership change that needs readiness is proposed alone, with a
         # canonical body every successor member can compute and sign.
         for key, ch in sorted(self.mem_change.items()):
@@ -937,6 +959,7 @@ class Ledger:
                 self.mem_change[H(h)] = h
         if ch.get("kind") == "handover":
             self.ocgp_transport_blocker = None
+            self._resize_successor = None
             self.freeze_reports.clear()
             if persist:
                 self._clear_pending()
@@ -996,6 +1019,13 @@ class Ledger:
                     self._halt(cid, "conflicting finality certificates for coin", rec)
                     raise SafetyHalt(cid)
                 return
+            if self.params.profile == AQ7_LIVE_PROFILE:
+                if cid in self.halted:
+                    raise SafetyHalt(cid)
+                constraint = self.reg.s["ocgp"]["carry"].get(cid)
+                if constraint and constraint["value"] != tid:
+                    self._halt(cid, "finality certificate conflicts with sealed AQ7 carry", rec)
+                    raise SafetyHalt(cid)
             if persist and self.db is not None:
                 seq = self.db.execute("SELECT COALESCE(MAX(seq),0)+1 FROM coin_decisions").fetchone()[0]
                 self.db.execute("INSERT INTO coin_decisions VALUES(?,?,?)", (cid, S.store(rec), seq))
@@ -1202,8 +1232,23 @@ class Ledger:
             if not known and self.reg.ocgp is not None:
                 self._persist_pending("ready", value, seat, {"sig": sig})
 
+    def _resize_body(self):
+        """Reconstruct the only permitted handover even after checkpoint import."""
+        state = self.reg.s
+        plan = state["ocgp"]["plan"]
+        body = dict(chain=self.chain, step=state["step"], parent=state["head"], version=state["version"],
+                    round=None, evidence=[], fees=[], claims=[], change=dict(kind="handover", plan=plan["hash"]))
+        # Repeated READY messages refer to one immutable committed parent.
+        # Verification of the final proposal still recomputes all effects.
+        key = step_value(body)
+        if self._resize_successor is None or self._resize_successor[0] != key:
+            self._resize_successor = (key, self.reg.successor(body))
+        return body, self._resize_successor[1]
+
     def pending_ready_bodies(self) -> list:
         """Canonical change-only bodies needing readiness at the current step."""
+        if self.reg.resize_phase() == "handover":
+            return [self._resize_body()] if self._handover_dependencies_known() else []
         out = []
         s = self.reg.s
         for ch in self.mem_change.values():

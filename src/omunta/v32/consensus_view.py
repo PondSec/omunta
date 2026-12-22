@@ -73,12 +73,12 @@ ASSUMPTIONS = {
 }
 OPEN_PROBLEMS = {
     "en": ["Unbiased randomness without a post-quantum VRF (commit-reveal allows withholding bias).",
-           "Live geometry change inside omuntad (the certified epoch engine is a separate lab layer).",
+           "Independent live resize tests beyond a single host.",
            "Maximality of AQ7 for even d (n = 16, 28, 80, ...): the compatible family is not admissible.",
            "Certificate size grows linearly (no PQ signature aggregation): frame limit near 2 MiB.",
            "Proving independent resources (PoCC bounds resource quantity, not the number of people)."],
     "de": ["Unverzerrbare Zufallsquelle ohne Post-Quanten-VRF (Commit-Reveal erlaubt Zurückhalte-Bias).",
-           "Geometriewechsel im laufenden omuntad (die zertifizierte Epochen-Engine ist eine separate Laborschicht).",
+           "Unabhängige Größenwechsel über mehrere Rechner.",
            "Maximalität von AQ7 bei geradem d (n = 16, 28, 80, ...): die kompatible Familie ist nicht zulässig.",
            "Zertifikatsgröße wächst linear (keine PQ-Signaturaggregation): Rahmengrenze nahe 2 MiB.",
            "Nachweis unabhängiger Ressourcen (PoCC begrenzt Ressourcenmenge, nicht die Zahl der Menschen)."],
@@ -125,13 +125,12 @@ def view(reg, cfg) -> dict:
         out["regional_overlap"] = lab(None, "UNKNOWN", "dual rule: see /v1/quorum")
         out["modelled_adversary_fraction"] = lab(None, "UNKNOWN", "sizing model covers q7/aq7 only")
     out["capacity_now"] = lab(cfg.capacity(), "OBSERVED", "eligible seats alone can form a certificate")
-    out["qualified_capacity"] = lab(None, "UNKNOWN", "PoCC is an isolated lab profile (v32-pocc-lab); no node measures it")
+    out["qualified_capacity"] = lab(None, "UNKNOWN", "This view has no independently measured PoCC capacity.")
     pol = C.Policy()
     out["reconfiguration"] = {
         "ladder": lab([7 * n for n in pol.ladder], "COMPUTED"),
         "next": lab(None, "UNKNOWN"),
-        "blocked_reason": lab("Geometry changes only through a certified transition of the v0.32 epoch engine; "
-                              "omuntad keeps the genesis geometry (no live resize).", "OBSERVED"),
+        "blocked_reason": lab("This genesis profile fixes the initial seat layout.", "OBSERVED"),
         "policy": lab(pol.wire(), "ASSUMED", "lab defaults; genesis-pinned in a real network"),
     }
     if rule == AQ7 and geo.per_region in pol.ladder:
@@ -140,6 +139,21 @@ def view(reg, cfg) -> dict:
             out["reconfiguration"]["next"] = lab({"guardians": 7 * pol.ladder[i + 1],
                                                   "needs_qualified_per_region": pol.pool_factor * pol.ladder[i + 1],
                                                   "confirmed_periods": pol.k_up}, "COMPUTED")
+    live = reg.s.get("ocgp", {}).get("live")
+    if live is not None:
+        phase = reg.resize_phase()
+        decision = live["decision"] or {}
+        blocked = decision.get("blocked")
+        if not phase and not blocked:
+            blocked = decision.get("reason", "Awaiting a certified election cutoff")
+        out["reconfiguration"].update(
+            policy=lab(pol.wire(), "COMPUTED", "Rules of the genesis-selected live AQ7 profile"),
+            phase=lab(phase or "idle", "OBSERVED"),
+            blocked_reason=lab(blocked, "OBSERVED"),
+            last_change=lab(live["last_change"], "OBSERVED"),
+            decision=lab(live["decision"], "COMPUTED"),
+            history=lab(live["history"], "OBSERVED"),
+        )
     out["assumptions"] = ASSUMPTIONS
     out["open_problems"] = OPEN_PROBLEMS
     out["measured"] = lab({"source": "research/v32/scaling/scaling.json"}, "SIMULATED",

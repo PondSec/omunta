@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /testnet/api/
+Disallow: /testnet/stats.json
+
+Sitemap: https://explorer.omunta.org/sitemap.xml

@@ -8,7 +8,7 @@ from omunta.core.registry import REGISTRY, step_value
 from omunta.core.certs import ready_message
 from omunta import devnet, snapshot
 from omunta.ledger import Ledger
-from omunta.heal.service import Holder, Vault, prepare, statement
+from omunta.heal.service import Holder, CheckpointStore, prepare, statement
 
 if not __debug__:
     raise RuntimeError("Assertions required")
@@ -93,7 +93,7 @@ def experiment(root):
             )
             for s, o in alive.items()
         }
-        vault = Vault(root / name / "meta", d.g, cfg, holders)
+        vault = CheckpointStore(root / name / "meta", d.g, cfg, holders)
         snap = snapshot.export(l, compact=True)
         log(
             phase="compact",

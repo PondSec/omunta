@@ -125,7 +125,7 @@ class Wallet:
         """Untrusted display hint only. A missing or unreadable cache is a cold start."""
         try:
             with open(self.path + ".preview", "rb") as f:
-                blob = f.read(1024)
+                blob = f.read(16 * 1024 * 1024)
             return json.loads(self._preview_cipher().decrypt(
                 blob[:12], blob[12:], self.data["network"].encode()))
         except (OSError, InvalidTag, ValueError):
@@ -186,6 +186,8 @@ class Wallet:
     def seeds_by_owner(self) -> dict:
         return {self.key_id(i): self.seed(i) for i in range(self.data["next_index"])}
 
-    def remember_sent(self, txid: str, tx: dict) -> None:
+    def remember_sent(self, txid: str, tx: dict, message: str | None = None) -> None:
         self.data["sent"][txid] = {"tx": tx, "time": int(time.time())}
+        if message:
+            self.data["sent"][txid]["message"] = message
         self.save()

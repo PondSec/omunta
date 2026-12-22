@@ -18,13 +18,13 @@ Zahlen unten werden aus den Einträgen erzeugt (`make todo-update`).
 
 | Priorität | OFFEN | IN_ARBEIT | IN_PRUEFUNG | BLOCKIERT | EXTERN | ERLEDIGT | VERSCHOBEN | VERWORFEN | Summe |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| P0 | 3 | 14 | 8 | 0 | 0 | 21 | 0 | 0 | 46 |
-| P1 | 9 | 7 | 14 | 0 | 6 | 9 | 0 | 0 | 45 |
+| P0 | 2 | 13 | 9 | 0 | 0 | 22 | 0 | 0 | 46 |
+| P1 | 8 | 6 | 14 | 0 | 6 | 11 | 0 | 0 | 45 |
 | P2 | 3 | 1 | 5 | 0 | 1 | 3 | 0 | 0 | 13 |
-| P3 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 3 |
-| **Summe** | **16** | **22** | **28** | **0** | **7** | **33** | **1** | **0** | **107** |
+| P3 | 0 | 0 | 1 | 0 | 0 | 1 | 1 | 0 | 3 |
+| **Summe** | **13** | **20** | **29** | **0** | **7** | **37** | **1** | **0** | **107** |
 
-Offene P0-Einträge (25): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [PAY-001h](#pay-001h--fehlende-aufnahme-vollständiger-service-quittungen-untersuchen), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [Q7-003a](#q7-003a--live-rekonfiguration-in-omuntad), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit), [WAN-003](#wan-003--blockierte-sitzübergabe-und-ausfälle-im-privaten-testnetz)
+Offene P0-Einträge (24): [TODO-001](#todo-001--verbindliche-gesamtübersicht-und-ihre-durchsetzung), [BASE-001](#base-001--regression-und-ci-abdeckung), [BASE-001d](#base-001d--abschlussregression-auf-dem-endstand), [SCALE-001](#scale-001--größenlimits-vor-jeder-skalierung-auflösen), [SCALE-001e](#scale-001e--begrenztes-format-für-umfangreiche-signierte-belege-entwerfen), [SCALE-001f](#scale-001f--belegformat-als-forschungsprofil-implementieren), [SCALE-001g](#scale-001g--freigabe-neuer-geometrien), [SCALE-001h](#scale-001h--zertifikatstransport-ab-etwa-316-sitzen), [PAY-001](#pay-001--faire-tatsächlich-abrufbare-full-node-vergütung), [PAY-001d](#pay-001d--skalierbare-faire-dienstplanung), [PAY-001f](#pay-001f--skalentests-100-bis-1000000-teilnehmer), [PAY-001h](#pay-001h--fehlende-aufnahme-vollständiger-service-quittungen-untersuchen), [Q7-001](#q7-001--adaptive-q7-mathematisch-unabhängig-prüfen), [Q7-002](#q7-002--risikomodell-und-dimensionierung), [Q7-003](#q7-003--aktivierung-rekonfiguration-und-mandate), [POCC-001](#pocc-001--proof-of-continuous-capacity-ressourcenmodell), [POCC-002](#pocc-002--pocc-im-protokollpfad-profil-v32-pocc), [ROT-001](#rot-001--faire-zulassung-und-ablösung-der-gründer), [HEAL-001](#heal-001--gemeinsame-wiederherstellung), [HEAL-001b](#heal-001b--snapshots-über-64-mib), [HEAL-001d](#heal-001d--snapshot-wachstum-durch-ein-zertifikat-je-ausgegebenem-coin), [HEAL-001e](#heal-001e--heal-manifeste-für-andere-geometrien-als-7--4), [ECON-001](#econ-001--vergütung-geldmenge-und-wirtschaftliche-tragfähigkeit), [WAN-003](#wan-003--blockierte-sitzübergabe-und-ausfälle-im-privaten-testnetz)
 
 Offene externe Abnahmen (7): [TODO-001e](#todo-001e--branchschutz-mit-verpflichtendem-statuscheck-aktivieren), [BASE-001e](#base-001e--gitlab-ci-und-arm64-images), [PERF-001b](#perf-001b--hardwaremessungen-pi-zero-2-w-pi-5-dell-i5-9500-proxmox), [PERF-001c](#perf-001c--privater-lauf-mit-zwei-dann-vier-unabhängigen-teilnehmern), [PERF-001d](#perf-001d--dauerläufe-7-und-30-tage), [RELEASE-001d](#release-001d--unabhängige-externe-sicherheitsprüfung), [RELEASE-001e](#release-001e--rechtliche-beurteilung-deutschlandeu-und-datenschutz)
 
@@ -37,7 +37,7 @@ Blockiert (0): keine
 - **SCALE-001:** Adaptive Q7 kann größere Geometrien anlegen. Das Einzelquittungsformat reserviert ab 196 Sitzen keinen Platz mehr je Runde. Ab ≈ 316 Signaturen passt eine vollständige Signaturliste nicht in einen 2-MiB-Rahmen (SCALE-001h). Das experimentelle Stapelprofil läuft mit 28 Guardians (SCALE-001f).
 - **HEAL-001d:** Jeder ausgegebene Coin steht mit eigenem Zertifikat im Snapshot; nach höchstens 532 (28 Sitze) bzw. 49 (308 Sitze) Coin-Entscheidungen verweigert der Proposer Checkpoints. Heal ist zudem fest auf 7 × 4 (HEAL-001e).
 - **PAY-001:** Qualifikation nur bis 2.073 (W = 4) bzw. 4.147 (W = 8) aktive Mitglieder erreichbar; bei vollem Pool unbeschränkte Wartezeit für Neue (PAY-001g). Rotationsprototyp belegt die Lösung im Modell; die Grenze bleibt das Arbeitsvolumen.
-- **Q7-001 … Q7-003, POCC-001:** in dev integriert, siehe [AQ7-Bericht](docs/v32/aq7/ABSCHLUSSBERICHT.md). Q7-002 in Prüfung; neu offen: Q7-001a (formales Modell), Q7-003a (Live-Rekonfiguration), Q7-003b (keine Wiederaufnahme nach Halt im 28er-Netz).
+- **Q7-001 … Q7-003, POCC-001:** in dev integriert, siehe [AQ7-Bericht](docs/v32/aq7/ABSCHLUSSBERICHT.md). Q7-002 und Q7-001a in Prüfung. Wiederanlauf mit 28 Sitzen und Live-Übergabe auf 56 Sitze geprüft.
 - **ECON-001, ROT-001:** Teilbelege vorhanden, Abnahmen offen.
 
 ### Nächste fünf konkret ausführbaren Aufgaben
@@ -472,16 +472,17 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-18
 
 ### PAY-001e – Vergütungsanzeige im UI
-- Status: OFFEN
+- Status: ERLEDIGT
 - Priorität: P1
 - Bereich: Operator-UI, Wallet
 - Abhängigkeiten: PAY-001d
 - Abnahme: UI zeigt letzte Aufgabe, nächsten erwartbaren Einsatz (falls berechenbar, sonst „unbekannt“), Status, bestätigte Arbeit, abrufbaren Betrag, gesperrte Reserve, Ablehnungsgrund; Browsertest.
-- Stand: Prototyp liefert die Anzeigefelder (`RotatingPool.view`, „unknown“ statt erfundener Werte); UI noch nicht umgesetzt.
-- Beleg: ausstehend
-- Restarbeit: UI.
+- Stand: Explorer zeigt Status, letzte beobachtete Aufgabe, geplanten Slot, bestätigte Arbeit, abrufbares Guthaben, Reserve und lokale Diagnose. Fehlende Beobachtungen bleiben unbekannt. Chromium prüft den echten Explorer-Proxy mit synthetischen Knotenantworten und fehlender Historie.
+- Beleg: [Explorer](src/omunta/explorer/static/app.js) [Browsertest](tests/v32/test_explorer_operator.py)
+- Restarbeit: keine
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-22
+- Abnahmenachweis: Mit Playwright und Chromium: `python -m pytest -q tests/v32/test_explorer_operator.py` bestanden, einschließlich 1 Atom Reserve und unbekanntem Folgeslot.
 
 ### PAY-001f – Skalentests 100 bis 1.000.000 Teilnehmer
 - Status: IN_PRUEFUNG
@@ -509,16 +510,16 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahmenachweis: `python -m pytest -q tests/v32/test_pool_rotation.py` prüft die Aufnahmefrist im gesättigten Pool bei mehreren Takten, übersprungenen Slots, Lieferausfällen und unveränderten historischen Parameterbytes.
 
 ### PAY-001h – Fehlende Aufnahme vollständiger Service-Quittungen untersuchen
-- Status: IN_ARBEIT
+- Status: IN_PRUEFUNG
 - Priorität: P0
 - Bereich: Full-Node-Vergütung
 - Abhängigkeiten: PAY-001b
 - Abnahme: Ankunftszeit vollständiger Quittungen gegenüber dem Vorschlag messen, Auslassungen mit und ohne parallele Zahlungen vergleichen und einen reproduzierbaren Test dokumentieren.
-- Stand: In Slot 36 drei von drei Lieferungen bezahlt. In Slots 37–39 bei 17, 43 und 42 Registerschritten zwischen den Runden null von neun bezahlt, drei Fehlversuche je Operator. Ein zertifizierter Claim zwischen Quittung und Runde entwertete im Labor alle alten Quittungen. Bei null, einer oder drei erneuten Lieferungen wurden genau null, eine oder drei bezahlt. Die Diagnose pro Slot kann eine Quittung für einen früheren Registerstand anzeigen. In Slot 40 nach Lastende erhielten beide verbliebenen Online-Teilnehmer wieder Vergütung. Der dritte Node war abgeschaltet. Die konkrete WAN-Ursache bleibt offen.
-- Beleg: [Registeranalyse mit Messdaten](research/v32/field/wan-02/fairness.md), [vier bestandene Regressionstests](tests/v32/test_service_head_change.py)
-- Restarbeit: Empfang und Vorschlagszeit pro Registerstand korrelieren. Gebührenlast und Claims getrennt variieren, Latenzgruppen, Vergütung und Inaktivitätszähler vergleichen. Keine Wiederverwendung veralteter Quittungen.
+- Stand: In Slot 36 drei von drei Lieferungen bezahlt. In Slots 37–39 bei 17, 43 und 42 Registerschritten zwischen den Runden null von neun bezahlt, drei Fehlversuche je Operator. In Slot 40 nach Lastende wurden beide Online-Teilnehmer wieder bezahlt. Im Labor bleiben bei Zahlung in der Runde alle drei Lieferungen gültig. Nach separatem Gebühren- oder Claim-Schritt zählen nur rechtzeitig erneuerte Quittungen. SQLite, Fehlzähler und Guthaben geprüft. Zehn Laborfälle mit 30 Annahmezeiten dokumentiert.
+- Beleg: [Zeitmessung](research/v32/service-receipts.md), [Registeranalyse mit Messdaten](research/v32/field/wan-02/fairness.md), [Regressionstests zum Registerwechsel](tests/v32/test_service_head_change.py)
+- Restarbeit: Die konkrete Ursache in WAN-Slots 37–39 anhand von Empfang und Vorschlagszeit pro Registerstand prüfen.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-19
+- Aktualisiert: 2026-12-22
 
 ### Q7-001 – Adaptive Q7 mathematisch unabhängig prüfen
 - Status: IN_PRUEFUNG
@@ -564,23 +565,24 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Konsens
 - Abhängigkeiten: Q7-001
 - Abnahme: Wie im Gesamtauftrag §4 Q7-003 (Profil `v32-adaptive-q7`, Genesis-Bindung, Übergänge 28 → … → 840, kontrolliertes Warten, Alt-Commit-Befund).
-- Stand: Profil `v32-adaptive-q7` mit eigener Geometrie-Domäne `OMUNTA/v0.32/geometry` (bindet Regel und Sitze je Region); alte Profile unverändert. Laborengine [src/omunta/v32/epochs.py](src/omunta/v32/epochs.py): COMMIT durch altes Quorum, READY durch neues, Übergangszertifikate als Linie, Sign-once-Journal, SafetyHalt mit Doppelsignatur-Beleg, offene Transaktionen werden übertragen, Reserve 54/46 ohne Burn. Deterministischer Regler [src/omunta/v32/controller.py](src/omunta/v32/controller.py) mit Hysterese und Warten mit Begründung. Echtes Mehrprozess-Netz 28 Sitze (omuntad): Fortschritt bei h = 7 Ausfällen, Halt bei 8, aber **keine Wiederaufnahme** nach Neustart eines Sitzes binnen 360 s (Q7-003b). omuntad selbst kann die Größe noch nicht live ändern (Q7-003a).
-- Beleg: [docs/v32/aq7/RECONFIGURATION.md](docs/v32/aq7/RECONFIGURATION.md), [tests/v32/test_reconfig.py](tests/v32/test_reconfig.py), [tests/v32/test_aq7_profile.py](tests/v32/test_aq7_profile.py), [tools/v32/process_aq7.py](tools/v32/process_aq7.py), [research/v32/scaling/process-aq7-28.json](research/v32/scaling/process-aq7-28.json)
-- Restarbeit: Q7-003a, Q7-003b; Mehrprozess-Netz 56 Sitze; Alt-Commit-Befund aus docs/v028 §8 Nr. 1 gegen die neue Engine prüfen.
+- Stand: Profil `v32-adaptive-q7` mit eigener Geometrie-Domäne `OMUNTA/v0.32/geometry` (bindet Regel und Sitze je Region); alte Profile unverändert. Laborengine [src/omunta/v32/epochs.py](src/omunta/v32/epochs.py): COMMIT durch altes Quorum, READY durch neues, Übergangszertifikate als Linie, Sign-once-Journal, SafetyHalt mit Doppelsignatur-Beleg, offene Transaktionen werden übertragen, Reserve 54/46 ohne Burn. Deterministischer Regler [src/omunta/v32/controller.py](src/omunta/v32/controller.py) mit Hysterese und Warten mit Begründung. Echtes Mehrprozess-Netz 28 Sitze (omuntad): Fortschritt bei h = 7 Ausfällen, Halt bei 8, Wiederanlauf nach Korrektur des Startquorums bestätigt (Q7-003b). Auf vier CPU-Kernen erreichten alle 57 Prozesse innerhalb von 600 Sekunden nur einen statt drei Schritten. Der Knoten speichert jetzt bis zu 1.024 geprüfte öffentliche Schlüssel-IDs für die wiederholte Einordnung der Peers. Die zweite Messung zeigte wiederholte Verarbeitung von Endpunktmeldungen im dichten Netz. Weiterleitung unter v24 auf den konfigurierten Fächer begrenzt, Ursprung sendet weiter an alle direkten Peers. Alt-Commit aus v028 §8 mit beiden Profilen wiederholt. v32-aq7-live hält vor der Buchung eines gültig signierten Widerspruchs zur versiegelten Bindung, auch nach SQLite-Neustart. Das bisherige Profil bleibt unverändert. Live-Übergabe auf 56 Sitze im Loopback-Netz mit Neustart bestätigt (Q7-003a).
+- Beleg: [docs/v32/aq7/RECONFIGURATION.md](docs/v32/aq7/RECONFIGURATION.md), [tests/v32/test_reconfig.py](tests/v32/test_reconfig.py), [tests/v32/test_aq7_profile.py](tests/v32/test_aq7_profile.py), [tools/v32/process_aq7.py](tools/v32/process_aq7.py), [research/v32/scaling/process-aq7-28.json](research/v32/scaling/process-aq7-28.json) [Mesh-Tests](tests/v32/test_aq7_mesh.py) [P2P](src/omunta/node/p2p.py) [Alt-Commit-Test](tests/v28/test_q7_handover_signed.py)
+- Restarbeit: Statische 56er-Ausfallmatrix wiederholen. Zwei frühere Läufe blieben unter drei Schritten in 600 Sekunden. Weitere Stufen benötigen größere Beleg- und Zertifikatsgrenzen.
 - Verantwortlich: Thread „Build v0.32 Adaptive Q7 und PoCC“
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-22
 
 ### Q7-003a – Live-Rekonfiguration in omuntad
-- Status: OFFEN
+- Status: ERLEDIGT
 - Priorität: P0
 - Bereich: Konsens, Node
 - Abhängigkeiten: Q7-003, SCALE-001f
 - Abnahme: omuntad führt den in der Laborengine geprüften Übergang (COMMIT/READY, Linie, Journal) Ende-zu-Ende im Mehrprozess-Netz aus, inklusive Absturz während des Übergangs.
-- Stand: nur in der Laborengine umgesetzt; der Node lehnt Größenänderungen ab.
-- Beleg: ausstehend
-- Restarbeit: Integration in node/logic.py und Genesis-Konfiguration.
+- Stand: Das separate Genesis-Profil `v32-aq7-live` übergibt die Konfiguration mit COMMIT des bisherigen und journalisiertem READY des neuen Quorums. Der Test ab Schritt 220 bestätigt den Wechsel von 28 auf 56 Sitze mit Absturz und Neustart von r0-g0 nach Freeze. Alle 56 lokalen Ledger stimmen für Freeze, Seal, Übergabe und Folgerunde überein. Verkleinerung auf 28 Sitze im Register geprüft. Kein WAN-Nachweis. Negativtests für Größenwechsel und Emission in allen drei Übergabephasen bestanden.
+- Beleg: [Geometrietest](tests/v32/test_live_aq7.py) [Genesis](src/omunta/core/genesis.py) [Journaltest](tests/v32/test_resize_journal.py) [Planer](src/omunta/v32/live.py) [Register](src/omunta/core/registry.py) [Knoten](src/omunta/node/logic.py) [SQLite-Test](tests/v32/test_resize_replay.py) [Snapshot-Prüfung](src/omunta/snapshot.py) [Konsensansicht](tests/v32/test_consensus_view.py) [Prozessprobe](tools/v32/process_resize.py) [Laufdaten](research/v32/scaling/live-aq7-28-56.json) [Anleitung](docs/v32/aq7/RECONFIGURATION.md)
+- Abnahmenachweis: `python tools/v32/process_resize.py` auf cbbb67a, 68,2 s ab Prozessstart inklusive Wiedergabe. 56 übereinstimmende Ledger, Geldmenge erhalten, kein Halt. Sieben Tests für Geometrie, Journal, SQLite und Checkpoints mit `python -m pytest -q tests/v32/test_live_aq7.py tests/v32/test_resize_journal.py tests/v32/test_resize_replay.py`.
+- Restarbeit: Keine für den geprüften Übergang. Größere Geometrien und Ausfallmatrix bleiben bei SCALE-001g und Q7-003.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-22
 
 ### Q7-003b – Wiederaufnahme nach Halt im 28er-Netz
 - Status: ERLEDIGT
@@ -590,7 +592,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Abnahme: Nach Halt durch h + 1 Ausfälle und Neustart eines Sitzes läuft das Netz in reproduzierbar begrenzter Zeit weiter; Ursache dokumentiert und getestet.
 - Stand: Im AQ7-Mehrprozesslauf hatte der zurückgekehrte Sitz dieselbe View und 20 frische Sitzmeldungen, blieb aber durch das unabhängige Startquorum gesperrt. Die 20 anderen Sitze scheitern am regionalen Quorum, das mit dem zurückgekehrten Sitz wieder erreichbar ist. Q7/AQ7 dürfen den eigenen berechtigten Sitz beim Start mit intaktem Ledger mitzählen. Die Aufholhöhe kommt weiter von authentifizierten Peers. Signaturjournalprüfung, Restore-Sperren und Konsensquorum bleiben wirksam.
 - Beleg: [Prozessmessungen für Q7 und AQ7](docs/v32/aq7/TEST_REPORT.md#q7-003b--wiederanlauf-und-partition-mit-28-guardians), [Regressionstest für beide Profile](tests/heal/test_operational.py), [Startfreigabe](docs/v19/PROTOCOL.md#8-consensus)
-- Restarbeit: keine für das geprüfte 28er-Szenario. Größere Netze und Live-Rekonfiguration bleiben in Q7-003a und SCALE-001g.
+- Restarbeit: keine für das geprüfte 28er-Szenario. Weitere Geometrien bleiben in SCALE-001g.
 - Verantwortlich: Entwicklung
 - Aktualisiert: 2026-12-18
 - Abnahmenachweis: [Sechs Neustarts und zwei 14/14-Partitionen im 29-Prozess-Netz](research/v32/scaling/q7-recovery-repeats.json) auf 9c70f94. Bei acht fehlenden Guardians sicherer Halt, nach Neustart eines Guardians 19,3 bis 293,9 s bis zu neuer Finalisierung auf allen erreichbaren Knoten. Beide Wiedervereinigungen erfolgreich. Kein abweichender zertifizierter Verlauf in den geprüften Historien.
@@ -974,11 +976,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Zulassung und öffentliche Freigabe
 - Abhängigkeiten: SYBIL-001, POCC-001, POCC-002
 - Abnahme: Dokumentierte Entscheidung über Vollbesetzung, Mehrfachmandate und Grenzen bei unbekannter gemeinsamer Kontrolle. Unabhängige Prüfung der Annahmen und WAN-Messungen zu ungleichen Strömen, Ausfällen, Prüfermehrheiten und tatsächlichen Kosten. Grenzen in der UI sichtbar (Ö4).
-- Stand: Gegenbeispiele und bedingte Laborgrenzen liegen vor. Kein Nachweis unabhängiger Betreiber, keine Freigabe für öffentliche Netze. Isolierter Planer für 7 × 4 feste Sitzpositionen mit höchstens einem Sitz je belegter Kontrollgruppe. Sechs volle Zyklen für 42 bis 97 Gruppen einschließlich Übergang zum Zyklusanfang geprüft. Jeder geplante Sitz ist an Kontrollgruppe, Einheit und Schlüssel gebunden. Falsche Vorbelegung, doppelte Nominierung und fehlende erneute Qualifikation stoppen den Übergang. Der Plan bindet auch die Warteliste und die absolute Wahlzahl an den Vorgänger. Umordnung unbesetzter Plätze und Sprünge über ganze Perioden werden abgelehnt. CLI prüft das gemeinsame Fehlerbudget vor der Ausgabe. Mit 15 Prüfern höchstens sieben Fehler, mit drei höchstens einer. Ungültige Eingaben liefern keinen Plan. Whitepaper, README und beide Statusseiten benennen die zusätzliche Vertrauensannahme und die Beschränkung auf isolierte Planung. PDF und Webfassung neu gebaut. Entscheidung im isolierten Modell (§19): ein gleichzeitiges Mandat je extern belegter Kontrollgruppe. Bei fehlender Zulassung keine Neubesetzung. 89 Tests bestanden. Das Beispiel mit 43 Gruppen ergibt 172 Wahlen je Zyklus. Neue Genesis v32-pocc-units wählt global je qualifizierter Plot-Einheit mit eigenem Sitzschlüssel, ohne Betreiberlabels, Regionsvorteil bei der Ziehung oder Kohortendeckel. Zwei Registry-Instanzen erreichen nach Freeze, Seal und READY denselben Zustand. Der ältere Kontrollgruppenplaner bleibt ein getrennter Vergleich. CLI weist Kohortenparameter, abweichende Prüferzahl und mehrere Plots im Einheitenprofil zurück. Genesis mit 28 Sitzen erstellt und verifiziert, 75 Regressionstests und drei CLI-Tests bestanden. Negativtests im neuen Profil prüfen geänderte Ticketbindung, abgelaufene Leistung, Sperrfrist und mehrere Plots. Weder Reihenfolge des Snapshots noch Anmelderegion verändert die Ziehung. Umkämpfte Wahl mit acht qualifizierten Einheiten aus derselben Anmelderegion. Sieben Gewinner übernehmen je eine andere Sitzregion, Platz acht bleibt Mitglied, alle 28 Sitze bleiben stimmberechtigt. Protokoll beschreibt Stichtagsbindung, globale Rangfolge, Sitzpriorität, Übergabe und Ausfallgrenzen der Einheitenwahl in beiden Sprachen. README enthält den geprüften Genesis-Aufruf. Website und neu gebautes Whitepaper unterscheiden das Konsensprofil ohne Eigentümerdaten vom externen Offline-Vergleich. §20 trennt feste Gewinner-IDs von unbekannten Betreiberanteilen. Unter gleichverteilter Rangfolge beträgt der Erwartungswert für A von N zugelassenen Einheiten bei k Neuvergaben kA/N. Keine Aussage über unabhängige Betreiber.
-- Beleg: [Konsenstest](tests/v32/test_unit_consensus.py), [Planer](tools/v32/plan_control_rotation.py), [Zyklustests](tests/v32/test_control_rotation.py), [Grenzen §§9–14 und 18](docs/v32/aq7/SYBIL_RESISTANCE.md), [Ö4](docs/v32/FREIGABE.md)
-- Restarbeit: Anteil gemeinsam kontrollierter Kapazität als unbekannt behandeln, Ausfallannahmen und Wechsel unter Last prüfen, unabhängige Prüfung und WAN-Messprotokolle mit Ausfall- und Kostendaten bei unbekannter Kontrolle einholen, UI prüfen.
+- Stand: Gegenbeispiele und bedingte Laborgrenzen liegen vor. Kein Nachweis unabhängiger Betreiber, keine Freigabe für öffentliche Netze. Isolierter Planer für 7 × 4 feste Sitzpositionen mit höchstens einem Sitz je belegter Kontrollgruppe. Sechs volle Zyklen für 42 bis 97 Gruppen einschließlich Übergang zum Zyklusanfang geprüft. Jeder geplante Sitz ist an Kontrollgruppe, Einheit und Schlüssel gebunden. Falsche Vorbelegung, doppelte Nominierung und fehlende erneute Qualifikation stoppen den Übergang. Der Plan bindet auch die Warteliste und die absolute Wahlzahl an den Vorgänger. Umordnung unbesetzter Plätze und Sprünge über ganze Perioden werden abgelehnt. CLI prüft das gemeinsame Fehlerbudget vor der Ausgabe. Mit 15 Prüfern höchstens sieben Fehler, mit drei höchstens einer. Ungültige Eingaben liefern keinen Plan. Whitepaper, README und beide Statusseiten benennen die zusätzliche Vertrauensannahme und die Beschränkung auf isolierte Planung. PDF und Webfassung neu gebaut. Entscheidung im isolierten Modell (§19): ein gleichzeitiges Mandat je extern belegter Kontrollgruppe. Bei fehlender Zulassung keine Neubesetzung. 89 Tests bestanden. Das Beispiel mit 43 Gruppen ergibt 172 Wahlen je Zyklus. Neue Genesis v32-pocc-units wählt global je qualifizierter Plot-Einheit mit eigenem Sitzschlüssel, ohne Betreiberlabels, Regionsvorteil bei der Ziehung oder Kohortendeckel. Zwei Registry-Instanzen erreichen nach Freeze, Seal und READY denselben Zustand. Der ältere Kontrollgruppenplaner bleibt ein getrennter Vergleich. CLI weist Kohortenparameter, abweichende Prüferzahl und mehrere Plots im Einheitenprofil zurück. Genesis mit 28 Sitzen erstellt und verifiziert, 75 Regressionstests und drei CLI-Tests bestanden. Negativtests im neuen Profil prüfen geänderte Ticketbindung, abgelaufene Leistung, Sperrfrist und mehrere Plots. Weder Reihenfolge des Snapshots noch Anmelderegion verändert die Ziehung. Umkämpfte Wahl mit acht qualifizierten Einheiten aus derselben Anmelderegion. Sieben Gewinner übernehmen je eine andere Sitzregion, Platz acht bleibt Mitglied, alle 28 Sitze bleiben stimmberechtigt. Protokoll beschreibt Stichtagsbindung, globale Rangfolge, Sitzpriorität, Übergabe und Ausfallgrenzen der Einheitenwahl in beiden Sprachen. README enthält den geprüften Genesis-Aufruf. Website und neu gebautes Whitepaper unterscheiden das Konsensprofil ohne Eigentümerdaten vom externen Offline-Vergleich. §20 trennt feste Gewinner-IDs von unbekannten Betreiberanteilen. Unter gleichverteilter Rangfolge beträgt der Erwartungswert für A von N zugelassenen Einheiten bei k Neuvergaben kA/N. Keine Aussage über unabhängige Betreiber. Die Konsensansicht kennzeichnet gemeinsame Kontrolle für alle PoCC-Profile als unbekannt und warnt vor Mehrfachmandaten. Chromium prüft den deutschen und englischen Hinweis mit der Konsensansicht des Einheitenprofils.
+- Beleg: [Konsenstest](tests/v32/test_unit_consensus.py), [Planer](tools/v32/plan_control_rotation.py), [Zyklustests](tests/v32/test_control_rotation.py), [Grenzen §§9–14 und 18](docs/v32/aq7/SYBIL_RESISTANCE.md), [Ö4](docs/v32/FREIGABE.md) [Explorer](src/omunta/explorer/static/app.js) [Browsertest](tests/v32/test_explorer_operator.py)
+- Restarbeit: Ausfallannahmen und Wechsel unter Last prüfen, unabhängige Prüfung und WAN-Messungen zu Strömen, Prüfermehrheiten, Ausfällen und Kosten einholen.
 - Verantwortlich: Projektleitung und unabhängige Prüfung
-- Aktualisiert: 2026-12-19
+- Aktualisiert: 2026-12-22
 
 ### VAULT-001 – Vom lokalen Modell zum privaten Mehrprozess-Testnetz
 - Status: IN_ARBEIT
@@ -1054,16 +1056,17 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-18
 
 ### VAULT-001e – Namenskollision `Vault` auflösen
-- Status: OFFEN
+- Status: ERLEDIGT
 - Priorität: P3
 - Bereich: Tresor, Heal
 - Abhängigkeiten: keine
 - Abnahme: Checkpoint-Ablage (`heal/service.py::Vault`) und Dokumententresor tragen unterscheidbare Namen; Tests und Doku angepasst; keine Verhaltensänderung.
-- Stand: beide heißen `Vault`, Module getrennt
-- Beleg: [docs/v32/HEAL_UND_TRESOR_BESTAND.md](docs/v32/HEAL_UND_TRESOR_BESTAND.md)
-- Restarbeit: Umbenennung nach Abstimmung mit dem parallelen Thread (Heal-Code).
+- Stand: Die Heal-Ablage heißt CheckpointStore. Der bisherige Import bleibt ein Alias. Laborwerkzeuge und Tests nutzen den neuen Namen. Deutsche und englische Bestandsaufnahme und Recovery-Dokumentation aktualisiert.
+- Beleg: [docs/v32/HEAL_UND_TRESOR_BESTAND.md](docs/v32/HEAL_UND_TRESOR_BESTAND.md) [CheckpointStore](src/omunta/heal/service.py) [Recovery](docs/v028/RECOVERY-INTEGRATION.md)
+- Restarbeit: keine
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-17
+- Aktualisiert: 2026-12-22
+- Abnahmenachweis: 327 bestanden mit `python -m pytest -q tests/heal tests/v28/test_q7_heal_integration.py tests/v32/test_heal_vault.py`.
 
 ### VAULT-002 – Löschen und Wiederherstellung
 - Status: OFFEN
@@ -1083,11 +1086,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: UI
 - Abhängigkeiten: keine
 - Abnahme: Grafische Abläufe für Ersteinrichtung, Testnet-Beitritt, Wallet-Verknüpfung, Service-Pool, Bewerbung, Auszahlung, Backup, Wiederherstellung und Tresor; DE/EN, Dark/Light, mobil, Tastatur; Netztrennung; Anzeige von Geometrie, Mindeststimmen, Wartegründen, Beträgen; unbekannte Zahlen als unbekannt; automatisierte Browsertests.
-- Stand: Explorer, Operator-UI und Tresorseite vorhanden. Die Wallet zeigt beim Entsperren den verschlüsselten letzten Stand mit Erfassungszeit und Registerschritt. Die Zahlungsplanung verwendet ausschließlich frisch geprüfte Coins.
-- Beleg: [Vorschaudaten](tests/ux/test_balance_preview.py), [Anzeige](tests/ux/wan_balance.cjs)
+- Stand: Explorer, Operator-UI und Tresorseite vorhanden. Die Wallet zeigt beim Entsperren den verschlüsselten letzten Stand mit Erfassungszeit und Registerschritt. Die Wallet prüft das öffentliche Register im Hintergrund und zeigt Empfangsadressen sowie bis zu 30 verschlüsselt gespeicherte Vorgänge nach dem Entsperren. Eingänge zeigen die erste lokale Prüfung. Filter trennen Ausgänge, Eingänge, Nachrichten und Betreiber-Auszahlungen. Die Zahlungsplanung verwendet ausschließlich frisch geprüfte Coins.
+- Beleg: [Vorschaudaten](tests/ux/test_balance_preview.py), [Anzeige](tests/ux/wan_balance.cjs), [Verlauf](tests/ux/test_wallet_activity.py), [Browsertest](tests/ux/wallet_browser.py)
 - Restarbeit: Ersten Abruf bei leerem Cache und Netzverzögerungen im Feld messen. Übrige Bedienabläufe prüfen.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-20
+- Aktualisiert: 2026-12-22
 
 ### UX-001a – Web-Apps neu gestaltet: Designsystem, einfache Sprache, DE/EN
 - Status: IN_PRUEFUNG
@@ -1143,16 +1146,17 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Aktualisiert: 2026-12-17
 
 ### PERF-001a – Lokale Messreihe mit echter Kryptografie
-- Status: IN_ARBEIT
+- Status: ERLEDIGT
 - Priorität: P1
 - Bereich: Leistung
 - Abhängigkeiten: SCALE-001a
 - Abnahme: Reproduzierbarer Workload, Messung vor und nach Änderungen, begrenzte Ressourcen.
-- Stand: 100 serielle Wallet-Zahlungen mit Einzelzeiten für Annahme und lokale Finalität gemessen.
-- Beleg: [WAN-Lauf 02](research/v32/field/wan-02/README.md)
-- Restarbeit: Kontrollierte Vorher-Nachher-Messung mit Ressourcenlimits und reproduzierbarem Lastgenerator.
+- Stand: 100 serielle Wallet-Zahlungen mit Einzelzeiten für Annahme und lokale Finalität gemessen. Begrenzte AQ7-Messung mit echten ML-DSA-65-Signaturen, SQLite und festen Sitzgrößen. Eine Aufwärmrunde, danach standardmäßig 100 Blöcke. Je 100 Blöcke mit 28 und 56 Sitzen vor und nach den Explorer- und Heal-Änderungen gemessen. Keine Aussage zur WAN-Leistung. Die Reproduktion nutzt auf dev verfügbare Revisionen. Alle vier Kombinationen liefen zur Kontrolle mit je einem Messblock.
+- Beleg: [WAN-Lauf 02](research/v32/field/wan-02/README.md), [Messskript](tools/v32/local_finality.py) [Messprotokoll und Reproduktion](research/v32/scaling/local-finality.md)
+- Restarbeit: keine
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-19
+- Aktualisiert: 2026-12-22
+- Abnahmenachweis: Vier vollständige Läufe, 400 Messwerte mit Zeitverteilung, CPU, RSS und Zertifikatsgrößen in [Rohdaten](research/v32/scaling/local-finality.json).
 
 ### WAN-003 – Blockierte Sitzübergabe und Ausfälle im privaten Testnetz
 - Status: IN_ARBEIT
@@ -1356,11 +1360,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Dokumentation
 - Abhängigkeiten: RELEASE-001g
 - Abnahme: Englisches Whitepaper von Joshua Pond über das Gesamtsystem (Zahlungen, AQ7, Kryptografie, Zulassung/Sybil, Geldpolitik, Vergütung, Heal, Grenzen, Status); jede Zahl aus Code oder verlinktem Bericht; ungelöste Probleme ausdrücklich benannt; reproduzierbarer Build als Web- und PDF-Fassung.
-- Stand: Forschungsentwurf 2.0, fünf Seiten. AQ7 für 28 Sitze, PoCC-Labor und Testnetz getrennt. 106 gespeicherte Transaktionen auf zwei VPS bei Schritt 466 verglichen. [Messprotokoll](research/v32/field/wan-04/README.md). HTML mit Pandoc und KaTeX, PDF mit Tectonic.
+- Stand: Neue Quellenverweise in Veröffentlichungen verwenden GitLab mit vollständiger Commit-ID. Archivierte PDFs bleiben unverändert. Forschungsentwurf 2.0, fünf Seiten. AQ7 für 28 Sitze, PoCC-Labor und Testnetz getrennt. 106 gespeicherte Transaktionen auf zwei VPS bei Schritt 466 verglichen. [Messprotokoll](research/v32/field/wan-04/README.md). HTML mit Pandoc und KaTeX, PDF mit Tectonic.
 - Beleg: [Whitepaper-Quelle](docs/whitepaper/omunta-whitepaper.md), [LaTeX-Quelle](docs/whitepaper/omunta-whitepaper.tex), [PDF](site/whitepaper/omunta-whitepaper.pdf), [Build](tools/whitepaper/build.py)
 - Restarbeit: Fachliche Durchsicht durch den Eigentümer; externe Begutachtung; Markdown- und LaTeX-Fassung bei Änderungen gemeinsam nachziehen.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-20
+- Aktualisiert: 2026-12-22
 
 ### DOC-003 – Englische Fassungen der aktuellen Dokumentation
 - Status: IN_PRUEFUNG
@@ -1392,11 +1396,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Kommunikation
 - Abhängigkeiten: DOC-002, RELEASE-001c
 - Abnahme: Statische Seite DE/EN ohne Cookies, Tracking und Fremdressourcen; Inhalte nur informierend (kein Verkauf, keine Spenden, keine Kursangaben); klarer Ausschluss von Token-Verkauf und Handel; Datenschutzhinweis; Whitepaper online und als PDF; hell/dunkel und mobil geprüft; Sicherheitsheader.
-- Stand: [site/](site/) mit Startseite DE und EN, Whitepaper-Seite, 404, `_headers` (CSP nur `self`) und Betriebsanleitung. Logo und Einstiegstext der bisherigen Seite übernommen. Sichtprüfung per Chromium in hell, dunkel und 390 px Breite ohne Konsolenfehler oder fehlende Ressourcen. Ein Impressum ist auf Wunsch des Eigentümers nicht enthalten; ob die Seite als rein private Information davon befreit ist, ist eine Rechtsfrage (RELEASE-001e). Inhalte des Statusentwurfs RELEASE-001c übernommen.
+- Stand: GitLab ist das öffentliche Quellcodeziel. Der [Portaltest](tests/test_testnet_portal.py) prüft in beiden Sprachen die getrennten Ziele für Diskussionen, Fehlermeldungen und vertrauliche Sicherheitsberichte. Die Sitemap führt die kanonischen Seiten mit Sprachalternativen. Die separate Sitemap des Explorers nennt nur die Startseite. Das Forum bleibt außerhalb des Suchindex. [site/](site/) mit Startseite DE und EN, Whitepaper-Seite, 404, `_headers` (CSP nur `self`) und Betriebsanleitung. Logo und Einstiegstext der bisherigen Seite übernommen. Sichtprüfung per Chromium in hell, dunkel und 390 px Breite ohne Konsolenfehler oder fehlende Ressourcen. Inhalte des Statusentwurfs RELEASE-001c übernommen.
 - Beleg: [site/index.html](site/index.html), [site/en/index.html](site/en/index.html), [site/README.md](site/README.md)
-- Restarbeit: Eigentümer prüft Texte; Hosting entscheiden (empfohlen Cloudflare Pages statt eigener IP); Veröffentlichung durch den Eigentümer.
+- Restarbeit: Suchmaschinenstatus und Indexabdeckung nach erneuter Einreichung beobachten.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-18
+- Aktualisiert: 2026-12-22
 
 ### FUTURE-001 – Omunta eCash
 - Status: VERSCHOBEN
@@ -1427,6 +1431,57 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-22 | Q7-003 | IN_ARBEIT | Live-Übergabe auf 56 Sitze im Loopback-Netz mit Neustart bestätigt (Q7-003a). | Statische 56er-Ausfallmatrix wiederholen. Zwei frühere Läufe blieben unter drei Schritten in 600 Sekunden. Weitere Stufen benötigen größere Beleg- und Zertifikatsgrenzen. |
+| 2026-12-22 | Q7-003a | ERLEDIGT | Negativtests für Größenwechsel und Emission in allen drei Übergabephasen bestanden. | Keine für den geprüften Übergang. Größere Geometrien und Ausfallmatrix bleiben bei SCALE-001g und Q7-003. |
+| 2026-12-22 | Q7-003a | IN_ARBEIT | Nach der Übergabe ist die Phasensperre aufgehoben. | Negativtests für gesperrte Zwischenphasen abschließen. |
+| 2026-12-22 | Q7-003a | IN_ARBEIT | Übergabe mit gleichzeitiger Emission abgelehnt. | Negativtests für gesperrte Zwischenphasen abschließen. |
+| 2026-12-22 | Q7-003a | IN_ARBEIT | Seal mit gleichzeitiger Emission abgelehnt. | Negativtests für gesperrte Zwischenphasen abschließen. |
+| 2026-12-22 | Q7-003a | IN_ARBEIT | Freeze mit gleichzeitiger Emission abgelehnt. | Negativtests für gesperrte Zwischenphasen abschließen. |
+| 2026-12-22 | Q7-003a | IN_ARBEIT | Alle Sprünge über Zwischenstufen sind in beiden Richtungen negativ getestet. | Negativtests für gesperrte Zwischenphasen abschließen. |
+| 2026-12-22 | Q7-003a | IN_ARBEIT | Gleiche Ausgangs- und Zielgröße werden auf jeder Stufe abgelehnt. | Negativtests für gesperrte Zwischenphasen abschließen. |
+| 2026-12-22 | Q7-003a | IN_ARBEIT | Neulauf auf cbbb67a einschließlich Wiedergabe 68,2 Sekunden ab Prozessstart. Verkleinerung im Register geprüft. Grenzen und Versuchsparameter zweisprachig dokumentiert. | Negativtests für gesperrte Zwischenphasen abschließen. |
+| 2026-12-22 | Q7-003a | IN_ARBEIT | 56 Daemons auf Loopback bestätigten Freeze, Seal, Übergabe 28 → 56 und Folgerunde. r0-g0 wurde nach Freeze beendet und neu gestartet. Alle 56 Ledger stimmten bei der Wiedergabe überein. | Reproduktion und Grenzen dokumentieren. |
+| 2026-12-22 | Q7-003a | IN_ARBEIT | Ein signierter Snapshot nach dem Versiegeln rekonstruiert auch ohne lokalen Vorschlag die READY-Anfrage. Der geprüfte Nachfolger wird bis zum nächsten Schritt zwischengespeichert. | Live-Übergabe, Absturz und Wiederanlauf im Mehrprozessnetz prüfen. |
+| 2026-12-22 | Q7-003 | IN_ARBEIT | Alt-Commit aus v028 §8 mit beiden Profilen wiederholt. v32-aq7-live hält vor der Buchung eines gültig signierten Widerspruchs zur versiegelten Bindung, auch nach SQLite-Neustart. Das bisherige Profil bleibt unverändert. | Q7-003a und Ausfallmatrix mit 56 Sitzen. Zweiter statischer Lauf blieb ebenfalls unter drei Schritten in 600 Sekunden. |
+| 2026-12-22 | Q7-003a | IN_ARBEIT | Konsens-API und Explorer zeigen die Übergabephase des Live-Profils. Fünf Ansichts- und Browsertests bestanden. | Live-Übergabe, Absturz und Wiederanlauf im Mehrprozessnetz prüfen. |
+| 2026-12-22 | Q7-003 | IN_ARBEIT | Die zweite Messung zeigte wiederholte Verarbeitung von Endpunktmeldungen im dichten Netz. Weiterleitung unter v24 auf den konfigurierten Fächer begrenzt, Ursprung sendet weiter an alle direkten Peers. | Q7-003a, 56er-Prozessnetz und Alt-Commit-Prüfung. |
+| 2026-12-22 | Q7-003 | IN_ARBEIT | Auf vier CPU-Kernen erreichten alle 57 Prozesse innerhalb von 600 Sekunden nur einen statt drei Schritten. Der Knoten speichert jetzt bis zu 1.024 geprüfte öffentliche Schlüssel-IDs für die wiederholte Einordnung der Peers. | Q7-003a, 56er-Prozessnetz und Alt-Commit-Prüfung. |
+| 2026-12-22 | Q7-003a | IN_ARBEIT | Der Snapshot-Test bestätigt die Wiederherstellung von 56 Sitzen nach erneutem Öffnen. Fremde Nachfolger und Größenänderungen ohne Live-Profil werden abgelehnt. Lokale Checkpoints verwenden das Heal-Limit, Netzrahmen bleiben unverändert. | Live-Übergabe, Absturz und Wiederanlauf im Mehrprozessnetz prüfen. |
+| 2026-12-22 | Q7-003a | IN_ARBEIT | 84 signierte Anträge im Labor, versiegelte Übergabe, 28 gespeicherte READY-Stimmen, Neustart eines Nachfolgers und erneutes Replay bis zur identischen Zustandswurzel bestanden. | Live-Übergabe, Absturz und Wiederanlauf im Mehrprozessnetz prüfen. |
+| 2026-12-22 | Q7-003a | IN_ARBEIT | Der Knoten hält Frei- und Übergabeschritte getrennt von Emission und Zahlungen und wartet auf READY der neuen Konfiguration. Ausstehende Belege bleiben vorgemerkt. | Live-Übergabe, Absturz und Wiederanlauf im Mehrprozessnetz prüfen. |
+| 2026-12-22 | Q7-003a | IN_ARBEIT | Die Zielstufe muss den genesisgebundenen Belegrahmen tragen. Die CLI begrenzt den Standard für Live-Netze auf eine Aufgabe. Ab 196 Sitzen fehlt weiterhin der skalierte Belegtransport. | Mehrprozesslauf und größere Geometrien mit SCALE-001f prüfen. |
+| 2026-12-22 | Q7-003a | IN_ARBEIT | Der erste Rückstufungstest scheiterte am fehlenden Phasenprüfer. Das Register erzwingt nun eigenständige Schritte für Freeze, Seal und Übergabe. | Live-Übergabe, Absturz und Wiederanlauf im Mehrprozessnetz prüfen. |
+| 2026-12-22 | Q7-003a | IN_ARBEIT | 56 → 28 nach sechs bestätigten Engpässen geprüft. Die erste Runde prüft die alte Sitzliste und vergütet fortgeführte Mandate auch nach Sitzwechsel. | Live-Übergabe, Absturz und Wiederanlauf im Mehrprozessnetz prüfen. |
+| 2026-12-22 | Q7-003a | IN_ARBEIT | Registertest 28 → 56 mit synthetischem Zulassungspool bestanden. Altes READY-Teilquorum abgelehnt, alte Konfiguration erhalten und nächste Runde geprüft. | Live-Übergabe, Absturz und Wiederanlauf im Mehrprozessnetz prüfen. |
+| 2026-12-22 | Q7-003a | IN_ARBEIT | Der Controller bewertet aufeinanderfolgende Wahlstichtage und plant nur vollständige Nachfolgebesetzungen mit globaler Kohortengrenze. | Live-Übergabe, Absturz und Wiederanlauf im Mehrprozessnetz prüfen. |
+| 2026-12-22 | Q7-003a | IN_ARBEIT | SQLite bindet die READY-Erklärung an den Schritt. Nach Neustart liefert der Unterzeichner dieselbe Signatur und lehnt widersprüchliche Erklärungen ab. | Live-Übergabe, Absturz und Wiederanlauf im Mehrprozessnetz prüfen. |
+| 2026-12-22 | Q7-003a | IN_ARBEIT | Das explizite Forschungsprofil v32-aq7-live bindet die Regel an die Genesis und prüft Kohortengrenze und Lieferlimit an der kleinsten Stufe. | Live-Übergabe, Absturz und Wiederanlauf im Mehrprozessnetz prüfen. |
+| 2026-12-22 | Q7-003a | IN_ARBEIT | Kanonische Geometrien und benachbarte Größen für die Live-Übergabe geprüft. Alle acht Stufenwechsel in beiden Richtungen getestet. | Live-Übergabe, Absturz und Wiederanlauf im Mehrprozessnetz prüfen. |
+| 2026-12-22 | PAY-001h | IN_PRUEFUNG | Zehn Laborfälle mit 30 Annahmezeiten dokumentiert. | Die konkrete Ursache in WAN-Slots 37–39 anhand von Empfang und Vorschlagszeit pro Registerstand prüfen. |
+| 2026-12-22 | PAY-001h | IN_ARBEIT | Der Test misst pro Betreiber und Registerstand die tatsächliche Annahmezeit relativ zum Vorschlagsbeginn mit einer monotonen Uhr. | Empfang und Vorschlagszeit pro Registerstand korrelieren. Gebührenlast und Claims getrennt variieren, Latenzgruppen, Vergütung und Inaktivitätszähler vergleichen. Keine Wiederverwendung veralteter Quittungen. |
+| 2026-12-22 | PAY-001h | IN_ARBEIT | Ein eigener Gebührenschritt entwertet wie ein Claim alle drei Quittungen. In vier Varianten zählen nur die vor dem Vorschlag erneuerten Lieferungen. | Empfang und Vorschlagszeit pro Registerstand korrelieren. Gebührenlast und Claims getrennt variieren, Latenzgruppen, Vergütung und Inaktivitätszähler vergleichen. Keine Wiederverwendung veralteter Quittungen. |
+| 2026-12-22 | PAY-001h | IN_ARBEIT | Eine zertifizierte Zahlung mit Gebührenaufnahme in der Runde lässt alle drei Quittungen gültig. | Empfang und Vorschlagszeit pro Registerstand korrelieren. Gebührenlast und Claims getrennt variieren, Latenzgruppen, Vergütung und Inaktivitätszähler vergleichen. Keine Wiederverwendung veralteter Quittungen. |
+| 2026-12-22 | PAY-001h | IN_ARBEIT | Bei simulierten Eingängen 1 ms vor und nach dem Stichtag enthält ein zweiter Vorschlag auf demselben Stand alle drei Lieferungen. | Empfang und Vorschlagszeit pro Registerstand korrelieren. Gebührenlast und Claims getrennt variieren, Latenzgruppen, Vergütung und Inaktivitätszähler vergleichen. Keine Wiederverwendung veralteter Quittungen. |
+| 2026-12-22 | PAY-001h | IN_ARBEIT | Der Test stellt einen aus einem echten Labor-Claim entstandenen Coin für den Zahlungsversuch bereit. | Empfang und Vorschlagszeit pro Registerstand korrelieren. Gebührenlast und Claims getrennt variieren, Latenzgruppen, Vergütung und Inaktivitätszähler vergleichen. Keine Wiederverwendung veralteter Quittungen. |
+| 2026-12-22 | PAY-001h | IN_ARBEIT | Im Labor kommen Nachlieferungen 1 ms nach dem Vorschlag an. Der Knoten nimmt sie an, der bestehende Vorschlag bleibt unverändert. | Empfang und Vorschlagszeit pro Registerstand korrelieren. Gebührenlast und Claims getrennt variieren, Latenzgruppen, Vergütung und Inaktivitätszähler vergleichen. Keine Wiederverwendung veralteter Quittungen. |
+| 2026-12-22 | PAY-001h | IN_ARBEIT | Die fünf Laborfälle verwenden jetzt den regulären Vorschlag des Ledgers. | Empfang und Vorschlagszeit pro Registerstand korrelieren. Gebührenlast und Claims getrennt variieren, Latenzgruppen, Vergütung und Inaktivitätszähler vergleichen. Keine Wiederverwendung veralteter Quittungen. |
+| 2026-12-22 | PAY-001h | IN_ARBEIT | Die Einzelgutschriften ergeben exakt das ausgezahlte Full-Node-Budget. | Empfang und Vorschlagszeit pro Registerstand korrelieren. Gebührenlast und Claims getrennt variieren, Latenzgruppen, Vergütung und Inaktivitätszähler vergleichen. Keine Wiederverwendung veralteter Quittungen. |
+| 2026-12-22 | PAY-001h | IN_ARBEIT | Die Gutschriften entsprechen je Betreiber der Summe aus Guthaben- und Reserveänderung. | Empfang und Vorschlagszeit pro Registerstand korrelieren. Gebührenlast und Claims getrennt variieren, Latenzgruppen, Vergütung und Inaktivitätszähler vergleichen. Keine Wiederverwendung veralteter Quittungen. |
+| 2026-12-22 | PAY-001h | IN_ARBEIT | Vor der Runde stimmen gespeicherte und aktive Quittungsschlüssel überein, nach Abrechnung ist der Speicher leer. | Empfang und Vorschlagszeit pro Registerstand korrelieren. Gebührenlast und Claims getrennt variieren, Latenzgruppen, Vergütung und Inaktivitätszähler vergleichen. Keine Wiederverwendung veralteter Quittungen. |
+| 2026-12-22 | PAY-001h | IN_ARBEIT | Der Claim entfernt alle drei vorher gespeicherten Lieferungen auch aus SQLite. | Empfang und Vorschlagszeit pro Registerstand korrelieren. Gebührenlast und Claims getrennt variieren, Latenzgruppen, Vergütung und Inaktivitätszähler vergleichen. Keine Wiederverwendung veralteter Quittungen. |
+| 2026-12-22 | PAY-001h | IN_ARBEIT | Veraltete Quittungen erhöhen den Fehlzähler um eins, rechtzeitig erneuerte setzen ihn auf null. | Empfang und Vorschlagszeit pro Registerstand korrelieren. Gebührenlast und Claims getrennt variieren, Latenzgruppen, Vergütung und Inaktivitätszähler vergleichen. Keine Wiederverwendung veralteter Quittungen. |
+| 2026-12-22 | PAY-001h | IN_ARBEIT | Der Dienstzähler steigt ausschließlich bei bestätigten Lieferungen. | Empfang und Vorschlagszeit pro Registerstand korrelieren. Gebührenlast und Claims getrennt variieren, Latenzgruppen, Vergütung und Inaktivitätszähler vergleichen. Keine Wiederverwendung veralteter Quittungen. |
+| 2026-12-22 | PAY-001h | IN_ARBEIT | Alle drei Zuweisungen zählen je einmal, unabhängig von der Zahl erneuerter Quittungen. | Empfang und Vorschlagszeit pro Registerstand korrelieren. Gebührenlast und Claims getrennt variieren, Latenzgruppen, Vergütung und Inaktivitätszähler vergleichen. Keine Wiederverwendung veralteter Quittungen. |
+| 2026-12-22 | PAY-001h | IN_ARBEIT | Auch der Zwischenfall mit zwei erneuerten Quittungen ist geprüft. Genau zwei von drei Diensten werden bezahlt. | Empfang und Vorschlagszeit pro Registerstand korrelieren. Gebührenlast und Claims getrennt variieren, Latenzgruppen, Vergütung und Inaktivitätszähler vergleichen. Keine Wiederverwendung veralteter Quittungen. |
+| 2026-12-22 | PERF-001a | ERLEDIGT | Die Reproduktion nutzt auf dev verfügbare Revisionen. Alle vier Kombinationen liefen zur Kontrolle mit je einem Messblock. | keine |
+| 2026-12-22 | PERF-001a | ERLEDIGT | Je 100 Blöcke mit 28 und 56 Sitzen vor und nach den Explorer- und Heal-Änderungen gemessen. Keine Aussage zur WAN-Leistung. | keine |
+| 2026-12-22 | PERF-001a | IN_ARBEIT | Begrenzte AQ7-Messung mit echten ML-DSA-65-Signaturen, SQLite und festen Sitzgrößen. Eine Aufwärmrunde, danach standardmäßig 100 Blöcke. | Vorher-/Nachher-Messwerte dokumentieren. |
+| 2026-12-22 | VAULT-001e | ERLEDIGT | Deutsche und englische Bestandsaufnahme und Recovery-Dokumentation aktualisiert. | keine |
+| 2026-12-22 | VAULT-001e | IN_ARBEIT | Die Heal-Ablage heißt CheckpointStore. Der bisherige Import bleibt ein Alias. Laborwerkzeuge und Tests nutzen den neuen Namen. | Benennung in der Dokumentation angleichen. |
+| 2026-12-22 | SYBIL-002 | IN_ARBEIT | Chromium prüft den deutschen und englischen Hinweis mit der Konsensansicht des Einheitenprofils. | Ausfallannahmen und Wechsel unter Last prüfen, unabhängige Prüfung und WAN-Messungen zu Strömen, Prüfermehrheiten, Ausfällen und Kosten einholen. |
+| 2026-12-22 | SYBIL-002 | IN_ARBEIT | Die Konsensansicht kennzeichnet gemeinsame Kontrolle für alle PoCC-Profile als unbekannt und warnt vor Mehrfachmandaten. | Ausfallannahmen und Wechsel unter Last prüfen, unabhängige Prüfung und WAN-Messungen zu Strömen, Prüfermehrheiten, Ausfällen und Kosten einholen. UI-Test ergänzen. |
+| 2026-12-22 | PAY-001e | ERLEDIGT | Chromium prüft den echten Explorer-Proxy mit synthetischen Knotenantworten und fehlender Historie. | keine |
+| 2026-12-22 | PAY-001e | IN_ARBEIT | Explorer zeigt Status, letzte beobachtete Aufgabe, geplanten Slot, bestätigte Arbeit, abrufbares Guthaben, Reserve und lokale Diagnose. Fehlende Beobachtungen bleiben unbekannt. | Browsertest einchecken. |
 | 2026-12-22 | WEB-002 | IN_PRUEFUNG | Docker-Hintergrundstart und signierte Auszahlungsregel geprüft. ARM64-Beobachter nach VM-Neustart wieder aktiv. | Physische Neustarts unter den unterstützten Systemen. |
 | 2026-12-22 | WAN-003 | IN_ARBEIT | Übergabe in Registereintrag 860 auf zwei Replikaten bestätigt, danach 104 lückenlose Slots. | Archivgrenze und Dauerlauf. |
 | 2026-12-22 | WAN-003 | IN_ARBEIT | Spät archivierte Belege für die Sitzübergabe nutzen. Größe offener Belege für die lokale Auswahl zwischenspeichern. | Gemischter Betrieb und Archivgrenze im WAN. |
@@ -1434,6 +1489,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-21 | WAN-003 | IN_ARBEIT | Schritt 804 untersucht, Coin-Timer begrenzt und Wiederanlauf ergänzt. | Dauerlast und unabhängige WAN-Replikation offen. |
 | 2026-12-20 | DOC-002 | IN_PRUEFUNG | Whitepaper 2.0 mit Labor-, Zahlungs- und Wahlmessungen. | Unabhängige Begutachtung und Langzeittest. |
 | 2026-12-20 | WAN-003 | IN_ARBEIT | Blockade bei Schritt 426 reproduziert, Antragswarteschlange und Zeitsteuerung korrigiert. | Dauerlauf und weitere Wahlen. |
+| 2026-12-22 | WEB-001 | IN_PRUEFUNG | Veraltete GitHub-Discussions-Erwartung im Portaltest durch Forum, GitLab und vertraulichen Meldeweg ersetzt. Beide Prüfsummenlisten aktualisiert. | Indexabdeckung beobachten. |
+| 2026-12-22 | WEB-001 | IN_PRUEFUNG | Eigene robots.txt und Sitemap für die Explorer-Domain, ohne individuelle Zahlungs- oder Adress-URLs. | Öffentlichen Abruf kontrollieren. |
+| 2026-12-22 | WEB-001 | IN_PRUEFUNG | GitLab ist das öffentliche Quellcodeziel. Die Sitemap führt die kanonischen Seiten mit Sprachalternativen. Das Forum bleibt außerhalb des Suchindex. | Öffentliche Links nach Veröffentlichung prüfen. |
+| 2026-12-22 | DOC-002 | IN_PRUEFUNG | Neue Quellenverweise in Veröffentlichungen verwenden GitLab mit vollständiger Commit-ID. Archivierte PDFs bleiben unverändert. | Öffentliche Links nach Veröffentlichung prüfen. |
+| 2026-12-22 | UX-001 | IN_PRUEFUNG | Wiederanlauf und Zahlungsübersicht geprüft, Chromium und WebKit mit Testdaten. | Feldmessung nach längerer Pause. |
 | 2026-12-20 | UX-001 | IN_PRUEFUNG | Verschlüsselte Kontostandvorschau beim Öffnen, auch bei verzögertem Register. | Feldmessung und übrige Bedienabläufe. |
 | 2026-12-20 | WEB-002 | IN_PRUEFUNG | Explorer auf explorer.omunta.org umgestellt. | Desktop-Tests und parallele Beitritte. |
 | 2026-12-20 | WEB-002 | IN_PRUEFUNG | Genesis mit dem ersten Registerschritt verknüpft und Explorer-Dateien versioniert. | Desktop-Tests und parallele Beitritte. |

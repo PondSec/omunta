@@ -39,9 +39,8 @@ non-reproducible single case BASE-001f), see [research/v32/BASELINE.md](../../re
 | CLI split/join/store/get | `test_cli_split_join_store_get` | green |
 
 **Separation of the Heal checkpoint store and the document vault:** the checkpoint store is in
-`src/omunta/heal/service.py` (class `Vault`), the document vault in `src/omunta/research/vault*.py` and
-`storage_market.py`. The implementations are separate, but the same name `Vault` for both is easy to confuse;
-renaming is recorded as VAULT-001e.
+`src/omunta/heal/service.py` (class `CheckpointStore`), the document vault in `src/omunta/research/vault*.py` and
+`storage_market.py`. The old import name `Vault` remains an alias for historical Heal scripts.
 
 **Not present** (confirmed): vault service in the node, storing and retrieving via the wallet side, a time limit for
 repairs, holder selection via proof-of-space tickets (VAULT-001b, POCC-001).

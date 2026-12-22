@@ -33,8 +33,9 @@ The pages use absolute paths (`/assets/…`), so serve the folder at the root of
 * **Cloudflare Pages** (recommended, the site no longer depends on a home IP):
   connect the repository, build command empty, output directory `site`,
   production branch `main`. `_headers` is applied automatically.
-* **GitHub Pages**: publish the `site` folder with a Pages workflow
-  (`actions/upload-pages-artifact` with `path: site`).
+* **GitLab** hosts the [source repository](https://gitlab.pondsec.com/PondSec/omunta).
+  Use the canonical production URLs in the sitemap. Update lastmod only on substantive changes.
+  The forum and private wallet have separate indexing policies.
 * **Own web server**: copy the folder as the document root and set the headers from
   `_headers` in the server configuration.
 
@@ -43,3 +44,9 @@ The pages use absolute paths (`/assets/…`), so serve the folder at the root of
 The site informs; it does not sell. Keep it that way: no donation buttons, no ads, no
 token or price talk, no third-party embeds, fonts or analytics. Every number on the page
 must be traceable to the whitepaper or to `TODO.md`.
+
+## Explorer domain
+
+Serve `site/explorer/robots.txt` and `site/explorer/sitemap.xml` at the root of
+`explorer.omunta.org`. Only the canonical entry page belongs in this sitemap.
+Keep user-specific identifiers, transaction searches and API responses out of it.

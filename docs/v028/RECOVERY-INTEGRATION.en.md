@@ -37,8 +37,8 @@ fuzz). Result: 1 ok, 3 gaps.
 | `snapshot.expand_configs` (compact format `omunta-snapshot-keytable-v1`) | **gap**: requires exactly `version geometry keys eligible` per row, a Q7 row additionally has `quorum` → `Reject("config row")` | check row fields like `config_from_wire`: optional `quorum` ≠ `dual`. `compact_configs` already carries the field via `dict(row, …)`; the canonicity check stays. |
 | `heal/geometry.py::plan` | **gap**: reads `geo.local`, `geo.regional` → `not supported` | state space over region counts instead of (sum, regions): for 7 × 4 enumerate all `online` vectors (5^7) and use `geo.accepts_counts(online)`; readability per region as before. The dual result must stay unchanged (comparison test). |
 | `heal/rejoin.py::ReturnQueue.poll` (priority) | **gap**: evaluation via `geometry.local[i]` | evaluate rule-neutrally, e.g. gain in `q7_score` or in reached local thresholds per returner; the decision `geometry.satisfied(active)` is already rule-aware. |
-| `heal/service.py::Vault.check` | ok: `self.geo.satisfied(check_sigs(self.cfg, sigs, statement(body)))`; the manifest body binds `config` = digest | no change for the rule. But see section 3 (historical configuration). |
-| `heal/service.py::Vault.__init__` | ok: requires `sizes == (4,)*7` | fits Q7 |
+| `heal/service.py::CheckpointStore.check` | ok: `self.geo.satisfied(check_sigs(self.cfg, sigs, statement(body)))`; the manifest body binds `config` = digest | no change for the rule. But see section 3 (historical configuration). |
+| `heal/service.py::CheckpointStore.__init__` | ok: requires `sizes == (4,)*7` | fits Q7 |
 | `tools/heal/placement.py`, `tests/heal/test_heal.py` (`>= 19 … >= 3 … >= 5`) | research and test code with a hard-coded old rule | parametrize for Q7 or explicitly label as a dual study; do not delete |
 | `snapshot.verify` (patch hunk) | ok: dev-q7 places its additional check after `trust = …`, the patch hunk fits unchanged | keep both checks when merging manually |
 | `node/daemon.py` (`admin_socket`) | no overlap | – |

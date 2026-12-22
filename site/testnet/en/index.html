@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <title>Omunta Testnet</title>
+<link rel="alternate" hreflang="x-default" href="https://omunta.org/testnet/">
+<link rel="canonical" href="https://omunta.org/testnet/en/">
 <meta name="description" content="Omunta Testnet · Live data and full node setup">
-<link rel="alternate" hreflang="de" href="/testnet/">
-<link rel="alternate" hreflang="en" href="/testnet/en/">
+<link rel="alternate" hreflang="de" href="https://omunta.org/testnet/">
+<link rel="alternate" hreflang="en" href="https://omunta.org/testnet/en/">
 <link rel="icon" href="/assets/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <meta property="og:title" content="Omunta Testnet · Live data and full node setup">
@@ -58,7 +60,7 @@
  </a>
 </section>
 
-<nav class="section-links"><a href="https://explorer.omunta.org/#testnet">Explorer</a><a class="btn" href="#monitor">Monitor</a><a href="#install">Installation</a><a href="#guardian">Guardian</a><a href="#faq">Questions</a><a href="https://github.com/PondSec/omunta/discussions">GitHub Discussions</a></nav><section id="monitor"><div class="wrap"><p class="eyebrow">Monitor</p><h2>Network status</h2>
+<nav class="section-links"><a href="https://explorer.omunta.org/#testnet">Explorer</a><a class="btn" href="#monitor">Monitor</a><a href="#install">Installation</a><a href="#guardian">Guardian</a><a href="#faq">Questions</a><a href="https://forum.omunta.org/">Forum</a></nav><section id="monitor"><div class="wrap"><p class="eyebrow">Monitor</p><h2>Network status</h2>
 <p class="note" id="reading"></p>
 <div class="stats"><div class="stat"><b data-metric="step">—</b><span>Registry step</span></div><div class="stat"><b data-metric="nextElection">—</b><span>Next election round</span></div><div class="stat"><b data-metric="finalized">—</b><span>Finalized payments among the last 50</span></div><div class="stat"><b data-metric="pending">—</b><span>Locally pending payments</span></div><div class="stat"><b data-metric="queue">—</b><span>Service accounts in queue</span></div><div class="stat"><b data-metric="skipped">—</b><span>Skipped slots since genesis</span></div></div><p class="note">We sample one full node every minute. The last 50 records stay in the count until newer payments arrive. Service accounts represent participating full nodes and exclude observers. One person can run several accounts or seats. <a href="/testnet/stats.json">JSON</a></p>
 </div></section>
@@ -139,14 +141,14 @@ sudo docker compose ps node</code></pre><button type="button" class="copy" hidde
 # Back up now
 systemctl --user start omunta-testnet</pre>
 <p>The node applies automatically. Active guardians must approve admission before membership time counts. From round 176 the test requires 288 certified membership rounds, about one day at five minutes per round. Election also requires at least 100 certified deliveries and a 95% delivery rate. Elections occur every 20 rounds. A seat is not guaranteed.</p>
-<a href="https://github.com/PondSec/omunta/blob/dev/research/v32/field/wan-03/CANDIDACY.md">Rules and key management</a>
+<a href="https://gitlab.pondsec.com/PondSec/omunta/-/blob/dev/research/v32/field/wan-03/CANDIDACY.md">Rules and key management</a>
 </div></section>
 <section id="faq"><div class="wrap"><p class="eyebrow">Operation and security</p><h2>Testnet questions.</h2>
-<details><summary>What runs on my machine?</summary><p>Omunta Core <a href="https://github.com/PondSec/omunta/commit/0c88d0bdb2c2493c58803a3b8cf4632be629b0fc">0c88d0b</a> · v32-adaptive-q7 · omunta-internal-launch. The installer verifies downloads and the node authenticates peers. The API stays local. The wallet is separate. Payouts require local setup. No automatic version upgrades.</p><p>Genesis fingerprint<br><code>626d4b8364b810add815398e659ab94516892a5ffa6103d5593d10a52538635b</code></p></details>
+<details><summary>What runs on my machine?</summary><p>Omunta Core <a href="https://gitlab.pondsec.com/PondSec/omunta/-/commit/0c88d0bdb2c2493c58803a3b8cf4632be629b0fc">0c88d0b</a> · v32-adaptive-q7 · omunta-internal-launch. The installer verifies downloads and the node authenticates peers. The API stays local. The wallet is separate. Payouts require local setup. No automatic version upgrades.</p><p>Genesis fingerprint<br><code>626d4b8364b810add815398e659ab94516892a5ffa6103d5593d10a52538635b</code></p></details>
 <details><summary>What happens during an outage?</summary><p>The service restarts on failure. Inspect recent local messages with <code>journalctl --user -u omunta-testnet -n 30</code>. Keep your keys. Missed tasks can affect rewards and service status.</p></details>
-<details><summary>What problems are known?</summary><p>Memory pressure killed processes under load. In one run nine assignments went unpaid. Restarts delayed voting. We are investigating these events and reward distribution.</p><p><a href="https://github.com/PondSec/omunta/blob/dev/research/v32/field/wan-03/README.md">Field report</a> · <a href="https://github.com/PondSec/omunta/blob/dev/TODO.md">Open tasks</a> · <a href="https://github.com/PondSec/omunta/blob/dev/KNOWN_LIMITATIONS.md">Limitations</a></p></details>
-<details><summary>How do I report a bug?</summary><p>Include the version, round, operating system and a short description. Remove addresses, keys, tokens and private logs.</p><p><a href="https://github.com/PondSec/omunta/issues">Report a bug</a> · <a href="https://github.com/PondSec/omunta/security/advisories/new">Report a vulnerability privately</a></p></details>
-<p class="lead"><a href="https://github.com/PondSec/omunta/discussions">Share your experience on GitHub</a></p>
+<details><summary>What problems are known?</summary><p>Memory pressure killed processes under load. In one run nine assignments went unpaid. Restarts delayed voting. We are investigating these events and reward distribution.</p><p><a href="https://gitlab.pondsec.com/PondSec/omunta/-/blob/dev/research/v32/field/wan-03/README.md">Field report</a> · <a href="https://gitlab.pondsec.com/PondSec/omunta/-/blob/dev/TODO.md">Open tasks</a> · <a href="https://gitlab.pondsec.com/PondSec/omunta/-/blob/dev/KNOWN_LIMITATIONS.md">Limitations</a></p></details>
+<details><summary>How do I report a bug?</summary><p>Include the version, round, operating system and a short description. Remove addresses, keys, tokens and private logs.</p><p><a href="https://gitlab.pondsec.com/PondSec/omunta/-/work_items">Report a bug</a> · <a href="https://forum.omunta.org/report/security/">Report a vulnerability privately</a></p></details>
+<p class="lead"><a href="https://forum.omunta.org/">Share your experience in the forum</a></p>
 </div></section>
 </main>
 <footer>
@@ -158,7 +160,7 @@ systemctl --user start omunta-testnet</pre>
    </div>
    <div>
     <h3>Links</h3>
-    <p><a href="/whitepaper/">Whitepaper</a><br><a href="https://github.com/PondSec/omunta">Source code on GitHub</a><br><a href="https://github.com/PondSec/omunta/blob/dev/KNOWN_LIMITATIONS.md">Known limitations</a><br><a href="/testnet/" hreflang="de">Deutsche Version</a></p>
+    <p><a href="/whitepaper/">Whitepaper</a><br><a href="https://gitlab.pondsec.com/PondSec/omunta">Source code on GitLab</a><br><a href="https://gitlab.pondsec.com/PondSec/omunta/-/blob/dev/KNOWN_LIMITATIONS.md">Known limitations</a><br><a href="/testnet/" hreflang="de">Deutsche Version</a></p>
    </div>
    <div>
     <h3>Privacy</h3>

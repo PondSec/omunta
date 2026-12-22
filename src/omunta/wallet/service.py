@@ -12,7 +12,8 @@ import time
 
 from ..core import coins as C, memo as MEMO, params as P, pq
 from ..core.codec import Reject, require
-from . import address
+from ..ledger import SafetyHalt
+from . import activity, address
 from .store import Wallet, parse_recovery
 from .verify import Verifier
 
@@ -25,6 +26,7 @@ class WalletService:
         self.fingerprint = fingerprint
         self.verifier = Verifier(data_dir or (path + ".verified"), node_url, fingerprint)
         self.wallet: Wallet | None = None
+        self.registry = threading.RLock()
         self.mu = threading.RLock()
         self.unlocked_at = 0.0
 
@@ -68,7 +70,36 @@ class WalletService:
         with self.mu:
             return self.need().read_preview()
 
-    def _remember_balance(self, w, st, rows):
+    def opening(self):
+        with self.mu:
+            w = self.need()
+            saved = w.read_preview() or {}
+            if self.verifier.ledger and getattr(self.verifier.ledger, "halted", None):
+                saved = {}
+            return {"preview": {k: saved[k] for k in ("amount", "step", "observed")} if saved else None,
+                    "activity": saved.get("activity", []), "addresses": w.addresses()}
+
+    def warm_registry(self):
+        """Only public data, even when locked. Never wait for the UI session lock."""
+        with self.registry:
+            return self.verifier.sync()
+
+    def dashboard(self):
+        # A long catch-up must not prevent unlocking, locking or receiving.
+        with self.mu:
+            self.need()
+            if not self.registry.acquire(blocking=False):
+                return {"checking": True, "progress": self.verifier.progress}
+            try:
+                result = self._overview(display=True)
+                # The timestamps table is local bookkeeping, not a second API history.
+                if result["preview"]:
+                    result["preview"] = {k: result["preview"][k] for k in ("amount", "step", "observed")}
+                return result
+            finally:
+                self.registry.release()
+
+    def _remember_balance(self, w, st, rows, items, seen):
         if st["sync"] not in ("synchronized", "verified-but-possibly-stale"):
             return None
         if any(r["state"] not in ("unspent-per-node", "stale-node-data", "spent-final",
@@ -80,9 +111,11 @@ class WalletService:
         old = w.read_preview()
         if old and old["step"] > st["verified_step"]:
             return None
-        if old and old["step"] == st["verified_step"] and old["amount"] == amount:
+        if (old and old["step"] == st["verified_step"] and old["amount"] == amount
+                and old.get("activity") == items[:30] and old.get("seen") == seen):
             return old
         preview = {"amount": amount, "step": st["verified_step"], "observed": int(time.time())}
+        preview.update(activity=items[:30], seen=seen)
         try:
             w.write_preview(preview)
         except OSError:
@@ -90,41 +123,55 @@ class WalletService:
         return preview
 
     def overview(self) -> dict:
-        with self.mu:
-            w = self.need()
-            st = self.verifier.sync()
-            led = self.verifier.ledger
-            addrs = w.addresses()
-            rows = self.verifier.coins_of([a["key_id"] for a in addrs]) if led else []
-            st = self.verifier.state()
-            preview = self._remember_balance(w, st, rows)
-            spendable = [r for r in rows if r["origin"] == "verified" and r["state"] == "unspent-per-node"]
-            unverified = [r for r in rows if r["origin"] != "verified" and r["state"] == "unspent-per-node"]
-            pending = []
-            for tid, item in w.data["sent"].items():
-                try:
-                    t = self.verifier._verified_tx(tid)
-                    status = "finalized" if t["final"] else "failed-refunded" if t["failed"] else "pending"
-                except Exception:
-                    status = "pending"
-                if status == "pending":
-                    pending.append({"txid": tid, "amount": sum(o["amount"] for o in item["tx"]["outputs"]
-                                                               if o["owner"] not in w.seeds_by_owner()),
-                                    "time": item["time"]})
-            return {
-                "sync": st, "addresses": addrs, "preview": preview,
-                "balance": {"spendable": sum(r["coin"]["amount"] for r in spendable),
-                            "unverified_incoming": sum(r["coin"]["amount"] for r in unverified),
-                            "pending_outgoing": sum(p["amount"] for p in pending),
-                            "largest_coin": max([r["coin"]["amount"] for r in spendable], default=0),
-                            "coins": len(spendable)},
-                "coins": rows, "pending": pending, "guardian": self.guardian_view(),
-                "network": None if not led else {"issued": led.reg.s["issued"], "rounds": led.reg.s["rounds"],
-                                                 "current_reward": P.reward(max(0, led.reg.s["last_slot"] + 1)),
-                                                 "version": led.reg.s["version"], "pool": led.reg.s["pool"],
-                                                 "accelerated": led.params.accelerated},
-                "max_inputs": C.MAX_INPUTS,
-            }
+        with self.mu, self.registry:
+            return self._overview()
+
+    def _overview(self, display=False) -> dict:
+        w = self.need()
+        if not display or self.verifier.error or time.time() - self.verifier.last_sync > 2:
+            self.verifier.sync()
+        led = self.verifier.ledger
+        addrs = w.addresses()
+        mine = {a["key_id"] for a in addrs}
+        online = led and self.verifier.state()["sync"] in ("synchronized", "verified-but-possibly-stale")
+        rows = self.verifier.coins_of(sorted(mine)) if online else []
+        items = []
+        spendable = [r for r in rows if r["origin"] == "verified" and r["state"] == "unspent-per-node"]
+        unverified = [r for r in rows if r["origin"] != "verified" and r["state"] == "unspent-per-node"]
+        pending = []
+        for tid, item in (w.data["sent"].items() if online else ()):
+            try:
+                t = self.verifier._verified_tx(tid)
+                status = "finalized" if t["final"] else "failed-refunded" if t["failed"] else "pending"
+            except (Reject, OSError, KeyError, TypeError, ValueError, SafetyHalt):
+                status = "pending"
+            movement = activity.sent_item(tid, item, status, mine)
+            items.append(movement)
+            if status == "pending":
+                pending.append({"txid": tid, "amount": 0 if movement["self_payment"] else movement["amount"],
+                                "time": item["time"]})
+        st = self.verifier.state()
+        seen = (w.read_preview() or {}).get("seen", {})
+        items.extend(activity.incoming(w, rows, addrs, self.verifier.tx_cache, seen, int(time.time())))
+        items.sort(key=lambda i: (i.get("time") or 0, i.get("step") or 0), reverse=True)
+        preview = self._remember_balance(w, st, rows, items, seen)
+        if st["sync"] not in ("synchronized", "verified-but-possibly-stale"):
+            items = []
+            spendable = []
+        return {
+            "sync": st, "addresses": addrs, "preview": preview, "activity": items,
+            "balance": {"spendable": sum(r["coin"]["amount"] for r in spendable),
+                        "unverified_incoming": sum(r["coin"]["amount"] for r in unverified),
+                        "pending_outgoing": sum(p["amount"] for p in pending),
+                        "largest_coin": max([r["coin"]["amount"] for r in spendable], default=0),
+                        "coins": len(spendable)},
+            "coins": rows, "pending": pending, "guardian": self.guardian_view(),
+            "network": None if not led else {"issued": led.reg.s["issued"], "rounds": led.reg.s["rounds"],
+                                             "current_reward": P.reward(max(0, led.reg.s["last_slot"] + 1)),
+                                             "version": led.reg.s["version"], "pool": led.reg.s["pool"],
+                                             "accelerated": led.params.accelerated},
+            "max_inputs": C.MAX_INPUTS,
+        }
 
     def guardian_view(self):
         w = self.need()
@@ -150,34 +197,13 @@ class WalletService:
         w.save()
 
     def history(self) -> list:
-        w = self.need()
-        self.verifier.sync()
-        rows = []
-        mine = w.seeds_by_owner()
-        for tid, item in w.data["sent"].items():
-            tx = item["tx"]
-            try:
-                t = self.verifier._verified_tx(tid)
-                status = "finalized" if t["final"] else "failed-refunded" if t["failed"] else "pending"
-            except Exception:
-                status = "pending"
-            rows.append({"direction": "out", "txid": tid, "time": item["time"], "status": status, "fee": tx["fee"],
-                         "amount": sum(o["amount"] for o in tx["outputs"] if o["owner"] not in mine),
-                         "change": sum(o["amount"] for o in tx["outputs"] if o["owner"] in mine)})
-        led = self.verifier.ledger
-        if led is not None:
-            for r in self.verifier.coins_of(list(mine)):
-                o = r["coin"]["origin"]
-                kind = next(iter(o))
-                if kind == "tx" and o["tx"]["txid"] in w.data["sent"]:
-                    continue     # change of our own payment
-                rows.append({"direction": "in", "coin": r["coin"]["id"], "amount": r["coin"]["amount"],
-                             "origin": kind, "status": "finalized" if r["origin"] == "verified" else "unverified",
-                             "txid": o.get("tx", {}).get("txid") or o.get("refund", {}).get("txid"),
-                             "spend_state": r["state"]})
-        return rows
+        return self.overview()["activity"]
 
     def tx_detail(self, tid: str) -> dict:
+        with self.mu, self.registry:
+            return self._detail(tid)
+
+    def _detail(self, tid):
         self.verifier.sync()
         info = self.verifier.client.get(f"/v1/tx/{tid}")
         try:
@@ -224,7 +250,7 @@ class WalletService:
             C.check_tx(tx, self.fingerprint)
             res = self.verifier.client.post("/v1/submit", {"t": "tx", "tx": tx})
             require("error" not in res, f"node rejected the transaction: {res.get('error')}")
-            w.remember_sent(res["txid"], tx)
+            w.remember_sent(res["txid"], tx, memo_text)
             return {"txid": res["txid"], "inputs": len(p["inputs"]), "change": p["change"], "fee": fee,
                     "status": "pending", "atomic": True}
 

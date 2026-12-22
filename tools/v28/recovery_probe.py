@@ -78,7 +78,7 @@ def main():
         live = {f"r{i}-g{j}" for i in range(7) for j in range(4) if not (i < 3 and j < 2)}
         assert cfg.geometry.satisfied(live)          # 2+2+2 missing: valid q7 manifest quorum
         assert not cfg.geometry.satisfied(live - {"r3-g0", "r4-g0"})
-        return "Vault.check uses Geometry.satisfied of the configuration it is bound to"
+        return "CheckpointStore.check uses Geometry.satisfied of the configuration it is bound to"
     res.append(check("heal.service manifest quorum is rule-aware", manifest_quorum))
 
     def return_queue():
