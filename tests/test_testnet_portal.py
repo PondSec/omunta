@@ -53,7 +53,9 @@ def test_website_pins_installer():
     for lang in ["", "en"]:
         doc = (site/lang/"index.html").read_text()
         assert digest in doc and 'id="reading"' in doc and '--join' in doc
-        assert 'github.com/PondSec/omunta/discussions' in doc
+        assert 'href="https://forum.omunta.org/"' in doc
+        assert 'href="https://forum.omunta.org/report/security/"' in doc
+        assert 'href="https://gitlab.pondsec.com/PondSec/omunta/-/work_items"' in doc
         assert '/testnet/' in (root/"site"/lang/"index.html").read_text()
     for path in site.rglob("*"):
         if path.is_file() and path.suffix in {".js", ".css", ".py", ".html"}:
