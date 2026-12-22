@@ -1150,7 +1150,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Leistung
 - Abhängigkeiten: SCALE-001a
 - Abnahme: Reproduzierbarer Workload, Messung vor und nach Änderungen, begrenzte Ressourcen.
-- Stand: 100 serielle Wallet-Zahlungen mit Einzelzeiten für Annahme und lokale Finalität gemessen. Begrenzte AQ7-Messung mit echten ML-DSA-65-Signaturen, SQLite und festen Sitzgrößen. Eine Aufwärmrunde, danach standardmäßig 100 Blöcke. Je 100 Blöcke mit 28 und 56 Sitzen vor und nach den Explorer- und Heal-Änderungen gemessen. Keine Aussage zur WAN-Leistung.
+- Stand: 100 serielle Wallet-Zahlungen mit Einzelzeiten für Annahme und lokale Finalität gemessen. Begrenzte AQ7-Messung mit echten ML-DSA-65-Signaturen, SQLite und festen Sitzgrößen. Eine Aufwärmrunde, danach standardmäßig 100 Blöcke. Je 100 Blöcke mit 28 und 56 Sitzen vor und nach den Explorer- und Heal-Änderungen gemessen. Keine Aussage zur WAN-Leistung. Die Reproduktion nutzt auf dev verfügbare Revisionen. Alle vier Kombinationen liefen zur Kontrolle mit je einem Messblock.
 - Beleg: [WAN-Lauf 02](research/v32/field/wan-02/README.md), [Messskript](tools/v32/local_finality.py) [Messprotokoll und Reproduktion](research/v32/scaling/local-finality.md)
 - Restarbeit: keine
 - Verantwortlich: Entwicklung
@@ -1430,6 +1430,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-22 | PERF-001a | ERLEDIGT | Die Reproduktion nutzt auf dev verfügbare Revisionen. Alle vier Kombinationen liefen zur Kontrolle mit je einem Messblock. | keine |
 | 2026-12-22 | PERF-001a | ERLEDIGT | Je 100 Blöcke mit 28 und 56 Sitzen vor und nach den Explorer- und Heal-Änderungen gemessen. Keine Aussage zur WAN-Leistung. | keine |
 | 2026-12-22 | PERF-001a | IN_ARBEIT | Begrenzte AQ7-Messung mit echten ML-DSA-65-Signaturen, SQLite und festen Sitzgrößen. Eine Aufwärmrunde, danach standardmäßig 100 Blöcke. | Vorher-/Nachher-Messwerte dokumentieren. |
 | 2026-12-22 | VAULT-001e | ERLEDIGT | Deutsche und englische Bestandsaufnahme und Recovery-Dokumentation aktualisiert. | keine |
