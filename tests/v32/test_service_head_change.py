@@ -72,10 +72,10 @@ def test_receipts_across_claim_only_step(tmp_path, intervene, refresh, expected)
         assert stored() == set(ledger.full_receipts)
         before_misses = w.reg.s["service_pool"]["misses"].copy()
         before = {op: w.reg.s["ops"][op].copy() for op in seeds}
-        rnd = w.round_body()
-        assert rnd["slot"] == slot
-        rnd["full_service"] = [v for _, v in sorted(ledger.full_receipts.items())]
-        effect = w.apply(w.base(rnd=rnd))["round"]
+        body, ready = ledger.proposal(REGISTRY, w.reg.step, now)
+        assert body["round"]["slot"] == slot
+        assert body["round"]["full_service"] == [v for _, v in sorted(ledger.full_receipts.items())]
+        effect = w.apply(body, ready)["round"]
         assert len(effect["full_assigned"]) == 3
         assert len(effect["full_delivered"]) == expected
         paid = w.reg.s["last_reward_budget"]["full_paid"]
