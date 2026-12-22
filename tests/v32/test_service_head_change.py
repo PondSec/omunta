@@ -87,6 +87,9 @@ def test_receipts_across_claim_only_step(tmp_path, intervene, refresh, expected)
             assert account["assigned"] == before[op]["assigned"] + 1
             delivered = op in effect["full_delivered"]
             assert account["service"] == before[op]["service"] + int(delivered)
+            reward = account["minted"] - before[op]["minted"]
+            assert (reward > 0) == delivered
+            assert reward == account["available"] + account["locked"] - before[op]["available"] - before[op]["locked"]
             misses = w.reg.s["service_pool"]["misses"][op]
             assert misses == (0 if delivered else before_misses[op] + 1)
         assert not stored()
