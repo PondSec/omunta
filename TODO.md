@@ -1360,11 +1360,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Dokumentation
 - Abhängigkeiten: RELEASE-001g
 - Abnahme: Englisches Whitepaper von Joshua Pond über das Gesamtsystem (Zahlungen, AQ7, Kryptografie, Zulassung/Sybil, Geldpolitik, Vergütung, Heal, Grenzen, Status); jede Zahl aus Code oder verlinktem Bericht; ungelöste Probleme ausdrücklich benannt; reproduzierbarer Build als Web- und PDF-Fassung.
-- Stand: Forschungsentwurf 2.0, fünf Seiten. AQ7 für 28 Sitze, PoCC-Labor und Testnetz getrennt. 106 gespeicherte Transaktionen auf zwei VPS bei Schritt 466 verglichen. [Messprotokoll](research/v32/field/wan-04/README.md). HTML mit Pandoc und KaTeX, PDF mit Tectonic.
+- Stand: Neue Quellenverweise in Veröffentlichungen verwenden GitLab mit vollständiger Commit-ID. Archivierte PDFs bleiben unverändert. Forschungsentwurf 2.0, fünf Seiten. AQ7 für 28 Sitze, PoCC-Labor und Testnetz getrennt. 106 gespeicherte Transaktionen auf zwei VPS bei Schritt 466 verglichen. [Messprotokoll](research/v32/field/wan-04/README.md). HTML mit Pandoc und KaTeX, PDF mit Tectonic.
 - Beleg: [Whitepaper-Quelle](docs/whitepaper/omunta-whitepaper.md), [LaTeX-Quelle](docs/whitepaper/omunta-whitepaper.tex), [PDF](site/whitepaper/omunta-whitepaper.pdf), [Build](tools/whitepaper/build.py)
 - Restarbeit: Fachliche Durchsicht durch den Eigentümer; externe Begutachtung; Markdown- und LaTeX-Fassung bei Änderungen gemeinsam nachziehen.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-20
+- Aktualisiert: 2026-12-22
 
 ### DOC-003 – Englische Fassungen der aktuellen Dokumentation
 - Status: IN_PRUEFUNG
@@ -1396,11 +1396,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Kommunikation
 - Abhängigkeiten: DOC-002, RELEASE-001c
 - Abnahme: Statische Seite DE/EN ohne Cookies, Tracking und Fremdressourcen; Inhalte nur informierend (kein Verkauf, keine Spenden, keine Kursangaben); klarer Ausschluss von Token-Verkauf und Handel; Datenschutzhinweis; Whitepaper online und als PDF; hell/dunkel und mobil geprüft; Sicherheitsheader.
-- Stand: [site/](site/) mit Startseite DE und EN, Whitepaper-Seite, 404, `_headers` (CSP nur `self`) und Betriebsanleitung. Logo und Einstiegstext der bisherigen Seite übernommen. Sichtprüfung per Chromium in hell, dunkel und 390 px Breite ohne Konsolenfehler oder fehlende Ressourcen. Ein Impressum ist auf Wunsch des Eigentümers nicht enthalten; ob die Seite als rein private Information davon befreit ist, ist eine Rechtsfrage (RELEASE-001e). Inhalte des Statusentwurfs RELEASE-001c übernommen.
+- Stand: GitLab ist das öffentliche Quellcodeziel. Die Sitemap führt die kanonischen Seiten mit Sprachalternativen. Das Forum bleibt außerhalb des Suchindex. [site/](site/) mit Startseite DE und EN, Whitepaper-Seite, 404, `_headers` (CSP nur `self`) und Betriebsanleitung. Logo und Einstiegstext der bisherigen Seite übernommen. Sichtprüfung per Chromium in hell, dunkel und 390 px Breite ohne Konsolenfehler oder fehlende Ressourcen. Inhalte des Statusentwurfs RELEASE-001c übernommen.
 - Beleg: [site/index.html](site/index.html), [site/en/index.html](site/en/index.html), [site/README.md](site/README.md)
-- Restarbeit: Eigentümer prüft Texte; Hosting entscheiden (empfohlen Cloudflare Pages statt eigener IP); Veröffentlichung durch den Eigentümer.
+- Restarbeit: Suchmaschinenstatus und Indexabdeckung nach erneuter Einreichung beobachten.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-18
+- Aktualisiert: 2026-12-22
 
 ### FUTURE-001 – Omunta eCash
 - Status: VERSCHOBEN
@@ -1489,6 +1489,8 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-21 | WAN-003 | IN_ARBEIT | Schritt 804 untersucht, Coin-Timer begrenzt und Wiederanlauf ergänzt. | Dauerlast und unabhängige WAN-Replikation offen. |
 | 2026-12-20 | DOC-002 | IN_PRUEFUNG | Whitepaper 2.0 mit Labor-, Zahlungs- und Wahlmessungen. | Unabhängige Begutachtung und Langzeittest. |
 | 2026-12-20 | WAN-003 | IN_ARBEIT | Blockade bei Schritt 426 reproduziert, Antragswarteschlange und Zeitsteuerung korrigiert. | Dauerlauf und weitere Wahlen. |
+| 2026-12-22 | WEB-001 | IN_PRUEFUNG | GitLab ist das öffentliche Quellcodeziel. Die Sitemap führt die kanonischen Seiten mit Sprachalternativen. Das Forum bleibt außerhalb des Suchindex. | Öffentliche Links nach Veröffentlichung prüfen. |
+| 2026-12-22 | DOC-002 | IN_PRUEFUNG | Neue Quellenverweise in Veröffentlichungen verwenden GitLab mit vollständiger Commit-ID. Archivierte PDFs bleiben unverändert. | Öffentliche Links nach Veröffentlichung prüfen. |
 | 2026-12-22 | UX-001 | IN_PRUEFUNG | Wiederanlauf und Zahlungsübersicht geprüft, Chromium und WebKit mit Testdaten. | Feldmessung nach längerer Pause. |
 | 2026-12-20 | UX-001 | IN_PRUEFUNG | Verschlüsselte Kontostandvorschau beim Öffnen, auch bei verzögertem Register. | Feldmessung und übrige Bedienabläufe. |
 | 2026-12-20 | WEB-002 | IN_PRUEFUNG | Explorer auf explorer.omunta.org umgestellt. | Desktop-Tests und parallele Beitritte. |

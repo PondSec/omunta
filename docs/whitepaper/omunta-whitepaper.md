@@ -107,10 +107,10 @@ A recovering node checks the history behind a checkpoint. Restoring an old signi
 
 ## Evidence and open questions
 
-The [protocol and derivations](https://github.com/PondSec/omunta/blob/d600285/docs/whitepaper/omunta-whitepaper.md) include the general AQ7 rule. The [PoCC experiments](https://github.com/PondSec/omunta/blob/d600285/docs/v32/aq7/SYBIL_RESISTANCE.en.md) document probe assumptions and replay. Field records cover [serial payments](https://github.com/PondSec/omunta/tree/d600285/research/v32/field/wan-02), [recovery](https://github.com/PondSec/omunta/tree/d600285/research/v32/field/wan-03) and [Guardian admission](https://github.com/PondSec/omunta/blob/d600285/research/v32/field/wan-03/CANDIDACY.md).
+The [protocol and derivations](https://gitlab.pondsec.com/PondSec/omunta/-/blob/d600285107e5db6b1ca7845a92a641501d505529/docs/whitepaper/omunta-whitepaper.md) include the general AQ7 rule. The [PoCC experiments](https://gitlab.pondsec.com/PondSec/omunta/-/blob/d600285107e5db6b1ca7845a92a641501d505529/docs/v32/aq7/SYBIL_RESISTANCE.en.md) document probe assumptions and replay. Field records cover [serial payments](https://gitlab.pondsec.com/PondSec/omunta/-/tree/d600285107e5db6b1ca7845a92a641501d505529/research/v32/field/wan-02), [recovery](https://gitlab.pondsec.com/PondSec/omunta/-/tree/d600285107e5db6b1ca7845a92a641501d505529/research/v32/field/wan-03) and [Guardian admission](https://gitlab.pondsec.com/PondSec/omunta/-/blob/d600285107e5db6b1ca7845a92a641501d505529/research/v32/field/wan-03/CANDIDACY.md).
 
 The design draws on Nakamoto (2008), Malkhi and Reiter (1998) on Byzantine quorum systems, Douceur (2002) on Sybil attacks and Yin et al. (2019) on HotStuff. Signature and encapsulation standards are NIST FIPS 204 and 203.
 
-Data and method for the [December cross-check](https://github.com/PondSec/omunta/tree/main/research/v32/field/wan-04) accompany this edition.
+Data and method for the [December cross-check](https://gitlab.pondsec.com/PondSec/omunta/-/tree/311e5a9e6767a7053383001deb371631533821c1/research/v32/field/wan-04) accompany this edition.
 
 The two main gaps are independent admission and safety across successive configurations. The project has no mainnet and has received no independent security audit.
