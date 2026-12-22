@@ -15,7 +15,7 @@ from omunta.ledger import Ledger
 @pytest.mark.parametrize("intervene,refresh,expected", [
     (False, 0, 3), (True, 0, 0), (True, 1, 1), (True, 2, 2), (True, 3, 3),
 ])
-def test_receipts_across_claim_only_step(tmp_path, intervene, refresh, expected):
+def test_receipts_across_registry_steps(tmp_path, intervene, refresh, expected):
     w = World((4,) * 7, full=0, profile="v32-adaptive-q7", cohort_rounds=40,
               service_admit_interval=1)
     now = w.genesis["start_unix"]
@@ -51,17 +51,20 @@ def test_receipts_across_claim_only_step(tmp_path, intervene, refresh, expected)
         def stored():
             return set(ledger.db.execute("SELECT slot, op FROM deliveries"))
 
+        def withdraw(wallet):
+            guardian = w.ops[0]
+            op = guardian.op_id
+            outputs = [{"owner": pq.key_id(pq.public_key(wallet)),
+                        "amount": w.reg.s["ops"][op]["available"]}]
+            claim = dict(op=op, nonce=0, outputs=outputs,
+                         sig=pq.sign(guardian.payout_seed, messages.claim(w.chain, op, 0, outputs)))
+            return w.apply(dict(w.base(), claims=[claim]))["coins"][0]
+
         original = deliver(3)
         assert len(original) == 3
         assert stored() == {(slot, op) for op in seeds}
         if intervene:
-            guardian = w.ops[0]
-            op = guardian.op_id
-            outputs = [{"owner": pq.key_id(pq.public_key(pq.new_seed())),
-                        "amount": w.reg.s["ops"][op]["available"]}]
-            claim = dict(op=op, nonce=0, outputs=outputs,
-                         sig=pq.sign(guardian.payout_seed, messages.claim(w.chain, op, 0, outputs)))
-            w.apply(dict(w.base(), claims=[claim]))
+            withdraw(pq.new_seed())
             assert not ledger.full_receipts
             assert not stored()
             for receipt in original:
