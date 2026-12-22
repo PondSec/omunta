@@ -81,6 +81,13 @@ open work, with status and evidence for every item, is [TODO.md](TODO.md).
 | Proofs of the quorum rule (Z3, TLA+) | Long runs of 7 and 30 days |
 | PoCC in the protocol path (`v32-pocc`): plots verified by every replica, bandwidth attested by a majority of three assigned probers, unit-weighted guardian lottery seeded by a commit-reveal beacon | Trustless bandwidth proof, prober capacity above ~5,600 units, WAN measurement |
 
+The opt-in [live AQ7 profile](docs/v32/aq7/RECONFIGURATION.en.md#live-registry-handover-q7-003a)
+uses `v32-aq7-live` in a fresh genesis. In a loopback test, 56 daemons
+replayed the same 28 → 56 handover and the following round after a guardian
+crash. The 56 → 28 direction was tested at registry level. Existing AQ7 and
+PoCC profiles keep their original layouts. The controller models up to 840
+seats. Receipt limits currently prevent live growth to 196 or more.
+
 Large Adaptive Q7 genesis files store declarations individually and retain the same
 fingerprint. The node serves them in bounded API pages and the wallet verifies and caches
 the complete genesis. The 84-seat tests and outstanding network checks are described in the

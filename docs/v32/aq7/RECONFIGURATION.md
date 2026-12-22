@@ -56,12 +56,46 @@ Das Journal (SQLite, `synchronous=FULL`) speichert jede Signatur vor dem Versand
 Ein Guardian signiert je Höhe nur einen Block, je Epoche nur einen COMMIT und je
 Vorschlag nur ein READY.
 
-## Was fehlt
+## Übergabe im laufenden Register (Q7-003a)
 
-* **omuntad kennt den Übergang noch nicht** (TODO Q7-003a). Alles oben läuft in der
-  Laborengine mit echten ML-DSA-65-Signaturen und SQLite-Journalen, aber nicht im
-  Netzwerk-Daemon.
-* Im echten 28er-Netz lief der Konsens nach einem Halt nicht wieder an (Q7-003b,
-  SCALING.md).
-* Messdatensätze kommen im Labor aus dem PoCC-Register. Wie sie in einem offenen Netz
-  zertifiziert werden, ist offen (POCC.md).
+Ein neues isoliertes Netz muss in der Genesis ausdrücklich `v32-aq7-live`
+wählen. Die Regeln bestehender Netze mit `v32-adaptive-q7` und PoCC bleiben
+erhalten. Das Live-Profil nutzt den obigen Controller und die signierte
+Zulassung des kooperativen Registers. Jede Wahl zählt die berechtigten
+Amtsinhaber und qualifizierten Bewerber vom Stichtag. Der Knoten speichert
+höchstens sechs aufeinanderfolgende Messungen. Bei einer Lücke beginnt
+das Messfenster neu. Bewerber müssen zur Wahl weiterhin qualifiziert sein.
+Beim Wachstum bleiben die Amtsinhaber. Die globale Kohortengrenze gilt für
+die Nachfolger, jede Region muss vollständig besetzt werden. Beim Schrumpfen
+bleiben die jüngsten Mandate. Eine laufende Recycling-Tranche oder eine
+Gutschrift auf einem wegfallenden Sitz verhindert den Wechsel.
+
+Drei aufeinanderfolgende Registereinträge bilden die Übergabe. Das alte
+Quorum bestätigt zuerst den Besetzungsplan und das Einfrieren der
+Zahlungen, danach die Bindungen offener Zahlungen. Das neue Quorum
+signiert READY für die genaue Nachfolgekonfiguration und den Vorgänger.
+Das alte Quorum bestätigt die Übergabe samt READY-Zertifikat. Jeder
+Unterzeichner speichert seine READY-Erklärung vor dem Versand im Journal.
+Die Wiedergabe prüft beide Quoren mit den jeweiligen Schlüsseln. Die
+erste Emissionsrunde prüft die Dienstnachweise gegen die Konfiguration,
+die sie signiert hat. Zum Laden eines Checkpoints muss für jeden
+Geometriewechsel ein separat vertrauenswürdiger Konfigurationsdigest
+vorliegen. Der Checkpoint selbst kann dieses Vertrauen nicht herstellen.
+
+`/v1/consensus` zeigt Entscheidung, Messreihe, Phase und Sperrgrund.
+Das Beleglimit blockiert derzeit Wachstum auf 196 oder mehr Sitze. Die
+Leiter bis 840 gehört zum Controllermodell. Für das Netz fehlen noch
+der Transport größerer Belege und Zertifikate sowie unabhängige WAN-Tests.
+
+### Reproduktion
+
+```sh
+python -m pytest -q tests/v32/test_live_aq7.py tests/v32/test_resize_journal.py tests/v32/test_resize_replay.py
+python tools/v32/process_resize.py
+```
+
+Die Prozessprobe nutzt Einmalschlüssel, Loopback und eine beschleunigte,
+signierte Zulassungshistorie ohne Mindestaufgaben und mit Ein-Runden-Kohorten.
+Sie startet am Wahl-Checkpoint, beendet während des Wechsels einen Guardian
+abrupt und spielt die folgenden vier Einträge auf jedem Ledger nach.
+Die Zulassungsparameter sind nur für diesen Versuch gedacht.

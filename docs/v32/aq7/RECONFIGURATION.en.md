@@ -55,11 +55,43 @@ waits with the decision `wait` and a plain-text reason. There is no emergency au
 The journal (SQLite, `synchronous=FULL`) stores every signature before it is sent. A guardian
 signs only one block per height, only one COMMIT per epoch and only one READY per proposal.
 
-## What is missing
+## Live registry handover (Q7-003a)
 
-* **omuntad does not know the transition yet** (TODO Q7-003a). Everything above runs in the
-  lab engine with real ML-DSA-65 signatures and SQLite journals, but not in the network
-  daemon.
-* In the real 28-seat network consensus did not resume after a halt (Q7-003b, SCALING.md).
-* In the lab, measurement records come from the PoCC register. How they are certified in an
-  open network is open (POCC.md).
+Use a fresh isolated network with the explicit genesis profile `v32-aq7-live`.
+Existing `v32-adaptive-q7` and PoCC chains retain their original rules.
+The live profile uses the controller above and the cooperative registry's
+authenticated admission process. Each election measures eligible incumbents
+and qualified candidates present at the cutoff. The node records at most
+six consecutive measurements. A gap resets that window. Candidates must
+still qualify at the election. Growth retains incumbents, applies the
+global admission cohort cap and waits for enough candidates in every
+region. Shrinking keeps the most recent mandates. A pending recycling
+tranche or a credit on a seat scheduled for removal blocks the resize.
+
+The live format uses three consecutive registry records. The old quorum
+certifies a freeze naming the roster plan, then seals pending payment
+constraints. The new quorum signs READY for the precise successor and
+parent. The old quorum commits that handover with the READY certificate.
+Each signer journals its resize readiness before sending it. Replay checks
+both quorums against their respective keys. The first emission after a
+change checks service proofs against the configuration that signed them.
+A restored checkpoint needs a separately trusted digest for each change
+of geometry. The checkpoint itself cannot grant that trust.
+
+Inspect `/v1/consensus` for the decision, history, phase and blocking reason.
+The delivery budget currently blocks growth to 196 seats or more. The
+ladder through 840 describes the controller model. The real network still
+needs larger receipt and certificate transport and independent WAN tests.
+
+### Reproduction
+
+```sh
+python -m pytest -q tests/v32/test_live_aq7.py tests/v32/test_resize_journal.py tests/v32/test_resize_replay.py
+python tools/v32/process_resize.py
+```
+
+The process probe uses disposable keys, loopback and an accelerated,
+signed admission history with zero minimum service tasks and one-round
+cohorts. It starts at the election checkpoint, kills one guardian during
+the change and replays the following four records on each ledger.
+These admission settings are for testing only.
