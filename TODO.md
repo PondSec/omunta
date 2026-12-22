@@ -515,11 +515,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Full-Node-Vergütung
 - Abhängigkeiten: PAY-001b
 - Abnahme: Ankunftszeit vollständiger Quittungen gegenüber dem Vorschlag messen, Auslassungen mit und ohne parallele Zahlungen vergleichen und einen reproduzierbaren Test dokumentieren.
-- Stand: In Slot 36 drei von drei Lieferungen bezahlt. In Slots 37–39 bei 17, 43 und 42 Registerschritten zwischen den Runden null von neun bezahlt, drei Fehlversuche je Operator. Ein zertifizierter Claim zwischen Quittung und Runde entwertete im Labor alle alten Quittungen. Bei null, einer oder drei erneuten Lieferungen wurden genau null, eine oder drei bezahlt. Die Diagnose pro Slot kann eine Quittung für einen früheren Registerstand anzeigen. In Slot 40 nach Lastende erhielten beide verbliebenen Online-Teilnehmer wieder Vergütung. Der dritte Node war abgeschaltet. Die konkrete WAN-Ursache bleibt offen.
-- Beleg: [Registeranalyse mit Messdaten](research/v32/field/wan-02/fairness.md), [vier bestandene Regressionstests](tests/v32/test_service_head_change.py)
+- Stand: In Slot 36 drei von drei Lieferungen bezahlt. In Slots 37–39 bei 17, 43 und 42 Registerschritten zwischen den Runden null von neun bezahlt, drei Fehlversuche je Operator. Ein zertifizierter Claim zwischen Quittung und Runde entwertete im Labor alle alten Quittungen. Bei null, einer oder drei erneuten Lieferungen wurden genau null, eine oder drei bezahlt. Die Diagnose pro Slot kann eine Quittung für einen früheren Registerstand anzeigen. In Slot 40 nach Lastende erhielten beide verbliebenen Online-Teilnehmer wieder Vergütung. Der dritte Node war abgeschaltet. Die konkrete WAN-Ursache bleibt offen. Auch der Zwischenfall mit zwei erneuerten Quittungen ist geprüft. Genau zwei von drei Diensten werden bezahlt.
+- Beleg: [Registeranalyse mit Messdaten](research/v32/field/wan-02/fairness.md), [Regressionstests zum Registerwechsel](tests/v32/test_service_head_change.py)
 - Restarbeit: Empfang und Vorschlagszeit pro Registerstand korrelieren. Gebührenlast und Claims getrennt variieren, Latenzgruppen, Vergütung und Inaktivitätszähler vergleichen. Keine Wiederverwendung veralteter Quittungen.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-19
+- Aktualisiert: 2026-12-22
 
 ### Q7-001 – Adaptive Q7 mathematisch unabhängig prüfen
 - Status: IN_PRUEFUNG
@@ -1430,6 +1430,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 
 | Datum | ID | Status | Ergebnis | Offener Rest |
 |---|---|---|---|---|
+| 2026-12-22 | PAY-001h | IN_ARBEIT | Auch der Zwischenfall mit zwei erneuerten Quittungen ist geprüft. Genau zwei von drei Diensten werden bezahlt. | Empfang und Vorschlagszeit pro Registerstand korrelieren. Gebührenlast und Claims getrennt variieren, Latenzgruppen, Vergütung und Inaktivitätszähler vergleichen. Keine Wiederverwendung veralteter Quittungen. |
 | 2026-12-22 | PERF-001a | ERLEDIGT | Die Reproduktion nutzt auf dev verfügbare Revisionen. Alle vier Kombinationen liefen zur Kontrolle mit je einem Messblock. | keine |
 | 2026-12-22 | PERF-001a | ERLEDIGT | Je 100 Blöcke mit 28 und 56 Sitzen vor und nach den Explorer- und Heal-Änderungen gemessen. Keine Aussage zur WAN-Leistung. | keine |
 | 2026-12-22 | PERF-001a | IN_ARBEIT | Begrenzte AQ7-Messung mit echten ML-DSA-65-Signaturen, SQLite und festen Sitzgrößen. Eine Aufwärmrunde, danach standardmäßig 100 Blöcke. | Vorher-/Nachher-Messwerte dokumentieren. |

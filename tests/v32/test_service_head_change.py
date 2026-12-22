@@ -13,7 +13,7 @@ from omunta.ledger import Ledger
 
 
 @pytest.mark.parametrize("intervene,refresh,expected", [
-    (False, 0, 3), (True, 0, 0), (True, 1, 1), (True, 3, 3),
+    (False, 0, 3), (True, 0, 0), (True, 1, 1), (True, 2, 2), (True, 3, 3),
 ])
 def test_receipts_across_claim_only_step(tmp_path, intervene, refresh, expected):
     w = World((4,) * 7, full=0, profile="v32-adaptive-q7", cohort_rounds=40,
