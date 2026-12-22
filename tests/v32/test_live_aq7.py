@@ -82,6 +82,9 @@ def test_live_growth_needs_new_quorum_and_preserves_old_config():
     before = reg.config()
     plan = reg.s["ocgp"]["plan"]
     assert plan["target_n"] == 8 and len(plan["changes"]) == 28
+    assert reg.resize_phase() == "freeze"
+    with pytest.raises(Reject, match="expected standalone AQ7 freeze"):
+        reg.preview(w.base({"kind": "freeze", "plan": plan["hash"]}, rnd=w.round_body()), None)
     w.step({"kind": "freeze", "plan": plan["hash"]}, with_round=False)
     reports = [w.freeze_report(seat, []) for seat in sorted(before.eligible)]
     w.step({"kind": "seal", "plan": plan["hash"], "reports": reports, "proofs": []}, with_round=False)
