@@ -82,6 +82,7 @@ def test_receipts_across_claim_only_step(tmp_path, intervene, refresh, expected)
         assert paid in (800_000_000 * expected // 3, (800_000_000 * expected + 2) // 3)
         if intervene:
             assert set(effect["full_delivered"]) == set(list(seeds)[:refresh])
+        assert sum(w.reg.s["ops"][op]["minted"] - before[op]["minted"] for op in seeds) == paid
         for op in seeds:
             account = w.reg.s["ops"][op]
             assert account["assigned"] == before[op]["assigned"] + 1
