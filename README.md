@@ -137,7 +137,12 @@ docker compose logs wallet | grep "Open http"   # wallet URL with a one-time ses
 ```
 
 * Wallet UI: <http://127.0.0.1:8650> (use the URL from the log): balance, send in three
-  steps with a review page, receive by QR code, activity, vault and backup, in plain language
+  steps with a review page, receive by QR code, activity, vault and backup, in plain language.
+  The running wallet follows the public registry even while locked. After unlock, addresses
+  and up to 30 cached movements are available before network checks finish. Only fresh
+  verified funds can be spent. Incoming times are local first observations, not settlement
+  times. Sent messages are saved inside the encrypted wallet from this version onwards.
+  A recovery code cannot reconstruct local copies or observation times.
 * Explorer: <http://127.0.0.1:8660>: blocks with detail pages and one search for block
   numbers, transactions, `omt…` addresses, coins and operators
 * Node API: <http://127.0.0.1:8645/v1/status>

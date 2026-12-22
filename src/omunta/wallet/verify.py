@@ -19,6 +19,7 @@ import os
 import tempfile
 import time
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import suppress
 
 from ..core import coins as C, genesis as G, params as P
@@ -60,6 +61,7 @@ class Verifier:
         self.client = NodeClient(node_url)
         self.fingerprint = fingerprint
         self.ledger: Ledger | None = None
+        self.progress = None
         self.last_sync = 0.0
         self.last_progress = 0.0
         self.error: str | None = None
@@ -117,19 +119,7 @@ class Verifier:
                 self.ledger = Ledger(self._genesis(), os.path.join(self.dir, "verified.sqlite3"))
                 self.ledger.db.execute("CREATE TABLE IF NOT EXISTS wallet_spends(coin TEXT PRIMARY KEY, qc BLOB)")
             before = self.ledger.reg.step
-            while True:
-                page = self.client.get(f"/v1/registry/records?from={self.ledger.reg.step}&limit=32")
-                require(not page.get("blocked") and page["from"] == self.ledger.reg.step,
-                        "registry page unavailable")
-                end = self.ledger.reg.step + len(page["records"])
-                require(page.get("next", end) == end and
-                        all(r["body"]["step"] == self.ledger.reg.step + i for i, r in enumerate(page["records"])),
-                        "registry page gap")
-                for rec in page["records"]:
-                    self.ledger._apply_registry(rec)
-                if self.ledger.reg.step >= page["total"]:
-                    break
-                require(page["records"], "incomplete registry page")
+            self._catch_up(before)
             if self.ledger.reg.step > before:
                 self.last_progress = time.time()
             self.last_sync = time.time()
@@ -139,6 +129,34 @@ class Verifier:
         except (Reject, OSError, ValueError, KeyError) as e:
             self.error = f"{type(e).__name__}: {e}"
         return self.state()
+
+    def _catch_up(self, start):
+        """Overlap at most one network page with CPU verification. Apply strictly in order."""
+        def fetch(offset):
+            return self.client.get(f"/v1/registry/records?from={offset}&limit=32")
+
+        page = fetch(start)
+        with ThreadPoolExecutor(max_workers=1) as reader:
+            while True:
+                offset = self.ledger.reg.step
+                require(not page.get("blocked") and page["from"] == offset,
+                        "registry page unavailable")
+                records = page["records"]
+                end = offset + len(records)
+                require(page.get("next", end) == end and
+                        all(r["body"]["step"] == offset + i for i, r in enumerate(records)),
+                        "registry page gap")
+                total = page["total"]
+                require(type(total) is int and end <= total and (records or end == total),
+                        "incomplete registry page")
+                self.progress = (offset, total)
+                pending = reader.submit(fetch, end) if end < total else None
+                for rec in records:
+                    self.ledger._apply_registry(rec)
+                    self.progress = (self.ledger.reg.step, total)
+                if pending is None:
+                    return
+                page = pending.result()
 
     def state(self) -> dict:
         if self.ledger is None:

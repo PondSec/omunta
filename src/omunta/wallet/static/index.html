@@ -151,6 +151,7 @@
       </div>
       <div class="card">
         <div class="card-head"><h2>Recent activity</h2><a href="#activity" class="small">Show all</a></div>
+        <p id="sync-progress" class="hint" role="status"></p>
         <ul class="list" id="recent"></ul>
         <div class="empty" id="recent-empty" hidden><span data-icon="clock"></span><span>No payments yet.</span><a href="#receive">Show my address to receive money</a></div>
       </div>
@@ -181,7 +182,7 @@
           <div class="input-wrap"><input id="send-amount" class="has-suffix input-amount" required inputmode="decimal" autocomplete="off" placeholder="0.00" pattern="[0-9]+([.,][0-9]{1,8})?"><span class="suffix">OMT</span></div>
           <p class="hint"><span>Available:</span> <span id="send-available">–</span></p>
         </div>
-        <details>
+        <details open>
           <summary>More options: fee and message</summary>
           <div class="stack">
             <div class="field">
@@ -192,7 +193,7 @@
             <div class="field">
               <label for="send-memo">Private message (optional)</label>
               <input id="send-memo" maxlength="200" autocomplete="off">
-              <p class="hint">Only the recipient can read it. It needs their message key.</p>
+              <p class="hint">Use the recipient’s message key. This wallet keeps an encrypted copy of your sent message.</p>
             </div>
             <div class="field">
               <label for="send-memokey">Recipient's message key</label>
@@ -226,7 +227,7 @@
           <div class="copy-field"><code id="addr-full" class="mono wrap"></code></div>
           <div class="btn-row"><button class="btn primary" id="addr-copy" type="button"><span data-icon="copy"></span>Copy address</button><button class="btn" id="addr-new" type="button"><span data-icon="plus"></span>New address</button></div>
           <p class="hint">A new address helps keep your payments apart. All addresses belong to this wallet.</p>
-          <details class="disclosure"><summary>Details: message key</summary><p class="hint">Senders need this key to attach a private message (ML-KEM-768).</p><div class="copy-field"><code id="addr-kem" class="mono wrap small"></code></div></details>
+          <details class="disclosure"><summary>Details: message key</summary><button type="button" class="btn sm" id="copy-key">Copy message key</button><p class="hint">Senders need this key to attach a private message (ML-KEM-768).</p><div class="copy-field"><code id="addr-kem" class="mono wrap small"></code></div></details>
         </div>
       </div>
     </section>
@@ -236,6 +237,14 @@
       <div class="page-head"><div><h1 id="h-activity">Activity</h1><p class="lead">All payments you sent and received.</p></div></div>
       <div class="card" id="tx-detail" hidden></div>
       <div class="card">
+        <div class="seg movement-filter" role="group" aria-label="Filter payments">
+          <button type="button" aria-pressed="true" data-filter="all">All</button>
+          <button type="button" aria-pressed="false" data-filter="in">Incoming</button>
+          <button type="button" aria-pressed="false" data-filter="out">Outgoing</button>
+          <button type="button" aria-pressed="false" data-filter="message">Messages</button>
+          <button type="button" aria-pressed="false" data-filter="claim">Operator payouts</button>
+        </div>
+        <p id="history-state" class="hint" role="status"></p>
         <ul class="list" id="history-list"></ul>
         <div class="empty" id="history-empty" hidden><span data-icon="clock"></span><span>No activity yet.</span></div>
       </div>

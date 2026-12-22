@@ -166,6 +166,9 @@ async function enterApp() {
     const data = await api("balance-preview");
     if (id !== session) return;
     preview = data.preview;
+    receiveAddresses = data.addresses || [];
+    renderReceive();
+    displayActivity(data.activity || [], true);
     renderBalances(false);
   } catch (e) {
     if (id !== session) return;
@@ -189,7 +192,7 @@ function route() {
   }
   $("#crumb").textContent = L(VIEW_TITLE[v]);
   document.title = L(VIEW_TITLE[v]) + " – Omunta Wallet";
-  if (v === "activity") loadHistory();
+
   if (v === "network") loadNetwork();
   if (v === "settings") loadAbout();
   const tx = location.hash.match(/^#activity\/([0-9a-f]{64})$/);
@@ -201,7 +204,7 @@ window.addEventListener("hashchange", route);
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && timer && !$("#app").hidden && !checking) refresh();
 });
-$("#lock").addEventListener("click", async () => { await api("lock", {}); clearInterval(timer); session++; checking = false; OV = preview = null; renderBalances(false); boot(); });
+$("#lock").addEventListener("click", async () => { await api("lock", {}); location.reload(); });
 
 async function refresh() {
   if (checking) return;
@@ -211,15 +214,25 @@ async function refresh() {
 }
 async function readOverview(id) {
   try {
-    const result = await api("overview");
+    const result = await api("dashboard");
+    if (id !== session) return;
+    if (result.checking) {
+      if (!OV) {
+        const progress = result.progress;
+        historyState(L("Checking balance…") + (progress ? " " + progress.join(" / ") : ""));
+        setTimeout(() => { if (id === session && !document.hidden) refresh(); }, 900);
+      }
+      return;
+    }
     if (id !== session) return;
     OV = result;
     if (OV.sync.sync === "conflict") preview = null;
     else if (OV.preview || OV.sync.sync === "synchronized") preview = OV.preview;
   } catch (e) {
     if (id !== session) return;
-    if (/locked/.test(e.message)) { clearInterval(timer); return boot(); }
+    if (/locked/.test(e.message)) { clearInterval(timer); return location.reload(); }
     // one slow answer is normal while the wallet verifies new certificates; report a lost connection only after two
+    historyState(L("History may be incomplete."));
     renderBalances(false);
     setSync(++failures > 1 ? "unreachable" : "not-synchronized", e.message);
     return;
@@ -228,9 +241,13 @@ async function readOverview(id) {
   setSync(OV.sync.sync, OV.sync.error);
   $("#conflict").hidden = OV.sync.sync !== "conflict";
   renderOverview();
+  receiveAddresses = OV.addresses;
   renderReceive();
   renderGuardian();
-  if (VIEW === "overview") loadHistory();
+  if (OV.sync.sync === "conflict") displayActivity([], false);
+  else if (OV.sync.sync === "synchronized" || OV.sync.sync === "verified-but-possibly-stale")
+    displayActivity(OV.activity, OV.sync.sync !== "synchronized");
+  else historyState(L("No connection") + " · " + L("History may be incomplete."));
 }
 function setSync(state, err) {
   const [label, kind] = SYNC[state] || [state, "warn"];
@@ -278,10 +295,10 @@ function renderOverview() {
 }
 
 // ---------------------------------------------------------------- receive
-let selected = 0;
+let selected = 0, receiveAddresses = [];
 function renderReceive() {
   const sel = $("#addr-select");
-  const addrs = OV.addresses;
+  const addrs = receiveAddresses;
   if (sel.options.length !== addrs.length) {
     sel.replaceChildren(...addrs.map((a) => el("option", { value: a.index }, addrLabel(a) + " · " + short(a.address))));
     sel.value = String(selected);
@@ -310,14 +327,20 @@ function drawQR(text) {
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) ctx.fillRect(off + x * cell, off + y * cell, cell, cell);
 }
 $("#addr-select").addEventListener("change", (e) => { selected = Number(e.target.value); renderReceive(); });
+$("#copy-key").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText($("#addr-kem").textContent); toast(L("Message key copied")); }
+  catch { toast(L("Copying did not work. Please select the address and copy it by hand.")); }
+});
 $("#addr-copy").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText($("#addr-full").textContent); toast(L("Address copied")); }
   catch { toast(L("Copying did not work. Please select the address and copy it by hand.")); }
 });
 $("#addr-new").addEventListener("click", async () => {
   try {
-    const r = await api("address", { label: "Address " + OV.addresses.length });
+    const r = await api("address", { label: "Address " + receiveAddresses.length });
+    receiveAddresses = r.addresses;
     selected = r.addresses.length - 1;
+    renderReceive();
     await refresh();
     toast(L("New address created"));
   } catch (e) { toast(e.message); }
@@ -366,6 +389,8 @@ $("#form-send").addEventListener("submit", async (ev) => {
   if (!/^[0-9]+(\.[0-9]{1,8})?$/.test(amount) || /^0+(\.0+)?$/.test(amount)) { $("#send-error").textContent = L("Please enter an amount, for example 1.5."); return; }
   if (!/^[0-9]+(\.[0-9]{1,8})?$/.test(fee)) { $("#send-error").textContent = L("Please enter a valid fee."); return; }
   try {
+    if ($("#send-memo").value && !$("#send-memokey").value.trim())
+      throw new Error(L("Enter the recipient’s message key."));
     const p = await api("plan", { amount, fee });
     pendingSend = { to, amount, fee, memo: $("#send-memo").value, memo_key: $("#send-memokey").value.trim() };
     const total = p.total !== undefined ? BigInt(p.total) - BigInt(p.change) : null;
@@ -373,7 +398,7 @@ $("#form-send").addEventListener("submit", async (ev) => {
       ["Amount", fmt(toAtoms(amount))], ["Network fee", fmt(p.fee)],
       ...(total !== null ? [["Total", fmt(total), "total"]] : []),
       ["Change back to you", fmt(p.change)],
-      ["Message", pendingSend.memo ? L("private (encrypted)") : L("none")],
+      ["Message", pendingSend.memo ? el("bdi", { class: "wrap" }, pendingSend.memo) : L("none")],
       ["Coins used", p.inputs]]);
     $("#form-send").hidden = true; $("#send-review").hidden = false; sendStep(1); $("#send-confirm").focus();
   } catch (e) { $("#send-error").textContent = friendlyError(e.message); }
@@ -410,66 +435,114 @@ $("#send-confirm").addEventListener("click", async () => {
 });
 
 // ---------------------------------------------------------------- activity
+let movements = [], filter = "all", cachedHistory = true;
+const stamp = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "medium" });
 function txLabel(h) {
+  if (h.self_payment) return L("Between my addresses");
   return h.direction === "out" ? L("Sent") : h.origin === "claim" ? L("Operator payout") : h.origin === "refund" ? L("Returned to you") : L("Received");
+}
+function timeLabel(h) {
+  if (!h.time) return L("Time unknown");
+  return (h.direction === "out" ? L("Sent at") : L("First seen")) + " · " + stamp.format(h.time * 1000);
+}
+function messageText(h) {
+  return h.message || (h.direction === "out" ? L("No local copy of this message.") : L("This message could not be decrypted."));
+}
+function movementAmount(h) {
+  const sign = h.self_payment || h.status !== "finalized" ? "" : h.direction === "out" ? "−" : "+";
+  return sign + fmt(h.amount);
 }
 function historyRow(h) {
   const [sl, sk] = TX_BADGE[h.status] || [h.status, "neutral"];
   const out = h.direction === "out";
-  const li = el("li", h.txid ? { class: "clickable", tabindex: "0", role: "link" } : {},
-    el("span", { class: "ico-round " + (h.status === "failed-refunded" ? "bad" : out ? "out" : "in") }, icon(out ? "send" : "receive")),
-    el("div", { class: "grow" }, el("div", { class: "title" }, txLabel(h)),
-      el("div", { class: "meta" }, badge(sl, sk), el("span", { class: "mono hide-sm" }, short(h.txid || h.coin)))),
-    el("div", { class: "num title" + (out ? "" : " amount-in") }, (out ? "−" : "+") + fmt(h.amount)));
-  if (h.txid) {
-    const go = () => { location.hash = "#activity/" + h.txid; };
-    li.addEventListener("click", go);
-    li.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
-  }
-  return li;
+  const peer = out ? h.recipient : h.sources?.[0];
+  const target = h.coin || h.txid;
+  const link = el("a", { class: "movement", href: "#activity/" + target },
+    el("span", { class: "ico-round " + (out ? "out" : "in") }, icon(out ? "send" : "receive")),
+    el("div", { class: "grow" },
+      el("div", { class: "title" }, txLabel(h), peer && el("span", { class: "peer mono" }, short(peer))),
+      el("div", { class: "meta" }, timeLabel(h))),
+    el("div", { class: "movement-value" },
+      el("div", { class: "num title" + (!out && h.status === "finalized" ? " amount-in" : "") }, movementAmount(h)),
+      badge(sl, sk)),
+    h.has_message && el("div", { class: "movement-message" }, el("strong", {}, L("Message") + "  "), el("bdi", {}, messageText(h))));
+  return el("li", {}, link);
 }
-const HIST = new Map();
-async function loadHistory() {
-  try {
-    const r = await api("history");
-    for (const h of r.items) if (h.txid) HIST.set(h.txid, h);
-    $("#history-list").replaceChildren(...r.items.map(historyRow));
-    $("#history-empty").hidden = r.items.length > 0;
-    $("#recent").replaceChildren(...r.items.slice(0, 5).map(historyRow));
-    $("#recent-empty").hidden = r.items.length > 0;
-  } catch (e) { if (!/locked/.test(e.message)) toast(e.message); }
+function historyState(text) {
+  for (const id of ["#sync-progress", "#history-state"]) $(id).textContent = text;
 }
-async function showTx(tid) {
+function displayActivity(items, cached) {
+  historyState(cached ? L("History may be incomplete.") : "");
+  if (cachedHistory === cached && JSON.stringify(movements) === JSON.stringify(items) && $("#recent").children.length) return;
+  movements = items;
+  cachedHistory = cached;
+  const focus = document.activeElement?.getAttribute("href");
+  renderList();
+  $("#recent").replaceChildren(...movements.slice(0, 5).map(historyRow));
+  $("#recent-empty").hidden = cached || movements.length > 0;
+  if (focus?.startsWith("#activity/"))
+    $$(".movement").find(a => a.offsetWidth && a.getAttribute("href") === focus)?.focus({ preventScroll: true });
+  const tid = location.hash.match(/^#activity\/([0-9a-f]{64})$/);
+  if (tid) showTx(tid[1], false);
+}
+function renderList() {
+  const visible = movements.filter(h => filter === "all" || h.direction === filter ||
+    (filter === "message" && h.has_message) || (filter === "claim" && h.origin === "claim"));
+  $("#history-list").replaceChildren(...visible.map(historyRow));
+  $("#history-empty").hidden = visible.length > 0 || (cachedHistory && !movements.length);
+}
+for (const button of $$("[data-filter]")) button.addEventListener("click", () => {
+  filter = button.dataset.filter;
+  for (const b of $$("[data-filter]")) b.setAttribute("aria-pressed", String(b === button));
+  renderList();
+  if (location.hash !== "#activity") location.hash = "#activity";
+});
+function showTx(tid, focus = true) {
   const box = $("#tx-detail");
   box.hidden = false;
-  box.replaceChildren(el("p", { class: "muted" }, L("Loading…")));
-  try {
-    const d = await api("tx/" + tid);
-    if (!HIST.has(tid)) await loadHistory();
-    const h = HIST.get(tid);
-    const code = Object.keys(TX_BADGE).find((k) => (d.wallet_status || "").startsWith(k)) || (h && h.status);
-    const [sl, sk] = TX_BADGE[code] || [d.wallet_status || "unknown", "neutral"];
-    const mine = new Set((OV ? OV.addresses : []).map((a) => a.address.slice(3, 67)));
-    const out = h ? h.direction === "out" : false;
-    const dl = el("dl", { class: "kv" });
-    kv(dl, [["Status", badge(sl, sk)],
-      ...(d.tx ? [["Network fee", fmt(d.tx.fee)]] : []),
-      ...(d.tx ? d.tx.outputs.map((o) => mine.has(o.owner)
-        ? (out ? ["Change back to you", fmt(o.amount)] : ["To you", fmt(o.amount)])
-        : ["To", el("span", {}, fmt(o.amount) + " → ", el("span", { class: "mono" }, short(o.owner)))]) : [])]);
-    const tech = el("dl", { class: "kv" });
-    kv(tech, [["Transaction ID", el("span", { class: "mono wrap" }, d.txid)], ["Checked by this wallet", d.wallet_status],
-      ["Status reported by the node", d.server_status || L("unknown")], ["Coins used", d.tx ? d.tx.inputs.length : "–"]]);
-    box.replaceChildren(
-      el("div", { class: "card-head" }, el("h2", {}, L("Payment details")), el("a", { href: "#activity", class: "btn ghost sm" }, icon("x"), L("Close"))),
-      ...(h ? [el("div", { class: "tx-head" },
-        el("span", { class: "ico-round " + (out ? "out" : "in") }, icon(out ? "send" : "receive")),
-        el("div", { class: "stat" }, el("div", { class: "stat-label" }, txLabel(h)),
-          el("div", { class: "stat-value" + (out ? "" : " amount-in") }, (out ? "−" : "+") + fmt(h.amount))))] : []),
-      dl,
-      el("details", { class: "disclosure" }, el("summary", {}, L("Technical details")), tech));
-  } catch (e) { box.replaceChildren(el("p", { class: "error" }, e.message)); }
+  const h = movements.find(m => m.coin === tid) || movements.find(m => m.txid === tid);
+  const close = el("a", { href: "#activity", class: "btn ghost sm" }, icon("x"), L("Close"));
+  box.replaceChildren(el("div", { class: "card-head" }, el("h2", {}, L("Payment details")), close));
+  if (focus) { close.focus(); box.scrollIntoView({ block: "nearest" }); }
+  if (!h) {
+    box.append(el("p", { class: "muted" }, cachedHistory ? L("Loading…") : L("No matching payment.")));
+    return;
+  }
+  const [sl, sk] = TX_BADGE[h.status] || [h.status, "neutral"];
+  const dl = el("dl", { class: "kv" });
+  const full = value => el("bdi", { class: "mono wrap" }, value);
+  const out = h.direction === "out";
+  kv(dl, [["Status", badge(sl, sk)], [txLabel(h), movementAmount(h)],
+    [L("Local time"), timeLabel(h)],
+    ...(h.has_message ? [["Message", el("bdi", { class: "wrap" }, messageText(h))]] : []),
+    ...(h.sources || []).map(a => [L("Input address"), full(a)]),
+    [out ? L("Recipient address") : L("My receiving address"), full(h.recipient)],
+    ...(h.fee != null ? [[out ? L("Network fee") : L("Sender’s network fee"), fmt(h.fee)]] : []),
+    ...(out && !h.self_payment ? [["Total", fmt(h.amount + h.fee)]] : []),
+    ...(h.change ? [["Change back to you", fmt(h.change)], ["Change address", full(h.change_address)]] : [])]);
+  const tech = el("dl", { class: "kv" });
+  kv(tech, [...(h.txid ? [["Transaction ID", full(h.txid)]] : []),
+    ...(h.coin ? [["Coin", full(h.coin)]] : []),
+    ...(h.step != null ? [[L("Registry step"), h.step]] : [])]);
+  if (h.txid) {
+    const button = el("button", { class: "btn sm", type: "button" }, L("Check with node"));
+    button.onclick = async () => {
+      button.disabled = true;
+      try {
+        const d = await api("tx/" + h.txid);
+        const extra = el("dl", { class: "kv" });
+        kv(extra, [["Checked by this wallet", d.wallet_status],
+          ["Status reported by the node", d.server_status || L("unknown")]]);
+        button.replaceWith(extra);
+      } catch (e) { button.disabled = false; toast(e.message); }
+    };
+    tech.append(el("dt", {}, L("Status")), el("dd", {}, button));
+  }
+  box.append(dl);
+  if (!out) box.append(el("p", { class: "hint" }, L("First seen is when this wallet verified the receipt. The payment may be older.")));
+  box.append(el("details", { class: "disclosure" }, el("summary", {}, L("Technical details")), tech));
 }
+
 
 // ---------------------------------------------------------------- guardian (operator earnings)
 const G_STATUS = { active: "active", probation: "on probation", candidate: "candidate", retired: "retired", banned: "excluded", evicted: "removed", exiting: "leaving" };

@@ -1085,11 +1085,11 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: UI
 - Abhängigkeiten: keine
 - Abnahme: Grafische Abläufe für Ersteinrichtung, Testnet-Beitritt, Wallet-Verknüpfung, Service-Pool, Bewerbung, Auszahlung, Backup, Wiederherstellung und Tresor; DE/EN, Dark/Light, mobil, Tastatur; Netztrennung; Anzeige von Geometrie, Mindeststimmen, Wartegründen, Beträgen; unbekannte Zahlen als unbekannt; automatisierte Browsertests.
-- Stand: Explorer, Operator-UI und Tresorseite vorhanden. Die Wallet zeigt beim Entsperren den verschlüsselten letzten Stand mit Erfassungszeit und Registerschritt. Die Zahlungsplanung verwendet ausschließlich frisch geprüfte Coins.
-- Beleg: [Vorschaudaten](tests/ux/test_balance_preview.py), [Anzeige](tests/ux/wan_balance.cjs)
+- Stand: Explorer, Operator-UI und Tresorseite vorhanden. Die Wallet zeigt beim Entsperren den verschlüsselten letzten Stand mit Erfassungszeit und Registerschritt. Die Wallet prüft das öffentliche Register im Hintergrund und zeigt Empfangsadressen sowie bis zu 30 verschlüsselt gespeicherte Vorgänge nach dem Entsperren. Eingänge zeigen die erste lokale Prüfung. Filter trennen Ausgänge, Eingänge, Nachrichten und Betreiber-Auszahlungen. Die Zahlungsplanung verwendet ausschließlich frisch geprüfte Coins.
+- Beleg: [Vorschaudaten](tests/ux/test_balance_preview.py), [Anzeige](tests/ux/wan_balance.cjs), [Verlauf](tests/ux/test_wallet_activity.py), [Browsertest](tests/ux/wallet_browser.py)
 - Restarbeit: Ersten Abruf bei leerem Cache und Netzverzögerungen im Feld messen. Übrige Bedienabläufe prüfen.
 - Verantwortlich: Entwicklung
-- Aktualisiert: 2026-12-20
+- Aktualisiert: 2026-12-22
 
 ### UX-001a – Web-Apps neu gestaltet: Designsystem, einfache Sprache, DE/EN
 - Status: IN_PRUEFUNG
@@ -1484,6 +1484,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-21 | WAN-003 | IN_ARBEIT | Schritt 804 untersucht, Coin-Timer begrenzt und Wiederanlauf ergänzt. | Dauerlast und unabhängige WAN-Replikation offen. |
 | 2026-12-20 | DOC-002 | IN_PRUEFUNG | Whitepaper 2.0 mit Labor-, Zahlungs- und Wahlmessungen. | Unabhängige Begutachtung und Langzeittest. |
 | 2026-12-20 | WAN-003 | IN_ARBEIT | Blockade bei Schritt 426 reproduziert, Antragswarteschlange und Zeitsteuerung korrigiert. | Dauerlauf und weitere Wahlen. |
+| 2026-12-22 | UX-001 | IN_PRUEFUNG | Wiederanlauf und Zahlungsübersicht geprüft, Chromium und WebKit mit Testdaten. | Feldmessung nach längerer Pause. |
 | 2026-12-20 | UX-001 | IN_PRUEFUNG | Verschlüsselte Kontostandvorschau beim Öffnen, auch bei verzögertem Register. | Feldmessung und übrige Bedienabläufe. |
 | 2026-12-20 | WEB-002 | IN_PRUEFUNG | Explorer auf explorer.omunta.org umgestellt. | Desktop-Tests und parallele Beitritte. |
 | 2026-12-20 | WEB-002 | IN_PRUEFUNG | Genesis mit dem ersten Registerschritt verknüpft und Explorer-Dateien versioniert. | Desktop-Tests und parallele Beitritte. |
