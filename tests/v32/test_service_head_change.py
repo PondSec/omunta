@@ -38,14 +38,14 @@ def test_receipts_across_claim_only_step(tmp_path, intervene, refresh, expected)
         slot = w.reg.s["last_slot"] + 1
         now += slot * w.params.round_seconds
 
-        def deliver(count):
+        def deliver(count, *, offset=0, delay=0):
             assignment = w.reg.full_assignment(w.reg.s, slot)
             assert set(assignment["operators"]) == set(seeds)
             parts = custody.split(ledger.records[-1]["body"], len(seeds))
-            for op, seed in list(seeds.items())[:count]:
+            for op, seed in list(seeds.items())[offset:offset + count]:
                 part = parts[assignment["tasks"][op]["index"]]
                 receipt = signed_receipt(w, assignment, op, part, seed)
-                assert ledger.submit_delivery({"slot": slot, "receipt": receipt}, now)
+                assert ledger.submit_delivery({"slot": slot, "receipt": receipt}, now + delay)
             return list(ledger.full_receipts.values())
 
         def stored():
@@ -72,9 +72,14 @@ def test_receipts_across_claim_only_step(tmp_path, intervene, refresh, expected)
         assert stored() == set(ledger.full_receipts)
         before_misses = w.reg.s["service_pool"]["misses"].copy()
         before = {op: w.reg.s["ops"][op].copy() for op in seeds}
-        body, ready = ledger.proposal(REGISTRY, w.reg.step, now)
+        cutoff = now + 0.250
+        body, ready = ledger.proposal(REGISTRY, w.reg.step, cutoff)
         assert body["round"]["slot"] == slot
         assert body["round"]["full_service"] == [v for _, v in sorted(ledger.full_receipts.items())]
+        if intervene and refresh < 3:
+            deliver(3 - refresh, offset=refresh, delay=0.251)
+            assert len(ledger.full_receipts) == 3
+            assert len(body["round"]["full_service"]) == refresh
         effect = w.apply(body, ready)["round"]
         assert len(effect["full_assigned"]) == 3
         assert len(effect["full_delivered"]) == expected
