@@ -64,6 +64,7 @@ def test_receipts_across_claim_only_step(tmp_path, intervene, refresh, expected)
                     ledger.submit_delivery({"slot": slot, "receipt": receipt}, now)
             if refresh:
                 deliver(refresh)
+        before = {op: w.reg.s["ops"][op].copy() for op in seeds}
         rnd = w.round_body()
         assert rnd["slot"] == slot
         rnd["full_service"] = [v for _, v in sorted(ledger.full_receipts.items())]
@@ -74,4 +75,7 @@ def test_receipts_across_claim_only_step(tmp_path, intervene, refresh, expected)
         assert paid in (800_000_000 * expected // 3, (800_000_000 * expected + 2) // 3)
         if intervene:
             assert set(effect["full_delivered"]) == set(list(seeds)[:refresh])
+        for op in seeds:
+            account = w.reg.s["ops"][op]
+            assert account["assigned"] == before[op]["assigned"] + 1
         assert ledger.supply()["conserved"]
