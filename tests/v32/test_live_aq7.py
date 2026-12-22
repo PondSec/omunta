@@ -87,6 +87,9 @@ def test_live_growth_needs_new_quorum_and_preserves_old_config():
         reg.preview(w.base({"kind": "freeze", "plan": plan["hash"]}, rnd=w.round_body()), None)
     w.step({"kind": "freeze", "plan": plan["hash"]}, with_round=False)
     reports = [w.freeze_report(seat, []) for seat in sorted(before.eligible)]
+    assert reg.resize_phase() == "seal"
+    with pytest.raises(Reject, match="expected standalone AQ7 seal"):
+        reg.preview(w.base({"kind": "seal", "plan": plan["hash"]}, rnd=w.round_body()), None)
     w.step({"kind": "seal", "plan": plan["hash"], "reports": reports, "proofs": []}, with_round=False)
     body = w.base({"kind": "handover", "plan": plan["hash"]})
     ready = w.ready(body)
