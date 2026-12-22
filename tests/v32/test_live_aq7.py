@@ -91,6 +91,9 @@ def test_live_growth_needs_new_quorum_and_preserves_old_config():
     with pytest.raises(Reject, match="expected standalone AQ7 seal"):
         reg.preview(w.base({"kind": "seal", "plan": plan["hash"]}, rnd=w.round_body()), None)
     w.step({"kind": "seal", "plan": plan["hash"], "reports": reports, "proofs": []}, with_round=False)
+    assert reg.resize_phase() == "handover"
+    with pytest.raises(Reject, match="expected standalone AQ7 handover"):
+        reg.preview(w.base({"kind": "handover", "plan": plan["hash"]}, rnd=w.round_body()), None)
     body = w.base({"kind": "handover", "plan": plan["hash"]})
     ready = w.ready(body)
     assert reg.geometry == layout(4)
