@@ -95,3 +95,39 @@ upgrade. Do not mix in peers lacking that verifier. Wait for the same
 certified registry head, a live signer where assigned, and conserved
 supply before rotating the next voter. A visible seat chart alone does
 not certify a handover.
+
+## WAN-003 · Recovery observed on 22 December 2026
+
+Two WAN replicas of the same private testnet were read independently.
+Both recorded the following zero-based registry entries during the
+staged rollout of 728d59b6d5ceddb4f3e99dc7a562b4e63f4ee193, merged
+as 0c88d0bdb2c2493c58803a3b8cf4632be629b0fc.
+
+| Entry | Certified action | Observation |
+| --- | --- | --- |
+| 855 | Freeze | Version 3. Some reporters initially exceeded the wire budget. |
+| 859 | Seal | 22 reports and 113 proofs. |
+| 860 | Handover | The next registry step was 861. The observed active seat count fell from 22 to 20. |
+
+The archive batches in entries 820–1008 contained 113 distinct
+version-3 certificate objects for version-3 records. Both replicas returned
+the same body digest for entry 1008,
+`a901963397b858b0a03e60ec8c6b272bed8ece9651a28e4b7af42b9a3ba1ebff`.
+Between entries 861 and 1008 inclusive, both contained 104 rounds in
+104 distinct consecutive slots (631–734). This measures certified slot
+coverage only. It cannot establish uninterrupted service, end-to-end
+latency, validator independence or safety under future workloads.
+
+To reproduce, open each replica's ledger read-only. Read the registry
+records in step order, decode each with `omunta.storage.load` and inspect
+`body.change.kind`, the lengths of its reports and proofs, the distinct
+`obj` values in `body.fees[].certs[]` filtered by version, and
+`body.round.slot` for non-null rounds. Apply `omunta.core.codec.H` to
+the decoded body of entry 1008. Compare results on both nodes.
+
+With three votes in each region except two in region 2, removing
+both region-2 voters would leave 18 votes. That is below the 19-vote
+floor. A planned host reboot was therefore deferred. This run used
+a mixed fleet, including peers that already understand archive
+references. It does not cover the archive capacity limit or prove
+that a full or incomplete archive will always permit progress.

@@ -155,3 +155,101 @@ def test_explorer_cache_and_genesis(tmp_path):
     after = publish()
     assert len(before & after) == 3
     assert all((output/path).exists() for path in before | after)
+
+
+def test_wait_for_handover_and_signer():
+    s = status()
+    assert join["synced"](s)
+    s["registry"]["ocgp"]["plan"] = {"changes": []}
+    assert not join["synced"](s)
+    assert not join["synced"](dict(status(), signer_blocked=True))
+
+
+def test_remote_wallet_destination(tmp_path, monkeypatch):
+    from omunta import cli, keys
+    from omunta.core import pq
+    from omunta.node import payout
+    from omunta.wallet import address
+    import sqlite3
+    import tomllib
+    from types import SimpleNamespace
+    from threading import RLock
+    node = join["configure_payout"].__globals__
+    monkeypatch.setitem(node, "ROOT", tmp_path)
+    # Exercise the packaged pyca backend even on hosts without system OpenSSL 3.5.
+    cli_env = node["env"]
+    monkeypatch.setitem(node, "env", lambda path: dict(cli_env(path), OMUNTA_PQ_BACKEND="pyca"))
+    (tmp_path/"lib").symlink_to(root/"src", target_is_directory=True)
+    seed = pq.new_seed()
+    pub = keys.write_key(str(tmp_path/"keys/payout.key"), "payout", seed)
+    op = "ab"*32
+    # Public address only. The node has no wallet or wallet seed.
+    dest = address.encode("cd"*32)
+    chain = node["CHAIN"]
+    config = tmp_path/"node.toml"
+    original = '[node]\nname = "test"\n'
+    config.write_text(original)
+    db = sqlite3.connect(tmp_path/"ledger.sqlite3", isolation_level=None)
+    reg = SimpleNamespace(s={"ops": {op: {"payout": pub}}})
+    led = SimpleNamespace(db=db, reg=reg, chain=chain, mu=RLock())
+    defaults = dict(minimum_payout="10", payout_interval_hours=24, auto_claim=False,
+                    claim_on_maturity=False, payout_address="")
+    scheduler = payout.Scheduler(led, defaults, seed)
+    def admin(path, action, **kwargs):
+        assert path == str(tmp_path)
+        if action == "status":
+            return dict(fingerprint=chain, head="aa")
+        assert action == "payout_policy"
+        return scheduler.install(kwargs["policy"])
+    monkeypatch.setattr(cli, "_admin", admin)
+    pool = dict(chain=chain, local_operator=op, active=[])
+    monkeypatch.setitem(node, "get", {"status": dict(status(),head="aa"), "service":pool}.__getitem__)
+    def enter(*items):
+        it = iter(items)
+        monkeypatch.setattr("builtins.input", lambda _:next(it))
+        node["configure_payout"]()
+    with pytest.raises(SystemExit):
+        enter(dest)
+    pool["active"].append(op)
+    with pytest.raises(SystemExit):
+        enter(dest[:-1]+("1" if dest[-1]!="1" else "0"))
+    with pytest.raises(SystemExit):
+        enter(dest, "no")
+    assert config.read_text()==original and not db.execute("SELECT * FROM payout_policy").fetchall()
+    enter(dest,"CONFIRM")
+    rewards = tomllib.loads(config.read_text())["rewards"]
+    assert rewards==dict(auto_claim=True,payout_address=dest)
+    assert db.execute("SELECT op FROM payout_policy").fetchall()==[(op,)]
+    enter("OFF","CONFIRM")
+    assert tomllib.loads(config.read_text())["rewards"]==dict(auto_claim=False,payout_address="")
+    enter(dest,"CONFIRM")
+    assert config.read_text().count("[rewards]")==1
+    with pytest.raises(SystemExit):
+        node["payout_config"](original+"[rewards]\n", dest)
+    db.close()
+
+
+def test_detached_launch_and_local_context(tmp_path,monkeypatch):
+    import subprocess
+    import os
+    from zipfile import ZipFile
+    pkg = tmp_path/"package.zip"
+    runpy.run_path(str(root/"tools/portal/package.py"))["build"](pkg)
+    with ZipFile(pkg) as z:
+        z.extractall(tmp_path)
+        assert b"restart: unless-stopped" in z.read("compose.yaml")
+        assert b"call engine.cmd" in z.read("Node.cmd") and b"up -d node" in z.read("Node.cmd")
+        assert b"Docker Desktop.exe" in z.read("engine.cmd")
+    docker = tmp_path/"docker"
+    docker.write_text('#!/bin/sh\necho "$@" >> calls\n')
+    docker.chmod(0o700)
+    monkeypatch.setenv("PATH",str(tmp_path)+":"+os.environ["PATH"])
+    monkeypatch.delenv("DOCKER_CONTEXT",raising=False)
+    monkeypatch.setenv("DOCKER_HOST","ssh://remote")
+    def start():
+        return subprocess.run(["sh","Node.command"],cwd=tmp_path,timeout=5)
+    assert start().returncode and not (tmp_path/"calls").exists()
+    monkeypatch.setenv("DOCKER_HOST","unix:///test.sock")
+    assert not start().returncode
+    calls = (tmp_path/"calls").read_text()
+    assert "compose up -d node" in calls and "logs -f" not in calls

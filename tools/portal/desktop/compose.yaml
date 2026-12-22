@@ -3,6 +3,12 @@ x-base: &base
   image: python:3.13-slim-trixie@sha256:608ead88b4be5e5f73e861b3fc7cc07076c9565a907051140a252e4d7be36534
   init: true
   restart: unless-stopped
+  logging:
+    driver: local
+    options:
+      max-size: "5m"
+      max-file: "3"
+  stop_grace_period: 60s
   read_only: true
   security_opt: ["no-new-privileges:true"]
   working_dir: /client

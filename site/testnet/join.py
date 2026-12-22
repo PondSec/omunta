@@ -17,9 +17,9 @@ import urllib.request
 import zipfile
 
 CHAIN = "626d4b8364b810add815398e659ab94516892a5ffa6103d5593d10a52538635b"
-REV = "913ba422f09099ca61c26757a1c4cd1cdeacadab"
+REV = "0c88d0bdb2c2493c58803a3b8cf4632be629b0fc"
 GENESIS = "a047db9ae42d53d0ad63a0c7631f266bfc94c386ce5f96aeffebf020545e1eee"
-SOURCE = "c681fb32e6b7f386f9f53667e347882af7c455780ed5f316c5487b7d28b6f6f2"
+SOURCE = "b05eb961b7077221e1589ad92626e8488842cf07df0869a9241e52a5647e28b6"
 ROOT = Path.home() / ".omunta-testnet"
 API = "http://localhost:18645"
 SEEDS = [
@@ -75,7 +75,7 @@ def install(wallet=False):
         lib.mkdir()
         print("Checking core, dependencies and genesis…", flush=True)
         fetch("https://omunta.org/testnet/genesis.json", stage/"genesis.json", GENESIS)
-        fetch("https://codeload.github.com/PondSec/omunta/tar.gz/"+REV, base/"source", SOURCE)
+        fetch("https://omunta.org/testnet/core-"+REV[:7]+".tar.gz?sha256="+SOURCE, base/"source", SOURCE)
         prefix = "omunta-"+REV+"/src/"
         with tarfile.open(base/"source") as t:
             for m in t:
@@ -132,15 +132,102 @@ def get(key):
         return json.load(r)
 
 
+def readiness(s):
+    if s["genesis_fingerprint"] != CHAIN or not s["supply"]["conserved"] or s["halted"]:
+        return "check local ledger"
+    if s.get("signer_blocked"):
+        return "check local signer"
+    if s["peers_connected"] < 3:
+        return "waiting for peers"
+    if s["step"] <= 397 or not 0 <= s["slot_now"] - s["registry"]["last_slot"] <= 1:
+        return "synchronising"
+    gov = s["registry"]["ocgp"]
+    if s["ocgp_transport_blocker"] or gov["frozen"] or gov.get("plan") is not None:
+        return "waiting for seat handover"
+    return "ready"
+
+
 def synced(s):
-    return (s["genesis_fingerprint"] == CHAIN and s["supply"]["conserved"] and not s["halted"]
-            and not s["ocgp_transport_blocker"] and s["peers_connected"] >= 3
-            and 0 <= s["slot_now"] - s["registry"]["last_slot"] <= 1 and s["step"] > 397)
+    return readiness(s) == "ready"
+
+
+def payout_config(original, target):
+    """Modify only the final section created by this command."""
+    import tomllib
+    marker = "\n# Omunta managed service payout\n"
+    base, _, suffix = original.partition(marker)
+    if "rewards" in tomllib.loads(base) or (suffix and set(tomllib.loads(suffix)) != {"rewards"}):
+        raise SystemExit("Existing settings need manual review.")
+    if suffix and set(tomllib.loads(suffix)["rewards"]) != {"auto_claim","payout_address"}:
+        raise SystemExit("Custom reward settings need manual review.")
+    result = base + marker + "[rewards]\nauto_claim = " + ("true" if target else "false")
+    result += "\npayout_address = " + json.dumps(target) + "\n"
+    tomllib.loads(result)
+    return result
+
+
+def configure_payout():
+    import sqlite3
+    from omunta.cli import _admin
+    from omunta.core.codec import decode
+    from omunta.node.payout import recipient
+    path = ROOT/"node.toml"
+    local = _admin(str(ROOT), "status")
+    if local["fingerprint"] != CHAIN:
+        raise SystemExit("Wrong network")
+    print("Paste only a public OMT receive address. Never enter private keys.")
+    target = input("Address or OFF to disable automatic claims: ").strip()
+    if target == "OFF":
+        target = ""
+    else:
+        if not (len(target)==75 and target.startswith("omt")):
+            raise SystemExit("Expected a public OMT address.")
+        try:
+            recipient(target)
+        except ValueError:
+            raise SystemExit("Invalid address. Verify it in the receiving wallet.") from None
+    result = payout_config(path.read_text(), target)
+    if target:
+        s = get("status")
+        pool = get("service")
+        op = pool["local_operator"]
+        if (not synced(s) or s["head"] != local["head"] or pool["chain"] != CHAIN
+                or not op or op not in pool["active"]):
+            raise SystemExit("Wait for a healthy node and active service membership.")
+        print("Send all available service credit to", target, "when at least 10 Test-OMT are available, at most once per 24 hours.")
+    else:
+        print("Disable new automatic service payouts. Pending claims remain valid.")
+    if input("Check the destination on your wallet. Type CONFIRM: ") != "CONFIRM":
+        raise SystemExit("Cancelled")
+    with tempfile.NamedTemporaryFile(mode="w", dir=ROOT, delete=False) as f:
+        f.write(result)
+        f.flush()
+        os.fsync(f.fileno())
+    tmp = Path(f.name)
+    try:
+        if target:
+            db = sqlite3.connect((ROOT/"ledger.sqlite3").as_uri()+"?mode=ro", uri=True)
+            try:
+                row = db.execute("SELECT policy FROM payout_policy WHERE op=?", (op,)).fetchone()
+            finally:
+                db.close()
+            nonce = (decode(row[0])["nonce"] if row else 0)+1
+            policy = cli(ROOT, "payout", "sign-policy", "--keys", "keys", "--operator", op,
+                         "--chain", CHAIN, "--confirm-chain", CHAIN, "--nonce", str(nonce), "--to", target)
+            response = _admin(str(ROOT), "payout_policy", policy=policy)
+            if response.get("address") != target or response.get("operator") != op or response.get("policy_nonce") != nonce:
+                raise SystemExit("Policy was not confirmed. Check for pending claims before retrying.")
+        tmp.replace(path)
+    finally:
+        tmp.unlink(missing_ok=True)
+    print("Restart only the node, then check --status.")
 
 
 def run(join):
     proc = subprocess.Popen([sys.executable, "-BsP", "-m", "omunta.node.daemon", "-c", "node.toml"],
                             cwd=ROOT, env=env(ROOT))
+    last = None
+    sys.path.insert(0,str(ROOT/"lib"))
     try:
         while proc.poll() is None:
             time.sleep(10)
@@ -148,11 +235,13 @@ def run(join):
                 break
             try:
                 s = get("status")
-                print("Peers", s["peers_connected"], "Step", s["step"], "Ready", synced(s), flush=True)
+                view = (s["peers_connected"], s["step"], readiness(s))
+                if view != last:
+                    print("Peers", view[0], "Step", view[1], "Ready", synced(s), view[2], flush=True)
+                    last = view
                 if synced(s):
                     if join and not (ROOT/"registered").exists():
                         pool = get("service")
-                        sys.path.insert(0,str(ROOT/"lib"))
                         from omunta.cli import _admin
                         local = _admin(str(ROOT), "status")
                         if local["fingerprint"] != CHAIN or local["head"] != s["head"]:
@@ -169,7 +258,7 @@ def run(join):
                             continue
                         (ROOT/"registered").touch()
                     break
-            except (OSError, subprocess.SubprocessError) as err:
+            except (OSError, subprocess.SubprocessError, json.JSONDecodeError) as err:
                 print(type(err).__name__, flush=True)
         raise SystemExit(proc.wait())
     finally:
@@ -180,14 +269,20 @@ def run(join):
 
 def main():
     os.umask(0o077)
-    if os.getuid()==0 or sys.version_info[:2]!=(3,13) or platform.system()!="Linux" or platform.machine()!="x86_64":
+    if os.getuid()==0 or sys.version_info[:2]!=(3,13) or platform.system()!="Linux" or platform.machine() not in ("x86_64","aarch64"):
         raise SystemExit("Use a non-root account on Debian 13 x86-64 with Python 3.13.")
     parser = argparse.ArgumentParser(description=__doc__)
     group = parser.add_mutually_exclusive_group(required=True)
-    for action in ("observe", "join", "run", "status"):
+    for action in ("observe", "join", "run", "status", "payout"):
         group.add_argument("--"+action, action="store_true")
     group.add_argument("--guardian", choices=["r"+str(i) for i in range(7)])
     a = parser.parse_args()
+    if platform.machine()=="aarch64" and not (a.status or a.payout):
+        raise SystemExit("Use the Docker package for ARM installations.")
+    if a.payout:
+        sys.path.insert(0,str(ROOT/"lib"))
+        configure_payout()
+        return
     if a.observe:
         install()
         run(False)
@@ -241,7 +336,13 @@ WantedBy=default.target
             print("Back up the whole node directory while stopped, then start the service.")
         else:
             local = _admin(str(ROOT),"status")
-            print("Ready",synced(s),"Round",pool["rounds"],"Peers",s["peers_connected"],
+            policy = _admin(str(ROOT),"payout_status")
+            if "enabled" not in policy:
+                raise SystemExit("Payout information unavailable. Check your node version.")
+            print("Auto payout", policy["enabled"], policy.get("address") or "off", policy.get("error") or "")
+            if policy.get("history"):
+                print("Last claim", policy["history"][0]["status"])
+            print("Ready",synced(s),readiness(s),"Round",pool["rounds"],"Peers",s["peers_connected"],
                   "Active service",pool["local_operator"] in pool["active"],
                   "Candidate",local.get("candidacy",{}).get("phase","off"))
 

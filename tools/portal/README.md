@@ -1,6 +1,6 @@
 # WEB-002 · Testnet portal and field check
 
-The [German](../../site/testnet/index.html) and [English](../../site/testnet/en/index.html) guides use the deployed home page theme. The installer pins Core 913ba42. No consensus, wallet, genesis or peer protocol changes are required on existing participants.
+The [German](../../site/testnet/index.html) and [English](../../site/testnet/en/index.html) guides use the deployed home page theme. The installer pins Core 0c88d0b. No consensus, wallet, genesis or peer protocol changes are required on existing participants.
 
 ## Run on a separate Debian 13 x86-64 VM
 
@@ -94,3 +94,42 @@ pinned launch document, checked with omunta.core.genesis.validate. Both the
 network fingerprint and the file digest resolve to the genesis view. Keep the
 original seat count separate from the live active count. No operator endpoint
 or key is included in this view.
+
+### WEB-002 · Detached launch and remote wallet
+
+Reproduce the core download from the merged commit. Serve this one
+static file under /testnet/ alongside the ZIP, installer and genesis.
+
+```sh
+rev=0c88d0bdb2c2493c58803a3b8cf4632be629b0fc
+git archive --format=tar.gz --prefix=omunta-$rev/ "$rev" src/omunta LICENSE >core-0c88d0b.tar.gz
+sha256sum core-0c88d0b.tar.gz
+```
+
+Check against SOURCE in join.py before publishing. The script downloads
+only a pinned core and platform wheels. A new kit does not replace the
+library of an existing volume. Use one Compose project per identity.
+Run `sh Node.command` on Linux or macOS, or `Node.cmd` on Windows.
+The launcher checks the local Docker context, uses detached Compose and
+retains a manually stopped service's state until explicitly started.
+Docker Desktop needs sign-in startup enabled. On standard Linux hosts
+use `sudo systemctl enable --now docker.service`. Monitor free space.
+Rotating container logs do not limit register growth.
+
+Run the wallet launcher on the receiving device. Follow the
+[separate wallet procedure](https://omunta.org/testnet/en/#payouts).
+The operator enters only the checksummed public receive address.
+The local payout key signs a versioned destination policy. Restart
+the node after confirmation, then inspect `--status`. A claim can
+expose the relationship between the operator and that address.
+Disabling requests does not revoke a signed claim already in progress.
+
+The 22 December 2026 ARM64 Linux VM check used the ZIP with a
+Compose override selecting observer mode to avoid a new registration.
+The local HTTPS inspection CA was mounted for that environment only.
+The node and wallet started, the wallet link was generated locally,
+and after stopping and starting the VM the node container resumed
+with the same service key and a new process start time. This tests
+Docker engine restart, not a physical desktop login. See
+`tests/test_testnet_portal.py` for a disposable signed policy round
+trip using the real scheduler and a simulated local admin transport.
