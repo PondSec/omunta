@@ -16,8 +16,12 @@ def test_live_ladder():
     for n in (0, 5, 16, 121, 4.0):
         with pytest.raises(Reject):
             layout(n)
-    with pytest.raises(Reject):
-        check_step(layout(4), layout(12))
+    for i, a in enumerate(POLICY.ladder):
+        for b in POLICY.ladder[i + 2:]:
+            with pytest.raises(Reject, match="adjacent"):
+                check_step(layout(a), layout(b))
+            with pytest.raises(Reject, match="adjacent"):
+                check_step(layout(b), layout(a))
     with pytest.raises(Reject):
         check_step(layout(4), Geometry(layout(8).regions))
     with pytest.raises(Reject):
