@@ -48,8 +48,12 @@ def test_receipts_across_claim_only_step(tmp_path, intervene, refresh, expected)
                 assert ledger.submit_delivery({"slot": slot, "receipt": receipt}, now)
             return list(ledger.full_receipts.values())
 
+        def stored():
+            return set(ledger.db.execute("SELECT slot, op FROM deliveries"))
+
         original = deliver(3)
         assert len(original) == 3
+        assert stored() == {(slot, op) for op in seeds}
         if intervene:
             guardian = w.ops[0]
             op = guardian.op_id
@@ -59,6 +63,7 @@ def test_receipts_across_claim_only_step(tmp_path, intervene, refresh, expected)
                          sig=pq.sign(guardian.payout_seed, messages.claim(w.chain, op, 0, outputs)))
             w.apply(dict(w.base(), claims=[claim]))
             assert not ledger.full_receipts
+            assert not stored()
             for receipt in original:
                 with pytest.raises(Reject):
                     ledger.submit_delivery({"slot": slot, "receipt": receipt}, now)
