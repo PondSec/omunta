@@ -78,4 +78,6 @@ def test_receipts_across_claim_only_step(tmp_path, intervene, refresh, expected)
         for op in seeds:
             account = w.reg.s["ops"][op]
             assert account["assigned"] == before[op]["assigned"] + 1
+            delivered = op in effect["full_delivered"]
+            assert account["service"] == before[op]["service"] + int(delivered)
         assert ledger.supply()["conserved"]
