@@ -15,6 +15,7 @@ from omunta.ledger import Ledger
 @pytest.mark.parametrize("scenario,refresh,expected", [
     ("baseline", 0, 3), ("payment", 0, 3),
     *[("claim", count, count) for count in range(4)],
+    *[("fee", count, count) for count in range(4)],
 ])
 def test_receipts_across_registry_steps(tmp_path, scenario, refresh, expected):
     w = World((4,) * 7, full=0, profile="v32-adaptive-q7", cohort_rounds=40,
@@ -71,21 +72,24 @@ def test_receipts_across_registry_steps(tmp_path, scenario, refresh, expected):
             ledger._apply_coin(dict(coin=coin["id"], tx=tx, qc=qc))
             assert coins.tx_id(tx) in ledger.unabsorbed
 
-        if scenario == "payment":
+        if scenario in ("payment", "fee"):
             wallet = pq.new_seed()
             coin = withdraw(wallet)
         original = deliver(3)
         assert len(original) == 3
         assert stored() == {(slot, op) for op in seeds}
         parent = w.reg.head
-        if scenario == "payment":
+        if scenario in ("payment", "fee"):
             pay(coin, wallet, fee=1)
             assert w.reg.head == parent
             assert len(ledger.full_receipts) == 3
+        if scenario == "fee":
+            w.apply(dict(w.base(), fees=ledger._fee_proofs()))
+            assert w.reg.s["absorbed_fees"] == 1
         if scenario == "claim":
             withdraw(pq.new_seed())
         intervene = w.reg.head != parent
-        assert intervene == (scenario == "claim")
+        assert intervene == (scenario in ("claim", "fee"))
         if intervene:
             assert not ledger.full_receipts
             assert not stored()
@@ -99,8 +103,8 @@ def test_receipts_across_registry_steps(tmp_path, scenario, refresh, expected):
         before = {op: w.reg.s["ops"][op].copy() for op in seeds}
         cutoff = now + 0.250
         body, ready = ledger.proposal(REGISTRY, w.reg.step, cutoff)
-        if scenario == "payment":
-            assert len(body["fees"]) == 1
+        if scenario in ("payment", "fee"):
+            assert len(body["fees"]) == int(scenario == "payment")
         assert body["round"]["slot"] == slot
         assert body["round"]["full_service"] == [v for _, v in sorted(ledger.full_receipts.items())]
         if intervene and refresh < 3:
