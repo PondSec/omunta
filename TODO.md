@@ -1396,7 +1396,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 - Bereich: Kommunikation
 - Abhängigkeiten: DOC-002, RELEASE-001c
 - Abnahme: Statische Seite DE/EN ohne Cookies, Tracking und Fremdressourcen; Inhalte nur informierend (kein Verkauf, keine Spenden, keine Kursangaben); klarer Ausschluss von Token-Verkauf und Handel; Datenschutzhinweis; Whitepaper online und als PDF; hell/dunkel und mobil geprüft; Sicherheitsheader.
-- Stand: GitLab ist das öffentliche Quellcodeziel. Die Sitemap führt die kanonischen Seiten mit Sprachalternativen. Das Forum bleibt außerhalb des Suchindex. [site/](site/) mit Startseite DE und EN, Whitepaper-Seite, 404, `_headers` (CSP nur `self`) und Betriebsanleitung. Logo und Einstiegstext der bisherigen Seite übernommen. Sichtprüfung per Chromium in hell, dunkel und 390 px Breite ohne Konsolenfehler oder fehlende Ressourcen. Inhalte des Statusentwurfs RELEASE-001c übernommen.
+- Stand: GitLab ist das öffentliche Quellcodeziel. Die Sitemap führt die kanonischen Seiten mit Sprachalternativen. Die separate Sitemap des Explorers nennt nur die Startseite. Das Forum bleibt außerhalb des Suchindex. [site/](site/) mit Startseite DE und EN, Whitepaper-Seite, 404, `_headers` (CSP nur `self`) und Betriebsanleitung. Logo und Einstiegstext der bisherigen Seite übernommen. Sichtprüfung per Chromium in hell, dunkel und 390 px Breite ohne Konsolenfehler oder fehlende Ressourcen. Inhalte des Statusentwurfs RELEASE-001c übernommen.
 - Beleg: [site/index.html](site/index.html), [site/en/index.html](site/en/index.html), [site/README.md](site/README.md)
 - Restarbeit: Suchmaschinenstatus und Indexabdeckung nach erneuter Einreichung beobachten.
 - Verantwortlich: Entwicklung
@@ -1489,6 +1489,7 @@ Kein Force-Push, kein Merge, main unberührt lassen.
 | 2026-12-21 | WAN-003 | IN_ARBEIT | Schritt 804 untersucht, Coin-Timer begrenzt und Wiederanlauf ergänzt. | Dauerlast und unabhängige WAN-Replikation offen. |
 | 2026-12-20 | DOC-002 | IN_PRUEFUNG | Whitepaper 2.0 mit Labor-, Zahlungs- und Wahlmessungen. | Unabhängige Begutachtung und Langzeittest. |
 | 2026-12-20 | WAN-003 | IN_ARBEIT | Blockade bei Schritt 426 reproduziert, Antragswarteschlange und Zeitsteuerung korrigiert. | Dauerlauf und weitere Wahlen. |
+| 2026-12-22 | WEB-001 | IN_PRUEFUNG | Eigene robots.txt und Sitemap für die Explorer-Domain, ohne individuelle Zahlungs- oder Adress-URLs. | Öffentlichen Abruf kontrollieren. |
 | 2026-12-22 | WEB-001 | IN_PRUEFUNG | GitLab ist das öffentliche Quellcodeziel. Die Sitemap führt die kanonischen Seiten mit Sprachalternativen. Das Forum bleibt außerhalb des Suchindex. | Öffentliche Links nach Veröffentlichung prüfen. |
 | 2026-12-22 | DOC-002 | IN_PRUEFUNG | Neue Quellenverweise in Veröffentlichungen verwenden GitLab mit vollständiger Commit-ID. Archivierte PDFs bleiben unverändert. | Öffentliche Links nach Veröffentlichung prüfen. |
 | 2026-12-22 | UX-001 | IN_PRUEFUNG | Wiederanlauf und Zahlungsübersicht geprüft, Chromium und WebKit mit Testdaten. | Feldmessung nach längerer Pause. |

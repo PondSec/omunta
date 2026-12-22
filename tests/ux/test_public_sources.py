@@ -33,3 +33,10 @@ def test_paper_citations_are_pinned_to_gitlab():
         assert "github.com/PondSec/omunta" not in text
         paths = re.findall(re.escape(REPO) + r"/-/([^)}\s]+)", text)
         assert paths and all(re.match(r"(blob|tree)/[a-f0-9]{40}/", path) for path in paths)
+
+
+def test_explorer_sitemap_only_lists_the_public_entry():
+    root = ElementTree.parse(SITE / "explorer" / "sitemap.xml")
+    urls = [e.text for e in root.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")]
+    assert urls == ["https://explorer.omunta.org/"]
+    assert urls[0] + "sitemap.xml" in (SITE / "explorer" / "robots.txt").read_text()

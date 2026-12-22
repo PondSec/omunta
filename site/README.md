@@ -44,3 +44,9 @@ The pages use absolute paths (`/assets/…`), so serve the folder at the root of
 The site informs; it does not sell. Keep it that way: no donation buttons, no ads, no
 token or price talk, no third-party embeds, fonts or analytics. Every number on the page
 must be traceable to the whitepaper or to `TODO.md`.
+
+## Explorer domain
+
+Serve `site/explorer/robots.txt` and `site/explorer/sitemap.xml` at the root of
+`explorer.omunta.org`. Only the canonical entry page belongs in this sitemap.
+Keep user-specific identifiers, transaction searches and API responses out of it.
