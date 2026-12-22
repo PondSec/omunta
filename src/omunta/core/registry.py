@@ -269,24 +269,27 @@ class Registry:
         last = s["last"]
         participants = set()
         svc = rnd["service"]
-        require(type(svc) is list and len(svc) <= self.geometry.n, "service list")
+        # Delivery proves the preceding commit, which may have used a larger roster.
+        cfg = self.configs[s["version"] if last is None else last["version"]]
+        require(type(svc) is list and len(svc) <= cfg.geometry.n, "service list")
         seats = []
         for item in svc:
             require(type(item) is list and len(item) == 3 and integer(item[1]), "service entry")
             seat, view, sig = item
             seats.append(seat)
             if last is None:
-                cfg = self.configs[s["version"]]
                 msg = M.genesis_accept(self.chain)
             else:
-                cfg = self.configs[last["version"]]
                 msg = M.vote(self.chain, REGISTRY, last["step"], last["parent"], last["version"],
                              last["config"], view, "commit", last["value"])
             require(seat in cfg.eligible, "service seat not eligible")
             require(pq.verify(cfg.key_of[seat], msg, sig), "invalid service proof")
             owner = s["lineage"].get(cfg.key_of[seat])
             op = owner[0] if owner else None
-            if op and self.earner(s, seat) == op:
+            if op and cfg.geometry != self.geometry:
+                # A continuing mandate can move to a lower-numbered seat.
+                seat = s["ops"][op]["seat"]
+            if op and seat in s["seats"] and self.earner(s, seat) == op:
                 participants.add(op)
         require(seats == sorted(set(seats)), "service entries unique and sorted")
         prob = rnd["probation"]
@@ -623,6 +626,15 @@ class Registry:
         require(body["chain"] == self.chain and body["step"] == self.s["step"], "step chain/index")
         require(body["parent"] == self.s["head"] and body["version"] == self.s["version"], "step parent/version")
 
+    def resize_phase(self):
+        """Only the live profile can schedule a certified geometry change."""
+        o = self.s.get("ocgp")
+        if not o or "live" not in o or "target_n" not in (o["plan"] or {}):
+            return None
+        if not o["freeze"]:
+            return "freeze"
+        return "handover" if o["freeze"]["sealed"] else "seal"
+
     def successor(self, body: dict):
         """Configuration that a valid ``body`` would create (or None), without
         checking readiness. Used by guardians to produce READY signatures."""
@@ -642,6 +654,11 @@ class Registry:
         require(type(claim_list) is list and len(claim_list) <= MAX_CLAIMS, "claim bound")
         require(ev_list or body["round"] is not None or fee_list or claim_list or body["change"] is not None,
                 "empty step")
+        phase = self.resize_phase()
+        if phase:
+            change = body["change"]
+            require(type(change) is dict and change.get("kind") == phase and body["round"] is None
+                    and not (ev_list or fee_list or claim_list), "expected standalone AQ7 " + phase)
         eligibility_changed = False
         for proof in ev_list:
             op, eid = self.check_evidence(s, proof)

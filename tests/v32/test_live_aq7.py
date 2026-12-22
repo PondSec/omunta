@@ -48,7 +48,7 @@ def growth_world():
     from omunta.core.params import AQ7_LIVE_PROFILE
     from omunta.ocgp.state import _member
 
-    w = World((4,) * 7, full=0, profile=AQ7_LIVE_PROFILE, cohort_rounds=1)
+    w = World((4,) * 7, full=0, tasks=1, profile=AQ7_LIVE_PROFILE, cohort_rounds=1)
     s = w.reg.s
     o = s["ocgp"]
     for i in range(84):
@@ -91,3 +91,36 @@ def test_live_growth_needs_new_quorum_and_preserves_old_config():
     assert all(reg.config().key_of[k] == v for k, v in before.keys)
     w.step()
     reg.check_invariants()
+
+
+def test_shrink_after_six_shortfalls_and_keep_reserves():
+    from ocgp_world import World
+    from omunta.core.params import AQ7_LIVE_PROFILE
+
+    w = World((8,) * 7, full=0, tasks=1, profile=AQ7_LIVE_PROFILE)
+    s = w.reg.s
+    # A previous certified vacancy leaves one region below eight incumbents.
+    op = s["seats"]["r0-g0"]["occupant"]
+    s["seats"]["r0-g0"]["occupant"] = None
+    s["ops"][op].update(status="paused", seat=None)
+    s["ocgp"]["members"][op]["mandate_since"] = None
+    w.reg.configs.append(w.reg._config(s, 1))
+    s["version"] = 1
+    for e in range(1, 7):
+        for offset in (-4, 0):
+            s["rounds"] = 20 * e + offset
+            w.reg.ocgp.on_round(s, s["head"])
+        if e < 6:
+            assert w.reg.resize_phase() is None
+    plan = s["ocgp"]["plan"]
+    assert plan["target_n"] == 4 and len(plan["vacate"]) == 27
+    w.step({"kind": "freeze", "plan": plan["hash"]}, with_round=False)
+    reports = [w.freeze_report(seat, []) for seat in sorted(w.reg.config().eligible)]
+    w.step({"kind": "seal", "plan": plan["hash"], "reports": reports, "proofs": []}, with_round=False)
+    w.step({"kind": "handover", "plan": plan["hash"]}, with_round=False)
+    assert w.reg.geometry == layout(4) and len(w.reg.config().eligible) == 28
+    for _, cid in plan["vacate"]:
+        account = w.reg.s["ops"][cid]
+        assert account["seat"] is None and account["exit_until"] >= 120 + w.params.lock_rounds
+    w.step()
+    w.reg.check_invariants()
