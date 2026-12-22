@@ -71,7 +71,7 @@ def test_receipts_across_registry_steps(tmp_path, intervene, refresh, expected):
                 with pytest.raises(Reject):
                     ledger.submit_delivery({"slot": slot, "receipt": receipt}, now)
             if refresh:
-                deliver(refresh)
+                deliver(refresh, delay=0.249)
         assert stored() == set(ledger.full_receipts)
         before_misses = w.reg.s["service_pool"]["misses"].copy()
         before = {op: w.reg.s["ops"][op].copy() for op in seeds}
@@ -83,6 +83,9 @@ def test_receipts_across_registry_steps(tmp_path, intervene, refresh, expected):
             deliver(3 - refresh, offset=refresh, delay=0.251)
             assert len(ledger.full_receipts) == 3
             assert len(body["round"]["full_service"]) == refresh
+            revised, _ = ledger.proposal(REGISTRY, w.reg.step, now + 0.252)
+            assert revised["parent"] == body["parent"]
+            assert len(revised["round"]["full_service"]) == 3
         effect = w.apply(body, ready)["round"]
         assert len(effect["full_assigned"]) == 3
         assert len(effect["full_delivered"]) == expected
