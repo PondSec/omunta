@@ -10,6 +10,9 @@ def test_live_ladder():
     for a, b in zip(POLICY.ladder, POLICY.ladder[1:]):
         check_step(layout(a), layout(b))
         check_step(layout(b), layout(a))
+    for n in POLICY.ladder:
+        with pytest.raises(Reject, match="adjacent"):
+            check_step(layout(n), layout(n))
     for n in (0, 5, 16, 121, 4.0):
         with pytest.raises(Reject):
             layout(n)
