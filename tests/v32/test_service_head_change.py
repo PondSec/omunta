@@ -64,6 +64,7 @@ def test_receipts_across_claim_only_step(tmp_path, intervene, refresh, expected)
                     ledger.submit_delivery({"slot": slot, "receipt": receipt}, now)
             if refresh:
                 deliver(refresh)
+        before_misses = w.reg.s["service_pool"]["misses"].copy()
         before = {op: w.reg.s["ops"][op].copy() for op in seeds}
         rnd = w.round_body()
         assert rnd["slot"] == slot
@@ -80,4 +81,6 @@ def test_receipts_across_claim_only_step(tmp_path, intervene, refresh, expected)
             assert account["assigned"] == before[op]["assigned"] + 1
             delivered = op in effect["full_delivered"]
             assert account["service"] == before[op]["service"] + int(delivered)
+            misses = w.reg.s["service_pool"]["misses"][op]
+            assert misses == (0 if delivered else before_misses[op] + 1)
         assert ledger.supply()["conserved"]
