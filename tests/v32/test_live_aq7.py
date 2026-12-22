@@ -101,6 +101,7 @@ def test_live_growth_needs_new_quorum_and_preserves_old_config():
         w.apply(body, [row for row in ready if row[0] in before.eligible])
     assert reg.config() == before and reg.geometry == layout(4)
     w.apply(body, ready)
+    assert reg.resize_phase() is None
     assert reg.config(0) == before
     assert reg.geometry == reg.ocgp.geometry == reg.config().geometry == layout(8)
     assert len(reg.config().eligible) == 56
