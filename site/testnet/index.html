@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="/assets/style.css">
 <link rel="stylesheet" href="/assets/home-spaced.css">
 <link rel="stylesheet" href="/testnet/portal.css">
-<script defer src="/testnet/live.js"></script>
+<script defer src="/testnet/live.js?v=6"></script>
 <script src="/assets/mode.js?v=4"></script>
 </head>
 <body class="home">
@@ -65,7 +65,9 @@
 <section id="install"><div class="wrap"><p class="eyebrow">Windows · macOS · Linux</p><h2>Wallet oder Full Node starten.</h2>
 <p class="lead">Für Zahlungen reicht die Wallet. Ein Full Node prüft zusätzlich das Netz und meldet ein eigenes Service-Konto an.</p>
 <p>Installiere <a href="https://www.docker.com/products/docker-desktop/">Docker Desktop</a> und starte es. Unter Linux genügt auch Docker Engine mit Compose v2. Du brauchst Linux-Container auf einem x86-64- oder ARM64-Rechner.</p>
-<p><a href="/testnet/omunta.zip" download>Omunta für das Testnetz herunterladen (.zip)</a></p>
+<p><a href="/testnet/omunta.zip" download>Omunta für das Testnetz herunterladen (.zip)</a></p><p><a href="#payouts">Wallet auf einem zweiten Gerät verbinden</a> · <a href="#restart">Autostart prüfen</a></p>
+<p>Das ZIP aktualisiert den Core in bestehenden Volumes nicht automatisch. Bewahre die Volumes und Schlüssel auf. Verwende nie zwei Nodes mit derselben Identität.</p>
+
 <p>Entpacke das ZIP vollständig. Öffne den Ordner mit <code>compose.yaml</code> und wähle dein System.</p>
 <details><summary>Windows</summary><p>Starte <code>Wallet.cmd</code> per Doppelklick. Für einen eigenen Full Node wähle <code>Node.cmd</code>.</p></details>
 <details><summary>macOS</summary><p>Öffne <code>Wallet.command</code> oder <code>Node.command</code>. Falls macOS das Skript blockiert, öffne ein Terminal im Ordner und verwende die Docker-Befehle unten.</p></details>
@@ -74,11 +76,40 @@
 <p>Wallet starten und lokalen Link anzeigen</p>
 <pre>docker compose up -d wallet
 docker compose exec -T wallet python -Bs start.py link</pre>
-<p>Full Node starten und Fortschritt anzeigen</p>
+<p>Full Node starten und letzte 30 Meldungen anzeigen</p>
 <pre>docker compose up -d node
-docker compose logs -f node</pre>
-<p>Strg+C beendet die Anzeige. Mit <code>docker compose stop</code> stoppst du die Dienste. Bewahre die Docker-Volumes auf. Wenn du sie löschst, verlierst du lokale Schlüssel und Daten.</p></details>
-<details><summary>Prüfsumme und Teststand</summary><p>SHA-256<br><code>2adb74d4ad40bee602a7cee7de8f96c3c345faaf157ee65e26c1d31613f77d6c</code></p><p>Die Startdateien nutzen dasselbe Linux-Image. Der Containerstart wurde auf Linux x86-64 mit vorab geladener Genesis geprüft. Tests auf Windows, macOS und ARM64 stehen aus. Beim ersten Start werden das Image, der Quellcode und Abhängigkeiten geladen.</p></details>
+docker compose logs --tail 30 node</pre>
+<p>Mit <code>docker compose stop</code> stoppst du die Dienste. Bewahre die Docker-Volumes auf. Wenn du sie löschst, verlierst du lokale Schlüssel und Daten.</p></details>
+<details><summary>Prüfsumme und Teststand</summary><p>SHA-256<br><code>469739123cc79745687f13f681f173c575d224ff6b78ddfe0311db228eafda21</code></p><p>Die Startdateien nutzen dasselbe Linux-Image. Der Containerstart wurde auf Linux x86-64 mit vorab geladener Genesis geprüft. Im ARM64-Test unter Colima startete der Beobachter nach einem VM-Neustart mit derselben Identität. Tests der Windows- und Docker-Desktop-Autostarts stehen aus. Beim ersten Start werden das Image, der Quellcode und Abhängigkeiten geladen.</p></details>
+<details id="payouts"><summary>Auszahlungen an eine Wallet auf einem anderen Gerät</summary>
+<div class="body"><p>Der Node läuft zum Beispiel auf einem Linux-Server. Deine Wallet kann auf einem Laptop bleiben. Beide Geräte müssen weder im selben Netzwerk sein noch direkt miteinander verbunden werden.</p>
+<h4>1. Auf dem Wallet-Gerät</h4>
+<p>Entpacke dasselbe ZIP auf dem zweiten Gerät. Starte dort nur <code>Wallet.cmd</code> unter Windows, <code>Wallet.command</code> unter macOS oder <code>sh Wallet.command</code> unter Linux. Öffne den lokalen Link und richte die Wallet ein. Ein eigener Node ist auf diesem Gerät nicht nötig.</p>
+<p>Kopiere unter „Empfangen“ die vollständige öffentliche <code>omt…</code>-Adresse. Übertrage ausschließlich diese Adresse. Der lokale Link, dein Passwort und dein Wiederherstellungscode bleiben auf dem Wallet-Gerät. Eine Auszahlung kann die Adresse öffentlich mit dem Betreiber verbinden.</p>
+<p><strong>Aktiver Guardian?</strong> Stimme den Neustart vorher ab, damit das Quorum erhalten bleibt. Diese Anleitung gilt für einen Service-Node aus dem öffentlichen Testpaket.</p><h4>2. Auf dem Betreiber-Node</h4>
+<p>Nutze das aktuelle Paket. Warte auf <code>Ready True</code> und <code>Active service True</code>. Führe die Docker-Befehle im entpackten Ordner aus. Falls Docker unter Linux Root-Rechte braucht, stelle jedem Docker-Befehl <code>sudo</code> voran.</p>
+<pre><code id="node-check">docker compose exec -T --user 10001:10001 node python -Bs join.py --status</code></pre><button type="button" class="copy" hidden data-copy="node-check">Kopieren</button><pre><code id="node-payout">docker compose exec --user 10001:10001 node python -Bs join.py --payout</code></pre><button type="button" class="copy" hidden data-copy="node-payout">Kopieren</button><p>Füge die Adresse ein. Vergleiche sie Zeichen für Zeichen mit der Wallet. Erst mit <code>CONFIRM</code> autorisierst du das Ziel lokal mit dem Auszahlungsschlüssel des Betreibers.</p>
+<h4>3. Nur den Node neu starten und prüfen</h4>
+<pre><code id="node-reload">docker compose restart node
+docker compose exec -T --user 10001:10001 node python -Bs join.py --status</code></pre><button type="button" class="copy" hidden data-copy="node-reload">Kopieren</button><p>Warte bei Bedarf, bis der Dienst wieder erreichbar ist. Prüfe <code>Auto payout True</code> und die Zieladresse. </p>
+<h4>Debian 13 ohne Docker auf dem Node</h4>
+<p>Für eine native Installation nutze anstelle der Docker-Schritte 2 und 3 das Benutzerkonto des Nodes.</p>
+<pre><code id="native-pay">python3 -I ~/.omunta-testnet/join.py --status
+python3 -I ~/.omunta-testnet/join.py --payout</code></pre><button type="button" class="copy" hidden data-copy="native-pay">Kopieren</button><pre><code id="native-reload">systemctl --user restart omunta-testnet.service
+python3 -I ~/.omunta-testnet/join.py --status</code></pre><button type="button" class="copy" hidden data-copy="native-reload">Kopieren</button><h4>Was wird ausgezahlt?</h4>
+<p>Ab 10 verfügbaren Test-OMT fordert der Node standardmäßig das gesamte verfügbare Guthaben dieses Betreiberkontos an, höchstens einmal in 24 Stunden. Bereits gutgeschriebenes verfügbares Guthaben zählt mit. Gesperrte Beträge bleiben bis zur Freigabe außen vor. Die Wallet kann dabei offline sein. Der Betrieb allein garantiert keine Vergütung.</p>
+<p>Zum Abschalten starte <code>--payout</code> erneut, gib <code>OFF</code> und dann <code>CONFIRM</code> ein und starte den Node neu. Laufende Anträge bleiben gültig. Für eine neue Adresse warte erst auf deren Abschluss.</p>
+</div>
+</details>
+<details id="restart"><summary>Node im Hintergrund und nach dem Neustart</summary>
+<div class="body"><p>Der Node läuft nach dem Schließen des Terminals weiter. Docker startet ihn wieder, sobald der Docker-Dienst läuft. Nach einem bewussten Stopp mit <code>docker compose stop node</code> starte ihn erneut mit <code>docker compose up -d node</code>.</p>
+<p><strong>Windows und macOS</strong> · Aktiviere in Docker Desktop unter „General“ den Start bei der Anmeldung. Für Betrieb schon vor der Anmeldung eignet sich ein Linux-Server mit Docker Engine.</p>
+<p><strong>Linux mit systemd</strong> · Bei einer regulären Docker-Engine-Installation auf dem Server kannst du den Dienst dauerhaft aktivieren. Führe die Befehle im entpackten Ordner aus.</p>
+<pre><code id="boot-system">sudo systemctl enable --now docker.service
+sudo sh Node.command
+sudo docker compose ps node</code></pre><button type="button" class="copy" hidden data-copy="boot-system">Kopieren</button><p>Für Rootless Docker gelten die Einstellungen des Benutzerdienstes. Prüfe nach dem Neustart den Node-Status. Plane zunächst 20 GB freien SSD-Speicher ein und prüfe regelmäßig den Platz für das wachsende Register. Bei einer Speicherwarnung schaffe Platz, ohne das Node-Volume zu löschen.</p>
+</div>
+</details>
 <h3 id="wallet">Die Wallet einrichten</h3>
 <p>Warte auf den Link mit <code>localhost</code>. Öffne ihn auf diesem Rechner und behalte ihn für dich. Wähle eine neue Wallet, vergib ein Passwort und bewahre den Wiederherstellungscode offline auf. Zum erneuten Öffnen starte die Wallet-Datei noch einmal.</p>
 <p>Der erste Abgleich kann mehrere Minuten dauern. Prüfe den Status, bevor du sendest. Unter „Empfangen“ findest du deine Adresse. Test-OMT haben keinen Geldwert.</p>
@@ -90,7 +121,7 @@ docker compose logs -f node</pre>
 <h3>1. Installer prüfen</h3>
 <p>Öffne ein Terminal als normaler Benutzer. Lies das <a href="/testnet/join.py">Installationsskript</a> und prüfe die Dateisumme.</p>
 <pre><code id="fetch">curl -fsSLo omunta-join.py https://omunta.org/testnet/join.py &amp;&amp;
-  echo '50a47fd05e14216f448e5fe446f9a9a3b2748ba599017e00d1d2cab09cfa4d70  omunta-join.py' | sha256sum -c -</code></pre><button type="button" class="copy" hidden data-copy="fetch">Kopieren</button>
+  echo '4732b30a43c3fb15e5409901194904530399472ca16cf7e6c0ee8d6e92e89262  omunta-join.py' | sha256sum -c -</code></pre><button type="button" class="copy" hidden data-copy="fetch">Kopieren</button>
 <h3>2. Am Test teilnehmen</h3>
 <p>Führe den zweiten Befehl erst aus, wenn die Prüfung „OK“ meldet. Der Installer erzeugt lokale Schlüssel, prüft die Genesis und startet einen systemd-Benutzerdienst. Nach der Synchronisation meldet er dein Service-Konto im gemeinsamen Register an. Test-OMT haben keinen Geldwert.</p>
 <pre><code id="installcmd">python3 -I omunta-join.py --join</code></pre><button type="button" class="copy" hidden data-copy="installcmd">Kopieren</button>
@@ -111,7 +142,7 @@ systemctl --user start omunta-testnet</pre>
 <a href="https://github.com/PondSec/omunta/blob/dev/research/v32/field/wan-03/CANDIDACY.md">Regeln und Schlüsselverwaltung</a>
 </div></section>
 <section id="faq"><div class="wrap"><p class="eyebrow">Betrieb und Sicherheit</p><h2>Fragen zum Testnetz.</h2>
-<details><summary>Was läuft auf meinem Rechner?</summary><p>Omunta Core <a href="https://github.com/PondSec/omunta/commit/913ba422f09099ca61c26757a1c4cd1cdeacadab">913ba42</a> · v32-adaptive-q7 · omunta-internal-launch. Der Installer prüft die Downloads. Der Node prüft die Identität seiner Peers. Die lokale API bleibt auf den Rechner beschränkt. Wallet separat verfügbar, keine automatischen Auszahlungen, keine automatischen Versionswechsel.</p><p>Genesis-Fingerabdruck<br><code>626d4b8364b810add815398e659ab94516892a5ffa6103d5593d10a52538635b</code></p></details>
+<details><summary>Was läuft auf meinem Rechner?</summary><p>Omunta Core <a href="https://github.com/PondSec/omunta/commit/0c88d0bdb2c2493c58803a3b8cf4632be629b0fc">0c88d0b</a> · v32-adaptive-q7 · omunta-internal-launch. Der Installer prüft die Downloads. Der Node prüft die Identität seiner Peers. Die lokale API bleibt auf den Rechner beschränkt. Wallet separat verfügbar, Auszahlungen nur nach Einrichtung, keine automatischen Versionswechsel.</p><p>Genesis-Fingerabdruck<br><code>626d4b8364b810add815398e659ab94516892a5ffa6103d5593d10a52538635b</code></p></details>
 <details><summary>Was passiert bei einem Ausfall?</summary><p>Der Dienst startet nach Fehlern neu. Prüfe lokal die letzten Meldungen mit <code>journalctl --user -u omunta-testnet -n 30</code>. Lösche keine Schlüssel. Verpasste Aufgaben können die Vergütung und den Kontostatus ändern.</p></details>
 <details><summary>Welche Probleme sind bekannt?</summary><p>Unter Last endeten Prozesse wegen Speichermangel. In einem Test blieben neun Aufgaben unbezahlt. Nach Neustarts verzögerten sich Abstimmungen. Wir untersuchen die Ursachen und die Verteilung der Vergütung.</p><p><a href="https://github.com/PondSec/omunta/blob/dev/research/v32/field/wan-03/README.md">Messprotokoll</a> · <a href="https://github.com/PondSec/omunta/blob/dev/TODO.md">Offene Aufgaben</a> · <a href="https://github.com/PondSec/omunta/blob/dev/KNOWN_LIMITATIONS.md">Grenzen</a></p></details>
 <details><summary>Wie melde ich einen Fehler?</summary><p>Teile Version, Runde, Betriebssystem und eine kurze Beschreibung. Entferne Adressen, Schlüssel, Tokens und private Protokolldaten.</p><p><a href="https://github.com/PondSec/omunta/issues">Fehler melden</a> · <a href="https://github.com/PondSec/omunta/security/advisories/new">Sicherheitslücke vertraulich melden</a></p></details>

@@ -6,6 +6,19 @@
   const fields = ['sampled','step','rounds','guardians','services','queue','election','nextElection','observed','finalized','pending','skipped'];
   const format = new Intl.NumberFormat(de ? 'de-DE' : 'en-GB');
   const clock = new Intl.DateTimeFormat(de ? 'de-DE' : 'en-GB', {dateStyle:'short',timeStyle:'medium'});
+  function reveal() {
+    const target = document.getElementById(location.hash.slice(1));
+    if (target instanceof HTMLDetailsElement) {
+      target.open = true;
+      target.scrollIntoView({block: 'start'});
+    }
+  }
+  window.addEventListener('hashchange', reveal);
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (link && link.hash === location.hash) reveal();
+  });
+  reveal();
   let busy = false;
   async function refresh() {
     if (busy) return;

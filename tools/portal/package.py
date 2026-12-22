@@ -10,7 +10,7 @@ def build(dest):
     with ZipFile(dest, "w") as archive:
         for path in (*sorted((HERE/"desktop").glob("*.cmd*")),
                      *sorted((HERE/"desktop").glob("*.command")),
-                     HERE/"desktop/compose.yaml", HERE/"desktop/start.py",
+                     HERE/"desktop/engine.sh", HERE/"desktop/compose.yaml", HERE/"desktop/start.py",
                      HERE.parent.parent/"site/testnet/join.py"):
             info = ZipInfo(path.name)
             info.create_system = 3
