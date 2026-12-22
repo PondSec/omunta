@@ -1,5 +1,6 @@
 """PAY-001h: distinguish a completed delivery from one valid on the final parent."""
 from contextlib import closing
+from time import perf_counter_ns
 
 import pytest
 
@@ -40,6 +41,8 @@ def test_receipts_across_registry_steps(tmp_path, scenario, refresh, expected):
         slot = w.reg.s["last_slot"] + 1
         now += slot * w.params.round_seconds
 
+        arrivals = {}
+
         def deliver(count, *, offset=0, delay=0):
             assignment = w.reg.full_assignment(w.reg.s, slot)
             assert set(assignment["operators"]) == set(seeds)
@@ -48,6 +51,7 @@ def test_receipts_across_registry_steps(tmp_path, scenario, refresh, expected):
                 part = parts[assignment["tasks"][op]["index"]]
                 receipt = signed_receipt(w, assignment, op, part, seed)
                 assert ledger.submit_delivery({"slot": slot, "receipt": receipt}, now + delay)
+                arrivals[w.reg.head, op] = perf_counter_ns()
             return list(ledger.full_receipts.values())
 
         def stored():
@@ -102,7 +106,9 @@ def test_receipts_across_registry_steps(tmp_path, scenario, refresh, expected):
         before_misses = w.reg.s["service_pool"]["misses"].copy()
         before = {op: w.reg.s["ops"][op].copy() for op in seeds}
         cutoff = now + 0.250
+        started = perf_counter_ns()
         body, ready = ledger.proposal(REGISTRY, w.reg.step, cutoff)
+        finished = perf_counter_ns()
         if scenario in ("payment", "fee"):
             assert len(body["fees"]) == int(scenario == "payment")
         assert body["round"]["slot"] == slot
@@ -114,6 +120,11 @@ def test_receipts_across_registry_steps(tmp_path, scenario, refresh, expected):
             revised, _ = ledger.proposal(REGISTRY, w.reg.step, now + 0.252)
             assert revised["parent"] == body["parent"]
             assert len(revised["round"]["full_service"]) == 3
+        included = {r["op"] for r in body["round"]["full_service"]}
+        for op in seeds:
+            accepted = arrivals[body["parent"], op]
+            assert (accepted <= started) if op in included else (accepted >= finished)
+            print(scenario, refresh, op[:8], "arrival minus proposal (ms)", (accepted - started) / 1e6)
         effect = w.apply(body, ready)["round"]
         assert len(effect["full_assigned"]) == 3
         assert len(effect["full_delivered"]) == expected
